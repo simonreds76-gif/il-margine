@@ -12541,12 +12541,12 @@
         }
       },
       "date": "2026-11-28",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-11-28T02:09:28.224886+00:00",
       "last_attempt": "2026-11-28T21:31:46.708288+00:00",
       "attempts": 1,
-      "reason": "penalties_verified",
+      "reason": "review_classification_recheck",
       "verified_at": "2026-11-28T21:31:46.708288+00:00",
       "penalty_count": 1,
       "next_attempt": ""
