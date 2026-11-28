@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import requests
 from johnny_cards_calendar import CLOSED, ROW, senior_fixture
 from statshub_daily_contracts import LEAGUES, identity, norm
-from statshub_daily_io import Provider, RemoteError, Store, http, payload, telegram_private
+from statshub_daily_io import Provider, RemoteError, Store, ToolUnavailable, http, payload, telegram_private
 
 UK = ZoneInfo("Europe/London")
 UTC = timezone.utc
@@ -22,10 +22,15 @@ MIN_MINUTES = 270
 PREFIX = "referee-bookings/v1"
 SCREEN_VERSION = 2
 DIGEST_VERSION = 3
+DAILY_READ_LIMIT = 300
 
 
 class Missing(Exception):
     """One fixture or data source could not be verified."""
+
+
+class TemporaryLookup(Missing):
+    """An explicitly transient response, eligible for one bounded retry."""
 
 
 class Reads:
@@ -47,7 +52,17 @@ class Reads:
         except RemoteError as exc:
             if exc.status_code in (401, 403, 429):
                 self.stopped = f"provider HTTP {exc.status_code}"
+            if exc.status_code in (408,500,502,503,504):
+                raise TemporaryLookup(f"{name} unavailable (HTTP {exc.status_code})") from None
             raise Missing(self.stopped or f"{name} unavailable (HTTP {exc.status_code})") from None
+        except ToolUnavailable as exc:
+            if exc.limited:
+                self.stopped = "provider allowance reached"
+            if exc.temporary:
+                raise TemporaryLookup(f"{name} temporarily unavailable") from None
+            raise Missing(self.stopped or f"{name} unavailable") from None
+        except (requests.Timeout,requests.ConnectionError):
+            raise TemporaryLookup(f"{name} temporarily unavailable") from None
         except (RuntimeError, ValueError, requests.RequestException, StopIteration) as exc:
             raise Missing(f"{name} unavailable ({type(exc).__name__})") from None
         if not isinstance(doc, dict):
@@ -155,7 +170,7 @@ def referee_sample(reader, ref, day):
     cutoff = day - timedelta(days=365)
     low, high, n, best = 0, 51, 50, None
     inside, outside = day, None
-    interpolated = False
+    estimates = 0
     while high-low > 1:
         doc = reader.read("getReferee", refereeId=ref["id"], recentGames=n)
         profile = doc.get("profile", {}).get("data", {})
@@ -192,6 +207,17 @@ def referee_sample(reader, ref, day):
             count=sum(r[1] for r in kept)
             return dict(games=len(kept),yellows=count,mean=count/len(kept),
                         first=str(kept[-1][0]),last=str(kept[0][0]),capped=False)
+        # The newest dated rows also give a verified lower bound. Keep that
+        # sample if the exact year boundary falls immediately after it.
+        if (first < cutoff and dated and len(dated) == len(rows) < games
+                and "newest" in recent.get("context","").lower() and len(dated) > low
+                and dated[0][0] == last and dated[-1][0] >= cutoff
+                and all(a[0] >= b[0] for a,b in zip(dated,dated[1:]))
+                and all(r[2] and type(r[1]) is int and r[1]>=0 for r in dated)
+                and len({r[2] for r in dated}) == len(dated)):
+            low, inside = len(dated), dated[-1][0]
+            count = sum(r[1] for r in dated)
+            best = dict(games=low,yellows=count,mean=count/low,first=str(inside),last=str(last),capped=False)
         if first >= cutoff:
             best = dict(games=games, yellows=yellows, mean=yellows/games, first=str(first), last=str(last), capped=games==50)
             low = n
@@ -201,19 +227,58 @@ def referee_sample(reader, ref, day):
         else:
             high = min(n, games)
             outside = first
-        if high-low > 1 and outside and inside > outside and not interpolated:
+        if high-low > 1 and outside and inside > outside and estimates < 3:
             # Dates choose the next probe only. Every accepted total comes
             # from verified dates and the adjacent out-of-window boundary.
             estimate = low + round((high-low)*(inside-cutoff).days/(inside-outside).days)
             n = max(low+1,min(high-1,estimate))
-            interpolated = True
+            estimates += 1
         else:
             n = (low+high)//2
     return best
 
 
-def rank_players(reader, f, details, teams):
-    xi = reader.read("getLineups", matchId=f["id"]).get("lineups") or {}
+def expected_elevens(reader, fixtures):
+    """Fetch fixture-specific predicted or confirmed XIs in batches of four (at most 88 starters)."""
+    result = {}
+    for i in range(0,len(fixtures),4):
+        if reader.stopped or reader.calls >= reader.max_reads:
+            break
+        batch = {identity(f["id"]): f for f in fixtures[i:i+4]}
+        try:
+            doc = reader.read("getLineups", games=[f["id"] for f in batch.values()], pageSize=100)
+            players = doc.get("players") or {}
+            if players.get("pagination",{}).get("hasNextPage") is not False:
+                continue
+            groups = {}
+            for row in players.get("data",[]):
+                key = identity(row.get("matchId"))
+                f = batch.get(key)
+                if (not f or row.get("matchTime") != int(datetime.fromisoformat(f["ko"]).timestamp())
+                        or any(norm(row.get(side+"TeamName","")) != norm(f[side]) for side in ("home","away"))):
+                    continue
+                side = next((s for s in ("home","away") if norm(row.get("teamName",""))==norm(f[s])), None)
+                status = row.get("predictionType")
+                if side and status in ("confirmed","predicted") and row.get("teamId") and row.get("playerId"):
+                    groups.setdefault((key,side,status),set()).add((row["teamId"],row["playerId"]))
+            for key,f in batch.items():
+                xi = {"available":True,"matchId":f["id"]}
+                for side in ("home","away"):
+                    status = "confirmed" if (key,side,"confirmed") in groups else "predicted"
+                    rows = groups.get((key,side,status),set())
+                    if len(rows) == 11 and len({identity(t) for t,_ in rows}) == 1 and len({identity(p) for _,p in rows}) == 11:
+                        xi[side] = {"teamId":next(iter(rows))[0],"status":status,
+                                    "players":[{"id":p} for _,p in sorted(rows)]}
+                if "home" in xi and "away" in xi:
+                    result[key] = xi
+        except (Missing,KeyError,TypeError,ValueError):
+            continue
+    return result
+
+
+def rank_players(reader, f, details, teams, xi=None):
+    if xi is None:
+        xi = reader.read("getLineups", matchId=f["id"]).get("lineups") or {}
     if not xi.get("available") or identity(xi.get("matchId")) != identity(f["id"]):
         raise Missing("expected or confirmed lineups unavailable")
     ranked = []
@@ -272,15 +337,24 @@ def matching_fixture(a, b):
 
 
 class RefereeReads:
-    """Reuse a referee response between the full-slate pass and exact date checks."""
-    def __init__(self, reader):
+    """Keep only the dated inputs needed to resume an edition's referee checks."""
+    def __init__(self, reader, responses=None):
         self.reader = reader
-        self.responses = {}
+        self.responses = responses if responses is not None else {}
 
     def read(self, name, refereeId, recentGames):
-        key = (identity(refereeId), recentGames)
+        key = f"{identity(refereeId)}/{recentGames}"
         if key not in self.responses:
-            self.responses[key] = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
+            try:
+                doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
+            except TemporaryLookup:
+                doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
+            recent = doc.get("record", {}).get("recentGames") or {}
+            self.responses[key] = {"profile":{"data":{"id":doc.get("profile",{}).get("data",{}).get("id")}},
+                "record":{"recentGames":{"context":recent.get("context",""),
+                "totals":{k:recent.get("totals",{}).get(k) for k in ("games","yellowCards")},
+                "games":[{k:r.get(k) for k in ("kickoff","yellowCards","matchId")}
+                         for r in recent.get("games",[]) if isinstance(r,dict)]}}}
         return self.responses[key]
 
 
@@ -291,7 +365,7 @@ class NeedsDates(Exception):
 def saved_only(cache):
     class Saved:
         def read(self, name, refereeId, recentGames):
-            key = (identity(refereeId), recentGames)
+            key = f"{identity(refereeId)}/{recentGames}"
             if key not in cache.responses:
                 raise NeedsDates
             return cache.responses[key]
@@ -304,7 +378,7 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
         reader.calls = resume["reads"]
         reader.by_tool.update(resume["readsByTool"])
         return finish_screen(reader,day,preview,resume["fixtures"],resume["calendarGaps"],{},
-                             resume["started"],checkpoint,resume["stage"])
+                             resume["started"],checkpoint,resume["stage"],resume.get("refProbes"))
     start, end = edition_window(day)
     fixtures, gaps = discover(reader, start, end)
     if preview:
@@ -378,13 +452,13 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
         except (Missing, ValueError, KeyError, TypeError) as exc:
             f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
 
-    return finish_screen(reader,day,preview,fixtures,gaps,contexts,now.isoformat(),checkpoint)
+    return finish_screen(reader,day,preview,fixtures,gaps,contexts,now.isoformat(),checkpoint,probes=cache.responses)
 
 
-def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,stage=None):
+def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,stage=None,probes=None,elevens=None):
     def snapshot(stage):
         report=dict(day=str(day),preview=preview,screenVersion=SCREEN_VERSION,started=started,
-                    fixtures=fixtures,calendarGaps=gaps,reads=reader.calls,readsByTool=dict(reader.by_tool),stage=stage)
+                    fixtures=fixtures,calendarGaps=gaps,reads=reader.calls,readsByTool=dict(reader.by_tool),stage=stage,refProbes=probes or {})
         if checkpoint:
             checkpoint(stage,report)
         return report
@@ -403,7 +477,7 @@ def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,s
                     f.pop("refSample",None)
                     raise Missing("referee appointment changed")
             teams = {s:data[s+"Team"] for s in ("home","away")}
-            players,count = rank_players(reader,f,data,teams)
+            players,count = rank_players(reader,f,data,teams,(elevens or {}).get(identity(f["id"])))
             f.update(players=players,eligibleStarters=count,status="reviewed")
         except (Missing, KeyError, TypeError, ValueError) as exc:
             f["status"] = str(exc) if isinstance(exc,Missing) else "player evidence format unavailable"
@@ -412,7 +486,7 @@ def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,s
     check_cards(reader,fixtures)
     return dict(day=str(day),preview=preview,screenVersion=SCREEN_VERSION,started=started,
                 completed=datetime.now(UTC).isoformat(),fixtures=fixtures,calendarGaps=gaps,
-                reads=reader.calls,readsByTool=dict(reader.by_tool))
+                reads=reader.calls,readsByTool=dict(reader.by_tool),refProbes=probes or {})
 
 
 def use_remaining(reader,report):
@@ -435,7 +509,7 @@ def use_remaining(reader,report):
 
     pending=[f for f in fixtures if f.get("status") in ("referee dates need verification","getReferee unavailable (HTTP 502)")
              and f.get("appointment") and datetime.fromisoformat(f["ko"])>now]
-    cache=RefereeReads(reader)
+    cache=RefereeReads(reader,report.setdefault("refProbes",{}))
     while pending and reader.max_reads-reader.calls>=8 and not reader.stopped:
         ready=[]
         while pending and reader.max_reads-reader.calls>=8*(len(ready)+1) and not reader.stopped:
@@ -455,6 +529,51 @@ def use_remaining(reader,report):
             # Only newly qualified fixtures enter the player and card checks.
             finish_screen(reader,date.fromisoformat(report["day"]),report["preview"],ready,[],{},report["started"],None,"referees")
     report.update(remainingChecked=True,reads=reader.calls,readsByTool=dict(reader.by_tool),completed=datetime.now(UTC).isoformat())
+    return report
+
+
+def recover_lookups(reader, report, checkpoint):
+    """Continue the morning edition within a single cumulative daily allowance."""
+    day = date.fromisoformat(report["day"])
+    reader.calls = report["reads"]
+    reader.by_tool.update(report["readsByTool"])
+    probes = RefereeReads(reader,report.setdefault("refProbes",{}))
+    work = report.setdefault("lookupRecovery", {"done":False,"handled":[]})
+    def save():
+        report.update(reads=reader.calls,readsByTool=dict(reader.by_tool),completed=datetime.now(UTC).isoformat())
+        checkpoint(report)
+    pending = [f for f in report["fixtures"] if f.get("appointment") and
+               f.get("status") not in ("reviewed","below referee threshold","insufficient dated referee history")
+               and f["id"] not in work["handled"] and datetime.fromisoformat(f["ko"])>datetime.now(UTC)]
+    if "elevens" not in work:
+        work["elevens"] = expected_elevens(reader,pending)
+        save()
+    elevens = work["elevens"]
+    pending.sort(key=lambda f:(identity(f["id"]) not in elevens, not bool(f.get("refSample")),
+                               not f["core"], -(f.get("indexYellows") or 0), f["ko"]))
+    for f in pending:
+        if reader.stopped or reader.calls >= reader.max_reads or monotonic() >= reader.deadline:
+            break
+        if datetime.fromisoformat(f["ko"])<=datetime.now(UTC):
+            continue
+        try:
+            sample = f.get("refSample")
+            if sample is None:
+                sample = f["refSample"] = referee_sample(probes,f["appointment"],day)
+            if not sample or sample["games"]<MIN_REF_GAMES:
+                f["status"] = "insufficient dated referee history"
+            elif sample["mean"]<MIN_YELLOWS:
+                f["status"] = "below referee threshold"
+            else:
+                f["status"] = "qualified referee"
+                finish_screen(reader,day,False,[f],[],{},report["started"],None,stage="referees",elevens=elevens)
+        except (Missing,KeyError,TypeError,ValueError) as exc:
+            f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
+        work["handled"].append(f["id"])
+        save()
+    work.update(done=True,stop=reader.stopped or ("daily read limit" if reader.calls>=reader.max_reads else
+                "time limit" if monotonic()>=reader.deadline else "upcoming lookups complete"))
+    save()
     return report
 
 
@@ -563,8 +682,9 @@ def reviewed_players(report):
     return [(p, f) for f in report["fixtures"] if f.get("status") == "reviewed" for p in f.get("players", [])]
 
 
-def shortlist(report,now):
-    pairs = [(p, f) for p, f in reviewed_players(report) if datetime.fromisoformat(f["ko"]) > now]
+def shortlist(report,now,previous=()):
+    pairs = [(p, f) for p, f in reviewed_players(report) if datetime.fromisoformat(f["ko"]) > now
+             or (f["id"],p["id"]) in previous]
     if report.get("screenVersion",1)<2:
         return sorted(pairs,key=lambda x:(-x[0]["perGame"],-x[0]["per90"],-x[0]["minutes"],x[1]["ko"],x[0]["id"]))[:3]
     return sorted((x for x in pairs if x[0].get("cardAssessment")=="possible value"),
@@ -584,28 +704,29 @@ def display_reason(reason):
     return re.sub(r"\bget[A-Z][a-zA-Z]+\b", "Lookup", reason)
 
 
-def ranked_row(rank, player, fixture):
+def ranked_row(rank, player, fixture, now):
     cards, price = player["cards"], player["cardPrice"]
     kickoff = datetime.fromisoformat(fixture["ko"]).astimezone(UK)
     return (f"{rank}. {player['player']} to be booked · {price['odds']:.2f} {price['book']}\n"
-            f"{fixture['home']} v {fixture['away']} · {kickoff:%H:%M UK} · {player['lineup']} XI\n"
+            f"{fixture['home']} v {fixture['away']} · {kickoff:%H:%M UK} · "
+            f"{'previously sent, kickoff passed' if kickoff<=now else player['lineup']+' XI'}\n"
             f"Booked {cards['booked']}/{cards['games']} ({cards['booked']/cards['games']:.0%}) · "
             f"break-even {1/price['odds']:.1%} · est. EV {estimated_ev(player):+.1%}")
 
 
-def booking_digest(report, now, heading, details):
-    selected = shortlist(report, now)
-    rows = [ranked_row(i, p, f) for i, (p, f) in enumerate(selected, 1)]
+def booking_digest(report, now, heading, details, previous=()):
+    selected = shortlist(report, now, previous)
+    rows = [ranked_row(i, p, f, now) for i, (p, f) in enumerate(selected, 1)]
     players = [p for p, _ in reviewed_players(report)]
     checked = sum(bool(p.get("cards") and p.get("cardPrice")) for p in players)
     no_odds = sum(not p.get("cardPrice") for p in players)
     no_history = sum(not p.get("cards") for p in players)
     gaps = Counter(fixture_gap(f["status"]) for f in report["fixtures"]
-                   if f["status"] not in ("reviewed", "below referee threshold"))
+                   if f["status"] not in ("reviewed", "below referee threshold","insufficient dated referee history"))
     summary = [*heading]
     if gaps:
         summary.append("Incomplete fixtures · " + " · ".join(f"{n} {why}" for why, n in sorted(gaps.items())))
-    summary.extend([f"{checked}/{len(players)} foul leaders had both booking history and odds · {len(rows)} upcoming passed",
+    summary.extend([f"{checked}/{len(players)} foul leaders had both booking history and odds · {len(rows)} selections",
                     f"{no_odds} without verified odds · {no_history} without verified booking history",
                     "Estimated EV uses the recent booking rate at the listed odds."])
     footer = "Full fixture and player breakdown attached."
@@ -622,7 +743,7 @@ def booking_digest(report, now, heading, details):
     return caption + "\n\n" + footer, "\n\n".join(["\n".join(summary), *rows, details]), len(rows)
 
 
-def digest(report, now):
+def digest(report, now, previous=()):
     leaders = []
     statuses = Counter()
     details = []
@@ -654,8 +775,10 @@ def digest(report, now):
         title += " · rehearsal"
     reviewed = statuses["reviewed"]
     below = statuses["below referee threshold"]
-    missing = len(report["fixtures"]) - reviewed - below
-    coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff · {missing} incomplete"
+    thin = statuses["insufficient dated referee history"]
+    missing = len(report["fixtures"]) - reviewed - below - thin
+    history = f" · {thin} below referee sample minimum" if thin else ""
+    coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff{history} · {missing} incomplete"
     caption = [title, coverage]
     if report["calendarGaps"]:
         caption.append("Calendar coverage incomplete.")
@@ -688,7 +811,7 @@ def digest(report, now):
             "Calendar gaps: " + ("; ".join(map(display_reason,report["calendarGaps"])) or "none identified in the checked lists"),
             *details]
     if current:
-        return booking_digest(report, now, caption, "\n".join(body[2:])+"\n")
+        return booking_digest(report, now, caption, "\n".join(body[2:])+"\n",previous)
     caption.append("\nFull match-by-match list attached.")
     return "\n".join(caption), "\n".join(body)+"\n", len(leaders)
 
@@ -705,8 +828,12 @@ def deliver(store, report, now):
         receipt=store.get(edit_key) or previous
         if receipt.get("digestVersion")==DIGEST_VERSION and receipt.get("reportCompleted")==report.get("completed"):
             return
-        after = [[f["id"], p["id"]] for p,f in shortlist(report,now)]
-        caption,body,_=digest(report,now)
+        displayed = {tuple(k) for k in receipt.get("selection",[])}
+        after = [[f["id"], p["id"]] for p,f in shortlist(report,now,displayed)]
+        if report.get("lookupRecovery") and receipt.get("digestVersion")==DIGEST_VERSION and not (
+                {tuple(k) for k in after} - displayed):
+            return
+        caption,body,_=digest(report,now,displayed)
         endpoint,chat=telegram_private()
         mid=previous["message_id"]
         response=http.post(endpoint+"/editMessageMedia",data={"chat_id":chat,"message_id":mid,
@@ -733,7 +860,8 @@ def deliver(store, report, now):
         raise RuntimeError("Digest delivery not acknowledged")
     save_report(store,key, {"state":"sent","at":now.isoformat(),"message_id":msg["result"]["message_id"],
                             "digestVersion":DIGEST_VERSION if report.get("screenVersion",1)>=2 else 1,
-                            "reportCompleted":report.get("completed")})
+                            "reportCompleted":report.get("completed"),
+                            "selection":[[f["id"],p["id"]] for p,f in shortlist(report,now)]})
 
 
 def save_report(store,key,value,replace=True):
@@ -773,13 +901,22 @@ def main():
     report = store.get(key)
     final=store.get(stage_key+"-final.json")
     completed=store.get(stage_key+"-complete.json")
+    recovery_key=stage_key+"-lookup-recovery.json"
+    recovery=store.get(recovery_key) if not preview and completed else None
     if args.mode == "deliver":
-        report=completed or final or report
+        report=(recovery if recovery and recovery["lookupRecovery"]["done"] else None) or completed or final or report
         if report is None:
             raise RuntimeError("Edition missing from private storage")
         deliver(store, report, datetime.now(UTC))
         print("Private delivery acknowledged")
         return
+    if completed and not preview and (store.get(f"{folder}/{day}/delivery.json") or {}).get("state")=="sent":
+        if not recovery or not recovery["lookupRecovery"]["done"]:
+            recovery=recover_lookups(Reads(Provider(store),max_reads=DAILY_READ_LIMIT),recovery or completed,
+                                     lambda data: save_report(store,recovery_key,data))
+        report=recovery
+        if store.get(key)!=report:
+            save_report(store,key,report)
     upgrade = bool(report and not preview and report.get("screenVersion",1)<SCREEN_VERSION)
     if report is None or upgrade or not report.get("remainingChecked"):
         if upgrade:

@@ -21,6 +21,15 @@ class RemoteError(RuntimeError):
         self.status_code = status_code
 
 
+class ToolUnavailable(RuntimeError):
+    def __init__(self, name, content):
+        super().__init__("StatsHub tool unavailable: "+name)
+        detail = " ".join(str(c.get("text","")) for c in content if isinstance(c,dict)).lower()
+        self.limited = any(s in detail for s in ("quota","daily limit","too many requests","rate limit","entity limit","429"))
+        self.temporary = not self.limited and any(s in detail for s in (
+            "try again in a moment", "temporarily unavailable", "timed out", "bad gateway", "service unavailable"))
+
+
 def payload(response):
     if not response.ok:
         raise RemoteError(response.status_code)
@@ -103,7 +112,7 @@ class Provider:
         if not self.headers: self.login()
         time.sleep(2.15)
         result=self.rpc("tools/call",{"name":name,"arguments":arguments})
-        if result.get("isError"): raise RuntimeError("StatsHub tool unavailable: "+name)
+        if result.get("isError"): raise ToolUnavailable(name,result.get("content") or [])
         return json.loads(next(c["text"] for c in result["content"] if c["type"]=="text"))
 
 def telegram_private():
