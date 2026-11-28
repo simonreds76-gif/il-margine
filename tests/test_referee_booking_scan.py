@@ -34,15 +34,26 @@ class BookingTests(unittest.TestCase):
                        refSample=dict(games=20,yellows=80,mean=4,first="2026-01-01",last="2026-11-20",capped=False))
         return dict(day=str(self.now.astimezone(watch.UK).date()),preview=False,fixtures=[fixture],calendarGaps=[],reads=1)
 
+    def odds_row(self,game,player="P",odds=3):
+        return dict(matchId=game,playerId=player,teamName="Home",statType="yellowCards",oddsType="over",
+                    line=0.5,bestOdds=odds,bestBookmakerName="Book" if odds else None)
+
+    def market_page(self,rows,page=1,more=False,count=None):
+        return {"data":rows,"pagination":{"currentPage":page,"hasNextPage":more,
+                                          "totalCount":len(rows) if count is None else count}}
+
     def test_full_referee_pass_precedes_players_and_below_cutoff_is_skipped(self):
         data = {"matches":{"id":self.game["id"],"status":"scheduled",
                            "kickoffTimestamp":int(datetime.fromisoformat(self.game["ko"]).timestamp())},
                 "homeTeam":{"id":"home","name":"Home"},"awayTeam":{"id":"away","name":"Away"},
                 "referees":{"id":"ref","name":"Example"}}
         events=[]
+        test=self
         class Api:
             def read(_, name, args):
                 events.append(name)
+                if name=="getPropScreener":
+                    return test.market_page([test.odds_row("fixture.abc"),test.odds_row("fixture.b")])
                 if name=="getMatchDetails":
                     return {"data":data}
                 if name=="getReferee":
@@ -55,7 +66,7 @@ class BookingTests(unittest.TestCase):
               dict(self.game,id="fixture.b",appointment={"id":"below","name":"Other"})]
         with patch.object(watch,"discover",return_value=(rows,[])), patch.object(watch,"check_cards"), patch.object(watch,"rank_players",return_value=([self.player],20)) as rank:
             result=watch.screen(watch.Reads(Api()),self.now.date())
-        self.assertEqual(events,["getReferee","getReferee","getMatchDetails"])
+        self.assertEqual(events,["getPropScreener","getReferee","getReferee","getMatchDetails"])
         self.assertEqual([f["status"] for f in result["fixtures"]],["reviewed","below referee threshold"])
         rank.assert_called_once()
 
@@ -128,11 +139,11 @@ class BookingTests(unittest.TestCase):
                                    dict(other,status="referee dates need verification",ko=(self.now-timedelta(hours=1)).isoformat()),
                                    dict(other,id="new",status="getReferee unavailable (RuntimeError)")])
         api=Mock()
-        api.read.side_effect=[{"players":{"data":[],"pagination":{"hasNextPage":False}}},
+        api.read.side_effect=[self.market_page([self.odds_row("new")]),{"players":{"data":[],"pagination":{"hasNextPage":False}}},
                               {"profile":{"data":{"id":"ref"}},"record":{"recentGames":{"totals":{"games":20,"yellowCards":60},
                                "context":f"{self.now.date()} to {self.now.date()}"}}}]
-        watch.recover_lookups(watch.Reads(api),report,Mock())
-        self.assertEqual(report["reads"],218)
+        watch.recover_lookups(watch.Reads(api,max_reads=300),report,Mock())
+        self.assertEqual(report["reads"],219)
         self.assertEqual(report["lookupRecovery"]["handled"],["new"])
         self.assertEqual(report["fixtures"][-1]["status"],"below referee threshold")
 
@@ -144,6 +155,57 @@ class BookingTests(unittest.TestCase):
                                         "reportCompleted":"earlier","selection":[]})
         with patch.object(watch,"telegram_private",side_effect=AssertionError):
             watch.deliver(store,report,self.now)
+
+    def test_market_gate_checks_every_page_and_never_calls_ref_for_unpriced(self):
+        fixtures=[dict(self.game,id=k) for k in ("a","b","c")]
+        api=Mock()
+        api.read.side_effect=[
+            self.market_page([self.odds_row("a")],more=True,count=4),
+            self.market_page([self.odds_row("b",odds=None),dict(self.odds_row("c"),line=1.5)],more=True,count=3),
+            self.market_page([self.odds_row("c","other")],page=2,count=3),
+        ]
+        watch.screen_markets(watch.Reads(api),fixtures)
+        self.assertEqual([f["bookingMarket"] for f in fixtures],["priced","unpriced","priced"])
+        self.assertEqual(api.read.call_args_list[1].args[1]["games"],["b","c"])
+        for call in api.read.call_args_list:
+            self.assertFalse(call.args[1]["includeStale"])
+            self.assertEqual(call.args[1]["lineupFilterType"],"all")
+        api.read.side_effect=None
+        api.read.return_value=self.market_page([])
+        with patch.object(watch,"discover",return_value=([dict(self.game)],[])):
+            result=watch.screen(watch.Reads(api),self.now.date())
+        self.assertEqual(result["fixtures"][0]["status"],watch.UNPRICED)
+        self.assertEqual(result["readsByTool"],{"getPropScreener":1})
+
+    def test_truncated_market_pages_and_errors_are_unknown(self):
+        for last in [watch.RemoteError(502),self.market_page([self.odds_row("a",odds=None)],2,count=2)]:
+            games=[dict(self.game,id="a")]
+            api=Mock()
+            api.read.side_effect=[self.market_page([self.odds_row("a",odds=None)],more=True,count=2),last]
+            watch.screen_markets(watch.Reads(api),games)
+            self.assertEqual(games[0]["status"],watch.MARKET_UNKNOWN)
+
+    def test_player_history_only_for_priced_foul_leaders(self):
+        report=self.report()
+        ps=report["fixtures"][0]["players"]
+        ps.append(dict(self.player,id="unpriced",player="No Price"))
+        record=dict(games=20,booked=10,starts=16,bookedStarts=8)
+        with patch.object(watch,"booking_odds",return_value={("abc","123"):dict(book="Book",odds=4)}), \
+             patch.object(watch,"card_record",return_value=record) as fetch:
+            watch.check_cards(Mock(),report["fixtures"])
+            self.assertEqual(fetch.call_count,1)
+        self.assertEqual([p["cardAssessment"] for p in ps],["possible value","incomplete"])
+
+    def test_backup_reopens_newly_priced_match_without_saved_appointment(self):
+        f=dict(self.game,status=watch.UNPRICED,bookingMarket="unpriced")
+        report=dict(day=str(self.now.date()),started=self.now.isoformat(),reads=10,readsByTool={},fixtures=[f])
+        api=Mock()
+        api.read.side_effect=[self.market_page([self.odds_row(f["id"])]),{"players":{"data":[],"pagination":{"hasNextPage":False}}},
+                              {"profile":{"data":{"id":"ref"}},"record":{"recentGames":{"totals":{"games":15,"yellowCards":40},
+                               "context":f"{self.now.date()} to {self.now.date()}"}}}]
+        with patch.object(watch,"match_context",return_value=({},{"id":"ref","name":"Ref"})):
+            watch.recover_lookups(watch.Reads(api),report,Mock())
+        self.assertEqual((f["bookingMarket"],f["status"]),("priced","below referee threshold"))
 
     def test_core_duplicate_and_reserves(self):
         reader=Mock()
