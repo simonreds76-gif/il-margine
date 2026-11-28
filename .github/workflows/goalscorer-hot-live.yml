@@ -1,4 +1,5 @@
 name: Goalscorer Hot Live Poll
+run-name: ${{ inputs.reason || 'Goalscorer Hot Live Poll' }}
 
 on:
   schedule:
@@ -156,7 +157,6 @@ jobs:
           python scripts/aerial_alerts.py --send
 
       - name: Upload goalscorer monitor snapshot
-        if: github.event.schedule != '40 10-22 * * *'
         env:
           ENABLE_SUPABASE_SNAPSHOT_UPLOADS: ${{ vars.ENABLE_SUPABASE_SNAPSHOT_UPLOADS }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

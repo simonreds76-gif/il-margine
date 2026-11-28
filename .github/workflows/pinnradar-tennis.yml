@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   pull_request:
-    paths: ['scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', '.github/workflows/pinnradar-tennis.yml']
+    paths: ['scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', '.github/workflows/pinnradar-tennis.yml']
   workflow_dispatch:
     inputs:
       scheduled_slot_utc:
@@ -26,6 +26,10 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/penalty_scan_clock.py
+            /scripts/tests/test_penalty_scan_clock.py
+            /scripts/penalty_review_hot.py
+            /scripts/tests/test_penalty_review_hot.py
             /scripts/desk_davis.py
             /scripts/pinnradar_tennis.py
             /scripts/drop_desk_expiry.py
@@ -50,7 +54,7 @@ jobs:
         run: python -m pip install --quiet requests beautifulsoup4
       - name: Check fixture and price matching
         if: github.event_name != 'schedule'
-        run: python -m unittest discover -s scripts/tests
+        run: PYTHONPATH=scripts python -m unittest discover -s scripts/tests
       - name: Rehearse the Davis Cup lineup read without storage or notifications
         if: github.event_name == 'pull_request'
         run: python scripts/davis_matchday.py --dry-run
@@ -78,6 +82,11 @@ jobs:
         run: python scripts/desk_match_returns.py --refresh-all
 
   expire-alerts:
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      missing_penalty_slot: ${{ steps.penalty_clock.outputs.slot }}
     needs: snapshot
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled()
     runs-on: ubuntu-latest
@@ -91,12 +100,19 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/penalty_scan_clock.py
             /scripts/drop_desk_expiry.py
             /scripts/davis_matchday.py
             /scripts/desk_davis.py
             /scripts/pinnradar_tennis.py
             /scripts/price_drop_watch.py
             /scripts/desk_games.py
+      - name: Check the football penalty capture receipt
+        id: penalty_clock
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/penalty_scan_clock.py
       - run: python -m pip install --quiet requests beautifulsoup4
       - name: Retire entries in their original private roundup
         env:
@@ -113,3 +129,30 @@ jobs:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/davis_matchday.py
+
+      - name: Report a failed penalty clock check after the independent tennis work
+        if: always() && steps.penalty_clock.outcome == 'failure'
+        run: exit 1
+
+  recover-penalty-scan:
+    needs: expire-alerts
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.expire-alerts.outputs.missing_penalty_slot != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: penalty-slot-recovery-dispatch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/penalty_scan_clock.py
+      - name: Recheck the slot and dispatch only the missing penalty scan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ needs.expire-alerts.outputs.missing_penalty_slot }}
+        run: python scripts/penalty_scan_clock.py --dispatch-slot "$SLOT"
