@@ -4960,16 +4960,90 @@
       },
       "message_id": 1065,
       "sent_at": "2026-11-28T02:13:19.280082+00:00"
+    },
+    "71945442|maduka okoye|2.5|over": {
+      "status": "claimed",
+      "run_token": "46203069411:1",
+      "claimed_at": "2026-11-28T23:45:36.188022+00:00",
+      "signal": {
+        "signal_id": "71945442|maduka okoye|2.5|over",
+        "created_at": "2026-11-28T23:45:34Z",
+        "event_id": "71945442",
+        "match_date": "2026-11-29",
+        "kickoff_at": "2026-11-29T11:30:00Z",
+        "league": "serie-a",
+        "home_team": "Udinese Calcio",
+        "away_team": "ACF Fiorentina",
+        "team": "Udinese Calcio",
+        "opponent": "ACF Fiorentina",
+        "venue": "home",
+        "goalkeeper": "Maduka Okoye",
+        "bookmaker": "Bet365",
+        "line": "2.5",
+        "side": "over",
+        "odds_decimal": "2.1000",
+        "model_mean": "3.2638",
+        "model_probability": "0.608151",
+        "push_probability": "0.000000",
+        "fair_odds": "1.644",
+        "edge": "0.277116",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "bet365_listing_and_verified_club",
+        "capture_mode": "publication",
+        "captured_at": "2026-11-28T23:44:48.399356+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "named_player",
+        "identity_basis": "bet365_listing_and_verified_club",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "{\"version\":\"moviodds_gk_atomic_v1\",\"site\":\"com\",\"fixture_id\":\"203560064\",\"event_id\":\"71945442\",\"market_id\":\"177703\",\"sel_id\":\"550900843\",\"player\":\"Maduka Okoye\",\"line\":2.5,\"odds_decimal\":2.1,\"board_polled_at\":\"2026-11-28T23:45:09.148804798Z\",\"live_polled_at\":\"2026-11-28T23:44:48.399356625Z\",\"verified_at\":\"2026-11-28T23:45:32.686873+00:00\",\"verification_kind\":\"regional_agreement\",\"comparison_site\":\"com.au\",\"detail_polled_at\":\"2026-11-28T23:45:09.148804798Z\",\"resolved_goalkeeper\":\"Maduka Okoye\"}",
+        "display_prices": [
+          {
+            "bookmaker": "Bet365",
+            "odds": 2.1,
+            "goalkeeper": "Maduka Okoye",
+            "contract_scope": "named_player",
+            "captured_at": "2026-11-28T23:44:48.399356+00:00",
+            "observed_only": false
+          },
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 1.47,
+            "goalkeeper": "",
+            "contract_scope": "team_goalkeeper_home",
+            "captured_at": "2026-11-28T23:45:19+00:00",
+            "observed_only": false
+          }
+        ],
+        "price_comparison": [
+          {
+            "bookmaker": "Bet365",
+            "odds": 2.1,
+            "captured_at": "2026-11-28T23:44:48.399356+00:00",
+            "contract_scope": "named_player"
+          }
+        ],
+        "price_checked_at": "2026-11-28T23:45:36.188022+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2026-11-28T21:58:42.103965+00:00",
-      "added": 0,
+      "checked_at": "2026-11-28T23:45:36.188022+00:00",
+      "added": 1,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2026-11-28T21:58:42.103965+00:00",
+      "checked_at": "2026-11-28T23:45:36.188022+00:00",
       "added": 0,
       "suppressed": {}
     }
