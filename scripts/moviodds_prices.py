@@ -384,7 +384,7 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
         live_responses={}
         if sport == 'soccer' and MOVIODDS_GK_HOLD and verify_goalkeepers:
             from moviodds_gk_verification import verify_board
-            data,verification,live_responses=verify_board(data,targets,get=get,days_ahead=days_ahead,use_regional=True)
+            data,verification,live_responses=verify_board(data,targets,get=get,days_ahead=days_ahead)
             receipt['requests'] += verification['requests']
             receipt['goalkeeper_verification'] = verification
         now = datetime.now(timezone.utc)
@@ -404,9 +404,6 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
                         item['status']='PARTIALLY_VERIFIED'
                     if checked.get('error'):
                         item.update(status='VERIFICATION_FAILED', reason=checked['error'])
-                    elif checked.get('comparison') and not checked['accepted']:
-                        item.update(status='REGIONAL_CONFIRMATION_UNAVAILABLE',
-                                    reason=','.join(sorted(checked.get('excluded', {}))) or 'no_matching_contract')
                     elif checked.get('excluded', {}).get('same_provider_cache_no_independent_check'):
                         item.update(status='INDEPENDENT_CHECK_UNAVAILABLE', reason='same_provider_cache_no_independent_check')
             failures = [r for r in verified_fixtures.values() if r.get('error')]

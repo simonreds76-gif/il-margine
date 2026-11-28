@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 import requests
 from goalkeeper_price_selection import alert_price_check, contract_key, number
-from goalkeeper_quote_integrity import current_quote_issue
+from goalkeeper_quote_integrity import current_quote_issue, withdrawn_keeper_price, REGIONAL_INCIDENT
 from goalkeeper_alert_prices import format_prices, load_sources, paired_prices
 from goalkeeper_delivery import digest_keys, pick_keys, read_receipts, three_books, telegram_text_matches
 
@@ -231,6 +231,37 @@ def message(row, coverage=None, now=None):
         'These odds and this forecast are locked for tracking. Later updates may show a revised forecast and price. Check the current bookmaker price before betting.\n'
         'Research model; 0.5u paper tracking, not a proven edge.')
 
+def withdraw_disputed_alerts(entries, bot, chat, save):
+    failures = 0
+    for item in entries.values():
+        row = item.get('signal') or {}
+        if (item.get('status') != 'sent' or not item.get('message_id') or item.get('withdrawn_at')
+                or not withdrawn_keeper_price(row)):
+            continue
+        body = (f"WITHDRAWN · Goalkeeper saves\n\n{row['home_team']} v {row['away_team']}\n"
+                f"{row['goalkeeper']} · {row['side'].title()} {row['line']} saves\n"
+                f"The Bet365 odds of {float(row['odds_decimal']):.2f} were not verified for this line. "
+                "Disregard the pick. It is excluded from the paper record.")
+        try:
+            response = requests.post(f'https://api.telegram.org/bot{bot}/editMessageText',
+                json={'chat_id':chat, 'message_id':item['message_id'], 'text':body},timeout=15)
+            payload = response.json()
+            result = payload.get('result') or {}
+            acknowledged = (payload.get('ok') and result.get('message_id') == item['message_id']
+                            and result.get('text') == body)
+            already_edited = (response.status_code == 400 and 'message is not modified'
+                              in str(payload.get('description','')).lower())
+            if not (acknowledged or already_edited):
+                failures += 1
+                continue
+        except (requests.RequestException,ValueError,TypeError,AttributeError):
+            failures += 1
+            continue
+        item.update(withdrawn_at=datetime.now(timezone.utc).isoformat(),withdrawal_reason=REGIONAL_INCIDENT)
+        save()
+    return failures
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--prepare',action='store_true');p.add_argument('--send',action='store_true');p.add_argument('--state',type=Path,default=STATE);p.add_argument('--ledger',type=Path,default=LEDGER);p.add_argument('--report',type=Path,default=REPORT);p.add_argument('--candidates',type=Path,default=CANDIDATES);a=p.parse_args()
     if a.prepare == a.send: p.error('Choose exactly one of --prepare or --send')
@@ -254,7 +285,7 @@ def main():
         coverage = json.loads((a.candidates.parent/'gk-saves-capture-status.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
         coverage = {}
-    failed=0;sent=0
+    failed=withdraw_disputed_alerts(state['signals'],bot,chat,save);sent=0
     for key, item in list(state['signals'].items()):
         if item.get('status')!='claimed' or item.get('run_token')!=token: continue
         if not eligible(item['signal'],datetime.now(timezone.utc)):
