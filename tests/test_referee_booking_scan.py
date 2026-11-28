@@ -78,6 +78,60 @@ class BookingTests(unittest.TestCase):
         with self.assertRaises(watch.Missing):
             watch.referee_sample(reader,{"id":"ref"},date(2026,11,27))
 
+    def test_exact_year_boundary_and_resumable_referee_probes(self):
+        cutoff=self.now.date()-timedelta(days=365)
+        dates=[self.now.date()-timedelta(days=10*i+1) for i in range(10)]+[
+               cutoff-timedelta(days=i+1) for i in range(40)]
+        class Api:
+            def read(_,name,args):
+                n=args["recentGames"]
+                rows=[dict(kickoff=str(d),yellowCards=4,matchId=str(i)) for i,d in enumerate(dates[:min(n,10)])]
+                return {"profile":{"data":{"id":"ref"}},"record":{"recentGames":{"totals":{"games":n,"yellowCards":4*n},
+                    "context":f"{dates[n-1]} to {dates[0]} · newest 10 listed","games":rows}}}
+        reader=watch.Reads(Api())
+        cache=watch.RefereeReads(reader)
+        result=watch.referee_sample(cache,{"id":"ref"},self.now.date())
+        self.assertEqual((result["games"],result["yellows"]),(10,40))
+        second=watch.Reads(Mock())
+        self.assertEqual(watch.referee_sample(watch.RefereeReads(second,cache.responses),{"id":"ref"},self.now.date()),result)
+        self.assertEqual(second.calls,0)
+
+    def test_batch_predicted_elevens_require_exact_identity_and_both_teams(self):
+        rows=[dict(matchId=self.game["id"],matchTime=int(datetime.fromisoformat(self.game["ko"]).timestamp()),
+                   homeTeamName="Home",awayTeamName="Away",teamId=s,teamName=s,playerId=f"{s}{i}",predictionType="predicted")
+              for s in ("Home","Away") for i in range(11)]
+        api=Mock()
+        api.read.return_value={"players":{"pagination":{"hasNextPage":False},"data":rows}}
+        result=watch.expected_elevens(watch.Reads(api),[self.game])
+        self.assertEqual(result["abc"]["away"]["status"],"predicted")
+        rows[-1]["matchTime"]+=1
+        self.assertEqual(watch.expected_elevens(watch.Reads(api),[self.game]),{})
+
+    def test_recovery_skips_started_verified_and_below_minimum(self):
+        report=self.report()
+        report.update(reads=216,readsByTool={},started=self.now.isoformat())
+        other=dict(self.game,appointment={"id":"ref","name":"Ref"})
+        report["fixtures"].extend([dict(other,status="insufficient dated referee history"),
+                                   dict(other,status="referee dates need verification",ko=(self.now-timedelta(hours=1)).isoformat()),
+                                   dict(other,id="new",status="getReferee unavailable (RuntimeError)")])
+        api=Mock()
+        api.read.side_effect=[{"players":{"data":[],"pagination":{"hasNextPage":False}}},
+                              {"profile":{"data":{"id":"ref"}},"record":{"recentGames":{"totals":{"games":20,"yellowCards":60},
+                               "context":f"{self.now.date()} to {self.now.date()}"}}}]
+        watch.recover_lookups(watch.Reads(api),report,Mock())
+        self.assertEqual(report["reads"],218)
+        self.assertEqual(report["lookupRecovery"]["handled"],["new"])
+        self.assertEqual(report["fixtures"][-1]["status"],"below referee threshold")
+
+    def test_no_delivery_for_improved_coverage_without_new_selection(self):
+        report=dict(self.report(),screenVersion=2,completed="later",lookupRecovery={"done":True})
+        folder=f"{watch.PREFIX}/{report['day']}"
+        store=Memory()
+        store.put(folder+"/delivery.json",{"state":"sent","message_id":123,"digestVersion":watch.DIGEST_VERSION,
+                                        "reportCompleted":"earlier","selection":[]})
+        with patch.object(watch,"telegram_private",side_effect=AssertionError):
+            watch.deliver(store,report,self.now)
+
     def test_core_duplicate_and_reserves(self):
         reader=Mock()
         def fake(name, **args):
