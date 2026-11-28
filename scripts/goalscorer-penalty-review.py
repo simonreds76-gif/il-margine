@@ -155,7 +155,7 @@ def load_context_rows(paths: Iterable[str]) -> List[dict]:
 
 
 def _review_priority(review_type: str) -> str:
-    if review_type in {"backup_jump_with_primary_available", "unranked_taker", "multiple_penalties_split"}:
+    if review_type in {"backup_jump_with_primary_available", "ranked_taker_bypassed_on_pitch", "unranked_taker", "multiple_penalties_split"}:
         return "high"
     if review_type in {"expected_backup_shift", "needs_manual_review"}:
         return "medium"
@@ -208,6 +208,8 @@ def _build_editorial_note(
         context_bits.append("Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.")
     elif review_type == "backup_jump_with_primary_available":
         context_bits.append("Strong review flag: a ranked backup took it while the primary still looked available.")
+    elif review_type == "ranked_taker_bypassed_on_pitch":
+        context_bits.append("A ranked backup took the penalty with a higher-ranked taker confirmed on the pitch.")
     elif review_type == "unranked_taker":
         context_bits.append("Strong review flag: the taker was not in the tracked top three.")
     elif review_type == "multiple_penalties_split":
@@ -246,10 +248,15 @@ def _classify_review_type(
     if actual_role in {"secondary", "tertiary"}:
         pitch = context.get("_penalty_pitch_status") or {}
         higher_slots = HIERARCHY_SLOTS[:HIERARCHY_SLOTS.index(actual_role)]
-        if (str(pitch.get(actual_role, "")).startswith("Yes -")
-                and all(not context.get(slot) or str(pitch.get(slot, "")).startswith("No -")
-                        for slot in higher_slots)):
-            return "expected_backup_held"
+        if pitch:
+            if not str(pitch.get(actual_role, "")).startswith("Yes -"):
+                return "needs_manual_review"
+            statuses = [str(pitch.get(slot, "")) for slot in higher_slots if context.get(slot)]
+            if any(status.startswith("Yes -") for status in statuses):
+                return "ranked_taker_bypassed_on_pitch"
+            if statuses and all(status.startswith("No -") for status in statuses):
+                return "expected_backup_held"
+            return "needs_manual_review"
         if actual_role == active_slot or not primary_available:
             return "expected_backup_shift"
         return "backup_jump_with_primary_available"

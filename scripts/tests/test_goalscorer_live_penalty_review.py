@@ -174,6 +174,23 @@ class GoalscorerLivePenaltyReviewTests(unittest.TestCase):
         self.assertEqual(merged["primary"], "Matchday Taker")
         self.assertEqual(merged["secondary"], "Filed Secondary")
 
+    def test_confirmed_players_at_the_penalty_override_the_prematch_projection(self):
+        classify = PENALTY_REVIEW["_classify_review_type"]
+        context = {"primary": "Julián Álvarez", "secondary": "Alejandro Grimaldo", "tertiary": "Alexander Sørloth",
+                   "active_slot_pre_match": "secondary", "primary_lineup_status": "unknown"}
+        cases = [
+            ("secondary", ["Yes - started", "Yes - started", "No - bench"], "ranked_taker_bypassed_on_pitch"),
+            ("secondary", ["No - bench", "Yes - started", "No - bench"], "expected_backup_held"),
+            ("secondary", ["Unknown - event order", "Yes - started", "No - bench"], "needs_manual_review"),
+            ("tertiary", ["No - bench", "Yes - started", "Yes - bench, on 81'"], "ranked_taker_bypassed_on_pitch"),
+        ]
+        for role, statuses, expected in cases:
+            with self.subTest(role=role, statuses=statuses):
+                ctx = dict(context, _penalty_pitch_status=dict(zip(("primary", "secondary", "tertiary"), statuses)))
+                self.assertEqual(classify(context=ctx, actual_role=role, distinct_takers_in_match=1), expected)
+                self.assertEqual(classify(context=ctx, actual_role=role, distinct_takers_in_match=2), "multiple_penalties_split")
+        self.assertEqual(PENALTY_REVIEW["_review_priority"]("ranked_taker_bypassed_on_pitch"), "high")
+
     def test_tracked_primary_holds_without_lineup_context(self):
         classify = PENALTY_REVIEW["_classify_review_type"]
         context = {
