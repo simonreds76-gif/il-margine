@@ -23,6 +23,17 @@ PENALTY_REVIEW = runpy.run_path(
 
 
 class GoalscorerLivePenaltyReviewTests(unittest.TestCase):
+    def test_calendar_matches_include_season_groups_and_respect_parent(self):
+        calendar = {"leagues": [
+            {"id": 1000005083, "primaryId": 54, "matches": [{"id": 5881241}]},
+            {"id": 1000006325, "primaryId": 53, "matches": [{"id": 2}]},
+            {"id": 47, "matches": [{"id": 3}]},
+            {"id": 54, "primaryId": 999, "matches": [{"id": 4}]},
+        ]}
+        for league, match in [(54, 5881241), (53, 2), (47, 3)]:
+            with self.subTest(league=league):
+                self.assertEqual(MODULE._calendar_matches(calendar, league), [{"id": match}])
+
     def test_full_player_name_matches_across_accents_and_special_letters(self):
         for display, feed in [("Martin Odegaard", "Martin Ødegaard"), ("Enzo Le Fee", "Enzo Le Fée"), ("Lukasz Skorupski", "Łukasz Skorupski"), ("Milutin Osmajic", "Milutin Osmajić")]:
             with self.subTest(display=display):
