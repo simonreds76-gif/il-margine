@@ -1,7 +1,7 @@
 """List the leading foul committers in upcoming matches assigned to high-booking referees."""
 import argparse
 import json
-from collections import Counter
+from collections import Counter, deque
 from datetime import date, datetime, time, timedelta, timezone
 from math import isfinite, sqrt
 import os
@@ -23,6 +23,78 @@ PREFIX = "referee-bookings/v1"
 SCREEN_VERSION = 2
 DIGEST_VERSION = 3
 DAILY_READ_LIMIT = 300
+UNPRICED = "no fresh player booking odds returned"
+MARKET_UNKNOWN = "player booking market check incomplete"
+
+
+def booking_query(reader, games, page, players=None):
+    filters = {"players":players,"lineupFilterType":"predicted"} if players is not None else {
+        "lineupFilterType":"all","sortColumn":"oddsValue","sortDirection":"desc"}
+    return reader.read("getPropScreener", games=games, statTypes=["yellowCards"], type="over",
+                       hitRateFrom=0, hitRateTo=100, oddsFrom=1.01, oddsTo=1000, includeStale=False,
+                       useSupersub=False, pageSize=40, page=page, **filters)
+
+
+def priced_booking(row):
+    odds, book = row.get("bestOdds"), row.get("bestBookmakerName")
+    return ((row.get("statType"),row.get("oddsType"),row.get("line")) == ("yellowCards","over",0.5)
+            and bool(identity(row.get("playerId"))) and type(odds) in (int,float)
+            and isfinite(odds) and odds>1 and isinstance(book,str) and bool(book.strip()))
+
+
+def screen_markets(reader, fixtures):
+    """Find a named bookmaker and a player booking price before doing any individual research."""
+    upcoming = [f for f in fixtures if not f.get("carried") and datetime.fromisoformat(f["ko"])>datetime.now(UTC)]
+    end = reader.calls + (reader.max_reads-reader.calls)//2
+    queue = deque()
+    for i in range(0,len(upcoming),10):
+        batch = {identity(f["id"]):f for f in upcoming[i:i+10]}
+        for f in batch.values():
+            f["bookingMarket"] = "unknown"
+        queue.append((batch,1,set(),None))
+    while queue and not reader.stopped and reader.calls<end and monotonic()<reader.deadline:
+        batch,page,seen,total = queue.popleft()
+        try:
+            doc = booking_query(reader,[f["id"] for f in batch.values()],page)
+            rows, info = doc.get("data"), doc.get("pagination") or {}
+            count = info.get("totalCount")
+            if (not isinstance(rows,list) or info.get("currentPage")!=page or type(count) is not int or count<0
+                    or type(info.get("hasNextPage")) is not bool or (total is not None and count!=total)):
+                continue
+            valid = True
+            before = len(seen)
+            for item in rows:
+                row = {**(doc.get("everyRow") or {}),**item}
+                f = batch.get(identity(row.get("matchId")))
+                if not f or not identity(row.get("playerId")) or not row.get("statType") or not row.get("oddsType") or row.get("line") is None:
+                    valid = False
+                    continue
+                key = (identity(row["matchId"]),identity(row["playerId"]),row["statType"],row["oddsType"],row["line"])
+                seen.add(key)
+                if priced_booking(row):
+                    if norm(row.get("teamName")) not in (norm(f["home"]),norm(f["away"])):
+                        valid = False
+                        continue
+                    f["bookingMarket"] = "priced"
+            if not valid or all(f["bookingMarket"]=="priced" for f in batch.values()):
+                continue
+            if info["hasNextPage"] and rows and len(seen)<count:
+                remaining = {k:f for k,f in batch.items() if f["bookingMarket"]!="priced"}
+                if len(remaining)<len(batch):
+                    queue.append((remaining,1,set(),None))
+                elif len(seen)>before:
+                    queue.append((batch,page+1,seen,count))
+            elif not info["hasNextPage"] and len(seen)==count:
+                for f in batch.values():
+                    if f["bookingMarket"]!="priced":
+                        f["bookingMarket"] = "unpriced"
+        except (Missing,KeyError,TypeError,ValueError):
+            continue
+    for f in upcoming:
+        if f["bookingMarket"]!="priced":
+            f["status"] = UNPRICED if f["bookingMarket"]=="unpriced" else MARKET_UNKNOWN
+        elif f.get("status") in (UNPRICED,MARKET_UNKNOWN):
+            f["status"] = "priced fixture awaiting referee review"
 
 
 class Missing(Exception):
@@ -389,6 +461,7 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
     for key, prior in old.items():
         if key not in discovered:
             fixtures.append(dict(prior, status="absent from current fixture list", carried=True))
+    screen_markets(reader,fixtures)
     contexts, refine, qualified = {}, [], []
     cache = RefereeReads(reader)
     def classify(f, ref_reader):
@@ -404,7 +477,7 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
 
     for f in fixtures:
         try:
-            if f.get("carried"):
+            if f.get("carried") or f.get("status") in (UNPRICED, MARKET_UNKNOWN):
                 continue
             if datetime.fromisoformat(f["ko"]) <= now:
                 raise Missing("kickoff passed")
@@ -499,7 +572,7 @@ def use_remaining(reader,report):
         if datetime.fromisoformat(f["ko"])<=now or f["status"]!="reviewed":
             continue
         for p in f["players"]:
-            if not p.get("cards") and "unavailable" in p.get("historyStatus",""):
+            if p.get("cardPrice") and not p.get("cards") and "unavailable" in p.get("historyStatus",""):
                 try:
                     p["cards"]=card_record(reader,p,now)
                     p.pop("historyStatus",None)
@@ -539,15 +612,20 @@ def recover_lookups(reader, report, checkpoint):
     reader.by_tool.update(report["readsByTool"])
     probes = RefereeReads(reader,report.setdefault("refProbes",{}))
     work = report.setdefault("lookupRecovery", {"done":False,"handled":[]})
+    reviewed_at_start = [f for f in report["fixtures"] if f.get("status")=="reviewed" and f.get("bookingMarket")=="priced"]
     def save():
         report.update(reads=reader.calls,readsByTool=dict(reader.by_tool),completed=datetime.now(UTC).isoformat())
         checkpoint(report)
-    pending = [f for f in report["fixtures"] if f.get("appointment") and
+    pending = [f for f in report["fixtures"] if not f.get("carried") and
                f.get("status") not in ("reviewed","below referee threshold","insufficient dated referee history")
                and f["id"] not in work["handled"] and datetime.fromisoformat(f["ko"])>datetime.now(UTC)]
-    if "elevens" not in work:
+    if not work.get("marketChecked"):
+        screen_markets(reader,[f for f in pending if f.get("bookingMarket")!="priced"])
+        pending = [f for f in pending if f.get("bookingMarket")=="priced"]
         work["elevens"] = expected_elevens(reader,pending)
+        work["marketChecked"] = True
         save()
+    pending = [f for f in pending if f.get("bookingMarket")=="priced"]
     elevens = work["elevens"]
     pending.sort(key=lambda f:(identity(f["id"]) not in elevens, not bool(f.get("refSample")),
                                not f["core"], -(f.get("indexYellows") or 0), f["ko"]))
@@ -557,6 +635,13 @@ def recover_lookups(reader, report, checkpoint):
         if datetime.fromisoformat(f["ko"])<=datetime.now(UTC):
             continue
         try:
+            contexts = {}
+            if not f.get("appointment") or f.get("appointmentConflict"):
+                data,ref = match_context(reader,f)
+                contexts[identity(f["id"])] = data
+                if identity((f.get("appointment") or {}).get("id")) != identity(ref["id"]):
+                    f.pop("refSample",None)
+                f.update(appointment=ref,referee=ref["name"])
             sample = f.get("refSample")
             if sample is None:
                 sample = f["refSample"] = referee_sample(probes,f["appointment"],day)
@@ -566,12 +651,14 @@ def recover_lookups(reader, report, checkpoint):
                 f["status"] = "below referee threshold"
             else:
                 f["status"] = "qualified referee"
-                finish_screen(reader,day,False,[f],[],{},report["started"],None,stage="referees",elevens=elevens)
+                finish_screen(reader,day,False,[f],[],contexts,report["started"],None,stage="referees",elevens=elevens)
         except (Missing,KeyError,TypeError,ValueError) as exc:
             f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
         work["handled"].append(f["id"])
         save()
-    work.update(done=True,stop=reader.stopped or ("daily read limit" if reader.calls>=reader.max_reads else
+    if not reader.stopped and reader.calls<reader.max_reads and monotonic()<reader.deadline:
+        check_cards(reader,reviewed_at_start,missing_only=True)
+    work.update(done=True,stop=reader.stopped or ("edition read ceiling" if reader.calls>=reader.max_reads else
                 "time limit" if monotonic()>=reader.deadline else "upcoming lookups complete"))
     save()
     return report
@@ -582,26 +669,23 @@ def booking_odds(reader, batch):
     page = 1
     wanted = {(identity(f["id"]), identity(p["id"])):(f,p) for f,p in batch}
     while True:
-        doc = reader.read("getPropScreener", games=list(dict.fromkeys(f["id"] for f,p in batch)),
-                          players=list(dict.fromkeys(p["id"] for f,p in batch)), statTypes=["yellowCards"],
-                          type="over", hitRateFrom=0, hitRateTo=100, oddsFrom=1.01, oddsTo=1000,
-                          includeStale=False, useSupersub=False, lineupFilterType="predicted", pageSize=40, page=page)
+        doc = booking_query(reader,list(dict.fromkeys(f["id"] for f,p in batch)),page,
+                            list(dict.fromkeys(p["id"] for f,p in batch)))
         info=doc.get("pagination",{})
         if info.get("currentPage")!=page or not isinstance(doc.get("data"),list):
             raise Missing("booking odds response incomplete")
         for item in doc["data"]:
             row={**(doc.get("everyRow") or {}),**item}
             key=identity(row.get("matchId")),identity(row.get("playerId"))
-            if key not in wanted or (row.get("statType"),row.get("oddsType"),row.get("line"))!=("yellowCards","over",0.5):
+            if key not in wanted or not priced_booking(row):
                 continue
             f,p=wanted[key]
             if (norm(row.get("teamName",""))!=norm(p["team"]) or norm(row.get("playerName",""))!=norm(p["player"])
                     or (row.get("inPredictedLineup") is False and not row.get("inConfirmedLineup"))):
                 continue
             odds,book=row.get("bestOdds"),row.get("bestBookmakerName")
-            if type(odds) in (float,int) and isfinite(odds) and odds>1 and isinstance(book,str) and book.strip():
-                if key not in prices or odds>prices[key]["odds"]:
-                    prices[key]=dict(odds=odds,book=book,observed=datetime.now(UTC).isoformat())
+            if key not in prices or odds>prices[key]["odds"]:
+                prices[key]=dict(odds=odds,book=book,observed=datetime.now(UTC).isoformat())
         if info.get("hasNextPage") is False:
             return prices
         if info.get("hasNextPage") is not True or not doc["data"] or page>=5:
@@ -648,9 +732,9 @@ def assess_card(record,price):
     return "possible value" if lower>required else "uncertain edge"
 
 
-def check_cards(reader,fixtures):
+def check_cards(reader,fixtures,missing_only=False):
     candidates=[(f,p) for f in fixtures if f.get("status")=="reviewed" and datetime.fromisoformat(f["ko"])>datetime.now(UTC)
-                for p in f["players"]]
+                for p in f["players"] if not missing_only or not p.get("cardPrice")]
     # When coverage runs out, start with the strongest foul records.
     candidates.sort(key=lambda row:(-row[1]["perGame"],row[0]["ko"],row[1]["id"]))
     for start in range(0,len(candidates),12):
@@ -665,8 +749,14 @@ def check_cards(reader,fixtures):
             p["cardPrice"]=prices.get((identity(f["id"]),identity(p["id"])))
             p["priceStatus"]="checked" if p["cardPrice"] else missing_price
     for f,p in candidates:
+        if not p.get("cardPrice"):
+            p["historyStatus"]="history check deferred until booking odds are available"
+            p["cardAssessment"]="incomplete"
+            continue
         try:
-            p["cards"]=card_record(reader,p,datetime.now(UTC))
+            if not p.get("cards"):
+                p["cards"]=card_record(reader,p,datetime.now(UTC))
+            p.pop("historyStatus",None)
         except (Missing,KeyError,TypeError,ValueError) as exc:
             p["cards"]=None
             p["historyStatus"]=str(exc) if isinstance(exc,Missing) else "yellow-card history incomplete"
@@ -722,8 +812,11 @@ def booking_digest(report, now, heading, details, previous=()):
     no_odds = sum(not p.get("cardPrice") for p in players)
     no_history = sum(not p.get("cards") for p in players)
     gaps = Counter(fixture_gap(f["status"]) for f in report["fixtures"]
-                   if f["status"] not in ("reviewed", "below referee threshold","insufficient dated referee history"))
+                   if f["status"] not in ("reviewed", "below referee threshold","insufficient dated referee history",UNPRICED,MARKET_UNKNOWN))
     summary = [*heading]
+    markets=Counter(f["bookingMarket"] for f in report["fixtures"] if "bookingMarket" in f)
+    if markets:
+        summary.append(f"Booking markets · {markets['priced']} priced · {markets['unpriced']} without fresh odds · {markets['unknown']} unverified")
     if gaps:
         summary.append("Incomplete fixtures · " + " · ".join(f"{n} {why}" for why, n in sorted(gaps.items())))
     summary.extend([f"{checked}/{len(players)} foul leaders had both booking history and odds · {len(rows)} selections",
@@ -776,9 +869,11 @@ def digest(report, now, previous=()):
     reviewed = statuses["reviewed"]
     below = statuses["below referee threshold"]
     thin = statuses["insufficient dated referee history"]
-    missing = len(report["fixtures"]) - reviewed - below - thin
+    unpriced = statuses[UNPRICED]
+    missing = len(report["fixtures"]) - reviewed - below - thin - unpriced
     history = f" · {thin} below referee sample minimum" if thin else ""
-    coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff{history} · {missing} incomplete"
+    odds_gap = f" · {unpriced} without a priced market" if unpriced else ""
+    coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff{history}{odds_gap} · {missing} incomplete"
     caption = [title, coverage]
     if report["calendarGaps"]:
         caption.append("Calendar coverage incomplete.")
@@ -944,7 +1039,8 @@ def main():
     statuses = Counter(f["status"] for f in report["fixtures"])
     print(f"Private report saved. Fixtures={len(report['fixtures'])}, reviewed={statuses['reviewed']}, "
           f"below={statuses['below referee threshold']}, upcoming_leaders={count}, calendar gaps={len(report['calendarGaps'])}, reads={report['reads']}")
-    if preview and (not report["fixtures"] or not any(f.get("refSample") for f in report["fixtures"])):
+    if preview and (not report["fixtures"] or (not any(f.get("refSample") for f in report["fixtures"])
+                        and not all(f.get("bookingMarket")=="unpriced" for f in report["fixtures"]))):
         raise RuntimeError("Rehearsal could not verify a dated referee record")
 
 
