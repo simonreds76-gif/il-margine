@@ -21,6 +21,7 @@ MIN_YELLOWS = 4.0
 MIN_MINUTES = 270
 PREFIX = "referee-bookings/v1"
 SCREEN_VERSION = 2
+DIGEST_VERSION = 3
 
 
 class Missing(Exception):
@@ -553,14 +554,72 @@ def check_cards(reader,fixtures):
         p["cardAssessment"]=assess_card(p["cards"],p["cardPrice"])
 
 
+def estimated_ev(player):
+    cards = player["cards"]
+    return player["cardPrice"]["odds"] * cards["booked"] / cards["games"] - 1
+
+
+def reviewed_players(report):
+    return [(p, f) for f in report["fixtures"] if f.get("status") == "reviewed" for p in f.get("players", [])]
+
+
 def shortlist(report,now):
-    pairs=[(p,f) for f in report["fixtures"] if f.get("status")=="reviewed" and datetime.fromisoformat(f["ko"])>now
-           for p in f.get("players",[])]
+    pairs = [(p, f) for p, f in reviewed_players(report) if datetime.fromisoformat(f["ko"]) > now]
     if report.get("screenVersion",1)<2:
         return sorted(pairs,key=lambda x:(-x[0]["perGame"],-x[0]["per90"],-x[0]["minutes"],x[1]["ko"],x[0]["id"]))[:3]
     return sorted((x for x in pairs if x[0].get("cardAssessment")=="possible value"),
-                  key=lambda x:(-(x[0]["cards"]["booked"]/x[0]["cards"]["games"]-1/x[0]["cardPrice"]["odds"]),
-                                -x[0]["perGame"],x[1]["ko"],x[0]["id"]))[:3]
+                  key=lambda x:(-estimated_ev(x[0]), -x[0]["perGame"], x[1]["ko"], x[1]["id"], x[0]["id"]))
+
+
+def fixture_gap(status):
+    reason = status.lower()
+    if "referee" in reason:
+        return "referee evidence"
+    if "lineup" in reason or " xi" in reason:
+        return "lineups"
+    return "other fixture gaps"
+
+
+def display_reason(reason):
+    return re.sub(r"\bget[A-Z][a-zA-Z]+\b", "Lookup", reason)
+
+
+def ranked_row(rank, player, fixture):
+    cards, price = player["cards"], player["cardPrice"]
+    kickoff = datetime.fromisoformat(fixture["ko"]).astimezone(UK)
+    return (f"{rank}. {player['player']} to be booked · {price['odds']:.2f} {price['book']}\n"
+            f"{fixture['home']} v {fixture['away']} · {kickoff:%H:%M UK} · {player['lineup']} XI\n"
+            f"Booked {cards['booked']}/{cards['games']} ({cards['booked']/cards['games']:.0%}) · "
+            f"break-even {1/price['odds']:.1%} · est. EV {estimated_ev(player):+.1%}")
+
+
+def booking_digest(report, now, heading, details):
+    selected = shortlist(report, now)
+    rows = [ranked_row(i, p, f) for i, (p, f) in enumerate(selected, 1)]
+    players = [p for p, _ in reviewed_players(report)]
+    checked = sum(bool(p.get("cards") and p.get("cardPrice")) for p in players)
+    no_odds = sum(not p.get("cardPrice") for p in players)
+    no_history = sum(not p.get("cards") for p in players)
+    gaps = Counter(fixture_gap(f["status"]) for f in report["fixtures"]
+                   if f["status"] not in ("reviewed", "below referee threshold"))
+    summary = [*heading]
+    if gaps:
+        summary.append("Incomplete fixtures · " + " · ".join(f"{n} {why}" for why, n in sorted(gaps.items())))
+    summary.extend([f"{checked}/{len(players)} foul leaders had both booking history and odds · {len(rows)} upcoming passed",
+                    f"{no_odds} without verified odds · {no_history} without verified booking history",
+                    "Estimated EV uses the recent booking rate at the listed odds."])
+    footer = "Full fixture and player breakdown attached."
+    caption = "\n".join(summary)
+    for i, row in enumerate(rows, 1):
+        suffix = footer if i == len(rows) else f"All {len(rows)} ranked selections and coverage in the attachment."
+        proposed = caption + "\n\n" + row
+        if len((proposed + "\n\n" + suffix).encode("utf-16-le")) // 2 > 1024:
+            footer = f"All {len(rows)} ranked selections and coverage in the attachment."
+            break
+        caption = proposed
+    if not rows:
+        caption += "\nNo upcoming booking passed the value screen."
+    return caption + "\n\n" + footer, "\n\n".join(["\n".join(summary), *rows, details]), len(rows)
 
 
 def digest(report, now):
@@ -571,7 +630,7 @@ def digest(report, now):
         kickoff = datetime.fromisoformat(fixture["ko"])
         statuses[fixture["status"]] += 1
         details.extend(["", f"{kickoff.astimezone(UK):%a %H:%M UK} · {fixture['league']} · "
-                        f"{fixture['home']} v {fixture['away']}", fixture["status"]])
+                        f"{fixture['home']} v {fixture['away']}", display_reason(fixture["status"])])
         sample = fixture.get("refSample")
         if sample:
             details.append(f"{fixture['referee']} · {sample['yellows']} yellows in {sample['games']} matches "
@@ -596,23 +655,11 @@ def digest(report, now):
     reviewed = statuses["reviewed"]
     below = statuses["below referee threshold"]
     missing = len(report["fixtures"]) - reviewed - below
-    coverage = f"{reviewed} matches reviewed · {below} below referee cutoff · {missing} incomplete"
+    coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff · {missing} incomplete"
     caption = [title, coverage]
     if report["calendarGaps"]:
         caption.append("Calendar coverage incomplete.")
-    if current:
-        selected = shortlist(report,now)
-        checked = sum(bool(p.get("cards") and p.get("cardPrice")) for p,_ in leaders)
-        caption.append(f"{checked}/{len(leaders)} foul leaders with yellow-card history and odds.")
-        for p,f in selected:
-            c,price=p["cards"],p["cardPrice"]
-            caption.extend(["",f"{p['player']} to be booked · {price['odds']:.2f} {price['book']}",
-                            f"{f['home']} v {f['away']} · {datetime.fromisoformat(f['ko']).astimezone(UK):%H:%M} UK",
-                            f"{c['booked']}/{c['games']} booked · {c['perAppearance']:.2f} yellows/app · odds imply {100/price['odds']:.1f}%",
-                            f"{p['perGame']:.2f} fouls/app · ref {f['refSample']['mean']:.2f} yellows/game · {p['lineup']} XI"])
-        if not selected:
-            caption.append("No booking passed the value screen.")
-    elif not leaders:
+    if not current and not leaders:
         caption.append("No upcoming player foul leaders with verified data.")
     for player, fixture in ([] if current else leaders[:3]):
         kickoff = datetime.fromisoformat(fixture["ko"]).astimezone(UK)
@@ -621,17 +668,16 @@ def digest(report, now):
                         f"({player['perGame']:.2f}/game)",
                         f"{fixture['home'][:28]} v {fixture['away'][:28]} · {kickoff:%H:%M UK} · {player['lineup']} XI",
                         f"Ref {fixture['referee'][:35]} · {sample['mean']:.2f} yellows/game ({sample['games']} games)"])
-    caption.append("\nFull match-by-match list attached.")
     if current:
         details.extend(["","Booking prices and player records",
                         "Last 20 club appearances with minutes. A booking is one or more yellows. Odds are the best returned for that player at over 0.5 with stale markets excluded (12-hour provider window).",
                         "Possible value is a historical screen: at least ten appearances, five starts, both booking rates above the odds-implied chance and the one-sided 90% Wilson lower bound for appearances also above it. It is not a calibrated match probability."])
-        for p,f in leaders:
+        for p, f in reviewed_players(report):
             c,price=p.get("cards"),p.get("cardPrice")
             rec=(f"{c['cards']} yellows in {c['games']} appearances ({c['perAppearance']:.2f}/app); "
                  f"booked in {c['booked']}/{c['games']} appearances and {c['bookedStarts']}/{c['starts']} starts"
-                 if c else p.get("historyStatus","history unavailable"))
-            market=(f"{price['odds']:.2f} {price['book']} ({100/price['odds']:.1f}% implied)" if price else p.get("priceStatus","odds unavailable"))
+                 if c else display_reason(p.get("historyStatus","history unavailable")))
+            market=(f"{price['odds']:.2f} {price['book']} ({100/price['odds']:.1f}% implied)" if price else display_reason(p.get("priceStatus","odds unavailable")))
             details.append(f"{f['home']} v {f['away']} · {p['player']} · {rec} · {market} · {p.get('cardAssessment','unchecked')}")
     body = [title, coverage,
             f"Referee screen: at least {MIN_YELLOWS:.1f} yellow cards per match in {MIN_REF_GAMES}+ dated games "
@@ -639,9 +685,12 @@ def digest(report, now):
             f"Up to three likely starters per match, ranked across both teams by season fouls committed per appearance. "
             f"Minimum {MIN_MINUTES} minutes and three appearances. Ties use fouls per 90, then minutes.",
             "Coverage includes the five major domestic leagues and other senior fixtures listed with a referee appointment.",
-            "Calendar gaps: " + ("; ".join(report["calendarGaps"]) or "none identified in the checked lists"),
+            "Calendar gaps: " + ("; ".join(map(display_reason,report["calendarGaps"])) or "none identified in the checked lists"),
             *details]
-    return "\n".join(caption), "\n".join(body)+"\n", len(selected) if current else len(leaders)
+    if current:
+        return booking_digest(report, now, caption, "\n".join(body[2:])+"\n")
+    caption.append("\nFull match-by-match list attached.")
+    return "\n".join(caption), "\n".join(body)+"\n", len(leaders)
 
 
 def deliver(store, report, now):
@@ -650,19 +699,13 @@ def deliver(store, report, now):
     key = f"{PREFIX}/{report['day']}/delivery.json"
     previous = store.get(key)
     if previous and previous.get("state") == "sent":
-        original = store.get(f"{PREFIX}/{report['day']}/original.json")
-        if not original or original.get("screenVersion",1)==report.get("screenVersion",1):
+        if report.get("screenVersion", 1) < 2:
             return
-        selection = lambda rep,at: [[f["id"],p["id"]] for p,f in shortlist(rep,at)]
-        before = selection(original,datetime.fromisoformat(previous["at"]))
-        after = selection(report,now)
         edit_key=f"{PREFIX}/{report['day']}/booking-amendment.json"
-        receipt=store.get(edit_key) or {}
-        comparable = any(p.get("cards") and p.get("cardPrice") for f in report["fixtures"] for p in f.get("players",[]))
-        displayed=receipt.get("selection",before)
-        if (not comparable or displayed==after or
-                receipt.get("reportCompleted")==report.get("completed") and receipt.get("state")=="edited"):
+        receipt=store.get(edit_key) or previous
+        if receipt.get("digestVersion")==DIGEST_VERSION and receipt.get("reportCompleted")==report.get("completed"):
             return
+        after = [[f["id"], p["id"]] for p,f in shortlist(report,now)]
         caption,body,_=digest(report,now)
         endpoint,chat=telegram_private()
         mid=previous["message_id"]
@@ -673,8 +716,8 @@ def deliver(store, report, now):
         result=msg.get("result") or {}
         if not msg.get("ok") or result.get("message_id")!=mid or str((result.get("chat") or {}).get("id"))!=chat:
             raise RuntimeError("Original digest edit not acknowledged")
-        store.put(edit_key,{"state":"edited","selection":after,"at":now.isoformat(),"message_id":mid,
-                            "reportCompleted":report.get("completed")})
+        save_report(store,edit_key,{"state":"edited","selection":after,"at":now.isoformat(),"message_id":mid,
+                                  "digestVersion":DIGEST_VERSION,"reportCompleted":report.get("completed")})
         return
     caption, body, _ = digest(report, now)
     endpoint, chat = telegram_private()
@@ -688,7 +731,9 @@ def deliver(store, report, now):
     msg = payload(response)
     if not msg.get("ok") or not msg.get("result",{}).get("message_id"):
         raise RuntimeError("Digest delivery not acknowledged")
-    store.put(key, {"state":"sent","at":now.isoformat(),"message_id":msg["result"]["message_id"]})
+    save_report(store,key, {"state":"sent","at":now.isoformat(),"message_id":msg["result"]["message_id"],
+                            "digestVersion":DIGEST_VERSION if report.get("screenVersion",1)>=2 else 1,
+                            "reportCompleted":report.get("completed")})
 
 
 def save_report(store,key,value,replace=True):
