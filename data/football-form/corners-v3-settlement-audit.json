@@ -1,81 +1,81 @@
 {
-  "run_at": "2026-11-27T18:17:24Z",
+  "run_at": "2026-11-28T16:59:13Z",
   "model": "corners-v3-shadow",
-  "total_bets": 285,
+  "total_bets": 290,
   "settled_this_run": 0,
   "total_settled": 261,
-  "total_pending": 24,
+  "total_pending": 29,
   "pending_breakdown": {
-    "future": 23,
-    "live": 0,
-    "stale": 0,
+    "future": 20,
+    "live": 5,
+    "stale": 3,
     "old_stale": 1,
     "unknown": 0
   },
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-11-22",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 90,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 7,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-11-27",
-      "snapshot_path": "data/results-snapshot/2026-11-27.json"
+      "snapshot_date": "2026-11-28",
+      "snapshot_path": "data/results-snapshot/2026-11-28.json"
     },
     "epl": {
       "football_data_latest": "2026-11-23",
-      "lag_days": 4,
+      "lag_days": 5,
       "football_data_count": 110,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
       "api_football_requests_used": 4,
-      "api_football_requests_remaining_after_league": 4,
+      "api_football_requests_remaining_after_league": 3,
       "api_football_error": null,
-      "api_football_max_requests": 8,
-      "snapshot_date": "2026-11-27",
-      "snapshot_path": "data/results-snapshot/2026-11-27.json"
+      "api_football_max_requests": 7,
+      "snapshot_date": "2026-11-28",
+      "snapshot_path": "data/results-snapshot/2026-11-28.json"
     },
     "la-liga": {
       "football_data_latest": "2026-11-23",
-      "lag_days": 4,
+      "lag_days": 5,
       "football_data_count": 129,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
       "api_football_requests_used": 3,
-      "api_football_requests_remaining_after_league": 1,
+      "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
-      "api_football_max_requests": 4,
-      "snapshot_date": "2026-11-27",
-      "snapshot_path": "data/results-snapshot/2026-11-27.json"
+      "api_football_max_requests": 3,
+      "snapshot_date": "2026-11-28",
+      "snapshot_path": "data/results-snapshot/2026-11-28.json"
     },
     "ligue-1": {
       "football_data_latest": "2026-11-22",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 99,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 1,
+      "api_football_requests_used": 0,
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
-      "api_football_max_requests": 1,
-      "snapshot_date": "2026-11-27",
-      "snapshot_path": "data/results-snapshot/2026-11-27.json"
+      "api_football_max_requests": 10,
+      "snapshot_date": "2026-11-28",
+      "snapshot_path": "data/results-snapshot/2026-11-28.json"
     },
     "serie-a": {
       "football_data_latest": "2026-11-23",
-      "lag_days": 4,
+      "lag_days": 5,
       "football_data_count": 120,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -85,11 +85,36 @@
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-11-27",
-      "snapshot_path": "data/results-snapshot/2026-11-27.json"
+      "snapshot_date": "2026-11-28",
+      "snapshot_path": "data/results-snapshot/2026-11-28.json"
     }
   },
-  "stale_rows": [],
+  "stale_rows": [
+    {
+      "match": "Nottingham Forest vs Chelsea FC",
+      "league": "epl",
+      "line": "8.5",
+      "side": "under",
+      "kickoff": "2026-11-27T20:00:00Z",
+      "hours_elapsed": 20.99
+    },
+    {
+      "match": "Levante UD vs Racing Santander",
+      "league": "la-liga",
+      "line": "10.5",
+      "side": "under",
+      "kickoff": "2026-11-27T20:00:00Z",
+      "hours_elapsed": 20.99
+    },
+    {
+      "match": "Real Betis Seville vs Rayo Vallecano",
+      "league": "la-liga",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-11-28T13:00:00Z",
+      "hours_elapsed": 3.99
+    }
+  ],
   "old_stale_rows": [
     {
       "match": "Lyon vs Angers",
@@ -97,12 +122,14 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-10-31T19:45:00Z",
-      "hours_elapsed": 646.54
+      "hours_elapsed": 669.24
     }
   ],
   "unknown_rows": [],
   "overridden_rows": [],
-  "warnings": [],
+  "warnings": [
+    "3 stale pending row(s) across 3 fixture(s) (3-48h elapsed)"
+  ],
   "errors": [
     "1 old stale pending row(s) (>=48h elapsed)"
   ],
