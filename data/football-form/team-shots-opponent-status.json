@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-28T16:58:59Z",
+  "generated_at": "2026-11-28T17:49:18Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -7,9 +7,9 @@
   "promotion_gate": "BLOCKED",
   "live_routing": false,
   "prospective": {
-    "signals": 155,
+    "signals": 156,
     "settled": 142,
-    "pending": 12,
+    "pending": 13,
     "pnl_units": -18.251999999999992,
     "roi": -0.1285352112676056,
     "void": 1,
@@ -19,9 +19,9 @@
     "mean_clv": 0.013030472222222221
   },
   "latest_scan": {
-    "scored_rows": 96,
-    "scored_fixtures": 24,
-    "explanation": "48 fresh paired contracts; 96 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=54, stale_price=496. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 18 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 90,
+    "scored_fixtures": 22,
+    "explanation": "45 fresh paired contracts; 90 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=41, stale_price=364. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 18 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
   "settled_this_run": 0,
   "result_source": {
@@ -124,10 +124,10 @@
       "roi": -0.20823076923076922
     },
     "repaired_inputs": {
-      "signals": 30,
+      "signals": 31,
       "settled": 18,
       "void": 0,
-      "pending": 12,
+      "pending": 13,
       "wins": 10,
       "losses": 8,
       "pnl_units": 0.5380000000000005,
@@ -139,8 +139,8 @@
   "age_days": 76,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-11-28T16:58:59.730075+00:00",
-    "base_sha256": "f088f1b7f358b356c8cbf02a4c28467dd3afdcec566f7ab36596d9f4de370bd1",
+    "generated_at": "2026-11-28T17:49:18.172597+00:00",
+    "base_sha256": "96ae15a7ac78b6f1b27e25c819eaa4c06863a6b3d5cf3ec6323bf0a0a5a05f9a",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44286,
     "prediction_rows": 44280,
