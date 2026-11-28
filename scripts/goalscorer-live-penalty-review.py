@@ -648,6 +648,15 @@ def _summarise_event_type(types: Iterable[str]) -> str:
     return " / ".join(distinct)
 
 
+def _calendar_matches(payload: dict, league_id: int) -> list:
+    return [
+        match
+        for league in payload.get("leagues", [])
+        if (league.get("primaryId") or league.get("id")) == league_id
+        for match in league.get("matches", [])
+    ]
+
+
 def build_live_review_rows(league_key: str, fotmob_dates: Iterable[str], diagnostics: dict | None = None) -> List[dict]:
     diagnostics = diagnostics if diagnostics is not None else {}
     fotmob_dates = list(fotmob_dates)
@@ -685,13 +694,7 @@ def build_live_review_rows(league_key: str, fotmob_dates: Iterable[str], diagnos
             MATCHES_URL,
             {"date": fotmob_date, "timezone": "Europe/London", "ccode3": "GBR"},
         )
-        leagues = matches_payload.get("leagues", [])
-        league_matches = [
-            match
-            for league in leagues
-            if league.get("id") == config["league_id"]
-            for match in league.get("matches", [])
-        ]
+        league_matches = _calendar_matches(matches_payload, config["league_id"])
 
         for match in league_matches:
             status = match.get("status", {}) or {}
