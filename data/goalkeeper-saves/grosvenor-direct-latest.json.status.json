@@ -1,15 +1,20 @@
 {
-  "captured_at": "2026-11-28T02:11:13+00:00",
+  "captured_at": "2026-11-28T16:57:52+00:00",
   "bookmaker": "Grosvenor",
-  "requests": 35,
-  "matched": 30,
-  "rows": 2755,
+  "requests": 28,
+  "matched": 23,
+  "rows": 1997,
   "errors": [],
-  "missing": [],
+  "missing": [
+    {
+      "id": "71945440",
+      "reason": "no_exact_fixture"
+    }
+  ],
   "deferred": [],
   "headed_goal_research": {
-    "price_or_status_changes": 110,
-    "current_quotes": 558,
+    "price_or_status_changes": 26,
+    "current_quotes": 348,
     "mapped_quotes": 0,
     "rules": "unverified",
     "paper_selections": 0

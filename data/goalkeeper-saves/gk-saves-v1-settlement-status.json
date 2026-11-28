@@ -73,22 +73,39 @@
       "match_date": "2026-11-21",
       "reason": "fotmob_finished_fixture_not_found",
       "signal_id": "grosvenor|72036294|away goalkeeper|3.5|over"
+    },
+    {
+      "detail": "fixtures_returned=0",
+      "goalkeeper": "Away goalkeeper",
+      "match": "Werder Bremen vs Borussia Monchengladbach",
+      "match_date": "2026-11-27",
+      "reason": "fotmob_finished_fixture_not_found",
+      "signal_id": "grosvenor|72513342|away goalkeeper|3.5|over"
+    },
+    {
+      "detail": "",
+      "goalkeeper": "Away goalkeeper",
+      "match": "Venezia FC vs Bologna FC",
+      "match_date": "2026-11-27",
+      "reason": "settled_fotmob",
+      "signal_id": "grosvenor|71945444|away goalkeeper|2.5|over"
     }
   ],
-  "fotmob_requests_used": 7,
-  "generated_at": "2026-11-27T18:18:47Z",
+  "fotmob_requests_used": 9,
+  "generated_at": "2026-11-28T17:00:03Z",
   "max_fotmob_requests": 50,
   "max_requests": 10,
-  "pending_due": 9,
-  "pending_total": 14,
+  "pending_due": 10,
+  "pending_total": 15,
   "reason_counts": {
-    "fotmob_finished_fixture_not_found": 7,
+    "fotmob_finished_fixture_not_found": 8,
     "fotmob_goalkeeper_not_found": 1,
-    "fotmob_save_totals_disagree": 1
+    "fotmob_save_totals_disagree": 1,
+    "settled_fotmob": 1
   },
   "requests_used": 0,
-  "settled": 0,
-  "status": "BLOCKED",
+  "settled": 1,
+  "status": "PARTIAL",
   "verified_player_targets": [
     {
       "match_id": 5749743,
@@ -100,6 +117,12 @@
       "match_id": 5749758,
       "status": "unchanged",
       "targets_sha256": "e6c752672962d803f00b45e760be069387fb524d2b63069cd712cd6de1f373e8"
+    },
+    {
+      "appearances": 32,
+      "match_id": 5749769,
+      "status": "saved",
+      "targets_sha256": "28c2fd7f2596b37d119da343d2ec5a828c2bba6d2d1c04220314580d8e69200b"
     }
   ]
 }
