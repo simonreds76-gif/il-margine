@@ -504,6 +504,27 @@ class PostMatchCapture(unittest.TestCase):
             news.main()
         return news.read(root / 'evidence/report.json', {})
 
+    def test_season_group_ids_publish_only_matching_parent_leagues(self):
+        for group, parent, slug in [(1000005083, 54, 'bundesliga'), (1000006325, 53, 'ligue-1')]:
+            with self.subTest(parent=parent), tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+                root = Path(tmp)
+                payload = deepcopy(self.payload)
+                payload['props']['pageProps']['general'].update(leagueId=group, parentLeagueId=parent)
+                evidence = self.capture_fixture(root, payload)
+                calendar = evidence / 'fixtures-20261018.json'
+                section = news.read(calendar, {})['leagues'][0]
+                section.update(id=group, primaryId=parent)
+                # The explicit parent distinguishes this fixture from cup competitions.
+                cup = dict(section, id=47, primaryId=999, matches=[dict(section['matches'][0], id=456)])
+                news.atomic_write(calendar, {'leagues': [section, cup]})
+                report = self.capture(root)
+                self.assertEqual((report['matchesChecked'], report['errors']), (1, []))
+                self.assertEqual(news.read(root / 'news.json', {})['articles'][0]['league'], slug)
+                fixture = news.read(root / 'state.json', {})['matches']['123']['fixture']
+                self.assertEqual(fixture['leagueId'], parent)
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    news.validate_fixture(payload, dict(fixture, leagueId=47))
+
     def test_second_run_does_not_fetch_completed_match_or_change_article(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp:
             root = Path(tmp)
