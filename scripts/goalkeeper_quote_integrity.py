@@ -16,6 +16,19 @@ INCIDENT_START = datetime(2026, 11, 6, 15, 58, tzinfo=timezone.utc)
 MOVIODDS_GK_HOLD = True  # Require verification; not a blanket source disable.
 REASON = 'moviodds_gk_contract_price_unverified_20261106'
 VERIFICATION_VERSION = 'moviodds_gk_atomic_v1'
+REGIONAL_INCIDENT = 'bet365_keeper_threshold_disputed_20261128'
+REGIONAL_START = datetime(2026, 11, 28, 23, 40, tzinfo=timezone.utc)
+
+
+def withdrawn_keeper_price(row):
+    if str(row.get('bookmaker') or 'Bet365').casefold() != 'bet365':
+        return False
+    raw = row.get('quote_verification')
+    try:
+        proof = json.loads(raw) if isinstance(raw, str) and raw else raw
+        return isinstance(proof, dict) and proof.get('verification_kind') == 'regional_agreement'
+    except (ValueError, TypeError):
+        return False
 
 
 def verified_quote(row):
@@ -28,7 +41,8 @@ def verified_quote(row):
     try:
         raw = row.get('quote_verification')
         proof = json.loads(raw) if isinstance(raw, str) else raw
-        if not isinstance(proof, dict) or proof.get('version') != VERIFICATION_VERSION or proof.get('site') != 'com':
+        if (not isinstance(proof, dict) or proof.get('version') != VERIFICATION_VERSION
+                or proof.get('site') != 'com' or withdrawn_keeper_price(row)):
             return False
         name = lambda v: ''.join(c for c in unicodedata.normalize('NFKD', str(v or '')).casefold() if c.isalnum())
         bound_names={name(proof['player'])}
@@ -43,14 +57,8 @@ def verified_quote(row):
         stamps = [datetime.fromisoformat(str(v).replace('Z','+00:00')) for v in
                   (proof['board_polled_at'],proof['live_polled_at'],proof['verified_at'],row['captured_at'])]
         board,live,verified,captured=stamps
-        observations = [board,live]
-        if proof.get('verification_kind') == 'regional_agreement':
-            detail = datetime.fromisoformat(proof['detail_polled_at'].replace('Z','+00:00'))
-            if proof.get('comparison_site') != 'com.au' or live in (board,detail) or not detail.tzinfo:
-                return False
-            observations.append(detail)
-        return bool(all(d.tzinfo for d in stamps) and captured == min(observations)
-                    and all(timedelta(seconds=-30)<=verified-d<=timedelta(minutes=10) for d in observations)
+        return bool(all(d.tzinfo for d in stamps) and verified < REGIONAL_START and captured == min(board,live)
+                    and all(timedelta(seconds=-30)<=verified-d<=timedelta(minutes=10) for d in (board,live))
                     and math.isfinite(proof['line']) and proof['line']>=.5 and proof['line']%1==.5
                     and math.isfinite(proof['odds_decimal']) and proof['odds_decimal']>1)
     except (ValueError, TypeError, KeyError, OverflowError):
@@ -90,6 +98,8 @@ def recorded_quote_issue(row):
     """Hold affected-period selections separately, not older settled history."""
     if str(row.get('bookmaker') or 'Bet365').casefold() != 'bet365':
         return None
+    if withdrawn_keeper_price(row):
+        return REGIONAL_INCIDENT
     if verified_quote(row):
         return None
     try:
