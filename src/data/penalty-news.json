@@ -1,11 +1,151 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T02:11:02.593499+00:00",
+  "generatedAt": "2026-11-28T21:32:37.695069+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-11-28",
   "captureStatus": "complete",
-  "matchesChecked": 3,
+  "matchesChecked": 16,
   "articles": [
+    {
+      "id": "fotmob:5868144:3002707715",
+      "slug": "2026-11-28-alejandro-grimaldo-5868144-3002707715",
+      "matchId": "5868144",
+      "eventId": "3002707715",
+      "date": "2026-11-28",
+      "kickoff": "2026-11-28T17:30:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "14",
+      "player": "Alejandro Grimaldo",
+      "playerId": 288406,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/288406.png",
+      "club": "Atletico Madrid",
+      "clubSlug": "atletico-madrid",
+      "clubUrl": "/penalty-takers/la-liga/atletico-madrid",
+      "crest": "/team-logos/la-liga/atletico-madrid.png",
+      "opponent": "Elche",
+      "home": "Elche",
+      "away": "Atlético Madrid",
+      "homeScore": 2,
+      "awayScore": 3,
+      "minute": "5",
+      "outcome": "scored",
+      "title": "Alejandro Grimaldo scores from the spot against Elche",
+      "sentences": [
+        "Alejandro Grimaldo converted a penalty for Atletico Madrid in minute 5 against Elche.",
+        "The match finished Elche 2–3 Atlético Madrid."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Alejandro Grimaldo",
+        "concededBy": "Federico Redondo",
+        "sentence": "Alejandro Grimaldo won the penalty after a foul by Federico Redondo inside the area.",
+        "evidenceIds": [
+          "3002705987",
+          "3002705995"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 2
+      },
+      "keeper": "Matías Dituro",
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Alejandro Grimaldo converted a penalty in the 5th minute of Atletico Madrid’s 3–2 win over Elche.",
+        "Alejandro Grimaldo won the penalty after a foul by Federico Redondo inside the area. The goal put the team ahead at 1–0.",
+        "Alejandro Grimaldo finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/atletico-madrid-vs-elche/3d61a3#5868144",
+      "eventHash": "e1c211ab64df5d52a03b89b7957b6c44b9f6ce2e621aa0367988ce55254cd61e",
+      "sourceHash": "9f9671ca7173051ab7c1be8780cd1bc7033049870b2596cf9f0bf76d12ee4f3c",
+      "publishedAt": "2026-11-28T21:32:37.695069+00:00",
+      "updatedAt": "2026-11-28T21:32:37.695069+00:00"
+    },
+    {
+      "id": "fotmob:5881239:3002565313",
+      "slug": "2026-11-28-gabriel-vidovic-5881239-3002565313",
+      "matchId": "5881239",
+      "eventId": "3002565313",
+      "date": "2026-11-28",
+      "kickoff": "2026-11-28T14:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "11",
+      "player": "Gabriel Vidović",
+      "playerId": 1276453,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1276453.png",
+      "club": "SC Paderborn 07",
+      "clubSlug": "sc-paderborn-07",
+      "clubUrl": "/penalty-takers/bundesliga/sc-paderborn-07",
+      "crest": "/team-logos/bundesliga/sc-paderborn-07.png",
+      "opponent": "Schalke 04",
+      "home": "Paderborn",
+      "away": "Schalke 04",
+      "homeScore": 8,
+      "awayScore": 1,
+      "minute": "85",
+      "outcome": "scored",
+      "title": "Gabriel Vidović scores from the spot against Schalke 04",
+      "sentences": [
+        "Gabriel Vidović converted a penalty for SC Paderborn 07 in minute 85 against Schalke 04.",
+        "The match finished Paderborn 8–1 Schalke 04."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Sven Michel",
+        "concededBy": "Mertcan Ayhan",
+        "sentence": "Sven Michel won the penalty after a foul by Mertcan Ayhan inside the area.",
+        "evidenceIds": [
+          "3002564611",
+          "3002557443"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 31,
+        "goals": 1,
+        "shots": 3,
+        "onTarget": 2,
+        "chances": 2
+      },
+      "keeper": "Loris Karius",
+      "moment": {
+        "before": [
+          6,
+          1
+        ],
+        "after": [
+          7,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Gabriel Vidović converted a penalty in the 85th minute of SC Paderborn 07’s 8–1 win over Schalke 04.",
+        "Sven Michel won the penalty after a foul by Mertcan Ayhan inside the area. The goal extended the lead at 7–1.",
+        "Gabriel Vidović finished with 1 goal and 3 shots, including 2 on target, in 31 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/paderborn-vs-schalke-04/2vji41#5881239",
+      "eventHash": "6d27ef97f5f1502def22046a642856b3199d47baeb4e2e242861dadc0b9221cc",
+      "sourceHash": "345d58716e913d9dba911baa0bb8db1f066581f731c1e27cfe206d6e40a0a457",
+      "publishedAt": "2026-11-28T21:32:37.695069+00:00",
+      "updatedAt": "2026-11-28T21:32:37.695069+00:00"
+    },
     {
       "id": "fotmob:5795533:3002115385",
       "slug": "2026-11-27-morgan-gibbs-white-5795533-3002115385",
@@ -65,6 +205,75 @@
       "sourceHash": "523c1e57a03982b3aa3d0bea7bfccae8e667f2527bbd0b7571243f2b98c72552",
       "publishedAt": "2026-11-28T02:11:02.593499+00:00",
       "updatedAt": "2026-11-28T02:11:02.593499+00:00"
+    },
+    {
+      "id": "fotmob:5881241:3002058445",
+      "slug": "2026-11-27-kevin-diks-5881241-3002058445",
+      "matchId": "5881241",
+      "eventId": "3002058445",
+      "date": "2026-11-27",
+      "kickoff": "2026-11-27T19:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "11",
+      "player": "Kevin Diks",
+      "playerId": 566158,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/566158.png",
+      "club": "Borussia M.Gladbach",
+      "clubSlug": "borussia-m-gladbach",
+      "clubUrl": "/penalty-takers/bundesliga/borussia-m-gladbach",
+      "crest": "/team-logos/bundesliga/borussia-m-gladbach.png",
+      "opponent": "Werder Bremen",
+      "home": "Werder Bremen",
+      "away": "Borussia Mönchengladbach",
+      "homeScore": 3,
+      "awayScore": 3,
+      "minute": "27",
+      "outcome": "scored",
+      "title": "Kevin Diks scores from the spot against Werder Bremen",
+      "sentences": [
+        "Kevin Diks converted a penalty for Borussia M.Gladbach in minute 27 against Werder Bremen.",
+        "The match finished Werder Bremen 3–3 Borussia Mönchengladbach."
+      ],
+      "cause": "handball",
+      "incident": {
+        "type": "handball",
+        "wonBy": null,
+        "concededBy": "Youri Regeer",
+        "sentence": "The penalty was awarded for a handball by Youri Regeer.",
+        "evidenceIds": [
+          "3002056969"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": "Karl Hein",
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Kevin Diks converted a penalty in the 27th minute of Borussia M.Gladbach’s 3–3 draw with Werder Bremen.",
+        "The penalty was awarded for a handball by Youri Regeer. The goal put the team ahead at 1–0.",
+        "Kevin Diks finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/werder-bremen-vs-borussia-monchengladbach/2tq9jn#5881241",
+      "eventHash": "73fb773cdc13ba5bdb5f08f9ce14cb74a11b28807709e541deeb93b0b2082340",
+      "sourceHash": "2b44809a7752a3af77fee3de8b2a7623a6af805f03586af82d0c9d88f90df2e4",
+      "publishedAt": "2026-11-28T21:32:37.695069+00:00",
+      "updatedAt": "2026-11-28T21:32:37.695069+00:00"
     },
     {
       "id": "fotmob:5749756:3000757383",
