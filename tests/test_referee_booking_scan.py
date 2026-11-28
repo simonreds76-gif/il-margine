@@ -107,6 +107,19 @@ class BookingTests(unittest.TestCase):
         rows[-1]["matchTime"]+=1
         self.assertEqual(watch.expected_elevens(watch.Reads(api),[self.game]),{})
 
+    def test_retry_only_transient_referee_failure_and_charge_each_read(self):
+        api=Mock()
+        api.read.side_effect=[watch.ToolUnavailable("getReferee",[{"text":"Try again in a moment"}]),
+                              {"profile":{"data":{"id":"ref"}},"record":{"recentGames":{}}}]
+        reader=watch.Reads(api)
+        watch.RefereeReads(reader).read("getReferee",refereeId="ref",recentGames=50)
+        self.assertEqual(reader.calls,2)
+        limited=watch.Reads(Mock())
+        limited.api.read.side_effect=watch.ToolUnavailable("getReferee",[{"text":"daily limit reached"}])
+        with self.assertRaises(watch.Missing):
+            watch.RefereeReads(limited).read("getReferee",refereeId="ref",recentGames=50)
+        self.assertEqual((limited.calls,limited.stopped),(1,"provider allowance reached"))
+
     def test_recovery_skips_started_verified_and_below_minimum(self):
         report=self.report()
         report.update(reads=216,readsByTool={},started=self.now.isoformat())

@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 import requests
 from johnny_cards_calendar import CLOSED, ROW, senior_fixture
 from statshub_daily_contracts import LEAGUES, identity, norm
-from statshub_daily_io import Provider, RemoteError, Store, http, payload, telegram_private
+from statshub_daily_io import Provider, RemoteError, Store, ToolUnavailable, http, payload, telegram_private
 
 UK = ZoneInfo("Europe/London")
 UTC = timezone.utc
@@ -27,6 +27,10 @@ DAILY_READ_LIMIT = 300
 
 class Missing(Exception):
     """One fixture or data source could not be verified."""
+
+
+class TemporaryLookup(Missing):
+    """An explicitly transient response, eligible for one bounded retry."""
 
 
 class Reads:
@@ -48,7 +52,17 @@ class Reads:
         except RemoteError as exc:
             if exc.status_code in (401, 403, 429):
                 self.stopped = f"provider HTTP {exc.status_code}"
+            if exc.status_code in (408,500,502,503,504):
+                raise TemporaryLookup(f"{name} unavailable (HTTP {exc.status_code})") from None
             raise Missing(self.stopped or f"{name} unavailable (HTTP {exc.status_code})") from None
+        except ToolUnavailable as exc:
+            if exc.limited:
+                self.stopped = "provider allowance reached"
+            if exc.temporary:
+                raise TemporaryLookup(f"{name} temporarily unavailable") from None
+            raise Missing(self.stopped or f"{name} unavailable") from None
+        except (requests.Timeout,requests.ConnectionError):
+            raise TemporaryLookup(f"{name} temporarily unavailable") from None
         except (RuntimeError, ValueError, requests.RequestException, StopIteration) as exc:
             raise Missing(f"{name} unavailable ({type(exc).__name__})") from None
         if not isinstance(doc, dict):
@@ -156,7 +170,7 @@ def referee_sample(reader, ref, day):
     cutoff = day - timedelta(days=365)
     low, high, n, best = 0, 51, 50, None
     inside, outside = day, None
-    interpolated = False
+    estimates = 0
     while high-low > 1:
         doc = reader.read("getReferee", refereeId=ref["id"], recentGames=n)
         profile = doc.get("profile", {}).get("data", {})
@@ -213,12 +227,12 @@ def referee_sample(reader, ref, day):
         else:
             high = min(n, games)
             outside = first
-        if high-low > 1 and outside and inside > outside and not interpolated:
+        if high-low > 1 and outside and inside > outside and estimates < 3:
             # Dates choose the next probe only. Every accepted total comes
             # from verified dates and the adjacent out-of-window boundary.
             estimate = low + round((high-low)*(inside-cutoff).days/(inside-outside).days)
             n = max(low+1,min(high-1,estimate))
-            interpolated = True
+            estimates += 1
         else:
             n = (low+high)//2
     return best
@@ -331,7 +345,10 @@ class RefereeReads:
     def read(self, name, refereeId, recentGames):
         key = f"{identity(refereeId)}/{recentGames}"
         if key not in self.responses:
-            doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
+            try:
+                doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
+            except TemporaryLookup:
+                doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
             recent = doc.get("record", {}).get("recentGames") or {}
             self.responses[key] = {"profile":{"data":{"id":doc.get("profile",{}).get("data",{}).get("id")}},
                 "record":{"recentGames":{"context":recent.get("context",""),
