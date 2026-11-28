@@ -102,6 +102,13 @@ class CoverageTests(unittest.TestCase):
     def test_old_pending_fixture_does_not_age_out(self):
         now=datetime(2026,10,25,20,tzinfo=timezone.utc)
         self.assertEqual(select_due({'1':fixture(1,'2026-09-01T12:00:00Z')},now)[0][0],'1')
+    def test_confirmed_full_time_is_due_before_three_hours(self):
+        now = datetime(2026,11,28,19,40,tzinfo=timezone.utc)
+        final = fixture(1, '2026-11-28T17:30:00Z')
+        live = fixture(2, '2026-11-28T17:30:00Z')
+        live['match']['status']['finished'] = False
+        self.assertEqual([mid for mid, _ in select_due({'final': final, 'live': live}, now)], ['final'])
+
     def test_retry_backoff_and_future_matches(self):
         now=datetime(2026,10,25,20,tzinfo=timezone.utc)
         fs={'1':{**fixture(),'next_attempt':(now+timedelta(minutes=30)).isoformat()},'2':fixture(2,'2026-10-26T12:00:00Z')}

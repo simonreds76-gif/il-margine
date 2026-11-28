@@ -47,8 +47,13 @@ def merge_rows(old, fresh, replaced, earliest, retain=()):
 
 def select_due(fixtures, now, limit=16):
     """Never let repeatedly failing older games monopolise the bounded batch."""
+    def ready(fixture):
+        status = fixture['match']['status']
+        kickoff = datetime.fromisoformat(status['utcTime'].replace('Z', '+00:00'))
+        return kickoff <= now and (status.get('finished') is True or kickoff <= now - timedelta(hours=3))
+
     due=[(mid,f) for mid,f in fixtures.items() if f['state'] not in {'verified','excluded'}
-         and datetime.fromisoformat(f['match']['status']['utcTime'].replace('Z','+00:00')) <= now-timedelta(hours=3)
+         and ready(f)
          and (not f.get('next_attempt') or datetime.fromisoformat(f['next_attempt']) <= now)]
     return sorted(due,key=lambda item:(item[1].get('last_attempt',''),item[1]['match']['status']['utcTime'],item[0]))[:limit]
 
