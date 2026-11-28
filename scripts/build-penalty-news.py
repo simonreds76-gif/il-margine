@@ -49,7 +49,7 @@ def atomic_write(path, value):
 def normalize(payload, source_url, observed_at, club_map, commentary=None, notes=None):
     q = payload.get("props", {}).get("pageProps", {})
     g, h, c = q.get("general", {}), q.get("header", {}), q.get("content", {})
-    league = LEAGUES.get(g.get("leagueId"))
+    league = LEAGUES.get(g.get("parentLeagueId") or g.get("leagueId"))
     status = h.get("status", {})
     if not league:
         raise ValueError("Not a supported league match")
@@ -164,7 +164,7 @@ def fixture_record(match, league_id):
 def validate_fixture(payload, expected):
     q = payload.get('props', {}).get('pageProps', {})
     g, teams = q.get('general', {}), q.get('header', {}).get('teams', [])
-    if str(g.get('matchId')) != expected['matchId'] or g.get('leagueId') != expected['leagueId']:
+    if str(g.get('matchId')) != expected['matchId'] or (g.get('parentLeagueId') or g.get('leagueId')) != expected['leagueId']:
         raise ValueError('Match payload identity does not match the requested fixture')
     if len(teams) != 2 or [str(t.get('id')) for t in teams] != [expected['homeId'], expected['awayId']]:
         raise ValueError('Match payload belongs to different teams')
@@ -249,11 +249,12 @@ def main():
             if not args.offline:
                 atomic_write(path, fixtures)
             for league in fixtures["leagues"]:
-                if league.get("id") in LEAGUES:
+                league_id = league.get("primaryId") or league.get("id")
+                if league_id in LEAGUES:
                     for match in league.get('matches', []):
                         if match.get('status', {}).get('finished') is not True:
                             continue
-                        expected = fixture_record(match, league['id'])
+                        expected = fixture_record(match, league_id)
                         mid = expected['matchId']
                         match_ids.add(mid)
                         record = records.setdefault(mid, {'status': 'pending'})
