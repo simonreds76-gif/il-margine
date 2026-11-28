@@ -43,8 +43,14 @@ def verified_quote(row):
         stamps = [datetime.fromisoformat(str(v).replace('Z','+00:00')) for v in
                   (proof['board_polled_at'],proof['live_polled_at'],proof['verified_at'],row['captured_at'])]
         board,live,verified,captured=stamps
-        return bool(all(d.tzinfo for d in stamps) and captured == min(board,live)
-                    and all(timedelta(seconds=-30)<=verified-d<=timedelta(minutes=10) for d in (board,live))
+        observations = [board,live]
+        if proof.get('verification_kind') == 'regional_agreement':
+            detail = datetime.fromisoformat(proof['detail_polled_at'].replace('Z','+00:00'))
+            if proof.get('comparison_site') != 'com.au' or live in (board,detail) or not detail.tzinfo:
+                return False
+            observations.append(detail)
+        return bool(all(d.tzinfo for d in stamps) and captured == min(observations)
+                    and all(timedelta(seconds=-30)<=verified-d<=timedelta(minutes=10) for d in observations)
                     and math.isfinite(proof['line']) and proof['line']>=.5 and proof['line']%1==.5
                     and math.isfinite(proof['odds_decimal']) and proof['odds_decimal']>1)
     except (ValueError, TypeError, KeyError, OverflowError):

@@ -64,6 +64,47 @@ def club_for(player, roster, now):
     return next(iter(clubs))[1] if len(clubs) == 1 else None
 
 
+def listed_keeper_sides(rows, sources, now):
+    """Map each uniquely listed keeper to the club in this exact upcoming match."""
+    from goalkeeper_quote_integrity import verified_quote
+    from moviodds_prices import fresh
+    packet, calendar, roster = sources[:3]
+    raw = packet.get('raw') or {}
+    if raw.get('site') != 'com':
+        return {}
+    contexts = {}
+    for row in rows:
+        if (row.get('bookmaker') == 'Bet365' and verified_quote(row)
+                and fresh(row.get('captured_at'),now)):
+            contexts[str(row['event_id'])] = row
+    resolved = {}
+    for event_id,row in contexts.items():
+        ids = fixture_team_ids(row, calendar, now)
+        if len(set(ids.values())) != 2:
+            continue
+        target = dict(home=row['home_team'],away=row['away_team'],date=row['kickoff_at'],
+                      league=COMPETITIONS.get(row['league'],row['league']))
+        matches = [m for m in raw.get('matches',[]) if soccer_target_matches(m,target)]
+        if len(matches) != 1:
+            continue
+        match = matches[0]
+        proof = json.loads(row['quote_verification'])
+        status = (match.get('group_status') or {}).get('177703') or {}
+        if (str(match['id']) != proof['fixture_id'] or match.get('in_play') is not False
+                or match.get('suspended') or match.get('removed') or status.get('stale') or status.get('suspended')
+                or status.get('removed') or not fresh(status.get('polled_at'),now)):
+            continue
+        names = {q['line'] for q in match.get('quotes',[]) if str(q.get('group_id'))=='177703'
+                 and q.get('line') and not q.get('removed')}
+        sides = {name:club_for(name,roster,now) for name in names}
+        if set(sides.values()) == set(ids.values()):
+            for side,club in ids.items():
+                keepers = [name for name in names if sides[name] == club]
+                if len(keepers) == 1:
+                    resolved[event_id, keepers[0]] = side
+    return resolved
+
+
 def listed_prices(row, packet, team_ids, roster, now):
     # The receipt binds the two raw reads to the internal event. Check orientation,
     # competition and kickoff again before using any player ladder.

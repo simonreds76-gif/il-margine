@@ -296,10 +296,14 @@ def save_market_coverage(payload: list[dict[str, Any]], bookmakers: str, bet365_
     coverage = {}
     for name in dict.fromkeys(x.strip() for x in bookmakers.split(",") if x.strip()):
         fixtures, named, unnamed = set(), 0, 0
+        book_fixtures, market_names = set(), set()
         for event in payload:
             for book, markets in (event.get("bookmakers") or {}).items():
                 if book.casefold() != name.casefold():
                     continue
+                if markets:
+                    book_fixtures.add(str(event.get("id")))
+                    market_names.update(str(m.get("name") or "") for m in markets)
                 for market in markets or []:
                     if classify_market(market.get("name")) != "player_saves":
                         continue
@@ -314,13 +318,17 @@ def save_market_coverage(payload: list[dict[str, Any]], bookmakers: str, bet365_
         coverage[name] = {"events_with_save_markets": len(fixtures), "named_player_lines": named,
                           "unnamed_or_team_lines": unnamed,
                           "status": "NAMED_PLAYER_LINES" if named else "UNNAMED_OR_TEAM_CONTRACTS_ONLY" if unnamed else "NO_SAVE_MARKETS"}
+        if name.casefold() == "paddy power":
+            coverage[name].update(events_with_any_market=len(book_fixtures),
+                                  returned_market_names=sorted(market_names))
     book = coverage.get("Bet365")
     health = bet365_health or {}
-    if book and book["status"] == "NO_SAVE_MARKETS":
+    if book:
         observed = sum(bool(row.get("market_polled_at")) for row in health.get("goalkeeper_fixture_coverage", []))
-        if observed:
+        book["events_with_observed_save_markets"] = observed
+        if observed and book["status"] == "NO_SAVE_MARKETS":
             book.update(status="SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES", events_with_observed_save_markets=observed)
-        elif health.get("status") in {"SOURCE_FAILED", "PARTIAL_SOURCE_FAILURE"}:
+        elif book["status"] == "NO_SAVE_MARKETS" and health.get("status") in {"SOURCE_FAILED", "PARTIAL_SOURCE_FAILURE"}:
             book["status"] = "SOURCE_CHECK_INCOMPLETE"
     return coverage
 

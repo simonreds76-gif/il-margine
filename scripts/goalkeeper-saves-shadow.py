@@ -13,6 +13,7 @@ from typing import Any
 
 from football_team_names import football_form_team_key
 from goalkeeper_price_selection import best_offers, stamp as price_stamp
+from goalkeeper_alert_prices import listed_keeper_sides, load_sources
 from goalkeeper_quote_integrity import current_quote_issue, recorded_quote_issue, annotate_records, bind_resolved_keeper
 from goalkeeper_forecast_evidence import archive as archive_forecast_inputs, source_hashes
 from goalkeeper_saves_live import (
@@ -27,6 +28,7 @@ from goalkeeper_saves_live import (
     price_side,
     resolve_goalkeeper,
     team_goalkeeper_name,
+    person_match_score,
 )
 
 
@@ -210,6 +212,7 @@ def build_candidates(
     params: dict[str, Any],
     lineup_index: dict[tuple[str, str, str], dict[str, Any]],
     generated_at: str,
+    *, listed_sides=None,
 ) -> list[dict[str, Any]]:
     rows: list[dict[str, Any]] = []
     for price_row in prices:
@@ -230,6 +233,18 @@ def build_candidates(
             player = team_goalkeeper_name(fixture, contract_side)
             identity_basis = "same_fixture_lineup_side" if player else "unresolved_team_keeper"
         side, lineup_status, canonical_player = resolve_goalkeeper(fixture, player)
+        lineup_source = "fotmob_confirmed_lineups" if fixture else ""
+        listed_side = (listed_sides or {}).get((str(price_row.get('event_id')),player))
+        if (listed_side and not side and not contract_side and price_row.get('bookmaker') == 'Bet365'
+                and not current_quote_issue(price_row) and lineup_status in ('missing_lineup','goalkeeper_not_matched_to_lineup')):
+            lineup = fixture or {}
+            starters = lineup.get(listed_side+'_starters') or []
+            subs = lineup.get(listed_side+'_subs') or []
+            if (str(lineup.get('lineup_type','')).lower() not in ('standard','confirmed')
+                    and not any(str(p.get('role_group') or '').upper()=='GK' for p in starters)
+                    and not any(person_match_score(player,p.get('name')) for p in subs)):
+                side, lineup_status, canonical_player = listed_side, 'predicted_starter', player
+                lineup_source = identity_basis = 'bet365_listing_and_verified_club'
         if contract_side and not player:
             # Current v1 uses team histories, so the explicit feed side suffices.
             # Keep this separate from named-keeper experiments and contracts.
@@ -327,7 +342,7 @@ def build_candidates(
                 "edge": f"{edge:.6f}" if edge is not None else "",
                 "lineup_status": lineup_status,
                 "data_issue_detail": ". ".join(data_issues),
-                "lineup_source": "fotmob_confirmed_lineups" if fixture else "",
+                "lineup_source": lineup_source,
                 "capture_mode": price_row.get("capture_mode", ""),
                 "captured_at": price_row.get("captured_at", ""),
                 "three_way_source": str(price_row.get("source") or "").split(":")[-1],
@@ -504,17 +519,22 @@ def main() -> None:
     generated_at = now.isoformat().replace("+00:00", "Z")
     lineups = lineup_paths()
     input_hashes = source_hashes([args.params, args.form, args.history, *lineups,
+        args.history.parent / 'moviodds-direct-latest.json.gz',
+        args.history.parent.parent / 'aerial/calendar.json.gz', args.history.parent.parent / 'aerial/heights.json.gz',
+        ROOT / 'scripts/goalkeeper_alert_prices.py',
         Path(__file__), ROOT / "scripts/goalkeeper_saves_live.py",
         ROOT / "scripts/football_counts.py", ROOT / "scripts/football_team_names.py",
         ROOT / "scripts/goalkeeper_forecast_evidence.py"])
     params = json.loads(args.params.read_text(encoding="utf-8"))
     prices = latest_price_rows(read_csv(args.history), now)
+    listed_sides = listed_keeper_sides(prices,load_sources(args.history.parent),now)
     candidates = apply_starter_tracking_policy(build_candidates(
         prices,
         load_team_histories(args.form),
         params,
         load_lineup_index(lineups),
         generated_at,
+        listed_sides=listed_sides,
     ))
     evidence_folder = args.signals.parent / "forecast-inputs"
     try:
