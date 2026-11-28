@@ -199,7 +199,31 @@ class BookingTests(unittest.TestCase):
         self.assertEqual(result["fixtures"][1]["status"],"below referee threshold")
         api.read.assert_called_once()
 
-    def test_recovery_edits_original_only_when_shortlist_changes(self):
+    def test_full_ev_order_and_unpriced_players_in_busy_digest(self):
+        report = dict(self.report(), screenVersion=2)
+        players = report["fixtures"][0]["players"]
+        cards = dict(games=20, booked=10, cards=10, perAppearance=.5, starts=15, bookedStarts=8)
+        players[0].update(cards=cards, cardPrice=dict(book="Book A", odds=3), cardAssessment="possible value")
+        for i in range(12):
+            players.append(dict(players[0], id=str(i), player=f"Player {i} 🎾", cardPrice=dict(book="Book B", odds=6),
+                                cards=dict(cards, booked=6), cardAssessment="possible value"))
+        players.append(dict(players[0], id="gap", player="Missing Odds", cardPrice=None,
+                            priceStatus="no fresh booking odds listed", cardAssessment="incomplete"))
+        report["fixtures"].append(dict(self.game, status="getLineups unavailable (HTTP 502)"))
+        caption, body, count = watch.digest(report, self.now)
+        self.assertEqual(count, 13)
+        self.assertIn("est. EV +80.0%", caption)
+        self.assertIn("13. Test Player to be booked · 3.00 Book A", body)
+        self.assertIn("Booked 10/20 (50%) · break-even 33.3% · est. EV +50.0%", body)
+        self.assertIn("13/14 foul leaders", caption)
+        self.assertIn("1 without verified odds", caption)
+        self.assertIn("1 lineups", caption)
+        self.assertIn("All 13 ranked selections", caption)
+        self.assertLessEqual(len(caption.encode("utf-16-le"))//2, 1024)
+        self.assertIn("no fresh booking odds listed", body)
+        self.assertNotIn("getLineups", body)
+
+    def test_format_upgrade_edits_same_original_once(self):
         old=self.report()
         store=Memory()
         new=dict(old,screenVersion=2)
@@ -209,6 +233,8 @@ class BookingTests(unittest.TestCase):
         folder=f"{watch.PREFIX}/{old['day']}"
         store.put(folder+"/original.json",old)
         store.put(folder+"/delivery.json",dict(state="sent",at=self.now.isoformat(),message_id=123))
+        store.put(folder+"/booking-amendment.json",dict(state="edited",selection=[],message_id=123,
+                                                      reportCompleted=new.get("completed")))
         with patch.object(watch,"telegram_private",return_value=("https://example.invalid","1")), patch.object(watch.http,"post") as post:
             post.return_value.json.return_value={"ok":True,"result":{"message_id":123,"chat":{"id":1}}}
             watch.deliver(store,new,self.now)
