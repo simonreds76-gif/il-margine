@@ -1,9 +1,77 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T17:12:17Z",
+  "generated_at": "2026-11-28T18:13:35.197346+00:00",
   "league": "bundesliga",
-  "row_count": 0,
-  "rows": [],
+  "row_count": 1,
+  "rows": [
+    {
+      "date": "2026-11-28",
+      "league": "bundesliga",
+      "review_source": "fotmob_live",
+      "match": "Paderborn vs Schalke 04",
+      "team": "Paderborn",
+      "opponent": "Schalke 04",
+      "actual_taker": "Gabriel Vidović",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "85",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Sebastian Klaas",
+      "secondary_pre_match": "Sven Michel",
+      "tertiary_pre_match": "Raphael Obermair",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "unranked_taker",
+      "review_priority": "high",
+      "editorial_note": "Gabriel Vidović took 1 penalty attempt and scored for Paderborn vs Schalke 04. Primary pre-match: Sebastian Klaas (unknown). Secondary pre-match: Sven Michel (unknown). Strong review flag: the taker was not in the tracked top three.",
+      "context_generated_at": "2026-09-19",
+      "context_source_path": "data/goalscorer/bundesliga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - bench, on 59'",
+      "primary_on_pitch_at_penalty": "No - unavailable in match squad",
+      "secondary_on_pitch_at_penalty": "Yes - bench, on 81'",
+      "tertiary_on_pitch_at_penalty": "No - started, off 76'",
+      "actual_taker_on_pitch_at_penalty": "Yes - bench, on 59'",
+      "event_evidence": [
+        {
+          "id": "fotmob|bundesliga|5881239|3002565313",
+          "source_event_id": "3002565313",
+          "match_id": "5881239",
+          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5881239",
+          "observed_at": "2026-11-28T18:13:38+00:00",
+          "event_date": "2026-11-28",
+          "season": "2026/27",
+          "team": "Paderborn",
+          "taker": "Gabriel Vidović",
+          "primary": "Sebastian Klaas",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Sebastian Klaas",
+            "minute": 85,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": 840947,
+            "bucket": "unavailable",
+            "substitutions": [],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 85,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Paderborn vs Schalke 04",
+          "event_result": "scored"
+        }
+      ]
+    }
+  ],
   "source_health": {
     "complete": true,
     "errors": [],
@@ -17,5 +85,13 @@
       "20261128"
     ],
     "matches_checked": 0
+  },
+  "hot_source_health": {
+    "complete": true,
+    "errors": [],
+    "dates_requested": [
+      "20261128"
+    ],
+    "matches_checked": 1
   }
 }
