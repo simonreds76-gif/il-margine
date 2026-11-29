@@ -286,8 +286,8 @@
     "5881237": "2026-11-29",
     "5803001": "2026-11-29"
   },
-  "updated_at": "2026-11-29T18:40:40.554346+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-11-29T18:51:13.003941+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -12499,7 +12499,7 @@
           "name": "Athletic Club"
         },
         "status": {
-          "utcTime": "2026-11-28T15:15:00+00:00",
+          "utcTime": "2026-11-28T15:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "28.11.2026 16:16:15",
             "secondHalfStarted": "28.11.2026 17:21:47"
@@ -13491,7 +13491,7 @@
           "shortName": "Man City"
         },
         "status": {
-          "utcTime": "2026-11-29T16:30:00+00:00",
+          "utcTime": "2026-11-29T16:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:30:28",
             "secondHalfStarted": "29.11.2026 18:34:42"
@@ -13625,7 +13625,7 @@
         },
         "away": {
           "id": 10205,
-          "score": 1,
+          "score": 2,
           "name": "Villarreal"
         },
         "status": {
@@ -13639,11 +13639,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "1 - 1",
+          "scoreStr": "1 - 2",
           "liveTime": {
-            "short": "51‎’‎",
+            "short": "61‎’‎",
             "shortKey": "",
-            "long": "50:11",
+            "long": "60:43",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13807,9 +13807,9 @@
           "ongoing": true,
           "scoreStr": "3 - 0",
           "liveTime": {
-            "short": "80‎’‎",
+            "short": "90‎’‎",
             "shortKey": "",
-            "long": "79:14",
+            "long": "89:46",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13920,7 +13920,7 @@
           "shortName": "Augsburg"
         },
         "status": {
-          "utcTime": "2026-11-29T16:30:00+00:00",
+          "utcTime": "2026-11-29T16:30:00.000Z",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:30:07",
@@ -13980,9 +13980,9 @@
           "ongoing": true,
           "scoreStr": "1 - 0",
           "liveTime": {
-            "short": "11‎’‎",
+            "short": "22‎’‎",
             "shortKey": "",
-            "long": "10:31",
+            "long": "21:03",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -14658,7 +14658,7 @@
     },
     "20261124": {
       "ok": true,
-      "checked_at": "2026-11-29T15:55:26.607626+00:00",
+      "checked_at": "2026-11-29T18:51:13.003941+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14692,7 +14692,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T18:40:40.554346+00:00",
+      "checked_at": "2026-11-29T18:51:13.003941+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14720,7 +14720,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T18:40:40.554346+00:00",
+      "checked_at": "2026-11-29T18:51:13.003941+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
