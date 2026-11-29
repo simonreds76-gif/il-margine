@@ -1,11 +1,141 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T17:13:04.354708+00:00",
+  "generatedAt": "2026-11-29T18:43:21.343821+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-11-29",
   "captureStatus": "complete",
-  "matchesChecked": 55,
+  "matchesChecked": 13,
   "articles": [
+    {
+      "id": "fotmob:5803008:3003534557",
+      "slug": "2026-11-29-esteban-lepaul-5803008-3003534557",
+      "matchId": "5803008",
+      "eventId": "3003534557",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T16:15:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "12",
+      "player": "Estéban Lepaul",
+      "playerId": 1280225,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1280225.png",
+      "club": "Rennes",
+      "clubSlug": "rennes",
+      "clubUrl": "/penalty-takers/ligue-1/rennes",
+      "crest": "/team-logos/ligue-1/rennes.png",
+      "opponent": "Toulouse",
+      "home": "Toulouse",
+      "away": "Rennes",
+      "homeScore": 3,
+      "awayScore": 2,
+      "minute": "90+12",
+      "outcome": "scored",
+      "title": "Estéban Lepaul scores from the spot against Toulouse",
+      "sentences": [
+        "Estéban Lepaul converted a penalty for Rennes in minute 90+12 against Toulouse.",
+        "The match finished Toulouse 3–2 Rennes."
+      ],
+      "cause": "handball",
+      "incident": {
+        "type": "handball",
+        "wonBy": null,
+        "concededBy": "Alexis Vossah",
+        "sentence": "The penalty was awarded for a handball by Alexis Vossah.",
+        "evidenceIds": [
+          "3003531439"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 2,
+        "shots": 4,
+        "onTarget": 2,
+        "chances": 1
+      },
+      "keeper": "Guillaume Restes",
+      "moment": null,
+      "paragraphs": [
+        "Estéban Lepaul converted a penalty in added time (90+12 minutes) of Rennes’s 2–3 defeat to Toulouse.",
+        "The penalty was awarded for a handball by Alexis Vossah.",
+        "Estéban Lepaul finished with 2 goals and 4 shots, including 2 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/rennes-vs-toulouse/38mf3x#5803008",
+      "eventHash": "69c9c2bf39ac3b99185abd4c9b6c31dcfbf199ae890c15468a0236f4ecc51af8",
+      "sourceHash": "589e125fd95f71be01f5545791953ff93276fa10347b0e314bfad8e1a7d5e360",
+      "publishedAt": "2026-11-29T18:43:21.343821+00:00",
+      "updatedAt": "2026-11-29T18:43:21.343821+00:00"
+    },
+    {
+      "id": "fotmob:5803008:3003425901",
+      "slug": "2026-11-29-casper-tengstedt-5803008-3003425901",
+      "matchId": "5803008",
+      "eventId": "3003425901",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T16:15:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "12",
+      "player": "Casper Tengstedt",
+      "playerId": 1102240,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1102240.png",
+      "club": "Toulouse",
+      "clubSlug": "toulouse",
+      "clubUrl": "/penalty-takers/ligue-1/toulouse",
+      "crest": "/team-logos/ligue-1/toulouse.png",
+      "opponent": "Rennes",
+      "home": "Toulouse",
+      "away": "Rennes",
+      "homeScore": 3,
+      "awayScore": 2,
+      "minute": "21",
+      "outcome": "scored",
+      "title": "Casper Tengstedt scores from the spot against Rennes",
+      "sentences": [
+        "Casper Tengstedt converted a penalty for Toulouse in minute 21 against Rennes.",
+        "The match finished Toulouse 3–2 Rennes."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Sion Oppong",
+        "concededBy": "Aboubakar Nagida",
+        "sentence": "Sion Oppong won the penalty after a foul by Aboubakar Nagida inside the area.",
+        "evidenceIds": [
+          "3003423869",
+          "3003423887"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 89,
+        "goals": 1,
+        "shots": 3,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Kilian Belazzoug",
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Casper Tengstedt converted a penalty in the 21st minute of Toulouse’s 3–2 win over Rennes.",
+        "Sion Oppong won the penalty after a foul by Aboubakar Nagida inside the area. The goal extended the lead at 2–0.",
+        "Casper Tengstedt finished with 1 goal and 3 shots, including 1 on target, in 89 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/rennes-vs-toulouse/38mf3x#5803008",
+      "eventHash": "ca28f93e6f0e87fc88ff82c159e7bf36ae363c8f8d409d3ad6c2d76e18c32b7b",
+      "sourceHash": "1e3fab49e28ffe8f3085e692ce9aaac2978d142842468b5e7fc47a80a747fcbb",
+      "publishedAt": "2026-11-29T18:43:21.343821+00:00",
+      "updatedAt": "2026-11-29T18:43:21.343821+00:00"
+    },
     {
       "id": "fotmob:5881235:3003368199",
       "slug": "2026-11-29-christopher-nkunku-5881235-3003368199",
