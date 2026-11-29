@@ -1,6 +1,6 @@
 # Assist Value Set-Piece Source Audit
 
-Fetched at UTC: `2026-11-28T16:06:29+00:00`
+Fetched at UTC: `2026-11-29T16:10:00+00:00`
 
 ## Decision
 
@@ -14,15 +14,15 @@ Overall: **PASS_SOURCE_LAYER**
 ## RotoWire
 
 - Teams with set-piece blocks: `96/96`
-- Player role rows extracted: `793`
+- Player role rows extracted: `809`
 
 | League | Teams OK | Teams | Role rows | Max latest week |
 |---|---:|---:|---:|---:|
-| bundesliga | 18 | 18 | 126 | 16 |
-| epl | 20 | 20 | 159 | 17 |
-| la-liga | 20 | 20 | 182 | 19 |
-| ligue-1 | 18 | 18 | 153 | 17 |
-| serie-a | 20 | 20 | 173 | 17 |
+| bundesliga | 18 | 18 | 129 | 16 |
+| epl | 20 | 20 | 161 | 17 |
+| la-liga | 20 | 20 | 185 | 19 |
+| ligue-1 | 18 | 18 | 157 | 17 |
+| serie-a | 20 | 20 | 177 | 18 |
 
 ## FPL API
 
@@ -32,7 +32,7 @@ Overall: **PASS_SOURCE_LAYER**
 - Players with set-piece role fields: `148`
 - Registered season: `2026/27`
 - Exact 20-team roster match: `YES`
-- Snapshot valid until UTC: `2026-12-05T16:06:29+00:00`
+- Snapshot valid until UTC: `2026-12-06T16:10:00+00:00`
 
 ## SetPieceTakers
 
@@ -45,21 +45,21 @@ Overall: **PASS_SOURCE_LAYER**
 
 | League | Team | Player | Last-5 corner share | Season corner share | Corner total |
 |---|---|---|---:|---:|---:|
-| bundesliga | Eintracht Frankfurt | Fares Chaibi | 100.0% | 61.9% | 26 |
-| bundesliga | RB Leipzig | David Raum | 100.0% | 93.1% | 54 |
-| ligue-1 | AJ Auxerre | Romain Faivre | 100.0% | 66.67% | 24 |
+| bundesliga | Eintracht Frankfurt | Fares Chaibi | 100.0% | 68.0% | 34 |
+| bundesliga | RB Leipzig | David Raum | 100.0% | 93.44% | 57 |
 | serie-a | Como | Luis Milla | 100.0% | 71.43% | 45 |
-| bundesliga | SV 07 Elversberg | Felix Keidel | 95.45% | 97.14% | 34 |
-| ligue-1 | Lens | Florian Thauvin | 95.0% | 84.34% | 70 |
+| ligue-1 | Lens | Florian Thauvin | 95.45% | 84.71% | 72 |
 | serie-a | Frosinone | Giacomo Calo | 94.12% | 96.0% | 72 |
-| bundesliga | FSV Mainz 05 | Nadiem Amiri | 93.33% | 97.06% | 33 |
+| bundesliga | FSV Mainz 05 | Nadiem Amiri | 93.75% | 97.14% | 34 |
+| ligue-1 | AJ Auxerre | Romain Faivre | 92.31% | 68.29% | 28 |
+| bundesliga | SV 07 Elversberg | Felix Keidel | 91.3% | 94.44% | 34 |
 | ligue-1 | Brest | Joris Chotard | 90.0% | 92.11% | 35 |
 | ligue-1 | Paris FC | Pablo Pagis | 90.0% | 72.09% | 31 |
 | bundesliga | Bayer Leverkusen | Aleix Garcia | 89.66% | 91.03% | 71 |
+| epl | Liverpool | Dominik Szoboszlai | 89.47% | 59.57% | 56 |
+| la-liga | Valencia | Javi Guerra | 85.0% | 43.4% | 23 |
+| bundesliga | FC Augsburg | Fabian Rieder | 83.33% | 40.0% | 18 |
 | bundesliga | FC Schalke 04 | Adil Aouchiche | 83.33% | 75.0% | 27 |
-| la-liga | Valencia | Javi Guerra | 82.35% | 37.5% | 18 |
-| bundesliga | 1. FC Köln | Borna Sosa | 78.57% | 28.57% | 14 |
-| epl | Coventry City | Jack Rudoni | 76.92% | 48.57% | 17 |
 
 ## Outputs
 

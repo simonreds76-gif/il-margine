@@ -1,5 +1,5 @@
 {
-  "fetched_at_utc": "2026-11-28T16:06:29+00:00",
+  "fetched_at_utc": "2026-11-29T16:10:00+00:00",
   "overall_decision": "PASS_SOURCE_LAYER",
   "production_guard": "research_only_no_public_assist_picks_authorised",
   "rotowire_scope_caveat": "RotoWire set-piece weeks can exceed domestic league matchweeks; use the feed for current role inference, not as a league-only historical volume source.",
@@ -7,37 +7,37 @@
     "pass": true,
     "teams_ok": 96,
     "teams_total": 96,
-    "role_rows": 793,
+    "role_rows": 809,
     "by_league": {
       "epl": {
         "teams": 20,
         "ok": 20,
-        "role_rows": 159,
+        "role_rows": 161,
         "max_latest_week": 17
       },
       "bundesliga": {
         "teams": 18,
         "ok": 18,
-        "role_rows": 126,
+        "role_rows": 129,
         "max_latest_week": 16
       },
       "ligue-1": {
         "teams": 18,
         "ok": 18,
-        "role_rows": 153,
+        "role_rows": 157,
         "max_latest_week": 17
       },
       "la-liga": {
         "teams": 20,
         "ok": 20,
-        "role_rows": 182,
+        "role_rows": 185,
         "max_latest_week": 19
       },
       "serie-a": {
         "teams": 20,
         "ok": 20,
-        "role_rows": 173,
-        "max_latest_week": 17
+        "role_rows": 177,
+        "max_latest_week": 18
       }
     }
   },
@@ -46,8 +46,8 @@
     "ok": true,
     "reason": "ok",
     "source_season": "2026/27",
-    "fetched_at_utc": "2026-11-28T16:06:29+00:00",
-    "valid_until_utc": "2026-12-05T16:06:29+00:00",
+    "fetched_at_utc": "2026-11-29T16:10:00+00:00",
+    "valid_until_utc": "2026-12-06T16:10:00+00:00",
     "max_age_days": 7,
     "teams": 20,
     "team_names": [

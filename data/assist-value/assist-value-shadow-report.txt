@@ -1,5 +1,5 @@
 Assist Value Shadow Report
-generated_at_utc: 2026-11-28T16:08:22Z
+generated_at_utc: 2026-11-29T16:11:43Z
 
 Status
 shadow_status: ENABLED_RESEARCH_ONLY
@@ -8,60 +8,60 @@ model_status: NOT_FITTED
 fair_odds_status: NOT_AUTHORISED
 
 Inputs
-raw_odds_rows_loaded: 1736
-role_players_loaded: 793
+raw_odds_rows_loaded: 671
+role_players_loaded: 809
 
 Join
-shadow_rows_assist_only: 1736
-role_matched_rows: 625
-role_match_rate_pct: 36.00
-ambiguous_player_rows: 2
-unmatched_player_rows: 1109
+shadow_rows_assist_only: 671
+role_matched_rows: 230
+role_match_rate_pct: 34.28
+ambiguous_player_rows: 0
+unmatched_player_rows: 441
 
 Interpretation
 This board is an evidence layer only: Bet365 assist market rows enriched with RotoWire set-piece role shares.
 It is not a betting model, not a public Fair Odds Lab lane, and not a value signal.
 
 Top role-matched rows
- - Romain Faivre | AJ Auxerre vs Olympique Marseille | odds 5.5000 | setpiece_last5 100.0 | corners_last5 100.0 | fk_last5 100.0
- - Fares Chaibi | VfB Stuttgart vs Eintracht Frankfurt | odds 4.6000 | setpiece_last5 96.43 | corners_last5 100.0 | fk_last5 100.0
- - Florian Thauvin | Angers SCO vs Racing Club De Lens | odds 2.9000 | setpiece_last5 96.0 | corners_last5 95.0 | fk_last5 100.0
- - David Raum | SC Freiburg vs RB Leipzig | odds 4.0000 | setpiece_last5 90.0 | corners_last5 100.0 | fk_last5 90.0
- - Aleix Garcia | Borussia Dortmund vs Bayer Leverkusen | odds 5.2000 | setpiece_last5 81.58 | corners_last5 89.66 | fk_last5 55.56
- - Javi Guerra | Valencia CF vs CA Osasuna | odds 4.0000 | setpiece_last5 78.26 | corners_last5 82.35 | fk_last5 80.0
- - Javi Guerra | Valencia CF vs CA Osasuna | odds 4.9000 | setpiece_last5 78.26 | corners_last5 82.35 | fk_last5 80.0
- - Dominik Szoboszlai | Everton FC vs Liverpool FC | odds 3.7500 | setpiece_last5 76.6 | corners_last5 75.68 | fk_last5 80.0
- - Dominik Szoboszlai | Everton FC vs Liverpool FC | odds 4.0000 | setpiece_last5 76.6 | corners_last5 75.68 | fk_last5 80.0
+ - Aleix Garcia | Borussia Dortmund vs Bayer Leverkusen | odds 5.0000 | setpiece_last5 81.58 | corners_last5 89.66 | fk_last5 55.56
  - Luis Milla | Como 1907 vs Juventus Turin | odds 3.7500 | setpiece_last5 76.19 | corners_last5 100.0 | fk_last5 57.14
- - Luis Milla | Como 1907 vs Juventus Turin | odds 3.7000 | setpiece_last5 76.19 | corners_last5 100.0 | fk_last5 57.14
- - Branco van den Boomen | Angers SCO vs Racing Club De Lens | odds 5.5000 | setpiece_last5 75.0 | corners_last5 71.43 | fk_last5 83.33
- - Raphinha | RC Deportivo de A Coruna vs FC Barcelona | odds 2.4000 | setpiece_last5 68.97 | corners_last5 70.59 | fk_last5 72.73
- - Raphinha | RC Deportivo de A Coruna vs FC Barcelona | odds 2.8000 | setpiece_last5 68.97 | corners_last5 70.59 | fk_last5 72.73
- - Cristian Cásseres | Toulouse FC vs Stade Rennais FC | odds 4.7000 | setpiece_last5 68.18 | corners_last5 68.75 | fk_last5 66.67
- - Antoine Mille | OGC Nice vs ESTAC Troyes | odds 5.5000 | setpiece_last5 62.5 | corners_last5 68.75 | fk_last5 57.14
- - Martin Ødegaard | Arsenal FC vs Manchester City | odds 3.5000 | setpiece_last5 62.5 | corners_last5 64.71 | fk_last5 57.14
- - Martin Ødegaard | Arsenal FC vs Manchester City | odds 4.2000 | setpiece_last5 62.5 | corners_last5 64.71 | fk_last5 57.14
- - Iago Aspas | RC Celta de Vigo vs Villarreal CF | odds 4.3300 | setpiece_last5 62.5 | corners_last5 57.89 | fk_last5 80.0
- - Iago Aspas | RC Celta de Vigo vs Villarreal CF | odds 4.5000 | setpiece_last5 62.5 | corners_last5 57.89 | fk_last5 80.0
+ - Luis Milla | Como 1907 vs Juventus Turin | odds 3.6000 | setpiece_last5 76.19 | corners_last5 100.0 | fk_last5 57.14
+ - Fabian Rieder | TSG Hoffenheim vs FC Augsburg | odds 5.0000 | setpiece_last5 70.0 | corners_last5 83.33 | fk_last5 50.0
+ - Jack Rudoni | Coventry City vs Ipswich Town | odds 3.5000 | setpiece_last5 69.23 | corners_last5 66.67 | fk_last5 72.73
+ - Jack Rudoni | Coventry City vs Ipswich Town | odds 4.2000 | setpiece_last5 69.23 | corners_last5 66.67 | fk_last5 72.73
+ - Martin Ødegaard | Arsenal FC vs Manchester City | odds 3.3000 | setpiece_last5 63.64 | corners_last5 66.67 | fk_last5 57.14
+ - Martin Ødegaard | Arsenal FC vs Manchester City | odds 4.0000 | setpiece_last5 63.64 | corners_last5 66.67 | fk_last5 57.14
+ - Iago Aspas | RC Celta de Vigo vs Villarreal CF | odds 4.2000 | setpiece_last5 62.5 | corners_last5 57.89 | fk_last5 80.0
+ - Iago Aspas | RC Celta de Vigo vs Villarreal CF | odds 4.1000 | setpiece_last5 62.5 | corners_last5 57.89 | fk_last5 80.0
+ - Enzo Fernandez | Arsenal FC vs Manchester City | odds 4.5000 | setpiece_last5 61.11 | corners_last5 56.25 | fk_last5 100.0
+ - Enzo Fernández | Arsenal FC vs Manchester City | odds 6.2500 | setpiece_last5 61.11 | corners_last5 56.25 | fk_last5 100.0
+ - Vladimir Coufal | TSG Hoffenheim vs FC Augsburg | odds 4.3000 | setpiece_last5 46.43 | corners_last5 50.0 | fk_last5 42.86
+ - Luka Modric | Cagliari Calcio vs AC Milan | odds 4.5000 | setpiece_last5 46.15 | corners_last5 57.14 | fk_last5 33.33
+ - Nicola Zalewski | US Lecce vs Atalanta BC | odds 3.1000 | setpiece_last5 45.16 | corners_last5 43.48 | fk_last5 66.67
+ - Nicola Zalewski | US Lecce vs Atalanta BC | odds 4.5000 | setpiece_last5 45.16 | corners_last5 43.48 | fk_last5 66.67
+ - Samuele Birindelli | AS Roma vs AC Monza | odds 7.0000 | setpiece_last5 44.0 | corners_last5 56.25 | fk_last5 33.33
+ - Samuele Birindelli | AS Roma vs AC Monza | odds 12.0000 | setpiece_last5 44.0 | corners_last5 56.25 | fk_last5 33.33
+ - Antonino Gallo | US Lecce vs Atalanta BC | odds 4.2000 | setpiece_last5 42.86 | corners_last5 57.14 | fk_last5 0.0
+ - Antonino Gallo | US Lecce vs Atalanta BC | odds 7.5000 | setpiece_last5 42.86 | corners_last5 57.14 | fk_last5 0.0
 
 Unmatched sample
- - Albert Gudmundsson | Torino FC vs Lazio Rome
- - Alessio Cacciamani | Torino FC vs Lazio Rome
- - Andrea Pinamonti | Torino FC vs Lazio Rome
- - Cesare Casadei | Torino FC vs Lazio Rome
- - Cristiano Biraghi | Torino FC vs Lazio Rome
- - Danilho Doekhi | Torino FC vs Lazio Rome
- - Danilo Cataldi | Torino FC vs Lazio Rome
- - Duvan Zapata | Torino FC vs Lazio Rome
- - Eray Comert | Torino FC vs Lazio Rome
- - Federico Serra | Torino FC vs Lazio Rome
- - Fisayo Dele-Bashiru | Torino FC vs Lazio Rome
- - Gaetano Oristanio | Torino FC vs Lazio Rome
- - Giovanni Simeone | Torino FC vs Lazio Rome
- - Luca Pellegrini | Torino FC vs Lazio Rome
- - Manuel Lazzari | Torino FC vs Lazio Rome
- - Nathan Patterson | Torino FC vs Lazio Rome
- - Nikola Vlasic | Torino FC vs Lazio Rome
- - Oliver Provstgaard | Torino FC vs Lazio Rome
- - Pietro Comuzzo | Torino FC vs Lazio Rome
- - Pietro Pellegri | Torino FC vs Lazio Rome
+ - Adam Bakoune | AS Roma vs AC Monza
+ - Andrea Carboni | AS Roma vs AC Monza
+ - Bryan Cristante | AS Roma vs AC Monza
+ - Daniele Ghilardi | AS Roma vs AC Monza
+ - Dany Mota | AS Roma vs AC Monza
+ - Ebenezer Akinsanmiro | AS Roma vs AC Monza
+ - Eddy Kouadio | AS Roma vs AC Monza
+ - Emanuele Lulli | AS Roma vs AC Monza
+ - Evan Ndicka | AS Roma vs AC Monza
+ - Gianluca Mancini | AS Roma vs AC Monza
+ - Idrissa Toure | AS Roma vs AC Monza
+ - Jan Ziolkowski | AS Roma vs AC Monza
+ - Jay Robinson | AS Roma vs AC Monza
+ - Konstantinos Koulierakis | AS Roma vs AC Monza
+ - Leonardo Balerdi | AS Roma vs AC Monza
+ - Lorenzo Lucchesi | AS Roma vs AC Monza
+ - Manga Michel Quentin Foe Ondoa | AS Roma vs AC Monza
+ - Manu Kone | AS Roma vs AC Monza
+ - Mario Hermoso | AS Roma vs AC Monza
+ - Marten de Roon | AS Roma vs AC Monza
