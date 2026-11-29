@@ -1,10 +1,15 @@
 name: Private daily referee booking watch
+run-name: ${{ inputs.clock_label || 'Private daily referee booking watch' }}
 on:
   schedule:
     - cron: '0,25 9 * * *'
       timezone: Europe/London
   workflow_dispatch:
     inputs:
+      clock_label:
+        description: Hosted clock edition and recovery stage
+        required: false
+        type: string
       deliver_today:
         description: Recover today's private digest using the existing delivery receipt
         type: boolean
