@@ -280,6 +280,7 @@
     "5795525": "2026-11-29",
     "5868150": "2026-11-29",
     "5868143": "2026-11-29",
+    "5868142": "2026-11-29",
     "5749768": "2026-11-29",
     "5749766": "2026-11-29",
     "5749760": "2026-11-29",
@@ -287,9 +288,14 @@
     "5881237": "2026-11-29",
     "5803001": "2026-11-29"
   },
-  "updated_at": "2026-11-29T19:23:23.891101+00:00",
-  "checked_this_run": 1,
-  "errors": [],
+  "updated_at": "2026-11-29T19:53:27.945662+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "5803008",
+      "reason": "penalty_event_shotmap_disagreement"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -13630,32 +13636,35 @@
           "name": "Villarreal"
         },
         "status": {
-          "utcTime": "2026-11-29T17:30:00.000Z",
+          "utcTime": "2026-11-29T17:30:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 18:31:46",
             "secondHalfStarted": "29.11.2026 19:35:30"
           },
           "periodLength": 45,
-          "finished": false,
+          "finished": true,
           "started": true,
           "cancelled": false,
-          "ongoing": true,
+          "awarded": false,
           "scoreStr": "1 - 2",
-          "liveTime": {
-            "short": "93‎’‎",
-            "shortKey": "",
-            "long": "92:54",
-            "longKey": "",
-            "maxTime": 90,
-            "basePeriod": 90,
-            "addedTime": 0
+          "reason": {
+            "short": "FT",
+            "shortKey": "fulltime_short",
+            "long": "Full-Time",
+            "longKey": "finished"
           }
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
-      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+      "pending_since": "2026-11-29T00:33:36.802291+00:00",
+      "last_attempt": "2026-11-29T19:53:27.945662+00:00",
+      "attempts": 1,
+      "reason": "penalties_verified",
+      "verified_at": "2026-11-29T19:53:27.945662+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "5868149": {
       "league": "la-liga",
@@ -13796,7 +13805,7 @@
           "name": "Monza"
         },
         "status": {
-          "utcTime": "2026-11-29T17:00:00+00:00",
+          "utcTime": "2026-11-29T17:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 18:00:23",
             "secondHalfStarted": "29.11.2026 19:06:27"
@@ -13839,17 +13848,30 @@
         "away": {
           "id": 9885,
           "score": 0,
-          "name": "Juventus"
+          "name": "Juventus",
+          "redCards": 1
         },
         "status": {
           "utcTime": "2026-11-29T19:45:00.000Z",
+          "numberOfAwayRedCards": 1,
           "halfs": {
-            "firstHalfStarted": "29.11.2026 20:45:00"
+            "firstHalfStarted": "29.11.2026 20:47:11"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "7‎’‎",
+            "shortKey": "",
+            "long": "6:17",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13975,7 +13997,8 @@
         "status": {
           "utcTime": "2026-11-29T18:30:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 19:30:10"
+            "firstHalfStarted": "29.11.2026 19:30:10",
+            "secondHalfStarted": "29.11.2026 20:35:56"
           },
           "periodLength": 45,
           "finished": false,
@@ -13984,12 +14007,12 @@
           "ongoing": true,
           "scoreStr": "1 - 0",
           "liveTime": {
-            "short": "HT",
-            "shortKey": "halftime_short",
-            "long": "Half-Time",
-            "longKey": "pause_match",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "short": "63‎’‎",
+            "shortKey": "",
+            "long": "62:32",
+            "longKey": "",
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -14063,7 +14086,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00.000Z",
+          "utcTime": "2026-11-29T16:15:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14086,10 +14109,10 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T18:23:27.986130+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-29T19:53:27.945662+00:00",
+      "attempts": 2,
       "reason": "penalty_event_shotmap_disagreement",
-      "next_attempt": "2026-11-29T19:23:27.986130+00:00"
+      "next_attempt": "2026-11-29T20:53:27.945662+00:00"
     },
     "5803005": {
       "league": "ligue-1",
@@ -14109,12 +14132,23 @@
         "status": {
           "utcTime": "2026-11-29T19:45:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 20:45:00"
+            "firstHalfStarted": "29.11.2026 20:45:17"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "9‎’‎",
+            "shortKey": "",
+            "long": "8:11",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -14593,7 +14627,7 @@
     },
     "20261121": {
       "ok": true,
-      "checked_at": "2026-11-29T16:53:25.290546+00:00",
+      "checked_at": "2026-11-29T19:53:27.945662+00:00",
       "expected": 26,
       "match_ids": [
         "5749753",
@@ -14696,7 +14730,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T19:23:23.891101+00:00",
+      "checked_at": "2026-11-29T19:53:27.945662+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14724,7 +14758,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T19:23:23.891101+00:00",
+      "checked_at": "2026-11-29T19:53:27.945662+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14753,8 +14787,8 @@
   },
   "coverage": {
     "expected": 292,
-    "verified": 286,
-    "pending": 6,
+    "verified": 287,
+    "pending": 5,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
