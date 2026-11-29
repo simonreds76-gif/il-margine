@@ -18,7 +18,8 @@ class VisibleLadders(unittest.TestCase):
         self.target={'id':'71945442','home':'Udinese Calcio','away':'ACF Fiorentina',
                      'date':'2026-11-29T11:30:00Z'}
         self.card={'at':self.now.isoformat(),'fixture':'203560064','market':'Goalkeeper Saves',
-                   'title':'Udinese V Fiorentina','when':'29 Nov 11:30','teams':[
+                   'url':'https://www.bet365.com/#/AC/B1/C1/D8/E203560064/F3/I17/',
+                     'title':'Udinese V Fiorentina','when':'29 Nov 11:30','teams':[
                     ['Udinese','Maduka Okoye',[['2+','1/8'],['3+','4/9'],['4+','11/10'],['5+','5/2']]],
                     ['Fiorentina','David De Gea',[['3+','1/2'],['4+','5/4']]]]}
 
@@ -48,6 +49,32 @@ class VisibleLadders(unittest.TestCase):
             card['teams'][0][2].append(cell)
             with self.assertRaises(ValueError):
                 card_markets(card,self.target,'203560064',self.now)
+
+    def test_two_market_tabs_cannot_be_substituted_in_alerts(self):
+        from goalkeeper_alert_prices import format_prices, paired_prices
+        market = card_markets(self.card, self.target, '203560064', self.now)
+        for url in ('', self.card['url'].replace('/I17/', '/I99/')):
+            with self.assertRaisesRegex(ValueError, 'unverified_player_stats_tab'):
+                card_markets({**self.card, 'url':url}, self.target, '203560064', self.now)
+        cap = importlib.import_module('goalkeeper-saves-capture')
+        rows = cap.extract_rows([{**self.target, 'bookmakers':{'Bet365':[market]}}], {},
+                                bookmaker_name='Bet365', captured_at=self.now.isoformat(), capture_mode='publication')
+        offer = next(r for r in rows if r['player'] == 'David De Gea' and float(r['line']) == 3.5)
+        offer = {**offer, 'goalkeeper':offer['player'], 'venue':'away'}
+        other = {**offer, 'bookmaker':'Grosvenor', 'odds_decimal':'2.00', 'venue':'away',
+                 'identity_basis':'bookmaker_team_side', 'contract_scope':'team_goalkeeper_away'}
+        row = {**offer, 'goalkeeper':'David De Gea', 'venue':'away', 'fair_odds':'2.267'}
+        fixture = {**self.target, 'home_id':'101', 'away_id':'102'}
+        sources = ({}, {'observed_at':self.now.isoformat(), 'fixtures':[fixture]}, {})
+        pair = paired_prices(row, [offer, other], self.now, sources)
+        for rich in (True, False):
+            message = format_prices({**row, 'display_prices':pair}, rich=rich)
+            self.assertIn('Bet365 (Player Stats → Goalkeeper Saves) · David De Gea · 4+', message)
+            self.assertIn('00:00:00 UTC', message)
+        proof = json.loads(offer['quote_verification'])
+        del proof['market_view']
+        self.assertEqual(paired_prices(row, [{**offer, 'quote_verification':json.dumps(proof)}, other],
+                                       self.now, sources), [])
 
     def test_named_away_card_is_authoritative(self):
         target={**self.target,'home':'AS Roma','away':'AC Monza','date':'2026-11-29T17:00:00Z'}

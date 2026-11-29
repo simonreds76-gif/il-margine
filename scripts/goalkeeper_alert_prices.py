@@ -195,7 +195,14 @@ def paired_prices(row, offers, now, sources):
             continue
         if scope.startswith('team_goalkeeper_') and venue in ('home','away') and not same_team_market:
             continue
-        quotes.append(dict(bookmaker=offer['bookmaker'], odds=float(offer['odds_decimal']),
+        view = ''
+        if offer['bookmaker'] == 'Bet365':
+            proof = json.loads(offer.get('quote_verification') or '{}')
+            if proof.get('version') == 'keeper_display_cell_v1':
+                if proof.get('market_view') != 'player_stats':
+                    continue
+                view = 'player_stats'
+        quotes.append(dict(market_view=view, bookmaker=offer['bookmaker'], odds=float(offer['odds_decimal']),
                            goalkeeper=offer['goalkeeper'] if scope == 'named_player' else '',
                            contract_scope=scope, captured_at=offer['captured_at'], observed_only=False))
         if offer.get('league'):
@@ -248,9 +255,12 @@ def format_prices(row, *, rich=True):
         if q['observed_only']:
             label += ' · unconfirmed feed quote'
         book = q['bookmaker']
+        if book == 'Bet365' and q.get('market_view') == 'player_stats':
+            book = 'Bet365 (Player Stats → Goalkeeper Saves)'
+            name += f" · {int(float(row['line']) + .5)}+"
         if rich:
             book, name, price = html.escape(book), html.escape(name), f'<b>{price}</b>'
-        observed = stamp(q['captured_at']).astimezone(timezone.utc).strftime('%H:%M')
+        observed = stamp(q['captured_at']).astimezone(timezone.utc).strftime('%H:%M:%S')
         lines.append(f"{book} · {name} · {price} · EV {ev:+.1f}%{label} · {observed} UTC")
     if all(q['bookmaker'].casefold() != 'paddy power' for q in quotes):
         lines.append('Paddy Power · no fresh matching odds')
