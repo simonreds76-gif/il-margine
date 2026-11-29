@@ -273,8 +273,8 @@
     "5803006": "2026-11-28",
     "5803007": "2026-11-28"
   },
-  "updated_at": "2026-11-29T11:23:43.992397+00:00",
-  "checked_this_run": 9,
+  "updated_at": "2026-11-29T11:53:21.226763+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -11221,7 +11221,7 @@
           "shortName": "Man United"
         },
         "status": {
-          "utcTime": "2026-11-22T16:30:00+00:00",
+          "utcTime": "2026-11-22T16:30:00.000Z",
           "numberOfAwayRedCards": 1,
           "halfs": {
             "firstHalfStarted": "22.11.2026 17:30:11",
@@ -11316,7 +11316,7 @@
           "name": "Real Sociedad"
         },
         "status": {
-          "utcTime": "2026-11-22T15:15:00+00:00",
+          "utcTime": "2026-11-22T15:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "22.11.2026 16:16:05",
             "secondHalfStarted": "22.11.2026 17:19:54"
@@ -11363,7 +11363,7 @@
           "name": "Málaga"
         },
         "status": {
-          "utcTime": "2026-11-22T17:30:00+00:00",
+          "utcTime": "2026-11-22T17:30:00.000Z",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "22.11.2026 18:30:18",
@@ -11411,7 +11411,7 @@
           "name": "Atlético Madrid"
         },
         "status": {
-          "utcTime": "2026-11-22T20:00:00+00:00",
+          "utcTime": "2026-11-22T20:00:00.000Z",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "22.11.2026 21:00:45",
@@ -11596,7 +11596,7 @@
           "name": "Frosinone"
         },
         "status": {
-          "utcTime": "2026-11-22T17:00:00+00:00",
+          "utcTime": "2026-11-22T17:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "22.11.2026 18:01:39",
             "secondHalfStarted": "22.11.2026 19:04:59"
@@ -11642,7 +11642,7 @@
           "name": "Inter"
         },
         "status": {
-          "utcTime": "2026-11-22T19:45:00+00:00",
+          "utcTime": "2026-11-22T19:45:00.000Z",
           "halfs": {
             "firstHalfStarted": "22.11.2026 20:45:12",
             "secondHalfStarted": "22.11.2026 21:49:00"
@@ -11739,7 +11739,7 @@
           "name": "Hamburger SV"
         },
         "status": {
-          "utcTime": "2026-11-22T16:30:00+00:00",
+          "utcTime": "2026-11-22T16:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "22.11.2026 17:31:43",
             "secondHalfStarted": "22.11.2026 18:41:01"
@@ -11832,7 +11832,7 @@
           "redCards": 1
         },
         "status": {
-          "utcTime": "2026-11-22T16:15:00+00:00",
+          "utcTime": "2026-11-22T16:15:00.000Z",
           "numberOfAwayRedCards": 1,
           "halfs": {
             "firstHalfStarted": "22.11.2026 17:15:54",
@@ -11879,7 +11879,7 @@
           "name": "Le Mans"
         },
         "status": {
-          "utcTime": "2026-11-22T19:45:00+00:00",
+          "utcTime": "2026-11-22T19:45:00.000Z",
           "halfs": {
             "firstHalfStarted": "22.11.2026 20:45:58",
             "secondHalfStarted": "22.11.2026 21:50:21"
@@ -13545,7 +13545,7 @@
         "id": 5749768,
         "home": {
           "id": 8600,
-          "score": 0,
+          "score": 1,
           "name": "Udinese"
         },
         "away": {
@@ -13556,12 +13556,23 @@
         "status": {
           "utcTime": "2026-11-29T11:30:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 12:30:00"
+            "firstHalfStarted": "29.11.2026 12:31:08"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "1 - 0",
+          "liveTime": {
+            "short": "23‎’‎",
+            "shortKey": "",
+            "long": "22:13",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -14359,7 +14370,7 @@
     },
     "20261122": {
       "ok": true,
-      "checked_at": "2026-11-28T22:49:28.174012+00:00",
+      "checked_at": "2026-11-29T11:53:21.226763+00:00",
       "expected": 16,
       "match_ids": [
         "5749750",
@@ -14428,7 +14439,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T11:23:43.992397+00:00",
+      "checked_at": "2026-11-29T11:53:21.226763+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14456,7 +14467,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T11:23:43.992397+00:00",
+      "checked_at": "2026-11-29T11:53:21.226763+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
