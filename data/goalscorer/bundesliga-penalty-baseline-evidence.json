@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T07:36:43Z",
+  "generated_at": "2026-11-29T17:12:02Z",
   "league": "bundesliga",
-  "row_count": 2,
+  "row_count": 4,
   "rows": [
     {
       "team": "Borussia Mönchengladbach",
@@ -21,6 +21,22 @@
       "last_event_date": "2026-11-27"
     },
     {
+      "team": "Freiburg",
+      "team_key": "freiburg",
+      "player_name": "Maximilian Eggestein",
+      "player_key": "maximilian eggestein",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-29"
+    },
+    {
       "team": "Paderborn",
       "team_key": "paderborn",
       "player_name": "Gabriel Vidović",
@@ -35,6 +51,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-11-28"
+    },
+    {
+      "team": "RB Leipzig",
+      "team_key": "rasenballsport leipzig",
+      "player_name": "Christopher Nkunku",
+      "player_key": "christopher nkunku",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-29"
     }
   ]
 }

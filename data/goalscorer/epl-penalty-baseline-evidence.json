@@ -1,9 +1,41 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T17:12:36Z",
+  "generated_at": "2026-11-29T17:12:00Z",
   "league": "epl",
-  "row_count": 1,
+  "row_count": 3,
   "rows": [
+    {
+      "team": "Fulham",
+      "team_key": "fulham",
+      "player_name": "Rodrigo Muniz",
+      "player_key": "rodrigo muniz",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-29"
+    },
+    {
+      "team": "Newcastle United",
+      "team_key": "newcastle united",
+      "player_name": "Harvey Barnes",
+      "player_key": "harvey barnes",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-29"
+    },
     {
       "team": "Nottingham Forest",
       "team_key": "nottingham forest",

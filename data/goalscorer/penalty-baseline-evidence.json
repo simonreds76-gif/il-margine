@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T07:36:38Z",
+  "generated_at": "2026-11-29T17:11:59Z",
   "league": "serie-a",
-  "row_count": 1,
+  "row_count": 2,
   "rows": [
     {
       "team": "Inter",
@@ -19,6 +19,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-11-28"
+    },
+    {
+      "team": "Monza",
+      "team_key": "monza",
+      "player_name": "Gustavo Varela",
+      "player_key": "gustavo varela",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-23"
     }
   ]
 }
