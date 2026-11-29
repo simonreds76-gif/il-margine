@@ -5114,18 +5114,92 @@
       },
       "message_id": 1077,
       "sent_at": "2026-11-29T00:17:02.190421+00:00"
+    },
+    "71945442|david de gea|3.5|over": {
+      "status": "claimed",
+      "run_token": "46205859979:1",
+      "claimed_at": "2026-11-29T00:20:30.363056+00:00",
+      "signal": {
+        "signal_id": "71945442|david de gea|3.5|over",
+        "created_at": "2026-11-29T00:20:28Z",
+        "event_id": "71945442",
+        "match_date": "2026-11-29",
+        "kickoff_at": "2026-11-29T11:30:00Z",
+        "league": "serie-a",
+        "home_team": "Udinese Calcio",
+        "away_team": "ACF Fiorentina",
+        "team": "ACF Fiorentina",
+        "opponent": "Udinese Calcio",
+        "venue": "away",
+        "goalkeeper": "David De Gea",
+        "bookmaker": "Bet365",
+        "line": "3.5",
+        "side": "over",
+        "odds_decimal": "2.6250",
+        "model_mean": "3.4439",
+        "model_probability": "0.441070",
+        "push_probability": "0.000000",
+        "fair_odds": "2.267",
+        "edge": "0.157809",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "bet365_named_team_card",
+        "capture_mode": "publication",
+        "captured_at": "2026-11-29T00:14:01+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "named_player",
+        "identity_basis": "bet365_named_team_card",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "{\"version\":\"keeper_display_cell_v1\",\"event_id\":\"71945442\",\"kickoff\":\"2026-11-29T11:30:00+00:00\",\"home\":\"Udinese Calcio\",\"away\":\"ACF Fiorentina\",\"venue\":\"away\",\"player\":\"David De Gea\",\"milestone\":\"4+\",\"fraction\":\"13/8\",\"observed_at\":\"2026-11-29T00:14:01+00:00\",\"resolved_goalkeeper\":\"David De Gea\"}",
+        "display_prices": [
+          {
+            "bookmaker": "Bet365",
+            "odds": 2.625,
+            "goalkeeper": "David De Gea",
+            "contract_scope": "named_player",
+            "captured_at": "2026-11-29T00:14:01+00:00",
+            "observed_only": false
+          },
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 2.23,
+            "goalkeeper": "",
+            "contract_scope": "team_goalkeeper_away",
+            "captured_at": "2026-11-29T00:20:19+00:00",
+            "observed_only": false
+          }
+        ],
+        "price_comparison": [
+          {
+            "bookmaker": "Bet365",
+            "odds": 2.625,
+            "captured_at": "2026-11-29T00:14:01+00:00",
+            "contract_scope": "named_player"
+          }
+        ],
+        "price_checked_at": "2026-11-29T00:20:30.363056+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2026-11-29T00:16:54.615072+00:00",
+      "checked_at": "2026-11-29T00:20:30.363056+00:00",
       "added": 1,
       "suppressed": {
         "awaiting_fresh_bet365_grosvenor_pair": 1
       }
     },
     "keeper_watch": {
-      "checked_at": "2026-11-29T00:16:54.615072+00:00",
+      "checked_at": "2026-11-29T00:20:30.363056+00:00",
       "added": 0,
       "suppressed": {}
     }
