@@ -18,7 +18,7 @@ def weekly_text(report):
         if not sample:
             continue
         lines.append(f"Ace Compass · {label} | {sample['quotes']} offers, {sample['fixtures']} fixtures, {sample['graded']} graded")
-        for key, name in [('adjusted','Frozen'),('candidate','Compass'),('control','Control')]:
+        for key, name in [('adjusted','Ace Compass v2 · corrected high lines'),('candidate','Ace Compass v1 · original'),('control','Control')]:
             arm = sample['arms'][key]
             lines.append(f"{name} {arm['wins']}W/{arm['losses']}L, {arm['pnl_units']:+.2f}u/{arm['stake_units']}u, "
                          f"ROI {fmt(arm['roi_pct'],1,'%')}, Brier {fmt(arm['brier'],3)}, log loss {fmt(arm['log_loss'],3)}; "

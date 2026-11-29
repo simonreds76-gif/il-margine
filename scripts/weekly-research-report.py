@@ -2251,13 +2251,18 @@ def tennis_weekly_scorecard(payload: dict[str, Any]) -> str:
     lines.extend(["", "<b>Cumulative model records</b>"])
     for key, label in (("strict", "ATP Strict"), ("challenger", "Challenger ML · paper"),
                        ("provisional_hard", "Provisional Hard"), ("provisional_expansion", "Provisional Expansion")):
-        lines.append(record(label, lanes.get(key) or {}))
+        lane = lanes.get(key) or {}
+        row = record(label, lane)
+        if key.startswith("provisional_") and lane.get("latest_signal_date"):
+            row += " · last included capture " + escape(str(lane["latest_signal_date"])[:10])
+        lines.append(row)
     lines.append("Provisional returns use recorded odds and 0.5u per selection.")
     lines.extend(["", "<b>Paper trials</b>"])
     compass = payload.get("tennis_ace_compass") or {}
-    lines.append(record("Ace Compass", (compass.get("arms") or {}).get("candidate") or {}))
+    lines.append(record("Ace Compass v1 · original", (compass.get("arms") or {}).get("candidate") or {}))
     trial = (compass.get("dispersion") or {}).get("all") or {}
-    lines.append(record("Ace Compass correction", (trial.get("arms") or {}).get("adjusted") or {}))
+    lines.append(record("Ace Compass v1 · same comparison", (trial.get("arms") or {}).get("candidate") or {}))
+    lines.append(record("Ace Compass v2 · corrected high lines", (trial.get("arms") or {}).get("adjusted") or {}))
     if trial.get("settled_fixtures") is not None:
         lines.append(f"Correction comparison covers {int(trial['settled_fixtures'])} completed matches.")
     lines.append(record("Aces and double faults baseline", payload.get("tennis_props_shadow_decision") or {}))
