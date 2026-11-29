@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T16:28:55.716389+00:00",
+  "generatedAt": "2026-11-29T17:13:04.354708+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-11-29",
   "captureStatus": "complete",
-  "matchesChecked": 16,
+  "matchesChecked": 55,
   "articles": [
     {
       "id": "fotmob:5881235:3003368199",
@@ -960,6 +960,66 @@
       "updatedAt": "2026-11-23T20:35:26.155837+00:00"
     },
     {
+      "id": "fotmob:5802994:3000427851",
+      "slug": "2026-11-22-louis-mafouta-5802994-3000427851",
+      "matchId": "5802994",
+      "eventId": "3000427851",
+      "date": "2026-11-22",
+      "kickoff": "2026-11-22T19:45:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "11",
+      "player": "Louis Mafouta",
+      "playerId": 807955,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/807955.png",
+      "club": "Le Mans",
+      "clubSlug": "le-mans",
+      "clubUrl": "/penalty-takers/ligue-1/le-mans",
+      "crest": "/team-logos/ligue-1/le-mans.png",
+      "opponent": "Marseille",
+      "home": "Marseille",
+      "away": "Le Mans",
+      "homeScore": 2,
+      "awayScore": 3,
+      "minute": "79",
+      "outcome": "saved",
+      "title": "Louis Mafouta has penalty saved against Marseille",
+      "sentences": [
+        "Louis Mafouta had a penalty saved for Le Mans in minute 79 against Marseille.",
+        "The match finished Marseille 2–3 Le Mans."
+      ],
+      "cause": "handball",
+      "incident": {
+        "type": "handball",
+        "wonBy": null,
+        "concededBy": "Ulisses Garcia",
+        "sentence": "The penalty was awarded for a handball by Ulisses Garcia.",
+        "evidenceIds": [
+          "3000427085"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 83,
+        "goals": 1,
+        "shots": 5,
+        "onTarget": 2,
+        "chances": 0
+      },
+      "keeper": "Jeffrey De Lange",
+      "moment": null,
+      "paragraphs": [
+        "Louis Mafouta had a penalty saved in the 79th minute of Le Mans’s 3–2 win over Marseille.",
+        "The penalty was awarded for a handball by Ulisses Garcia. Jeffrey De Lange kept out the spot kick.",
+        "Louis Mafouta finished with 1 goal and 5 shots, including 2 on target, in 83 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/marseille-vs-le-mans/2gu5dl#5802994",
+      "eventHash": "b37cc0b94cc3bd411973194d3dd4fc15a7235b3122f6a92321de91477dee031d",
+      "sourceHash": "b2601770ab110201f19ea0b5395a45c107d68edc829675b012c3586ebd02b85a",
+      "publishedAt": "2026-11-29T17:13:04.354708+00:00",
+      "updatedAt": "2026-11-29T17:13:04.354708+00:00"
+    },
+    {
       "id": "fotmob:5749751:3000425725",
       "slug": "2026-11-22-petar-sucic-5749751-3000425725",
       "matchId": "5749751",
@@ -1018,6 +1078,67 @@
       "sourceHash": "09bbbefd0062ccb5ab6b46236846850dc6dadb4a1d74b35ffb0a049eeecc84f7",
       "publishedAt": "2026-11-22T23:37:35.906215+00:00",
       "updatedAt": "2026-11-22T23:37:35.906215+00:00"
+    },
+    {
+      "id": "fotmob:5802993:3000268709",
+      "slug": "2026-11-22-noah-cadiou-5802993-3000268709",
+      "matchId": "5802993",
+      "eventId": "3000268709",
+      "date": "2026-11-22",
+      "kickoff": "2026-11-22T16:15:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "11",
+      "player": "Noah Cadiou",
+      "playerId": 1097446,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1097446.png",
+      "club": "Lorient",
+      "clubSlug": "lorient",
+      "clubUrl": "/penalty-takers/ligue-1/lorient",
+      "crest": "/team-logos/ligue-1/lorient.png",
+      "opponent": "Rennes",
+      "home": "Lorient",
+      "away": "Rennes",
+      "homeScore": 1,
+      "awayScore": 1,
+      "minute": "52",
+      "outcome": "missed",
+      "title": "Noah Cadiou misses from the spot against Rennes",
+      "sentences": [
+        "Noah Cadiou missed a penalty for Lorient in minute 52 against Rennes.",
+        "The match finished Lorient 1–1 Rennes."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Dembo Sylla",
+        "concededBy": "Aboubakar Nagida",
+        "sentence": "Dembo Sylla won the penalty after a foul by Aboubakar Nagida inside the area.",
+        "evidenceIds": [
+          "3000266753",
+          "3000266765"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 0,
+        "shots": 4,
+        "onTarget": 0,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Noah Cadiou missed a penalty in the 52nd minute of Lorient’s 1–1 draw with Rennes.",
+        "Dembo Sylla won the penalty after a foul by Aboubakar Nagida inside the area.",
+        "Noah Cadiou finished with 0 goals and 4 shots, including 0 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/lorient-vs-rennes/2uc395#5802993",
+      "eventHash": "71d1dbe3ca3a2a26f319fd7336be826a88ddfb29521cc6f2d6a10a928a43d1dc",
+      "sourceHash": "0b16299020bc852c0a314cd4bfb77564bd605093b50b4e1705708649f7f82952",
+      "publishedAt": "2026-11-29T17:13:04.354708+00:00",
+      "updatedAt": "2026-11-29T17:13:04.354708+00:00"
     },
     {
       "id": "fotmob:5868137:3000217675",
