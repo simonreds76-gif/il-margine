@@ -278,12 +278,13 @@
     "5795529": "2026-11-29",
     "5795534": "2026-11-29",
     "5868150": "2026-11-29",
+    "5868143": "2026-11-29",
     "5749768": "2026-11-29",
     "5749766": "2026-11-29",
     "5881235": "2026-11-29",
     "5803001": "2026-11-29"
   },
-  "updated_at": "2026-11-29T16:53:25.290546+00:00",
+  "updated_at": "2026-11-29T17:23:26.403353+00:00",
   "checked_this_run": 1,
   "errors": [],
   "fixtures": {
@@ -13478,12 +13479,12 @@
         "id": 5795525,
         "home": {
           "id": 9825,
-          "score": 0,
+          "score": 1,
           "name": "Arsenal"
         },
         "away": {
           "id": 8456,
-          "score": 0,
+          "score": 1,
           "name": "Manchester City",
           "shortName": "Man City"
         },
@@ -13497,12 +13498,12 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 0",
+          "scoreStr": "1 - 1",
           "liveTime": {
-            "short": "23‎’‎",
-            "shortKey": "",
-            "long": "22:58",
-            "longKey": "",
+            "short": "HT",
+            "shortKey": "halftime_short",
+            "long": "Half-Time",
+            "longKey": "pause_match",
             "maxTime": 45,
             "basePeriod": 45,
             "addedTime": 0
@@ -13572,36 +13573,39 @@
         },
         "away": {
           "id": 8634,
-          "score": 3,
+          "score": 5,
           "name": "Barcelona"
         },
         "status": {
-          "utcTime": "2026-11-29T15:15:00.000Z",
+          "utcTime": "2026-11-29T15:15:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 16:16:45",
             "secondHalfStarted": "29.11.2026 17:22:47"
           },
           "periodLength": 45,
-          "finished": false,
+          "finished": true,
           "started": true,
           "cancelled": false,
-          "ongoing": true,
-          "scoreStr": "1 - 3",
-          "liveTime": {
-            "short": "76‎’‎",
-            "shortKey": "",
-            "long": "75:39",
-            "longKey": "",
-            "maxTime": 90,
-            "basePeriod": 90,
-            "addedTime": 0
+          "awarded": false,
+          "scoreStr": "1 - 5",
+          "reason": {
+            "short": "FT",
+            "shortKey": "fulltime_short",
+            "long": "Full-Time",
+            "longKey": "finished"
           }
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
-      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+      "pending_since": "2026-11-29T00:33:36.802291+00:00",
+      "last_attempt": "2026-11-29T17:23:26.403353+00:00",
+      "attempts": 1,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-11-29T17:23:26.403353+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "5868142": {
       "league": "la-liga",
@@ -13764,7 +13768,7 @@
         "id": 5749760,
         "home": {
           "id": 8686,
-          "score": 0,
+          "score": 1,
           "name": "Roma"
         },
         "away": {
@@ -13775,12 +13779,23 @@
         "status": {
           "utcTime": "2026-11-29T17:00:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 18:00:00"
+            "firstHalfStarted": "29.11.2026 18:00:23"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "1 - 0",
+          "liveTime": {
+            "short": "24‎’‎",
+            "shortKey": "",
+            "long": "23:04",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13837,7 +13852,7 @@
           "shortName": "RB Leipzig"
         },
         "status": {
-          "utcTime": "2026-11-29T14:30:00+00:00",
+          "utcTime": "2026-11-29T14:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:30:07",
             "secondHalfStarted": "29.11.2026 16:35:25"
@@ -13881,7 +13896,7 @@
         },
         "away": {
           "id": 8406,
-          "score": 2,
+          "score": 4,
           "name": "Augsburg",
           "shortName": "Augsburg"
         },
@@ -13896,11 +13911,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 2",
+          "scoreStr": "0 - 4",
           "liveTime": {
-            "short": "24‎’‎",
+            "short": "54‎’‎",
             "shortKey": "",
-            "long": "23:19",
+            "long": "53:20",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -14012,7 +14027,8 @@
         "status": {
           "utcTime": "2026-11-29T16:15:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 17:15:17"
+            "firstHalfStarted": "29.11.2026 17:15:17",
+            "secondHalfStarted": "29.11.2026 18:20:48"
           },
           "periodLength": 45,
           "finished": false,
@@ -14021,12 +14037,12 @@
           "ongoing": true,
           "scoreStr": "2 - 0",
           "liveTime": {
-            "short": "39‎’‎",
+            "short": "48‎’‎",
             "shortKey": "",
-            "long": "38:09",
+            "long": "47:39",
             "longKey": "",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -14596,7 +14612,7 @@
     },
     "20261123": {
       "ok": true,
-      "checked_at": "2026-11-29T13:53:52.786771+00:00",
+      "checked_at": "2026-11-29T17:23:26.403353+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14641,7 +14657,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T16:53:25.290546+00:00",
+      "checked_at": "2026-11-29T17:23:26.403353+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14669,7 +14685,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T16:53:25.290546+00:00",
+      "checked_at": "2026-11-29T17:23:26.403353+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14698,8 +14714,8 @@
   },
   "coverage": {
     "expected": 292,
-    "verified": 282,
-    "pending": 10,
+    "verified": 283,
+    "pending": 9,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
