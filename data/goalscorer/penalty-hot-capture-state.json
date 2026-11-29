@@ -288,14 +288,9 @@
     "5881237": "2026-11-29",
     "5803001": "2026-11-29"
   },
-  "updated_at": "2026-11-29T19:53:27.945662+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "5803008",
-      "reason": "penalty_event_shotmap_disagreement"
-    }
-  ],
+  "updated_at": "2026-11-29T20:23:43.324420+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -13636,7 +13631,7 @@
           "name": "Villarreal"
         },
         "status": {
-          "utcTime": "2026-11-29T17:30:00+00:00",
+          "utcTime": "2026-11-29T17:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 18:31:46",
             "secondHalfStarted": "29.11.2026 19:35:30"
@@ -13678,18 +13673,29 @@
         },
         "away": {
           "id": 8302,
-          "score": 0,
+          "score": 1,
           "name": "Sevilla"
         },
         "status": {
           "utcTime": "2026-11-29T20:00:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 21:00:00"
+            "firstHalfStarted": "29.11.2026 21:03:51"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 1",
+          "liveTime": {
+            "short": "20‎’‎",
+            "shortKey": "",
+            "long": "19:53",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13864,9 +13870,9 @@
           "ongoing": true,
           "scoreStr": "0 - 0",
           "liveTime": {
-            "short": "7‎’‎",
+            "short": "37‎’‎",
             "shortKey": "",
-            "long": "6:17",
+            "long": "36:33",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -13990,7 +13996,7 @@
         },
         "away": {
           "id": 8178,
-          "score": 0,
+          "score": 2,
           "name": "Bayer Leverkusen",
           "shortName": "Leverkusen"
         },
@@ -14005,11 +14011,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "1 - 0",
+          "scoreStr": "1 - 2",
           "liveTime": {
-            "short": "63‎’‎",
+            "short": "93‎’‎",
             "shortKey": "",
-            "long": "62:32",
+            "long": "92:48",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -14086,7 +14092,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00+00:00",
+          "utcTime": "2026-11-29T16:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14121,12 +14127,12 @@
         "id": 5803005,
         "home": {
           "id": 9748,
-          "score": 0,
+          "score": 1,
           "name": "Lyon"
         },
         "away": {
           "id": 9829,
-          "score": 0,
+          "score": 1,
           "name": "Monaco"
         },
         "status": {
@@ -14139,11 +14145,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 0",
+          "scoreStr": "1 - 1",
           "liveTime": {
-            "short": "9‎’‎",
+            "short": "39‎’‎",
             "shortKey": "",
-            "long": "8:11",
+            "long": "38:27",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -14685,7 +14691,7 @@
     },
     "20261123": {
       "ok": true,
-      "checked_at": "2026-11-29T17:23:26.403353+00:00",
+      "checked_at": "2026-11-29T20:23:43.324420+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14730,7 +14736,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T19:53:27.945662+00:00",
+      "checked_at": "2026-11-29T20:23:43.324420+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14758,7 +14764,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T19:53:27.945662+00:00",
+      "checked_at": "2026-11-29T20:23:43.324420+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
