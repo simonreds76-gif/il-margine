@@ -220,7 +220,7 @@ def event_three_way_prices(
     # New public source supplies GK ladders only. Reuse the exact fixture's
     # already-captured reference market, without labelling its 1X2 as Bet365.
     markets = (event.get("bookmakers") or {}).get(bookmaker_name, [])
-    if markets and all(m.get("source") == "moviodds_bet365" for m in markets):
+    if markets and all(m.get("source") in {"moviodds_bet365","bet365_display"} for m in markets):
         prices = three_way_prices(event, "Grosvenor")
         if all(prices):
             return *prices, "reference_1x2_grosvenor"
@@ -452,6 +452,12 @@ def main() -> None:
     from moviodds_prices import merge_football
     payload, moviodds_health = merge_football(payload, events, days_ahead=args.days_ahead,
         raw_path=args.status.parent / "moviodds-direct-latest.json.gz")
+    from keeper_display import add_display_markets
+    # An explicitly supplied, time-stamped UK card can recover a fixture when
+    # the runner cannot see it. An empty/expired capture cannot verify an offer.
+    supplied = os.environ.get('GK_VERIFIED_DISPLAY_CARDS')
+    bridged = json.loads(supplied) if supplied else None
+    visible_health = add_display_markets(payload, events, moviodds_health.get('goalkeeper_fixture_coverage', []), bridged)
     args.bookmaker += ",Bet365"
     capture_errors.extend(moviodds_health["errors"])
     captured_at = now.isoformat().replace("+00:00", "Z")
@@ -516,6 +522,7 @@ def main() -> None:
         "request_budget": 4,
         "direct_source": direct_health,
         "moviodds_source": moviodds_health,
+        "keeper_display_coverage": visible_health,
         "events_supported": len(supported_ids),
         "events_deferred_by_budget": len(supported_ids - set(event_ids)),
         "event_last_checked": {k: (captured_at if k in checked_ids else previous_seen.get(k, "")) for k in supported_ids},
