@@ -1,9 +1,82 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T11:23:43.992397+00:00",
+  "generated_at": "2026-11-29T16:23:51.404820+00:00",
   "league": "ligue-1",
-  "row_count": 5,
+  "row_count": 6,
   "rows": [
+    {
+      "date": "2026-11-29",
+      "league": "ligue-1",
+      "review_source": "fotmob_live",
+      "match": "Auxerre vs Marseille",
+      "team": "Marseille",
+      "opponent": "Auxerre",
+      "actual_taker": "Igor Paixão",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "45",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Amine Gouiri",
+      "secondary_pre_match": "Himad Abdelli",
+      "tertiary_pre_match": "Pierre-Emile Højbjerg",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "unranked_taker",
+      "review_priority": "high",
+      "editorial_note": "Igor Paixão took 1 penalty attempt and scored for Marseille vs Auxerre. Primary pre-match: Amine Gouiri (unknown). Secondary pre-match: Himad Abdelli (unknown). Strong review flag: the taker was not in the tracked top three.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/ligue-1-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "Yes - started, off 90+1'",
+      "secondary_on_pitch_at_penalty": "Yes - started, off 70'",
+      "tertiary_on_pitch_at_penalty": "Yes - started",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "fotmob|ligue-1|5803001|3003297469",
+          "source_event_id": "3003297469",
+          "match_id": "5803001",
+          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5803001",
+          "observed_at": "2026-11-29T16:23:53+00:00",
+          "event_date": "2026-11-29",
+          "season": "2026/27",
+          "team": "Marseille",
+          "taker": "Igor Paixão",
+          "primary": "Amine Gouiri",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Amine Gouiri",
+            "minute": 45,
+            "added_time": 4,
+            "method": "completed_lineup_timeline",
+            "player_id": 844437,
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 90,
+                "added_time": 1
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 45,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Auxerre vs Marseille",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-11-28",
       "league": "ligue-1",
@@ -378,7 +451,7 @@
     "complete": true,
     "errors": [],
     "dates_requested": [
-      "20261122"
+      "20261129"
     ],
     "matches_checked": 1
   }
