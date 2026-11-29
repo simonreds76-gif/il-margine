@@ -273,7 +273,7 @@
     "5803006": "2026-11-28",
     "5803007": "2026-11-28"
   },
-  "updated_at": "2026-11-28T23:58:13.260656+00:00",
+  "updated_at": "2026-11-29T00:33:36.802291+00:00",
   "checked_this_run": 0,
   "errors": [],
   "fixtures": {
@@ -9952,7 +9952,7 @@
           "shortName": "Fulham"
         },
         "status": {
-          "utcTime": "2026-11-21T12:30:00+00:00",
+          "utcTime": "2026-11-21T12:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "21.11.2026 13:30:35",
             "secondHalfStarted": "21.11.2026 14:33:16"
@@ -10465,7 +10465,7 @@
           "name": "Cagliari"
         },
         "status": {
-          "utcTime": "2026-11-21T14:00:00+00:00",
+          "utcTime": "2026-11-21T14:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "21.11.2026 15:02:44",
             "secondHalfStarted": "21.11.2026 16:07:27"
@@ -10511,7 +10511,7 @@
           "name": "Lecce"
         },
         "status": {
-          "utcTime": "2026-11-21T14:00:00+00:00",
+          "utcTime": "2026-11-21T14:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "21.11.2026 15:00:54",
             "secondHalfStarted": "21.11.2026 16:02:12"
@@ -10652,7 +10652,7 @@
           "shortName": "Paderborn"
         },
         "status": {
-          "utcTime": "2026-11-21T14:30:00+00:00",
+          "utcTime": "2026-11-21T14:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "21.11.2026 15:30:09",
             "secondHalfStarted": "21.11.2026 16:33:50"
@@ -10700,7 +10700,7 @@
           "shortName": "Dortmund"
         },
         "status": {
-          "utcTime": "2026-11-21T14:30:00+00:00",
+          "utcTime": "2026-11-21T14:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "21.11.2026 15:30:16",
             "secondHalfStarted": "21.11.2026 16:33:32"
@@ -10749,7 +10749,7 @@
           "shortName": "Hoffenheim"
         },
         "status": {
-          "utcTime": "2026-11-21T14:30:00+00:00",
+          "utcTime": "2026-11-21T14:30:00.000Z",
           "numberOfAwayRedCards": 1,
           "halfs": {
             "firstHalfStarted": "21.11.2026 15:30:08",
@@ -13220,6 +13220,639 @@
       "verified_at": "2026-11-28T21:53:26.735312+00:00",
       "penalty_count": 1,
       "next_attempt": ""
+    },
+    "5795528": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795528,
+        "home": {
+          "id": 8668,
+          "score": 0,
+          "name": "Everton"
+        },
+        "away": {
+          "id": 8650,
+          "score": 0,
+          "name": "Liverpool"
+        },
+        "status": {
+          "utcTime": "2026-11-29T12:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 13:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5795526": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795526,
+        "home": {
+          "id": 10204,
+          "score": 0,
+          "name": "Brighton & Hove Albion",
+          "shortName": "Brighton"
+        },
+        "away": {
+          "id": 10261,
+          "score": 0,
+          "name": "Newcastle United",
+          "shortName": "Newcastle"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:05:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:05:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5795527": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795527,
+        "home": {
+          "id": 9826,
+          "score": 0,
+          "name": "Crystal Palace"
+        },
+        "away": {
+          "id": 8667,
+          "score": 0,
+          "name": "Hull City",
+          "shortName": "Hull"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:05:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:05:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5795529": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795529,
+        "home": {
+          "id": 9879,
+          "score": 0,
+          "name": "Fulham",
+          "shortName": "Fulham"
+        },
+        "away": {
+          "id": 8678,
+          "score": 0,
+          "name": "AFC Bournemouth",
+          "shortName": "Bournemouth"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:05:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:05:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5795534": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795534,
+        "home": {
+          "id": 8472,
+          "score": 0,
+          "name": "Sunderland"
+        },
+        "away": {
+          "id": 8586,
+          "score": 0,
+          "name": "Tottenham Hotspur",
+          "shortName": "Tottenham"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:05:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:05:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5795525": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": 5795525,
+        "home": {
+          "id": 9825,
+          "score": 0,
+          "name": "Arsenal"
+        },
+        "away": {
+          "id": 8456,
+          "score": 0,
+          "name": "Manchester City",
+          "shortName": "Man City"
+        },
+        "status": {
+          "utcTime": "2026-11-29T16:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 17:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5868150": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": 5868150,
+        "home": {
+          "id": 10267,
+          "score": 0,
+          "name": "Valencia"
+        },
+        "away": {
+          "id": 8371,
+          "score": 0,
+          "name": "Osasuna"
+        },
+        "status": {
+          "utcTime": "2026-11-29T13:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 14:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5868143": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": 5868143,
+        "home": {
+          "id": 9783,
+          "score": 0,
+          "name": "Deportivo A Coruña"
+        },
+        "away": {
+          "id": 8634,
+          "score": 0,
+          "name": "Barcelona"
+        },
+        "status": {
+          "utcTime": "2026-11-29T15:15:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 16:15:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5868142": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": 5868142,
+        "home": {
+          "id": 9910,
+          "score": 0,
+          "name": "Celta Vigo"
+        },
+        "away": {
+          "id": 10205,
+          "score": 0,
+          "name": "Villarreal"
+        },
+        "status": {
+          "utcTime": "2026-11-29T17:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 18:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5868149": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": 5868149,
+        "home": {
+          "id": 8560,
+          "score": 0,
+          "name": "Real Sociedad"
+        },
+        "away": {
+          "id": 8302,
+          "score": 0,
+          "name": "Sevilla"
+        },
+        "status": {
+          "utcTime": "2026-11-29T20:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 21:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5749768": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749768,
+        "home": {
+          "id": 8600,
+          "score": 0,
+          "name": "Udinese"
+        },
+        "away": {
+          "id": 8535,
+          "score": 0,
+          "name": "Fiorentina"
+        },
+        "status": {
+          "utcTime": "2026-11-29T11:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 12:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5749766": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749766,
+        "home": {
+          "id": 7943,
+          "score": 0,
+          "name": "Sassuolo"
+        },
+        "away": {
+          "id": 9875,
+          "score": 0,
+          "name": "Napoli"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5749760": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749760,
+        "home": {
+          "id": 8686,
+          "score": 0,
+          "name": "Roma"
+        },
+        "away": {
+          "id": 6504,
+          "score": 0,
+          "name": "Monza"
+        },
+        "status": {
+          "utcTime": "2026-11-29T17:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 18:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5749762": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749762,
+        "home": {
+          "id": 10171,
+          "score": 0,
+          "name": "Como"
+        },
+        "away": {
+          "id": 9885,
+          "score": 0,
+          "name": "Juventus"
+        },
+        "status": {
+          "utcTime": "2026-11-29T19:45:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 20:45:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5881235": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": 5881235,
+        "home": {
+          "id": 8358,
+          "score": 0,
+          "name": "Freiburg",
+          "shortName": "Freiburg"
+        },
+        "away": {
+          "id": 178475,
+          "score": 0,
+          "name": "RB Leipzig",
+          "shortName": "RB Leipzig"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5881237": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": 5881237,
+        "home": {
+          "id": 8226,
+          "score": 0,
+          "name": "Hoffenheim",
+          "shortName": "Hoffenheim"
+        },
+        "away": {
+          "id": 8406,
+          "score": 0,
+          "name": "Augsburg",
+          "shortName": "Augsburg"
+        },
+        "status": {
+          "utcTime": "2026-11-29T16:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 17:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5881233": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": 5881233,
+        "home": {
+          "id": 9789,
+          "score": 0,
+          "name": "Borussia Dortmund",
+          "shortName": "Dortmund"
+        },
+        "away": {
+          "id": 8178,
+          "score": 0,
+          "name": "Bayer Leverkusen",
+          "shortName": "Leverkusen"
+        },
+        "status": {
+          "utcTime": "2026-11-29T18:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 19:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5803001": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": 5803001,
+        "home": {
+          "id": 8583,
+          "score": 0,
+          "name": "Auxerre"
+        },
+        "away": {
+          "id": 8592,
+          "score": 0,
+          "name": "Marseille"
+        },
+        "status": {
+          "utcTime": "2026-11-29T14:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 15:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5803008": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": 5803008,
+        "home": {
+          "id": 9941,
+          "score": 0,
+          "name": "Toulouse"
+        },
+        "away": {
+          "id": 9851,
+          "score": 0,
+          "name": "Rennes"
+        },
+        "status": {
+          "utcTime": "2026-11-29T16:15:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 17:15:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+    },
+    "5803005": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": 5803005,
+        "home": {
+          "id": 9748,
+          "score": 0,
+          "name": "Lyon"
+        },
+        "away": {
+          "id": 9829,
+          "score": 0,
+          "name": "Monaco"
+        },
+        "status": {
+          "utcTime": "2026-11-29T19:45:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "29.11.2026 20:45:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-29",
+      "state": "pending",
+      "first_seen": "2026-11-29T00:33:36.802291+00:00",
+      "pending_since": "2026-11-29T00:33:36.802291+00:00"
     }
   },
   "schema_version": 2,
@@ -13692,7 +14325,7 @@
     },
     "20261121": {
       "ok": true,
-      "checked_at": "2026-11-28T18:13:35.197346+00:00",
+      "checked_at": "2026-11-29T00:33:36.802291+00:00",
       "expected": 26,
       "match_ids": [
         "5749753",
@@ -13795,7 +14428,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-28T23:58:13.260656+00:00",
+      "checked_at": "2026-11-29T00:33:36.802291+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -13820,12 +14453,40 @@
         "5881240"
       ],
       "missing_known_ids": []
+    },
+    "20261129": {
+      "ok": true,
+      "checked_at": "2026-11-29T00:33:36.802291+00:00",
+      "expected": 20,
+      "match_ids": [
+        "5749760",
+        "5749762",
+        "5749766",
+        "5749768",
+        "5795525",
+        "5795526",
+        "5795527",
+        "5795528",
+        "5795529",
+        "5795534",
+        "5803001",
+        "5803005",
+        "5803008",
+        "5868142",
+        "5868143",
+        "5868149",
+        "5868150",
+        "5881233",
+        "5881235",
+        "5881237"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 272,
+    "expected": 292,
     "verified": 272,
-    "pending": 0,
+    "pending": 20,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
