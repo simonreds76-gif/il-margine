@@ -1,11 +1,153 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T21:32:37.695069+00:00",
+  "generatedAt": "2026-11-28T23:59:39.797772+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-11-28",
   "captureStatus": "complete",
   "matchesChecked": 16,
   "articles": [
+    {
+      "id": "fotmob:5803007:3002921707",
+      "slug": "2026-11-28-ibrahima-balde-5803007-3002921707",
+      "matchId": "5803007",
+      "eventId": "3002921707",
+      "date": "2026-11-28",
+      "kickoff": "2026-11-28T19:45:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "12",
+      "player": "Ibrahima Baldé",
+      "playerId": 1282665,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1282665.png",
+      "club": "Lorient",
+      "clubSlug": "lorient",
+      "clubUrl": "/penalty-takers/ligue-1/lorient",
+      "crest": "/team-logos/ligue-1/lorient.png",
+      "opponent": "Paris Saint-Germain",
+      "home": "Paris Saint-Germain",
+      "away": "Lorient",
+      "homeScore": 2,
+      "awayScore": 0,
+      "minute": "85",
+      "outcome": "missed",
+      "title": "Ibrahima Baldé misses from the spot against Paris Saint-Germain",
+      "sentences": [
+        "Ibrahima Baldé missed a penalty for Lorient in minute 85 against Paris Saint-Germain.",
+        "The match finished Paris Saint-Germain 2–0 Lorient."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Dembo Sylla",
+        "concededBy": null,
+        "sentence": "Dembo Sylla won the penalty after being fouled in the area.",
+        "evidenceIds": [
+          "en:26406658400073",
+          "en:26406658300072"
+        ],
+        "method": "narrative_crosschecked",
+        "crosscheck": {
+          "playerId": 1399999,
+          "penaltiesWon": 1,
+          "teamPenalties": 1
+        }
+      },
+      "stats": {
+        "minutes": 28,
+        "goals": 0,
+        "shots": 1,
+        "onTarget": 0,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Ibrahima Baldé missed a penalty in the 85th minute of Lorient’s 0–2 defeat to Paris Saint-Germain.",
+        "Dembo Sylla won the penalty after being fouled in the area.",
+        "Ibrahima Baldé finished with 0 goals and 1 shot, including 0 on target, in 28 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/lorient-vs-paris-saint-germain/2uai17#5803007",
+      "eventHash": "aa270adc7f392c7b027db6b7c0104ca0c03773ae6722f4720fb3aa638883a4a5",
+      "sourceHash": "90f44dffe6be4cbd2abbf487e0979ad0a83fbc61a97bc798efb7be840b5fcc55",
+      "publishedAt": "2026-11-28T23:59:39.797772+00:00",
+      "updatedAt": "2026-11-28T23:59:39.797772+00:00"
+    },
+    {
+      "id": "fotmob:5749764:3002886909",
+      "slug": "2026-11-28-petar-sucic-5749764-3002886909",
+      "matchId": "5749764",
+      "eventId": "3002886909",
+      "date": "2026-11-28",
+      "kickoff": "2026-11-28T19:45:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "13",
+      "player": "Petar Sučić",
+      "playerId": 1382000,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1382000.png",
+      "club": "Inter",
+      "clubSlug": "inter",
+      "clubUrl": "/penalty-takers/serie-a/inter",
+      "crest": "/team-logos/serie-a/inter.png",
+      "opponent": "Genoa",
+      "home": "Inter",
+      "away": "Genoa",
+      "homeScore": 4,
+      "awayScore": 0,
+      "minute": "45+3",
+      "outcome": "scored",
+      "title": "Petar Sučić scores from the spot against Genoa",
+      "sentences": [
+        "Petar Sučić converted a penalty for Inter in minute 45+3 against Genoa.",
+        "The match finished Inter 4–0 Genoa."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Nicolò Barella",
+        "concededBy": null,
+        "sentence": "Nicolò Barella won the penalty after being fouled in the area.",
+        "evidenceIds": [
+          "26382454700036",
+          "26382454500034",
+          "26382454400033"
+        ],
+        "method": "narrative_crosschecked",
+        "crosscheck": {
+          "playerId": 541820,
+          "penaltiesWon": 1,
+          "teamPenalties": 1
+        }
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 2
+      },
+      "keeper": "Justin Bijlow",
+      "moment": {
+        "before": [
+          2,
+          0
+        ],
+        "after": [
+          3,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Petar Sučić converted a penalty in added time (45+3 minutes) of Inter’s 4–0 win over Genoa.",
+        "Nicolò Barella won the penalty after being fouled in the area. The goal extended the lead at 3–0.",
+        "Petar Sučić finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/inter-vs-genoa/2xzyqb#5749764",
+      "eventHash": "7b9548bf52d777e5a6b5c76deabd2d30b6bb6c590ab21598dae0a2498a73c7e9",
+      "sourceHash": "b302b9fff91b1f517dd7c6680a9d1314893ee81a6c430c3ac82067bdd7d9cd31",
+      "publishedAt": "2026-11-28T23:59:39.797772+00:00",
+      "updatedAt": "2026-11-28T23:59:39.797772+00:00"
+    },
     {
       "id": "fotmob:5868144:3002707715",
       "slug": "2026-11-28-alejandro-grimaldo-5868144-3002707715",
