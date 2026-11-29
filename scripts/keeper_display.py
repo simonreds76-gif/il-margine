@@ -91,7 +91,12 @@ def proof_matches(row, proof):
 READ_CARD = """
 const find = s => document.querySelector(s);
 const header = [...document.querySelectorAll('.rrb-d7')].filter(e => e.innerText === 'Goalkeeper Saves');
-if (header.length !== 1) return null;
+if (header.length !== 1) {
+  const body=document.body?.innerText || '';
+  if (/access denied|verify you are human|not available in your (country|location)|restricted location/i.test(body)) return {blocked:true};
+  if (/unable to display this content/i.test(body)) return {unavailable:true};
+  return null;
+}
 const section = header[0].closest('.rrb-18');
 const rows = [...section.querySelectorAll('.rgl-Market-pwidth40')];
 if (!rows.length) return {closed:true};
@@ -151,8 +156,15 @@ def browser_card(command, fixture):
     url=f'https://www.bet365.com/#/AC/B1/C1/D8/E{fixture}/F3/I17/'
     command('url',{'url':url})
     clicked=False
-    for _ in range(12):
+    refreshed=False
+    for _ in range(22):
         card=command('execute/sync',{'script':READ_CARD,'args':[]})
+        if card and card.get('blocked'):
+            raise RuntimeError('bookmaker_access_unavailable')
+        if card and card.get('unavailable') and not refreshed:
+            command('refresh',{})
+            refreshed=True
+            continue
         if card and card.get('url')==url:
             now=datetime.now(UTC)
             clock=card.get('clock') or ''
