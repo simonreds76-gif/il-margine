@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   pull_request:
-    paths: ['scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', '.github/workflows/pinnradar-tennis.yml']
+    paths: ['scripts/referee_booking_clock.py', 'scripts/tests/test_referee_booking_clock.py', 'scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', '.github/workflows/pinnradar-tennis.yml']
   workflow_dispatch:
     inputs:
       scheduled_slot_utc:
@@ -26,7 +26,9 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/referee_booking_clock.py
             /scripts/penalty_scan_clock.py
+            /scripts/tests/test_referee_booking_clock.py
             /scripts/tests/test_penalty_scan_clock.py
             /scripts/penalty_review_hot.py
             /scripts/tests/test_penalty_review_hot.py
@@ -86,6 +88,7 @@ jobs:
       contents: read
       actions: read
     outputs:
+      missing_booking_edition: ${{ steps.booking_clock.outputs.marker }}
       missing_penalty_slot: ${{ steps.penalty_clock.outputs.slot }}
     needs: snapshot
     if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled()
@@ -100,6 +103,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/referee_booking_clock.py
             /scripts/penalty_scan_clock.py
             /scripts/drop_desk_expiry.py
             /scripts/davis_matchday.py
@@ -107,6 +111,14 @@ jobs:
             /scripts/pinnradar_tennis.py
             /scripts/price_drop_watch.py
             /scripts/desk_games.py
+      - name: Check today's private booking delivery and follow-up receipts
+        id: booking_clock
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/referee_booking_clock.py
       - name: Check the football penalty capture receipt
         id: penalty_clock
         continue-on-error: true
@@ -130,6 +142,9 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/davis_matchday.py
 
+      - name: Report a failed booking check after the independent tennis work
+        if: always() && steps.booking_clock.outcome == 'failure'
+        run: exit 1
       - name: Report a failed penalty clock check after the independent tennis work
         if: always() && steps.penalty_clock.outcome == 'failure'
         run: exit 1
@@ -156,3 +171,28 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SLOT: ${{ needs.expire-alerts.outputs.missing_penalty_slot }}
         run: python scripts/penalty_scan_clock.py --dispatch-slot "$SLOT"
+
+  recover-referee-bookings:
+    needs: expire-alerts
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.expire-alerts.outputs.missing_booking_edition != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: write
+    concurrency:
+      group: referee-booking-recovery-dispatch
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/referee_booking_clock.py
+      - name: Recheck the receipt and start the existing booking workflow if due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MARKER: ${{ needs.expire-alerts.outputs.missing_booking_edition }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/referee_booking_clock.py --dispatch "$MARKER"
