@@ -1,11 +1,354 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-28T23:59:39.797772+00:00",
+  "generatedAt": "2026-11-29T16:28:55.716389+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-11-28",
+  "checkedThrough": "2026-11-29",
   "captureStatus": "complete",
   "matchesChecked": 16,
   "articles": [
+    {
+      "id": "fotmob:5881235:3003368199",
+      "slug": "2026-11-29-christopher-nkunku-5881235-3003368199",
+      "matchId": "5881235",
+      "eventId": "3003368199",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T14:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "11",
+      "player": "Christopher Nkunku",
+      "playerId": 704523,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/704523.png",
+      "club": "RasenBallsport Leipzig",
+      "clubSlug": "rasenballsport-leipzig",
+      "clubUrl": "/penalty-takers/bundesliga/rasenballsport-leipzig",
+      "crest": "/team-logos/bundesliga/rasenballsport-leipzig.png",
+      "opponent": "Freiburg",
+      "home": "Freiburg",
+      "away": "RB Leipzig",
+      "homeScore": 2,
+      "awayScore": 2,
+      "minute": "53",
+      "outcome": "scored",
+      "title": "Christopher Nkunku scores from the spot against Freiburg",
+      "sentences": [
+        "Christopher Nkunku converted a penalty for RasenBallsport Leipzig in minute 53 against Freiburg.",
+        "The match finished Freiburg 2–2 RB Leipzig."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Benjamin Henrichs",
+        "concededBy": "Derry Scherhant",
+        "sentence": "Benjamin Henrichs won the penalty after a foul by Derry Scherhant inside the area.",
+        "evidenceIds": [
+          "3003363705",
+          "3003367093"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 76,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Mio Backhaus",
+      "moment": {
+        "before": [
+          2,
+          0
+        ],
+        "after": [
+          2,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Christopher Nkunku converted a penalty in the 53rd minute of RasenBallsport Leipzig’s 2–2 draw with Freiburg.",
+        "Benjamin Henrichs won the penalty after a foul by Derry Scherhant inside the area. The goal reduced the deficit at 1–2.",
+        "Christopher Nkunku finished with 1 goal and 1 shot, including 1 on target, in 76 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/freiburg-vs-rb-leipzig/80nandr#5881235",
+      "eventHash": "bfcec7a4a6003ab3670a24e9b00ba1e43a6c1138a7f805c4c66780e25879e6b7",
+      "sourceHash": "9b070262769aa6ef7069709b1526b1b44f6a75b024e36ed658ebe235765c0004",
+      "publishedAt": "2026-11-29T16:28:55.716389+00:00",
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+    },
+    {
+      "id": "fotmob:5881235:3003322875",
+      "slug": "2026-11-29-maximilian-eggestein-5881235-3003322875",
+      "matchId": "5881235",
+      "eventId": "3003322875",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T14:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "11",
+      "player": "Maximilian Eggestein",
+      "playerId": 602523,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/602523.png",
+      "club": "Freiburg",
+      "clubSlug": "freiburg",
+      "clubUrl": "/penalty-takers/bundesliga/freiburg",
+      "crest": "/team-logos/bundesliga/freiburg.png",
+      "opponent": "RB Leipzig",
+      "home": "Freiburg",
+      "away": "RB Leipzig",
+      "homeScore": 2,
+      "awayScore": 2,
+      "minute": "43",
+      "outcome": "scored",
+      "title": "Maximilian Eggestein scores from the spot against RB Leipzig",
+      "sentences": [
+        "Maximilian Eggestein converted a penalty for Freiburg in minute 43 against RB Leipzig.",
+        "The match finished Freiburg 2–2 RB Leipzig."
+      ],
+      "cause": "handball",
+      "incident": {
+        "type": "handball",
+        "wonBy": null,
+        "concededBy": "Neil El Aynaoui",
+        "sentence": "The penalty was awarded for a handball by Neil El Aynaoui.",
+        "evidenceIds": [
+          "3003318347"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Maarten Vandevoordt",
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Maximilian Eggestein converted a penalty in the 43rd minute of Freiburg’s 2–2 draw with RB Leipzig.",
+        "The penalty was awarded for a handball by Neil El Aynaoui. The goal extended the lead at 2–0.",
+        "Maximilian Eggestein finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/freiburg-vs-rb-leipzig/80nandr#5881235",
+      "eventHash": "8294131675aee1eee0fc744cd5f9c07ce563d62826f3b0acbb9d1cfcb569eff3",
+      "sourceHash": "260c707aef20e15b25f261d012f19688dc0f358dd806a2dc6d67e205d1e6d618",
+      "publishedAt": "2026-11-29T16:28:55.716389+00:00",
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+    },
+    {
+      "id": "fotmob:5795529:3003270161",
+      "slug": "2026-11-29-rodrigo-muniz-5795529-3003270161",
+      "matchId": "5795529",
+      "eventId": "3003270161",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T14:05:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "12",
+      "player": "Rodrigo Muniz",
+      "playerId": 1128945,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1128945.png",
+      "club": "Fulham",
+      "clubSlug": "fulham",
+      "clubUrl": "/penalty-takers/epl/fulham",
+      "crest": "/team-logos/epl/fulham.png",
+      "opponent": "AFC Bournemouth",
+      "home": "Fulham",
+      "away": "AFC Bournemouth",
+      "homeScore": 1,
+      "awayScore": 2,
+      "minute": "28",
+      "outcome": "scored",
+      "title": "Rodrigo Muniz scores from the spot against AFC Bournemouth",
+      "sentences": [
+        "Rodrigo Muniz converted a penalty for Fulham in minute 28 against AFC Bournemouth.",
+        "The match finished Fulham 1–2 AFC Bournemouth."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Joshua King",
+        "concededBy": null,
+        "sentence": "Joshua King won the penalty after being fouled in the area.",
+        "evidenceIds": [
+          "en:26453092700024"
+        ],
+        "method": "narrative_crosschecked",
+        "crosscheck": {
+          "playerId": 1422593,
+          "penaltiesWon": 1,
+          "teamPenalties": 1
+        }
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Djordje Petrović",
+      "moment": {
+        "before": [
+          0,
+          1
+        ],
+        "after": [
+          1,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Rodrigo Muniz converted a penalty in the 28th minute of Fulham’s 1–2 defeat to AFC Bournemouth.",
+        "Joshua King won the penalty after being fouled in the area. The goal brought the sides level at 1–1.",
+        "Rodrigo Muniz finished with 1 goal and 2 shots, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/afc-bournemouth-vs-fulham/2uiul6#5795529",
+      "eventHash": "59512e6a07c641117258853a8be7434b49f519f655f5e4cca7813d83b81d85ca",
+      "sourceHash": "3795ef9218d1ffeedabcae5419b0e8bcef7594f6182aa6568b45f19416e10ce0",
+      "publishedAt": "2026-11-29T16:28:55.716389+00:00",
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+    },
+    {
+      "id": "fotmob:5795526:3003238651",
+      "slug": "2026-11-29-harvey-barnes-5795526-3003238651",
+      "matchId": "5795526",
+      "eventId": "3003238651",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T14:05:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "12",
+      "player": "Harvey Barnes",
+      "playerId": 760359,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/760359.png",
+      "club": "Newcastle United",
+      "clubSlug": "newcastle-united",
+      "clubUrl": "/penalty-takers/epl/newcastle-united",
+      "crest": "/team-logos/epl/newcastle-united.png",
+      "opponent": "Brighton & Hove Albion",
+      "home": "Brighton & Hove Albion",
+      "away": "Newcastle United",
+      "homeScore": 0,
+      "awayScore": 1,
+      "minute": "8",
+      "outcome": "scored",
+      "title": "Harvey Barnes scores from the spot against Brighton & Hove Albion",
+      "sentences": [
+        "Harvey Barnes converted a penalty for Newcastle United in minute 8 against Brighton & Hove Albion.",
+        "The match finished Brighton & Hove Albion 0–1 Newcastle United."
+      ],
+      "cause": null,
+      "incident": null,
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": "Bart Verbruggen",
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Harvey Barnes converted a penalty in the 8th minute of Newcastle United’s 1–0 win over Brighton & Hove Albion.",
+        "The goal put the team ahead at 1–0.",
+        "Harvey Barnes finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/brighton-hove-albion-vs-newcastle-united/3gos5a#5795526",
+      "eventHash": "f1e8b8b31b3a80abc43ff7b0ccc3444d2d839361e0f2ff5303837636bd78006a",
+      "sourceHash": "611de5f356092d27a0b24983db777313586ec9466b98da82e7535952282cc3dc",
+      "publishedAt": "2026-11-29T16:28:55.716389+00:00",
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+    },
+    {
+      "id": "fotmob:5803001:3003297469",
+      "slug": "2026-11-29-igor-paixao-5803001-3003297469",
+      "matchId": "5803001",
+      "eventId": "3003297469",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T14:00:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "12",
+      "player": "Igor Paixão",
+      "playerId": 1265963,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1265963.png",
+      "club": "Marseille",
+      "clubSlug": "marseille",
+      "clubUrl": "/penalty-takers/ligue-1/marseille",
+      "crest": "/team-logos/ligue-1/marseille.png",
+      "opponent": "Auxerre",
+      "home": "Auxerre",
+      "away": "Marseille",
+      "homeScore": 0,
+      "awayScore": 2,
+      "minute": "45+4",
+      "outcome": "scored",
+      "title": "Igor Paixão scores from the spot against Auxerre",
+      "sentences": [
+        "Igor Paixão converted a penalty for Marseille in minute 45+4 against Auxerre.",
+        "The match finished Auxerre 0–2 Marseille."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Igor Paixão",
+        "concededBy": "Axel Tuanzebe",
+        "sentence": "Igor Paixão won the penalty after a foul by Axel Tuanzebe inside the area.",
+        "evidenceIds": [
+          "3003295501",
+          "3003295439"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Paul Nardi",
+      "moment": {
+        "before": [
+          0,
+          1
+        ],
+        "after": [
+          0,
+          2
+        ]
+      },
+      "paragraphs": [
+        "Igor Paixão converted a penalty in added time (45+4 minutes) of Marseille’s 2–0 win over Auxerre.",
+        "Igor Paixão won the penalty after a foul by Axel Tuanzebe inside the area. The goal extended the lead at 2–0.",
+        "Igor Paixão finished with 1 goal and 2 shots, including 1 on target, in 90 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/auxerre-vs-marseille/2ftlic#5803001",
+      "eventHash": "9b618d9ee26782a532e58f92d4580955e7a0b75f38921b903dade9bc4fe34963",
+      "sourceHash": "801b05f5e4f64c2656660b82e86bc5968458f17a19dd0f3a867c76c74c9b5cca",
+      "publishedAt": "2026-11-29T16:28:55.716389+00:00",
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+    },
     {
       "id": "fotmob:5803007:3002921707",
       "slug": "2026-11-28-ibrahima-balde-5803007-3002921707",
@@ -143,10 +486,10 @@
         "Petar Sučić finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
       ],
       "sourceUrl": "https://www.fotmob.com/matches/inter-vs-genoa/2xzyqb#5749764",
-      "eventHash": "7b9548bf52d777e5a6b5c76deabd2d30b6bb6c590ab21598dae0a2498a73c7e9",
-      "sourceHash": "b302b9fff91b1f517dd7c6680a9d1314893ee81a6c430c3ac82067bdd7d9cd31",
+      "eventHash": "82d42fc6f1ef8078b321afa2b7cd908383f97df3c5ecf3858031d30d40c61681",
+      "sourceHash": "f44c97cec6f4d6a9bb8a5d2940fe2caea141c4630e73152666c58e6b0b900de3",
       "publishedAt": "2026-11-28T23:59:39.797772+00:00",
-      "updatedAt": "2026-11-28T23:59:39.797772+00:00"
+      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
     },
     {
       "id": "fotmob:5868144:3002707715",
