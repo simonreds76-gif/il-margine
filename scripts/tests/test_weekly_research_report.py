@@ -449,6 +449,27 @@ class WeeklyResearchReportTests(unittest.TestCase):
         self.assertEqual(summary["failed_gates"], [])
         self.assertEqual(summary["settled_slams"], ["US Open", "Wimbledon"])
 
+    def test_sunday_scorecard_uses_matching_window_and_bold_headings(self):
+        scorecard = REPORT["tennis_weekly_scorecard"]
+        source = {"generated_at": "2026-11-29T10:00:00Z", "tennis_evidence_source": {"status": "FRESH"},
+                  "tennis_model_evidence": {"lanes": {
+                      "strict": {"as_of_date": "2026-10-18"},
+                      "challenger": {"as_of_date": "2026-11-27", "generated_at": "issue", "evidence_period": "clean",
+                                     "settled": 155, "roi_pct": -14.3, "pnl_units": -21.62}}}}
+        row = dict(generated_utc="issue", as_of_date="2026-11-27", scope="window", window_days="7",
+                   eval_period="clean", league_scope="combined", policy_mode="base", bet_type="",
+                   wins="2", losses="6", pnl_units="-2.46", roi_pct="-30.75")
+        from unittest.mock import patch
+        from tennis_telegram_delivery import weekly_format
+        with patch.dict(scorecard.__globals__, load_csv=lambda _: [row, dict(row, generated_utc="different")]):
+            text = scorecard(source)
+        self.assertEqual(REPORT["telegram_chunks"](text), [text])
+        self.assertIn("2W/6L", text)
+        self.assertIn("latest record ends 18 Oct 2026", text)
+        self.assertIn("155 settled", text)
+        self.assertEqual(weekly_format(text), {"parse_mode": "HTML"})
+        self.assertEqual(weekly_format("Regular odds alert"), {})
+
     def test_local_weekly_task_sends_one_consolidated_tennis_message(self) -> None:
         script = (ROOT / "scripts" / "oncourt-weekly.ps1").read_text(encoding="utf-8")
         self.assertIn('"scripts\\tennis-props-v3-weekly-report.py", "--no-telegram"', script)

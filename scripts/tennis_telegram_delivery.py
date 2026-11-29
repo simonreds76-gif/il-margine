@@ -14,6 +14,12 @@ import urllib.error
 import zipfile
 
 
+def weekly_format(message):
+    if message.startswith('<b>Weekly tennis review</b>\n'):
+        return {'parse_mode': 'HTML'}
+    return {}
+
+
 def digest(messages):
     return hashlib.sha256(json.dumps(messages, ensure_ascii=False).encode()).hexdigest()
 
@@ -46,7 +52,7 @@ def deliver(messages, token, chat_id, path, previous=None,
     save(path, receipt)
     for index in range(len(acknowledged), len(messages)):
         body = json.dumps({'chat_id': chat_id, 'text': messages[index],
-                           'disable_web_page_preview': True}).encode()
+                           'disable_web_page_preview': True, **weekly_format(messages[index])}).encode()
         for attempt in range(3):
             conn = connection('api.telegram.org', timeout=20)
             try:

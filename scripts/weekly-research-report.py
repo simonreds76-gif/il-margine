@@ -2207,6 +2207,67 @@ def telegram_text(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def tennis_weekly_scorecard(payload: dict[str, Any]) -> str:
+    """Short Sunday edition. Keep the detailed cross-sport report in its original format."""
+    from html import escape
+
+    source = payload.get("tennis_evidence_source") or {}
+    cutoff = str(source.get("generated_at") or "")[:16].replace("T", " ")
+    lines = ["<b>Weekly tennis review</b>", f"Evidence as of {escape(cutoff)} UTC" if cutoff else "Evidence date unavailable"]
+    if source.get("status") != "FRESH":
+        lines.append("Fresh tennis evidence unavailable. Figures below use the available records.")
+    lanes = (payload.get("tennis_model_evidence") or {}).get("lanes") or {}
+    lines.extend(["", "<b>Latest seven-day results</b>"])
+    day = datetime.fromisoformat(payload["generated_at"]).date()
+    for key, label in (("strict", "ATP Strict"), ("challenger", "Challenger ML · paper")):
+        lane = lanes.get(key) or {}
+        try:
+            end = datetime.fromisoformat(lane["as_of_date"]).date()
+        except (KeyError, TypeError, ValueError):
+            lines.append(f"{label} · dated record unavailable")
+            continue
+        if not 0 <= (day - end).days <= 6:
+            lines.append(f"{label} · latest record ends {end:%d %b %Y}")
+            continue
+        rows = [r for r in load_csv(TENNIS_LANE_FILES[key])
+                if r.get("generated_utc") == lane.get("generated_at") and r.get("as_of_date") == end.isoformat()
+                and r.get("scope") == "window" and r.get("window_days") == "7"
+                and r.get("eval_period") == lane.get("evidence_period") and r.get("league_scope") == "combined"
+                and r.get("policy_mode") == "base" and not r.get("bet_type")]
+        if len(rows) != 1:
+            lines.append(f"{label} · matching seven-day record unavailable")
+            continue
+        row = rows[0]
+        start = end - timedelta(days=6)
+        lines.append(f"{label} · {start:%d %b}–{end:%d %b}: {int(row['wins'])}W/{int(row['losses'])}L"
+                     f" · {number(row['pnl_units']):+.2f}u · ROI {pct(finite_float(row['roi_pct']))}")
+
+    def record(label, row):
+        roi, profit = finite_float(row.get("roi_pct")), finite_float(row.get("pnl_units"))
+        if roi is None or profit is None or row.get("settled") is None:
+            return f"{label} · settled return unavailable"
+        return f"{label} · {int(row['settled'])} settled · {profit:+.2f}u · ROI {roi:+.1f}%"
+
+    lines.extend(["", "<b>Cumulative model records</b>"])
+    for key, label in (("strict", "ATP Strict"), ("challenger", "Challenger ML · paper"),
+                       ("provisional_hard", "Provisional Hard"), ("provisional_expansion", "Provisional Expansion")):
+        lines.append(record(label, lanes.get(key) or {}))
+    lines.append("Provisional returns use recorded odds and 0.5u per selection.")
+    lines.extend(["", "<b>Paper trials</b>"])
+    compass = payload.get("tennis_ace_compass") or {}
+    lines.append(record("Ace Compass", (compass.get("arms") or {}).get("candidate") or {}))
+    trial = (compass.get("dispersion") or {}).get("all") or {}
+    lines.append(record("Ace Compass correction", (trial.get("arms") or {}).get("adjusted") or {}))
+    if trial.get("settled_fixtures") is not None:
+        lines.append(f"Correction comparison covers {int(trial['settled_fixtures'])} completed matches.")
+    lines.append(record("Aces and double faults baseline", payload.get("tennis_props_shadow_decision") or {}))
+    overdue = (lanes.get("provisional_hard") or {}).get("overdue")
+    if overdue:
+        lines.extend(["", f"Provisional Hard · {int(overdue)} overdue for settlement."])
+    lines.extend(["", "Full comparisons and calibration are in Model Monitor."])
+    return "\n".join(lines)
+
+
 def tennis_telegram_text(payload: dict[str, Any]) -> str:
     """Active policies and current-input research only; obsolete archives stay off Telegram."""
     evidence = payload.get('tennis_model_evidence') or {}
@@ -2398,6 +2459,7 @@ def dispatch_telegram_relay(message: str) -> None:
 
 
 def post_telegram(message: str) -> bool:
+    from tennis_telegram_delivery import weekly_format
     token = os.environ.get("OPS_ALERT_TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("OPS_ALERT_TELEGRAM_CHAT_ID", "").strip()
     if not token or not chat_id:
@@ -2414,6 +2476,7 @@ def post_telegram(message: str) -> bool:
             {
                 "chat_id": chat_id,
                 "text": chunk,
+                **weekly_format(chunk),
                 "disable_web_page_preview": True,
             }
         ).encode("utf-8")
@@ -2478,7 +2541,7 @@ def main() -> int:
     print(f"Wrote {display_path(TENNIS_PROPS_DECISION_REPORT)}")
 
     if not args.no_telegram:
-        message = tennis_telegram_text(payload) if args.tennis_only_telegram else telegram_text(payload)
+        message = tennis_weekly_scorecard(payload) if args.tennis_only_telegram else telegram_text(payload)
         if not post_telegram(message):
             return 1
 
