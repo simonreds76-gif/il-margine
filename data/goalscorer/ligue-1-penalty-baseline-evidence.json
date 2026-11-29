@@ -1,7 +1,24 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-28T17:12:40Z",
+  "generated_at": "2026-11-29T07:36:45Z",
   "league": "ligue-1",
-  "row_count": 0,
-  "rows": []
+  "row_count": 1,
+  "rows": [
+    {
+      "team": "Lorient",
+      "team_key": "lorient",
+      "player_name": "Ibrahima Baldé",
+      "player_key": "ibrahima bald",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-28"
+    }
+  ]
 }
