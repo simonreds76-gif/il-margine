@@ -35,6 +35,9 @@ def card_markets(card, target, fixture_id, now):
             or str(card.get('fixture')) != fixture_id or card.get('market') != 'Goalkeeper Saves'
             or card.get('when') != start.astimezone(ZoneInfo('Europe/London')).strftime('%d %b %H:%M').lstrip('0')):
         raise ValueError('fixture_or_time_mismatch')
+    expected_url = f'https://www.bet365.com/#/AC/B1/C1/D8/E{fixture_id}/F3/I17/'
+    if card.get('url') != expected_url:
+        raise ValueError('unverified_player_stats_tab')
     teams = card['teams']
     if len(teams) != 2 or len({x[1].casefold() for x in teams}) != 2:
         raise ValueError('ambiguous_players')
@@ -57,7 +60,7 @@ def card_markets(card, target, fixture_id, now):
         if len(ordered) < 2 or any(a[1][0]>=b[1][0] for a,b in zip(ordered,ordered[1:])):
             raise ValueError('inconsistent_ladder')
         for threshold,(odds,frac) in ordered:
-            proof = dict(version=VERSION,event_id=str(target['id']),kickoff=start.isoformat(),
+            proof = dict(version=VERSION,market_view='player_stats',event_id=str(target['id']),kickoff=start.isoformat(),
                          home=target['home'],away=target['away'],venue=side,player=player,
                          milestone=f'{threshold}+',fraction=frac,observed_at=seen.isoformat())
             props.append(dict(label=player,hdp=threshold-.5,over=odds,
