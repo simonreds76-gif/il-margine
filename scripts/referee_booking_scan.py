@@ -23,6 +23,7 @@ PREFIX = "referee-bookings/v1"
 SCREEN_VERSION = 2
 DIGEST_VERSION = 3
 DAILY_READ_LIMIT = 300
+COVERAGE_REVISION = 1
 UNPRICED = "no fresh player booking odds returned"
 MARKET_UNKNOWN = "player booking market check incomplete"
 
@@ -76,6 +77,13 @@ def screen_markets(reader, fixtures):
                         valid = False
                         continue
                     f["bookingMarket"] = "priced"
+                    # Keep the exact row the market check already paid for. The
+                    # player stage independently verifies the starter and team.
+                    if row.get("playerName") and (row.get("inPredictedLineup") or row.get("inConfirmedLineup")):
+                        pid = identity(row["playerId"])
+                        f.setdefault("bookingRows", {})[pid] = dict(
+                            player=row["playerName"], team=row["teamName"], odds=row["bestOdds"],
+                            book=row["bestBookmakerName"], observed=datetime.now(UTC).isoformat())
             if not valid or all(f["bookingMarket"]=="priced" for f in batch.values()):
                 continue
             if info["hasNextPage"] and rows and len(seen)<count:
@@ -238,11 +246,12 @@ def discover(reader, start, end):
     return sorted(games.values(), key=lambda f:(not f["core"], -(f.get("indexYellows") or 0), f["ko"], f["id"])), gaps
 
 
-def referee_sample(reader, ref, day):
+def referee_sample(reader, ref, day, *, gate_only=False):
     cutoff = day - timedelta(days=365)
     low, high, n, best = 0, 51, 50, None
     inside, outside = day, None
     estimates = 0
+    outside_yellows = None
     while high-low > 1:
         doc = reader.read("getReferee", refereeId=ref["id"], recentGames=n)
         profile = doc.get("profile", {}).get("data", {})
@@ -299,6 +308,11 @@ def referee_sample(reader, ref, day):
         else:
             high = min(n, games)
             outside = first
+            outside_yellows = yellows
+        if gate_only and best and outside_yellows is not None and high-low > 1:
+            proof = referee_bounds(best["games"], best["yellows"], high, outside_yellows)
+            if proof:
+                return proof
         if high-low > 1 and outside and inside > outside and estimates < 3:
             # Dates choose the next probe only. Every accepted total comes
             # from verified dates and the adjacent out-of-window boundary.
@@ -308,6 +322,24 @@ def referee_sample(reader, ref, day):
         else:
             n = (low+high)//2
     return best
+
+
+def referee_bounds(inside, inside_yellows, outside, outside_yellows):
+    """The year's count is in [inside, outside-1] and yellows are cumulative."""
+    if not MIN_REF_GAMES <= inside < outside <= 50 or not 0 <= inside_yellows <= outside_yellows:
+        return None
+    lower, upper = inside_yellows / (outside-1), outside_yellows / inside
+    if lower >= MIN_YELLOWS or upper < MIN_YELLOWS:
+        return dict(minGames=inside, maxGames=outside-1, minMean=lower, maxMean=upper,
+                    decision="qualified referee" if lower >= MIN_YELLOWS else "below referee threshold")
+
+
+def referee_status(sample):
+    if sample and "decision" in sample:
+        return sample["decision"]
+    if not sample or sample["games"] < MIN_REF_GAMES:
+        return "insufficient dated referee history"
+    return "qualified referee" if sample["mean"] >= MIN_YELLOWS else "below referee threshold"
 
 
 def expected_elevens(reader, fixtures):
@@ -323,7 +355,8 @@ def expected_elevens(reader, fixtures):
             if players.get("pagination",{}).get("hasNextPage") is not False:
                 continue
             groups = {}
-            for row in players.get("data",[]):
+            for item in players.get("data",[]):
+                row = {**(players.get("everyRow") or {}), **item}
                 key = identity(row.get("matchId"))
                 f = batch.get(key)
                 if (not f or row.get("matchTime") != int(datetime.fromisoformat(f["ko"]).timestamp())
@@ -410,9 +443,10 @@ def matching_fixture(a, b):
 
 class RefereeReads:
     """Keep only the dated inputs needed to resume an edition's referee checks."""
-    def __init__(self, reader, responses=None):
+    def __init__(self, reader, responses=None, *, retry_temporary=True):
         self.reader = reader
         self.responses = responses if responses is not None else {}
+        self.retry_temporary = retry_temporary
 
     def read(self, name, refereeId, recentGames):
         key = f"{identity(refereeId)}/{recentGames}"
@@ -420,6 +454,8 @@ class RefereeReads:
             try:
                 doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
             except TemporaryLookup:
+                if not self.retry_temporary:
+                    raise
                 doc = self.reader.read(name, refereeId=refereeId, recentGames=recentGames)
             recent = doc.get("record", {}).get("recentGames") or {}
             self.responses[key] = {"profile":{"data":{"id":doc.get("profile",{}).get("data",{}).get("id")}},
@@ -444,6 +480,42 @@ def saved_only(cache):
     return Saved()
 
 
+def saved_referee_gate(cache, ref, day):
+    """Use this edition's verified snapshots without charging another provider call."""
+    try:
+        return True, referee_sample(saved_only(cache), ref, day, gate_only=True)
+    except NeedsDates:
+        pass
+    inside, outside = [], []
+    last_dates = set()
+    for key, doc in cache.responses.items():
+        if key.split("/")[0] != identity(ref["id"]) or identity(doc["profile"]["data"]["id"]) != identity(ref["id"]):
+            continue
+        recent = doc["record"]["recentGames"]
+        match = re.search(r"(\d{4}-\d\d-\d\d) to (\d{4}-\d\d-\d\d)", recent["context"])
+        if not match:
+            continue
+        first, last = map(date.fromisoformat, match.groups())
+        n, cards = recent["totals"].get("games"), recent["totals"].get("yellowCards")
+        if (not first <= last <= day or type(n) is not int or not 0<n<=int(key.split("/")[1])
+                or type(cards) is not int or cards<0):
+            continue
+        last_dates.add(last)
+        (inside if first>=day-timedelta(days=365) else outside).append((n,cards))
+    if inside and outside and len(last_dates)==1:
+        low, low_cards = max(inside)
+        high, high_cards = min(outside)
+        proof = referee_bounds(low, low_cards, high, high_cards)
+        if proof:
+            return True, proof
+    return False, None
+
+
+def read_referee_gate(cache, ref, day):
+    resolved, sample = saved_referee_gate(cache, ref, day)
+    return sample if resolved else referee_sample(cache, ref, day, gate_only=True)
+
+
 def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=None):
     now = datetime.now(UTC)
     if resume:
@@ -462,13 +534,11 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
         if key not in discovered:
             fixtures.append(dict(prior, status="absent from current fixture list", carried=True))
     screen_markets(reader,fixtures)
-    contexts, refine, qualified = {}, [], []
-    cache = RefereeReads(reader)
+    contexts, qualified = {}, []
+    cache = RefereeReads(reader, retry_temporary=False)
     def classify(f, ref_reader):
-        sample = f["refSample"] = referee_sample(ref_reader, f["appointment"], day)
-        if not sample or sample["games"] < MIN_REF_GAMES:
-            return "insufficient dated referee history"
-        return "below referee threshold" if sample["mean"] < MIN_YELLOWS else "qualified referee"
+        sample = f["refSample"] = referee_sample(ref_reader, f["appointment"], day, gate_only=True)
+        return referee_status(sample)
 
     def record_status(f, status):
         f["status"] = status
@@ -496,8 +566,8 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
                     if prior["status"] == "reviewed":
                         f.update(status="reviewed", players=prior["players"], eligibleStarters=prior.get("eligibleStarters",0))
                         continue
-                    if sample["games"] < MIN_REF_GAMES or sample["mean"] < MIN_YELLOWS:
-                        record_status(f, "insufficient dated referee history" if sample["games"] < MIN_REF_GAMES else "below referee threshold")
+                    if referee_status(sample) != "qualified referee":
+                        record_status(f, referee_status(sample))
                         continue
                     record_status(f,"qualified referee")
                     continue
@@ -506,26 +576,15 @@ def screen(reader, day, preview=False, previous=None, checkpoint=None, resume=No
                 record_status(f, classify(f,saved_only(cache)))
             except NeedsDates:
                 f["status"] = "referee dates need verification"
-                refine.append(f)
         except Missing as exc:
             f["status"] = str(exc)
         except (ValueError, KeyError, TypeError, AttributeError, IndexError):
             f["status"] = "unexpected fixture data format"
 
-    # Give the already-qualified games enough remaining reads for a fixture
-    # identity check, both elevens, and one team-level foul table per side.
-    def reserve():
-        existing = sum(len(f.get("players",[])) for f in fixtures if f.get("status")=="reviewed")
-        return existing + (existing+11)//12 + sum(7 if identity(f["id"]) in contexts else 8 for f in qualified)
-    for f in refine:
-        if reader.max_reads - reader.calls <= reserve():
-            break
-        try:
-            record_status(f,classify(f,cache))
-        except (Missing, ValueError, KeyError, TypeError) as exc:
-            f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
-
-    return finish_screen(reader,day,preview,fixtures,gaps,contexts,now.isoformat(),checkpoint,probes=cache.responses)
+    # A wide date search can take eight calls. Defer it until we know
+    # whether any of this fixture's actual foul leaders passes at the odds.
+    elevens = expected_elevens(reader,qualified) if len(qualified)>=4 else {}
+    return finish_screen(reader,day,preview,fixtures,gaps,contexts,now.isoformat(),checkpoint,probes=cache.responses,elevens=elevens)
 
 
 def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,stage=None,probes=None,elevens=None):
@@ -557,15 +616,65 @@ def finish_screen(reader,day,preview,fixtures,gaps,contexts,started,checkpoint,s
     if stage!="players":
         snapshot("players")
     check_cards(reader,fixtures)
-    return dict(day=str(day),preview=preview,screenVersion=SCREEN_VERSION,started=started,
+    return dict(day=str(day),preview=preview,screenVersion=SCREEN_VERSION,started=started,providerStop=reader.stopped,
                 completed=datetime.now(UTC).isoformat(),fixtures=fixtures,calendarGaps=gaps,
                 reads=reader.calls,readsByTool=dict(reader.by_tool),refProbes=probes or {})
+
+
+NO_PLAYER = "no foul leader passed at the recorded odds"
+PLAYER_GAP = "player checks incomplete"
+
+
+def assess_priced_fixture(reader, f, day, cache, elevens):
+    """Match identity first; spend extra date probes only on a possible qualifier."""
+    data, ref = None, f.get("appointment")
+    if not ref or f.get("appointmentConflict"):
+        data, ref = match_context(reader, f)
+        if identity((f.get("appointment") or {}).get("id")) != identity(ref["id"]):
+            f.pop("refSample", None)
+        f.update(appointment=ref, referee=ref["name"], appointmentConflict=False)
+    if not f.get("refSample"):
+        cache.read("getReferee", refereeId=ref["id"], recentGames=50)
+        resolved, sample = saved_referee_gate(cache, ref, day)
+        if resolved:
+            f["refSample"] = sample
+            f["status"] = referee_status(sample)
+            if f["status"] != "qualified referee":
+                return
+    if data is None:
+        data, current = match_context(reader, f)
+        if identity(current["id"]) != identity(ref["id"]):
+            f.update(appointmentConflict=True)
+            f.pop("refSample", None)
+            raise Missing("referee appointment changed")
+    f["referee"] = ref["name"]
+    teams = {side:data[side+"Team"] for side in ("home","away")}
+    players, count = rank_players(reader,f,data,teams,elevens.get(identity(f["id"])))
+    old_players = {identity(p["id"]):p for p in f.get("players",[])}
+    for p in players:
+        prior = old_players.get(identity(p["id"]),{})
+        if prior.get("cards") and norm(prior["team"])==norm(p["team"]) and norm(prior["player"])==norm(p["player"]):
+            p["cards"] = prior["cards"]
+    f.update(players=players, eligibleStarters=count, status=PLAYER_GAP)
+    # A transient fixture object lets the shared, exact player/odds validator
+    # run before the referee decision. The fixture cannot yet enter shortlist().
+    check_cards(reader,[dict(f,status="reviewed")])
+    if f.get("refSample"):
+        f["status"] = referee_status(f["refSample"])
+    elif any(p.get("cardAssessment")=="possible value" for p in players):
+        f["refSample"] = read_referee_gate(cache,ref,day)
+        f["status"] = referee_status(f["refSample"])
+    elif players and all(p.get("cardAssessment") not in (None,"incomplete") for p in players):
+        f["status"] = NO_PLAYER
+    if f["status"] == "qualified referee":
+        f["status"] = "reviewed"
 
 
 def use_remaining(reader,report):
     """Reclaim unused player lookups when lineups or foul records were unavailable."""
     reader.calls=report["reads"]
     reader.by_tool.update(report["readsByTool"])
+    reader.stopped=report.get("providerStop")
     fixtures=report["fixtures"]
     now=datetime.now(UTC)
     for f in fixtures:
@@ -580,28 +689,38 @@ def use_remaining(reader,report):
                 except (Missing,KeyError,TypeError,ValueError):
                     pass
 
-    pending=[f for f in fixtures if f.get("status") in ("referee dates need verification","getReferee unavailable (HTTP 502)")
+    pending=[f for f in fixtures if f.get("status") in ("referee dates need verification","getReferee unavailable (HTTP 502)","getReferee temporarily unavailable")
              and f.get("appointment") and datetime.fromisoformat(f["ko"])>now]
     cache=RefereeReads(reader,report.setdefault("refProbes",{}))
+    priced = [f for f in pending if f.get("bookingMarket")=="priced"]
+    if priced:
+        elevens = expected_elevens(reader,priced)
+        priced.sort(key=lambda f:(identity(f["id"]) not in elevens,
+                                 f.get("calendarLineup") not in ("confirmed","predicted"),
+                                 not f["core"], -(f.get("indexYellows") or 0), f["ko"]))
+        for f in priced:
+            if reader.stopped or reader.calls>=reader.max_reads or monotonic()>=reader.deadline:
+                break
+            try:
+                assess_priced_fixture(reader,f,date.fromisoformat(report["day"]),cache,elevens)
+            except (Missing,ValueError,KeyError,TypeError) as exc:
+                f["status"] = str(exc) if isinstance(exc,Missing) else "player evidence format unavailable"
+        pending = [f for f in pending if f.get("bookingMarket")!="priced"]
     while pending and reader.max_reads-reader.calls>=8 and not reader.stopped:
         ready=[]
         while pending and reader.max_reads-reader.calls>=8*(len(ready)+1) and not reader.stopped:
             f=pending.pop(0)
             try:
-                sample=f["refSample"]=referee_sample(cache,f["appointment"],date.fromisoformat(report["day"]))
-                if not sample or sample["games"]<MIN_REF_GAMES:
-                    f["status"]="insufficient dated referee history"
-                elif sample["mean"]<MIN_YELLOWS:
-                    f["status"]="below referee threshold"
-                else:
-                    f["status"]="qualified referee"
+                sample=f["refSample"]=read_referee_gate(cache,f["appointment"],date.fromisoformat(report["day"]))
+                f["status"]=referee_status(sample)
+                if f["status"]=="qualified referee":
                     ready.append(f)
             except (Missing,ValueError,KeyError,TypeError) as exc:
                 f["status"]=str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
         if ready:
             # Only newly qualified fixtures enter the player and card checks.
             finish_screen(reader,date.fromisoformat(report["day"]),report["preview"],ready,[],{},report["started"],None,"referees")
-    report.update(remainingChecked=True,reads=reader.calls,readsByTool=dict(reader.by_tool),completed=datetime.now(UTC).isoformat())
+    report.update(remainingChecked=True,reads=reader.calls,readsByTool=dict(reader.by_tool),providerStop=reader.stopped,completed=datetime.now(UTC).isoformat())
     return report
 
 
@@ -610,56 +729,69 @@ def recover_lookups(reader, report, checkpoint):
     day = date.fromisoformat(report["day"])
     reader.calls = report["reads"]
     reader.by_tool.update(report["readsByTool"])
+    reader.stopped = report.get("providerStop")
     probes = RefereeReads(reader,report.setdefault("refProbes",{}))
     work = report.setdefault("lookupRecovery", {"done":False,"handled":[]})
-    reviewed_at_start = [f for f in report["fixtures"] if f.get("status")=="reviewed" and f.get("bookingMarket")=="priced"]
+    # A completed older pass may have stopped solely on our edition cap.
+    # Re-evaluate its saved evidence, including started fixtures, without
+    # refetching the slate or making a started fixture eligible for delivery.
+    if work.get("revision") != COVERAGE_REVISION:
+        work.update(revision=COVERAGE_REVISION, handled=[], done=False)
     def save():
-        report.update(reads=reader.calls,readsByTool=dict(reader.by_tool),completed=datetime.now(UTC).isoformat())
+        report.update(reads=reader.calls,readsByTool=dict(reader.by_tool),providerStop=reader.stopped,completed=datetime.now(UTC).isoformat())
         checkpoint(report)
-    pending = [f for f in report["fixtures"] if not f.get("carried") and
-               f.get("status") not in ("reviewed","below referee threshold","insufficient dated referee history")
-               and f["id"] not in work["handled"] and datetime.fromisoformat(f["ko"])>datetime.now(UTC)]
-    if not work.get("marketChecked"):
-        screen_markets(reader,[f for f in pending if f.get("bookingMarket")!="priced"])
-        pending = [f for f in pending if f.get("bookingMarket")=="priced"]
-        work["elevens"] = expected_elevens(reader,pending)
-        work["marketChecked"] = True
-        save()
-    pending = [f for f in pending if f.get("bookingMarket")=="priced"]
-    elevens = work["elevens"]
-    pending.sort(key=lambda f:(identity(f["id"]) not in elevens, not bool(f.get("refSample")),
-                               not f["core"], -(f.get("indexYellows") or 0), f["ko"]))
-    for f in pending:
-        if reader.stopped or reader.calls >= reader.max_reads or monotonic() >= reader.deadline:
-            break
-        if datetime.fromisoformat(f["ko"])<=datetime.now(UTC):
+    def available():
+        return not reader.stopped and reader.calls < reader.max_reads and monotonic() < reader.deadline
+    terminal = {"reviewed","below referee threshold","insufficient dated referee history",NO_PLAYER}
+    for f in report["fixtures"]:
+        if (f.get("bookingMarket") != "priced" or f.get("status") in terminal or f.get("refSample")
+                or not f.get("appointment") or f.get("appointmentConflict")):
             continue
         try:
-            contexts = {}
-            if not f.get("appointment") or f.get("appointmentConflict"):
-                data,ref = match_context(reader,f)
-                contexts[identity(f["id"])] = data
-                if identity((f.get("appointment") or {}).get("id")) != identity(ref["id"]):
-                    f.pop("refSample",None)
-                f.update(appointment=ref,referee=ref["name"])
-            sample = f.get("refSample")
-            if sample is None:
-                sample = f["refSample"] = referee_sample(probes,f["appointment"],day)
-            if not sample or sample["games"]<MIN_REF_GAMES:
-                f["status"] = "insufficient dated referee history"
-            elif sample["mean"]<MIN_YELLOWS:
-                f["status"] = "below referee threshold"
-            else:
-                f["status"] = "qualified referee"
-                finish_screen(reader,day,False,[f],[],contexts,report["started"],None,stage="referees",elevens=elevens)
-        except (Missing,KeyError,TypeError,ValueError) as exc:
-            f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
-        work["handled"].append(f["id"])
-        save()
-    if not reader.stopped and reader.calls<reader.max_reads and monotonic()<reader.deadline:
-        check_cards(reader,reviewed_at_start,missing_only=True)
-    work.update(done=True,stop=reader.stopped or ("edition read ceiling" if reader.calls>=reader.max_reads else
-                "time limit" if monotonic()>=reader.deadline else "upcoming lookups complete"))
+            resolved, sample = saved_referee_gate(probes, f["appointment"], day)
+        except (ValueError, KeyError, TypeError, Missing):
+            continue
+        if resolved:
+            f["refSample"] = sample
+            f["referee"] = f["appointment"]["name"]
+            f["status"] = referee_status(sample)
+
+    upcoming = [f for f in report["fixtures"] if not f.get("carried")
+                and datetime.fromisoformat(f["ko"]) > datetime.now(UTC)]
+    reviewed = [f for f in upcoming if f.get("status")=="reviewed" and f.get("bookingMarket")=="priced"]
+    if available():
+        check_cards(reader, reviewed, missing_only=True)
+    pending = [f for f in upcoming if f.get("status") not in terminal and f["id"] not in work["handled"]]
+    # Existing priced fixtures have first claim on the remaining allowance.
+    # Only try the unresolved odds board once those fixtures have had a turn.
+    for known in (True, False):
+        batch = [f for f in pending if (f.get("bookingMarket")=="priced") == known]
+        if not batch or not available():
+            continue
+        if not known:
+            screen_markets(reader,batch)
+            batch = [f for f in batch if f.get("bookingMarket")=="priced"]
+        elevens = work.setdefault("elevens",{})
+        need_xi = [f for f in batch if identity(f["id"]) not in elevens]
+        if need_xi:
+            elevens.update(expected_elevens(reader,need_xi))
+        batch.sort(key=lambda f:(not bool(f.get("refSample")), identity(f["id"]) not in elevens,
+                                 not f["core"], -(f.get("indexYellows") or 0), f["ko"]))
+        for f in batch:
+            if not available():
+                break
+            if datetime.fromisoformat(f["ko"]) <= datetime.now(UTC):
+                continue
+            try:
+                assess_priced_fixture(reader,f,day,probes,elevens)
+            except (Missing,KeyError,TypeError,ValueError) as exc:
+                f["status"] = str(exc) if isinstance(exc,Missing) else "referee history format unavailable"
+            if available() or f["status"] in terminal:
+                work["handled"].append(f["id"])
+            save()
+    stop = reader.stopped or ("edition read ceiling" if reader.calls>=reader.max_reads else
+                              "time limit" if monotonic()>=reader.deadline else "upcoming lookups complete")
+    work.update(done=stop!="time limit", stop=stop)
     save()
     return report
 
@@ -734,11 +866,21 @@ def assess_card(record,price):
 
 def check_cards(reader,fixtures,missing_only=False):
     candidates=[(f,p) for f in fixtures if f.get("status")=="reviewed" and datetime.fromisoformat(f["ko"])>datetime.now(UTC)
-                for p in f["players"] if not missing_only or not p.get("cardPrice")]
+                for p in f["players"] if not missing_only or not (p.get("cardPrice") and p.get("cards"))]
     # When coverage runs out, start with the strongest foul records.
     candidates.sort(key=lambda row:(-row[1]["perGame"],row[0]["ko"],row[1]["id"]))
-    for start in range(0,len(candidates),12):
-        batch=candidates[start:start+12]
+    now = datetime.now(UTC)
+    need_prices = []
+    for f,p in candidates:
+        offer = f.get("bookingRows",{}).get(identity(p["id"]))
+        if (offer and norm(offer["player"]) == norm(p["player"]) and norm(offer["team"]) == norm(p["team"])
+                and timedelta() <= now-datetime.fromisoformat(offer["observed"]) <= timedelta(minutes=15)):
+            p["cardPrice"] = {k:offer[k] for k in ("odds","book","observed")}
+            p["priceStatus"] = "checked"
+        else:
+            need_prices.append((f,p))
+    for start in range(0,len(need_prices),12):
+        batch=need_prices[start:start+12]
         try:
             prices=booking_odds(reader,batch)
             missing_price="no fresh booking odds listed"
@@ -769,12 +911,12 @@ def estimated_ev(player):
 
 
 def reviewed_players(report):
-    return [(p, f) for f in report["fixtures"] if f.get("status") == "reviewed" for p in f.get("players", [])]
+    return [(p,f) for f in report["fixtures"] for p in f.get("players",[])]
 
 
 def shortlist(report,now,previous=()):
-    pairs = [(p, f) for p, f in reviewed_players(report) if datetime.fromisoformat(f["ko"]) > now
-             or (f["id"],p["id"]) in previous]
+    pairs = [(p,f) for p,f in reviewed_players(report) if f.get("status")=="reviewed" and
+             (datetime.fromisoformat(f["ko"]) > now or (f["id"],p["id"]) in previous)]
     if report.get("screenVersion",1)<2:
         return sorted(pairs,key=lambda x:(-x[0]["perGame"],-x[0]["per90"],-x[0]["minutes"],x[1]["ko"],x[0]["id"]))[:3]
     return sorted((x for x in pairs if x[0].get("cardAssessment")=="possible value"),
@@ -812,11 +954,16 @@ def booking_digest(report, now, heading, details, previous=()):
     no_odds = sum(not p.get("cardPrice") for p in players)
     no_history = sum(not p.get("cards") for p in players)
     gaps = Counter(fixture_gap(f["status"]) for f in report["fixtures"]
-                   if f["status"] not in ("reviewed", "below referee threshold","insufficient dated referee history",UNPRICED,MARKET_UNKNOWN))
+                   if f["status"] not in ("reviewed", NO_PLAYER, "below referee threshold","insufficient dated referee history",UNPRICED,MARKET_UNKNOWN))
     summary = [*heading]
     markets=Counter(f["bookingMarket"] for f in report["fixtures"] if "bookingMarket" in f)
     if markets:
         summary.append(f"Booking markets · {markets['priced']} priced · {markets['unpriced']} without fresh odds · {markets['unknown']} unverified")
+        priced = [f for f in report["fixtures"] if f.get("bookingMarket")=="priced"]
+        finished = sum(f["status"] in ("below referee threshold","insufficient dated referee history",NO_PLAYER)
+                       or (f["status"]=="reviewed" and bool(f.get("players")) and all(
+                           p.get("cards") and p.get("cardPrice") for p in f["players"])) for f in priced)
+        summary.append(f"Priced fixtures · {finished} fully decided · {len(priced)-finished} incomplete")
     if gaps:
         summary.append("Incomplete fixtures · " + " · ".join(f"{n} {why}" for why, n in sorted(gaps.items())))
     summary.extend([f"{checked}/{len(players)} foul leaders had both booking history and odds · {len(rows)} selections",
@@ -846,12 +993,15 @@ def digest(report, now, previous=()):
         details.extend(["", f"{kickoff.astimezone(UK):%a %H:%M UK} · {fixture['league']} · "
                         f"{fixture['home']} v {fixture['away']}", display_reason(fixture["status"])])
         sample = fixture.get("refSample")
-        if sample:
+        if sample and "decision" in sample:
+            details.append(f"{fixture['referee']} · verified range {sample['minMean']:.2f}–{sample['maxMean']:.2f} "
+                           f"yellows per match over {sample['minGames']}–{sample['maxGames']} dated matches")
+        elif sample:
             details.append(f"{fixture['referee']} · {sample['yellows']} yellows in {sample['games']} matches "
                            f"({sample['mean']:.2f}/match), {sample['first']} to {sample['last']}")
         if "eligibleStarters" in fixture:
             details.append(f"{fixture['eligibleStarters']}/22 starters with qualifying foul records")
-        if fixture["status"] != "reviewed":
+        if not fixture.get("players"):
             continue
         for player in fixture["players"]:
             if kickoff > now:
@@ -870,7 +1020,7 @@ def digest(report, now, previous=()):
     below = statuses["below referee threshold"]
     thin = statuses["insufficient dated referee history"]
     unpriced = statuses[UNPRICED]
-    missing = len(report["fixtures"]) - reviewed - below - thin - unpriced
+    missing = len(report["fixtures"]) - reviewed - below - thin - unpriced - statuses[NO_PLAYER]
     history = f" · {thin} below referee sample minimum" if thin else ""
     odds_gap = f" · {unpriced} without a priced market" if unpriced else ""
     coverage = f"{len(report['fixtures'])} fixtures · {reviewed} reviewed · {below} below referee cutoff{history}{odds_gap} · {missing} incomplete"
@@ -1006,7 +1156,8 @@ def main():
         print("Private delivery acknowledged")
         return
     if completed and not preview and (store.get(f"{folder}/{day}/delivery.json") or {}).get("state")=="sent":
-        if not recovery or not recovery["lookupRecovery"]["done"]:
+        if (not recovery or not recovery["lookupRecovery"]["done"]
+                or recovery["lookupRecovery"].get("revision") != COVERAGE_REVISION):
             recovery=recover_lookups(Reads(Provider(store),max_reads=DAILY_READ_LIMIT),recovery or completed,
                                      lambda data: save_report(store,recovery_key,data))
         report=recovery

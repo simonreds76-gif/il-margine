@@ -372,5 +372,67 @@ class BookingTests(unittest.TestCase):
             self.assertTrue(post.call_args.args[0].endswith("/editMessageMedia"))
 
 
+    def test_referee_proofs_never_cross_threshold(self):
+        for low in (10,18,25):
+            for high in (low+1,low+4):
+                for low_yellow in range(3*low,5*low):
+                    for high_yellow in (low_yellow,low_yellow+9):
+                        proof=watch.referee_bounds(low,low_yellow,high,high_yellow)
+                        if proof:
+                            for n in range(low,high):
+                                for cards in range(low_yellow,high_yellow+1):
+                                    self.assertEqual(cards/n>=4,proof["decision"]=="qualified referee")
+        self.assertIsNone(watch.referee_bounds(7,50,12,60))
+
+    def test_no_deep_referee_reads_without_passing_player(self):
+        fixture=dict(self.game,bookingMarket="priced",appointment={"id":"ref","name":"R"})
+        reader=Mock()
+        fixture_data={"homeTeam":{"id":"h"},"awayTeam":{"id":"a"}}
+        player=dict(self.player,cards={"games":20,"booked":0,"starts":18,"bookedStarts":0},
+                    cardPrice={"odds":4,"book":"Book"},cardAssessment="record below or level with odds")
+        with patch.object(watch,"saved_referee_gate",return_value=(False,None)), \
+             patch.object(watch,"match_context",return_value=(fixture_data,fixture["appointment"])), \
+             patch.object(watch,"rank_players",return_value=([player],19)),patch.object(watch,"check_cards"), \
+             patch.object(watch,"read_referee_gate",side_effect=AssertionError):
+            watch.assess_priced_fixture(reader,fixture,self.now.date(),Mock(),{})
+        self.assertEqual(fixture["status"],watch.NO_PLAYER)
+        self.assertEqual(len(watch.reviewed_players({"fixtures":[fixture]})),1)
+        player["cardAssessment"]="possible value"
+        self.assertEqual(watch.shortlist({"fixtures":[fixture],"screenVersion":2},self.now),[])
+
+    def test_saved_exact_price_and_missing_history_can_recover(self):
+        f=dict(self.game,status="reviewed",players=[dict(self.player)])
+        f["bookingRows"]={"123":dict(player="Test Player",team="Home",book="Book",odds=4,observed=self.now.isoformat())}
+        p=f["players"][0]
+        p["cardPrice"]={"book":"Book","odds":3}
+        cards=dict(games=20,booked=10,starts=16,bookedStarts=8)
+        with patch.object(watch,"card_record",return_value=cards),patch.object(watch,"booking_odds",side_effect=AssertionError):
+            watch.check_cards(Mock(),[f],missing_only=True)
+        self.assertEqual(p["cardPrice"]["odds"],4)
+        self.assertEqual(p["cardAssessment"],"possible value")
+        p.pop("cards")
+        f["bookingRows"]["123"]["team"]="Away"
+        with patch.object(watch,"booking_odds",return_value={}) as lookup:
+            watch.check_cards(Mock(),[f],missing_only=True)
+        lookup.assert_called_once()
+        self.assertIsNone(p["cardPrice"])
+
+    def test_priced_backlog_has_priority_and_exhausted_edition_uses_no_provider(self):
+        priced=dict(self.game,status="referee dates need verification",bookingMarket="priced")
+        unknown=dict(self.game,id="other",status=watch.MARKET_UNKNOWN,bookingMarket="unknown")
+        r=dict(self.report(),reads=299,readsByTool={},fixtures=[unknown,priced],started=self.now.isoformat())
+        api=Mock()
+        reader=watch.Reads(api,max_reads=300)
+        def spend(reader, fixture, *args):
+            reader.calls+=1
+            fixture["status"]=watch.NO_PLAYER
+        with patch.object(watch,"expected_elevens",return_value={}),patch.object(watch,"assess_priced_fixture",side_effect=spend), \
+             patch.object(watch,"screen_markets",side_effect=AssertionError):
+            watch.recover_lookups(reader,r,Mock())
+        self.assertEqual(priced["status"],watch.NO_PLAYER)
+        self.assertEqual(unknown["bookingMarket"],"unknown")
+        watch.recover_lookups(watch.Reads(api,max_reads=300),r,Mock())
+        api.read.assert_not_called()
+
 if __name__=="__main__":
     unittest.main()
