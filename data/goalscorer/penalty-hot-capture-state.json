@@ -275,8 +275,8 @@
     "5795528": "2026-11-29",
     "5749768": "2026-11-29"
   },
-  "updated_at": "2026-11-29T13:53:52.786771+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-11-29T14:23:48.661986+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -13239,7 +13239,7 @@
           "name": "Liverpool"
         },
         "status": {
-          "utcTime": "2026-11-29T12:00:00+00:00",
+          "utcTime": "2026-11-29T12:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 13:01:02",
             "secondHalfStarted": "29.11.2026 14:03:20"
@@ -13282,19 +13282,30 @@
         },
         "away": {
           "id": 10261,
-          "score": 0,
+          "score": 1,
           "name": "Newcastle United",
           "shortName": "Newcastle"
         },
         "status": {
           "utcTime": "2026-11-29T14:05:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:05:00"
+            "firstHalfStarted": "29.11.2026 15:05:16"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 1",
+          "liveTime": {
+            "short": "19‎’‎",
+            "shortKey": "",
+            "long": "18:33",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13321,12 +13332,23 @@
         "status": {
           "utcTime": "2026-11-29T14:05:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:05:00"
+            "firstHalfStarted": "29.11.2026 15:05:41"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "19‎’‎",
+            "shortKey": "",
+            "long": "18:08",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13354,12 +13376,23 @@
         "status": {
           "utcTime": "2026-11-29T14:05:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:05:00"
+            "firstHalfStarted": "29.11.2026 15:06:09"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "18‎’‎",
+            "shortKey": "",
+            "long": "17:40",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13375,7 +13408,8 @@
         "home": {
           "id": 8472,
           "score": 0,
-          "name": "Sunderland"
+          "name": "Sunderland",
+          "redCards": 1
         },
         "away": {
           "id": 8586,
@@ -13385,13 +13419,25 @@
         },
         "status": {
           "utcTime": "2026-11-29T14:05:00.000Z",
+          "numberOfHomeRedCards": 1,
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:05:00"
+            "firstHalfStarted": "29.11.2026 15:05:10"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "19‎’‎",
+            "shortKey": "",
+            "long": "18:39",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13443,27 +13489,28 @@
         },
         "away": {
           "id": 8371,
-          "score": 0,
+          "score": 1,
           "name": "Osasuna"
         },
         "status": {
           "utcTime": "2026-11-29T13:00:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 14:01:35"
+            "firstHalfStarted": "29.11.2026 14:01:35",
+            "secondHalfStarted": "29.11.2026 15:02:43"
           },
           "periodLength": 45,
           "finished": false,
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 0",
+          "scoreStr": "0 - 1",
           "liveTime": {
-            "short": "HT",
-            "shortKey": "halftime_short",
-            "long": "Half-Time",
-            "longKey": "pause_match",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "short": "67‎’‎",
+            "shortKey": "",
+            "long": "66:06",
+            "longKey": "",
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -13582,7 +13629,7 @@
           "name": "Fiorentina"
         },
         "status": {
-          "utcTime": "2026-11-29T11:30:00+00:00",
+          "utcTime": "2026-11-29T11:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 12:31:08",
             "secondHalfStarted": "29.11.2026 13:35:12"
@@ -13630,12 +13677,23 @@
         "status": {
           "utcTime": "2026-11-29T14:00:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:00:00"
+            "firstHalfStarted": "29.11.2026 15:00:38"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 0",
+          "liveTime": {
+            "short": "24‎’‎",
+            "shortKey": "",
+            "long": "23:11",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -13816,18 +13874,29 @@
         },
         "away": {
           "id": 8592,
-          "score": 0,
+          "score": 1,
           "name": "Marseille"
         },
         "status": {
           "utcTime": "2026-11-29T14:00:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:00:00"
+            "firstHalfStarted": "29.11.2026 15:02:01"
           },
           "periodLength": 45,
-          "started": false,
+          "finished": false,
+          "started": true,
           "cancelled": false,
-          "finished": false
+          "ongoing": true,
+          "scoreStr": "0 - 1",
+          "liveTime": {
+            "short": "22‎’‎",
+            "shortKey": "",
+            "long": "21:48",
+            "longKey": "",
+            "maxTime": 45,
+            "basePeriod": 45,
+            "addedTime": 0
+          }
         }
       },
       "date": "2026-11-29",
@@ -14451,7 +14520,7 @@
     },
     "20261126": {
       "ok": true,
-      "checked_at": "2026-11-29T10:53:39.769270+00:00",
+      "checked_at": "2026-11-29T14:23:48.661986+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14471,7 +14540,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T13:53:52.786771+00:00",
+      "checked_at": "2026-11-29T14:23:48.661986+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14499,7 +14568,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T13:53:52.786771+00:00",
+      "checked_at": "2026-11-29T14:23:48.661986+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
