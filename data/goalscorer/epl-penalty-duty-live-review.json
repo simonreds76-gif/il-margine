@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T07:36:39Z",
+  "generated_at": "2026-11-29T10:23:28.571233+00:00",
   "league": "epl",
   "row_count": 1,
   "rows": [
@@ -44,7 +44,7 @@
           "source_event_id": "3002115385",
           "match_id": "5795533",
           "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795533",
-          "observed_at": "2026-11-29T07:36:38+00:00",
+          "observed_at": "2026-11-29T10:23:35+00:00",
           "event_date": "2026-11-27",
           "season": "2026/27",
           "team": "Nottingham Forest",
@@ -87,5 +87,13 @@
       "20261129"
     ],
     "matches_checked": 4
+  },
+  "hot_source_health": {
+    "complete": true,
+    "errors": [],
+    "dates_requested": [
+      "20261127"
+    ],
+    "matches_checked": 1
   }
 }
