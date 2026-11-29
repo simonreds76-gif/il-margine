@@ -6,6 +6,8 @@ import { isAdminSameOrigin } from "@/lib/admin-same-origin";
 import { penaltyAdminReport } from "@/lib/penalty-admin-reader";
 import { readPenaltyEditorial, savePenaltyEditorial, PENALTY_EDITORIAL_TAG } from "@/lib/penalty-editorial-store";
 import { editorialChange } from "@/lib/penalty-editorial";
+import { penaltyNews } from "@/lib/penalty-news-data";
+import { resolveReviewSource } from "@/lib/penalty-review-news";
 import { CLUB_PENALTY_SEASON } from "@/lib/club-penalty-takers";
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -30,7 +32,11 @@ export async function POST(request: Request) {
     if (c.action === "save" && (!club || (ticket && ticket.clubId !== club.id))) return json({error: "The club does not match this ticket. Review its identity before editing."}, 400);
     const state = await readPenaltyEditorial();
     if (state.revision !== c.revision) return json({error: "The review changed in another tab. Reload before saving."}, 409);
-    const payload = editorialChange(state, c, club?.order ?? null, CLUB_PENALTY_SEASON, new Date().toISOString(), randomUUID());
+    if (c.action === "save" && club) {
+      if (ticket && !ticket.incident && c.source?.trim()) return json({error: "This ticket has no verified penalty incident. Use a club review to select a report manually."}, 400);
+      c.source = resolveReviewSource(penaltyNews.articles, club.url, c.source?.trim() || "", ticket?.incident);
+    }
+    const payload = editorialChange(state, c, club?.order ?? null, CLUB_PENALTY_SEASON, new Date().toISOString(), randomUUID(), ticket?.incident);
     const revision = await savePenaltyEditorial(state.revision, payload);
     if (c.action === "save" && club) {
       try {
@@ -38,7 +44,7 @@ export async function POST(request: Request) {
         revalidatePath("/penalty-takers", "layout");
       } catch {return json({ok: true, revision, warning: "Order saved, but page refresh could not be confirmed. Do not repeat the save; contact support."});}
     }
-    return json({ok: true, revision, message: c.action === "done" ? "Review closed. The hierarchy is unchanged." : c.action === "save" ? "Hierarchy saved. Public pages will use the new order on their next load." : "Review updated."});
+    return json({ok: true, revision, message: c.action === "done" ? "Review closed. The hierarchy is unchanged." : c.action === "save" ? (c.source ? "Hierarchy saved with the Il Margine penalty report." : "Hierarchy saved. The review is flagged as missing a matching Il Margine report.") : "Review updated."});
   } catch (e) {
     const message = e instanceof Error ? e.message : "Save was not confirmed. Reload before retrying.";
     return json({error: message}, message.startsWith("CONFLICT") ? 409 : 400);

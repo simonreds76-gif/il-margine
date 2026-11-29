@@ -1,6 +1,8 @@
+import type { PenaltyIncident } from "./penalty-review-news";
+
 export type PenaltyOrder = { primary: string; secondary: string; tertiary: string };
 export type TicketDecision = { status: "ignored" | "applied" | "deferred" | "active" | "accepted"; updated_at: string };
-export type EditorialOverride = { order: PenaltyOrder; season: string; at: string; reason: string; source: string };
+export type EditorialOverride = { order: PenaltyOrder; season: string; at: string; reason: string; source: string; incident?: PenaltyIncident };
 export type PenaltyEditorial = {
   tickets: Record<string, TicketDecision>;
   clubs: Record<string, EditorialOverride>;
@@ -20,7 +22,7 @@ export function validOrder(raw: unknown): PenaltyOrder {
   if (new Set(names).size !== names.length) throw new Error("A player cannot appear twice in the order.");
   return order;
 }
-export function editorialChange(state: PenaltyState, command: {action: "done" | "defer" | "reopen" | "save"; ticket: string; club: string; order?: unknown; reason?: string; source?: string}, before: PenaltyOrder | null, season: string, at: string, id: string): PenaltyEditorial {
+export function editorialChange(state: PenaltyState, command: {action: "done" | "defer" | "reopen" | "save"; ticket: string; club: string; order?: unknown; reason?: string; source?: string}, before: PenaltyOrder | null, season: string, at: string, id: string, incident?: PenaltyIncident): PenaltyEditorial {
   const next: PenaltyEditorial = structuredClone(state.payload);
   let after: PenaltyOrder | null = null;
   if (command.action === "save") {
@@ -29,7 +31,7 @@ export function editorialChange(state: PenaltyState, command: {action: "done" | 
     if (reason.length < 5 || reason.length > 1200) throw new Error("Add a short explanation for the public hierarchy.");
     const source = command.source?.trim() ?? "";
     if (source) { let url: URL; try {url = new URL(source);} catch {throw new Error("Enter a valid source URL.");} if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || source.length > 1500) throw new Error("Enter a public http or https source URL."); }
-    next.clubs[command.club] = {order: after, reason, source, season, at};
+    next.clubs[command.club] = {order: after, reason, source, season, at, ...(incident ? {incident} : {})};
   }
   if (command.ticket) next.tickets[command.ticket] = {status: command.action === "done" ? "ignored" : command.action === "save" ? "applied" : command.action === "defer" ? "deferred" : "active", updated_at: at};
   next.audit.push({id, at, action: command.action, ticket: command.ticket, club: command.club, before, after, reason: command.action === "save" ? command.reason!.trim() : command.action === "done" ? "Reviewed; keep current order" : command.action});

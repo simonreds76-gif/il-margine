@@ -6,6 +6,7 @@ import Footer from "@/components/Footer";
 import PageHomeLink from "@/components/PageHomeLink";
 import ClubPenaltyReports from "@/components/ClubPenaltyReports";
 import { penaltyNews } from "@/lib/penalty-news-data";
+import { reviewArticle } from "@/lib/penalty-review-news";
 import { latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
 import { BASE_URL } from "@/lib/config";
 import {
@@ -193,6 +194,8 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const conditionSummary = buildClubPenaltyConditionSummary(team);
   const watchNote = buildClubPenaltyWatchNote(team);
   const latestEvidenceUpdate = team.evidenceUpdates[0];
+  const editorialReview = latestEvidenceUpdate?.type === "editorial_hierarchy_review";
+  const evidenceArticle = editorialReview ? reviewArticle(penaltyNews.articles, team.relativeUrl, latestEvidenceUpdate.articleSource || "", latestEvidenceUpdate.incident) : undefined;
   const hierarchyLabels = clubPenaltyRankLabels(team);
   const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const hierarchyNote = buildClubPenaltyHierarchyNote(team);
@@ -375,6 +378,9 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                   <h3 className="mt-2 font-semibold text-slate-100">{latestEvidenceUpdate.headline}</h3>
                   {latestEvidenceUpdate.match ? <p className="mt-1 text-xs font-medium text-slate-300">{latestEvidenceUpdate.match}</p> : null}
                   <p className="mt-2 text-sm leading-6 text-slate-300">{latestEvidenceUpdate.summary}</p>
+                  {editorialReview && (evidenceArticle
+                    ? <Link href={`/penalty-news/${evidenceArticle.slug}`} prefetch={false} className="mt-3 inline-block text-sm font-semibold text-emerald-300 hover:underline">{evidenceArticle.title} ↗</Link>
+                    : <p className="mt-3 text-xs text-slate-400">No matching Il Margine penalty report for this review.</p>)}
                   {latestEvidenceUpdate.fullSummary !== latestEvidenceUpdate.summary ? (
                     <details className="mt-3 text-xs text-slate-400">
                       <summary className="cursor-pointer font-semibold text-emerald-300 hover:text-emerald-200">Full evidence context</summary>
