@@ -30,6 +30,10 @@ export async function penaltyAdminReport(): Promise<PenaltyAdminReport> {
     // identities must still block editing rather than silently pick a club.
     const club = matches.length === 1 ? matches[0] : undefined;
     return {id: text(r.row_id), clubId: club?.id ?? null, team, league: text(r.league), date: text(r.date) || text(r.generated_at), match: text(r.match) || [team, text(r.opponent)].filter(Boolean).join(" vs "),
+      incident: r.actual_taker && r.opponent && r.date && r.event_result ? {
+        date: text(r.date), opponent: text(r.opponent), player: text(r.actual_taker),
+        minute: typeof r.minute === "number" ? String(r.minute) : text(r.minute), outcome: text(r.event_result),
+      } : undefined,
       taker: text(r.actual_taker) || text(r.proposed_primary), result: text(r.event_result), reason: text(r.review_type) || text(r.reason), priority: text(r.review_priority), status: decisions[text(r.row_id)]?.status ?? "active",
       evidence: [text(r.editorial_note), ...(["primary", "secondary", "tertiary"] as const).map(slot => {const name = text(r[`${slot}_pre_match`]); return name ? `${slot}: ${name}. At the penalty: ${text(r[`${slot}_on_pitch_at_penalty`]) || "unknown"}` : "";})].filter(Boolean)};
   });

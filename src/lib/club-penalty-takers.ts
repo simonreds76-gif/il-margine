@@ -10,6 +10,7 @@ import { getKnownProjectFilePath, type KnownProjectFile } from "@/lib/project-fi
 import clubPenaltySeason from "../../data/goalscorer/club-penalty-season.json";
 import { readPenaltyOverrides } from "@/lib/penalty-editorial-store";
 import { penaltyKey } from "@/lib/penalty-editorial";
+import type { PenaltyIncident } from "@/lib/penalty-review-news";
 
 export const CLUB_PENALTY_SEASON = clubPenaltySeason.label;
 export const CLUB_PENALTY_PREVIOUS_SEASON = clubPenaltySeason.previous_label;
@@ -19,6 +20,7 @@ type PenaltyConfidence = "high" | "medium" | "low";
 type PenaltyHierarchyStatus = "confirmed" | "probable" | "conditional" | "disputed" | "unknown";
 
 type PenaltyEvidenceRow = {
+  incident?: PenaltyIncident;
   id?: string;
   date?: string;
   type?: string;
@@ -125,6 +127,8 @@ export type ClubPenaltyTeam = {
 };
 
 export type ClubPenaltyEvidenceUpdate = {
+  articleSource?: string;
+  incident?: PenaltyIncident;
   id: string;
   date: string;
   dateLabel: string;
@@ -385,6 +389,10 @@ function mapTeam(
       const summary = summarizeClubPenaltyText(fullSummary, 210);
       return {
         id: cleanClubPenaltyText(evidence.id) || `${slug}-${date || "undated"}-${index}`,
+        ...(evidence.type === "editorial_hierarchy_review" ? {
+          incident: evidence.incident,
+          articleSource: evidence.sources?.find(s => s.url?.startsWith("https://ilmargine.bet/penalty-news/"))?.url || "",
+        } : {}),
         date,
         dateLabel: formatClubPenaltyDate(date),
         type: cleanClubPenaltyText(evidence.type),
@@ -502,7 +510,7 @@ export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> 
           last_updated: override.at.slice(0, 10), public_updated_at: override.at.slice(0, 10),
           last_verified: {date: override.at.slice(0, 10), by: "Il Margine editorial", method: "Owner hierarchy review"},
           flags: {...old.flags, carryover_from_previous_season: false},
-          evidence_log: [...(old.evidence_log ?? []), {id: `admin-${override.at}`, date: override.at.slice(0, 10), type: "editorial_hierarchy_review", headline: "Penalty order reviewed", context: override.reason, affects_hierarchy: true, review: {status: "approved"}, sources: override.source ? [{label: "Editorial source", url: override.source}] : []}]};
+          evidence_log: [...(old.evidence_log ?? []), {id: `admin-${override.at}`, date: override.at.slice(0, 10), type: "editorial_hierarchy_review", headline: "Penalty order reviewed", context: override.reason, incident: override.incident, affects_hierarchy: true, review: {status: "approved"}, sources: override.source ? [{label: "Editorial source", url: override.source}] : []}]};
       }
       const meta = penaltyFile._meta ?? {};
       const publicUpdatedAt = cleanClubPenaltyText(meta.public_updated_at) || clubPenaltySeason.published_at;
