@@ -57,3 +57,21 @@ class VisibleLadders(unittest.TestCase):
         props=card_markets(card,target,'203560064',self.now)['odds']
         self.assertEqual((props[-1]['hdp'],props[-1]['over']),(4.5,1.7273))
         self.assertEqual(json.loads(props[-1]['quote_verification'])['venue'],'away')
+
+    def test_withdrawn_contract_does_not_reserve_fixture_for_other_keeper(self):
+        from tempfile import TemporaryDirectory
+        alerts=importlib.import_module('goalkeeper-saves-alerts')
+        shadow=importlib.import_module('goalkeeper-saves-shadow')
+        old=dict(event_id='77',signal_id='77|maduka okoye|2.5|over',bookmaker='Bet365',goalkeeper='Maduka Okoye',
+                 line='2.5',side='over',quote_verification='{"verification_kind":"regional_agreement"}')
+        new=dict(event_id='77',bookmaker='Grosvenor',goalkeeper='David De Gea',line='3.5',side='over',
+                 candidate_status='eligible_shadow',strongest_for_fixture='yes')
+        item=dict(signal=old,status='sent',withdrawn_at=self.now.isoformat())
+        self.assertFalse(alerts.prior_claim(new,{'old':item}))
+        self.assertTrue(alerts.prior_claim(old,{'old':item}))
+        self.assertTrue(alerts.prior_claim(new,{'old':{**item,'withdrawn_at':''}}))
+        with TemporaryDirectory() as folder:
+            path=Path(folder)/'signals.csv'
+            shadow.write_csv(path,[old],shadow.SIGNAL_FIELDS)
+            self.assertEqual(shadow.append_signals(path,[new],self.now.isoformat())[0],1)
+            self.assertEqual(shadow.append_signals(path,[new],self.now.isoformat())[0],0)

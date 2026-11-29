@@ -100,6 +100,9 @@ def prior_claim(row, entries, own_key=None):
     own = entries.get(own_key, {})
     for signal_id, item in entries.items():
         previous = item.get('signal', {})
+        if (item.get('status')=='sent' and item.get('withdrawn_at') and withdrawn_keeper_price(previous)
+                and not pick_keys(row) & pick_keys(previous)):
+            continue
         if signal_id == own_key or (recommendation_key(previous) != key and not pick_keys(row) & pick_keys(previous)):
             continue
         if item.get('status') in ('sent', 'delivery_unconfirmed'):

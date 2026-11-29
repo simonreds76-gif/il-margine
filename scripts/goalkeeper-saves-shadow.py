@@ -14,7 +14,7 @@ from typing import Any
 from football_team_names import football_form_team_key
 from goalkeeper_price_selection import best_offers, stamp as price_stamp
 from goalkeeper_alert_prices import listed_keeper_sides, load_sources
-from goalkeeper_quote_integrity import current_quote_issue, recorded_quote_issue, annotate_records, bind_resolved_keeper
+from goalkeeper_quote_integrity import current_quote_issue, recorded_quote_issue, annotate_records, bind_resolved_keeper, withdrawn_keeper_price
 from goalkeeper_forecast_evidence import archive as archive_forecast_inputs, source_hashes
 from goalkeeper_saves_live import (
     ROOT,
@@ -390,7 +390,8 @@ def append_signals(path: Path, candidates: list[dict[str, Any]], generated_at: s
         if not str(row.get("selection_policy") or "").strip():
             row["selection_policy"] = LEGACY_SELECTION_POLICY
     keys = {str(row.get("signal_id") or "") for row in existing}
-    tracked_fixtures = {str(row.get("event_id") or "") for row in existing if str(row.get("event_id") or "")}
+    tracked_fixtures = {str(row["event_id"]) for row in existing
+                        if row.get("event_id") and not withdrawn_keeper_price(row)}
     added = 0
     for row in candidates:
         if current_quote_issue(row):
