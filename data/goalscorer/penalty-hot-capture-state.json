@@ -274,9 +274,10 @@
     "5803007": "2026-11-28",
     "5795528": "2026-11-29",
     "5868150": "2026-11-29",
-    "5749768": "2026-11-29"
+    "5749768": "2026-11-29",
+    "5749766": "2026-11-29"
   },
-  "updated_at": "2026-11-29T15:23:58.727816+00:00",
+  "updated_at": "2026-11-29T15:55:26.607626+00:00",
   "checked_this_run": 1,
   "errors": [],
   "fixtures": {
@@ -13300,9 +13301,9 @@
           "ongoing": true,
           "scoreStr": "0 - 1",
           "liveTime": {
-            "short": "60‎’‎",
+            "short": "91‎’‎",
             "shortKey": "",
-            "long": "59:30",
+            "long": "90:58",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13322,12 +13323,12 @@
         "id": 5795527,
         "home": {
           "id": 9826,
-          "score": 0,
+          "score": 1,
           "name": "Crystal Palace"
         },
         "away": {
           "id": 8667,
-          "score": 2,
+          "score": 3,
           "name": "Hull City",
           "shortName": "Hull"
         },
@@ -13342,11 +13343,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 2",
+          "scoreStr": "1 - 3",
           "liveTime": {
-            "short": "60‎’‎",
+            "short": "91‎’‎",
             "shortKey": "",
-            "long": "59:28",
+            "long": "90:56",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13372,7 +13373,7 @@
         },
         "away": {
           "id": 8678,
-          "score": 1,
+          "score": 2,
           "name": "AFC Bournemouth",
           "shortName": "Bournemouth"
         },
@@ -13387,11 +13388,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "1 - 1",
+          "scoreStr": "1 - 2",
           "liveTime": {
-            "short": "58‎’‎",
+            "short": "89‎’‎",
             "shortKey": "",
-            "long": "57:19",
+            "long": "88:47",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13417,7 +13418,7 @@
         },
         "away": {
           "id": 8586,
-          "score": 1,
+          "score": 2,
           "name": "Tottenham Hotspur",
           "shortName": "Tottenham"
         },
@@ -13433,11 +13434,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 1",
+          "scoreStr": "0 - 2",
           "liveTime": {
-            "short": "60‎’‎",
+            "short": "91‎’‎",
             "shortKey": "",
-            "long": "59:15",
+            "long": "90:43",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -13498,7 +13499,7 @@
           "name": "Osasuna"
         },
         "status": {
-          "utcTime": "2026-11-29T13:00:00+00:00",
+          "utcTime": "2026-11-29T13:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 14:01:35",
             "secondHalfStarted": "29.11.2026 15:02:43"
@@ -13535,12 +13536,12 @@
         "id": 5868143,
         "home": {
           "id": 9783,
-          "score": 0,
+          "score": 1,
           "name": "Deportivo A Coruña"
         },
         "away": {
           "id": 8634,
-          "score": 1,
+          "score": 2,
           "name": "Barcelona"
         },
         "status": {
@@ -13553,11 +13554,11 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 1",
+          "scoreStr": "1 - 2",
           "liveTime": {
-            "short": "8‎’‎",
+            "short": "39‎’‎",
             "shortKey": "",
-            "long": "7:14",
+            "long": "38:42",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -13694,32 +13695,35 @@
           "name": "Napoli"
         },
         "status": {
-          "utcTime": "2026-11-29T14:00:00.000Z",
+          "utcTime": "2026-11-29T14:00:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:00:38",
             "secondHalfStarted": "29.11.2026 16:00:58"
           },
           "periodLength": 45,
-          "finished": false,
+          "finished": true,
           "started": true,
           "cancelled": false,
-          "ongoing": true,
+          "awarded": false,
           "scoreStr": "0 - 0",
-          "liveTime": {
-            "short": "69‎’‎",
-            "shortKey": "",
-            "long": "68:01",
-            "longKey": "",
-            "maxTime": 90,
-            "basePeriod": 90,
-            "addedTime": 0
+          "reason": {
+            "short": "FT",
+            "shortKey": "fulltime_short",
+            "long": "Full-Time",
+            "longKey": "finished"
           }
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
-      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+      "pending_since": "2026-11-29T00:33:36.802291+00:00",
+      "last_attempt": "2026-11-29T15:55:26.607626+00:00",
+      "attempts": 1,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-11-29T15:55:26.607626+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "5749760": {
       "league": "serie-a",
@@ -13796,28 +13800,29 @@
         },
         "away": {
           "id": 178475,
-          "score": 0,
+          "score": 1,
           "name": "RB Leipzig",
           "shortName": "RB Leipzig"
         },
         "status": {
           "utcTime": "2026-11-29T14:30:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 15:30:07"
+            "firstHalfStarted": "29.11.2026 15:30:07",
+            "secondHalfStarted": "29.11.2026 16:35:25"
           },
           "periodLength": 45,
           "finished": false,
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "2 - 0",
+          "scoreStr": "2 - 1",
           "liveTime": {
-            "short": "HT",
-            "shortKey": "halftime_short",
-            "long": "Half-Time",
-            "longKey": "pause_match",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "short": "66‎’‎",
+            "shortKey": "",
+            "long": "65:02",
+            "longKey": "",
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -13923,9 +13928,9 @@
           "ongoing": true,
           "scoreStr": "0 - 2",
           "liveTime": {
-            "short": "62‎’‎",
+            "short": "93‎’‎",
             "shortKey": "",
-            "long": "61:02",
+            "long": "92:30",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -14540,7 +14545,7 @@
     },
     "20261124": {
       "ok": true,
-      "checked_at": "2026-11-29T12:23:35.358874+00:00",
+      "checked_at": "2026-11-29T15:55:26.607626+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14574,7 +14579,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T15:23:58.727816+00:00",
+      "checked_at": "2026-11-29T15:55:26.607626+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14602,7 +14607,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T15:23:58.727816+00:00",
+      "checked_at": "2026-11-29T15:55:26.607626+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14631,8 +14636,8 @@
   },
   "coverage": {
     "expected": 292,
-    "verified": 275,
-    "pending": 17,
+    "verified": 276,
+    "pending": 16,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
