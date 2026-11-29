@@ -286,11 +286,17 @@
     "5749760": "2026-11-29",
     "5881235": "2026-11-29",
     "5881237": "2026-11-29",
+    "5881233": "2026-11-29",
     "5803001": "2026-11-29"
   },
-  "updated_at": "2026-11-29T20:23:43.324420+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-11-29T20:53:47.291334+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "5803008",
+      "reason": "penalty_event_shotmap_disagreement"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -13673,7 +13679,7 @@
         },
         "away": {
           "id": 8302,
-          "score": 1,
+          "score": 2,
           "name": "Sevilla"
         },
         "status": {
@@ -13686,12 +13692,12 @@
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 1",
+          "scoreStr": "0 - 2",
           "liveTime": {
-            "short": "20‎’‎",
-            "shortKey": "",
-            "long": "19:53",
-            "longKey": "",
+            "short": "HT",
+            "shortKey": "halftime_short",
+            "long": "Half-Time",
+            "longKey": "pause_match",
             "maxTime": 45,
             "basePeriod": 45,
             "addedTime": 0
@@ -13848,7 +13854,7 @@
         "id": 5749762,
         "home": {
           "id": 10171,
-          "score": 0,
+          "score": 1,
           "name": "Como"
         },
         "away": {
@@ -13861,21 +13867,22 @@
           "utcTime": "2026-11-29T19:45:00.000Z",
           "numberOfAwayRedCards": 1,
           "halfs": {
-            "firstHalfStarted": "29.11.2026 20:47:11"
+            "firstHalfStarted": "29.11.2026 20:47:11",
+            "secondHalfStarted": "29.11.2026 21:49:18"
           },
           "periodLength": 45,
           "finished": false,
           "started": true,
           "cancelled": false,
           "ongoing": true,
-          "scoreStr": "0 - 0",
+          "scoreStr": "1 - 0",
           "liveTime": {
-            "short": "37‎’‎",
+            "short": "50‎’‎",
             "shortKey": "",
-            "long": "36:33",
+            "long": "49:30",
             "longKey": "",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -14001,32 +14008,35 @@
           "shortName": "Leverkusen"
         },
         "status": {
-          "utcTime": "2026-11-29T18:30:00.000Z",
+          "utcTime": "2026-11-29T18:30:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 19:30:10",
             "secondHalfStarted": "29.11.2026 20:35:56"
           },
           "periodLength": 45,
-          "finished": false,
+          "finished": true,
           "started": true,
           "cancelled": false,
-          "ongoing": true,
+          "awarded": false,
           "scoreStr": "1 - 2",
-          "liveTime": {
-            "short": "93‎’‎",
-            "shortKey": "",
-            "long": "92:48",
-            "longKey": "",
-            "maxTime": 90,
-            "basePeriod": 90,
-            "addedTime": 0
+          "reason": {
+            "short": "FT",
+            "shortKey": "fulltime_short",
+            "long": "Full-Time",
+            "longKey": "finished"
           }
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
-      "pending_since": "2026-11-29T00:33:36.802291+00:00"
+      "pending_since": "2026-11-29T00:33:36.802291+00:00",
+      "last_attempt": "2026-11-29T20:53:47.291334+00:00",
+      "attempts": 1,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-11-29T20:53:47.291334+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "5803001": {
       "league": "ligue-1",
@@ -14092,7 +14102,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00.000Z",
+          "utcTime": "2026-11-29T16:15:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14115,10 +14125,10 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T19:53:27.945662+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-11-29T20:53:47.291334+00:00",
+      "attempts": 3,
       "reason": "penalty_event_shotmap_disagreement",
-      "next_attempt": "2026-11-29T20:53:27.945662+00:00"
+      "next_attempt": "2026-11-29T21:53:47.291334+00:00"
     },
     "5803005": {
       "league": "ligue-1",
@@ -14138,7 +14148,8 @@
         "status": {
           "utcTime": "2026-11-29T19:45:00.000Z",
           "halfs": {
-            "firstHalfStarted": "29.11.2026 20:45:17"
+            "firstHalfStarted": "29.11.2026 20:45:17",
+            "secondHalfStarted": "29.11.2026 21:50:25"
           },
           "periodLength": 45,
           "finished": false,
@@ -14147,12 +14158,12 @@
           "ongoing": true,
           "scoreStr": "1 - 1",
           "liveTime": {
-            "short": "39‎’‎",
+            "short": "49‎’‎",
             "shortKey": "",
-            "long": "38:27",
+            "long": "48:23",
             "longKey": "",
-            "maxTime": 45,
-            "basePeriod": 45,
+            "maxTime": 90,
+            "basePeriod": 90,
             "addedTime": 0
           }
         }
@@ -14716,7 +14727,7 @@
     },
     "20261126": {
       "ok": true,
-      "checked_at": "2026-11-29T17:53:36.435562+00:00",
+      "checked_at": "2026-11-29T20:53:47.291334+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14736,7 +14747,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-29T20:23:43.324420+00:00",
+      "checked_at": "2026-11-29T20:53:47.291334+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14764,7 +14775,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T20:23:43.324420+00:00",
+      "checked_at": "2026-11-29T20:53:47.291334+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14793,8 +14804,8 @@
   },
   "coverage": {
     "expected": 292,
-    "verified": 287,
-    "pending": 5,
+    "verified": 288,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
