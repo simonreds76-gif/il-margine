@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T19:53:27.945662+00:00",
+  "generated_at": "2026-11-29T21:53:35.303772+00:00",
   "league": "la-liga",
-  "row_count": 2,
+  "row_count": 3,
   "rows": [
     {
       "date": "2026-11-29",
@@ -143,6 +143,73 @@
           "event_result": "scored"
         }
       ]
+    },
+    {
+      "date": "2026-11-22",
+      "league": "la-liga",
+      "review_source": "fotmob_live",
+      "match": "Barcelona vs Villarreal",
+      "team": "Barcelona",
+      "opponent": "Villarreal",
+      "actual_taker": "Lamine Yamal",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 1,
+      "minute": "23",
+      "event_type": "Post",
+      "event_result": "missed",
+      "primary_pre_match": "Raphinha",
+      "secondary_pre_match": "Lamine Yamal",
+      "tertiary_pre_match": "Anthony Gordon",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "ranked_taker_bypassed_on_pitch",
+      "review_priority": "high",
+      "editorial_note": "Lamine Yamal took 1 penalty attempt and missed for Barcelona vs Villarreal. Primary pre-match: Raphinha (unknown). Secondary pre-match: Lamine Yamal (unknown). A ranked backup took the penalty with a higher-ranked taker confirmed on the pitch.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/la-liga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "Yes - started",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "No - bench, on 68'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "fotmob|la-liga|5868133|2999960439",
+          "source_event_id": "2999960439",
+          "match_id": "5868133",
+          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868133",
+          "observed_at": "2026-11-29T21:53:40+00:00",
+          "event_date": "2026-11-22",
+          "season": "2026/27",
+          "team": "Barcelona",
+          "taker": "Lamine Yamal",
+          "primary": "Raphinha",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Raphinha",
+            "minute": 23,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": 696679,
+            "bucket": "starters",
+            "substitutions": [],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 23,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Barcelona vs Villarreal",
+          "event_result": "missed"
+        }
+      ]
     }
   ],
   "source_health": {
@@ -163,7 +230,7 @@
     "complete": true,
     "errors": [],
     "dates_requested": [
-      "20261129"
+      "20261122"
     ],
     "matches_checked": 1
   }
