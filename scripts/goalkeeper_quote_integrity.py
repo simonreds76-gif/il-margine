@@ -41,6 +41,9 @@ def verified_quote(row):
     try:
         raw = row.get('quote_verification')
         proof = json.loads(raw) if isinstance(raw, str) else raw
+        if isinstance(proof, dict) and proof.get('version') == 'keeper_display_cell_v1':
+            from keeper_display import proof_matches
+            return proof_matches(row, proof)
         if (not isinstance(proof, dict) or proof.get('version') != VERIFICATION_VERSION
                 or proof.get('site') != 'com' or withdrawn_keeper_price(row)):
             return False

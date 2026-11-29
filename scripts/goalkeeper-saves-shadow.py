@@ -235,6 +235,8 @@ def build_candidates(
         side, lineup_status, canonical_player = resolve_goalkeeper(fixture, player)
         lineup_source = "fotmob_confirmed_lineups" if fixture else ""
         listed_side = (listed_sides or {}).get((str(price_row.get('event_id')),player))
+        if listed_side and side and side != listed_side:
+            side, lineup_status, canonical_player = '', 'goalkeeper_team_conflict', ''
         if (listed_side and not side and not contract_side and price_row.get('bookmaker') == 'Bet365'
                 and not current_quote_issue(price_row) and lineup_status in ('missing_lineup','goalkeeper_not_matched_to_lineup')):
             lineup = fixture or {}
@@ -244,7 +246,8 @@ def build_candidates(
                     and not any(str(p.get('role_group') or '').upper()=='GK' for p in starters)
                     and not any(person_match_score(player,p.get('name')) for p in subs)):
                 side, lineup_status, canonical_player = listed_side, 'predicted_starter', player
-                lineup_source = identity_basis = 'bet365_listing_and_verified_club'
+                lineup_source = identity_basis = ('bet365_named_team_card' if
+                    'bet365_display' in str(price_row.get('source') or '') else 'bet365_listing_and_verified_club')
         if contract_side and not player:
             # Current v1 uses team histories, so the explicit feed side suffices.
             # Keep this separate from named-keeper experiments and contracts.

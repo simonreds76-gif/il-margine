@@ -124,6 +124,12 @@ def verify_board(data, targets, get=None, now=None, days_ahead=3):
                 or match.get('removed') or not start or not now<start<=now+timedelta(days=days_ahead)
                 or not fresh(status.get('polled_at'),now) or status.get('stale')):continue
         jobs.append((match,{**match,'quotes':quotes},str(matches[0]['id'])))
+    if now >= REGIONAL_START:
+        # Even an identical second regional response cannot verify these cells.
+        receipts=[{'fixture_id':str(m['id']),'event_id':event,'accepted':0,'excluded':{REGIONAL_INCIDENT:1}}
+                  for m,_,event in jobs]
+        return result,{'version':VERIFICATION_VERSION,'requests':0,'fixtures':receipts,
+                       'deferred_by_budget':0,'verified_quotes':0},{}
     def read(job):
         _,original,event_id=job;fixture=str(original['id'])
         try:

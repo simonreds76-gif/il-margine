@@ -69,14 +69,23 @@ def listed_keeper_sides(rows, sources, now):
     from goalkeeper_quote_integrity import verified_quote
     from moviodds_prices import fresh
     packet, calendar, roster = sources[:3]
+    named = {}
+    for row in rows:
+        if row.get('bookmaker')!='Bet365' or not fresh(row.get('captured_at'),now) or not verified_quote(row):
+            continue
+        proof=json.loads(row['quote_verification'])
+        if proof.get('version')=='keeper_display_cell_v1':
+            named.setdefault((str(row['event_id']),row['player']),set()).add(proof['venue'])
+    displayed = {key:next(iter(sides)) for key,sides in named.items() if len(sides)==1}
     raw = packet.get('raw') or {}
     if raw.get('site') != 'com':
-        return {}
+        return displayed
     contexts = {}
     for row in rows:
         if (row.get('bookmaker') == 'Bet365' and verified_quote(row)
                 and fresh(row.get('captured_at'),now)):
-            contexts[str(row['event_id'])] = row
+            if json.loads(row['quote_verification']).get('version') != 'keeper_display_cell_v1':
+                contexts[str(row['event_id'])] = row
     resolved = {}
     for event_id,row in contexts.items():
         ids = fixture_team_ids(row, calendar, now)
@@ -102,7 +111,7 @@ def listed_keeper_sides(rows, sources, now):
                 keepers = [name for name in names if sides[name] == club]
                 if len(keepers) == 1:
                     resolved[event_id, keepers[0]] = side
-    return resolved
+    return {**resolved,**displayed}
 
 
 def listed_prices(row, packet, team_ids, roster, now):
@@ -178,7 +187,11 @@ def paired_prices(row, offers, now, sources):
             continue
         scope = offer.get('contract_scope') or 'named_player'
         same_team_market = venue in ('home', 'away') and scope == 'team_goalkeeper_' + venue
-        if other != key and not same_team_market:
+        named_on_team = (offer['bookmaker']=='Bet365' and offer.get('venue')==venue
+                         and scope=='named_player' and row.get('contract_scope')=='team_goalkeeper_'+str(venue)
+                         and row.get('identity_basis')=='bookmaker_team_side'
+                         and json.loads(offer.get('quote_verification') or '{}').get('version')=='keeper_display_cell_v1')
+        if other != key and not same_team_market and not named_on_team:
             continue
         if scope.startswith('team_goalkeeper_') and venue in ('home','away') and not same_team_market:
             continue

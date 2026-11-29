@@ -1,0 +1,59 @@
+import copy
+import importlib
+import json
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from keeper_display import card_markets, add_display_markets
+from goalkeeper_alert_prices import listed_keeper_sides
+from goalkeeper_quote_integrity import current_quote_issue
+
+
+class VisibleLadders(unittest.TestCase):
+    def setUp(self):
+        self.now=datetime(2026,11,29,0,0,tzinfo=timezone.utc)
+        self.target={'id':'71945442','home':'Udinese Calcio','away':'ACF Fiorentina',
+                     'date':'2026-11-29T11:30:00Z'}
+        self.card={'at':self.now.isoformat(),'fixture':'203560064','market':'Goalkeeper Saves',
+                   'title':'Udinese V Fiorentina','when':'29 Nov 11:30','teams':[
+                    ['Udinese','Maduka Okoye',[['2+','1/8'],['3+','4/9'],['4+','11/10'],['5+','5/2']]],
+                    ['Fiorentina','David De Gea',[['3+','1/2'],['4+','5/4']]]]}
+
+    def test_original_display_to_scorer(self):
+        cap=importlib.import_module('goalkeeper-saves-capture')
+        market=card_markets(self.card,self.target,'203560064',self.now)
+        rows=cap.extract_rows([{**self.target,'bookmakers':{'Bet365':[market]}}],{},
+                              bookmaker_name='Bet365',captured_at=self.now.isoformat(),capture_mode='publication')
+        self.assertEqual(len(rows),6)
+        three,four=rows[1:3]
+        self.assertEqual((three['line'],three['odds_decimal']),('2.5','1.4444'))
+        self.assertEqual((four['line'],four['odds_decimal']),('3.5','2.1000'))
+        self.assertFalse(current_quote_issue(three))
+        for edit in ({'line':'3.5'},{'odds_decimal':'2.1000'},{'player':'David De Gea'},
+                     {'event_id':'1'},{'kickoff_at':self.now.isoformat()},{'away_team':'Monza'},
+                     {'captured_at':(self.now+timedelta(seconds=1)).isoformat()}):
+            self.assertTrue(current_quote_issue({**three,**edit}))
+        self.assertEqual(listed_keeper_sides(rows,({},{},{}),self.now)[('71945442','Maduka Okoye')],'home')
+
+    def test_swapped_team_wrong_time_duplicates_and_stale(self):
+        for edit in ({'teams':self.card['teams'][::-1]},{'title':'Roma V Monza'},{'when':'29 Nov 14:30'},
+                     {'at':(self.now-timedelta(minutes=11)).isoformat()},{'market':'Tackles'}):
+            with self.assertRaises(ValueError):
+                card_markets({**self.card,**edit},self.target,'203560064',self.now)
+        for cell in (['4+','5/4'],['6+','1/9'],['6+','8/1','9/1'],['6+','Suspended']):
+            card=copy.deepcopy(self.card)
+            card['teams'][0][2].append(cell)
+            with self.assertRaises(ValueError):
+                card_markets(card,self.target,'203560064',self.now)
+
+    def test_named_away_card_is_authoritative(self):
+        target={**self.target,'home':'AS Roma','away':'AC Monza','date':'2026-11-29T17:00:00Z'}
+        card={**self.card,'title':'Roma V Monza','when':'29 Nov 17:00','teams':[
+              ['Roma','Mile Svilar',[['3+','5/4'],['4+','10/3']]],
+              ['Monza','Demba Thiam',[['3+','1/9'],['4+','1/3'],['5+','8/11']]]]}
+        props=card_markets(card,target,'203560064',self.now)['odds']
+        self.assertEqual((props[-1]['hdp'],props[-1]['over']),(4.5,1.7273))
+        self.assertEqual(json.loads(props[-1]['quote_verification'])['venue'],'away')
