@@ -16,8 +16,6 @@
   --ra-readout-edge: #35524d;
   --ra-soft: #a8b9ca;
   --ra-quiet: #94a3b8;
-  /* Plate behind the tour logos. Change this one value if a logo needs a lighter ground. */
-  --ra-plate: #131c26;
 }
 
 /* ── 0. Shared atoms ─────────────────────────────────────────────────────────────────────── */
@@ -56,25 +54,29 @@
   background: var(--ra-on); color: var(--ra-on-ink); box-shadow: inset 0 0 0 1px var(--ra-on-edge);
 }
 
-/* Tour marks. ATP and Challenger are the site's own assets; All joins both in one badge. */
+/* Use the emblem from the site's original Challenger lockup on compact controls. */
 .public-site .return-atlas .tc-mark {
-  order: -1; display: inline-flex; align-items: stretch; flex: none; height: 36px;
-  border: 1px solid #33414f; border-radius: 9px; background: var(--ra-plate); overflow: hidden;
-  opacity: .82; transition: opacity .15s, border-color .15s;
+  order: -1; display: inline-flex; align-items: center; flex: none; gap: 3px; height: 36px;
 }
-.public-site .return-atlas .tc-mark__plate { position: relative; display: grid; place-items: center; width: 50px; padding: 4px 6px; }
+.public-site .return-atlas .tc-mark__plate {
+  display: grid; place-items: center; width: 54px; height: 34px; padding: 3px;
+  background: #f3f6f4; border: 1px solid #c8d4d0; border-radius: 7px;
+}
 .public-site .return-atlas .tc-mark__plate img {
-  display: block; width: 100%; height: 100%; max-width: none; object-fit: contain;
-  /* A hairline halo keeps a dark logo readable on the dark plate; it is invisible around a light one. */
-  filter: drop-shadow(0 0 .5px #ffffff80);
+  display: block; width: 100%; height: 22px; object-fit: contain; filter: none;
 }
-.public-site .return-atlas .tc-mark--combined .tc-mark__plate { width: 38px; padding: 4px 5px; }
-.public-site .return-atlas .tc-mark--combined .tc-mark__plate + .tc-mark__plate::before {
-  content: ""; position: absolute; left: -1px; top: 3px; bottom: 3px; width: 1px; background: #64748b; transform: rotate(16deg);
+.public-site .return-atlas .tc-mark__plate--challenger img {
+  /* The distinctive CT emblem occupies the leftmost 272 × 166 of the original 894 × 166. */
+  width: 36px; max-width: 100%; height: auto; aspect-ratio: 272 / 166;
+  object-fit: cover; object-position: left center;
 }
-.public-site .return-atlas .ra-scope .tc-seg label:hover .tc-mark,
-.public-site .return-atlas .ra-scope .tc-seg label:has(input:checked) .tc-mark { opacity: 1; }
-.public-site .return-atlas .ra-scope .tc-seg label:has(input:checked) .tc-mark { border-color: #5a8f77; }
+.public-site .return-atlas .tc-mark--combined .tc-mark__plate {
+  width: 33px; height: 26px; padding: 2px; border-radius: 5px;
+}
+.public-site .return-atlas .ra-scope .tc-seg label:has(input:checked) .tc-mark__plate {
+  border-color: #75dbb0;
+}
+.public-site .return-atlas .tc-players::before { content: "·"; margin-inline: .35em; }
 
 /* Live status: same words as before, read like the chart's inspection line. */
 .public-site .return-atlas .ra-scope > [data-tc-route][data-tour] > .tc-sample {
@@ -111,7 +113,7 @@
 @media (max-width: 350px) {
   .public-site .return-atlas .tc-mark { height: 32px; }
   .public-site .return-atlas .tc-mark__plate { width: 42px; }
-  .public-site .return-atlas .tc-mark--combined .tc-mark__plate { width: 32px; padding: 4px; }
+  .public-site .return-atlas .tc-mark--combined .tc-mark__plate { width: 29px; padding: 2px; }
   .public-site .return-atlas .ra-scope .tc-seg label { font-size: 13px; }
 }
 @media (min-width: 640px) {
@@ -119,7 +121,7 @@
   .public-site .return-atlas .ra-scope .tc-seg label { min-height: 86px; gap: 8px; font-size: 15px; }
   .public-site .return-atlas .tc-mark { height: 44px; }
   .public-site .return-atlas .tc-mark__plate { width: 62px; padding: 4px 6px; }
-  .public-site .return-atlas .tc-mark--combined .tc-mark__plate { width: 50px; padding: 4px 5px; }
+  .public-site .return-atlas .tc-mark--combined .tc-mark__plate { width: 42px; padding: 3px; }
   .public-site .return-atlas .ra-scope > .atlas-sample-dates { padding: 10px 20px; }
 }
 @media (min-width: 1024px) {
@@ -431,4 +433,15 @@
   .public-site .return-atlas .strategy-switch .strategy-button[aria-pressed=true],
   .public-site .return-atlas .detail-role-options button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: -2px; }
   .public-site .return-atlas .tc-mark { opacity: 1; }
+}
+
+.public-site .return-atlas .profit-plot [data-chart-point] {
+  r: 7px; fill: #f5fff9; stroke: #14251f; stroke-width: 2px;
+}
+.public-site .return-atlas .profit-plot [data-chart-cursor] { stroke: #e7f2ed; opacity: .55; }
+.public-site .return-atlas .ra-sort-compact { display: none; }
+@media (max-width: 540px) {
+  .public-site .return-atlas .ra-sort-compact { display: inline; }
+  .public-site .return-atlas .ra-sort-full { display: none; }
+  .public-site .return-atlas .workspace.ra-workspace > .table-wrap thead th button { padding-inline: 9px; }
 }
