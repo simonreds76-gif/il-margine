@@ -85,6 +85,26 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(validate_payload(p,fixture()),{'1'})
         e['isHome']=False
         with self.assertRaisesRegex(ValueError,'penalty_event_shotmap_disagreement'):validate_payload(p,fixture())
+    def test_same_scorer_reused_goal_link_requires_both_exact_clocks(self):
+        p=payload();v=p['props']['pageProps'];v['header']['status']['scoreStr']='0 - 2'
+        first=dict(id=12,teamId=20,playerId=7,fullName='Away player',eventType='Goal',
+                   situation='RegularPlay',period='SecondHalf',min=90,minAdded=5)
+        penalty=dict(first,id=19,situation='Penalty',minAdded=12)
+        shots=v['content']['shotmap']['shots']=[first,penalty]
+        earlier=dict(type='Goal',playerId=7,isHome=False,time=90,overloadTime=5,shotmapEvent=first)
+        later=dict(earlier,overloadTime=12,goalDescriptionKey='penalty')
+        events=v['content']['matchFacts']['events']['events']=[earlier,later]
+        self.assertEqual(validate_payload(p,fixture()),{'19'})
+        for change in [dict(overloadTime=11),dict(playerId=8),dict(isHome=True),dict(shotmapEvent={'id':81})]:
+            with self.subTest(change=change),self.assertRaisesRegex(ValueError,'penalty_event_shotmap_disagreement'):
+                events[1]=dict(later,**change)
+                validate_payload(p,fixture())
+        events[:]=[later]
+        with self.assertRaisesRegex(ValueError,'penalty_event_shotmap_disagreement'):validate_payload(p,fixture())
+        events[:]=[earlier,later];shots.append(dict(penalty,id=20))
+        v['header']['status']['scoreStr']='0 - 3'
+        with self.assertRaisesRegex(ValueError,'penalty_event_shotmap_disagreement'):validate_payload(p,fixture())
+
     def test_penalty_requires_identity(self):
         p=payload();shot=p['props']['pageProps']['content']['shotmap']['shots'][0];shot['situation']='Penalty'
         with self.assertRaisesRegex(ValueError,'incomplete_penalty_identity'):validate_payload(p,fixture())
@@ -108,6 +128,14 @@ class CoverageTests(unittest.TestCase):
         live = fixture(2, '2026-11-28T17:30:00Z')
         live['match']['status']['finished'] = False
         self.assertEqual([mid for mid, _ in select_due({'final': final, 'live': live}, now)], ['final'])
+
+    def test_upgraded_proof_retries_only_affected_failures_once(self):
+        now=datetime(2026,10,25,20,tzinfo=timezone.utc)
+        f={**fixture(1),'next_attempt':(now+timedelta(hours=1)).isoformat()}
+        blocked=dict(f,reason='unresolved_player_timeline')
+        unrelated=dict(f,reason='TimeoutError')
+        retried=dict(blocked,proof_version=2)
+        self.assertEqual([mid for mid,_ in select_due({'new':blocked,'other':unrelated,'retried':retried},now)],['new'])
 
     def test_retry_backoff_and_future_matches(self):
         now=datetime(2026,10,25,20,tzinfo=timezone.utc)
