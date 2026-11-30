@@ -38,6 +38,62 @@ class ClockTest(unittest.TestCase):
                 pilot.run()
 
 
+class PrivateStorageRecoveryTest(unittest.TestCase):
+    def setUp(self):
+        self.store = object.__new__(pilot.Store)
+        self.store.base, self.store.headers = "https://example.invalid", {"Authorization":"test-only"}
+        self.request = self.enterContext(patch("pinnradar_tennis.requests.request"))
+        self.enterContext(patch("pinnradar_tennis.time.sleep"))
+
+    def test_denied_closing_read_is_rechecked_once_under_same_identity(self):
+        ok = Mock(status_code=200)
+        ok.json.return_value = {"clocks":{}}
+        self.request.side_effect = [Mock(status_code=403), ok]
+        self.assertEqual(self.store.get("research/clocks"), {"clocks":{}})
+        first,recheck = self.request.call_args_list
+        self.assertEqual(first.args, recheck.args)
+        self.assertEqual(first.kwargs["headers"]["Authorization"],recheck.kwargs["headers"]["Authorization"])
+        self.assertTrue(recheck.kwargs["params"]["verify"])
+        self.request.reset_mock()
+        self.request.side_effect = [Mock(status_code=403),Mock(status_code=403)]
+        with self.assertRaisesRegex(RuntimeError,"403"):
+            self.store.get("research/clocks")
+        self.assertEqual(self.request.call_count,2)
+
+    def test_backlog_read_recovers_after_500(self):
+        ok=Mock(status_code=200)
+        ok.json.return_value={"observed":"original"}
+        self.request.side_effect=[Mock(status_code=500),ok]
+        self.assertEqual(self.store.get("snapshots/previous"),{"observed":"original"})
+
+    def test_ambiguous_snapshot_create_reads_first_capture_after_duplicate(self):
+        stored={"observed":"first"}
+        duplicate=Mock(status_code=409,text="already exists")
+        ok=Mock(status_code=200)
+        ok.json.return_value=stored
+        self.request.side_effect=[Mock(status_code=520),duplicate,ok]
+        self.assertEqual(self.store.save_snapshot("snapshots/day/0200.json",{"observed":"current"}),stored)
+        first,retry,read=self.request.call_args_list
+        self.assertEqual(first,retry)
+        self.assertEqual(first.kwargs["headers"]["x-upsert"],"false")
+        self.assertEqual(read.args[0],"GET")
+
+    def test_snapshot_recovers_commit_after_last_gateway_failure(self):
+        ok=Mock(status_code=200)
+        ok.json.return_value={"observed":"original"}
+        self.request.side_effect=[Mock(status_code=520) for _ in range(3)]+[ok]
+        self.assertEqual(self.store.save_snapshot("snapshots/day/0200.json",{"observed":"original"}),ok.json.return_value)
+        self.assertEqual([c.args[0] for c in self.request.call_args_list],["POST","POST","POST","GET"])
+
+    def test_attempt_claim_and_delivery_claim_are_never_retried(self):
+        for path in ("attempts/slot.json","drop-deliveries-v2/slot.json"):
+            self.request.reset_mock()
+            self.request.side_effect=[Mock(status_code=520)]
+            with self.assertRaises(pilot.TemporaryStorageError):
+                self.store.put(path,{"test":1})
+            self.assertEqual(self.request.call_count,1)
+
+
 class LatestSnapshotStorageTest(unittest.TestCase):
     previous = {"observed":"2026-11-26T13:22:00Z","guards":{}}
     current = {"observed":"2026-11-26T13:37:13Z","guards":{"example":{"issued":True}}}
