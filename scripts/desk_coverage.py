@@ -1,0 +1,162 @@
+"""Publish tournament coverage from official playing days and committed Desk scans."""
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+import re
+
+from desk_davis import folded, market as davis_market
+from desk_match_returns import ReportingStore
+from desk_schedule import schedules
+from pinnradar_tennis import BUCKET, utc
+from price_drop_watch import START
+
+
+ROOT = "presentation/tournament-coverage-v1/"
+TOURS = ("ATP","WTA")
+
+
+def batch_names(store, day):
+    prefix = "drop-scans-v2/"+day.strftime("%Y/%m/%d")
+    response = store.request("POST","/object/list/"+BUCKET,json={
+        "prefix":prefix+"/","limit":200,"sortBy":{"column":"name","order":"asc"}})
+    store.require(response)
+    rows = response.json()
+    if len(rows)>=200:
+        raise ValueError("Incomplete scan directory")
+    return [(datetime.strptime(str(day)+" "+row["name"],"%Y-%m-%d %H%M%S-%f.json").replace(tzinfo=timezone.utc),
+             prefix+"/"+row["name"]) for row in rows if re.fullmatch(r"\d{6}-\d{6}\.json",row["name"])]
+
+
+def move_index(store, previous, latest):
+    through = utc(latest["observed"])
+    cursor = utc(previous.get("observed"))
+    earliest = (through.date()-timedelta(days=1)).isoformat()
+    found = {k:v for k,v in previous.get("moved",{}).items() if v["start"][:10]>=earliest}
+    # On first installation use the archived tapes to skip old scan days that
+    # could not contain a match on either of this panel's playing days.
+    day = cursor.date() if cursor else START.date()
+    paths = []
+    while day <= through.date():
+        candidates = None
+        covered = set()
+        if not cursor:
+            tape = store.get("presentation/desk-tapes/"+str(day)+".json")
+            if tape:
+                covered = {utc(t) for t in tape["slots"].values()}
+                candidates = set()
+                for key,series in tape["series"].items():
+                    if key.split("|")[2][:10] < earliest:continue
+                    quotes=series["quotes"]
+                    for i,q in enumerate(quotes):
+                        if not i or q[1]<quotes[i-1][1] or q[2]<quotes[i-1][2]:
+                            candidates.add(utc(q[0]))
+        paths += [(stamp,path) for stamp,path in batch_names(store,day)
+                  if stamp<=through and (not cursor or stamp>cursor) and
+                  (stamp==through or stamp not in covered or candidates is None or stamp in candidates)]
+        day += timedelta(days=1)
+    if through != cursor and not any(stamp==through for stamp,_ in paths):
+        raise ValueError("Movement batch not yet committed")
+    def read_entry(entry):
+        stamp,path = entry
+        batch = store.get(path)
+        if not batch or utc(batch["observed"]) != stamp:
+            raise ValueError("Missing movement batch")
+        return batch["moves"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for rows in pool.map(read_entry,sorted(paths)):
+            for m in rows:
+                if m["start"][:10] >= earliest:
+                    found[m["fixture"]] = dict(start=m["start"],league=m["league"],tour=m["tour"],
+                                               home=m["player"],away=m["opponent"])
+    # Do not silently move an old drop to a new date after a reschedule.
+    for e in latest.get("listings",{}).values():
+        prior=found.get(e["fixture"])
+        if prior and prior["start"]!=e["start"]:
+            del found[e["fixture"]]
+    return found
+
+
+def coverage(events, failed, latest, moved):
+    observed = utc(latest["observed"])
+    days = [str(observed.date()+timedelta(days=i)) for i in (0,1)]
+    rows = {tour:{day:{} for day in days} for tour in TOURS}
+    pair_index, city_index = defaultdict(set), defaultdict(set)
+    def make(name, count=None, retained=False):
+        return dict(name=name, scheduled=count, odds=set(), drops=set(), retained=retained)
+    for key,e in events.items():
+        for day in days:
+            published = e["days"].get(day)
+            if published is None and not e["start"]<=day<=e["end"]:
+                continue
+            rows[e["tour"]][day][key]=make(e["city"],len(published) if published is not None else None,
+                                          day in e.get("retained",[]))
+            city_index[e["tour"],day,folded(e["city"])].add(key)
+            for a,b in published or []:
+                if a and b: pair_index[e["tour"],tuple(sorted((a,b)))].add((day,key))
+    def count(uid, row, metric):
+        tour = "WTA" if row["tour"].startswith("WTA") else "ATP"
+        day = row["start"][:10]
+        pair=tuple(sorted(folded(row[k]) for k in ("home","away")))
+        instant=utc(row["start"])
+        def playing_day(target,key):
+            offset=events[key].get("offsets",{}).get(target)
+            return str((instant+timedelta(minutes=offset or 0)).date())==target
+        candidates={(d,k) for d,k in pair_index[tour,pair] if playing_day(d,k)}
+        if len(candidates)==1:
+            # Official local playing day takes precedence over a UTC date near midnight.
+            target,key=next(iter(candidates))
+            rows[tour][target][key][metric].add(uid)
+            return
+        label=re.sub(r"^(?:ATP(?: Challenger)?|WTA(?: 125k?)?)\s+","",row["league"].split(" - ")[0],flags=re.I).strip()
+        if davis_market(row["league"])=="tie":
+            label="Davis Cup country ties"
+        places=[(d,k) for d in days for k in city_index[tour,d,folded(label)] if playing_day(d,k)]
+        if len(places)==1:
+            target,key=places[0]
+            rows[tour][target][key][metric].add(uid)
+            return
+        if day not in days:return
+        keys=city_index[tour,day,folded(label)]
+        key=next(iter(keys)) if len(keys)==1 else "market-"+folded(label)
+        rows[tour][day].setdefault(key,make(label))[metric].add(uid)
+    for e in latest["events"].values():
+        if utc(e["start"])>observed and (not e.get("verified_until") or utc(e["verified_until"])>observed):
+            count(e["fixture"],e,"odds")
+    for uid,m in moved.items():count(uid,m,"drops")
+    result={}
+    for tour in TOURS:
+        result[tour]={"calendarComplete":tour not in failed,"days":{}}
+        for day,by_event in rows[tour].items():
+            result[tour]["days"][day]=[dict(**{k:v for k,v in r.items() if k not in ("odds","drops")},
+                 odds=len(r["odds"]), drops=len(r["drops"])) for r in sorted(by_event.values(),key=lambda r:folded(r["name"]))]
+    return result
+
+
+def run(store, publish=True):
+    latest=store.get("latest.json?revision="+store.revision)
+    # Use a single private object as the checkpoint and publication. A failed
+    # update leaves the last complete report with its original timestamp intact.
+    previous=store.get(ROOT+"latest.json") or {}
+    if previous and utc(previous["observed"]) >= utc(latest["observed"]):
+        return previous
+    moved=move_index(store,previous,latest)
+    today=utc(latest["observed"]).date()
+    events, failed=schedules(today)
+    keep_days={str(today),str(today+timedelta(days=1))}
+    for key,old in previous.get("events",{}).items():
+        if key not in events and old["tour"] in failed and old["end"]>=str(today):
+            events[key]={**old,"days":{},"retained":[]}
+        if key in events:
+            for day,pairs in old["days"].items():
+                if day in keep_days and day not in events[key]["days"]:
+                    events[key]["days"][day]=pairs
+                    events[key].setdefault("retained",[]).append(day)
+    packet=dict(schema=1,observed=latest["observed"],events=events,moved=moved,
+                tours=coverage(events,failed,latest,moved))
+    if publish:store.put(ROOT+"latest.json",packet,replace=True)
+    return packet
+
+
+if __name__=="__main__":
+    packet=run(ReportingStore())
+    print("Tournament coverage saved for the scan at",packet["observed"])
