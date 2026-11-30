@@ -1,3 +1,5 @@
+import { TournamentCoverage } from "./TournamentCoverage";
+import { readCoverage } from "./coverage-reader";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -85,7 +87,9 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         <Board moves={fullBoard ? moves : moves.map(publicMove)} fixtures={[]} archive venues={venuesFor(moves)}/></>;
     } else {
       // Stamped after the read so the first paint never treats a record as open later than the server saw it.
-      const data=await readDay(day,circuit),now=Date.now(),seen=Date.parse(data.observed),known=Number.isFinite(seen);
+      const [data,coverage]=await Promise.all([readDay(day,circuit),
+        day===today && !batch ? readCoverage(circuit) : Promise.resolve(null)]);
+      const now=Date.now(),seen=Date.parse(data.observed),known=Number.isFinite(seen);
       loadedAt = now;
       scanTime = known ? seen : null;
       activityFold = <details className={styles.fold}>
@@ -98,6 +102,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         </dl>
       </details>;
       content=<>
+        {day===today && !batch && <TournamentCoverage key={circuit} tour={circuit} initial={coverage}/>}
         <PaperReturns day={day} circuit={circuit}/>
         <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}/>
       </>;
