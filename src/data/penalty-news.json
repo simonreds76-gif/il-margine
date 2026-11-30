@@ -1,11 +1,72 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-30T01:19:58.716854+00:00",
+  "generatedAt": "2026-11-30T21:43:19.289792+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-11-30",
-  "captureStatus": "complete",
-  "matchesChecked": 15,
+  "captureStatus": "partial",
+  "matchesChecked": 49,
   "articles": [
+    {
+      "id": "fotmob:5749765:3003947639",
+      "slug": "2026-11-30-franck-kessie-5749765-3003947639",
+      "matchId": "5749765",
+      "eventId": "3003947639",
+      "date": "2026-11-30",
+      "kickoff": "2026-11-30T17:30:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "13",
+      "player": "Franck Kessié",
+      "playerId": 579747,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/579747.png",
+      "club": "Atalanta",
+      "clubSlug": "atalanta",
+      "clubUrl": "/penalty-takers/serie-a/atalanta",
+      "crest": "/team-logos/serie-a/atalanta.png",
+      "opponent": "Lecce",
+      "home": "Lecce",
+      "away": "Atalanta",
+      "homeScore": 1,
+      "awayScore": 2,
+      "minute": "78",
+      "outcome": "missed",
+      "title": "Franck Kessié misses from the spot against Lecce",
+      "sentences": [
+        "Franck Kessié missed a penalty for Atalanta in minute 78 against Lecce.",
+        "The match finished Lecce 1–2 Atalanta."
+      ],
+      "cause": "foul",
+      "incident": {
+        "type": "foul",
+        "wonBy": "Mario Pasalic",
+        "concededBy": "Kialonda Gaspar",
+        "sentence": "Mario Pasalic won the penalty after a foul by Kialonda Gaspar inside the area.",
+        "evidenceIds": [
+          "3003947319",
+          "3003945269"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 89,
+        "goals": 0,
+        "shots": 2,
+        "onTarget": 0,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Franck Kessié missed a penalty in the 78th minute of Atalanta’s 2–1 win over Lecce.",
+        "Mario Pasalic won the penalty after a foul by Kialonda Gaspar inside the area.",
+        "Franck Kessié finished with 0 goals and 2 shots, including 0 on target, in 89 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/atalanta-vs-lecce/2sxefy#5749765",
+      "eventHash": "99b7e7b70c401c19821ad76897fad3771c9febf62fdacc45c2b62f4ee968e9e1",
+      "sourceHash": "6622ff44b50cb7b731f65143e6d1168b72e0e1a193d6709b7773327b6bdf3c2c",
+      "publishedAt": "2026-11-30T21:43:19.289792+00:00",
+      "updatedAt": "2026-11-30T21:43:19.289792+00:00"
+    },
     {
       "id": "fotmob:5868142:3003494035",
       "slug": "2026-11-29-georges-mikautadze-5868142-3003494035",
@@ -270,10 +331,10 @@
         "Christopher Nkunku finished with 1 goal and 1 shot, including 1 on target, in 76 minutes."
       ],
       "sourceUrl": "https://www.fotmob.com/matches/freiburg-vs-rb-leipzig/80nandr#5881235",
-      "eventHash": "bfcec7a4a6003ab3670a24e9b00ba1e43a6c1138a7f805c4c66780e25879e6b7",
-      "sourceHash": "9b070262769aa6ef7069709b1526b1b44f6a75b024e36ed658ebe235765c0004",
+      "eventHash": "29b176fb13efee9aa2095865582208a5574d887bf6f71e0cb4c9c5953a2cf148",
+      "sourceHash": "1dfd1926f5271bcd9266199f2da90ed0ee5e603887f15da6a98d61cc44ea4a33",
       "publishedAt": "2026-11-29T16:28:55.716389+00:00",
-      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+      "updatedAt": "2026-11-30T21:43:19.289792+00:00"
     },
     {
       "id": "fotmob:5881235:3003322875",
@@ -339,10 +400,10 @@
         "Maximilian Eggestein finished with 1 goal and 1 shot, including 1 on target, in 90 minutes."
       ],
       "sourceUrl": "https://www.fotmob.com/matches/freiburg-vs-rb-leipzig/80nandr#5881235",
-      "eventHash": "8294131675aee1eee0fc744cd5f9c07ce563d62826f3b0acbb9d1cfcb569eff3",
-      "sourceHash": "260c707aef20e15b25f261d012f19688dc0f358dd806a2dc6d67e205d1e6d618",
+      "eventHash": "4927a1882cc44172579f57e35b853aeb4cd0a1db927bd73f93224f7107bb9500",
+      "sourceHash": "4436af835520fa5417c7ff983d4ee4912c66b06c52aec441abd6babf27e57eb7",
       "publishedAt": "2026-11-29T16:28:55.716389+00:00",
-      "updatedAt": "2026-11-29T16:28:55.716389+00:00"
+      "updatedAt": "2026-11-30T21:43:19.289792+00:00"
     },
     {
       "id": "fotmob:5795529:3003270161",
