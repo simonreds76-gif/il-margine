@@ -5,6 +5,7 @@ from collections import Counter, deque
 from datetime import date, datetime, time, timedelta, timezone
 from math import isfinite, sqrt
 import os
+from pathlib import Path
 import re
 from time import monotonic, sleep
 from zoneinfo import ZoneInfo
@@ -1342,6 +1343,22 @@ def save_report(store,key,value,replace=True):
             sleep(1+2*attempt)
 
 
+def runner_edition_path():
+    if os.environ.get("GITHUB_ACTIONS")=="true":
+        run=os.environ["GITHUB_RUN_ID"]
+        attempt=os.environ["GITHUB_RUN_ATTEMPT"]
+        return Path(os.environ["RUNNER_TEMP"])/f"referee-edition-{run}-{attempt}.json"
+    return None
+
+
+def read_runner_edition(path, day):
+    report=json.loads(path.read_text(encoding="utf-8"))
+    if (report.get("day")!=str(day) or report.get("preview") is not False or
+            report.get("foulsChecked") is not True or not report.get("completed")):
+        raise ValueError("The runner has no completed live foul and booking edition for today")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=["scan","deliver","preview"])
@@ -1356,6 +1373,11 @@ def main():
     key = f"{folder}/{day}/report.json"
     stage_key=f"{folder}/{day}/booking-v{SCREEN_VERSION}"
     store = Store()
+    handoff=runner_edition_path()
+    if args.mode=="deliver" and handoff is not None:
+        deliver(store,read_runner_edition(handoff,day),datetime.now(UTC))
+        print("Private delivery acknowledged for this run's saved edition")
+        return
     report = store.get(key)
     final=store.get(stage_key+"-final.json")
     completed=store.get(stage_key+"-complete.json")
@@ -1405,6 +1427,10 @@ def main():
         if not save_report(store,key,report,replace=replace):
             report = store.get(key)
     _, _, count = digest(report, datetime.now(UTC))
+    if args.mode=="scan" and handoff is not None:
+        scratch=handoff.with_suffix(".tmp")
+        scratch.write_text(json.dumps(report,allow_nan=False),encoding="utf-8")
+        scratch.replace(handoff)
     statuses = Counter(f["status"] for f in report["fixtures"])
     print(f"Private report saved. Fixtures={len(report['fixtures'])}, reviewed={statuses['reviewed']}, "
           f"below={statuses['below referee threshold']}, upcoming_leaders={count}, calendar gaps={len(report['calendarGaps'])}, reads={report['reads']}")
