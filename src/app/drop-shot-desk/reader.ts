@@ -40,7 +40,29 @@ type Saved = {
   old: number; new: number; old_opponent: number; new_opponent: number; move_id: string;
 };
 type RawLimit = {amount:number; currency?:string};
-type Event = { reported_market_max?:RawLimit; match_period_limits?:{max_money_line?:number;max_moneyline?:number}; contracts?: Record<string,{reported_market_max?:RawLimit;labels:[string,string];prices:[number,number]}>; id: string; fixture: string; tour:string; league:string; start:string; home:string; away:string; home_price:number; away_price:number };
+type Event = { verified_until?:string; reported_market_max?:RawLimit; match_period_limits?:{max_money_line?:number;max_moneyline?:number}; contracts?: Record<string,{reported_market_max?:RawLimit;labels:[string,string];prices:[number,number]}>; id: string; fixture: string; tour:string; league:string; start:string; home:string; away:string; home_price:number; away_price:number };
+type Listing = Pick<Event,"id"|"fixture"|"tour"|"league"|"start"|"home"|"away"> & {
+  previous_start?:string; play_state?:Fixture["playState"]; verified_until?:string;
+};
+type Latest = {observed:string; events:Record<string,Event>; listings?:Record<string,Listing>; guards?:Record<string,{blocked:boolean;start:string}>};
+
+async function listedFixtures(latest: Latest): Promise<Record<string,Listing>> {
+  if (latest.listings) return latest.listings;
+  const listings:Record<string,Listing> = {...latest.events};
+  if (!Object.values(latest.guards ?? {}).some(g=>g.blocked && Date.parse(g.start)>Date.parse(latest.observed))) return listings;
+  // During a collector rollout the immutable snapshot still contains the listed fixtures.
+  const slot = new Date(Math.floor(Date.parse(latest.observed)/900000)*900000).toISOString();
+  const path = slot.slice(0,10).replaceAll("-","/")+"/"+slot.slice(11,16).replace(":","")+".json";
+  try {
+    const snapshot = await read<{observed:string;events:Record<string,Event>}>("snapshots/"+path);
+    if (snapshot.observed === latest.observed) for (const [id,e] of Object.entries(snapshot.events)) {
+      if (!listings[id] && latest.guards?.[e.fixture]?.blocked && latest.guards[e.fixture].start===e.start)
+        listings[id] = {...e,play_state:"unknown"};
+    }
+  } catch { /* Open fixtures remain available during a legacy snapshot outage. */ }
+  return listings;
+}
+
 type Scan = { policy?: string; alert_ids?: string[]; observed: string; moves: Saved[]; compared_pairs: number; compared_by_circuit?: Partial<Record<Circuit, number>> };
 // Both tours use the same timestamped scans. Keep only recent, successful reads
 // in this server instance; indexes, latest odds, results and receipts still refresh.
@@ -108,7 +130,7 @@ function moveCutoff(move: Saved, event: Event | undefined, observed: string, now
   if(move.contract && move.contract!=="winner" && !event.contracts?.[move.contract])return;
   const same = event.home === move.player && event.away === move.opponent;
   const reversed = event.away === move.player && event.home === move.opponent;
-  if (same || reversed) return availableUntil(event.start, observed, now);
+  if (same || reversed) return availableUntil(event.verified_until ?? event.start, observed, now);
 }
 
 function limitOf(raw?: RawLimit): Limit | undefined {
@@ -180,7 +202,7 @@ async function loadDay(day: string, circuit: Circuit) {
   const path = day.replaceAll("-", "/");
   const scans = "drop-scans-v2/" + path, deliveries = "drop-deliveries-v2/" + path;
   const results="presentation/outcomes";
-  const [latest, names, notices, listed] = await Promise.all([read<{observed:string; events:Record<string,Event>}>("latest.json"),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2}))]);
+  const [latest, names, notices, listed] = await Promise.all([read<Latest>("latest.json"),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2}))]);
   const outcomes=listed.some(row=>row.name===day+".json")?await read<Record<string,Outcome>>(results+"/"+day+".json"):{};
   const notified = new Map<string,Delivery>();
   const batches: Scan[] = [];
@@ -232,6 +254,13 @@ async function loadDay(day: string, circuit: Circuit) {
       result:outcomes[m.move_id]?.result??"Awaiting verified result",score:outcomes[m.move_id]?.score,notified:notified.has(m.move_id),
     };
   }));
-  const fixtures:Fixture[]=Object.values(latest.events).filter(e => inCircuit(e.tour, circuit)).map(e=>({tour:e.tour,league:e.league,start:e.start,home:e.home,away:e.away,homePrice:e.home_price,awayPrice:e.away_price,activeUntil:availableUntil(e.start,latest.observed,now)}));
+  const listings = await listedFixtures(latest);
+  const fixtures:Fixture[]=Object.values(listings).filter(e => inCircuit(e.tour, circuit)).map(e=>{
+    const price = latest.events[e.id];
+    return {tour:e.tour,league:e.league,start:e.start,home:e.home,away:e.away,
+      previousStart:e.previous_start,playState:e.play_state,verifiedUntil:e.verified_until,priced:!!price,
+      homePrice:price?.home_price,awayPrice:price?.away_price,
+      activeUntil:price ? availableUntil(e.verified_until ?? e.start,latest.observed,now) : undefined};
+  });
   return { moves,fixtures,observed:latest.observed,scans:batches.filter(b=>circuit==="ATP" || b.compared_by_circuit !== undefined).length,compared:batches.reduce((n,b)=>n+(b.compared_by_circuit?.[circuit] ?? (circuit==="ATP" ? b.compared_pairs : 0)),0) };
 }

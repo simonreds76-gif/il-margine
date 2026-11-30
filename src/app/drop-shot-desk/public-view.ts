@@ -35,6 +35,6 @@ export function publicMove(move: Move): Move {
   return { ...move, quotes:chart, chartSummary:true };
 }
 
-export function publicFixture({tour,league,home,away,start,activeUntil}: Fixture): Fixture {
-  return {tour,league,home,away,start,activeUntil};
+export function publicFixture({tour,league,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced}: Fixture): Fixture {
+  return {tour,league,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced};
 }

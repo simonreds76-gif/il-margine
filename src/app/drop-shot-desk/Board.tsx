@@ -442,7 +442,20 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const stagePlace = m ? ([placeOf(m.league), round, isQualifying(m) && !/^q/i.test(round) ? "Qualifying" : ""].filter(Boolean).join(" · ") || m.league) : "";
   const dayFixtures = fixtures.filter(f => tour === levels[0] || tour === f.tour).sort((a, b) => a.start.localeCompare(b.start));
   const openFixtures = dayFixtures.filter(f => isOpen(f, at));
-  const shownFixtures = upcomingOnly ? openFixtures : dayFixtures;
+  const upcomingFixtures = dayFixtures.filter(f => Date.parse(f.start) > (at ?? now ?? 0));
+  const shownFixtures = upcomingOnly ? upcomingFixtures : dayFixtures;
+  const revised = !archive && today ? upcomingFixtures.filter(f =>
+    (f.previousStart || f.playState === "unknown" || f.playState === "started") &&
+    (!needle || [f.home,f.away,f.league].join(" ").toLowerCase().includes(needle)) &&
+    (draw === DRAWS[0] || /qualif/i.test(f.league) === (draw === "Qualifying"))) : [];
+  function listingStatus(f:DeskFixture) {
+    if (f.playState === "started") return "Play already started · pre-match drops closed";
+    if (f.playState === "unknown" || (f.playState === "unplayed" &&
+        (scanLate || Date.parse(f.verifiedUntil ?? f.start) <= (at ?? now ?? 0))))
+      return "First point unconfirmed · drops on hold";
+    if (f.playState === "unplayed") return f.priced ? "Verified as unstarted · tracking odds" : "Verified as unstarted · awaiting odds";
+    return f.priced === false ? "Listed · awaiting odds" : "Revised scheduled start";
+  }
   const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
   const sortNote = SORTS.find(s => s.value === order)?.note ?? "earliest detection first";
   const blank = !moves.length
@@ -502,6 +515,15 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
         </div>
       </div>
     </div>
+
+    {revised.length > 0 && <section className={styles.revisions} aria-label="Revised starts">
+      <h3>Revised starts <small>{revised.length}</small></h3>
+      <ul>{revised.map(f=><li key={[f.home,f.away,f.start].join("|")}>
+        <span><strong>{f.home} vs {f.away}</strong><small>{placeOf(f.league)} · {listingStatus(f)}</small></span>
+        <span><time dateTime={f.start}>{utcStamp(f.start)}</time>
+          {f.previousStart && <small>Previously {utcStamp(f.previousStart)}</small>}</span>
+      </li>)}</ul>
+    </section>}
 
     {m ? <div className={styles.desk} data-upcoming-container="">
       <section className={styles.rail} data-upcoming={upcomingOnly || undefined} aria-label={upcomingOnly ? "Upcoming moves" : "Recorded moves"}>
@@ -703,7 +725,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
 
     {fixtures.length > 0 && <details className={styles.fold}>
       <summary>{upcomingOnly
-        ? "Upcoming watchlist (" + plural(openFixtures.length, "match", "matches") + ")"
+        ? "Upcoming watchlist (" + plural(upcomingFixtures.length, "match", "matches") + ")"
         : "Latest watchlist (" + plural(dayFixtures.length, "match", "matches") + " · " + openFixtures.length + " still open)"}</summary>
       {shownFixtures.length ? <div className={styles.scroll}>
         <table className={styles.table}>
@@ -713,7 +735,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             return <tr key={[f.home, f.away, f.start].join("/")}>
               <td>{f.home} {f.homePrice !== undefined && <b>{price(f.homePrice)}</b>}<br />{f.away} {f.awayPrice !== undefined && <b>{price(f.awayPrice)}</b>}</td>
               <td><span className={styles.venue}><VenueFlag venue={venues[venueKey(f.league, f.start, f.tour)]} /><span>{f.league}</span></span></td>
-              <td>{utcStamp(f.start)}<br /><span className={styles.state} data-open={a.open ? "true" : undefined}>{a.label} · {a.reason}</span></td>
+              <td>{utcStamp(f.start)}<br /><span className={styles.state} data-open={a.open ? "true" : undefined}>{f.playState === "unknown" || f.playState === "started" || f.priced === false || f.playState === "unplayed" ? listingStatus(f) : a.label+" · "+a.reason}</span></td>
             </tr>;
           })}</tbody>
         </table>

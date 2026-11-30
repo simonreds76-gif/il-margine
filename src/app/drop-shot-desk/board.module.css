@@ -639,3 +639,15 @@
   .stepper button{min-width:44px}
   .pickerWho{white-space:normal;overflow-wrap:anywhere}
 }
+
+.revisions{margin-block:1rem;padding:1rem;border:1px solid var(--line,#344450);border-radius:12px}
+.revisions h3{display:flex;align-items:baseline;gap:.5rem;margin:0;font:inherit;font-weight:700}
+.revisions h3 small{font-variant-numeric:tabular-nums}
+.revisions ul{list-style:none;padding:0;margin:.4rem 0 0}
+.revisions li{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;padding:.55rem 0}
+.revisions li+li{border-top:1px solid var(--line,#344450)}
+.revisions li span{min-width:0;overflow-wrap:anywhere}
+.revisions li span:last-child{text-align:right}
+.revisions li small{display:block;margin-top:.2rem;color:inherit;opacity:.84}
+.revisions time{font-variant-numeric:tabular-nums}
+@media(max-width:580px){.revisions li{display:grid;gap:.35rem}.revisions li span:last-child{text-align:left}}
