@@ -19,7 +19,7 @@ export function challengerEdition(event,date,qualifying,editions) {
   if (!hits.length && !/ \d+$/.test(wanted)) hits=candidates.filter(row=>eventName(row.name).replace(/ \d+$/,'')===wanted);
   if (hits.length!==1) return null;
   const edition=hits[0], code=hosts[edition.country], surface=surfaces[edition.court_id]||'unknown';
-  return { surface, country:/^[a-z]{2}$/.test(code||'')?{code,name:names.of(code.toUpperCase()),flag:'/flags/'+code+'.png'}:null };
+  return { surface, displayName:String(edition.name).replace(/\s+Challenger$/i,'').trim(), country:/^[a-z]{2}$/.test(code||'')?{code,name:names.of(code.toUpperCase()),flag:'/flags/'+code+'.png'}:null };
 }
 export function enrichChallengerVenues(board,editions) {
   const enrich=(f,day)=>f.tour==='Challenger'? {...f,venue:challengerEdition(f.event,day,f.qualifying,editions)}:f;

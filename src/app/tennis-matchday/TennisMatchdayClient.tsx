@@ -252,11 +252,11 @@ export default function TennisMatchdayClient({ board, renderedAt, tournamentHist
     {/* One line. The bookmaker is named in words; the source time is always shown. */}
     <p className={styles.status}>
       {board.capturedAt
-        ? <span><b>Pinnacle match-winner odds · decimal</b> <time dateTime={board.capturedAt}>{stamp(board.capturedAt)}</time> · {priced
+        ? <span><b>Pinnacle match-winner odds · decimal</b> · Captured <time dateTime={board.capturedAt}>{stamp(board.capturedAt)}</time> · {priced
             ? `${priced} of ${shown.length} priced`
             : <span className={styles.warn}>{captureAge >= 7200000 ? 'prices withheld, capture over two hours old' : 'no fresh paired prices in this view'}</span>}</span>
         : <span>Schedule unavailable</span>}
-      <span className={styles.wide}>UK time · provisional starts · prices may have moved</span>
+      <span>UK time · provisional starts · prices may have moved</span>
     </p>
 
     {visibleTies.map(tie => <section className={styles.group} key={tie.id} aria-label={tie.event + ' team tie'}>

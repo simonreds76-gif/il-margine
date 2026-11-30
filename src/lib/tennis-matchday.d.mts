@@ -1,4 +1,4 @@
-type Venue = {surface:string;country:{code:string;name:string;flag:string}|null}|null;
+type Venue = {displayName?:string;surface:string;country:{code:string;name:string;flag:string}|null}|null;
 export type CompletedResult = { venue?:Venue; verification?: string; id:string; date:string; event:string; tour:string; surface:string; qualifying:boolean; round:string; players:string[]; winner:number; score:string; status:string };
 export type RecentMatch = { verification?: string; id: string; date: string; event: string; surface: string; round: string; opponent: string; score: string; winner: boolean; status: 'completed' | 'retired' | 'walkover'; competition: string };
 export type FixturePlayer = { id: string | null; name: string; portrait: string | null; recent?: { through: string; name: string; omitted?: number; matches: RecentMatch[] } | null };

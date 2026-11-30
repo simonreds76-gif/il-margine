@@ -90,10 +90,10 @@ export default function MatchdayResults({ board, state, update, now, viewSwitch,
         const columns = Math.max(3, ...rows.map(m => setColumns(m.score)?.length || 0));
         return <details className={`${styles.group} ${styles.resultGroup}`} key={`${event}:${state.tournament}:${state.search}`} data-result-group={event}
           open={state.tournament !== 'all' || !!state.search || groupIndex === 0} style={{'--set-count':columns} as CSSProperties}>
-          <summary className={styles.groupHead} data-surface={first.surface} aria-label={`${event}, ${rows.length} results, ${longDay(day)}`}>
+          <summary className={styles.groupHead} data-surface={first.surface} aria-label={`${event}, ${rows.length} ${rows.length===1?'result':'results'}, ${longDay(day)}`}>
             <TourMark tour={first.tour} />
             <div><h3>{event}</h3><p className={styles.groupMeta}><Flag country={country} /><span>{first.tour}</span>{country && <span>{country.name}</span>}<Surface surface={first.surface} /></p></div>
-            <span className={styles.groupCount}>{rows.length}<span className="sr-only"> results</span></span>
+            <span className={styles.groupCount}>{rows.length}<span className="sr-only"> {rows.length===1?'result':'results'}</span></span>
           <span className={styles.groupChevron}><Icon name="chevron" /></span>
           </summary>
           <div className={styles.resultColumns}><span className={styles.resultRoundHeader}>Round</span><span>Players</span>
