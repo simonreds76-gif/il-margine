@@ -1,6 +1,6 @@
 # Team Fouls v1: FotMob Definition Agreement
 
-Generated: 2026-11-30T20:29:19Z
+Generated: 2026-11-30T21:30:22Z
 Status: **WAIT/FAIL**
 
 - Matched fixtures: 62/70
