@@ -8,13 +8,13 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 5,
+      "events_with_save_markets": 3,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 45
+      "unnamed_or_team_lines": 27
     },
     "Paddy Power": {
-      "events_with_any_market": 5,
+      "events_with_any_market": 4,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -50,55 +50,53 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "close",
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 115,
+      "current_quotes": 53,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 5,
+    "matched": 4,
     "missing": [],
-    "requests": 9,
-    "rows": 483
+    "requests": 7,
+    "rows": 366
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945428": "2026-11-29T18:17:48Z",
-    "71945434": "2026-11-29T18:17:48Z",
-    "72036320": "2026-11-29T18:17:48Z",
-    "72478742": "2026-11-29T18:17:48Z",
-    "72513328": "2026-11-29T18:17:48Z"
+    "71945426": "2026-11-30T00:47:39Z",
+    "71945434": "2026-11-30T00:47:39Z",
+    "72221444": "2026-11-30T00:47:39Z",
+    "72478734": "2026-11-30T00:47:39Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 5,
-  "events_supported": 5,
-  "events_with_lines": 5,
-  "generated_at": "2026-11-29T18:17:48Z",
+  "events_selected": 4,
+  "events_supported": 4,
+  "events_with_lines": 3,
+  "generated_at": "2026-11-30T00:47:39Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "71945428": "public_card_unavailable",
+      "71945426": "public_card_unavailable",
       "71945434": "browser_unavailable_after_three_pages",
-      "72036320": "public_card_unavailable",
-      "72478742": "browser_unavailable_after_three_pages",
-      "72513328": "public_card_unavailable"
+      "72221444": "public_card_unavailable",
+      "72478734": "public_card_unavailable"
     },
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-11-29T17:00:31Z",
+  "last_publication_at": "2026-11-30T00:47:39Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     },
     "epl": {
-      "selected": 0,
+      "selected": 1,
       "with_prices": 0
     },
     "la-liga": {
@@ -106,15 +104,15 @@
       "with_prices": 1
     },
     "ligue-1": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     },
     "serie-a": {
       "selected": 2,
       "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 162,
+  "market_inventory_rows_added": 137,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -153,19 +151,18 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 491,
-      "stale_or_missing_market_poll": 2,
-      "unmatched_or_unsupported_fixture": 280
+      "fixture_not_eligible": 408,
+      "unmatched_or_unsupported_fixture": 270
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Bayer Leverkusen",
-        "event_id": "72513328",
-        "home": "Borussia Dortmund",
-        "market_polled_at": "2026-11-29T18:17:42.312435159Z",
+        "away": "AC Milan",
+        "event_id": "71945426",
+        "home": "Cagliari Calcio",
+        "market_polled_at": "2026-11-30T00:46:39.361173933Z",
         "quote_count": 0,
-        "source_event_id": "203559575",
+        "source_event_id": "203560084",
         "source_site": "com",
         "status": "NO_VERIFIED_GK_QUOTES",
         "verification_exclusions": {
@@ -173,22 +170,12 @@
         }
       },
       {
-        "away": "AS Monaco",
-        "event_id": "72036320",
-        "home": "Olympique Lyon",
-        "market_polled_at": null,
+        "away": "Getafe CF",
+        "event_id": "72478734",
+        "home": "Espanyol Barcelona",
+        "market_polled_at": "2026-11-30T00:46:40.255895871Z",
         "quote_count": 0,
-        "source_event_id": "203559410",
-        "source_site": "com",
-        "status": "NO_GK_MARKET_IN_FEED"
-      },
-      {
-        "away": "Juventus Turin",
-        "event_id": "71945428",
-        "home": "Como 1907",
-        "market_polled_at": "2026-11-29T18:17:45.987420277Z",
-        "quote_count": 0,
-        "source_event_id": "203560070",
+        "source_event_id": "203561164",
         "source_site": "com",
         "status": "NO_VERIFIED_GK_QUOTES",
         "verification_exclusions": {
@@ -196,12 +183,12 @@
         }
       },
       {
-        "away": "Sevilla FC",
-        "event_id": "72478742",
-        "home": "Real Sociedad San Sebastian",
-        "market_polled_at": "2026-11-29T18:17:45.923525754Z",
+        "away": "Ipswich Town",
+        "event_id": "72221444",
+        "home": "Coventry City",
+        "market_polled_at": "2026-11-30T00:47:06.019227134Z",
         "quote_count": 0,
-        "source_event_id": "203561181",
+        "source_event_id": "204331162",
         "source_site": "com",
         "status": "NO_VERIFIED_GK_QUOTES",
         "verification_exclusions": {
@@ -212,7 +199,7 @@
         "away": "Atalanta BC",
         "event_id": "71945434",
         "home": "US Lecce",
-        "market_polled_at": "2026-11-29T18:16:19.536569195Z",
+        "market_polled_at": "2026-11-30T00:46:40.198105577Z",
         "quote_count": 0,
         "source_event_id": "203560073",
         "source_site": "com",
@@ -228,35 +215,35 @@
       "fixtures": [
         {
           "accepted": 0,
-          "event_id": "72513328",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203559575"
-        },
-        {
-          "accepted": 0,
-          "event_id": "71945428",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203560070"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72478742",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203561181"
-        },
-        {
-          "accepted": 0,
           "event_id": "71945434",
           "excluded": {
             "bet365_keeper_threshold_disputed_20261128": 1
           },
           "fixture_id": "203560073"
+        },
+        {
+          "accepted": 0,
+          "event_id": "71945426",
+          "excluded": {
+            "bet365_keeper_threshold_disputed_20261128": 1
+          },
+          "fixture_id": "203560084"
+        },
+        {
+          "accepted": 0,
+          "event_id": "72478734",
+          "excluded": {
+            "bet365_keeper_threshold_disputed_20261128": 1
+          },
+          "fixture_id": "203561164"
+        },
+        {
+          "accepted": 0,
+          "event_id": "72221444",
+          "excluded": {
+            "bet365_keeper_threshold_disputed_20261128": 1
+          },
+          "fixture_id": "204331162"
         }
       ],
       "requests": 0,
@@ -264,47 +251,40 @@
       "version": "moviodds_gk_atomic_v1"
     },
     "market_count": 4,
-    "quote_count": 283,
-    "received_at": "2026-11-29T18:17:53.669444+00:00",
+    "quote_count": 301,
+    "received_at": "2026-11-30T00:47:43.938359+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "OK"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": false,
+  "publication_recovery": true,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 45,
-  "rows_observed": 45,
+  "rows_added": 27,
+  "rows_observed": 27,
   "selected_events": [
     {
-      "away": "Bayer Leverkusen",
-      "competition": "Germany - Bundesliga",
-      "home": "Borussia Dortmund",
-      "id": 72513328,
-      "kickoff_at": "2026-11-29T18:30:00Z"
-    },
-    {
-      "away": "AS Monaco",
-      "competition": "France - Ligue 1",
-      "home": "Olympique Lyon",
-      "id": 72036320,
-      "kickoff_at": "2026-11-29T19:45:00Z"
-    },
-    {
-      "away": "Juventus Turin",
+      "away": "AC Milan",
       "competition": "Italy - Serie A",
-      "home": "Como 1907",
-      "id": 71945428,
-      "kickoff_at": "2026-11-29T19:45:00Z"
+      "home": "Cagliari Calcio",
+      "id": 71945426,
+      "kickoff_at": "2026-11-30T19:45:00Z"
     },
     {
-      "away": "Sevilla FC",
+      "away": "Getafe CF",
       "competition": "Spain - LaLiga",
-      "home": "Real Sociedad San Sebastian",
-      "id": 72478742,
-      "kickoff_at": "2026-11-29T20:00:00Z"
+      "home": "Espanyol Barcelona",
+      "id": 72478734,
+      "kickoff_at": "2026-11-30T20:00:00Z"
+    },
+    {
+      "away": "Ipswich Town",
+      "competition": "England - Premier League",
+      "home": "Coventry City",
+      "id": 72221444,
+      "kickoff_at": "2026-12-01T20:00:00Z"
     },
     {
       "away": "Atalanta BC",
@@ -315,5 +295,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 5
+  "three_way_events": 3
 }

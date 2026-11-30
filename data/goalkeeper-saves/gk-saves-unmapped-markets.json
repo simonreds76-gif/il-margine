@@ -1,1458 +1,13 @@
 {
-  "captured_at": "2026-11-29T18:17:48Z",
+  "captured_at": "2026-11-30T00:47:39Z",
   "contracts": [
     {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.86
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2719651195",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2719651195,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4424308463,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1860,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2719651195,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "17/20",
-              "oddsAmerican": "-117",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.66
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2719651206",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2719651206,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4424308486,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1660,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2719651206,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "13/20",
-              "oddsAmerican": "-152",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.38
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721854294",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721854294,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431430681,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1380,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2721854294,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "4/11",
-              "oddsAmerican": "-265",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 3.95
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721854302",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721854302,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431430697,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3950,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721854302,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "29/10",
-              "oddsAmerican": "295",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 4.1
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721871823",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721871823,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431439017,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4100,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2721871823,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "3/1",
-              "oddsAmerican": "310",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.12
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721871824",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721871824,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431439019,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1120,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721871824,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "1/9",
-              "oddsAmerican": "-835",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.48
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721871836",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721871836,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431439043,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2480,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2721871836,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "29/20",
-              "oddsAmerican": "148",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.7
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721880522",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721880522,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Bayer Leverkusen (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431436012,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2700,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721880522,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "17/10",
-              "oddsAmerican": "170",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72513328",
-      "home": "Borussia Dortmund",
-      "away": "Bayer Leverkusen",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.23
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028230563",
-        "source_offer_id": "2721880531",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230563.json",
-        "updatedAt": "2026-11-29T17:34:13Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721880531,
-          "closed": "2026-11-29T18:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Borussia Dortmund (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028230563,
-          "outcomes": [
-            {
-              "id": 4431436030,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1230,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721880531,
-              "changedDate": "2026-11-29T17:34:13Z",
-              "oddsFractional": "2/9",
-              "oddsAmerican": "-435",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.3
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2718156312",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2718156312,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4419681106,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2300,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2718156312,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "13/10",
-              "oddsAmerican": "130",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.58
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2718156317",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2718156317,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4419681141,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1580,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2718156317,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "4/7",
-              "oddsAmerican": "-175",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.95
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2718168174",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2718168174,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4419696245,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1950,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2718168174,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "19/20",
-              "oddsAmerican": "-106",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.41
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2718168175",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2718168175,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4419696247,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1410,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2718168175,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "2/5",
-              "oddsAmerican": "-245",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.88
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721891518",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721891518,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431386937,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2880,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721891518,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "15/8",
-              "oddsAmerican": "188",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 3.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721900747",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721900747,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431427477,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3600,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721900747,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "13/5",
-              "oddsAmerican": "260",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 5.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721900748",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721900748,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431427479,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 5600,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2721900748,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "23/5",
-              "oddsAmerican": "460",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.2
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721900749",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721900749,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lyon (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431427481,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1200,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721900749,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "1/5",
-              "oddsAmerican": "-500",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.13
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721900751",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721900751,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431427485,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1130,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721900751,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "1/8",
-              "oddsAmerican": "-770",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72036320",
-      "home": "Olympique Lyon",
-      "away": "AS Monaco",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 4.4
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027973952",
-        "source_offer_id": "2721900753",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973952.json",
-        "updatedAt": "2026-11-29T17:10:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721900753,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - AS Monaco (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027973952,
-          "outcomes": [
-            {
-              "id": 4431427489,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4400,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2721900753,
-              "changedDate": "2026-11-29T17:10:43Z",
-              "oddsFractional": "17/5",
-              "oddsAmerican": "340",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.1
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721044397",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721044397,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428805454,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2100,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2721044397,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "11/10",
-              "oddsAmerican": "110",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.16
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721044402",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721044402,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428805464,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1160,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721044402,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "2/13",
-              "oddsAmerican": "-625",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.88
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721044428",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721044428,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428805516,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1880,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2721044428,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "22/25",
-              "oddsAmerican": "-114",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.49
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721058687",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721058687,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428837147,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1490,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2721058687,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "12/25",
-              "oddsAmerican": "-205",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 3.2
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721058692",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721058692,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428837155,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3200,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721058692,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "11/5",
-              "oddsAmerican": "220",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
         "odds": [
           {
             "hdp": 1.5,
@@ -1460,18 +15,18 @@
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721058714",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721044712",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721058714,
-          "closed": "2026-11-29T19:45:00Z",
+          "id": 2721044712,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Como (Settled using Opta data)",
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -1480,17 +35,17 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1027911669,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4428837199,
+              "id": 4428806093,
               "label": "Over",
               "englishLabel": "Over",
               "odds": 1320,
               "line": 1500,
               "type": "OT_OVER",
-              "betOfferId": 2721058714,
-              "changedDate": "2026-11-29T16:23:19Z",
+              "betOfferId": 2721044712,
+              "changedDate": "2026-11-29T23:02:52Z",
               "oddsFractional": "8/25",
               "oddsAmerican": "-315",
               "status": "OPEN",
@@ -1507,152 +62,31 @@
       }
     },
     {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.95
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721058715",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721058715,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428837201,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2950,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2721058715,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "39/20",
-              "oddsAmerican": "195",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945428",
-      "home": "Como 1907",
-      "away": "Juventus Turin",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 4.9
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911669",
-        "source_offer_id": "2721058716",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911669.json",
-        "updatedAt": "2026-11-29T16:23:19Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721058716,
-          "closed": "2026-11-29T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Como (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911669,
-          "outcomes": [
-            {
-              "id": 4428837203,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4900,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721058716,
-              "changedDate": "2026-11-29T16:23:19Z",
-              "oddsFractional": "19/5",
-              "oddsAmerican": "390",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Home",
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.27
+            "over": 1.18
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721162886",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721044724",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721162886,
-          "closed": "2026-11-29T20:00:00Z",
+          "id": 2721044724,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
             "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
+            "label": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -1661,19 +95,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209170,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4429156880,
+              "id": 4428806117,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1270,
+              "odds": 1180,
               "line": 1500,
               "type": "OT_OVER",
-              "betOfferId": 2721162886,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "27/100",
-              "oddsAmerican": "-375",
+              "betOfferId": 2721044724,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "1/6",
+              "oddsAmerican": "-560",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1688,152 +122,31 @@
       }
     },
     {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.1
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721162891",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721162891,
-          "closed": "2026-11-29T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209170,
-          "outcomes": [
-            {
-              "id": 4429156890,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2100,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2721162891,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "11/10",
-              "oddsAmerican": "110",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.16
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721162894",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721162894,
-          "closed": "2026-11-29T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209170,
-          "outcomes": [
-            {
-              "id": 4429156896,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1160,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2721162894,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "2/13",
-              "oddsAmerican": "-625",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Away",
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.49
+            "over": 1.9
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721162895",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721058981",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721162895,
-          "closed": "2026-11-29T20:00:00Z",
+          "id": 2721058981,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
             "id": 2100086017,
-            "label": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
+            "label": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -1842,19 +155,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209170,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4429156898,
+              "id": 4428837741,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1490,
+              "odds": 1900,
               "line": 2500,
               "type": "OT_OVER",
-              "betOfferId": 2721162895,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "12/25",
-              "oddsAmerican": "-205",
+              "betOfferId": 2721058981,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "9/10",
+              "oddsAmerican": "-112",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1869,91 +182,31 @@
       }
     },
     {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 4.3
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721177433",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721177433,
-          "closed": "2026-11-29T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209170,
-          "outcomes": [
-            {
-              "id": 4429176922,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4300,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721177433,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "33/10",
-              "oddsAmerican": "330",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Home",
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.75
+            "over": 1.55
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721177434",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721058993",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721177434,
-          "closed": "2026-11-29T20:00:00Z",
+          "id": 2721058993,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
             "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
+            "label": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -1962,19 +215,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209170,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4429176924,
+              "id": 4428837765,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1750,
+              "odds": 1550,
               "line": 2500,
               "type": "OT_OVER",
-              "betOfferId": 2721177434,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "3/4",
-              "oddsAmerican": "-134",
+              "betOfferId": 2721058993,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "11/20",
+              "oddsAmerican": "-182",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1982,7 +235,6 @@
           ],
           "tags": [
             "OFFERED_PREMATCH",
-            "MAIN_LINE",
             "BET_BUILDER"
           ],
           "cashOutStatus": "ENABLED"
@@ -1990,91 +242,31 @@
       }
     },
     {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
         "name": "Goalkeeper Saves Away",
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.2
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721177441",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
-        "raw_offer": {
-          "id": 2721177441,
-          "closed": "2026-11-29T20:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209170,
-          "outcomes": [
-            {
-              "id": 4429176938,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3200,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2721177441,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "11/5",
-              "oddsAmerican": "220",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
             "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721177444",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721070538",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721177444,
-          "closed": "2026-11-29T20:00:00Z",
+          "id": 2721070538,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
             "id": 2100086017,
-            "label": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Sevilla (Settled using Opta data)",
+            "label": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -2083,17 +275,17 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209170,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4429176944,
+              "id": 4428820529,
               "label": "Over",
               "englishLabel": "Over",
               "odds": 5000,
-              "line": 5500,
+              "line": 4500,
               "type": "OT_OVER",
-              "betOfferId": 2721177444,
-              "changedDate": "2026-11-29T16:07:57Z",
+              "betOfferId": 2721070538,
+              "changedDate": "2026-11-29T23:02:52Z",
               "oddsFractional": "4/1",
               "oddsAmerican": "400",
               "status": "OPEN",
@@ -2110,31 +302,31 @@
       }
     },
     {
-      "event_id": "72478742",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Sevilla FC",
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
       "bookmaker": "Grosvenor",
       "market": {
-        "name": "Goalkeeper Saves Home",
+        "name": "Goalkeeper Saves Away",
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.65
+            "over": 3.0
           }
         ],
         "source": "grosvenor_direct",
-        "source_event_id": "1028209170",
-        "source_offer_id": "2721185888",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209170.json",
-        "updatedAt": "2026-11-29T16:07:57Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721070540",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
-          "id": 2721185888,
-          "closed": "2026-11-29T20:00:00Z",
+          "id": 2721070540,
+          "closed": "2026-11-30T19:45:00Z",
           "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - AC Milan (Settled using Opta data)",
             "order": [],
             "lifetime": "FULL_TIME"
           },
@@ -2143,19 +335,19 @@
             "name": "Over/Under",
             "englishName": "Over/Under"
           },
-          "eventId": 1028209170,
+          "eventId": 1027911672,
           "outcomes": [
             {
-              "id": 4429164964,
+              "id": 4428820533,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2650,
+              "odds": 3000,
               "line": 3500,
               "type": "OT_OVER",
-              "betOfferId": 2721185888,
-              "changedDate": "2026-11-29T16:07:57Z",
-              "oddsFractional": "33/20",
-              "oddsAmerican": "165",
+              "betOfferId": 2721070540,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "2/1",
+              "oddsAmerican": "200",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2163,6 +355,730 @@
           ],
           "tags": [
             "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 5.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721070555",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721070555,
+          "closed": "2026-11-30T19:45:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911672,
+          "outcomes": [
+            {
+              "id": 4428820563,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5400,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2721070555,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "22/5",
+              "oddsAmerican": "440",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.23
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721070556",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721070556,
+          "closed": "2026-11-30T19:45:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911672,
+          "outcomes": [
+            {
+              "id": 4428820565,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2230,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2721070556,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "6/5",
+              "oddsAmerican": "123",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945426",
+      "home": "Cagliari Calcio",
+      "away": "AC Milan",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 3.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911672",
+        "source_offer_id": "2721070557",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911672.json",
+        "updatedAt": "2026-11-29T23:02:52Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721070557,
+          "closed": "2026-11-30T19:45:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Cagliari (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911672,
+          "outcomes": [
+            {
+              "id": 4428820567,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3400,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2721070557,
+              "changedDate": "2026-11-29T23:02:52Z",
+              "oddsFractional": "12/5",
+              "oddsAmerican": "240",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.97
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721132796",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-29T19:49:30Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721132796,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429135836,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1970,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2721132796,
+              "changedDate": "2026-11-29T19:49:30Z",
+              "oddsFractional": "19/20",
+              "oddsAmerican": "-104",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.9
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721132797",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-29T19:49:30Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721132797,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429135838,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2900,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2721132797,
+              "changedDate": "2026-11-29T19:49:30Z",
+              "oddsFractional": "19/10",
+              "oddsAmerican": "190",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.14
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721132798",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-29T19:49:30Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721132798,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429135840,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1140,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2721132798,
+              "changedDate": "2026-11-29T19:49:30Z",
+              "oddsFractional": "2/15",
+              "oddsAmerican": "-715",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 3.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721132817",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-30T00:00:17Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721132817,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429135878,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3400,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2721132817,
+              "changedDate": "2026-11-30T00:00:17Z",
+              "oddsFractional": "12/5",
+              "oddsAmerican": "240",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.38
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721132818",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-30T00:00:17Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721132818,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429135880,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1380,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2721132818,
+              "changedDate": "2026-11-30T00:00:17Z",
+              "oddsFractional": "4/11",
+              "oddsAmerican": "-265",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 4.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721156325",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-29T19:49:30Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721156325,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429173640,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4500,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2721156325,
+              "changedDate": "2026-11-29T19:49:30Z",
+              "oddsFractional": "7/2",
+              "oddsAmerican": "350",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.42
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721156326",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-29T19:49:30Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721156326,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Getafe (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429173642,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1420,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2721156326,
+              "changedDate": "2026-11-29T19:49:30Z",
+              "oddsFractional": "21/50",
+              "oddsAmerican": "-240",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 5.8
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721156347",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-30T00:00:17Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721156347,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429173685,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5800,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2721156347,
+              "changedDate": "2026-11-30T00:00:17Z",
+              "oddsFractional": "24/5",
+              "oddsAmerican": "480",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478734",
+      "home": "Espanyol Barcelona",
+      "away": "Getafe CF",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 2.07
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209181",
+        "source_offer_id": "2721174093",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209181.json",
+        "updatedAt": "2026-11-30T00:00:17Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
+        "raw_offer": {
+          "id": 2721174093,
+          "closed": "2026-11-30T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209181,
+          "outcomes": [
+            {
+              "id": 4429150625,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2070,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2721174093,
+              "changedDate": "2026-11-30T00:00:17Z",
+              "oddsFractional": "21/20",
+              "oddsAmerican": "107",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
             "BET_BUILDER"
           ],
           "cashOutStatus": "ENABLED"
@@ -2186,8 +1102,8 @@
         "source_event_id": "1027911665",
         "source_offer_id": "2721044533",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721044533,
           "closed": "2026-11-30T17:30:00Z",
@@ -2213,7 +1129,7 @@
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2721044533,
-              "changedDate": "2026-11-29T14:42:43Z",
+              "changedDate": "2026-11-29T22:32:10Z",
               "oddsFractional": "19/20",
               "oddsAmerican": "-104",
               "status": "OPEN",
@@ -2246,8 +1162,8 @@
         "source_event_id": "1027911665",
         "source_offer_id": "2721044535",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721044535,
           "closed": "2026-11-30T17:30:00Z",
@@ -2273,7 +1189,7 @@
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2721044535,
-              "changedDate": "2026-11-29T14:42:43Z",
+              "changedDate": "2026-11-29T22:32:10Z",
               "oddsFractional": "7/2",
               "oddsAmerican": "350",
               "status": "OPEN",
@@ -2299,15 +1215,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.95
+            "over": 2.9
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721058823",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721058823,
           "closed": "2026-11-30T17:30:00Z",
@@ -2329,13 +1245,13 @@
               "id": 4428837420,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2950,
+              "odds": 2900,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2721058823,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "39/20",
-              "oddsAmerican": "195",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "19/10",
+              "oddsAmerican": "190",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2359,15 +1275,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.21
+            "over": 1.22
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721058860",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721058860,
           "closed": "2026-11-30T17:30:00Z",
@@ -2389,13 +1305,13 @@
               "id": 4428837494,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1210,
+              "odds": 1220,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2721058860,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "1/5",
-              "oddsAmerican": "-480",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "11/50",
+              "oddsAmerican": "-455",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2419,15 +1335,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.38
+            "over": 2.4
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721058862",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721058862,
           "closed": "2026-11-30T17:30:00Z",
@@ -2449,13 +1365,13 @@
               "id": 4428837498,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2380,
+              "odds": 2400,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2721058862,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "11/8",
-              "oddsAmerican": "138",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "7/5",
+              "oddsAmerican": "140",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2480,15 +1396,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.14
+            "over": 1.13
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721070365",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721070365,
           "closed": "2026-11-30T17:30:00Z",
@@ -2510,13 +1426,13 @@
               "id": 4428820179,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1140,
+              "odds": 1130,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2721070365,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "2/15",
-              "oddsAmerican": "-715",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "1/8",
+              "oddsAmerican": "-770",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2547,8 +1463,8 @@
         "source_event_id": "1027911665",
         "source_offer_id": "2721070366",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721070366,
           "closed": "2026-11-30T17:30:00Z",
@@ -2574,7 +1490,7 @@
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2721070366,
-              "changedDate": "2026-11-29T14:42:43Z",
+              "changedDate": "2026-11-29T22:32:10Z",
               "oddsFractional": "21/50",
               "oddsAmerican": "-235",
               "status": "OPEN",
@@ -2601,15 +1517,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.61
+            "over": 1.63
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721070406",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721070406,
           "closed": "2026-11-30T17:30:00Z",
@@ -2631,13 +1547,13 @@
               "id": 4428820261,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1610,
+              "odds": 1630,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2721070406,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "3/5",
-              "oddsAmerican": "-165",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "8/13",
+              "oddsAmerican": "-159",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2661,15 +1577,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.75
+            "over": 3.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1027911665",
         "source_offer_id": "2721070407",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911665.json",
-        "updatedAt": "2026-11-29T14:42:43Z",
-        "captured_at": "2026-11-29T18:17:48+00:00",
+        "updatedAt": "2026-11-29T22:32:10Z",
+        "captured_at": "2026-11-30T00:47:39+00:00",
         "raw_offer": {
           "id": 2721070407,
           "closed": "2026-11-30T17:30:00Z",
@@ -2691,13 +1607,13 @@
               "id": 4428820263,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3750,
+              "odds": 3800,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2721070407,
-              "changedDate": "2026-11-29T14:42:43Z",
-              "oddsFractional": "11/4",
-              "oddsAmerican": "275",
+              "changedDate": "2026-11-29T22:32:10Z",
+              "oddsFractional": "14/5",
+              "oddsAmerican": "280",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
