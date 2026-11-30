@@ -293,7 +293,7 @@
     "5803005": "2026-11-29",
     "5749765": "2026-11-30"
   },
-  "updated_at": "2026-11-30T20:24:29.587303+00:00",
+  "updated_at": "2026-11-30T20:38:31.547120+00:00",
   "checked_this_run": 0,
   "errors": [],
   "fixtures": {
@@ -12506,7 +12506,7 @@
           "name": "Athletic Club"
         },
         "status": {
-          "utcTime": "2026-11-28T15:15:00+00:00",
+          "utcTime": "2026-11-28T15:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "28.11.2026 16:16:15",
             "secondHalfStarted": "28.11.2026 17:21:47"
@@ -14209,9 +14209,9 @@
           "ongoing": true,
           "scoreStr": "0 - 0",
           "liveTime": {
-            "short": "23‎’‎",
+            "short": "37‎’‎",
             "shortKey": "",
-            "long": "22:31",
+            "long": "36:33",
             "longKey": "",
             "maxTime": 45,
             "basePeriod": 45,
@@ -14297,10 +14297,10 @@
           "ongoing": true,
           "scoreStr": "0 - 1",
           "liveTime": {
-            "short": "39‎’‎",
-            "shortKey": "",
-            "long": "38:41",
-            "longKey": "",
+            "short": "HT",
+            "shortKey": "halftime_short",
+            "long": "Half-Time",
+            "longKey": "pause_match",
             "maxTime": 45,
             "basePeriod": 45,
             "addedTime": 0
@@ -14886,7 +14886,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-11-30T19:00:46.087521+00:00",
+      "checked_at": "2026-11-30T20:38:31.547120+00:00",
       "expected": 20,
       "match_ids": [
         "5749763",
@@ -14914,7 +14914,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-30T20:24:29.587303+00:00",
+      "checked_at": "2026-11-30T20:38:31.547120+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14942,7 +14942,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-11-30T20:24:29.587303+00:00",
+      "checked_at": "2026-11-30T20:38:31.547120+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
