@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import date, datetime, timezone
@@ -84,6 +85,24 @@ def run_cmd(args: list[str]) -> subprocess.CompletedProcess[str]:
         encoding="utf-8",
         errors="replace",
     )
+
+
+def child_failure(stage: str, result: subprocess.CompletedProcess[str]) -> str:
+    # Reports can be visible outside the team. Use only the planner's safe
+    # diagnostic or the class of the exception, never arbitrary child output.
+    detail = "no diagnostic returned"
+    for line in reversed((result.stderr or "").splitlines()):
+        line = line.strip()
+        if re.fullmatch(r"calendar [0-9]{8} failed \([A-Za-z_0-9]{1,50}, attempt [123]\)", line):
+            detail = line
+            break
+        exception = re.match(r"^([A-Za-z]{1,45}(?:Error|Exception|Timeout)):", line)
+        if exception:
+            detail = exception.group(1)
+            break
+    message = f"{stage} failed (exit {result.returncode}): {detail}"
+    print(message, file=sys.stderr, flush=True)
+    return message
 
 
 def refresh_assist_from_confirmed_lineups() -> list[str]:
@@ -183,14 +202,14 @@ def main() -> int:
         plan_args.extend(["--include-distant-fixtures", "--include-confirmed", "--lookahead-hours", "96"])
     plan_proc = run_cmd(plan_args)
     if plan_proc.returncode != 0:
-        warnings.append(f"goalscorer-live-schedule failed ({plan_proc.returncode})")
+        warnings.append(child_failure("Goalscorer fixture schedule", plan_proc))
         write_status(
             state="failed",
             run_started_at=run_started_at,
             last_successful_finished_at=last_successful_finished_at,
             current_league="schedule",
             warnings=warnings,
-            message=plan_proc.stderr.strip() or plan_proc.stdout.strip() or "schedule plan failed",
+            message=warnings[-1],
             exit_code=plan_proc.returncode,
         )
         return plan_proc.returncode or 1
@@ -314,7 +333,7 @@ def main() -> int:
             entry.update({
                 "last_tier": tier,
                 "last_decision": "failed",
-                "last_message": f"goalscorer live poll failed for {league} (exit {live_proc.returncode})",
+                "last_message": child_failure(f"Goalscorer lineup/price pipeline for {league}", live_proc),
                 "next_kickoff_utc": next_kickoff_utc,
                 "consecutive_failures": consecutive_failures + 1,
                 "last_failure_at": now_utc_iso(),

@@ -1,0 +1,30 @@
+name: Goalscorer calendar regression
+on:
+  pull_request:
+    branches: [golden-with-speed-insights]
+    paths:
+      - scripts/goalscorer-live-hosted.py
+      - scripts/goalscorer-live-schedule.py
+      - scripts/tests/test_goalscorer_lineup_resilience.py
+      - .github/workflows/goalscorer-calendar-regression.yml
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            scripts/goalscorer-live-hosted.py
+            scripts/goalscorer-live-schedule.py
+            scripts/settlement_utils.py
+            scripts/tests/test_goalscorer_lineup_resilience.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python -m pip install requests
+      - run: python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_resilience.py
