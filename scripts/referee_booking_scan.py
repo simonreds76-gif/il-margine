@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 from johnny_cards_calendar import CLOSED, ROW, senior_fixture
-from statshub_daily_contracts import LEAGUES, identity, norm
+from statshub_daily_contracts import LEAGUES, PLAYER_PRICE_MIN, identity, norm, price_floor
 from statshub_daily_io import Provider, RemoteError, Store, ToolUnavailable, http, payload, telegram_private
 
 UK = ZoneInfo("Europe/London")
@@ -21,7 +21,7 @@ MIN_YELLOWS = 4.0
 MIN_MINUTES = 270
 PREFIX = "referee-bookings/v1"
 SCREEN_VERSION = 2
-DIGEST_VERSION = 3
+DIGEST_VERSION = 4
 DAILY_READ_LIMIT = 300
 COVERAGE_REVISION = 1
 UNPRICED = "no fresh player booking odds returned"
@@ -910,6 +910,177 @@ def estimated_ev(player):
     return player["cardPrice"]["odds"] * cards["booked"] / cards["games"] - 1
 
 
+FOUL_RECHECK_MINUTES = 15
+
+
+def foul_market_page(reader, fixture, page, player=None):
+    doc=reader.read("getOutliers", matchId=fixture["id"], market=["fouls"], minBookmakers=1,
+                    includeStale=False, minOdds=PLAYER_PRICE_MIN, maxOdds=100, limit=30, page=page,
+                    **({"search":player["player"]} if player else {}))
+    filters, info=doc.get("filtersApplied") or {}, doc.get("pagination") or {}
+    if (identity(filters.get("matchId"))!=identity(fixture["id"]) or filters.get("market")!=["fouls"]
+            or "prices older than 6 hours are left out" not in str(filters.get("prices","")).lower()
+            or info.get("currentPage")!=page or type(info.get("hasNextPage")) is not bool
+            or not isinstance(doc.get("data"),list) or type(info.get("totalCount")) is not int):
+        raise Missing("foul odds coverage unverified")
+    doc["_oddsRetrievedUtc"]=datetime.now(UTC).isoformat()
+    return doc
+
+
+def foul_prices(reader, fixture, players, first):
+    if first["pagination"]["hasNextPage"] and len(players)>1:
+        return [offer for p in players for offer in foul_prices(
+            reader, fixture, [p], foul_market_page(reader,fixture,1,p))]
+    people={identity(p["id"]):p for p in players}
+    offers={}
+    doc=first
+    page=1
+    seen=0
+    while True:
+        observed=doc.get("_oddsRetrievedUtc") or datetime.now(UTC).isoformat()
+        for row in doc["data"]:
+            seen+=1
+            pid=identity(row.get("playerId"))
+            if pid not in people or row.get("marketKey")!="fouls":
+                continue
+            if any(norm(row.get(s+"Team",""))!=norm(fixture[s]) for s in ("home","away")):
+                raise Missing("foul market fixture mismatch")
+            side=str(row.get("marketType","")).lower()
+            line=row.get("line")
+            if side not in ("over","under") or type(line) not in (int,float) or line<0 or line%1!=0.5:
+                continue
+            book,odds=row.get("bestBookmaker"),row.get("bestOdds")
+            if (not book or type(odds) not in (int,float) or not PLAYER_PRICE_MIN<=odds<=100 or
+                    not any(b.get("bookmaker")==book and b.get("odd")==odds for b in row.get("bookmakers",[]))):
+                continue
+            key="|".join((identity(fixture["id"]),pid,"fouls",side,str(float(line))))
+            if key not in offers or odds>offers[key]["odds"]:
+                offers[key]=dict(id=key,player=people[pid]["id"],playerName=people[pid]["player"],stat="fouls",
+                                 ko=fixture["ko"],fixture=fixture["home"]+" v "+fixture["away"],side="player",
+                                 direction=side,line=float(line),odds=odds,book=book,observed=observed)
+        if not doc["pagination"]["hasNextPage"]:
+            if seen!=first["pagination"]["totalCount"]:
+                raise Missing("foul odds pages changed during scan")
+            return list(offers.values())
+        if not doc["data"] or seen>=first["pagination"]["totalCount"]:
+            raise Missing("foul odds pagination incomplete")
+        page+=1
+        doc=foul_market_page(reader,fixture,page,players[0])
+        if doc["pagination"]["totalCount"]!=first["pagination"]["totalCount"]:
+            raise Missing("foul odds pages changed during scan")
+
+def foul_counts(history, player, day):
+    context=(history.get("context") or "").split(" · ")
+    stat=history.get("requestedStat") or {}
+    if (len(context)<3 or norm(context[0].split(" (",1)[0])!=norm(player["player"])
+            or not re.fullmatch(r"last \d+ starts?",context[1],re.I)
+            or stat.get("statType")!="fouls" or stat.get("column")!="fouls"):
+        raise Missing("foul history unverified")
+    cols, rows = history.get("matchColumns") or [], history.get("matchRows") or []
+    teams=(history.get("span") or {}).get("teams") or []
+    if len(rows)!=history.get("games") or not 10<=len(rows)<=20:
+        raise Missing("insufficient foul history")
+    counts={}
+    for row in rows:
+        if len(row)!=len(cols):
+            raise Missing("foul history incomplete")
+        r=dict(zip(cols,row))
+        if norm(r.get("team") or (teams[0] if len(teams)==1 else ""))!=norm(player["team"]):
+            continue
+        mid=identity(r.get("matchId"))
+        if (not mid or mid in counts or date.fromisoformat(r["date"])>=day or type(r.get("fouls")) is not int
+                or r["fouls"]<0 or not 0<(r.get("minutes") or 0)<=130 or r.get("started",True) is not True):
+            raise Missing("foul match count unverified")
+        counts[mid]=r["fouls"]
+    if len(counts)<10:
+        raise Missing("insufficient current-club starts")
+    return list(counts.values())
+
+def assess_fouls(reader, fixture, cache, day, check):
+    if fixture.get("refSample") and not fixture.get("appointmentConflict") and referee_status(fixture["refSample"]) != "qualified referee":
+        return "referee outside watch"
+    first = foul_market_page(reader, fixture, 1)
+    observed = datetime.now(UTC)
+    if not first["data"] and first["pagination"]["totalCount"]==0:
+        return "no fresh foul market"
+    data, ref = match_context(reader, fixture)
+    same_ref = not fixture.get("appointmentConflict") and identity(ref["id"]) == identity((fixture.get("appointment") or {}).get("id"))
+    sample = (fixture.get("refSample") if same_ref else None) or read_referee_gate(cache, ref, day)
+    check.update(referee=ref["name"], refSample=sample)
+    if referee_status(sample) != "qualified referee":
+        return "referee outside watch"
+    teams = {s:data[s+"Team"] for s in ("home","away")}
+    try:
+        players, _ = rank_players(reader, fixture, data, teams)
+    except Missing as exc:
+        if not any(word in str(exc).lower() for word in ("lineup","xi")):
+            raise
+        xi=expected_elevens(reader,[fixture]).get(identity(fixture["id"]))
+        if not xi:
+            raise
+        players, _ = rank_players(reader, fixture, data, teams, xi)
+    people = {identity(p["id"]):p for p in players}
+    prices = foul_prices(reader,fixture,players,first)
+    check.update(leaders=len(people), lines=len(prices), pricedPlayers=len({identity(p["player"]) for p in prices}),
+                 checkedAt=observed.isoformat(), historyGaps=0, historyChecked=0, assessments=[], missingHistory=[])
+    comp = data["competition"]["competitionId"]
+    for pid, player in people.items():
+        lines = [p for p in prices if identity(p["player"])==pid]
+        if not lines:
+            continue
+        try:
+            history=reader.read("getPlayerStats",playerId=player["id"],statType="fouls",appearances="starts",
+                                clubOnly=True,competitionId=comp,limit=20)
+            counts=foul_counts(history, player, day)
+            for p in lines:
+                hits=sum(n>p["line"] if p["direction"]=="over" else n<p["line"] for n in counts)
+                floor=price_floor(hits,len(counts))
+                p.update(lineup=player["lineup"],hits=hits,starts=len(counts),ev=p["odds"]*hits/len(counts)-1,
+                         minimum=max(PLAYER_PRICE_MIN,floor) if isfinite(floor) else None)
+                check["assessments"].append(p)
+                if p["ev"]>1e-9:  # discard floating-point noise on a break-even line
+                    check["picks"].append(p)
+            check["historyChecked"]+=1
+        except (Missing,ValueError,KeyError,TypeError) as exc:
+            check["historyGaps"]+=1
+            check["missingHistory"].append({"player":player["player"],"reason":str(exc) if isinstance(exc,Missing) else "history incomplete"})
+    return "checked" if check["historyChecked"]==len(people) else "partial player coverage"
+
+
+def check_foul_edition(reader, report, *, retry=False):
+    reader.calls=report["reads"]
+    reader.by_tool.update(report["readsByTool"])
+    reader.stopped=report.get("providerStop")
+    cache=RefereeReads(reader,report.setdefault("refProbes",{}))
+    day=date.fromisoformat(report["day"])
+    for f in sorted(report["fixtures"],key=lambda f:(not f["core"],f["ko"])):
+        if datetime.fromisoformat(f["ko"])<=datetime.now(UTC) or f.get("carried"):
+            continue
+        prior=f.get("foulCheck",{})
+        if retry and (prior.get("picks") or prior.get("status") in ("checked","referee outside watch")):
+            continue
+        if reader.stopped or reader.calls>=reader.max_reads or monotonic()>=reader.deadline:
+            break
+        check=f["foulCheck"]={"picks":[]}
+        try:
+            check["status"]=assess_fouls(reader,f,cache,day,check)
+        except (Missing, KeyError, ValueError, TypeError, AttributeError, IndexError) as exc:
+            check["status"]=str(exc) if isinstance(exc,Missing) else "foul evidence incomplete"
+    report.update(foulsChecked=True,reads=reader.calls,readsByTool=dict(reader.by_tool),
+                  providerStop=reader.stopped,completed=datetime.now(UTC).isoformat())
+    return report
+
+
+def selected_fouls(report, now, previous=()):
+    picks=[]
+    for f in report["fixtures"]:
+        for p in f.get("foulCheck",{}).get("picks",[]):
+            elapsed=(now-datetime.fromisoformat(p["observed"])).total_seconds()/60
+            if p["id"] in previous or (datetime.fromisoformat(f["ko"])>now and 0<=elapsed and elapsed<=FOUL_RECHECK_MINUTES):
+                picks.append(p)
+    return sorted(picks,key=lambda p:(-p["ev"],p["ko"],p["id"]))
+
+
 def reviewed_players(report):
     return [(p,f) for f in report["fixtures"] for p in f.get("players",[])]
 
@@ -983,7 +1154,46 @@ def booking_digest(report, now, heading, details, previous=()):
     return caption + "\n\n" + footer, "\n\n".join(["\n".join(summary), *rows, details]), len(rows)
 
 
-def digest(report, now, previous=()):
+def value_digest(report, now, previous, previous_fouls):
+    bookings=shortlist(report,now,previous)
+    fouls=selected_fouls(report,now,previous_fouls)
+    title=f"Player fouls & bookings · {date.fromisoformat(report['day']):%a %d %b}"
+    rows=[]
+    for p in fouls:
+        start=datetime.fromisoformat(p["ko"]).astimezone(UK)
+        strength="clears uncertainty check" if p.get("minimum") and p["odds"]>=p["minimum"] else "uncertain edge"
+        rows.append(f"{p['playerName']} · {p['direction']} {p['line']:g} fouls committed\n"
+                    f"{p['odds']:.2f} {p['book']} · est. EV {p['ev']:+.1%} · {p['hits']}/{p['starts']} starts · {strength}\n"
+                    f"{p['fixture']} · {start:%H:%M UK} · {p['lineup']} XI · odds checked {p['observed'][11:16]} UTC")
+    cards=[ranked_row(i,p,f,now) for i,(p,f) in enumerate(bookings,1)]
+    checks=[f.get("foulCheck",{}) for f in report["fixtures"]]
+    incomplete=sum(c.get("status") not in ("checked","referee outside watch","no fresh foul market") for c in checks)
+    missing_prices=sum(c.get("status")=="no fresh foul market" for c in checks)
+    booking_gaps=sum(f["status"] not in ("reviewed",NO_PLAYER,"below referee threshold","insufficient dated referee history")
+                     or (f["status"]=="reviewed" and any(not p.get("cards") or not p.get("cardPrice") for p in f.get("players",[])))
+                     for f in report["fixtures"])
+    header=f"{title}\nFouls {len(rows)} · Bookings {len(cards)}"
+    coverage=(f"{len(checks)} fixtures · foul checks incomplete for {incomplete}, no qualifying-priced foul market for {missing_prices}"
+              f" · booking evidence or odds incomplete for {booking_gaps}.")
+    if report.get("calendarGaps"):
+        coverage+=" Calendar coverage partial."
+    entries=[*rows,*cards]
+    full="\n\n".join([header,*entries,coverage])
+    if len(full.encode("utf-16-le"))//2<=1024:
+        return full,full+"\n",len(entries)
+    caption=header
+    footer="All qualifying lines are in the attached shortlist.\n"+coverage
+    for row in entries:
+        proposed=caption+"\n\n"+row
+        if len((proposed+"\n\n"+footer).encode("utf-16-le"))//2>1024:
+            break
+        caption=proposed
+    return caption+"\n\n"+footer,full+"\n",len(entries)
+
+
+def digest(report, now, previous=(), previous_fouls=()):
+    if report.get("foulsChecked"):
+        return value_digest(report,now,previous,previous_fouls)
     leaders = []
     statuses = Counter()
     details = []
@@ -1074,11 +1284,13 @@ def deliver(store, report, now):
         if receipt.get("digestVersion")==DIGEST_VERSION and receipt.get("reportCompleted")==report.get("completed"):
             return
         displayed = {tuple(k) for k in receipt.get("selection",[])}
+        displayed_fouls=set(receipt.get("foulSelection",[]))
+        foul_after=[p["id"] for p in selected_fouls(report,now,displayed_fouls)]
         after = [[f["id"], p["id"]] for p,f in shortlist(report,now,displayed)]
         if report.get("lookupRecovery") and receipt.get("digestVersion")==DIGEST_VERSION and not (
-                {tuple(k) for k in after} - displayed):
+                ({tuple(k) for k in after} - displayed) or (set(foul_after) - displayed_fouls)):
             return
-        caption,body,_=digest(report,now,displayed)
+        caption,body,_=digest(report,now,displayed,displayed_fouls)
         endpoint,chat=telegram_private()
         mid=previous["message_id"]
         response=http.post(endpoint+"/editMessageMedia",data={"chat_id":chat,"message_id":mid,
@@ -1089,7 +1301,7 @@ def deliver(store, report, now):
         if not msg.get("ok") or result.get("message_id")!=mid or str((result.get("chat") or {}).get("id"))!=chat:
             raise RuntimeError("Original digest edit not acknowledged")
         save_report(store,edit_key,{"state":"edited","selection":after,"at":now.isoformat(),"message_id":mid,
-                                  "digestVersion":DIGEST_VERSION,"reportCompleted":report.get("completed")})
+                                  "foulSelection":foul_after,"digestVersion":DIGEST_VERSION,"reportCompleted":report.get("completed")})
         return
     caption, body, _ = digest(report, now)
     endpoint, chat = telegram_private()
@@ -1106,6 +1318,7 @@ def deliver(store, report, now):
     save_report(store,key, {"state":"sent","at":now.isoformat(),"message_id":msg["result"]["message_id"],
                             "digestVersion":DIGEST_VERSION if report.get("screenVersion",1)>=2 else 1,
                             "reportCompleted":report.get("completed"),
+                            "foulSelection":[p["id"] for p in selected_fouls(report,now)],
                             "selection":[[f["id"],p["id"]] for p,f in shortlist(report,now)]})
 
 
@@ -1161,6 +1374,10 @@ def main():
             recovery=recover_lookups(Reads(Provider(store),max_reads=DAILY_READ_LIMIT),recovery or completed,
                                      lambda data: save_report(store,recovery_key,data))
         report=recovery
+        if not report.get("foulFollowup"):
+            check_foul_edition(Reads(Provider(store),max_reads=DAILY_READ_LIMIT),report,retry=report.get("foulsChecked",False))
+            report["foulFollowup"]=True
+            save_report(store,recovery_key,report)
         if store.get(key)!=report:
             save_report(store,key,report)
     upgrade = bool(report and not preview and report.get("screenVersion",1)<SCREEN_VERSION)
@@ -1178,6 +1395,7 @@ def main():
                     raise RuntimeError("Private revision could not be verified")
         if completed is None:
             completed=use_remaining(Reads(Provider(store)),final)
+            check_foul_edition(Reads(Provider(store),max_reads=260),completed)
             if not save_report(store,stage_key+"-complete.json",completed,replace=False):
                 completed=store.get(stage_key+"-complete.json")
                 if not completed:

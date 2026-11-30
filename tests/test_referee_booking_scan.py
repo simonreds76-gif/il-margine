@@ -38,6 +38,72 @@ class BookingTests(unittest.TestCase):
         return dict(matchId=game,playerId=player,teamName="Home",statType="yellowCards",oddsType="over",
                     line=0.5,bestOdds=odds,bestBookmakerName="Book" if odds else None)
 
+    def foul_page(self, rows):
+        return {"data":rows, "pagination":{"currentPage":1,"hasNextPage":False,"totalCount":len(rows)},
+                "filtersApplied":{"matchId":"match.abc","market":["fouls"],"prices":"prices older than 6 hours are left out"}}
+
+    def test_foul_prices_match_exact_player_market_side_half_line_and_book(self):
+        row=dict(playerId="alias.123",marketKey="fouls",marketType="Under",line=1.5,homeTeam="Home",awayTeam="Away",
+                 bestBookmaker="A",bestOdds=2.3,bookmakers=[{"bookmaker":"A","odd":2.3}])
+        doc=self.foul_page([row,dict(row,bestOdds=9),dict(row,marketKey="foulsWon"),dict(row,playerId="x.456"),
+                            dict(row,line=1.0),dict(row,marketType="anything"),dict(row)])
+        prices=watch.foul_prices(Mock(),self.game,[self.player],doc)
+        self.assertEqual([(p["book"],p["odds"],p["direction"],p["line"]) for p in prices],[("A",2.3,"under",1.5)])
+        with self.assertRaises(watch.Missing):
+            watch.foul_prices(Mock(),self.game,[self.player],self.foul_page([dict(row,homeTeam="Other")]))
+        with self.assertRaises(watch.Missing):
+            watch.foul_market_page(Mock(read=Mock(return_value=dict(doc,filtersApplied={}))),self.game,1)
+
+    def test_foul_history_is_player_specific_and_pre_match(self):
+        day=date(2026,11,30)
+        rows=[[str(i+1),str(day-timedelta(days=i+1)),90,2] for i in range(12)]
+        doc=dict(context="Test Player (Home) · last 12 starts · League",games=12,span={"teams":["Home"]},
+                 requestedStat={"statType":"fouls","column":"fouls"},matchRows=rows,matchColumns=["matchId","date","minutes","fouls"])
+        self.assertEqual(watch.foul_counts(doc,self.player,day),[2]*12)
+        for bad in (dict(doc,context="Other Player · last 12 starts · League"),dict(doc,matchRows=rows[:-1]+rows[:1]),
+                    dict(doc,matchRows=rows[:-1]+[["future","2026-12-01",90,2]]),dict(doc,span={"teams":["Other"]})):
+            with self.assertRaises(watch.Missing):
+                watch.foul_counts(bad,self.player,day)
+
+    def test_foul_over_can_pass_without_a_booking_market(self):
+        f=dict(self.game,bookingMarket="unpriced",appointment={"id":"r","name":"Ref"},
+               refSample={"games":20,"mean":4.1})
+        rosters={"homeTeam":{"id":"home"},"awayTeam":{"id":"away"},"competition":{"competitionId":"league"}}
+        board=self.foul_page([dict(playerId="alias.123",marketKey="fouls",marketType="Over",line=1.5,
+            homeTeam="Home",awayTeam="Away",bestBookmaker="Book",bestOdds=2.3,bookmakers=[dict(bookmaker="Book",odd=2.3)])])
+        history=dict(context="Test Player (Home) · last 20 starts · League",games=20,span={"teams":["Home"]},
+                     requestedStat={"statType":"fouls","column":"fouls"},matchColumns=["matchId","date","minutes","fouls"],
+                     matchRows=[[str(i+1),str(self.now.date()-timedelta(days=i+1)),90,2 if i<16 else 0] for i in range(20)])
+        check={"picks":[]}
+        with patch.object(watch,"match_context",return_value=(rosters,f["appointment"])),patch.object(watch,"rank_players",return_value=([self.player],22)):
+            result=watch.assess_fouls(Mock(read=Mock(side_effect=[board,history])),f,None,self.now.date(),check)
+        self.assertEqual(result,"checked")
+        self.assertEqual(len(check["picks"]),1)
+        self.assertAlmostEqual(check["picks"][0]["ev"],.84)
+
+    def test_fouls_show_without_booking_and_edit_original_only_once(self):
+        report=dict(self.report(),screenVersion=2,foulsChecked=True,lookupRecovery={"done":True},completed="later")
+        f=report["fixtures"][0]
+        f.update(status=watch.UNPRICED)
+        p=dict(id="abc|123|fouls|over|1.5",playerName="Qualifier",direction="over",line=1.5,odds=2.3,book="Book",
+               starts=20,hits=12,ev=.38,ko=f["ko"],fixture="Home v Away",lineup="predicted",observed=self.now.isoformat())
+        f["foulCheck"]={"status":"checked","picks":[p]}
+        caption,body,n=watch.digest(report,self.now)
+        self.assertEqual(n,1)
+        self.assertIn("Fouls 1 · Bookings 0",caption)
+        self.assertIn("est. EV +38.0%",caption)
+        self.assertNotIn("Test Player",body)
+        self.assertFalse(watch.selected_fouls(report,self.now+timedelta(minutes=16)))
+        store=Memory()
+        store.put(f"{watch.PREFIX}/{report['day']}/delivery.json",{"state":"sent","message_id":123,
+                  "digestVersion":watch.DIGEST_VERSION,"reportCompleted":"before","selection":[]})
+        with patch.object(watch,"telegram_private",return_value=("https://example.invalid","1")),patch.object(watch.http,"post") as post:
+            post.return_value.json.return_value={"ok":True,"result":{"message_id":123,"chat":{"id":1}}}
+            watch.deliver(store,report,self.now)
+            watch.deliver(store,report,self.now)
+            self.assertEqual(post.call_count,1)
+            self.assertTrue(post.call_args.args[0].endswith("/editMessageMedia"))
+
     def market_page(self,rows,page=1,more=False,count=None):
         return {"data":rows,"pagination":{"currentPage":page,"hasNextPage":more,
                                           "totalCount":len(rows) if count is None else count}}
