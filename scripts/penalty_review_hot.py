@@ -45,6 +45,9 @@ def merge_rows(old, fresh, replaced, earliest, retain=()):
     return sorted(kept + fresh, key=lambda r:(r.get('date',''),r.get('match',''),r.get('actual_taker','')), reverse=True)
 
 
+MATCH_PROOF_VERSION = 2
+
+
 def select_due(fixtures, now, limit=16):
     """Never let repeatedly failing older games monopolise the bounded batch."""
     def ready(fixture):
@@ -54,8 +57,44 @@ def select_due(fixtures, now, limit=16):
 
     due=[(mid,f) for mid,f in fixtures.items() if f['state'] not in {'verified','excluded'}
          and ready(f)
-         and (not f.get('next_attempt') or datetime.fromisoformat(f['next_attempt']) <= now)]
+         and (not f.get('next_attempt') or datetime.fromisoformat(f['next_attempt']) <= now
+              or (f.get('reason') in {'penalty_event_shotmap_disagreement','unresolved_player_timeline'}
+                  and f.get('proof_version',1) < MATCH_PROOF_VERSION))]
     return sorted(due,key=lambda item:(item[1].get('last_attempt',''),item[1]['match']['status']['utcTime'],item[0]))[:limit]
+
+
+def same_goal(event, shot, match):
+    """Verify a goal using independently recorded scorer, team and full clock."""
+    side = event.get('isHome')
+    player = event.get('playerId') or (event.get('player') or {}).get('id')
+    return (isinstance(side, bool) and player is not None
+            and event.get('type') == 'Goal' and shot.get('eventType') == 'Goal'
+            and shot.get('period') != 'PenaltyShootout' and not shot.get('isOwnGoal')
+            and shot.get('teamId') == match['home' if side else 'away']['id']
+            and shot.get('playerId') == player and event.get('time') is not None
+            and shot.get('min') == event['time']
+            and (shot.get('minAdded') or 0) == (event.get('overloadTime') or 0))
+
+
+def reconciles_reused_goal_link(event, events, shots, penalties, match):
+    # Some timelines reuse the scorer's earlier goal link. Both actual goals
+    # must be identified independently before the incorrect link can be ignored.
+    if event.get('goalDescriptionKey') != 'penalty':
+        return False
+    link_id = str(event['shotmapEvent']['id'])
+    original = [s for s in shots if str(s.get('id')) == link_id]
+    if len(original) != 1 or same_goal(event, original[0], match):
+        return False
+    correct = [s for s in penalties if same_goal(event, s, match)]
+    if len(correct) != 1 or str(correct[0]['id']) == link_id:
+        return False
+    old = original[0]
+    if (old.get('playerId'),old.get('teamId')) != (correct[0]['playerId'],correct[0]['teamId']):
+        return False
+    owners = [e for e in events if e is not event and not e.get('isPenaltyShootoutEvent')
+              and str((e.get('shotmapEvent') or {}).get('id')) == link_id
+              and same_goal(e, old, match)]
+    return len(owners) == 1
 
 
 def validate_payload(payload, fixture):
@@ -89,7 +128,12 @@ def validate_payload(payload, fixture):
                 or str(event.get('type','')).lower() in {'missedpenalty','penaltymissed'})
         if not is_pen:continue
         if linked.get('id'):
-            if str(linked['id']) not in ids:raise ValueError('penalty_event_shotmap_disagreement')
+            link_id = str(linked['id'])
+            goals = [s for s in penalties if str(s['id']) == link_id]
+            if len(goals) == 1 and (event.get('type') != 'Goal' or same_goal(event, goals[0], m)):
+                continue
+            if not reconciles_reused_goal_link(event, feed['events'], shots, penalties, m):
+                raise ValueError('penalty_event_shotmap_disagreement')
         else:
             # FotMob's MissedPenalty events omit shotmapEvent. Join only an
             # unambiguous exact player, side and minute, never by display name.
@@ -173,7 +217,7 @@ def run(root, now=None):
     failures=[];raw_fetch=review._fetch_match_payload
     earliest=(now-timedelta(days=8)).date().isoformat()
     for mid,f in chosen:
-        f.update(last_attempt=now.isoformat(),attempts=f.get('attempts',0)+1)
+        f.update(last_attempt=now.isoformat(),attempts=f.get('attempts',0)+1,proof_version=MATCH_PROOF_VERSION)
         try:
             payload=exact_match_payload(review,mid)
             general=payload.get('props',{}).get('pageProps',{}).get('general') or {}
