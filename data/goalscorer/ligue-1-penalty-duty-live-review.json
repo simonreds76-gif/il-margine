@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T11:00:45.969537+00:00",
+  "generated_at": "2026-11-30T11:23:44.024681+00:00",
   "league": "ligue-1",
-  "row_count": 5,
+  "row_count": 6,
   "rows": [
     {
       "date": "2026-11-29",
@@ -288,6 +288,79 @@
       "date": "2026-11-22",
       "league": "ligue-1",
       "review_source": "fotmob_live",
+      "match": "Marseille vs Le Mans",
+      "team": "Le Mans",
+      "opponent": "Marseille",
+      "actual_taker": "Louis Mafouta",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 1,
+      "minute": "79",
+      "event_type": "AttemptSaved",
+      "event_result": "missed",
+      "primary_pre_match": "Louis Mafouta",
+      "secondary_pre_match": "Dame Gueye",
+      "tertiary_pre_match": "Antoine Rabillard",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "primary_held",
+      "review_priority": "low",
+      "editorial_note": "Louis Mafouta took 1 penalty attempt and missed for Le Mans vs Marseille. Primary pre-match: Louis Mafouta (unknown). Secondary pre-match: Dame Gueye (unknown). No hierarchy change implied from this event.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/ligue-1-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started, off 83'",
+      "primary_on_pitch_at_penalty": "Yes - started, off 83'",
+      "secondary_on_pitch_at_penalty": "No - started, off 63'",
+      "tertiary_on_pitch_at_penalty": "No - started, off 63'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 83'",
+      "event_evidence": [
+        {
+          "id": "fotmob|ligue-1|5802994|3000427851",
+          "source_event_id": "3000427851",
+          "match_id": "5802994",
+          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5802994",
+          "observed_at": "2026-11-30T11:23:47+00:00",
+          "event_date": "2026-11-22",
+          "season": "2026/27",
+          "team": "Le Mans",
+          "taker": "Louis Mafouta",
+          "primary": "Louis Mafouta",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Louis Mafouta",
+            "minute": 79,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": 807955,
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 83,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 79,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Marseille vs Le Mans",
+          "event_result": "missed"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-22",
+      "league": "ligue-1",
+      "review_source": "fotmob_live",
       "match": "Lorient vs Rennes",
       "team": "Lorient",
       "opponent": "Rennes",
@@ -372,7 +445,7 @@
     "complete": true,
     "errors": [],
     "dates_requested": [
-      "20261127"
+      "20261122"
     ],
     "matches_checked": 1
   }
