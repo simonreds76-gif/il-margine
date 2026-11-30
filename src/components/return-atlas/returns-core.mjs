@@ -62,7 +62,7 @@ export function observations(matches, playerId, filters = {}) {
   return playerMatches(matches,playerId).filter(match => {
     if (seen.has(match.id)) return false;
     seen.add(match.id);
-    return (priceSeries!=='last-pre-match'||match.source==='Valuebetennis') && match.status === 'completed' && match.level === 'ATP-main' &&
+    return (priceSeries!=='last-pre-match'||['Valuebetennis','Last recorded pre-match'].includes(match.source)) && match.status === 'completed' && ['ATP-main','Challenger-main'].includes(match.level) &&
       [match.p1, match.p2].includes(playerId) && [match.p1, match.p2].includes(match.winner) &&
       [match.o1, match.o2].every(price => Number.isFinite(price) && price > 1) &&
       (year === 'all' || match.date.startsWith(String(year))) &&

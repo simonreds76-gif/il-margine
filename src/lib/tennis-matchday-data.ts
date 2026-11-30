@@ -1,4 +1,6 @@
 import 'server-only';
+import bundledEditions from '@/data/challenger-editions-snapshot.json';
+import { enrichChallengerVenues } from './challenger-editions.mjs';
 import history from '@/data/tennis-matchday-history.json';
 import context from '@/data/tennis-matchday-context.json';
 import { chooseContext } from './tennis-matchday-context.mjs';
@@ -23,6 +25,20 @@ export async function getTennisMatchday() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   const now = new Date();
   const day = new Intl.DateTimeFormat('en-CA', {timeZone:'Europe/London', year:'numeric', month:'2-digit', day:'2-digit'}).format(now);
+  const editions = (async () => {
+    if (!base || !key) return bundledEditions;
+    const dateAt = (offset:number) => new Date(now.getTime()+offset*86400000).toISOString().slice(0,10);
+    const url = new URL('/rest/v1/oncourt_tours',base);
+    url.search = new URLSearchParams({select:'name,date,rank,country,court_id',rank:'eq.1',and:`(date.gte.${dateAt(-20)},date.lte.${dateAt(14)})`,limit:'250'}).toString();
+    try {
+      const response = await fetch(url,{headers:{apikey:key,Authorization:'Bearer '+key},next:{revalidate:3600},signal:AbortSignal.timeout(5000)});
+      if (response.ok) {
+        const rows = await response.json();
+        if (Array.isArray(rows) && rows.length > 0 && rows.length < 250) return rows;
+      }
+    } catch { /* The bundled edition still applies within its own dates. */ }
+    return bundledEditions;
+  })();
   const programme = (async () => {
     if (!base || !key) return null;
     const path = '/storage/v1/object/authenticated/tennis-price-moves-private/matchday/davis/' + day + '/programme.json';
@@ -46,9 +62,9 @@ export async function getTennisMatchday() {
     const rows = await read({ ...common, captured_at: `eq.${latest[0].captured_at}`,
       select: 'captured_at,league,league_name,player1_name,player2_name,match_date,kickoff_iso,odds1,odds2', limit: '250' });
     if (rows.length >= 250 || rows.some(row => row.captured_at !== latest[0].captured_at)) throw new Error('Incomplete schedule');
-    return buildTennisMatchday(rows, matchHistory, now, await programme);
+    return enrichChallengerVenues(buildTennisMatchday(rows, matchHistory, now, await programme), await editions);
   } catch {
     // Do not substitute old fixtures, invented times or example matches for a failed feed.
-    return buildTennisMatchday([], matchHistory, now, await programme);
+    return enrichChallengerVenues(buildTennisMatchday([], matchHistory, now, await programme), await editions);
   }
 }

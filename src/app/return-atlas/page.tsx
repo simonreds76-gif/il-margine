@@ -9,6 +9,7 @@ import Link from "next/link";
 import Footer from "@/components/Footer";
 import ReturnAtlasClient from "@/components/return-atlas/ReturnAtlasClient";
 import MatchdayPromo from "@/components/MatchdayPromo";
+import challenger from "@/data/challenger-atlas-release.json";
 import release from "@/data/return-atlas-release.json";
 import "./return-atlas.css";
 import "./profit-chart.css";
@@ -16,8 +17,8 @@ import "./profit-chart.css";
 export const dynamic = "force-static";
 export const revalidate = false;
 
-const title = "Return Atlas: ATP Player ROI & Betting History";
-const description = "Explore ATP tennis players’ historical betting returns at Pinnacle odds. Compare favourites and underdogs, betting on or against, by season, surface and odds range.";
+const title = "Return Atlas: ATP & Challenger Player ROI";
+const description = "Explore historical ATP and Challenger player returns at recorded odds. Compare favourites and underdogs, betting on or against, by season, surface and odds range.";
 const url = "https://ilmargine.bet/return-atlas";
 export const metadata: Metadata = {
   title, description, alternates: { canonical: url }, robots: { index: true, follow: true },
@@ -37,19 +38,19 @@ export default function ReturnAtlasPage() {
       publisher: { '@type': 'Organization', name: 'Il Margine', url: 'https://ilmargine.bet' },
     }) }} />
     <main className={`return-atlas ${frame.page}`} data-look="ledger">
-      <AtlasPageHeader edition="tennis" description="Compare what backing or opposing an ATP player returned. Explore past matches by season, surface and odds.">
-        <details className={frame.help}><summary>How it works &amp; coverage</summary><p>ATP main tour. Pinnacle odds. One unit per bet. Data checked {date(release.checkedAt)}. Latest included match {date(release.through)}.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide ↓</a></details>
+      <AtlasPageHeader edition="tennis" description="Compare player returns on the ATP Tour, the Challenger Tour or both. Explore each record by season, surface and odds.">
+        <details className={frame.help}><summary>How it works &amp; coverage</summary><p>Completed main-draw singles with odds for both players. One unit per match. ATP through {date(release.through)}. Challenger through {date(challenger.through)}.</p><p>Choose a player or explore the rankings. Open a record to inspect its matches and profit curve. For serve, return and head to head statistics, <Link href="/tennis-matchup" prefetch={false}>open Matchup Lab</Link>.</p><a href="#how-it-works">Read the full guide ↓</a></details>
       </AtlasPageHeader>
       <ReturnAtlasClient indexUrl={release.indexUrl} detailsBase={release.detailsBase} version={release.version} checkedAt={release.checkedAt} />
       <TennisMatchdayPromo />
       <MatchdayPromo compact />
       <section className="atlas-about" aria-label="About Return Atlas">
         <p className="about-eyebrow">THE RECORD BEHIND THE RETURNS</p>
-        <h2>ATP tennis betting history.<br />Every player has a different story.</h2>
-        <p className="about-intro">See how backing a player—or their opponent—would have performed at Pinnacle odds. Compare seasons, surfaces and results as favourite or underdog across ATP main-tour singles, including the Grand Slams.</p>
+        <h2>Tennis betting history by tour</h2>
+        <p className="about-intro">See how backing a player—or their opponent—would have performed at Pinnacle odds. Compare seasons, surfaces and results as favourite or underdog across ATP and Challenger main-draw singles, including the Grand Slams in the ATP view.</p>
         <dl className="about-numbers">
-          <div><dt>Matches with odds</dt><dd>{release.matches.toLocaleString("en-GB")}</dd></div>
-          <div><dt>Player records</dt><dd>{release.players.toLocaleString("en-GB")}</dd></div>
+          <div><dt>ATP matches with odds</dt><dd>{release.matches.toLocaleString("en-GB")}</dd></div>
+          <div><dt>Challenger matches with odds</dt><dd>{challenger.matches.toLocaleString("en-GB")}</dd></div>
           <div><dt>Seasons covered</dt><dd>{release.years[0]}–{release.years.at(-1)}</dd></div>
         </dl>
         <div className="about-guide">
@@ -57,7 +58,7 @@ export default function ReturnAtlasPage() {
           <div><EditorialIcon name="markets" className="mb-3 h-10 w-10" /><h3>Favourite or underdog</h3><p>Split the record by the named player’s position in the market. The labels describe that player, whichever side you back.</p></div>
           <div><EditorialIcon name="bankroll" className="mb-3 h-10 w-10" /><h3>The same stake, every time</h3><p>Every match uses a hypothetical 1-unit stake. Wins and losses both count, so you can compare records on the same basis.</p></div>
         </div>
-        <details><summary>Which ATP matches are included?</summary><p>The current release includes <strong>{release.matches.toLocaleString("en-GB")} of {archiveMatches.toLocaleString("en-GB")} eligible completed matches in our results archive ({coveragePercent}%)</strong>. Coverage runs from {release.years[0]} to {date(release.through)}; it is not a complete record of every ATP match or player’s career.</p><p>Only completed main-draw singles with a verified result and Pinnacle prices for both players are included. Qualifying, Challenger, ITF, team events, exhibitions, Olympics, retirements, walkovers and unresolved records are excluded. Missing matches can affect returns and rankings.</p><p>Archives were checked on {date(release.checkedAt)}. That is separate from the latest included match date.</p></details>
+        <details><summary>Which ATP matches are included?</summary><p>The current release includes <strong>{release.matches.toLocaleString("en-GB")} of {archiveMatches.toLocaleString("en-GB")} eligible completed matches in our results archive ({coveragePercent}%)</strong>. Coverage runs from {release.years[0]} to {date(release.through)}; it is not a complete record of every ATP match or player’s career.</p><p>Only completed main-draw singles with a verified result and Pinnacle prices for both players are included. The ATP view excludes Challengers. Qualifying, ITF, team events, exhibitions, Olympics, retirements, walkovers and unresolved records are excluded. Missing matches can affect returns and rankings.</p><p>Archives were checked on {date(release.checkedAt)}. That is separate from the latest included match date.</p></details>
         <details><summary className="cursor-pointer py-3 font-semibold text-slate-200">How is player ROI calculated?</summary><p>ROI is net profit divided by total stakes, expressed as a percentage. At a flat stake of 1u, a win at 2.50 returns 1.50u profit and a loss costs 1u. The table includes both, using the recorded price for the side you select.</p></details>
         <details><summary className="cursor-pointer py-3 font-semibold text-slate-200">What counts as a favourite or underdog?</summary><p>The favourite has the shorter of the two recorded prices; the underdog has the longer price. Equal prices appear in all matches but neither split. These labels always describe the named player, including when you choose to bet against them.</p></details>
         <details><summary className="cursor-pointer py-3 font-semibold text-slate-200">How do odds-range filters work?</summary><p>Choose a preset range or enter your own minimum and maximum decimal odds. The range always describes the named player, even when betting against them. Rankings, profit curves and match counts update for that selection. In each player’s record, compare the odds bands side by side and select one to see the matches behind it.</p><p>Preset bands include the starting price and stop before the next band: 2.50 belongs to 2.50–3.00. Custom ranges include both limits. The minimum-match filter applies after the odds, season, surface and player-role filters. A high historical ROI from a small sample is not evidence of a repeatable edge.</p></details>

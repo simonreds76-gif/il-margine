@@ -332,6 +332,20 @@ def refresh(config, dry_run=False):
                 enrichments[enrichment['matchId']] = enrichment
         changed = changed or bool(enrichments)
         status['scoreDetailEnrichments'] = list(enrichments.values())
+        challenger_pointer = Path('src/data/challenger-atlas-release.json')
+        challenger_new = None
+        challenger_changed = False
+        if (checkout / challenger_pointer).exists():
+            from build_challenger_returns import build as build_challenger
+            build_challenger(candidate / 'oncourt', cache, candidate / 'release', as_of)
+            challenger_old = read_json(checkout / challenger_pointer)
+            challenger_new = read_json(candidate / 'release' / challenger_pointer)
+            if challenger_old['version'] != challenger_new['version']:
+                from build_challenger_returns import validate_preserved
+                validate_preserved(read_json(checkout / 'public' / challenger_old['indexUrl'].lstrip('/')),
+                                   read_json(candidate / 'release/public' / challenger_new['indexUrl'].lstrip('/')))
+                challenger_changed = True
+            status['challenger'] = {k:challenger_new[k] for k in ('version','matches','through')}
         historical_prices = [cache / f'valuebetennis-{year}.csv' for year in range(2021, current_year + 1)]
         matchup_old, matchup_new, matchup_changed = prepare_matchup(checkout, candidate, new_manifest, as_of, historical_prices,
             schedule=source.parent / f'pinnacle-odds-{as_of}.csv')
@@ -346,10 +360,16 @@ def refresh(config, dry_run=False):
         status.update(checkedAt=datetime.now(timezone.utc).isoformat(), matches=new_manifest['matches'],
                       through=new_manifest['through'], newMatches=new_manifest['matches'] - old_manifest['matches'])
         if dry_run:
-            status.update(status='validated-dry-run', changed=changed or matchup_changed or portrait_changed)
+            status.update(status='validated-dry-run', changed=changed or matchup_changed or portrait_changed or challenger_changed)
             save()
             return status
         stage_paths = []
+        if challenger_changed:
+            for rel in (challenger_pointer, Path('public/return-atlas/challenger-release.json'),
+                        Path('public') / challenger_new['indexUrl'].lstrip('/')):
+                (checkout / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(candidate / 'release' / rel, checkout / rel)
+                stage_paths.append(rel)
         if portrait_changed:
             portrait_path = Path(CATALOGUE)
             (checkout / portrait_path).parent.mkdir(parents=True, exist_ok=True)
@@ -388,7 +408,13 @@ def refresh(config, dry_run=False):
             run(['git', 'add', '--', *stage_paths], checkout)
             run(['git', 'commit', '-m', f'data: refresh tennis research through {new_manifest["through"]}'], checkout)
             run(['git', 'push', 'origin', f'HEAD:{BRANCH}'], checkout, timeout=180)
-        if live_version() != new_manifest['version'] or live_version('tennis-matchup') != matchup_new['version'] or not catalogue_is_live(checkout, SITE, fetch):
+        challenger_live = None
+        if challenger_new:
+            try:
+                challenger_live = json.loads(fetch(SITE + '/return-atlas/challenger-release.json', timeout=15))['version']
+            except (OSError, ValueError, KeyError):
+                pass
+        if (challenger_new and challenger_live != challenger_new['version']) or live_version() != new_manifest['version'] or live_version('tennis-matchup') != matchup_new['version'] or not catalogue_is_live(checkout, SITE, fetch):
             # Also recovers a previous successful commit whose push was interrupted.
             run(['git', 'push', 'origin', f'HEAD:{BRANCH}'], checkout, timeout=180)
             publish(checkout, new_manifest['version'], status, save)

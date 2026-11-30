@@ -6,7 +6,7 @@ import styles from './matchday.module.css';
 // Small presentational pieces shared by the Upcoming and Results views.
 // Imported only by client components.
 export type Country = { code: string; name: string; flag: string } | null;
-export type RailItem = { key: string; name: string; count: number; surface: string; country: Country };
+export type RailItem = { key: string; tour:string; name: string; count: number; surface: string; country: Country };
 
 export const surfaceLabel = (surface: string) => (surfaceNames as Record<string, string>)[surface] || surface;
 
@@ -33,6 +33,11 @@ export function Surface({ surface }: { surface: string }) {
   return <span className={styles.surface} data-surface={surface}><i className={styles.dot} aria-hidden="true" />{surfaceLabel(surface)}</span>;
 }
 
+export function TourMark({tour}:{tour:string}) {
+  if(tour !== 'ATP' && tour !== 'Challenger') return null;
+  return <Image className={styles.tourMark} src={tour === 'Challenger' ? '/icons/markets/challenger-tour.png' : '/icons/markets/atp-logo-small-v1.webp'} alt={tour+' tour'} width={46} height={28} unoptimized />;
+}
+
 export function TournamentRail({ items, selected, total, onSelect, label }: {
   items: RailItem[]; selected: string; total: number; onSelect: (key: string) => void; label: string;
 }) {
@@ -40,11 +45,10 @@ export function TournamentRail({ items, selected, total, onSelect, label }: {
     <button type="button" className={styles.chip} aria-pressed={selected === 'all'} onClick={() => onSelect('all')}>
       <span>All</span><span className={styles.chipCount}>{total}</span>
     </button>
-    {items.map(item => <button key={item.key} type="button" className={styles.chip} data-surface={item.surface} data-empty={item.count === 0}
+    {items.map(item => <button key={item.key} type="button" className={`${styles.chip} ${styles.eventChip}`} data-surface={item.surface} data-empty={item.count === 0}
       aria-pressed={selected === item.key} onClick={() => onSelect(item.key)}>
-      <Flag country={item.country} />
-      <span>{item.name}</span>
-      <i className={styles.dot} aria-hidden="true" title={surfaceLabel(item.surface)} />
+      <TourMark tour={item.tour} /><span className={styles.eventIdentity}><span>{item.name}</span>
+        <span className={styles.eventMeta}><Flag country={item.country} /><Surface surface={item.surface} /></span></span>
       <span className={styles.chipCount}>{item.count}<span className="sr-only"> {item.count === 1 ? 'match' : 'matches'}, {surfaceLabel(item.surface)}</span></span>
     </button>)}
   </div>;

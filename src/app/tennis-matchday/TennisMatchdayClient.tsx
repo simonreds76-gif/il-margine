@@ -11,7 +11,7 @@ import { countryForTournament } from '@/lib/tennis-tournament-country.mjs';
 import H2HRecord from '@/components/H2HRecord';
 import { resolveTennisPortrait, safeTennisPortraitSource } from '@/lib/tennis-portrait.mjs';
 import MatchdayResults from './MatchdayResults';
-import { Flag, Surface, TournamentRail, OptionsBar, Icon, surfaceLabel, type Country, type RailItem } from './parts';
+import { Flag, TourMark, Surface, TournamentRail, OptionsBar, Icon, surfaceLabel, type Country, type RailItem } from './parts';
 import styles from './matchday.module.css';
 
 const zone = 'Europe/London';
@@ -23,7 +23,7 @@ const percent = (n: number | null) => n === null ? 'Not available' : `${n > 0 ? 
 const surname = (name: string) => name.split(' ').slice(-1).join(' ');
 const price = (n: number | null) => n !== null && Number.isFinite(n) && n > 1 ? n.toFixed(3).replace(/0$/, '') : 'Unavailable';
 const units = (n: number) => `${n < 0 ? '−' : '+'}${Math.abs(n).toFixed(2)}u`;
-const countryOf = (f: TennisFixture): Country => f.programme?.country ?? countryForTournament(tournamentOf(f).label, f.tour, f.start.slice(0, 10)) as Country;
+const countryOf = (f: TennisFixture): Country => f.programme?.country ?? f.venue?.country ?? countryForTournament(tournamentOf(f).label, f.tour, f.start.slice(0, 10)) as Country;
 
 // Played matches from the last 366 days only; a walkover is not form.
 function recentForm(player: FixturePlayer) {
@@ -151,7 +151,7 @@ function FixtureRow({ fixture: f, now, showEvent }: { fixture: TennisFixture; no
         : <><time dateTime={f.start}>{format(f.start, { hour: '2-digit', minute: '2-digit' })}</time>{!showEvent && round && <small>{round}</small>}</>}</span>
       <span className={styles.players}>
         {f.players.map((p, i) => <span key={i} className={styles.line}><span className={styles.name}>{p.name}</span><FormDots player={p} /><DecimalPrice value={quote?.odds[i]} /></span>)}
-        {showEvent && <span className={styles.eventLine}><Flag country={countryOf(f)} /><span>{event.displayName}{round ? ` · ${round}` : ''}</span><Surface surface={event.surface} /></span>}
+        {showEvent && <span className={styles.eventLine}><TourMark tour={f.tour} /><Flag country={countryOf(f)} /><span>{event.displayName}{round ? ` · ${round}` : ''}</span><Surface surface={event.surface} /></span>}
       </span>
       <span className={styles.h2h}>{f.meetings !== null && f.meetings > 0 && <><strong>{f.wins?.[0]}–{f.wins?.[1]}</strong>H2H</>}</span>
       <span className={styles.chev}><Icon name="chevron" /></span>
@@ -210,7 +210,7 @@ export default function TennisMatchdayClient({ board, renderedAt, tournamentHist
   const options = new Map<string, RailItem>();
   for (const f of upcoming.filter(f => tour === 'all' || f.tour === tour)) {
     const event = tournamentOf(f);
-    if (!options.has(event.key)) options.set(event.key, { key: event.key, name: event.displayName, count: 0, surface: event.surface, country: countryOf(f) });
+    if (!options.has(event.key)) options.set(event.key, { key: event.key, tour:f.tour, name: event.displayName, count: 0, surface: event.surface, country: countryOf(f) });
   }
   for (const f of candidates) { const item = options.get(tournamentOf(f).key); if (item) item.count++; }
   const selectedEvent = options.get(tournament);
@@ -268,9 +268,9 @@ export default function TennisMatchdayClient({ board, renderedAt, tournamentHist
       {[...groups].map(([key, group]) => <section className={styles.group} key={key} aria-label={`${group.event?.displayName || 'All tournaments'}, ${date}`}>
         {group.event
           ? <header className={styles.groupHead} data-surface={group.event.surface}>
-              <Flag country={group.country} />
+              <TourMark tour={group.event.tour} />
               <div><h3>{group.event.displayName}</h3>
-                <p className={styles.groupMeta}><span>{group.event.tour}</span>{group.country && <span>{group.country.name}</span>}<Surface surface={group.event.surface} /></p></div>
+                <p className={styles.groupMeta}><Flag country={group.country} /><span>{group.event.tour}</span>{group.country && <span>{group.country.name}</span>}<Surface surface={group.event.surface} /></p></div>
               <span className={styles.groupCount}>{group.fixtures.length}<span className="sr-only"> matches</span></span>
             </header>
           : <header className={styles.groupHead}><div><h3>All tournaments</h3><p className={styles.groupMeta}>In start order</p></div><span className={styles.groupCount}>{group.fixtures.length}</span></header>}

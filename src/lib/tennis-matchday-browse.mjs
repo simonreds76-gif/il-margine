@@ -9,7 +9,7 @@ export function tournamentOf(f) {
   const found = editions.filter(e => e.tour === f.tour && e.label === label && date >= e.fromDate && date <= e.throughDate);
   const edition = found.length === 1 ? found[0] : null;
   return { key: JSON.stringify([f.tour, label, edition?.edition || date.slice(0,4)]), label, displayName: edition?.displayName || label, tour: f.tour, round,
-    surface: edition?.surface || f.programme?.surface || 'unknown' };
+    surface: f.venue?.surface !== 'unknown' && f.venue?.surface || edition?.surface || f.programme?.surface || 'unknown' };
 }
 export const surfaceNames = { 'outdoor-hard':'Outdoor hard', 'indoor-hard':'Indoor hard', clay:'Clay', grass:'Grass', unknown:'Surface unverified' };
 export const isQualifying = f => f.qualifying || /\b(?:qualifiers?|qualifying|qualifications?)\b/i.test(f.event);

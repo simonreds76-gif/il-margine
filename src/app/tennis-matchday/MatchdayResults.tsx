@@ -2,14 +2,14 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { TennisBoard, CompletedResult } from '@/lib/tennis-matchday.mjs';
 import type { BrowseState } from '@/lib/tennis-matchday-browse.mjs';
 import { countryForTournament } from '@/lib/tennis-tournament-country.mjs';
-import { Flag, Surface, TournamentRail, OptionsBar, Icon, type Country, type RailItem } from './parts';
+import { Flag, TourMark, Surface, TournamentRail, OptionsBar, Icon, type Country, type RailItem } from './parts';
 import styles from './matchday.module.css';
 
 const utc = (day: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(new Date(`${day}T12:00:00Z`));
 const longDay = (day: string) => utc(day, { weekday: 'long', day: 'numeric', month: 'long' });
 const stamp = (date: string) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(new Date(date));
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const countryOf = (m: CompletedResult): Country => countryForTournament(m.event, m.tour, m.date) as Country;
+const countryOf = (m: CompletedResult): Country => m.venue?.country ?? countryForTournament(m.event, m.tour, m.date) as Country;
 
 // Display only: lay the supplied winner-first score out as set columns.
 // Anything that is not plain set scores is shown exactly as supplied.
@@ -45,7 +45,7 @@ export default function MatchdayResults({ board, state, update, now, viewSwitch,
   const searched = dated.filter(m => norm(`${m.players.join(' ')} ${m.event}`).includes(norm(state.search)));
   const rail = new Map<string, RailItem>();
   for (const m of searched) {
-    if (!rail.has(m.event)) rail.set(m.event, { key: m.event, name: m.event, count: 0, surface: m.surface, country: countryOf(m) });
+    if (!rail.has(m.event)) rail.set(m.event, { key: m.event, tour:m.tour, name: m.event, count: 0, surface: m.surface, country: countryOf(m) });
     rail.get(m.event)!.count++;
   }
   const shown = searched.filter(m => state.tournament === 'all' || state.tournament === m.event);
@@ -91,8 +91,8 @@ export default function MatchdayResults({ board, state, update, now, viewSwitch,
         return <details className={`${styles.group} ${styles.resultGroup}`} key={`${event}:${state.tournament}:${state.search}`} data-result-group={event}
           open={state.tournament !== 'all' || !!state.search || groupIndex === 0} style={{'--set-count':columns} as CSSProperties}>
           <summary className={styles.groupHead} data-surface={first.surface} aria-label={`${event}, ${rows.length} results, ${longDay(day)}`}>
-            <Flag country={country} />
-            <div><h3>{event}</h3><p className={styles.groupMeta}><span>{first.tour}</span>{country && <span>{country.name}</span>}<Surface surface={first.surface} /></p></div>
+            <TourMark tour={first.tour} />
+            <div><h3>{event}</h3><p className={styles.groupMeta}><Flag country={country} /><span>{first.tour}</span>{country && <span>{country.name}</span>}<Surface surface={first.surface} /></p></div>
             <span className={styles.groupCount}>{rows.length}<span className="sr-only"> results</span></span>
           <span className={styles.groupChevron}><Icon name="chevron" /></span>
           </summary>
