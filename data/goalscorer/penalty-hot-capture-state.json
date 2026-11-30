@@ -292,8 +292,8 @@
     "5803001": "2026-11-30",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-30T19:00:46.087521+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-11-30T19:09:18.884159+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -13497,7 +13497,7 @@
           "shortName": "Man City"
         },
         "status": {
-          "utcTime": "2026-11-29T16:30:00+00:00",
+          "utcTime": "2026-11-29T16:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:30:28",
             "secondHalfStarted": "29.11.2026 18:34:42"
@@ -13964,7 +13964,7 @@
           "shortName": "Augsburg"
         },
         "status": {
-          "utcTime": "2026-11-29T16:30:00+00:00",
+          "utcTime": "2026-11-29T16:30:00.000Z",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:30:07",
@@ -14240,9 +14240,9 @@
           "ongoing": true,
           "scoreStr": "1 - 2",
           "liveTime": {
-            "short": "70‎’‎",
+            "short": "78‎’‎",
             "shortKey": "",
-            "long": "69:12",
+            "long": "77:45",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -14815,7 +14815,7 @@
     },
     "20261123": {
       "ok": true,
-      "checked_at": "2026-11-30T17:23:50.764555+00:00",
+      "checked_at": "2026-11-30T19:09:18.884159+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14888,7 +14888,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-30T19:00:46.087521+00:00",
+      "checked_at": "2026-11-30T19:09:18.884159+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14916,7 +14916,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-11-30T19:00:46.087521+00:00",
+      "checked_at": "2026-11-30T19:09:18.884159+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
