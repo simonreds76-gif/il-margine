@@ -62,6 +62,8 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
   const yesterday=shiftDay(today,-1);
   const dateText=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(day+"T00:00:00Z"));
   const standfirstText = <>Follow big odds moves before the first serve. We check {circuit==="ATP"?"ATP, Challenger and Davis Cup":"WTA Tour and WTA 125"} odds about every 15 minutes. Follow moves on match winners, total games and games handicaps.{circuit==="ATP" && " Davis Cup also includes country tie winners."} Each chart shows how the odds and the reported market limit changed before play.</>;
+  const showCoverage=!archive && day===today && !batch;
+  const coverageTask=showCoverage ? readCoverage(circuit) : Promise.resolve(null);
   let content;
   let activityFold = null;
   let scanTime: number | null = null;
@@ -87,8 +89,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         <Board moves={fullBoard ? moves : moves.map(publicMove)} fixtures={[]} archive venues={venuesFor(moves)}/></>;
     } else {
       // Stamped after the read so the first paint never treats a record as open later than the server saw it.
-      const [data,coverage]=await Promise.all([readDay(day,circuit),
-        day===today && !batch ? readCoverage(circuit) : Promise.resolve(null)]);
+      const data=await readDay(day,circuit);
       const now=Date.now(),seen=Date.parse(data.observed),known=Number.isFinite(seen);
       loadedAt = now;
       scanTime = known ? seen : null;
@@ -102,7 +103,6 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         </dl>
       </details>;
       content=<>
-        {day===today && !batch && <TournamentCoverage key={`coverage-${circuit}`} tour={circuit} initial={coverage}/>}
         <PaperReturns day={day} circuit={circuit}/>
         <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}/>
       </>;
@@ -154,6 +154,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           jumpHref={day === today && !loadFailed ? "#desk-upcoming" : undefined}/>
       </section>}
     </header>
+    {showCoverage && <TournamentCoverage key={circuit} tour={circuit} initial={await coverageTask}/>}
     {content}
     <section className={styles.deskMeta} aria-label="Desk guide and activity">
       {activityFold}

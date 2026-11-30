@@ -1,13 +1,13 @@
 import "server-only";
-import { getSupabaseAdmin } from "@/lib/supabase-server";
+import { readSavedDeskObject } from "./reader";
 import type { CoverageReport, CoverageRow } from "./coverage-types";
 
 export async function readCoverage(tour: CoverageReport["tour"]): Promise<CoverageReport | null> {
   try {
-    const {data,error} = await getSupabaseAdmin().storage.from("tennis-price-moves-private")
-      .download("presentation/tournament-coverage-v1/latest.json");
-    if (error || !data) return null;
-    const packet = JSON.parse(await data.text());
+    const packet = await readSavedDeskObject<{
+      schema: number; observed: string;
+      tours: Partial<Record<CoverageReport["tour"], Pick<CoverageReport,"calendarComplete"|"days">>>;
+    }>("presentation/tournament-coverage-v1/latest.json");
     const part = packet.tours?.[tour];
     if (packet.schema !== 1 || !Number.isFinite(Date.parse(packet.observed)) ||
         typeof part?.calendarComplete !== "boolean" || !part.days) return null;

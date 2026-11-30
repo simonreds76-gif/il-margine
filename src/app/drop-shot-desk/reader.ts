@@ -264,3 +264,5 @@ async function loadDay(day: string, circuit: Circuit) {
   });
   return { moves,fixtures,observed:latest.observed,scans:batches.filter(b=>circuit==="ATP" || b.compared_by_circuit !== undefined).length,compared:batches.reduce((n,b)=>n+(b.compared_by_circuit?.[circuit] ?? (circuit==="ATP" ? b.compared_pairs : 0)),0) };
 }
+
+export { read as readSavedDeskObject };
