@@ -245,6 +245,8 @@ PENALTY_PLAYER_IDENTITIES = {
 PENALTY_TEAM_PLAYER_IDENTITIES = {
     ("8455", "joao pedro"): "1021382",
     ("8696", "andres martin"): "899195",
+    ("9906", "alexander sorloth"): "440330",
+    ("9941", "cristian casseres jr"): "845943",
 }
 
 
