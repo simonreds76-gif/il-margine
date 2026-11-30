@@ -12,7 +12,7 @@ from functools import lru_cache
 import requests
 from pinnradar_tennis import BUCKET, Store, utc
 from price_drop_watch import START, object_key
-from desk_games import market_limit, pairs
+from desk_games import market_limit, pairs, remember_first
 
 
 RETIREMENT = re.compile(r"\b(?:ret(?:ired|irement)?|def(?:ault(?:ed)?)?|disqualifi(?:ed|cation)|dsq|dq)\b", re.I)
@@ -98,6 +98,40 @@ def append_snapshot(tape, filename, snapshot):
                 series.setdefault("limits", {})[stamp] = limit
     tape.setdefault("limit_slots", {})[filename] = True
     tape["slots"][filename] = stamp
+
+
+def restore_first_prices(store, through):
+    """One-time upgrade from the private price archive, including scans awaiting chart projection."""
+    book = {}
+    day = START.date()
+    cutoff = utc(through)
+    verified_cutoff = False
+    while day <= cutoff.date():
+        folder = "snapshots/" + day.strftime("%Y/%m/%d")
+        tape = store.get(f"presentation/desk-tapes/{day.isoformat()}.json", fresh=True) or {"slots": {}, "series": {}}
+        # A capture can have succeeded before the chart worker wrote its tape.
+        for name in rows(store, folder):
+            if day == cutoff.date() and name[:4] > cutoff.strftime("%H%M"):
+                continue
+            if name not in tape["slots"]:
+                snapshot = store.get(folder + "/" + name)
+                if snapshot is None:
+                    raise ValueError("Listed capture missing during opening odds recovery")
+                append_snapshot(tape, name, snapshot)
+        verified_cutoff |= through in tape["slots"].values()
+        for key, series in tape["series"].items():
+            eid, fixture, start, *contract = key.split("|")
+            first = min((q for q in series["quotes"] if q[0] <= through and q[0] < start),
+                        key=lambda q: q[0], default=None)
+            if first is None:
+                continue
+            entry = book.setdefault(eid + "|" + fixture, {"start": start, "lines": {}})
+            entry["start"] = max(entry["start"], start)
+            remember_first(entry["lines"], contract[0] if contract else "winner", series["players"], first[:3])
+        day += timedelta(days=1)
+    if not verified_cutoff:
+        raise ValueError("The opening odds archive has not reached the saved scan")
+    return {k: v for k, v in book.items() if utc(v["start"]) + timedelta(days=7) > cutoff}
 
 
 def normal(text):

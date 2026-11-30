@@ -233,6 +233,8 @@ def confirmed_moves(receipt, batch):
             m = dict(m, contract="winner", side=side, selection=m["player"])
         selection = {k:m[k] for k in ("fixture","contract","side","tour","selection","player","opponent","league",
                                       "new","after","start","move_id") if k in m}
+        if "first_recorded" in m:
+            selection["first_recorded"] = m["first_recorded"]
         selection.update(sent=receipt["delivered_at"], message=receipt["message_id"])
         confirmed.append(selection)
     return confirmed

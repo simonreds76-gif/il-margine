@@ -137,10 +137,21 @@ def roundup_text(moves, observed):
         selection = m.get("selection", m["player"])
         event = f"{m['player']} vs {m['opponent']}"
         heading = event if m.get("market","winner")=="winner" else f"{event} · {selection}"
-        lines.extend([heading,f"{m['league']} · scheduled {late}",
-                      f"Earlier: {m['old']:g} at {instant(m['before']):%d %b %H:%M:%S} UTC",
+        lines.extend([heading, f"{m['league']} · scheduled {late}"])
+        if "first_recorded" in m and m.get("market", "winner") == "winner":
+            lines.append(f"Selection: {selection} · Moneyline")
+        ref_label = "Late reference" if "first_recorded" in m else "Earlier"
+        lines.extend([f"{ref_label}: {m['old']:g} at {instant(m['before']):%d %b %H:%M:%S} UTC",
                       f"Detected: {m['new']:g} at {instant(m['after']):%d %b %H:%M:%S} UTC"+(" · both prices shortened" if m["both_shortened"] else ""),
                       f"Price-implied probability {change:+.2f}pp over {elapsed//60}m {elapsed%60:02d}s · {lead} to scheduled start at detection",""])
+        if "first_recorded" in m:
+            first = m["first_recorded"]
+            if first is None:
+                lines.insert(-1, "First recorded odds unavailable for this line.")
+            else:
+                direction = "also clears 4pp overall" if first["over_four"] else "does not clear 4pp overall"
+                lines.insert(-1, f"First recorded: {first['odds']:g} at {instant(first['at']):%d %b %H:%M:%S} UTC"
+                              f" · net {first['net_pp']:+.2f}pp ({direction})")
         if m.get("alert_policy") in (*all_day_policies, PRIOR_TWO_HOUR_POLICY, ALERT_POLICY):
             if m.get("detected_in_final_hour"):
                 lines.insert(-1, "Final hour" if m.get("wholly_in_final_hour") else "Detected in final hour · move began earlier")

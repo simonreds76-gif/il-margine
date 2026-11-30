@@ -146,12 +146,29 @@ def pairs(row):
     yield from row.get("contracts", {}).items()
 
 
-def compare(last, current, state, blocked):
+def remember_first(lines, code, labels, quote):
+    """Freeze the first observed pair, keyed by the signed market line and side label."""
+    stamp, a, b = quote
+    saved = lines.get(code)
+    if saved is None or stamp < saved[0]:
+        lines[code] = [stamp, {labels[0]: a, labels[1]: b}]
+
+
+_USE_SAVED_FIRSTS = object()
+
+
+def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
     """Keep every board move; reserve the strongest eligible line on a match's first scan."""
     from price_drop_watch import observe
     batch = observe(None, current)
     batch.update(before=last.get("observed"), policy=ALERT_POLICY, alert_ids=[], compared_by_circuit={"ATP": 0, "WTA": 0})
     now = datetime.fromisoformat(current["observed"])
+    # None distinguishes a legacy state awaiting verified history from a genuinely new board.
+    if opening_book is _USE_SAVED_FIRSTS:
+        opening_book = last.get("desk_first_prices", None if last.get("observed") else {})
+    firsts = None if opening_book is None else {
+        k: v for k, v in opening_book.items() if datetime.fromisoformat(v["start"]) + timedelta(days=7) > now
+    }
     history = {k:v for k,v in last.get("desk_windows",{}).items() if datetime.fromisoformat(v["start"]) > now}
     # Retain issued identities across gaps, temporary withdrawals and pre-start reschedules.
     issued = {k:t for k,t in last.get("desk_issued",{}).items() if datetime.fromisoformat(t) + timedelta(days=7) > now}
@@ -177,12 +194,20 @@ def compare(last, current, state, blocked):
         start = datetime.fromisoformat(row["start"])
         window_start = start - ALERT_WINDOW
         first, second = sorted((row["home"], row["away"]))
+        # The event and fixture survive a pre-play time change. The late-window peak still resets.
+        first_lines = None
+        if firsts is not None:
+            event_key = eid + "|" + row["fixture"]
+            first_lines = dict(firsts.get(event_key, {}).get("lines", {}))
+            firsts[event_key] = {"start": row["start"], "lines": first_lines}
         for code, pair in pairs(row):
             k = "|".join((eid, row["fixture"], row["start"], code))
             old = history.get(k)
             prices = pair["prices"]
             limit = market_limit(row, pair)
             point = [current["observed"], *prices, limit]
+            if first_lines is not None:
+                remember_first(first_lines, code, pair["labels"], point[:3])
             peaks = list(old["peaks"]) if old else [point, point]
             for side in (0,1):
                 if prices[side] > peaks[side][side+1]:
@@ -237,6 +262,16 @@ def compare(last, current, state, blocked):
                     move["reported_market_max_at_detection"] = pair["reported_market_max"]
                 batch["moves"].append(move)
                 if qualifies:
+                    move["first_recorded"] = None
+                    if first_lines is not None:
+                        stamp, first_pair = first_lines[code]
+                        if stamp <= before and set(first_pair) == set(pair["labels"]):
+                            first_price = first_pair[move["selection"]]
+                            move["first_recorded"] = {
+                                "at": stamp, "odds": first_price,
+                                "net_pp": round(100 * (1 / price - 1 / first_price), 6),
+                                "over_four": alert_crossing(first_price, price),
+                            }
                     move["alert_reference_limit"] = reference[3]
                     move["alert_detection_limit"] = limit
                     move["detected_in_final_hour"] = start - FINAL_HOUR <= now
@@ -248,6 +283,8 @@ def compare(last, current, state, blocked):
     for winner in strongest_by_match(eligible):
         batch["alert_ids"].append(winner["move_id"])
         match_issued[winner["fixture"]] = winner["start"]
+    if firsts is not None:
+        state["desk_first_prices"] = firsts
     state.update(desk_windows=history, desk_issued=issued, desk_late_issued=alerted, desk_match_issued=match_issued)
     return batch
 
