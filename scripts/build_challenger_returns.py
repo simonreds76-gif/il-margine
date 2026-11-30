@@ -9,6 +9,7 @@ from pathlib import Path
 import re
 import unicodedata
 
+from challenger_result_match import edition_links, recover
 from return_atlas_identity import source_player_id
 from vbt_price_integrity import pair, suspicious_close
 
@@ -75,9 +76,10 @@ def build(native, cache, output, as_of):
     identity=defaultdict(set)
     reverse=defaultdict(set)
     for year in range(first_year,int(as_of[:4])+1):
-        for r in rows(cache/f"valuebetennis-{year}.csv",";"):
-            if r["genre"]!="atp" or r["categorie"]!="Challenger" or int(r["tour"])<4 or r["date"][:10]>as_of:
-                continue
+        raw = [r for r in rows(cache/f"valuebetennis-{year}.csv",";")
+               if r["genre"]=="atp" and r["categorie"]=="Challenger" and int(r["tour"])>=4 and r["date"][:10]<=as_of]
+        editions=edition_links(raw,games,normal,score)
+        for r in raw:
             o=pair(r,"ouverture" if year==2021 else "cloture")
             if not o or year!=2021 and suspicious_close(r):
                 rejects["missing or flagged odds"]+=1
@@ -94,6 +96,8 @@ def build(native, cache, output, as_of):
             oriented=raw_score if home else tuple((y,x) for x,y in raw_score)
             day=date.fromisoformat(r["date"][:10])
             hits=[(g,t) for g,t,ss in games.get(key,()) if abs((date.fromisoformat(g["date"])-day).days)<=1 and ss in (oriented,raw_score)]
+            if not hits:
+                hits=recover(r,games.get(key,()),day,editions)
             if len(hits)!=1:
                 rejects["unverified fixture or score"]+=1
                 continue
@@ -155,16 +159,33 @@ def build(native, cache, output, as_of):
     (output/"public/return-atlas/challenger-release.json").write_bytes(compact(pointer)+b"\n")
     print("Challenger",len(matches),len(players),metadata["through"],len(content),"bytes",dict(rejects))
 
+def fixture_records(data):
+    players, events, scores = data['players'], data['events'], data['scores']
+    return {m[0]:(m[1],players[m[2]]['id'],players[m[3]]['id'],m[4],m[5],m[6],data['surfaces'][m[7]],
+                  data['sources'][m[8]],events[m[9]],scores[m[10]]) for m in data['matches']}
+
+
+def checked_recovery(records):
+    path = Path(__file__).resolve().parents[1] / 'config/challenger-recovery-20261130.json'
+    review = json.loads(path.read_bytes())
+    ids = set(review['ids'])
+    if not ids.issubset(records):
+        raise ValueError('Previously verified Challenger recovery is incomplete')
+    digest = sha256(compact(sorted((mid,records[mid]) for mid in ids))).hexdigest()
+    if digest != review['sha256']:
+        raise ValueError('Verified Challenger recovery changed')
+    return ids, digest
+
+
 def validate_preserved(previous, current):
-    def fixtures(data):
-        players, events, scores = data['players'], data['events'], data['scores']
-        return {m[0]:(m[1],players[m[2]]['id'],players[m[3]]['id'],m[4],m[5],m[6],data['surfaces'][m[7]],
-                      data['sources'][m[8]],events[m[9]],scores[m[10]]) for m in data['matches']}
-    old, new = fixtures(previous), fixtures(current)
+    old, new = fixture_records(previous), fixture_records(current)
     if len(new) != len(current['matches']) or any(new.get(k)!=v for k,v in old.items()):
         raise ValueError('Previously published Challenger result or odds changed; review the candidate')
-    if len(new)-len(old)>400:
-        raise ValueError('Challenger backfill exceeds the automatic release size')
+    additions = new.keys()-old.keys()
+    if len(additions)>400:
+        reviewed, _ = checked_recovery(new)
+        if len(additions-reviewed)>400:
+            raise ValueError('Challenger backfill exceeds the automatic release size')
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()

@@ -624,6 +624,10 @@ def refresh(config, dry_run=False):
         changed = changed or bool(enrichments)
         status['scoreDetailEnrichments'] = list(enrichments.values())
         challenger_manifest, challenger_changed = challenger.prepare(checkout, candidate, cache, as_of)
+        from build_challenger_returns import checked_recovery, fixture_records
+        _, checked_archive = challenger.read_release(candidate / 'release')
+        recovered, fingerprint = checked_recovery(fixture_records(checked_archive))
+        del checked_archive
         status['challenger'] = {k: challenger_manifest[k] for k in ('version', 'matches', 'through', 'players')}
         status['challenger'].update(changed=challenger_changed, checkedAt=datetime.now(timezone.utc).isoformat())
         historical_prices = [cache / f'valuebetennis-{year}.csv' for year in range(2021, current_year + 1)]
@@ -713,7 +717,17 @@ def refresh(config, dry_run=False):
         else:
             status.update(status='unchanged', publishedVersion=new_manifest['version'])
             save()
-        status['challengerPublished'] = {**status['challenger'], 'verifiedAt': datetime.now(timezone.utc).isoformat()}
+        # The candidate's content hash was verified on the live domain above.
+        # Record the exact recovered fixture fingerprint for this scheduled run.
+        eligible = sum(y['archive_completed_main_draw_matches'] for y in challenger_manifest['coverage'].values())
+        status['challengerPublished'] = {**status['challenger'], 'verifiedAt': datetime.now(timezone.utc).isoformat(),
+            'eligible': eligible, 'unpriced': eligible-challenger_manifest['matches'], 'verifiedRecovery':len(recovered),
+            'verifiedRecoveryHash':fingerprint, 'refreshStartedAt':status['startedAt'],
+            'tennisRunId':os.environ.get('TENNIS_RUNTIME_RUN_ID')}
+        receipts = state / 'challenger-coverage'
+        receipts.mkdir(exist_ok=True)
+        stamp = datetime.fromisoformat(status['startedAt']).strftime('%Y-%m-%dT%H%M%SZ')
+        write_json(receipts / (stamp+'.json'), status['challengerPublished'])
         save()
         if tournament_returns_version(checkout):
             status['tournamentReturnsPublished'] = {'version': tournament_returns_version(checkout), 'verifiedAt': datetime.now(timezone.utc).isoformat()}
