@@ -1,6 +1,8 @@
 from datetime import date, datetime, timedelta
 from pathlib import Path
 import sys
+import tempfile
+import json
 import unittest
 from unittest.mock import Mock, patch
 
@@ -37,6 +39,25 @@ class BookingTests(unittest.TestCase):
     def odds_row(self,game,player="P",odds=3):
         return dict(matchId=game,playerId=player,teamName="Home",statType="yellowCards",oddsType="over",
                     line=0.5,bestOdds=odds,bestBookmakerName="Book" if odds else None)
+
+    def test_delivery_uses_this_runner_edition_even_when_storage_reads_are_stale(self):
+        today=self.now.astimezone(watch.UK).date()
+        report=dict(self.report(),day=str(today),screenVersion=2,foulsChecked=True,completed="current")
+        store=Mock()
+        store.get.side_effect=AssertionError("Remote edition was reread")
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(watch.os.environ,
+                GITHUB_ACTIONS="true",GITHUB_RUN_ID="123",GITHUB_RUN_ATTEMPT="2",RUNNER_TEMP=tmp), \
+                patch.object(watch,"Store",return_value=store),patch.object(watch,"deliver") as send, \
+                patch.object(sys,"argv",["referee_booking_scan.py","deliver"]):
+            path=watch.runner_edition_path()
+            path.write_text(json.dumps(report),encoding="utf-8")
+            watch.main()
+            self.assertEqual(send.call_args.args[1],report)
+            for stale in (dict(report,day="2020-01-01"),dict(report,preview=True),dict(report,foulsChecked=False)):
+                path.write_text(json.dumps(stale),encoding="utf-8")
+                with self.assertRaises(ValueError):
+                    watch.main()
+            self.assertEqual(send.call_count,1)
 
     def foul_page(self, rows):
         return {"data":rows, "pagination":{"currentPage":1,"hasNextPage":False,"totalCount":len(rows)},
