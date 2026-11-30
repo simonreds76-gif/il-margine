@@ -32,6 +32,14 @@ class PenaltyClockTests(unittest.TestCase):
         self.assertEqual(self.result("17:22", "17:12", [failed]), "recover")
         self.assertEqual(self.result("17:22", "17:12", [self.run_record("17:12", "17:13")], stalled=1), "recover")
 
+    def test_evidence_review_does_not_repeat_a_completed_scan(self):
+        receipt = [self.run_record("17:12", "17:13")]
+        coverage = dict(stalled=1, operational_stalled=0, evidence_review=1)
+        self.assertEqual(self.result("17:22","17:12",receipt,**coverage),"already covered")
+        self.assertEqual(self.result("17:22","17:12",[],**coverage),"recover")
+        self.assertEqual(self.result("17:22","17:12",receipt,**coverage,shared_evidence_errors=["unresolved_player_timeline"]),"recover")
+        self.assertEqual(self.result("17:22","17:12",receipt,**coverage,failed_discovery_days=["20261128"]),"recover")
+
     def test_worker_overlap_and_bounded_retry(self):
         slot = due_slot(self.at("17:22"))
         active = self.run_record("17:15", "17:16", "in_progress", conclusion=None)

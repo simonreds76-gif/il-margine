@@ -1,0 +1,33 @@
+name: Penalty evidence regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/penalty_review_hot.py'
+      - 'scripts/penalty_scan_clock.py'
+      - 'scripts/tests/test_penalty_*.py'
+      - '.github/workflows/penalty-evidence-regression.yml'
+      - '.github/workflows/goalscorer-hot-live*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/penalty_review_hot.py
+            scripts/penalty_scan_clock.py
+            scripts/tests/test_penalty_review_hot.py
+            scripts/tests/test_penalty_scan_clock.py
+          sparse-checkout-cone-mode: false
+      - name: Replay isolated fixtures and verify the recovery clock
+        env:
+          PYTHONPATH: scripts
+        run: python3 -B -m unittest discover -s scripts/tests -p 'test_penalty_*.py'

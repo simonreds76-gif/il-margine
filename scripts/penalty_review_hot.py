@@ -4,6 +4,7 @@ Uses the existing evidence and editorial rules. No hierarchy/model changes.
 At most three daily listings and sixteen due matches, including durable backlog.
 Overnight scans still reconcile delayed corrections across the wider window.
 """
+from collections import Counter
 import copy
 import argparse
 from datetime import datetime, timedelta, timezone
@@ -45,7 +46,131 @@ def merge_rows(old, fresh, replaced, earliest, retain=()):
     return sorted(kept + fresh, key=lambda r:(r.get('date',''),r.get('match',''),r.get('actual_taker','')), reverse=True)
 
 
-MATCH_PROOF_VERSION = 2
+MATCH_PROOF_VERSION = 3
+
+# These are disagreements in one completed fixture. Missing calendars, failed
+# reads, unrecognised schemas and publishing errors retain their own failure path.
+EVIDENCE_REASONS = {
+    'penalty_event_shotmap_disagreement', 'shotmap_score_disagreement',
+    'unresolved_player_timeline', 'incomplete_penalty_identity', 'penalty_parse_coverage_mismatch',
+}
+
+
+def record_dispute(fixture, reason, now):
+    prior = fixture.get('evidence_case') or {}
+    same = prior.get('reason') == reason
+    attempts = prior['attempts']+1 if same else 1
+    hours = (1,2,4,6)[min(attempts-1,3)]
+    fixture['evidence_case'] = dict(reason=reason, first_observed=prior['first_observed'] if same else now.isoformat(),
+                                    attempts=attempts, last_observed=now.isoformat())
+    if not same:
+        print('::warning::Penalty evidence needs review for '+fixture['match']['home']['name']+' vs '+fixture['match']['away']['name']+' ('+reason+')')
+    return timedelta(hours=hours)
+
+
+def coverage_failure(health):
+    if health['failed_discovery_days']:
+        return 'Penalty fixture discovery incomplete'
+    if health.get('operational_stalled',health['stalled']):
+        return 'Penalty processing stalled'
+    if health.get('shared_evidence_errors'):
+        return 'Recurring penalty evidence problem across fixtures: '+', '.join(health['shared_evidence_errors'])
+    return None
+
+
+def roster_player_ids(team, fetch, normalize):
+    """Index full names only when all four player groups are available for this club."""
+    try:
+        roster = fetch('https://www.fotmob.com/api/data/teams', {'id': team})
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(roster, dict) or not isinstance(roster.get('details'), dict):
+        return {}
+    if roster['details'].get('id') != team or not isinstance(roster.get('squad'), dict):
+        return {}
+    positions = {'keepers', 'defenders', 'midfielders', 'attackers'}
+    seen = set()
+    names = {}
+    for group in roster['squad'].get('squad') or []:
+        if not isinstance(group, dict):
+            return {}
+        position = group.get('title')
+        if position not in positions:
+            continue
+        players = group.get('members')
+        if position in seen or not isinstance(players, list) or not players:
+            return {}
+        seen.add(position)
+        for player in players:
+            if not isinstance(player, dict) or not player.get('id') or not player.get('name'):
+                return {}
+            names.setdefault(normalize(player['name']), set()).add(str(player['id']))
+    return names if seen == positions else {}
+
+
+def roster_identities(rows, payload, audit, review, fetch, cache):
+    """Resolve a dated club-audit name to one current roster ID. Minutes still come from the fixture."""
+    props = payload['props']['pageProps']
+    observed = audit.get('generated_at') if isinstance(audit,dict) else None
+    kickoff = props['general'].get('matchTimeUTCDate')
+    if not isinstance(observed, str) or not isinstance(kickoff, str):
+        return {}
+    try:
+        audit_time = datetime.fromisoformat(observed.replace('Z', '+00:00'))
+        match_time = datetime.fromisoformat(kickoff.replace('Z', '+00:00'))
+    except ValueError:
+        return {}
+    if not audit_time.tzinfo or not match_time.tzinfo or audit_time > match_time:
+        return {}
+    content = props['content']
+    lineups = content.get('lineup') or {}
+    if lineups.get('lineupType') != 'standard':
+        return {}
+    shot_teams = {str(s['id']):s['teamId'] for s in content['shotmap']['shots'] if s.get('id')}
+    resolved = {}
+    norm = review._event_name
+    for row in rows:
+        targets = [row.get(slot+'_pre_match') for slot in ('primary','secondary','tertiary')
+                   if row.get(slot+'_on_pitch_at_penalty') == 'Unknown - missing or ambiguous player']
+        if not targets:
+            continue
+        teams = {shot_teams.get(str(e.get('source_event_id'))) for e in row.get('event_evidence',[])}
+        if len(teams) != 1 or None in teams:
+            continue
+        team = next(iter(teams))
+        squad = next((t for t in (lineups.get('homeTeam'),lineups.get('awayTeam')) if t and t.get('id') == team),{})
+        starters, subs = squad.get('starters') or [], squad.get('subs') or []
+        members = starters + subs
+        if len(starters) != 11 or not subs or any(not p.get('id') or not p.get('name') for p in members) or len({p['id'] for p in members}) != len(members):
+            continue
+        for name in targets:
+            target = norm(name)
+            if not name or len(target.split()) < 2 or any(len(t) == 1 for t in target.split()):
+                continue
+            aliases = {norm(r['matched_squad_name']) for r in audit.get('rows',[])
+                       if r.get('status') == 'present' and r.get('fotmob_team_id') == team
+                       and norm(r.get('player')) == target and r.get('matched_squad_name')}
+            if len(aliases) != 1:
+                continue
+            alias = aliases.pop()
+            if alias != target and target != alias+' jr':
+                continue
+            if team not in cache:
+                cache[team] = roster_player_ids(team, fetch, norm)
+            identifiers = cache[team].get(alias,set()) | cache[team].get(target,set())
+            if len(identifiers) != 1:
+                continue
+            pid = next(iter(identifiers))
+            registered = review.PENALTY_PLAYER_IDENTITIES.get(target)
+            if registered and str(registered) != pid:
+                continue
+            shirt_names = [p for p in members if norm(p['name']) in {alias,target}]
+            if any(str(p['id']) != pid for p in shirt_names):
+                continue
+            key = (str(team),target)
+            if key not in review.PENALTY_TEAM_PLAYER_IDENTITIES:
+                resolved[key] = pid
+    return resolved
 
 
 def select_due(fixtures, now, limit=16):
@@ -192,7 +317,9 @@ def run(root, now=None):
                         changed=old and (any(old['match'][k]['id']!=stub[k]['id'] for k in ('home','away')) or datetime.fromisoformat(old['match']['status']['utcTime'].replace('Z','+00:00'))!=kickoff)
                         entry={**old,'league':by_id[lid],'league_id':lid,'match':stub,'date':status['utcTime'][:10]}
                         entry.setdefault('state','pending');entry.setdefault('first_seen',now.isoformat());entry.setdefault('pending_since',now.isoformat())
-                        if changed:entry.update(state='pending',reason='fixture_changed',pending_since=now.isoformat(),next_attempt='')
+                        if changed:
+                            entry.pop('evidence_case',None)
+                            entry.update(state='pending',reason='fixture_changed',pending_since=now.isoformat(),next_attempt='')
                         if status.get('awarded') and status.get('started') is False:entry.update(state='excluded',reason='awarded_without_play')
                         elif status.get('awarded'):entry.update(state='pending',reason='awarded_match_requires_review')
                         elif status.get('cancelled') and entry['state']!='deferred':entry.update(state='deferred',reason='awaiting_rearranged_fixture',next_attempt=(now+timedelta(hours=24)).isoformat())
@@ -215,6 +342,7 @@ def run(root, now=None):
             f.update(state='reverify',reason='daily_reconciliation',next_attempt='')
     chosen=select_due(fixtures,now)
     failures=[];raw_fetch=review._fetch_match_payload
+    audit=None; roster_cache={}
     earliest=(now-timedelta(days=8)).date().isoformat()
     for mid,f in chosen:
         f.update(last_attempt=now.isoformat(),attempts=f.get('attempts',0)+1,proof_version=MATCH_PROOF_VERSION)
@@ -234,35 +362,64 @@ def run(root, now=None):
             review._fetch_match_payload=lambda match_id:payload
             health={};fresh=review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
             if not health.get('complete') or health.get('matches_checked')!=1:raise ValueError('incomplete_match_processing')
+            if any(not alerts.has_reliable_pitch_context(row) for row in fresh):
+                if audit is None:
+                    audit_path=root/'data/goalscorer/club-penalty-squad-audit.json'
+                    audit=json.loads(audit_path.read_text(encoding='utf8')) if audit_path.is_file() else {}
+                additions=roster_identities(fresh,payload,audit,review,fetch,roster_cache)
+                if additions:
+                    original=review.PENALTY_TEAM_PLAYER_IDENTITIES
+                    review.PENALTY_TEAM_PLAYER_IDENTITIES={**original,**additions}
+                    try:
+                        health={}
+                        fresh=review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
+                    finally:
+                        review.PENALTY_TEAM_PLAYER_IDENTITIES=original
+                    if not health.get('complete') or health.get('matches_checked')!=1:raise ValueError('incomplete_match_processing')
+                if any(not alerts.has_reliable_pitch_context(row) for row in fresh):
+                    raise ValueError('unresolved_player_timeline')
             emitted={str(e.get('source_event_id')) for r in fresh for e in r.get('event_evidence',[])}
             if expected!=emitted:raise ValueError('penalty_parse_coverage_mismatch')
+        except Exception as exc:
+            reason=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
+            if f['state']!='pending':f['pending_since']=now.isoformat()
+            deferred=reason=='match_postponed_or_cancelled'
+            delay=timedelta(hours=24 if deferred else 1)
+            if reason in EVIDENCE_REASONS:
+                delay=record_dispute(f,reason,now)
+            f.update(state='deferred' if deferred else 'pending',reason=reason,next_attempt=(now+delay).isoformat())
+            failures.append({'match_id':mid,'reason':reason})
+        else:
             config=review.LEAGUE_CONFIGS[f['league']];out=config['output_json']
             old=json.loads(out.read_text(encoding='utf-8')) if out.exists() else {'rows':[]}
             rows=merge_rows(old['rows'],fresh,{mid},earliest,{k for k,v in fixtures.items() if v['state'] in {'pending','reverify','deferred'}})
             review._write_csv(config['output_csv'],rows)
             review._write_json(out,{**old,'schema_version':1,'league':f['league'],'generated_at':now.isoformat(),'row_count':len(rows),'rows':rows,'hot_source_health':health})
-            if any(not alerts.has_reliable_pitch_context(r) for r in fresh):raise ValueError('unresolved_player_timeline')
+            f.pop('evidence_case',None)
             f.update(state='verified',reason='penalties_verified' if expected else 'verified_no_penalty',verified_at=now.isoformat(),penalty_count=len(expected),next_attempt='')
-        except Exception as exc:
-            reason=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
-            if f['state']!='pending':f['pending_since']=now.isoformat()
-            deferred=reason=='match_postponed_or_cancelled'
-            f.update(state='deferred' if deferred else 'pending',reason=reason,next_attempt=(now+timedelta(hours=24 if deferred else 1)).isoformat())
-            failures.append({'match_id':mid,'reason':reason})
         finally:
             review._fetch_match_payload=raw_fetch
+            review._fetch_json=fetch
     pending=[f for f in fixtures.values() if f['state']=='pending']
     overdue=[f for f in pending if datetime.fromisoformat(f['match']['status']['utcTime'].replace('Z','+00:00')) < now-timedelta(hours=24)]
     stalled=[f for f in overdue if datetime.fromisoformat(f.get('pending_since',f['first_seen'])) < now-timedelta(hours=24)]
+    cases=[f for f in pending if f.get('reason') in EVIDENCE_REASONS]
+    shared=[reason for reason,count in Counter(f['reason'] for f in cases).items() if count>=3]
     state.update(updated_at=now.isoformat(),checked={mid:f['verified_at'][:10] for mid,f in fixtures.items() if f['state']=='verified'},
-        checked_this_run=len(chosen),errors=failures,coverage={'expected':len(fixtures),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'excluded':sum(f['state']=='excluded' for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
+        checked_this_run=len(chosen),errors=failures,coverage={'expected':len(fixtures),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'evidence_review':len(cases),
+        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'excluded':sum(f['state']=='excluded' for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(path)
     print('Penalty coverage: '+json.dumps(state['coverage'])+'; processed '+str(len(chosen)))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf-8') as summary:
             summary.write('## Penalty match coverage\n'+json.dumps(state['coverage'])+'\n')
-            for f in overdue:summary.write('- '+f['date']+' '+f['match']['home']['name']+' vs '+f['match']['away']['name']+': '+f.get('reason','awaiting check')+'\n')
-    if overdue or state['coverage']['failed_discovery_days']:print('::warning::Penalty coverage is incomplete; unresolved fixtures remain in the durable queue.')
+            if cases:
+                summary.write('\n### Fixtures awaiting evidence\n')
+                for case in cases:
+                    summary.write('- '+case['date']+' '+case['match']['home']['name']+' vs '+case['match']['away']['name']+' · '+case['reason']+' · next check '+case['next_attempt']+'\n')
+            for f in (f for f in overdue if f.get('reason') not in EVIDENCE_REASONS):summary.write('- '+f['date']+' '+f['match']['home']['name']+' vs '+f['match']['away']['name']+': '+f.get('reason','awaiting check')+'\n')
+    issue=coverage_failure(state['coverage'])
+    if issue:print('::warning::'+issue)
     return state
 
 
@@ -280,7 +437,13 @@ def notify(root, dry_run=False):
     # From installation onward, being in yesterday's queue is NOT proof that
     # Telegram received it. The durable delivery ledger and Admin decisions win.
     previous=[r for r in alerts.previous_rows(alerts.REVIEW_FILES,'HEAD') if r.get('date','') < '2026-10-25']
-    rows=alerts.new_actionable_rows(alerts.current_rows(alerts.REVIEW_FILES),previous,alerts.priority_hierarchy_teams(),set(state['items']),reviews)
+    current=alerts.current_rows(alerts.REVIEW_FILES)
+    ledger_path=root/'data/goalscorer/penalty-hot-capture-state.json'
+    if ledger_path.exists():
+        tracked=json.loads(ledger_path.read_text(encoding='utf8'))['fixtures']
+        held={mid for mid,f in tracked.items() if f['state']!='verified'}
+        current=[r for r in current if not evidence_ids(r).intersection(held)]
+    rows=alerts.new_actionable_rows(current,previous,alerts.priority_hierarchy_teams(),set(state['items']),reviews)
     token=os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN','')
     chat=os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID','')
     if rows and not dry_run and (not token or not chat):
@@ -306,6 +469,7 @@ if __name__=='__main__':
     root=os.environ.get('PENALTY_RUNTIME_ROOT',os.getcwd())
     if args.check_health:
         health=json.loads((Path(root)/'data/goalscorer/penalty-hot-capture-state.json').read_text(encoding='utf-8'))['coverage']
-        if health['stalled'] or health['failed_discovery_days']:raise SystemExit('Penalty coverage needs attention; inspect the durable queue and workflow summary')
+        issue=coverage_failure(health)
+        if issue:raise SystemExit(issue+'; inspect the saved queue and workflow summary')
     elif args.notify:notify(root,args.dry_run)
     else:run(root)

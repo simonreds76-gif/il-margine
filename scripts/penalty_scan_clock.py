@@ -33,7 +33,9 @@ def decision(slot, now, ledger, runs):
     if observed > now + timedelta(minutes=1):
         raise ValueError("Penalty ledger has a future timestamp")
     recent = [run for run in runs if run["event"] in {"schedule", "workflow_dispatch"}]
-    healthy = not ledger["coverage"]["failed_discovery_days"] and not ledger["coverage"]["stalled"]
+    coverage = ledger["coverage"]
+    healthy = not (coverage["failed_discovery_days"] or coverage.get("operational_stalled",coverage["stalled"])
+                   or coverage.get("shared_evidence_errors"))
     for run in recent:
         started = timestamp(run.get("run_started_at") or run["created_at"])
         finished = timestamp(run["updated_at"])
