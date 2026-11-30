@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   pull_request:
-    paths: ['scripts/referee_booking_clock.py', 'scripts/tests/test_referee_booking_clock.py', 'scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', 'scripts/desk_reschedules.py', 'scripts/tests/test_desk_reschedules.py', '.github/workflows/pinnradar-tennis.yml']
+    paths: ['scripts/desk_coverage.py', 'scripts/desk_schedule.py', 'scripts/tests/test_desk_coverage.py', 'scripts/referee_booking_clock.py', 'scripts/tests/test_referee_booking_clock.py', 'scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', 'scripts/desk_reschedules.py', 'scripts/tests/test_desk_reschedules.py', '.github/workflows/pinnradar-tennis.yml']
   workflow_dispatch:
     inputs:
       scheduled_slot_utc:
@@ -38,6 +38,9 @@ jobs:
             /scripts/tests/test_drop_desk_expiry.py
             /scripts/davis_matchday.py
             /scripts/tests/test_davis_matchday.py
+            /scripts/desk_coverage.py
+            /scripts/desk_schedule.py
+            /scripts/tests/test_desk_coverage.py
             /scripts/desk_draw_scores.py
             /scripts/drop_desk_history.py
             /scripts/desk_closing.py
@@ -63,6 +66,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python scripts/davis_matchday.py --dry-run
       - name: Save a private pre-match snapshot
+        id: odds_capture
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         env:
           DROP_SHOT_SCHEDULED_SLOT: ${{ inputs.scheduled_slot_utc }}
@@ -84,6 +88,14 @@ jobs:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/desk_match_returns.py --refresh-all
+
+      - name: Update tournament coverage from the saved scan
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !cancelled() && steps.odds_capture.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/desk_coverage.py
 
   expire-alerts:
     permissions:
