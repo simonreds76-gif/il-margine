@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T19:23:09Z",
+  "generated_at": "2026-11-30T19:53:43.778672+00:00",
   "league": "la-liga",
   "row_count": 5,
   "rows": [
@@ -44,7 +44,7 @@
           "source_event_id": "3003494035",
           "match_id": "5868142",
           "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868142",
-          "observed_at": "2026-11-30T19:23:01+00:00",
+          "observed_at": "2026-11-30T19:53:45+00:00",
           "event_date": "2026-11-29",
           "season": "2026/27",
           "team": "Villarreal",
@@ -388,5 +388,13 @@
       "20261130"
     ],
     "matches_checked": 14
+  },
+  "hot_source_health": {
+    "complete": true,
+    "errors": [],
+    "dates_requested": [
+      "20261129"
+    ],
+    "matches_checked": 1
   }
 }
