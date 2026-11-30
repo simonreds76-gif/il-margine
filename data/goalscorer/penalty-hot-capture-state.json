@@ -292,9 +292,14 @@
     "5803001": "2026-11-29",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-30T13:08:38.051894+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-11-30T13:24:06.560696+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "5803008",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14130,10 +14135,10 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-30T12:23:44.292117+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-11-30T13:24:06.560696+00:00",
+      "attempts": 9,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "next_attempt": "2026-11-30T13:23:44.292117+00:00"
+      "next_attempt": "2026-11-30T14:24:06.560696+00:00"
     },
     "5803005": {
       "league": "ligue-1",
@@ -14835,7 +14840,7 @@
     },
     "20261127": {
       "ok": false,
-      "checked_at": "2026-11-30T13:08:38.051894+00:00",
+      "checked_at": "2026-11-30T13:24:06.560696+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -14877,7 +14882,7 @@
     },
     "20261129": {
       "ok": false,
-      "checked_at": "2026-11-30T13:08:38.051894+00:00",
+      "checked_at": "2026-11-30T13:24:06.560696+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14906,7 +14911,7 @@
     },
     "20261130": {
       "ok": false,
-      "checked_at": "2026-11-30T13:08:38.051894+00:00",
+      "checked_at": "2026-11-30T13:24:06.560696+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
