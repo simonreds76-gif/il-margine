@@ -284,9 +284,12 @@ class TemporaryStorageError(RuntimeError):
 
 
 RETRYABLE_STORAGE = (TemporaryStorageError, requests.Timeout, requests.ConnectionError)
+TEMPORARY_HTTP = {408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524}
 
 
 class Store:
+    retry_report_upserts = False
+
     def __init__(self):
         url=os.environ["SUPABASE_URL"].rstrip("/")
         u=urlsplit(url)
@@ -306,12 +309,32 @@ class Store:
             raise ValueError("Unverified private bucket")
 
     def request(self,verb,path,headers=None,**args):
-        return requests.request(verb,self.base+path,headers={**self.headers,**(headers or {})},
-                                timeout=20,allow_redirects=False,**args)
+        headers = {**self.headers, **(headers or {})}
+        private_read = verb == "GET" and path.startswith("/object/authenticated/"+BUCKET+"/")
+        snapshot_create = path.startswith("/object/"+BUCKET+"/snapshots/") and headers.get("x-upsert") == "false"
+        report_replace = self.retry_report_upserts and path.startswith("/object/") and headers.get("x-upsert") == "true"
+        repeatable = verb == "GET" or (verb == "POST" and (
+            path.startswith("/object/list/") or snapshot_create or report_replace))
+        attempts = 3 if repeatable else 1
+        for attempt in range(attempts):
+            try:
+                response = requests.request(verb, self.base+path, headers=headers,
+                                            timeout=20, allow_redirects=False, **args)
+                if response.status_code == 403 and private_read and attempt == 0:
+                    # Recheck once with the same identity, including when a gateway cached the denial.
+                    args["params"] = {**(args.get("params") or {}), "verify":uuid4().hex}
+                    headers = {**headers, "Cache-Control":"no-cache"}
+                elif response.status_code not in TEMPORARY_HTTP or attempt+1 == attempts:
+                    return response
+                response.close()
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt+1 == attempts:
+                    raise
+            time.sleep(2**attempt)
 
     @staticmethod
     def require(r):
-        if r.status_code in (408, 500, 502, 503, 504, 520, 521, 522, 523, 524):
+        if r.status_code in TEMPORARY_HTTP:
             raise TemporaryStorageError(f"Private storage HTTP {r.status_code}")
         if not 200<=r.status_code<300: raise RuntimeError(f"Private storage HTTP {r.status_code}")
 
@@ -359,6 +382,21 @@ class Store:
                     raise
         raise TemporaryStorageError("Latest snapshot state still at previous capture after retries")
 
+    def save_snapshot(self, path, snap):
+        try:
+            if self.put(path, snap):
+                return snap
+        except RETRYABLE_STORAGE:
+            # The last create may have committed before its response was lost.
+            saved = self.get(path, fresh=True)
+            if saved is None:
+                raise
+            return saved
+        saved = self.get(path, fresh=True)
+        if saved is None:
+            raise RuntimeError("Existing quarter-hour snapshot could not be read back")
+        return saved
+
     def verify_snapshot(self, path, snap):
         if self.get(path) != snap:
             raise RuntimeError("Authenticated snapshot read-back failed")
@@ -403,7 +441,7 @@ def run():
                               timeout=25,allow_redirects=False)
         if response.status_code!=200: raise RuntimeError(f"PinnRadar HTTP {response.status_code}. No same-slot retry.")
         snap=board_rows(response.json(),datetime.now(timezone.utc))
-        if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
+        snap=store.save_snapshot("snapshots/"+path,snap)
     else:
         print("Reusing the saved quarter-hour snapshot. No provider call.")
     if os.getenv("VERIFY_PRIVATE_SNAPSHOT")=="true":
