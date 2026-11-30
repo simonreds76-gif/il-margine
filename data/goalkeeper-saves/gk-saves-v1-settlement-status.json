@@ -1,6 +1,6 @@
 {
   "api_errors": [],
-  "deferred_not_due": 3,
+  "deferred_not_due": 1,
   "details": [
     {
       "detail": "fixtures_returned=0",
@@ -99,12 +99,20 @@
       "signal_id": "grosvenor|72513344|away goalkeeper|3.5|over"
     },
     {
+      "detail": "fixtures_returned=0",
+      "goalkeeper": "Away goalkeeper",
+      "match": "SC Freiburg vs RB Leipzig",
+      "match_date": "2026-11-29",
+      "reason": "fotmob_finished_fixture_not_found",
+      "signal_id": "grosvenor|72513334|away goalkeeper|3.5|over"
+    },
+    {
       "detail": "",
       "goalkeeper": "Away goalkeeper",
-      "match": "Torino FC vs Lazio Rome",
-      "match_date": "2026-11-28",
+      "match": "AS Roma vs AC Monza",
+      "match_date": "2026-11-29",
       "reason": "settled_fotmob",
-      "signal_id": "grosvenor|71945440|away goalkeeper|2.5|over"
+      "signal_id": "grosvenor|71945436|away goalkeeper|4.5|over"
     },
     {
       "detail": "fixtures_returned=0",
@@ -113,30 +121,22 @@
       "match_date": "2026-11-29",
       "reason": "fotmob_finished_fixture_not_found",
       "signal_id": "72036312|jeffrey de lange|2.5|over"
-    },
-    {
-      "detail": "",
-      "goalkeeper": "David De Gea",
-      "match": "Udinese Calcio vs ACF Fiorentina",
-      "match_date": "2026-11-29",
-      "reason": "settled_fotmob",
-      "signal_id": "71945442|david de gea|3.5|over"
     }
   ],
-  "fotmob_requests_used": 12,
-  "generated_at": "2026-11-29T17:03:43Z",
+  "fotmob_requests_used": 11,
+  "generated_at": "2026-11-30T21:34:20Z",
   "max_fotmob_requests": 50,
   "max_requests": 10,
-  "pending_due": 13,
-  "pending_total": 16,
+  "pending_due": 14,
+  "pending_total": 15,
   "reason_counts": {
-    "fotmob_finished_fixture_not_found": 11,
+    "fotmob_finished_fixture_not_found": 12,
     "fotmob_goalkeeper_not_found": 1,
     "fotmob_save_totals_disagree": 1,
-    "settled_fotmob": 2
+    "settled_fotmob": 1
   },
   "requests_used": 0,
-  "settled": 2,
+  "settled": 1,
   "status": "PARTIAL",
   "verified_player_targets": [
     {
@@ -152,15 +152,9 @@
     },
     {
       "appearances": 32,
-      "match_id": 5749767,
+      "match_id": 5749760,
       "status": "saved",
-      "targets_sha256": "6f16b1a521b481968ec8b1cf373f7d2f0a26eb9e44dfd9d0e2f01360c8f859c6"
-    },
-    {
-      "appearances": 31,
-      "match_id": 5749768,
-      "status": "saved",
-      "targets_sha256": "ddf7ebe40c0d4803dad9c82107161ae174e78b1a6ac5ec9b73fd7e6c7ce719c2"
+      "targets_sha256": "9af5d406608fe2c93ca1e2f02a5bbad62af05d10d4dd207f9c8a04b3d99c49fa"
     }
   ]
 }

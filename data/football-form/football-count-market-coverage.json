@@ -7,18 +7,16 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
         "Premier League",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 8,
-      "paired_price_events": 6,
+      "events": 17,
+      "paired_price_events": 10,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals"
       ],
-      "rows": 13,
+      "rows": 17,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "match_fouls_total": {
@@ -50,16 +48,15 @@
         "Italy - Serie A",
         "La Liga",
         "Premier League",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 9,
+      "events": 19,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player To Be Fouled"
       ],
-      "rows": 16,
+      "rows": 20,
       "status": "MARKET_NAME_ONLY"
     },
     "player_fouls_committed": {
@@ -71,16 +68,15 @@
         "Italy - Serie A",
         "La Liga",
         "Premier League",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 9,
+      "events": 19,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player Fouls"
       ],
-      "rows": 16,
+      "rows": 20,
       "status": "MARKET_NAME_ONLY"
     },
     "team_cards_total": {
@@ -90,19 +86,17 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
         "Premier League",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 8,
-      "paired_price_events": 6,
+      "events": 17,
+      "paired_price_events": 10,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals Away",
         "Bookings Totals Home"
       ],
-      "rows": 26,
+      "rows": 34,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "team_fouls_total": {
@@ -116,7 +110,7 @@
       "status": "NOT_OBSERVED"
     }
   },
-  "generated_at": "2026-11-29T17:01:05Z",
+  "generated_at": "2026-11-30T21:31:06Z",
   "policy": {
     "definition_gate": "Bookmaker settlement definitions must be reconciled against the result source before ROI is scored.",
     "live_staking": "BLOCKED",

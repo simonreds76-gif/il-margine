@@ -1,16 +1,16 @@
 {
-  "contracts": 814,
-  "settled_contracts": 693,
-  "paired_contracts": 556,
-  "paired_fixtures": 222,
+  "contracts": 816,
+  "settled_contracts": 807,
+  "paired_contracts": 670,
+  "paired_fixtures": 267,
   "conflicting_results": 0,
   "models": {
     "ema20_v3": {
-      "brier": 0.266788605435557,
-      "log_loss": 0.7293693695515278,
-      "market_brier": 0.24963960352935352,
-      "mean_error": -0.08612539880132257,
-      "absolute_error": 4.170674360555734,
+      "brier": 0.2646691026462928,
+      "log_loss": 0.7249355719651104,
+      "market_brier": 0.24906916057297265,
+      "mean_error": -0.19168592515955774,
+      "absolute_error": 4.150601549820997,
       "profit_history": {
         "days": [
           {
@@ -150,32 +150,50 @@
             "profit": -2.0,
             "cumulative": -25.2012,
             "settled": 2
+          },
+          {
+            "date": "2026-11-27",
+            "profit": 1.2879,
+            "cumulative": -23.9133,
+            "settled": 4
+          },
+          {
+            "date": "2026-11-28",
+            "profit": -5.6576,
+            "cumulative": -29.5709,
+            "settled": 13
+          },
+          {
+            "date": "2026-11-29",
+            "profit": 2.5363,
+            "cumulative": -27.0346,
+            "settled": 16
           }
         ],
-        "profit": -25.2012,
-        "settled": 162,
+        "profit": -27.0346,
+        "settled": 195,
         "omitted": 0,
         "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
       },
       "hypothetical_selections": {
-        "settled": 162,
-        "wins": 74,
-        "losses": 88,
-        "pnl_units": -25.20119999999999,
-        "roi": -0.1555629629629629,
-        "stake_units": 162,
-        "pending": 35,
-        "overdue": 4,
+        "settled": 195,
+        "wins": 91,
+        "losses": 104,
+        "pnl_units": -27.034599999999983,
+        "roi": -0.13863897435897427,
+        "stake_units": 195,
+        "pending": 2,
+        "overdue": 0,
         "unavailable_contracts": 137,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
       }
     },
     "v4": {
-      "brier": 0.2522637376600074,
-      "log_loss": 0.6977215207809715,
-      "market_brier": 0.24963960352935352,
-      "mean_error": -0.03941584917417415,
-      "absolute_error": 4.15361317424925,
+      "brier": 0.2516593218619494,
+      "log_loss": 0.6965111804109178,
+      "market_brier": 0.24906916057297265,
+      "mean_error": -0.15284876410736575,
+      "absolute_error": 4.136415845880149,
       "profit_history": {
         "days": [
           {
@@ -255,32 +273,38 @@
             "profit": -1.0,
             "cumulative": -7.4304,
             "settled": 1
+          },
+          {
+            "date": "2026-11-28",
+            "profit": -3.0,
+            "cumulative": -10.4304,
+            "settled": 3
           }
         ],
-        "profit": -7.4304,
-        "settled": 22,
+        "profit": -10.4304,
+        "settled": 25,
         "omitted": 0,
         "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
       },
       "hypothetical_selections": {
-        "settled": 22,
+        "settled": 25,
         "wins": 8,
-        "losses": 14,
-        "pnl_units": -7.4304000000000014,
-        "roi": -0.3377454545454546,
-        "stake_units": 22,
-        "pending": 3,
+        "losses": 17,
+        "pnl_units": -10.430400000000002,
+        "roi": -0.4172160000000001,
+        "stake_units": 25,
+        "pending": 0,
         "overdue": 0,
         "unavailable_contracts": 137,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
       }
     },
     "opponent": {
-      "brier": 0.2507579698359954,
-      "log_loss": 0.6946456331656684,
-      "market_brier": 0.24963960352935352,
-      "mean_error": -0.1324562415165165,
-      "absolute_error": 3.9734402805555558,
+      "brier": 0.25003703783663883,
+      "log_loss": 0.6932132399828759,
+      "market_brier": 0.24906916057297265,
+      "mean_error": -0.24957821641697875,
+      "absolute_error": 3.9835868443820224,
       "profit_history": {
         "days": [
           {
@@ -390,32 +414,50 @@
             "profit": -1.0,
             "cumulative": -6.7928,
             "settled": 1
+          },
+          {
+            "date": "2026-11-27",
+            "profit": 0.7273,
+            "cumulative": -6.0655,
+            "settled": 1
+          },
+          {
+            "date": "2026-11-28",
+            "profit": -1.4,
+            "cumulative": -7.4655,
+            "settled": 7
+          },
+          {
+            "date": "2026-11-29",
+            "profit": 0.7424,
+            "cumulative": -6.7231,
+            "settled": 3
           }
         ],
-        "profit": -6.7928,
-        "settled": 97,
+        "profit": -6.7231,
+        "settled": 108,
         "omitted": 0,
         "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
       },
       "hypothetical_selections": {
-        "settled": 97,
-        "wins": 49,
-        "losses": 48,
-        "pnl_units": -6.7928000000000015,
-        "roi": -0.07002886597938146,
-        "stake_units": 97,
-        "pending": 14,
-        "overdue": 1,
+        "settled": 108,
+        "wins": 55,
+        "losses": 53,
+        "pnl_units": -6.723100000000002,
+        "roi": -0.062250925925925946,
+        "stake_units": 108,
+        "pending": 3,
+        "overdue": 0,
         "unavailable_contracts": 19,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
       }
     },
     "shots_market_offset_v1": {
-      "brier": 0.2499627131687904,
-      "log_loss": 0.6930658012461222,
-      "market_brier": 0.24963960352935352,
-      "mean_error": -0.1324562415165165,
-      "absolute_error": 3.9734402805555558,
+      "brier": 0.24903529471581654,
+      "log_loss": 0.6912008758816733,
+      "market_brier": 0.24906916057297265,
+      "mean_error": -0.24957821641697875,
+      "absolute_error": 3.9835868443820224,
       "profit_history": {
         "days": [
           {
@@ -513,29 +555,47 @@
             "profit": 1.7091,
             "cumulative": 1.4401,
             "settled": 2
+          },
+          {
+            "date": "2026-11-27",
+            "profit": 0.7273,
+            "cumulative": 2.1674,
+            "settled": 1
+          },
+          {
+            "date": "2026-11-28",
+            "profit": -0.2,
+            "cumulative": 1.9674,
+            "settled": 2
+          },
+          {
+            "date": "2026-11-29",
+            "profit": 0.8333,
+            "cumulative": 2.8007,
+            "settled": 1
           }
         ],
-        "profit": 1.4401,
-        "settled": 41,
+        "profit": 2.8007,
+        "settled": 45,
         "omitted": 0,
         "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
       },
       "hypothetical_selections": {
-        "settled": 41,
-        "wins": 23,
-        "losses": 18,
-        "pnl_units": 1.4401000000000004,
-        "roi": 0.035124390243902445,
-        "stake_units": 41,
-        "pending": 5,
-        "overdue": 1,
+        "settled": 45,
+        "wins": 26,
+        "losses": 19,
+        "pnl_units": 2.8007000000000004,
+        "roi": 0.06223777777777779,
+        "stake_units": 45,
+        "pending": 1,
+        "overdue": 0,
         "unavailable_contracts": 19,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
       }
     }
   },
   "real_stake_units": 0,
-  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-11-30T00:48:57.038235+00:00. Completed-fixture coverage checked at 2026-11-29T16:59:06.566063+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 334). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-11-30T21:33:56.764098+00:00. Completed-fixture coverage checked at 2026-11-30T21:29:31.209296+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 370). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
   "statshub_status": "NOT_CONNECTED",
   "clv_status": "NOT_YET_MEASURED",
   "review_milestones_fixtures": [
@@ -545,13 +605,13 @@
   "automatic_promotion": false,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-11-30T00:48:57.038235+00:00",
-    "base_sha256": "b47b844eb16c3be4542712cf26be7e1681c2ae57f0947069d978de479d348a20",
+    "generated_at": "2026-11-30T21:33:56.764098+00:00",
+    "base_sha256": "fdd49fcc5277dbcd855c9ccf09b643928fa841ea0e52637a0651242f23f7e2ff",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-    "source_rows": 44330,
-    "prediction_rows": 44324,
-    "latest_result_date": "2026-11-29",
-    "recent_missing_xg_team_rows": 334,
+    "source_rows": 44366,
+    "prediction_rows": 44360,
+    "latest_result_date": "2026-11-30",
+    "recent_missing_xg_team_rows": 370,
     "applied_corrections": [
       {
         "fixture": [
@@ -593,7 +653,7 @@
         "reason": "awarded_match_missing_counts_not_zero"
       }
     ],
-    "check_observed_at": "2026-11-29T16:59:06.566063+00:00",
+    "check_observed_at": "2026-11-30T21:29:31.209296+00:00",
     "blocked_leagues": {},
     "missing_completed": [],
     "historical_records_changed": false,
@@ -606,14 +666,15 @@
   "model_fingerprint": "de9c6c8250e8ac5456d72bcf3075020c734fe7b67e63dd37ea9a0c0fcea8e446",
   "calibration_sha256": "f71d594b44547143d84646514ef32e688cf1160bff8f9072fc41e0bae13391bd",
   "preserved_prior_cohort_contracts": 569,
-  "generated_at": "2026-11-30T00:49:05Z",
-  "new_contracts": 5,
+  "generated_at": "2026-11-30T21:34:08Z",
+  "new_contracts": 2,
   "scan_exclusions": {
-    "stale_price": 32
+    "stale_price": 4,
+    "outside_capture_window": 12
   },
-  "latest_archived_capture": "2026-11-30T00:47:36.349278+00:00",
-  "latest_result_date": "2026-11-29",
-  "raw_upcoming_rows": 117,
+  "latest_archived_capture": "2026-11-30T21:30:23.736307+00:00",
+  "latest_result_date": "2026-11-30",
+  "raw_upcoming_rows": 78,
   "status": "COLLECTING",
   "cohorts": {
     "paired-market-offset-20260930-v2": {
@@ -1324,18 +1385,18 @@
       "automatic_promotion": false
     },
     "paired-market-offset-20261113-input-v6": {
-      "contracts": 245,
-      "settled_contracts": 124,
-      "paired_contracts": 124,
-      "paired_fixtures": 48,
+      "contracts": 247,
+      "settled_contracts": 238,
+      "paired_contracts": 238,
+      "paired_fixtures": 93,
       "conflicting_results": 0,
       "models": {
         "ema20_v3": {
-          "brier": 0.26860392422546714,
-          "log_loss": 0.7336121672744157,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.2595157379029508,
-          "absolute_error": 4.447621372192883,
+          "brier": 0.26164052002891336,
+          "log_loss": 0.7188299107894329,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.47867805272096714,
+          "absolute_error": 4.255986361549373,
           "profit_history": {
             "days": [
               {
@@ -1361,32 +1422,50 @@
                 "profit": -2.0,
                 "cumulative": -5.1455,
                 "settled": 2
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 1.2879,
+                "cumulative": -3.8576,
+                "settled": 4
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -5.6576,
+                "cumulative": -9.5152,
+                "settled": 13
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 2.5363,
+                "cumulative": -6.9789,
+                "settled": 16
               }
             ],
-            "profit": -5.1455,
-            "settled": 40,
+            "profit": -6.9789,
+            "settled": 73,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 40,
-            "wins": 19,
-            "losses": 21,
-            "pnl_units": -5.145500000000002,
-            "roi": -0.12863750000000004,
-            "stake_units": 40,
-            "pending": 35,
-            "overdue": 4,
+            "settled": 73,
+            "wins": 36,
+            "losses": 37,
+            "pnl_units": -6.978900000000004,
+            "roi": -0.09560136986301375,
+            "stake_units": 73,
+            "pending": 2,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "v4": {
-          "brier": 0.2514905263247097,
-          "log_loss": 0.6961652210687544,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.25951578333333336,
-          "absolute_error": 4.4476213597222225,
+          "brier": 0.2501294025828484,
+          "log_loss": 0.693443421157415,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.4786780548387096,
+          "absolute_error": 4.255986359498208,
           "profit_history": {
             "days": [
               {
@@ -1412,32 +1491,38 @@
                 "profit": -1.0,
                 "cumulative": 0.2697,
                 "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -3.0,
+                "cumulative": -2.7303,
+                "settled": 3
               }
             ],
-            "profit": 0.2697,
-            "settled": 7,
+            "profit": -2.7303,
+            "settled": 10,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 7,
+            "settled": 10,
             "wins": 4,
-            "losses": 3,
-            "pnl_units": 0.26970000000000005,
-            "roi": 0.03852857142857143,
-            "stake_units": 7,
-            "pending": 3,
+            "losses": 6,
+            "pnl_units": -2.7302999999999997,
+            "roi": -0.27303,
+            "stake_units": 10,
+            "pending": 0,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "opponent": {
-          "brier": 0.24685225750562118,
-          "log_loss": 0.6868127026841192,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.30581488437499993,
-          "absolute_error": 4.125160242013889,
+          "brier": 0.24667234579635913,
+          "log_loss": 0.6864904757149162,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.5581850818996416,
+          "absolute_error": 4.080877814874552,
           "profit_history": {
             "days": [
               {
@@ -1463,32 +1548,50 @@
                 "profit": -1.0,
                 "cumulative": 0.5394,
                 "settled": 1
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 0.7273,
+                "cumulative": 1.2667,
+                "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -1.4,
+                "cumulative": -0.1333,
+                "settled": 7
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 0.7424,
+                "cumulative": 0.6091,
+                "settled": 3
               }
             ],
-            "profit": 0.5394,
-            "settled": 18,
+            "profit": 0.6091,
+            "settled": 29,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 18,
-            "wins": 10,
-            "losses": 8,
-            "pnl_units": 0.5394000000000001,
-            "roi": 0.029966666666666673,
-            "stake_units": 18,
-            "pending": 14,
-            "overdue": 1,
+            "settled": 29,
+            "wins": 16,
+            "losses": 13,
+            "pnl_units": 0.6091000000000002,
+            "roi": 0.021003448275862077,
+            "stake_units": 29,
+            "pending": 3,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "shots_market_offset_v1": {
-          "brier": 0.24660562243266776,
-          "log_loss": 0.6863367198531889,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.30581488437499993,
-          "absolute_error": 4.125160242013889,
+          "brier": 0.2455674327141892,
+          "log_loss": 0.684238586416352,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.5581850818996416,
+          "absolute_error": 4.080877814874552,
           "profit_history": {
             "days": [
               {
@@ -1508,22 +1611,40 @@
                 "profit": 1.7091,
                 "cumulative": 0.3455,
                 "settled": 2
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 0.7273,
+                "cumulative": 1.0728,
+                "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -0.2,
+                "cumulative": 0.8728,
+                "settled": 2
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 0.8333,
+                "cumulative": 1.7061,
+                "settled": 1
               }
             ],
-            "profit": 0.3455,
-            "settled": 7,
+            "profit": 1.7061,
+            "settled": 11,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 7,
-            "wins": 4,
-            "losses": 3,
-            "pnl_units": 0.34550000000000014,
-            "roi": 0.04935714285714288,
-            "stake_units": 7,
-            "pending": 5,
-            "overdue": 1,
+            "settled": 11,
+            "wins": 7,
+            "losses": 4,
+            "pnl_units": 1.7061000000000002,
+            "roi": 0.15510000000000002,
+            "stake_units": 11,
+            "pending": 1,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
@@ -1544,7 +1665,7 @@
   "capture_status": "ACTIVE",
   "capture_error": null,
   "settlement_source": "exact_fixture_base_and_verified_snapshots",
-  "snapshot_settlement_contracts": 693,
+  "snapshot_settlement_contracts": 807,
   "input_cohorts": {
     "before_xg_gap": {
       "contracts": 380,
@@ -2149,18 +2270,18 @@
       "label": "30 October 2026 to input repair"
     },
     "repaired_inputs": {
-      "contracts": 245,
-      "settled_contracts": 124,
-      "paired_contracts": 124,
-      "paired_fixtures": 48,
+      "contracts": 247,
+      "settled_contracts": 238,
+      "paired_contracts": 238,
+      "paired_fixtures": 93,
       "conflicting_results": 0,
       "models": {
         "ema20_v3": {
-          "brier": 0.26860392422546714,
-          "log_loss": 0.7336121672744157,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.2595157379029508,
-          "absolute_error": 4.447621372192883,
+          "brier": 0.26164052002891336,
+          "log_loss": 0.7188299107894329,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.47867805272096714,
+          "absolute_error": 4.255986361549373,
           "profit_history": {
             "days": [
               {
@@ -2186,32 +2307,50 @@
                 "profit": -2.0,
                 "cumulative": -5.1455,
                 "settled": 2
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 1.2879,
+                "cumulative": -3.8576,
+                "settled": 4
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -5.6576,
+                "cumulative": -9.5152,
+                "settled": 13
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 2.5363,
+                "cumulative": -6.9789,
+                "settled": 16
               }
             ],
-            "profit": -5.1455,
-            "settled": 40,
+            "profit": -6.9789,
+            "settled": 73,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 40,
-            "wins": 19,
-            "losses": 21,
-            "pnl_units": -5.145500000000002,
-            "roi": -0.12863750000000004,
-            "stake_units": 40,
-            "pending": 35,
-            "overdue": 4,
+            "settled": 73,
+            "wins": 36,
+            "losses": 37,
+            "pnl_units": -6.978900000000004,
+            "roi": -0.09560136986301375,
+            "stake_units": 73,
+            "pending": 2,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "v4": {
-          "brier": 0.2514905263247097,
-          "log_loss": 0.6961652210687544,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.25951578333333336,
-          "absolute_error": 4.4476213597222225,
+          "brier": 0.2501294025828484,
+          "log_loss": 0.693443421157415,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.4786780548387096,
+          "absolute_error": 4.255986359498208,
           "profit_history": {
             "days": [
               {
@@ -2237,32 +2376,38 @@
                 "profit": -1.0,
                 "cumulative": 0.2697,
                 "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -3.0,
+                "cumulative": -2.7303,
+                "settled": 3
               }
             ],
-            "profit": 0.2697,
-            "settled": 7,
+            "profit": -2.7303,
+            "settled": 10,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 7,
+            "settled": 10,
             "wins": 4,
-            "losses": 3,
-            "pnl_units": 0.26970000000000005,
-            "roi": 0.03852857142857143,
-            "stake_units": 7,
-            "pending": 3,
+            "losses": 6,
+            "pnl_units": -2.7302999999999997,
+            "roi": -0.27303,
+            "stake_units": 10,
+            "pending": 0,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "opponent": {
-          "brier": 0.24685225750562118,
-          "log_loss": 0.6868127026841192,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.30581488437499993,
-          "absolute_error": 4.125160242013889,
+          "brier": 0.24667234579635913,
+          "log_loss": 0.6864904757149162,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.5581850818996416,
+          "absolute_error": 4.080877814874552,
           "profit_history": {
             "days": [
               {
@@ -2288,32 +2433,50 @@
                 "profit": -1.0,
                 "cumulative": 0.5394,
                 "settled": 1
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 0.7273,
+                "cumulative": 1.2667,
+                "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -1.4,
+                "cumulative": -0.1333,
+                "settled": 7
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 0.7424,
+                "cumulative": 0.6091,
+                "settled": 3
               }
             ],
-            "profit": 0.5394,
-            "settled": 18,
+            "profit": 0.6091,
+            "settled": 29,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 18,
-            "wins": 10,
-            "losses": 8,
-            "pnl_units": 0.5394000000000001,
-            "roi": 0.029966666666666673,
-            "stake_units": 18,
-            "pending": 14,
-            "overdue": 1,
+            "settled": 29,
+            "wins": 16,
+            "losses": 13,
+            "pnl_units": 0.6091000000000002,
+            "roi": 0.021003448275862077,
+            "stake_units": 29,
+            "pending": 3,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
         },
         "shots_market_offset_v1": {
-          "brier": 0.24660562243266776,
-          "log_loss": 0.6863367198531889,
-          "market_brier": 0.24782688378487042,
-          "mean_error": -0.30581488437499993,
-          "absolute_error": 4.125160242013889,
+          "brier": 0.2455674327141892,
+          "log_loss": 0.684238586416352,
+          "market_brier": 0.2470662829154946,
+          "mean_error": -0.5581850818996416,
+          "absolute_error": 4.080877814874552,
           "profit_history": {
             "days": [
               {
@@ -2333,22 +2496,40 @@
                 "profit": 1.7091,
                 "cumulative": 0.3455,
                 "settled": 2
+              },
+              {
+                "date": "2026-11-27",
+                "profit": 0.7273,
+                "cumulative": 1.0728,
+                "settled": 1
+              },
+              {
+                "date": "2026-11-28",
+                "profit": -0.2,
+                "cumulative": 0.8728,
+                "settled": 2
+              },
+              {
+                "date": "2026-11-29",
+                "profit": 0.8333,
+                "cumulative": 1.7061,
+                "settled": 1
               }
             ],
-            "profit": 0.3455,
-            "settled": 7,
+            "profit": 1.7061,
+            "settled": 11,
             "omitted": 0,
             "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
           },
           "hypothetical_selections": {
-            "settled": 7,
-            "wins": 4,
-            "losses": 3,
-            "pnl_units": 0.34550000000000014,
-            "roi": 0.04935714285714288,
-            "stake_units": 7,
-            "pending": 5,
-            "overdue": 1,
+            "settled": 11,
+            "wins": 7,
+            "losses": 4,
+            "pnl_units": 1.7061000000000002,
+            "roi": 0.15510000000000002,
+            "stake_units": 11,
+            "pending": 1,
+            "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
           }
@@ -2394,7 +2575,7 @@
   "strength_comparison": {
     "name": "Team Shots strength correction",
     "registered_at": "2026-11-10T17:20:47.882372+00:00",
-    "updated_at": "2026-11-30T00:49:05.555594+00:00",
+    "updated_at": "2026-11-30T21:34:08.037627+00:00",
     "protocol": {
       "actual_stake": 0,
       "alerts": false,
@@ -2428,10 +2609,10 @@
     "historical_replay_included": false,
     "capture": {
       "captured": 0,
-      "checked_at": "2026-11-30T00:49:05.555594+00:00",
+      "checked_at": "2026-11-30T21:34:08.037627+00:00",
       "counts": {
         "captured": 0,
-        "missing_exact_archived_shots_contract": 4
+        "missing_exact_archived_shots_contract": 2
       },
       "state": "NO_NEW_ELIGIBLE_CONTRACTS"
     },

@@ -1,20 +1,20 @@
 {
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 4,
+      "events_with_observed_save_markets": 1,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "status": "SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 3,
+      "events_with_save_markets": 1,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 27
+      "unnamed_or_team_lines": 10
     },
     "Paddy Power": {
-      "events_with_any_market": 4,
+      "events_with_any_market": 1,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -56,40 +56,34 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 53,
+      "current_quotes": 166,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 4,
+    "matched": 1,
     "missing": [],
-    "requests": 7,
-    "rows": 366
+    "requests": 2,
+    "rows": 91
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945426": "2026-11-30T00:47:39Z",
-    "71945434": "2026-11-30T00:47:39Z",
-    "72221444": "2026-11-30T00:47:39Z",
-    "72478734": "2026-11-30T00:47:39Z"
+    "72221444": "2026-11-30T21:30:49Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 4,
-  "events_supported": 4,
-  "events_with_lines": 3,
-  "generated_at": "2026-11-30T00:47:39Z",
+  "events_selected": 1,
+  "events_supported": 1,
+  "events_with_lines": 1,
+  "generated_at": "2026-11-30T21:30:49Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "71945426": "public_card_unavailable",
-      "71945434": "browser_unavailable_after_three_pages",
-      "72221444": "public_card_unavailable",
-      "72478734": "public_card_unavailable"
+      "72221444": "public_card_unavailable"
     },
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-11-30T00:47:39Z",
+  "last_publication_at": "2026-11-30T21:30:49Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -97,22 +91,22 @@
     },
     "epl": {
       "selected": 1,
-      "with_prices": 0
+      "with_prices": 1
     },
     "la-liga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     },
     "ligue-1": {
       "selected": 0,
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 2,
-      "with_prices": 2
+      "selected": 0,
+      "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 137,
+  "market_inventory_rows_added": 37,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -151,57 +145,18 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 408,
-      "unmatched_or_unsupported_fixture": 270
+      "fixture_not_eligible": 558,
+      "unmatched_or_unsupported_fixture": 344
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
       {
-        "away": "AC Milan",
-        "event_id": "71945426",
-        "home": "Cagliari Calcio",
-        "market_polled_at": "2026-11-30T00:46:39.361173933Z",
-        "quote_count": 0,
-        "source_event_id": "203560084",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Getafe CF",
-        "event_id": "72478734",
-        "home": "Espanyol Barcelona",
-        "market_polled_at": "2026-11-30T00:46:40.255895871Z",
-        "quote_count": 0,
-        "source_event_id": "203561164",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
         "away": "Ipswich Town",
         "event_id": "72221444",
         "home": "Coventry City",
-        "market_polled_at": "2026-11-30T00:47:06.019227134Z",
+        "market_polled_at": "2026-11-30T21:28:43.104934784Z",
         "quote_count": 0,
         "source_event_id": "204331162",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Atalanta BC",
-        "event_id": "71945434",
-        "home": "US Lecce",
-        "market_polled_at": "2026-11-30T00:46:40.198105577Z",
-        "quote_count": 0,
-        "source_event_id": "203560073",
         "source_site": "com",
         "status": "NO_VERIFIED_GK_QUOTES",
         "verification_exclusions": {
@@ -215,30 +170,6 @@
       "fixtures": [
         {
           "accepted": 0,
-          "event_id": "71945434",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203560073"
-        },
-        {
-          "accepted": 0,
-          "event_id": "71945426",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203560084"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72478734",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "203561164"
-        },
-        {
-          "accepted": 0,
           "event_id": "72221444",
           "excluded": {
             "bet365_keeper_threshold_disputed_20261128": 1
@@ -250,50 +181,29 @@
       "verified_quotes": 0,
       "version": "moviodds_gk_atomic_v1"
     },
-    "market_count": 4,
-    "quote_count": 301,
-    "received_at": "2026-11-30T00:47:43.938359+00:00",
+    "market_count": 1,
+    "quote_count": 75,
+    "received_at": "2026-11-30T21:30:53.307345+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "OK"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": true,
+  "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 27,
-  "rows_observed": 27,
+  "rows_added": 10,
+  "rows_observed": 10,
   "selected_events": [
-    {
-      "away": "AC Milan",
-      "competition": "Italy - Serie A",
-      "home": "Cagliari Calcio",
-      "id": 71945426,
-      "kickoff_at": "2026-11-30T19:45:00Z"
-    },
-    {
-      "away": "Getafe CF",
-      "competition": "Spain - LaLiga",
-      "home": "Espanyol Barcelona",
-      "id": 72478734,
-      "kickoff_at": "2026-11-30T20:00:00Z"
-    },
     {
       "away": "Ipswich Town",
       "competition": "England - Premier League",
       "home": "Coventry City",
       "id": 72221444,
       "kickoff_at": "2026-12-01T20:00:00Z"
-    },
-    {
-      "away": "Atalanta BC",
-      "competition": "Italy - Serie A",
-      "home": "US Lecce",
-      "id": 71945434,
-      "kickoff_at": "2026-11-30T17:30:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 3
+  "three_way_events": 1
 }
