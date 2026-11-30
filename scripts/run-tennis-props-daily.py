@@ -18,7 +18,7 @@ import sys
 import tempfile
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
-from tennis_props_empty_scope import verified_empty
+from tennis_props_empty_scope import publish_empty_board, verified_empty
 from model_lifecycle import most_aces_suspended
 from tennis_pairing_consistency import ensure_props_board, verify_derived_board
 
@@ -752,6 +752,19 @@ def main() -> int:
         "Compute tennis props venue factors",
         fatal=True,
     )
+    # A bound empty capture still settles pending records. No model consumes a player baseline.
+    empty = verified_empty(ROOT, args.as_of, days_ahead=args.days_ahead)
+    if empty:
+        if not publish_empty_board(ROOT, args.as_of, args.days_ahead):
+            mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
+            return 1
+        ensure_props_board(ROOT, args.as_of, runner=run, days_ahead=args.days_ahead)
+        refresh_derived_ace_boards(args.as_of)
+        if verified_empty(ROOT, args.as_of, require_board=True, days_ahead=args.days_ahead) != empty:
+            mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
+            return 1
+        return finish_empty_scope(args.as_of)
+
     run(
         [sys.executable, str(ROOT / "scripts/tennis_props_current_history.py"),
          "--as-of", args.as_of, "--publish"],
@@ -782,9 +795,6 @@ def main() -> int:
         timeout_seconds=120,
     )
     refresh_derived_ace_boards(args.as_of)
-
-    if verified_empty(ROOT, args.as_of, require_board=True, days_ahead=args.days_ahead):
-        return finish_empty_scope(args.as_of)
 
     if not args.skip_hosted_sync:
         sync_hosted_captures(args.as_of, args.hosted_lookback_days)

@@ -73,8 +73,10 @@ def build(root: Path, target_day: str, previous: dict) -> tuple[str, dict]:
     earlier = set(previous.get('settled_ids') or [])
     current_stats = metrics(current, earlier)
     older_stats = metrics(older, set())
+    from tennis_props_empty_scope import confirmed_empty_report
+    empty = confirmed_empty_report(root, target_day, health)
     warning = []
-    if history.get('state') != 'CURRENT' or history.get('version') != VERSION or history.get('as_of') != target_day:
+    if not empty and (history.get('state') != 'CURRENT' or history.get('version') != VERSION or history.get('as_of') != target_day):
         warning.append('Player inputs have not passed today\'s freshness check.')
     try:
         generated = datetime.fromisoformat(str(report.get('generated_at') or '').replace('Z','+00:00'))
@@ -91,6 +93,8 @@ def build(root: Path, target_day: str, previous: dict) -> tuple[str, dict]:
 
     title = date.fromisoformat(target_day).strftime('%d %B %Y')
     lines = [f'PAPER ACE MODEL DAILY | {title}', 'ATP Aces Over v4 | paper only, no real stake', '']
+    if empty:
+        lines.extend(['No eligible props fixtures in the checked window.', ''])
     if warning:
         lines.extend(['DATA CHECK: '+ ' '.join(warning), 'Figures below are the last recorded evidence, not a fresh betting signal.', ''])
     lines.extend([

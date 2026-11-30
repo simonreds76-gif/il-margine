@@ -94,8 +94,10 @@ def prepare(root: Path, now: datetime, previous: dict) -> tuple[list[tuple[str, 
     # an old report as fresh just to satisfy an alert gate.
     history = read_json(root/'data/tennis-props/player-history-status.json')
     health = read_json(root/'data/tennis-props/pipeline-health.json')
+    from tennis_props_empty_scope import STATE, confirmed_empty_report
+    proof = confirmed_empty_report(root, target_day, health, now)
     warnings = []
-    if history.get('state') != 'CURRENT' or history.get('version') != VERSION or history.get('as_of') != target_day:
+    if not proof and (history.get('state') != 'CURRENT' or history.get('version') != VERSION or history.get('as_of') != target_day):
         warnings.append("Player inputs have not passed today's freshness check.")
     if (health.get('as_of') != target_day or health.get('structural_error')
             or health.get('state') in {None, 'CORE_RUN_IN_PROGRESS', 'CORE_RUN_FAILED',
@@ -125,10 +127,8 @@ def prepare(root: Path, now: datetime, previous: dict) -> tuple[list[tuple[str, 
     stats = metrics([r for r in rows if r.get('history_version') == VERSION and r.get('model_sha256') == model_hash], set())
     if stats['invalid_paper']:
         return [], dict(status, state='BLOCKED_DATA_CHECK', warnings=['Some settled v4 selections have incomplete results.'])
-    from tennis_props_empty_scope import STATE, verified_empty
     if health.get('state') == STATE:
-        proof = verified_empty(root, target_day, now=now, require_board=True)
-        if not proof or proof != health.get('empty_scope'):
+        if not proof:
             return [], dict(status, state='BLOCKED_DATA_CHECK', warnings=['Empty-schedule evidence is stale or changed.'])
         return [], dict(status, state=STATE, empty_scope=proof)
     record = ('Current model record: no settled paper selections yet.' if stats['roi'] is None else

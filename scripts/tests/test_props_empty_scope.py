@@ -106,6 +106,37 @@ class EmptyScopeTest(unittest.TestCase):
             with self.subTest(field=field), patch.dict(self.board,{field:bad}):
                 self.assertIsNone(self.proof(require_board=True))
 
+    def test_stale_history_only_allowed_with_independently_verified_empty_board(self):
+        self.board.update(player_history_current=False, verified_empty_without_history=True)
+        self.assertIsNotNone(self.proof(require_board=True))
+        for field,bad in [('expected_fixtures',1),('coverage','PARTIAL_QUARANTINE'),('actual_sides',1)]:
+            with patch.dict(self.board,{field:bad}):
+                self.assertIsNone(self.proof(require_board=True))
+        self.receipt['sources']['A']['status']='SOURCE_FAILED'
+        self.assertIsNone(self.proof(require_board=True))
+
+    def test_empty_report_must_match_rechecked_proof(self):
+        from tennis_props_empty_scope import STATE, confirmed_empty_report
+        report=dict(as_of=self.day, state=STATE, structural_error=False, empty_scope=self.proof(require_board=True))
+        self.assertTrue(confirmed_empty_report(self.root,self.day,report,self.now))
+        report['empty_scope']={}
+        self.assertIsNone(confirmed_empty_report(self.root,self.day,report,self.now))
+
+    def test_empty_board_preserves_schema_and_never_clears_on_changed_evidence(self):
+        from tennis_props_empty_scope import BOARD, publish_empty_board
+        path=self.root/BOARD
+        header="tour,player_id,opponent_id,generation_date,projected_aces,projected_dfs,history_as_of,history_fingerprint,scheduled_date"
+        original=header+"\nATP,1,2,date,3,2,date,hash,date\n"
+        path.write_text(original)
+        proof={"state":"verified"}
+        with patch("tennis_props_empty_scope.verified_empty",side_effect=[proof,None]):
+            with self.assertRaises(ValueError):
+                publish_empty_board(self.root,self.day)
+        self.assertEqual(path.read_text(),original)
+        with patch("tennis_props_empty_scope.verified_empty",return_value=proof):
+            self.assertTrue(publish_empty_board(self.root,self.day))
+        self.assertEqual(path.read_text().splitlines(),[header])
+
     def test_old_changed_missing_extraction(self):
         data=json.loads(self.extract.read_text())
         for field,value in [('state','EXTRACTING'),('completed_at','2026-11-22T10:00:00Z'),('exports',{})]:

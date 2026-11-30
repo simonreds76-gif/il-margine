@@ -208,7 +208,7 @@ def build_health(
     structural_error = False
     from tennis_props_empty_scope import verified_empty, STATE as empty_state
     empty_scope = None
-    if not line_rows and baseline_directory is None and current_history and current_history['state'] == 'CURRENT':
+    if not line_rows and baseline_directory is None:
         empty_scope = verified_empty(ROOT, as_of, now=now_utc, require_board=True)
     if empty_scope:
         state = break_state = empty_state
@@ -269,7 +269,7 @@ def build_health(
             structural_error = True
             actionable_shadow = actionable_public = 0
             if break_line_rows: break_state = 'PIPELINE_UNHEALTHY'
-    if current_history is not None and current_history['state'] != 'CURRENT':
+    if not empty_scope and current_history is not None and current_history['state'] != 'CURRENT':
         state = 'PLAYER_HISTORY_BLOCKED'
         structural_error = True
         actionable_shadow = actionable_public = 0
@@ -277,6 +277,7 @@ def build_health(
     return {
         "empty_scope": empty_scope,
         "player_history": current_history,
+        "player_history_required": not bool(empty_scope),
         "fixture_quarantine": quarantine,
         "generated_at": now_utc.isoformat(timespec="seconds"),
         "as_of": as_of,

@@ -157,10 +157,16 @@ def board_state(root, as_of, *, expected=None, database=DATABASE, days_ahead=3):
         r.get('history_version') == history['version'] and r.get('history_as_of') == as_of
         and r.get('history_fingerprint') == history['output_hashes']['player-props-baseline.csv']
         for r in rows))
-    return {'state': 'CURRENT' if fresh and dated and history_current and not missing and not extra else 'REBUILD_REQUIRED',
+    empty_proof = None
+    if not history_current and fresh and not (expected or quarantined or rows):
+        from tennis_props_empty_scope import empty_csv, verified_empty
+        if empty_csv(path, {"tour", "player_id", "opponent_id", "generation_date"}):
+            empty_proof = verified_empty(root, as_of, days_ahead=days_ahead)
+    return {'state': 'CURRENT' if fresh and dated and (history_current or empty_proof) and not missing and not extra else 'REBUILD_REQUIRED',
             'as_of': as_of, 'expected_fixtures': len(expected), 'expected_sides': sum(want.values()),
             'actual_sides': len(rows), 'quarantined_fixtures': quarantined,
             'coverage': 'PARTIAL_QUARANTINE' if quarantined else 'COMPLETE',
+            'verified_empty_without_history': bool(empty_proof),
             'player_history_current': history_current, 'missing_sides': missing, 'unexpected_sides': extra,
             'board_after_exports': fresh, 'generation_date_current': dated, 'native_epoch': epoch,
             'board_sha256': sha(path) if path.exists() else None}
@@ -183,7 +189,8 @@ def _resolve_verified_board_recovery(root, verified):
         return
     if not (verified.get('state') == 'CURRENT' and verified.get('board_sha256')
             and verified.get('board_after_exports') and verified.get('generation_date_current')
-            and verified.get('player_history_current') and verified.get('native_epoch')
+            and (verified.get('player_history_current') or verified.get('verified_empty_without_history'))
+            and verified.get('native_epoch')
             and not verified.get('missing_sides') and not verified.get('unexpected_sides')):
         return
     token = begin(root, label, script, 600)
@@ -204,7 +211,8 @@ def ensure_props_board(root, as_of, runner=None, *, days_ahead=3):
     try:
         before = board_state(root, as_of, days_ahead=days_ahead)
         rebuilt = before['state'] != 'CURRENT'
-        if rebuilt:
+        from tennis_props_empty_scope import publish_empty_board
+        if rebuilt and not publish_empty_board(root, as_of, days_ahead):
             command = [sys.executable, str(root / 'scripts/build-tennis-props-board.py'),
                        '--as-of', as_of, '--days-ahead', str(days_ahead)]
             if runner is None:
@@ -218,7 +226,7 @@ def ensure_props_board(root, as_of, runner=None, *, days_ahead=3):
             raise ValueError('projection_recovery_incomplete')
         after.update(rebuilt=rebuilt, checked_at=datetime.now(timezone.utc).isoformat())
         atomic(status_path, after)
-        if not rebuilt:
+        if not rebuilt or after.get('verified_empty_without_history'):
             _resolve_verified_board_recovery(root, after)
         return after
     except Exception as exc:
