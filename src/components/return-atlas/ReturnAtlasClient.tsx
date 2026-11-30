@@ -9,6 +9,7 @@ import challenger from "@/data/challenger-atlas-release.json";
 import "@/app/return-atlas/return-atlas-consistency.css";
 import "@/app/return-atlas/tour-controls.css";
 
+const prettyDay = (iso:string) => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
 const tours = [
   {id:"atp", label:"ATP", note:"Main tour & Slams"},
   {id:"challenger", label:"Challenger", note:"Challenger Tour"},
@@ -30,6 +31,7 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
   const [ready,setReady] = useState(false);
   const [attempt,setAttempt] = useState(0);
   const [error,setError] = useState(false);
+  const [playerCount,setPlayerCount] = useState(0);
   const [summary,setSummary] = useState("");
   useEffect(() => {
     const sync = () => setTour(locationTour());
@@ -74,7 +76,8 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
       const n=data.metadata.matches.toLocaleString("en-GB");
       const total = Object.values(data.metadata.coverage as Record<string,{archive_completed_main_draw_matches:number}>)
         .reduce((sum,row)=>sum+row.archive_completed_main_draw_matches,0);
-      setSummary(n+" / "+total.toLocaleString("en-GB")+" completed matches priced · "+data.metadata.players.toLocaleString("en-GB")+" players");
+      setSummary(n+" of "+total.toLocaleString("en-GB")+" matches priced ("+(100*data.metadata.matches/total).toFixed(1)+"%)");
+      setPlayerCount(data.metadata.players);
     }
     void load().catch(()=>{if(!controller.signal.aborted)setError(true)});
     return ()=>{controller.abort();dispose?.()};
@@ -86,11 +89,11 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
         <span>{t.label}</span>
       </label>)}</fieldset>
     <p className="tc-sample" role="status"><strong className="tc-sample__tour">{tour==="combined"?"ATP + Challenger":tours.find(t=>t.id===tour)?.label}</strong>
-      <span className="tc-sample__detail"> · {error ? "Archive unavailable" : summary || "Loading records…"}</span></p></div>
+      <span className="tc-sample__detail"> · {error ? "Archive unavailable" : summary || "Loading records…"}</span>{summary && <span className="tc-players">{playerCount.toLocaleString("en-GB")} players</span>}</p></div>
     {error && <div role="alert">The selected archive couldn’t load. <button type="button" onClick={()=>setAttempt(x=>x+1)}>Try again</button></div>}
     {summary && !error && <p className="atlas-sample-dates">
-      {tour!=="challenger" && <>Latest ATP odds {atpRelease.through}. </>}
-      {tour!=="atp" && <>Latest Challenger odds {challenger.through}. Challenger results through {challenger.resultsThrough}. </>}
+      {tour!=="challenger" && <>ATP priced through {prettyDay(atpRelease.through)}. </>}
+      {tour!=="atp" && <>Challenger priced through {prettyDay(challenger.through)}{challenger.through===challenger.resultsThrough?" (same as results)":", results through "+prettyDay(challenger.resultsThrough)}. </>}
       2021 uses opening odds. Later seasons use recorded pre-match odds.
     </p>}
     <div ref={root} hidden={error}/>

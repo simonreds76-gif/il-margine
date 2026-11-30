@@ -58,3 +58,12 @@
 }
 
 .return-atlas .atlas-sample-dates {color:#aebdc9;font-size:12px;line-height:1.6;margin:0 0 16px;}
+
+.return-atlas .tc-players { white-space:nowrap; }
+.return-atlas .tc-players::before { content:" · "; }
+@media(max-width:540px) {
+  .public-site .return-atlas .workspace > .section-heading { align-items:baseline; gap:8px; flex-wrap:wrap; }
+  .public-site .return-atlas .workspace > .section-heading h2 { white-space:nowrap; }
+  .public-site .return-atlas .workspace > .section-heading p { flex-shrink:1; margin:0; font-size:11px; }
+  .return-atlas .tc-players { display:inline-block; }
+}

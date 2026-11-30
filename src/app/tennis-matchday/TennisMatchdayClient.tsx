@@ -34,7 +34,7 @@ function recentForm(player: FixturePlayer) {
 
 function FormDots({ player }: { player: FixturePlayer }) {
   const form = recentForm(player);
-  return <span className={styles.form} aria-hidden="true" title="Latest recorded results, newest first">{form.map(m => <i key={m.id} data-w={m.winner} />)}</span>;
+  return <span className={styles.form} aria-hidden="true" title={form.length?"Latest recorded results, newest first. Filled is a win, hollow is a loss.":"Recent results unavailable"}>{!form.length && "—"}{form.map(m => <i key={m.id} data-w={m.winner} />)}</span>;
 }
 
 function DecimalPrice({ value }: { value: number | undefined }) {
@@ -124,7 +124,7 @@ function MatchPanel({ fixture: f, now }: { fixture: TennisFixture; now: Date }) 
     </section>
     {(f.href || f.players.every(p => p.id)) && <div className={styles.links}>
       {f.href && <Link href={f.href} prefetch={false}>Explore this H2H<Icon name="arrow" /></Link>}
-      {f.players.every(p => p.id) && <Link href={atlasResearchHref(f.players[0].id, f.players[1].id)} prefetch={false}><Icon name="record" />Player returns</Link>}
+      {f.players.every(p => p.id) && <Link href={atlasResearchHref(f.players[0].id, f.players[1].id)+(f.tour==="Challenger"?"&tour=challenger":"")} prefetch={false}><Icon name="record" />{f.tour==="Challenger"?"Challenger player returns":"Player returns"}</Link>}
     </div>}
     {f.priced >= 5 && <details className={styles.returns}>
       <summary>Hypothetical past returns · {f.priced} priced meetings</summary>
@@ -153,7 +153,7 @@ function FixtureRow({ fixture: f, now, showEvent }: { fixture: TennisFixture; no
         {f.players.map((p, i) => <span key={i} className={styles.line}><span className={styles.name}>{p.name}</span><FormDots player={p} /><DecimalPrice value={quote?.odds[i]} /></span>)}
         {showEvent && <span className={styles.eventLine}><TourMark tour={f.tour} /><Flag country={countryOf(f)} /><span>{event.displayName}{round ? ` · ${round}` : ''}</span><Surface surface={event.surface} /></span>}
       </span>
-      <span className={styles.h2h}>{f.meetings !== null && f.meetings > 0 && <><strong>{f.wins?.[0]}–{f.wins?.[1]}</strong>H2H</>}</span>
+      <span className={styles.h2h} title={f.h2hStatus==='none'?'No previous verified meeting':f.meetings?'Recorded meetings':'Meeting history unavailable'}>{f.meetings !== null && f.meetings > 0 ? <><strong>{f.wins?.[0]}–{f.wins?.[1]}</strong>H2H</> : f.h2hStatus==='none' ? "0–0" : "—"}</span>
       <span className={styles.chev}><Icon name="chevron" /></span>
       <span className="sr-only">{formText} {open ? 'Close' : 'Open'} recent results and head-to-head.</span>
     </button>
