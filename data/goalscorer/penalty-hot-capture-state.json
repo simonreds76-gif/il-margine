@@ -273,10 +273,10 @@
     "5803006": "2026-11-29",
     "5803007": "2026-11-29",
     "5795528": "2026-11-30",
-    "5795526": "2026-11-29",
-    "5795527": "2026-11-29",
-    "5795529": "2026-11-29",
-    "5795534": "2026-11-29",
+    "5795526": "2026-11-30",
+    "5795527": "2026-11-30",
+    "5795529": "2026-11-30",
+    "5795534": "2026-11-30",
     "5795525": "2026-11-29",
     "5868150": "2026-11-30",
     "5868143": "2026-11-29",
@@ -289,17 +289,12 @@
     "5881235": "2026-11-29",
     "5881237": "2026-11-29",
     "5881233": "2026-11-29",
-    "5803001": "2026-11-29",
+    "5803001": "2026-11-30",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-30T16:23:49.507445+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "5803008",
-      "reason": "penalty_event_shotmap_disagreement"
-    }
-  ],
+  "updated_at": "2026-11-30T16:38:33.448242+00:00",
+  "checked_this_run": 5,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -13309,7 +13304,7 @@
           "shortName": "Newcastle"
         },
         "status": {
-          "utcTime": "2026-11-29T14:05:00.000Z",
+          "utcTime": "2026-11-29T14:05:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:05:16",
             "secondHalfStarted": "29.11.2026 16:09:29"
@@ -13332,10 +13327,10 @@
       "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T16:23:51.404820+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-30T16:38:33.448242+00:00",
+      "attempts": 2,
       "reason": "penalties_verified",
-      "verified_at": "2026-11-29T16:23:51.404820+00:00",
+      "verified_at": "2026-11-30T16:38:33.448242+00:00",
       "penalty_count": 1,
       "next_attempt": ""
     },
@@ -13356,7 +13351,7 @@
           "shortName": "Hull"
         },
         "status": {
-          "utcTime": "2026-11-29T14:05:00.000Z",
+          "utcTime": "2026-11-29T14:05:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:05:41",
             "secondHalfStarted": "29.11.2026 16:09:31"
@@ -13379,10 +13374,10 @@
       "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T16:23:51.404820+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-30T16:38:33.448242+00:00",
+      "attempts": 2,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-11-29T16:23:51.404820+00:00",
+      "verified_at": "2026-11-30T16:38:33.448242+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -13405,7 +13400,7 @@
           "shortName": "Bournemouth"
         },
         "status": {
-          "utcTime": "2026-11-29T14:05:00.000Z",
+          "utcTime": "2026-11-29T14:05:00+00:00",
           "numberOfAwayRedCards": 1,
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:06:09",
@@ -13429,10 +13424,10 @@
       "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T16:23:51.404820+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-30T16:38:33.448242+00:00",
+      "attempts": 2,
       "reason": "penalties_verified",
-      "verified_at": "2026-11-29T16:23:51.404820+00:00",
+      "verified_at": "2026-11-30T16:38:33.448242+00:00",
       "penalty_count": 1,
       "next_attempt": ""
     },
@@ -13454,7 +13449,7 @@
           "shortName": "Tottenham"
         },
         "status": {
-          "utcTime": "2026-11-29T14:05:00.000Z",
+          "utcTime": "2026-11-29T14:05:00+00:00",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:05:10",
@@ -13478,10 +13473,10 @@
       "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T16:23:51.404820+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-30T16:38:33.448242+00:00",
+      "attempts": 2,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-11-29T16:23:51.404820+00:00",
+      "verified_at": "2026-11-30T16:38:33.448242+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -13778,7 +13773,7 @@
           "name": "Napoli"
         },
         "status": {
-          "utcTime": "2026-11-29T14:00:00+00:00",
+          "utcTime": "2026-11-29T14:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:00:38",
             "secondHalfStarted": "29.11.2026 16:00:58"
@@ -14065,7 +14060,7 @@
           "name": "Marseille"
         },
         "status": {
-          "utcTime": "2026-11-29T14:00:00.000Z",
+          "utcTime": "2026-11-29T14:00:00+00:00",
           "numberOfHomeRedCards": 1,
           "halfs": {
             "firstHalfStarted": "29.11.2026 15:02:01",
@@ -14089,10 +14084,10 @@
       "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T16:23:51.404820+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-11-30T16:38:33.448242+00:00",
+      "attempts": 2,
       "reason": "penalties_verified",
-      "verified_at": "2026-11-29T16:23:51.404820+00:00",
+      "verified_at": "2026-11-30T16:38:33.448242+00:00",
       "penalty_count": 1,
       "next_attempt": ""
     },
@@ -14112,7 +14107,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00+00:00",
+          "utcTime": "2026-11-29T16:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14819,7 +14814,7 @@
     },
     "20261124": {
       "ok": true,
-      "checked_at": "2026-11-30T11:23:44.024681+00:00",
+      "checked_at": "2026-11-30T16:38:33.448242+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14881,7 +14876,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-30T16:23:49.507445+00:00",
+      "checked_at": "2026-11-30T16:38:33.448242+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14909,7 +14904,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-11-30T16:23:49.507445+00:00",
+      "checked_at": "2026-11-30T16:38:33.448242+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
