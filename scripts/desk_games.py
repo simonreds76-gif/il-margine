@@ -170,6 +170,13 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
         k: v for k, v in opening_book.items() if datetime.fromisoformat(v["start"]) + timedelta(days=7) > now
     }
     history = {k:v for k,v in last.get("desk_windows",{}).items() if datetime.fromisoformat(v["start"]) > now}
+    # Fresh baselines after a held or absent rescheduled line; never bridge uncertain play.
+    guarded = {r["fixture"] for r in state.get("listings", {}).values()
+               if state["guards"][r["fixture"]].get("needs_check")}
+    if guarded:
+        old_open = {(r["id"], r["fixture"], r["start"]) for r in last.get("events", {}).values()}
+        history = {k:v for k,v in history.items() if k.split("|",3)[1] not in guarded or
+                   tuple(k.split("|",3)[:3]) in old_open and k.split("|",3)[1] not in blocked}
     # Retain issued identities across gaps, temporary withdrawals and pre-start reschedules.
     issued = {k:t for k,t in last.get("desk_issued",{}).items() if datetime.fromisoformat(t) + timedelta(days=7) > now}
     # Grandfather existing signals on migration. New early board moves never consume a late alert.
@@ -181,7 +188,7 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
     if previous_matches is None:
         previous_matches = seed_match_alerts(last)
     match_issued = dict(previous_matches)
-    for row in state["events"].values():
+    for row in state.get("listings", state["events"]).values():
         fixture = row["fixture"]
         if fixture in match_issued and datetime.fromisoformat(match_issued[fixture]) + timedelta(days=7) > now:
             if datetime.fromisoformat(row["start"])>datetime.fromisoformat(match_issued[fixture]):
@@ -203,6 +210,8 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
         for code, pair in pairs(row):
             k = "|".join((eid, row["fixture"], row["start"], code))
             old = history.get(k)
+            if row.get("verified_until") and old and old["last"][0] != last.get("observed"):
+                old = None
             prices = pair["prices"]
             limit = market_limit(row, pair)
             point = [current["observed"], *prices, limit]
@@ -256,6 +265,8 @@ def compare(last, current, state, blocked, *, opening_book=_USE_SAVED_FIRSTS):
                             new_p=p,move_pp=round(100*(p-old_p),6),both_shortened=prices[1-i]<old_other,
                             result="Pending",profit=None,score=None,market=pair["market"],contract=code,side=i,
                             selection=pair["labels"][i],opposite=pair["labels"][1-i])
+                if row.get("verified_until"):
+                    move["verified_until"] = row["verified_until"]
                 if code != "winner":
                     move["line"] = -pair["line"] if i and pair["market"]=="spreads" else pair["line"]
                 if "reported_market_max" in pair:

@@ -164,7 +164,7 @@ def roundup_text(moves, observed):
 def deliver(batch, store, *, now, get_chat=private_chat, send=telegram, dispatch_clock=None):
     stamp=batch["observed"]
     seen=instant(stamp)
-    rows=[m for m in batch["moves"] if instant(m["start"])>now]
+    rows=[m for m in batch["moves"] if instant(m.get("verified_until") or m["start"])>now]
     if not rows or now<seen or now-seen>timedelta(minutes=2):
         return "quiet"
     key="drop-deliveries-v2/"+object_key(stamp)
@@ -177,7 +177,7 @@ def deliver(batch, store, *, now, get_chat=private_chat, send=telegram, dispatch
     if dispatch_clock is not None:
         # Cover the reservation write and Telegram request near a scheduled start.
         now = dispatch_clock()
-        rows = [m for m in rows if instant(m["start"]) > now + timedelta(seconds=40)]
+        rows = [m for m in rows if instant(m.get("verified_until") or m["start"]) > now + timedelta(seconds=40)]
         if not rows or now < seen or now - seen > timedelta(minutes=2):
             return "quiet"
     text=roundup_text(rows,stamp)
