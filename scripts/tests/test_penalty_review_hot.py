@@ -5,6 +5,7 @@ from unittest.mock import Mock,patch
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from penalty_review_hot import merge_rows,notify,select_due,validate_payload,run,exact_match_payload
+from penalty_review_hot import MATCH_PROOF_VERSION, record_dispute, coverage_failure, roster_identities
 from datetime import datetime,timezone,timedelta
 import copy,json,tempfile,contextlib,io
 
@@ -134,7 +135,7 @@ class CoverageTests(unittest.TestCase):
         f={**fixture(1),'next_attempt':(now+timedelta(hours=1)).isoformat()}
         blocked=dict(f,reason='unresolved_player_timeline')
         unrelated=dict(f,reason='TimeoutError')
-        retried=dict(blocked,proof_version=2)
+        retried=dict(blocked,proof_version=MATCH_PROOF_VERSION)
         self.assertEqual([mid for mid,_ in select_due({'new':blocked,'other':unrelated,'retried':retried},now)],['new'])
 
     def test_retry_backoff_and_future_matches(self):
@@ -155,12 +156,26 @@ class CoverageTests(unittest.TestCase):
                 fs={str(i):{**fixture(i,'2026-10-24T12:00:00Z'),'state':'verified','verified_at':'2026-10-24T19:00:00+00:00','first_seen':'2026-10-23T12:00:00+00:00'} for i in range(1,18)}
                 statepath.write_text(json.dumps({'fixtures':fs,'discovery':{}}),encoding='utf-8')
             p=payload();p['props']['pageProps']['general']['matchTimeUTCDate']=f['match']['status']['utcTime']
+            if mode in ('mixed','shared'):
+                fs={str(i):dict(f,match=dict(f['match'],id=i)) for i in range(1,5)}
+                statepath.write_text(json.dumps({'fixtures':fs,'discovery':{}}),encoding='utf8')
             if mode=='empty':p['props']['pageProps']['content']['shotmap']['shots']=[]
             if mode=='unknown':p['props']['pageProps']['content']['shotmap']['shots'][0].update(situation='Penalty',playerId=7,fullName='Player')
             def build(league,dates,health):
                 health.update(complete=True,matches_checked=1)
                 return [{**row(1),'event_evidence':[{'match_id':'1','source_event_id':'1'}]}] if mode=='unknown' else []
             fetch=Mock(return_value={'leagues':[]})
+            if mode in ('mixed','shared'):
+                def fetch_mixed(url,params):
+                    if 'matchId' not in params:
+                        return {'leagues':[]}
+                    mid=params['matchId']
+                    detail=copy.deepcopy(p['props']['pageProps'])
+                    detail['general']['matchId']=mid
+                    if mid <= (3 if mode=='shared' else 1):
+                        detail['header']['status']['scoreStr']='2 - 0'
+                    return detail
+                fetch.side_effect=fetch_mixed
             if mode=='equivalent_time':
                 f=fixture(1,'2026-10-25T12:00:00+00:00');f.update(state='verified',verified_at='2026-10-25T19:30:00+00:00')
                 statepath.write_text(json.dumps({'fixtures':{'1':f},'discovery':{}}),encoding='utf-8')
@@ -217,6 +232,105 @@ class CoverageTests(unittest.TestCase):
         state,queue=self.scenario('unknown')
         self.assertEqual(state['fixtures']['1']['reason'],'unresolved_player_timeline')
         self.assertEqual(state['coverage']['stalled'],1)
-        self.assertTrue(queue['rows'])
+        self.assertEqual(queue['rows'],[row(1)])
+        self.assertEqual(state['coverage']['evidence_review'],1)
+        self.assertEqual(state['coverage']['operational_stalled'],0)
+        self.assertIsNone(coverage_failure(state['coverage']))
+
+    def test_dispute_preserves_the_review_and_other_fixtures_finish(self):
+        for mode,disputes in [('mixed',1),('shared',3)]:
+            with self.subTest(mode=mode):
+                state,queue=self.scenario(mode)
+                self.assertEqual(state['coverage']['verified'],4-disputes)
+                self.assertEqual(state['coverage']['evidence_review'],disputes)
+                self.assertEqual(state['fixtures']['4']['state'],'verified')
+                self.assertEqual(queue['rows'],[row(1)])
+                self.assertEqual(bool(coverage_failure(state['coverage'])),disputes==3)
+
+    def test_dispute_retries_are_bounded_and_keep_the_original_time(self):
+        now=datetime(2026,11,30,20,tzinfo=timezone.utc)
+        f=fixture()
+        warnings=io.StringIO()
+        with contextlib.redirect_stdout(warnings):
+            for hours in [1,2,4,6,6]:
+                delay=record_dispute(f,'unresolved_player_timeline',now)
+                self.assertEqual(delay,timedelta(hours=hours))
+                now+=delay
+        self.assertEqual(warnings.getvalue().count('::warning::'),1)
+        self.assertEqual(f['evidence_case']['first_observed'],'2026-11-30T20:00:00+00:00')
+        self.assertEqual(f['evidence_case']['attempts'],5)
+
+    def test_disputed_old_row_is_held_and_unrelated_verified_row_can_alert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            path=root/'data/goalscorer/penalty-hot-capture-state.json'
+            path.parent.mkdir(parents=True)
+            path.write_text(json.dumps({'fixtures':{'1':{'state':'pending'},'2':{'state':'verified'}}}),encoding='utf8')
+            alerts=SimpleNamespace(DEFAULT_ALERT_STATE=Path('state.json'),REVIEW_FILES=[],
+                load_alert_state=Mock(return_value={'items':{}}),load_reviews=Mock(return_value={}),
+                previous_rows=Mock(return_value=[]),current_rows=Mock(return_value=[row(1),row(2)]),
+                priority_hierarchy_teams=Mock(return_value={}),new_actionable_rows=Mock(return_value=[]))
+            with patch('penalty_review_hot.load',return_value=alerts):
+                notify(root,dry_run=True)
+            self.assertEqual(alerts.new_actionable_rows.call_args.args[0],[row(2)])
+
+
+class RosterIdentityTests(unittest.TestCase):
+    def setUp(self):
+        self.p=payload()
+        content=self.p['props']['pageProps']['content']
+        self.team={'id':10,'starters':[dict(id=i,name=f'Player {i}') for i in range(1,12)],
+                   'subs':[dict(id=20,name='Reserve')]}
+        content['lineup']={'lineupType':'standard','homeTeam':self.team}
+        self.rows=[{'primary_pre_match':'Full Name Jr','primary_on_pitch_at_penalty':'Unknown - missing or ambiguous player',
+                    'event_evidence':[{'source_event_id':'1'}]}]
+        self.audit={'generated_at':'2026-09-01T10:00:00Z','rows':[dict(status='present',fotmob_team_id=10,player='Full Name Jr',matched_squad_name='Full Name')]}
+        self.review=SimpleNamespace(_event_name=lambda s:(s or '').lower(),PENALTY_TEAM_PLAYER_IDENTITIES={},PENALTY_PLAYER_IDENTITIES={})
+        self.people=[{'id':72,'name':'Full Name'}]
+        groups=[{'title':'midfielders','members':self.people}]
+        groups.extend({'title':position,'members':[{'id':i,'name':'Other '+position}]}
+                      for i,position in enumerate(('keepers','defenders','attackers'),100))
+        self.fetch=Mock(return_value={'details':{'id':10},'squad':{'squad':groups}})
+        self.cache={}
+
+    def resolve(self):
+        return roster_identities(self.rows,self.p,self.audit,self.review,self.fetch,self.cache)
+
+    def test_club_and_full_identity_proof_is_cached_for_this_run(self):
+        for _ in range(2):
+            self.assertEqual(self.resolve(),{('10','full name jr'):'72'})
+        self.fetch.assert_called_once()
+
+    def test_two_different_roster_ids_with_same_name_remain_unknown(self):
+        self.people.append({'id':73,'name':'Full Name'})
+        self.assertEqual(self.resolve(),{})
+
+    def test_conflicting_team_sheet_or_registered_id_remains_unknown(self):
+        self.review.PENALTY_PLAYER_IDENTITIES['full name jr']='73'
+        self.assertEqual(self.resolve(),{})
+        self.review.PENALTY_PLAYER_IDENTITIES.clear()
+        self.team['subs'][0]['name']='Full Name'
+        self.assertEqual(self.resolve(),{})
+
+    def test_absence_requires_complete_squad_and_dated_club_evidence(self):
+        self.audit['generated_at']='2026-11-01T10:00:00Z'
+        self.assertEqual(self.resolve(),{})
+        self.audit['generated_at']='malformed'
+        self.assertEqual(self.resolve(),{})
+        self.audit['generated_at']='2026-09-01T10:00:00Z'
+        self.team['starters'].pop()
+        self.assertEqual(self.resolve(),{})
+        self.fetch.assert_not_called()
+
+    def test_partial_roster_cannot_establish_uniqueness(self):
+        self.fetch.return_value['squad']['squad'].pop()
+        self.assertEqual(self.resolve(),{})
+
+    def test_wrong_club_or_unavailable_roster_cannot_verify(self):
+        for response in [None,{'details':{'id':11}}]:
+            with self.subTest(response=response):
+                self.cache.clear()
+                self.fetch.return_value=response
+                self.assertEqual(self.resolve(),{})
 
 if __name__=='__main__':unittest.main()
