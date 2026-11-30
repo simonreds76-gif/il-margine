@@ -435,8 +435,11 @@
   .public-site .return-atlas .tc-mark { opacity: 1; }
 }
 
-.public-site .return-atlas .profit-plot [data-chart-point] {
-  r: 7px; fill: #f5fff9; stroke: #14251f; stroke-width: 2px;
+.public-site .return-atlas .profit-canvas { position: relative; min-width: 0; min-height: 0; }
+.public-site .return-atlas .profit-canvas svg { display: block; }
+.public-site .return-atlas .profit-canvas [data-chart-point] {
+  position: absolute; width: 10px; height: 10px; border: 2px solid #14251f; border-radius: 50%;
+  background: #f5fff9; transform: translate(-50%, -50%); pointer-events: none;
 }
 .public-site .return-atlas .profit-plot [data-chart-cursor] { stroke: #e7f2ed; opacity: .55; }
 .public-site .return-atlas .ra-sort-compact { display: none; }
