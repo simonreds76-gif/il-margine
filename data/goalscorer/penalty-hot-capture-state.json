@@ -292,14 +292,9 @@
     "5803001": "2026-11-29",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-30T11:23:44.024681+00:00",
-  "checked_this_run": 5,
-  "errors": [
-    {
-      "match_id": "5803008",
-      "reason": "penalty_event_shotmap_disagreement"
-    }
-  ],
+  "updated_at": "2026-11-30T11:53:34.451237+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14839,8 +14834,8 @@
       "missing_known_ids": []
     },
     "20261127": {
-      "ok": true,
-      "checked_at": "2026-11-29T22:53:45.939202+00:00",
+      "ok": false,
+      "checked_at": "2026-11-30T11:53:34.451237+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -14849,7 +14844,8 @@
         "5868146",
         "5881241"
       ],
-      "missing_known_ids": []
+      "missing_known_ids": [],
+      "reason": "HTTPError"
     },
     "20261128": {
       "ok": true,
@@ -14880,8 +14876,8 @@
       "missing_known_ids": []
     },
     "20261129": {
-      "ok": true,
-      "checked_at": "2026-11-30T11:23:44.024681+00:00",
+      "ok": false,
+      "checked_at": "2026-11-30T11:53:34.451237+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14905,18 +14901,20 @@
         "5881235",
         "5881237"
       ],
-      "missing_known_ids": []
+      "missing_known_ids": [],
+      "reason": "HTTPError"
     },
     "20261130": {
-      "ok": true,
-      "checked_at": "2026-11-30T11:23:44.024681+00:00",
+      "ok": false,
+      "checked_at": "2026-11-30T11:53:34.451237+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
         "5749765",
         "5868145"
       ],
-      "missing_known_ids": []
+      "missing_known_ids": [],
+      "reason": "HTTPError"
     }
   },
   "coverage": {
@@ -14928,6 +14926,10 @@
     "overdue": 0,
     "stalled": 0,
     "excluded": 0,
-    "failed_discovery_days": []
+    "failed_discovery_days": [
+      "20261127",
+      "20261129",
+      "20261130"
+    ]
   }
 }
