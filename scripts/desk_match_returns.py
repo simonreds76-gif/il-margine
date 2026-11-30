@@ -9,7 +9,7 @@ from uuid import uuid4
 import requests
 
 from desk_closing import CLOSE, display, display_key
-from desk_games import match_rank
+from desk_games import alert_crossing, match_rank
 from desk_paper_returns import BASE, RETIREMENT_RULE, alert_grade, circuit, selection_key, summary
 from pinnradar_tennis import Store, utc
 from price_drop_watch import START
@@ -55,6 +55,22 @@ class ReportingStore(Store):
                 or path in (BASE+"/rolling-cache-v2.json",BASE+"/rolling-30-v2/atp.json")):
             self.writes[path] = copy.deepcopy(data)
         return ok
+
+
+def opening_counts(tickets, replay):
+    """Count one confirmed alert per fixture, including pending results and unmeasured alerts."""
+    measured = over_four = 0
+    for t in tickets:
+        first = t.get("first_recorded")
+        if first is None:
+            archived = replay.get(t["move_id"])
+            if archived and archived["detected_odds"] == t["new"]:
+                first = archived["first_recorded"]
+        if first and utc(first["at"]) <= utc(t["before"]) and first["odds"] > 1:
+            measured += 1
+            over_four += alert_crossing(first["odds"], t["new"])
+    return {"total": len(tickets), "measured": measured, "over_four": over_four,
+            "four_or_less": measured - over_four, "unavailable": len(tickets) - measured}
 
 
 def settlement_health(locks, now):
@@ -176,6 +192,7 @@ def build(store, now, write=False):
             t["was_sent"] = t.get("was_sent",False) or key in delivered
             locks[group][fixture] = settle(t, paired or {}, verified)
 
+    replay = store.get(ROOT + "/telegram-opening-replay-v1.json") or {}
     reports = {}
     start = end - timedelta(days=29)
     for tour in ("ATP","WTA"):
@@ -213,6 +230,7 @@ def build(store, now, write=False):
             report[row_field] = sorted((dict(display(t,group),result=t["result"],sent=t["was_sent"],
                                               reconstructed=utc(t["after"])<utc(REGISTERED))
                                         for t in items), key=lambda r:r["at"],reverse=True)
+        report["telegram_opening_lifetime"] = opening_counts(active["telegram"], replay)
         reports[tour] = report
     if write:
         for tour, report in reports.items():

@@ -33,6 +33,39 @@ class GamesDesk(unittest.TestCase):
         batch=desk_games.compare(last,snap,state,set())
         return state,batch
 
+    def test_rebound_keeps_alert_and_shows_both_references(self):
+        state, _ = self.scan({}, 0, 1.448, present=False)
+        state, _ = self.scan(state, 15, 1.769, present=False, reverse=True)
+        state, batch = self.scan(state, 30, 1.546, present=False)
+        move, = desk_games.alert_moves(batch)
+        first = move["first_recorded"]
+        self.assertEqual((move["old"], first["odds"], first["at"], first["over_four"]),
+                         (1.769, 1.448, self.t.isoformat(), False))
+        text = roundup_text([move], batch["observed"])
+        for fragment in ("Selection: A · Moneyline", "First recorded: 1.448", "+8.15pp", "-4.38pp"):
+            self.assertIn(fragment, text)
+        _, later = self.scan(state, 45, 1.3, present=False)
+        self.assertFalse(desk_games.alert_moves(later))
+
+    def test_opening_survives_reschedule_and_keeps_distinct_totals(self):
+        state, _ = self.scan({}, 0, 2.0, total_odds=3.0)
+        state, _ = self.scan(state, 15, 2.0, line=23.5, total_odds=1.5)
+        postponed = self.t + timedelta(hours=3)
+        state, _ = self.scan(state, 30, 2.0, line=22.5, total_odds=2.5, start=postponed)
+        _, batch = self.scan(state, 45, 2.0, line=22.5, total_odds=2.0, start=postponed)
+        move, = desk_games.alert_moves(batch)
+        self.assertEqual((move["contract"], move["first_recorded"]["odds"], move["first_recorded"]["over_four"]),
+                         ("totals:22.5", 3.0, True))
+
+    def test_legacy_peak_is_never_reported_as_an_opener(self):
+        state, _ = self.scan({}, 0, 2.5, present=False)
+        state.pop("desk_first_prices")
+        state, batch = self.scan(state, 15, 1.8, present=False)
+        move, = desk_games.alert_moves(batch)
+        self.assertIsNone(move["first_recorded"])
+        self.assertIn("First recorded odds unavailable", roundup_text([move], batch["observed"]))
+        self.assertNotIn("desk_first_prices", state)
+
     def test_overnight_cumulative_crossing_stays_on_board(self):
         start = self.t + timedelta(hours=17)
         state, _=self.scan({},0,2.2,start=start)

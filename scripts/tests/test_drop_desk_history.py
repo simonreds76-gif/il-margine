@@ -9,6 +9,26 @@ import price_drop_watch as watch
 
 
 class DeskTests(unittest.TestCase):
+    def test_opening_recovery_merges_chart_and_unprojected_snapshot(self):
+        from unittest.mock import Mock
+        from price_drop_watch import START
+        first = START.replace(hour=14).isoformat()
+        through = START.replace(hour=16).isoformat()
+        start = START.replace(hour=23).isoformat()
+        tape = {"slots":{"1430.json":first}, "series":{"1|f|"+start:{
+            "players":["A","B"], "quotes":[[first,1.4,2.7]]}}}
+        snap = {"observed":through, "events":{"1":{"id":"1","fixture":"f","start":start,
+            "home":"B","away":"A","home_price":2.2,"away_price":1.8,
+            "contracts":{"totals:20.5":{"market":"totals","labels":["Over 20.5 games","Under 20.5 games"],"prices":[2,1.9]}}}}}
+        store = Mock()
+        store.get.side_effect = [tape, snap]
+        with patch.object(history, "rows", return_value=["1430.json","1630.json"]):
+            book = history.restore_first_prices(store, through)
+        lines = book["1|f"]["lines"]
+        self.assertEqual(lines["winner"],[first, {"A":1.4,"B":2.7}])
+        self.assertEqual(lines["totals:20.5"][0],through)
+        store.put.assert_not_called()
+
     def test_registered_draw_grades_only_a_bound_unique_opening_round(self):
         t={"binding":[17,4,11,12],"player":"Player One","opponent":"Player Two","league":"ATP Challenger Playford - R1",
            "tour":"Challenger","start":"2026-11-24T05:00:00Z","market":"spreads","line":-3.5,"new":2.25}

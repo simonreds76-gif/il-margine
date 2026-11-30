@@ -425,7 +425,15 @@ def run():
         if next_state is last: continue
         if fresh_pilot:
             blocked={k for k,v in next_state["guards"].items() if v["blocked"]}
-            batch=desk_games.compare(last,item,next_state,blocked)
+            opening_book = last.get("desk_first_prices")
+            if opening_book is None:
+                from drop_desk_history import restore_first_prices
+                try:
+                    opening_book = restore_first_prices(store, last.get("observed") or item["observed"])
+                except (requests.RequestException, RuntimeError, ValueError, KeyError) as exc:
+                    # Optional context must never prevent a valid alert. Retry the upgrade next scan.
+                    print(f"First recorded odds unavailable this scan ({type(exc).__name__}).")
+            batch=desk_games.compare(last,item,next_state,blocked,opening_book=opening_book)
             store.put("drop-scans-v2/"+watch.object_key(item["observed"]),batch)
         for fixture,move in moves:
             store.put(f"moves/{move['start'][:4]}/{fixture}.json",move)

@@ -16,6 +16,20 @@ def item(code, new, minute="00", old=2, **fields):
 
 
 class MatchReturns(unittest.TestCase):
+    def test_first_price_counts_use_confirmed_tickets_only_and_strict_boundary(self):
+        from desk_match_returns import opening_counts
+        def ticket(mid, price, opening=None):
+            t = dict(move_id=mid, new=price, before="2026-11-22T10:00:00Z")
+            if opening:
+                t["first_recorded"] = dict(at="2026-11-22T09:00:00Z", odds=opening)
+            return t
+        replay = {"a": {"detected_odds": 2, "first_recorded": {"at":"2026-11-22T09:00:00Z","odds":2.5}},
+                  "d": {"detected_odds": 3, "first_recorded": {"at":"2026-11-22T09:00:00Z","odds":4}}}
+        tickets = [ticket("a",2), ticket("b",2,1.9), ticket("c",5,6.25), ticket("d",2)]
+        self.assertEqual(opening_counts(tickets, replay),
+                         {"total":4,"measured":3,"over_four":1,"four_or_less":2,"unavailable":1})
+        self.assertEqual(opening_counts([], replay)["total"], 0)
+
     def test_storage_520_retries_exact_checkpoint_but_never_repeats_a_claim(self):
         from pinnradar_tennis import Store
         store=object.__new__(ReportingStore)
