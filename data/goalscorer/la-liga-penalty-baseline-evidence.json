@@ -1,14 +1,30 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T08:34:51Z",
+  "generated_at": "2026-11-30T19:23:09Z",
   "league": "la-liga",
-  "row_count": 2,
+  "row_count": 4,
   "rows": [
     {
       "team": "Atlético Madrid",
       "team_key": "atletico madrid",
       "player_name": "Alejandro Grimaldo",
       "player_key": "alejandro grimaldo",
+      "observed_player_penalties": 2,
+      "observed_team_penalties": 2,
+      "observed_share": 1.0,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 2,
+      "last_event_date": "2026-11-28"
+    },
+    {
+      "team": "Barcelona",
+      "team_key": "barcelona",
+      "player_name": "Lamine Yamal",
+      "player_key": "lamine yamal",
       "observed_player_penalties": 1,
       "observed_team_penalties": 1,
       "observed_share": 1.0,
@@ -18,7 +34,23 @@
         "fotmob_live"
       ],
       "event_count": 1,
-      "last_event_date": "2026-11-28"
+      "last_event_date": "2026-11-22"
+    },
+    {
+      "team": "Racing Santander",
+      "team_key": "racing santander",
+      "player_name": "Sergio Canales",
+      "player_key": "sergio canales",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-22"
     },
     {
       "team": "Villarreal",

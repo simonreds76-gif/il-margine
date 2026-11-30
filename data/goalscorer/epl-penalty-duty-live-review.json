@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T19:00:46.087521+00:00",
+  "generated_at": "2026-11-30T19:23:01Z",
   "league": "epl",
   "row_count": 3,
   "rows": [
@@ -44,7 +44,7 @@
           "source_event_id": "3003270161",
           "match_id": "5795529",
           "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795529",
-          "observed_at": "2026-11-30T16:38:37+00:00",
+          "observed_at": "2026-11-30T19:22:57+00:00",
           "event_date": "2026-11-29",
           "season": "2026/27",
           "team": "Fulham",
@@ -117,7 +117,7 @@
           "source_event_id": "3003238651",
           "match_id": "5795526",
           "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795526",
-          "observed_at": "2026-11-30T16:38:35+00:00",
+          "observed_at": "2026-11-30T19:22:57+00:00",
           "event_date": "2026-11-29",
           "season": "2026/27",
           "team": "Newcastle United",
@@ -190,7 +190,7 @@
           "source_event_id": "3002115385",
           "match_id": "5795533",
           "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5795533",
-          "observed_at": "2026-11-30T11:00:51+00:00",
+          "observed_at": "2026-11-30T19:22:57+00:00",
           "event_date": "2026-11-27",
           "season": "2026/27",
           "team": "Nottingham Forest",
@@ -228,18 +228,16 @@
     "complete": true,
     "errors": [],
     "dates_requested": [
+      "20261122",
+      "20261123",
+      "20261124",
+      "20261125",
+      "20261126",
+      "20261127",
       "20261128",
       "20261129",
       "20261130"
     ],
-    "matches_checked": 9
-  },
-  "hot_source_health": {
-    "complete": true,
-    "errors": [],
-    "dates_requested": [
-      "20261129"
-    ],
-    "matches_checked": 1
+    "matches_checked": 13
   }
 }

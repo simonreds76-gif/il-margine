@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T08:34:56Z",
+  "generated_at": "2026-11-30T19:23:16Z",
   "league": "ligue-1",
-  "row_count": 4,
+  "row_count": 6,
   "rows": [
     {
-      "team": "Lorient",
-      "team_key": "lorient",
-      "player_name": "Ibrahima Baldé",
-      "player_key": "ibrahima bald",
+      "team": "Le Mans",
+      "team_key": "le mans",
+      "player_name": "Louis Mafouta",
+      "player_key": "louis mafouta",
       "observed_player_penalties": 1,
       "observed_team_penalties": 1,
       "observed_share": 1.0,
@@ -18,7 +18,39 @@
         "fotmob_live"
       ],
       "event_count": 1,
+      "last_event_date": "2026-11-22"
+    },
+    {
+      "team": "Lorient",
+      "team_key": "lorient",
+      "player_name": "Ibrahima Baldé",
+      "player_key": "ibrahima bald",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
       "last_event_date": "2026-11-28"
+    },
+    {
+      "team": "Lorient",
+      "team_key": "lorient",
+      "player_name": "Noah Cadiou",
+      "player_key": "noah cadiou",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "fotmob_live"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-11-22"
     },
     {
       "team": "Marseille",
