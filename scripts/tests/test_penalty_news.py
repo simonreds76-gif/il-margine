@@ -465,6 +465,30 @@ class PostMatchCapture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'date'):
             news.validate_fixture(self.payload, dict(expected, kickoff='2026-10-19T12:00:00Z'))
 
+    def test_rematch_html_cannot_substitute_for_the_requested_match(self):
+        fixture = dict(matchId="123", leagueId=47, homeId="1", awayId="2", kickoff="2026-10-18T12:00:00Z")
+        wrong = deepcopy(self.payload)
+        wrong["props"]["pageProps"]["general"].update(matchId=456, leagueId=141)
+        page = "/matches/home-vs-away/abcd#123"
+        index = Mock()
+        index.json.return_value = {"id":123, "pageUrl":page}
+        def html(payload):
+            return Mock(text='<script id="__NEXT_DATA__">' + json.dumps(payload) + '</script>')
+        get = Mock(side_effect=[index, html(self.payload)])
+        self.assertEqual(news.read_match_packet(get, fixture, "now")["payload"], self.payload)
+        self.assertEqual(get.call_count, 2)
+        exact = Mock()
+        exact.json.return_value = self.payload["props"]["pageProps"]
+        get = Mock(side_effect=[index, html(wrong), exact])
+        packet = news.read_match_packet(get, fixture, "now")
+        self.assertEqual(packet["payload"], self.payload)
+        self.assertEqual(packet["evidenceUrl"], "https://www.fotmob.com/api/data/matchDetails?matchId=123")
+        get.assert_called_with(packet["evidenceUrl"])
+        self.assertEqual(packet["sourceUrl"], "https://www.fotmob.com"+page)
+        exact.json.return_value = wrong["props"]["pageProps"]
+        with self.assertRaisesRegex(ValueError, "identity"):
+            news.read_match_packet(Mock(side_effect=[index, html(wrong), exact]), fixture, "now")
+
     def test_batch_bounded_and_failed_fixtures_not_lost_outside_window(self):
         records = {str(i): {'status': 'pending', 'inWindow': False} for i in range(20)}
         due, deferred = news.due_matches(records, 'post-match', '2026-10-25T12:00:00+00:00', 16)

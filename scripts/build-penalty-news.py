@@ -172,6 +172,33 @@ def validate_fixture(payload, expected):
         raise ValueError('Match payload date does not match the requested fixture')
 
 
+def read_match_packet(get, fixture, observed_at):
+    mid = fixture['matchId']
+    info = get(f"https://www.fotmob.com/api/data/match?id={mid}").json()
+    page = info.get('pageUrl') or ''
+    detail_url = f"https://www.fotmob.com/api/data/matchDetails?matchId={mid}"
+    url = detail_url
+    if str(info.get('id')) == mid and page.startswith('/matches/') and page.partition('#')[2] in ('', mid):
+        url = "https://www.fotmob.com" + page
+        html = get(url).text
+        found = re.search(r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
+        if found:
+            try:
+                payload = json.loads(found.group(1))
+                validate_fixture(payload, fixture)
+            except ValueError:
+                pass
+            else:
+                return {"sourceUrl": url, "observedAt": observed_at, "payload": payload}
+
+    # A URL fragment selects a meeting in the browser. The server-rendered page
+    # can be a different match between the same teams, even in another competition.
+    detail = get(detail_url).json()
+    payload = {"props": {"pageProps": detail}}
+    validate_fixture(payload, fixture)
+    return {"sourceUrl": url, "evidenceUrl": detail_url, "observedAt": observed_at, "payload": payload}
+
+
 def due_matches(records, mode, now, limit):
     """Pending fixtures survive the calendar window; verified fixtures are cached.
 
@@ -271,16 +298,10 @@ def main():
         try:
             if args.offline:
                 packet = read(path, {})
+                validate_fixture(packet['payload'], record['fixture'])
             else:
-                info = get(f"https://www.fotmob.com/api/data/match?id={mid}").json()
-                url = "https://www.fotmob.com" + info["pageUrl"]
-                html = get(url).text
-                found = re.search(r'<script[^>]+id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
-                if not found:
-                    raise ValueError("Missing match payload")
-                packet = {"sourceUrl": url, "observedAt": now, "payload": json.loads(found.group(1))}
+                packet = read_match_packet(get, record['fixture'], now)
                 atomic_write(path, packet)
-            validate_fixture(packet['payload'], record['fixture'])
             q = packet['payload']['props']['pageProps']
             commentary = {}
             if any(s.get('situation') == 'Penalty' for s in q.get('content', {}).get('shotmap', {}).get('shots', [])):
