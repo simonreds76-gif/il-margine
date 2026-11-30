@@ -292,9 +292,14 @@
     "5803001": "2026-11-29",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-30T14:23:30.593683+00:00",
-  "checked_this_run": 2,
-  "errors": [],
+  "updated_at": "2026-11-30T15:00:47.961190+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "5803008",
+      "reason": "penalty_event_shotmap_disagreement"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -11945,7 +11950,7 @@
           "redCards": 1
         },
         "status": {
-          "utcTime": "2026-11-23T20:00:00+00:00",
+          "utcTime": "2026-11-23T20:00:00.000Z",
           "numberOfAwayRedCards": 1,
           "halfs": {
             "firstHalfStarted": "23.11.2026 21:00:19",
@@ -11992,7 +11997,7 @@
           "name": "Elche"
         },
         "status": {
-          "utcTime": "2026-11-23T20:00:00+00:00",
+          "utcTime": "2026-11-23T20:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "23.11.2026 21:01:37",
             "secondHalfStarted": "23.11.2026 22:04:11"
@@ -12038,7 +12043,7 @@
           "name": "Fiorentina"
         },
         "status": {
-          "utcTime": "2026-11-23T19:45:00+00:00",
+          "utcTime": "2026-11-23T19:45:00.000Z",
           "halfs": {
             "firstHalfStarted": "23.11.2026 20:46:07",
             "secondHalfStarted": "23.11.2026 21:50:30"
@@ -13256,7 +13261,7 @@
           "name": "Liverpool"
         },
         "status": {
-          "utcTime": "2026-11-29T12:00:00+00:00",
+          "utcTime": "2026-11-29T12:00:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 13:01:02",
             "secondHalfStarted": "29.11.2026 14:03:20"
@@ -13727,7 +13732,7 @@
           "name": "Fiorentina"
         },
         "status": {
-          "utcTime": "2026-11-29T11:30:00+00:00",
+          "utcTime": "2026-11-29T11:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 12:31:08",
             "secondHalfStarted": "29.11.2026 13:35:12"
@@ -14107,7 +14112,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00.000Z",
+          "utcTime": "2026-11-29T16:15:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14130,10 +14135,10 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-30T13:24:06.560696+00:00",
-      "attempts": 9,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "next_attempt": "2026-11-30T14:24:06.560696+00:00"
+      "last_attempt": "2026-11-30T15:00:47.961190+00:00",
+      "attempts": 10,
+      "reason": "penalty_event_shotmap_disagreement",
+      "next_attempt": "2026-11-30T16:00:47.961190+00:00"
     },
     "5803005": {
       "league": "ligue-1",
@@ -14803,7 +14808,7 @@
     },
     "20261123": {
       "ok": true,
-      "checked_at": "2026-11-30T01:17:53.326723+00:00",
+      "checked_at": "2026-11-30T15:00:47.961190+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14876,7 +14881,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-30T14:23:30.593683+00:00",
+      "checked_at": "2026-11-30T15:00:47.961190+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14904,7 +14909,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-11-30T14:23:30.593683+00:00",
+      "checked_at": "2026-11-30T15:00:47.961190+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
