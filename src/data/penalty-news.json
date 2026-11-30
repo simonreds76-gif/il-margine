@@ -1,11 +1,80 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T18:43:21.343821+00:00",
+  "generatedAt": "2026-11-30T01:19:58.716854+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-11-29",
+  "checkedThrough": "2026-11-30",
   "captureStatus": "complete",
-  "matchesChecked": 13,
+  "matchesChecked": 15,
   "articles": [
+    {
+      "id": "fotmob:5868142:3003494035",
+      "slug": "2026-11-29-georges-mikautadze-5868142-3003494035",
+      "matchId": "5868142",
+      "eventId": "3003494035",
+      "date": "2026-11-29",
+      "kickoff": "2026-11-29T17:30:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "14",
+      "player": "Georges Mikautadze",
+      "playerId": 1117069,
+      "portrait": "https://images.fotmob.com/image_resources/playerimages/1117069.png",
+      "club": "Villarreal",
+      "clubSlug": "villarreal",
+      "clubUrl": "/penalty-takers/la-liga/villarreal",
+      "crest": "/team-logos/la-liga/villarreal.png",
+      "opponent": "Celta Vigo",
+      "home": "Celta Vigo",
+      "away": "Villarreal",
+      "homeScore": 1,
+      "awayScore": 2,
+      "minute": "3",
+      "outcome": "scored",
+      "title": "Georges Mikautadze scores from the spot against Celta Vigo",
+      "sentences": [
+        "Georges Mikautadze converted a penalty for Villarreal in minute 3 against Celta Vigo.",
+        "The match finished Celta Vigo 1–2 Villarreal."
+      ],
+      "cause": "handball",
+      "incident": {
+        "type": "handball",
+        "wonBy": null,
+        "concededBy": "Javi Rueda",
+        "sentence": "The penalty was awarded for a handball by Javi Rueda.",
+        "evidenceIds": [
+          "3003492649"
+        ],
+        "method": "structured_commentary"
+      },
+      "stats": {
+        "minutes": 74,
+        "goals": 2,
+        "shots": 2,
+        "onTarget": 2,
+        "chances": 1
+      },
+      "keeper": "Ionuț Radu",
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Georges Mikautadze converted a penalty in the 3rd minute of Villarreal’s 2–1 win over Celta Vigo.",
+        "The penalty was awarded for a handball by Javi Rueda. The goal put the team ahead at 1–0.",
+        "Georges Mikautadze finished with 2 goals and 2 shots, including 2 on target, in 74 minutes."
+      ],
+      "sourceUrl": "https://www.fotmob.com/matches/celta-vigo-vs-villarreal/3cgk6s#5868142",
+      "eventHash": "eef6e859c93afa9aaee71f9ee3d4601bb7c053ce9c3cc22c332935af3724ffa4",
+      "sourceHash": "ba7ff68028b60dc0549dddf316d49d11f38f4d373f05ea7bae5921b33c1345ea",
+      "publishedAt": "2026-11-30T01:19:58.716854+00:00",
+      "updatedAt": "2026-11-30T01:19:58.716854+00:00"
+    },
     {
       "id": "fotmob:5803008:3003534557",
       "slug": "2026-11-29-esteban-lepaul-5803008-3003534557",
