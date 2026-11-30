@@ -5,6 +5,8 @@ import argparse
 import csv
 import glob
 import json
+import sys
+import time
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -213,15 +215,36 @@ def _confirmed_match_ids(lineups_path: Path) -> set[int]:
     return confirmed
 
 
+class CalendarUnavailable(Exception):
+    """A safe diagnostic that can be printed in the hosted job."""
+
+
 def fetch_daily_payload(date_str: str) -> dict[str, Any]:
-    response = requests.get(
-        MATCHES_URL,
-        params={"date": date_str, "timezone": "Europe/London", "ccode3": "GBR"},
-        headers=HEADERS,
-        timeout=30,
-    )
-    response.raise_for_status()
-    return response.json()
+    for attempt in (1, 2, 3):
+        try:
+            response = requests.get(
+                MATCHES_URL, params={"date": date_str, "timezone": "Europe/London", "ccode3": "GBR"},
+                headers=HEADERS, timeout=30,
+            )
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            status = exc.response.status_code if exc.response is not None else None
+            temporary = status in {408, 500, 502, 503, 504} or (
+                isinstance(exc, (requests.Timeout, requests.ConnectionError))
+                and not isinstance(exc, requests.exceptions.SSLError)
+            )
+            if temporary and attempt < 3:
+                time.sleep(attempt * 2)
+                continue
+            kind = str(status) if status is not None else type(exc).__name__
+            raise CalendarUnavailable(f"calendar {date_str} failed ({kind}, attempt {attempt})") from None
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = None
+        if not isinstance(payload, dict) or not isinstance(payload.get("leagues"), list):
+            raise CalendarUnavailable(f"calendar {date_str} failed (invalid_payload, attempt {attempt})")
+        return payload
 
 
 def main() -> int:
@@ -371,4 +394,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except CalendarUnavailable as exc:
+        print(str(exc), file=sys.stderr)
+        raise SystemExit(1)
