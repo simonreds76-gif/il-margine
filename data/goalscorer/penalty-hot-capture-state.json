@@ -292,9 +292,14 @@
     "5803001": "2026-11-29",
     "5803005": "2026-11-29"
   },
-  "updated_at": "2026-11-29T22:53:45.939202+00:00",
+  "updated_at": "2026-11-30T01:17:53.326723+00:00",
   "checked_this_run": 1,
-  "errors": [],
+  "errors": [
+    {
+      "match_id": "5803008",
+      "reason": "penalty_event_shotmap_disagreement"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14107,7 +14112,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00.000Z",
+          "utcTime": "2026-11-29T16:15:00+00:00",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14130,10 +14135,10 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-11-29T00:33:36.802291+00:00",
-      "last_attempt": "2026-11-29T22:23:25.007359+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-11-30T01:17:53.326723+00:00",
+      "attempts": 5,
       "reason": "penalty_event_shotmap_disagreement",
-      "next_attempt": "2026-11-29T23:23:25.007359+00:00"
+      "next_attempt": "2026-11-30T02:17:53.326723+00:00"
     },
     "5803005": {
       "league": "ligue-1",
@@ -14180,6 +14185,99 @@
       "verified_at": "2026-11-29T21:53:35.303772+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "5868145": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": 5868145,
+        "home": {
+          "id": 8558,
+          "score": 0,
+          "name": "Espanyol"
+        },
+        "away": {
+          "id": 8305,
+          "score": 0,
+          "name": "Getafe"
+        },
+        "status": {
+          "utcTime": "2026-11-30T20:00:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "30.11.2026 21:00:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-30",
+      "state": "pending",
+      "first_seen": "2026-11-30T01:17:53.326723+00:00",
+      "pending_since": "2026-11-30T01:17:53.326723+00:00"
+    },
+    "5749765": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749765,
+        "home": {
+          "id": 9888,
+          "score": 0,
+          "name": "Lecce"
+        },
+        "away": {
+          "id": 8524,
+          "score": 0,
+          "name": "Atalanta"
+        },
+        "status": {
+          "utcTime": "2026-11-30T17:30:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "30.11.2026 18:30:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-30",
+      "state": "pending",
+      "first_seen": "2026-11-30T01:17:53.326723+00:00",
+      "pending_since": "2026-11-30T01:17:53.326723+00:00"
+    },
+    "5749761": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": 5749761,
+        "home": {
+          "id": 8529,
+          "score": 0,
+          "name": "Cagliari"
+        },
+        "away": {
+          "id": 8564,
+          "score": 0,
+          "name": "Milan"
+        },
+        "status": {
+          "utcTime": "2026-11-30T19:45:00.000Z",
+          "halfs": {
+            "firstHalfStarted": "30.11.2026 20:45:00"
+          },
+          "periodLength": 45,
+          "started": false,
+          "cancelled": false,
+          "finished": false
+        }
+      },
+      "date": "2026-11-30",
+      "state": "pending",
+      "first_seen": "2026-11-30T01:17:53.326723+00:00",
+      "pending_since": "2026-11-30T01:17:53.326723+00:00"
     }
   },
   "schema_version": 2,
@@ -14710,7 +14808,7 @@
     },
     "20261123": {
       "ok": true,
-      "checked_at": "2026-11-29T20:23:43.324420+00:00",
+      "checked_at": "2026-11-30T01:17:53.326723+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14783,7 +14881,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-29T22:53:45.939202+00:00",
+      "checked_at": "2026-11-30T01:17:53.326723+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14808,12 +14906,23 @@
         "5881237"
       ],
       "missing_known_ids": []
+    },
+    "20261130": {
+      "ok": true,
+      "checked_at": "2026-11-30T01:17:53.326723+00:00",
+      "expected": 3,
+      "match_ids": [
+        "5749761",
+        "5749765",
+        "5868145"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 292,
+    "expected": 295,
     "verified": 291,
-    "pending": 1,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
