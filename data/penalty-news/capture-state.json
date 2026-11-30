@@ -3650,7 +3650,7 @@
       "sourceHash": "f47701332bac37df6ad52e87759e0548074aa20610abaad60f7a8a3d3d2997dc"
     },
     "5749764": {
-      "status": "pending",
+      "status": "verified",
       "fixture": {
         "matchId": "5749764",
         "leagueId": 55,
@@ -3659,12 +3659,11 @@
         "kickoff": "2026-11-28T19:45:00.000Z",
         "score": "4 - 0"
       },
-      "attemptedAt": "2026-11-30T21:43:19.289792+00:00",
-      "verifiedAt": "2026-11-29T17:13:04.354708+00:00",
+      "attemptedAt": "2026-11-30T22:09:00.753625+00:00",
+      "verifiedAt": "2026-11-30T22:09:00.753625+00:00",
       "firstVerifiedAt": "2026-11-28T23:59:39.797772+00:00",
-      "sourceObservedAt": "2026-11-29T17:13:04.354708+00:00",
-      "sourceHash": "4770bb5fec62e1b56788e9c42cdf0db6af872ffd92d5496589621fa2ac8d43a1",
-      "error": "Match payload identity does not match the requested fixture"
+      "sourceObservedAt": "2026-11-30T22:09:00.753625+00:00",
+      "sourceHash": "8165bd3f87856fa960011aab4453da3725868c6034000156fe357e98a0937dff"
     },
     "5803003": {
       "status": "verified",
@@ -4163,6 +4162,23 @@
       "sourceObservedAt": "2026-11-30T21:43:19.289792+00:00",
       "sourceHash": "6427e7899b77b29651d2402f50c9acc2c6105269a74d54a05fa0f60741d216c7",
       "followUpDue": "2026-11-30T23:43:19.289792+00:00"
+    },
+    "5868145": {
+      "status": "verified",
+      "fixture": {
+        "matchId": "5868145",
+        "leagueId": 87,
+        "homeId": "8558",
+        "awayId": "8305",
+        "kickoff": "2026-11-30T20:00:00.000Z",
+        "score": "0 - 0"
+      },
+      "attemptedAt": "2026-11-30T22:09:00.753625+00:00",
+      "verifiedAt": "2026-11-30T22:09:00.753625+00:00",
+      "firstVerifiedAt": "2026-11-30T22:09:00.753625+00:00",
+      "sourceObservedAt": "2026-11-30T22:09:00.753625+00:00",
+      "sourceHash": "29ded093485e31721c976cd8a422704e74dbf25fc728356e0382fa47dc4b8ef8",
+      "followUpDue": "2026-12-01T00:09:00.753625+00:00"
     }
   }
 }
