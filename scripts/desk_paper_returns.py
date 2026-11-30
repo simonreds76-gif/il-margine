@@ -38,7 +38,7 @@ def advance_paper(state, snapshot):
     found = []
     for event_id, row in open_board["events"].items():
         start = utc(row["start"])
-        if now >= start:
+        if row["fixture"] in snapshot.get("held_fixtures", ()) or now >= start:
             continue
         first, second = sorted((row["home"], row["away"]))
         for code, pair in pairs(row):

@@ -79,7 +79,10 @@ def append_snapshot(tape, filename, snapshot):
         raise ValueError("A saved scan slot changed identity")
     if filename in tape.get("limit_slots", {}):
         return
+    held = set(snapshot.get("held_fixtures", []))
     for row in snapshot["events"].values():
+        if row["fixture"] in held:
+            continue
         for code, pair in pairs(row):
             series_key = key(row) if code == "winner" else key(row) + "|" + code
             series = tape["series"].setdefault(series_key, {"players":pair["labels"], "quotes":[]})

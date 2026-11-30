@@ -132,6 +132,7 @@ def board_rows(board, observed):
     if not isinstance(board, dict) or str(board.get("sport_id")) != "2" or not isinstance(board.get("events"), list):
         raise ValueError("Missing full tennis board")
     rows, counts, conflicts, fixtures = {}, Counter(), set(), {}
+    listings = {}
     period_status = Counter()
     explicit_live_ids, explicit_live_pairs = set(), set()
     for event in board["events"]:
@@ -163,6 +164,18 @@ def board_rows(board, observed):
                 or event.get("event_type") != "prematch" or not start or start <= observed):
             counts["unverified_prematch"] += 1
             continue
+        identity = [league.casefold(), *sorted(n.casefold() for n in names)]
+        uid = hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()[:32]
+        tour = "ATP" if davis else circuit[1].upper()
+        if tour == "ATP" and "challenger" in league.lower():
+            tour = "Challenger"
+        elif tour == "WTA" and re.match(r"^WTA\s+125k?\b", league, re.I):
+            tour = "WTA 125"
+        listing = dict(id=event_id, fixture=uid, league=league, tour=tour,
+                       home=names[0], away=names[1], start=start.isoformat())
+        if event_id in listings and listings[event_id] != listing:
+            conflicts.add(event_id)
+        listings[event_id] = listing
         p0 = (event.get("periods") or {}).get("num_0") or {}
         market = p0.get("money_line") or {}
         prices = [quote(market.get(side)) for side in ("home", "away")]
@@ -173,13 +186,6 @@ def board_rows(board, observed):
                 or market.get("is_suspended") is True or market.get("suspended") is True):
             counts["unavailable_or_unverified_market"] += 1
             continue
-        identity = [league.casefold(), *sorted(n.casefold() for n in names)]
-        uid = hashlib.sha256(json.dumps(identity,ensure_ascii=False).encode()).hexdigest()[:32]
-        tour = "ATP" if davis else circuit[1].upper()
-        if tour == "ATP" and "challenger" in league.lower():
-            tour = "Challenger"
-        elif tour == "WTA" and re.match(r"^WTA\s+125k?\b", league, re.I):
-            tour = "WTA 125"
         row = dict(id=event_id, fixture=uid, league=league, tour=tour,
                    home=names[0], away=names[1], home_price=prices[0], away_price=prices[1],
                    start=start.isoformat(), event_updated_at=event.get("updated_at"))
@@ -205,8 +211,24 @@ def board_rows(board, observed):
             in_play_fixtures.add(row["fixture"])
             del rows[eid]
             counts["confirmed_in_play"] += 1
+    for eid, listing in listings.items():
+        if eid in explicit_live_ids:
+            in_play_fixtures.add(listing["fixture"])
     for eid in conflicts:
         rows.pop(eid, None)
+        listings.pop(eid, None)
+    # An inactive duplicate does not displace the single verified two-sided market.
+    # Competing active IDs above are still quarantined.
+    by_fixture = {}
+    for eid, listing in listings.items():
+        by_fixture.setdefault(listing["fixture"], []).append(eid)
+    for ids in by_fixture.values():
+        if len(ids) > 1:
+            priced = [eid for eid in ids if eid in rows]
+            keep = priced[0] if len(priced) == 1 else None
+            for eid in ids:
+                if eid != keep:
+                    listings.pop(eid, None)
     counts["ambiguous_event_ids"]=len(conflicts)
     for eid, sample in game_market_sample(board, rows, observed).items():
         rows[eid]["contracts"] = desk_games.contracts(sample)
@@ -215,7 +237,7 @@ def board_rows(board, observed):
     return {"schema":VERSION,"source":SOURCE,"bookmaker":BOOK,"observed":observed.isoformat(),
             "paper_minimum_usd":desk_games.PAPER_MINIMUM_USD,
             "events_received":len(board["events"]), "excluded":dict(counts),
-            "in_play_fixtures":sorted(in_play_fixtures), "period_status_counts":dict(period_status),"events":rows}
+            "listings":listings, "in_play_fixtures":sorted(in_play_fixtures), "period_status_counts":dict(period_status),"events":rows}
 
 
 def detection(previous, current, before, observed):
@@ -247,36 +269,93 @@ def detection(previous, current, before, observed):
                 result="Pending", cohort="prospective observation",telegram_sent=False)
 
 
-def advance(state, snap, *, track_first=True):
-    now=utc(snap["observed"])
-    prior_observed=utc(state.get("observed"))
-    if prior_observed and now<=prior_observed:
+def revision_guard(last, row, now, legacy, *, verify_revision=True):
+    guard = dict(last)
+    old = last.get("start")
+    if last.get("blocked") and "play_state" not in last:
+        # Old projections used the same bit for confirmed play and a missed start.
+        # Only independently audited legacy schedules can leave that quarantine.
+        guard["legacy_hold"] = True
+    if guard.get("legacy_hold"):
+        review = legacy.get(row["fixture"], {})
+        if review.get("start") == row["start"] and review.get("event") == row["id"]:
+            guard.pop("legacy_hold", None)
+            guard["previous_start"] = review["previous_start"]
+        guard["needs_check"] = True
+    if old and old != row["start"]:
+        guard["previous_start"] = old
+        if verify_revision or now >= utc(old):
+            guard["needs_check"] = True
+    guard["start"] = row["start"]
+    return guard
+
+
+def pending_checks(state, snap, legacy):
+    now = utc(snap["observed"])
+    due = []
+    for row in snap.get("listings", snap["events"]).values():
+        uid = row["fixture"]
+        guard = revision_guard(state.get("guards", {}).get(uid, {}), row, now, legacy)
+        if (guard.get("needs_check") and not guard.get("legacy_hold") and
+                guard.get("play_state") != "started" and uid not in snap.get("in_play_fixtures", [])):
+            due.append(row)
+    return due
+
+
+def advance(state, snap, *, track_first=True, checks=None, legacy=None):
+    now = utc(snap["observed"])
+    prior_observed = utc(state.get("observed"))
+    if prior_observed and now <= prior_observed:
         return state, []
-    old=state.get("events",{})
-    # Keep continuity evidence even across temporarily missing events. Prices can
-    # only be compared when the event was present on both consecutive boards.
-    guards={k:v for k,v in state.get("guards",{}).items() if utc(v["start"])+timedelta(days=7)>now}
+    if checks is None:
+        checks = snap.get("schedule_checks", {})
+    if legacy is None:
+        legacy = snap.get("legacy_reviews", {})
+    old = state.get("events", {})
+    guards = {k:v for k,v in state.get("guards", {}).items() if utc(v["start"]) + timedelta(days=7) > now}
     for uid in snap.get("in_play_fixtures", []):
         guard = guards.get(uid, {"start":snap["observed"], "issued":False})
-        guards[uid] = {**guard, "blocked":True}
-    moves=[]
-    open_rows = {}
-    for eid,row in snap["events"].items():
-        uid=row["fixture"]
-        last=guards.get(uid,{})
-        changed=last.get("start") and last["start"]!=row["start"]
-        blocked=bool(last.get("blocked") or (changed and now>=utc(last["start"])))
-        if not blocked:
-            open_rows[eid]=row
-        issued=bool(last.get("issued"))
-        if track_first and not blocked and not issued and prior_observed and not changed:
-            move=detection(old.get(eid),row,prior_observed,now)
-            if move:
-                moves.append((uid,move))
-                issued=True
-        guards[uid]=dict(start=row["start"],blocked=blocked,issued=issued)
+        guards[uid] = {**guard, "blocked":True, "play_state":"started"}
+    moves, listings, open_rows = [], {}, {}
+    for eid, row in snap.get("listings", snap["events"]).items():
+        uid = row["fixture"]
+        last = guards.get(uid, {})
+        guard = revision_guard(last, row, now, legacy or {}, verify_revision="listings" in snap)
+        play = guard.get("play_state")
+        proof = (checks or {}).get(uid, {})
+        verified_until = None
+        if play != "started" and guard.get("needs_check"):
+            play = "unknown"
+            checked = utc(proof.get("checked"))
+            if (not guard.get("legacy_hold") and proof.get("start") == row["start"] and
+                    proof.get("event") == eid and checked and now <= checked <= now + timedelta(minutes=3)):
+                if proof.get("status") == "started":
+                    play = "started"
+                elif proof.get("status") == "unplayed" and utc(proof.get("until")) and checked < utc(proof["until"]):
+                    play, verified_until = "unplayed", proof["until"]
+        guard["play_state"] = play or "scheduled"
+        guard["blocked"] = play in ("started", "unknown")
+        listing = {k:row[k] for k in ("id","fixture","league","tour","home","away","start")}
+        listing["play_state"] = guard["play_state"]
+        if guard.get("previous_start"):
+            listing["previous_start"] = guard["previous_start"]
+        if verified_until:
+            listing["verified_until"] = verified_until
+            listing["checked"] = proof["checked"]
+        listings[eid] = listing
+        priced = snap["events"].get(eid)
+        issued = bool(last.get("issued"))
+        if priced and not guard["blocked"]:
+            open_rows[eid] = {**priced, **({"verified_until":verified_until} if verified_until else {})}
+            if track_first and not issued and prior_observed:
+                move = detection(old.get(eid), priced, prior_observed, now)
+                if move:
+                    moves.append((uid,move))
+                    issued = True
+        guard["issued"] = issued
+        guards[uid] = guard
     return dict(schema=VERSION,observed=snap["observed"],source=SOURCE,bookmaker=BOOK,
-                events=open_rows,guards=guards),moves
+                events=open_rows,listings=listings,guards=guards),moves
 
 
 class TemporaryStorageError(RuntimeError):
@@ -380,6 +459,28 @@ def requested_quarter(now, requested):
     return slot if target == slot else None
 
 
+def record_schedule_checks(store, last, snap):
+    # Freeze only evidence obtained during this capture so every replay uses the same facts.
+    guards = last.get("guards", {})
+    listed = snap["listings"]
+    old_holds = {row["fixture"] for row in listed.values()
+                 if (g := guards.get(row["fixture"], {})).get("legacy_hold") or
+                 g.get("blocked") and "play_state" not in g}
+    if old_holds:
+        try:
+            reviewed = store.get("schedule-verification/legacy-v1.json") or {}
+            snap["legacy_reviews"] = {uid:reviewed[uid] for uid in old_holds if uid in reviewed}
+        except (requests.RequestException, RuntimeError, ValueError):
+            print("Legacy schedule audit unavailable; affected fixtures remain on hold.")
+    due = pending_checks(last, snap, snap.get("legacy_reviews", {}))
+    if due:
+        from desk_reschedules import check
+        snap["schedule_checks"] = check(due)
+    projection, _ = advance(last, snap, track_first=False)
+    snap["held_fixtures"] = sorted({r["fixture"] for eid,r in listed.items()
+                                    if eid in snap["events"] and eid not in projection["events"]})
+
+
 def run():
     requested = os.getenv("DROP_SHOT_SCHEDULED_SLOT")
     now = datetime.now(timezone.utc)
@@ -389,6 +490,7 @@ def run():
         return
     store = Store()
     path=slot.strftime("%Y/%m/%d/%H%M.json")
+    last=store.get("latest.json") or {}
     snap=store.get("snapshots/"+path)
     if snap is None:
         attempt = {
@@ -403,14 +505,14 @@ def run():
                               timeout=25,allow_redirects=False)
         if response.status_code!=200: raise RuntimeError(f"PinnRadar HTTP {response.status_code}. No same-slot retry.")
         snap=board_rows(response.json(),datetime.now(timezone.utc))
+        record_schedule_checks(store, last, snap)
         if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
     else:
         print("Reusing the saved quarter-hour snapshot. No provider call.")
     if os.getenv("VERIFY_PRIVATE_SNAPSHOT")=="true":
         store.verify_snapshot("snapshots/"+path,snap)
-    if snap["excluded"].get("unavailable_or_unverified_market",0) and not snap["events"]:
+    if snap["excluded"].get("unavailable_or_unverified_market",0) and not snap["events"] and not snap.get("listings"):
         raise ValueError(f"No verified match-winner rows; period status counts: {snap['period_status_counts']}")
-    last=store.get("latest.json") or {}
     # Recover a saved snapshot if a prior job stopped between storage and projection.
     last_seen=utc(last.get("observed"))
     backlog=[]
