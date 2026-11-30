@@ -102,7 +102,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         </dl>
       </details>;
       content=<>
-        {day===today && !batch && <TournamentCoverage key={circuit} tour={circuit} initial={coverage}/>}
+        {day===today && !batch && <TournamentCoverage key={`coverage-${circuit}`} tour={circuit} initial={coverage}/>}
         <PaperReturns day={day} circuit={circuit}/>
         <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}/>
       </>;

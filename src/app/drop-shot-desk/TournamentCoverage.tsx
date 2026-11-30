@@ -59,7 +59,7 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
   const odds = rows.reduce((n,r) => n+r.odds,0), drops = rows.reduce((n,r) => n+r.drops,0);
   const stamp = report ? new Date(report.observed).toISOString() : "";
   const late = failed || (report && now-Date.parse(report.observed)>20*60_000);
-  return <section className={styles.panel} aria-label={tour+" tournament coverage"}>
+  return <section id="tournament-coverage" className={styles.panel} aria-label={tour+" tournament coverage"}>
     <div className={styles.top}><h2>Tournament coverage</h2>
       {report && <div className={styles.days} aria-label="Playing day">{days.map((d,i)=>
         <button type="button" key={d} aria-pressed={i===offset} onClick={()=>setOffset(i)}>{label(d)}</button>)}</div>}
