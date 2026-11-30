@@ -41,6 +41,23 @@ def finished(sets):
 def compact(value):
     return json.dumps(value,ensure_ascii=False,separators=(",",":")).encode()
 
+CAPTURE_BASIS = "Il Margine capture"
+
+def reviewed_captures():
+    path = Path(__file__).resolve().parents[1] / "config/challenger-prematch-20261130.json"
+    return json.loads(path.read_bytes())
+
+def checked_captures(records):
+    review = reviewed_captures()
+    for mid, expected in review.items():
+        record = records.get(mid)
+        if (not record or record[0] != expected['date'] or record[-1] != expected['score']
+                or record[5] != 0 or record[7] != CAPTURE_BASIS
+                or list(record[3:5]) != expected['odds']):
+            raise ValueError(f"Reviewed pre-match capture missing or changed: {mid}")
+    fingerprint = sha256(compact(sorted((mid, records[mid]) for mid in review))).hexdigest()
+    return set(review), fingerprint
+
 def build(native, cache, output, as_of):
     manifest=json.loads((output/"src/data/return-atlas-release.json").read_bytes())
     first_year=min(manifest["years"])
@@ -120,6 +137,33 @@ def build(native, cache, output, as_of):
                 identity[native_id].add(pid)
                 reverse[pid].add(native_id)
             joined.append((gkey,r["match_id"],pair_ids,o,home,surface,t["name"],g["result"],year))
+    # A subsequently supplied archive price must not replace a reviewed entry.
+    supplements = reviewed_captures()
+    def fixture_id(key):
+        return "ch-"+sha256(compact(key)).hexdigest()[:20]
+    joined = [j for j in joined if fixture_id(j[0]) not in supplements]
+    for group in games.values():
+        for g,t,_ in group:
+            w,l = g['winner_id'],g['loser_id']
+            key = (g['tour_id'],g['round_id'],w,l,g['date'])
+            mid = fixture_id(key)
+            capture = supplements.get(mid)
+            if capture is None:
+                continue
+            if capture['date'] != g['date'] or capture['score'] != g['result']:
+                raise ValueError(f"Reviewed result changed: {mid}")
+            for native_id in (w,l):
+                if not identity[native_id]:
+                    # Use the result identity where a player has no established odds archive ID.
+                    pid = "oc-" + native_id
+                    matches_by_name = [p['id'] for p in published.values()
+                                       if normal(p['name']) == normal(people[native_id]['name'])]
+                    if matches_by_name and matches_by_name != [pid]:
+                        raise ValueError(f"Unresolved published ATP player alias in {mid}")
+                    identity[native_id].add(pid)
+                    reverse[pid].add(native_id)
+            joined.append((key,mid,(w,l),capture['odds'],True,COURTS[t['court_id']],
+                           t['name'],g['result'],int(g['date'][:4])))
     # Ambiguous duplicates and identity conflicts must never create extra bets.
     gcounts=Counter(j[0] for j in joined)
     scounts=Counter(j[1] for j in joined)
@@ -137,7 +181,7 @@ def build(native, cache, output, as_of):
             continue
         mid="ch-"+sha256(compact(gkey)).hexdigest()[:20]
         day=gkey[-1]; priced[day[:4]].append(day)
-        matches.append([mid,day,player(ids[0]),player(ids[1]),*o,0 if home else 1,SURFACES.index(s),0 if year==2021 else 1,
+        matches.append([mid,day,player(ids[0]),player(ids[1]),*o,0 if home else 1,SURFACES.index(s),2 if mid in supplements else (0 if year==2021 else 1),
                         events.setdefault(event,len(events)),scores.setdefault(result,len(scores))])
     assert matches and len({m[0] for m in matches})==len(matches)
     def date_pair(data, roster):
@@ -148,8 +192,9 @@ def build(native, cache, output, as_of):
                      first=min(priced[y],default=None),last=max(priced[y],default=None)) for y,n in sorted(denominators.items())}
     metadata=dict(matches=len(matches),players=len(players),years=[int(y) for y in coverage],through=max(m[1] for m in matches),resultsThrough=results_through,coverage=coverage)
     data=dict(schema=1,tour="Challenger",metadata=metadata,players=players,surfaces=SURFACES,
-              sources=["Opening odds","Last recorded pre-match"],events=list(events),scores=list(scores),matches=matches,
+              sources=["Opening odds","Last recorded pre-match",CAPTURE_BASIS],events=list(events),scores=list(scores),matches=matches,
               eligible=[[player_idx[n],y,SURFACES.index(s),v] for (n,y,s),v in eligible.items() if n in player_idx])
+    checked_captures(fixture_records(data))
     content=compact(data)
     version=sha256(content).hexdigest()[:14]
     url=f"/return-atlas/challenger/{version}.json"
@@ -184,7 +229,8 @@ def validate_preserved(previous, current):
     additions = new.keys()-old.keys()
     if len(additions)>400:
         reviewed, _ = checked_recovery(new)
-        if len(additions-reviewed)>400:
+        captures, _ = checked_captures(new)
+        if len(additions-reviewed-captures)>400:
             raise ValueError('Challenger backfill exceeds the automatic release size')
 
 if __name__=="__main__":

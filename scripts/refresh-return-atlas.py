@@ -624,9 +624,11 @@ def refresh(config, dry_run=False):
         changed = changed or bool(enrichments)
         status['scoreDetailEnrichments'] = list(enrichments.values())
         challenger_manifest, challenger_changed = challenger.prepare(checkout, candidate, cache, as_of)
-        from build_challenger_returns import checked_recovery, fixture_records
+        from build_challenger_returns import checked_captures, checked_recovery, fixture_records
         _, checked_archive = challenger.read_release(candidate / 'release')
-        recovered, fingerprint = checked_recovery(fixture_records(checked_archive))
+        records = fixture_records(checked_archive)
+        recovered, fingerprint = checked_recovery(records)
+        captures, capture_hash = checked_captures(records)
         del checked_archive
         status['challenger'] = {k: challenger_manifest[k] for k in ('version', 'matches', 'through', 'players')}
         status['challenger'].update(changed=challenger_changed, checkedAt=datetime.now(timezone.utc).isoformat())
@@ -722,12 +724,16 @@ def refresh(config, dry_run=False):
         eligible = sum(y['archive_completed_main_draw_matches'] for y in challenger_manifest['coverage'].values())
         status['challengerPublished'] = {**status['challenger'], 'verifiedAt': datetime.now(timezone.utc).isoformat(),
             'eligible': eligible, 'unpriced': eligible-challenger_manifest['matches'], 'verifiedRecovery':len(recovered),
+            'verifiedPrematchCaptures':len(captures), 'verifiedPrematchCaptureHash':capture_hash,
             'verifiedRecoveryHash':fingerprint, 'refreshStartedAt':status['startedAt'],
             'tennisRunId':os.environ.get('TENNIS_RUNTIME_RUN_ID')}
         receipts = state / 'challenger-coverage'
         receipts.mkdir(exist_ok=True)
         stamp = datetime.fromisoformat(status['startedAt']).strftime('%Y-%m-%dT%H%M%SZ')
-        write_json(receipts / (stamp+'.json'), status['challengerPublished'])
+        receipt_path = receipts / (stamp+'.json')
+        write_json(receipt_path, status['challengerPublished'])
+        if read_json(receipt_path) != status['challengerPublished']:
+            raise RuntimeError('Saved Challenger verification does not match the published archive')
         save()
         if tournament_returns_version(checkout):
             status['tournamentReturnsPublished'] = {'version': tournament_returns_version(checkout), 'verifiedAt': datetime.now(timezone.utc).isoformat()}
