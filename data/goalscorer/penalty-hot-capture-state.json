@@ -293,14 +293,9 @@
     "5803005": "2026-11-29",
     "5749765": "2026-11-30"
   },
-  "updated_at": "2026-11-30T21:08:32.927418+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "5803008",
-      "reason": "penalty_event_shotmap_disagreement"
-    }
-  ],
+  "updated_at": "2026-11-30T21:23:41.344277+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14019,7 +14014,7 @@
           "shortName": "Leverkusen"
         },
         "status": {
-          "utcTime": "2026-11-29T18:30:00+00:00",
+          "utcTime": "2026-11-29T18:30:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 19:30:10",
             "secondHalfStarted": "29.11.2026 20:35:56"
@@ -14113,7 +14108,7 @@
           "name": "Rennes"
         },
         "status": {
-          "utcTime": "2026-11-29T16:15:00+00:00",
+          "utcTime": "2026-11-29T16:15:00.000Z",
           "halfs": {
             "firstHalfStarted": "29.11.2026 17:15:17",
             "secondHalfStarted": "29.11.2026 18:20:48"
@@ -14215,9 +14210,9 @@
           "ongoing": true,
           "scoreStr": "0 - 0",
           "liveTime": {
-            "short": "50‎’‎",
+            "short": "65‎’‎",
             "shortKey": "",
-            "long": "49:26",
+            "long": "64:34",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -14304,9 +14299,9 @@
           "ongoing": true,
           "scoreStr": "0 - 1",
           "liveTime": {
-            "short": "65‎’‎",
+            "short": "81‎’‎",
             "shortKey": "",
-            "long": "64:56",
+            "long": "80:04",
             "longKey": "",
             "maxTime": 90,
             "basePeriod": 90,
@@ -14866,7 +14861,7 @@
     },
     "20261125": {
       "ok": true,
-      "checked_at": "2026-11-30T19:38:41.681468+00:00",
+      "checked_at": "2026-11-30T21:23:41.344277+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -14921,7 +14916,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-11-30T21:08:32.927418+00:00",
+      "checked_at": "2026-11-30T21:23:41.344277+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -14949,7 +14944,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-11-30T21:08:32.927418+00:00",
+      "checked_at": "2026-11-30T21:23:41.344277+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
