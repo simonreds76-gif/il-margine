@@ -701,6 +701,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
         </h2>
         {sortControls}
         <p role="status">{blank}</p>
+        {!archive && today && !initialBatchId && <a className={styles.back} href="#tournament-coverage">See the match schedule ↓</a>}
         {scanLate && <button type="button" className={styles.ghost} disabled={refreshState.pending || refreshState.cooling} onClick={requestRefresh}>
           {refreshState.pending ? "Checking…" : "Refresh board"}
         </button>}

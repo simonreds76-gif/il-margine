@@ -9,3 +9,4 @@
 .breakdown table{width:100%;border-collapse:collapse;font-size:.88rem;font-variant-numeric:tabular-nums}.breakdown th,.breakdown td{padding:.4rem .2rem;text-align:right;border-bottom:1px solid var(--ds-rule)}
 .breakdown th:first-child{text-align:left}.breakdown thead th{font-size:.76rem;color:var(--ds-soft)}.breakdown p,.panel>p{font-size:.82rem;padding:.5rem 0}
 .stamp{color:var(--ds-soft);gap:.3rem;flex-wrap:wrap}.stamp strong{color:var(--ds-warn)}
+.matches{list-style:none;margin:0;padding:0}.matches li{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.55rem;padding:.4rem .2rem;border-top:1px solid var(--ds-rule);font-size:.88rem}.matches time{color:var(--ds-soft);font-variant-numeric:tabular-nums}.breakdown summary{flex-wrap:wrap}

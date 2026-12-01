@@ -109,20 +109,38 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
   },[tour]);
   const days = Object.keys(report?.days ?? {}).sort();
   const day = days[offset];
+  const programme = report?.nextDay?.day === day ? report?.nextDay : undefined;
+  const groups = programme?.groups ?? [];
+  const named = groups.reduce((n,g)=>n+g.matches.length,0);
+  const withOdds = groups.reduce((n,g)=>n+g.odds,0);
+  const withDrops = groups.reduce((n,g)=>n+g.drops,0);
   const rows = report?.days[day] ?? [];
   const unknown = !report?.calendarComplete || rows.some(r => r.scheduled === null);
   const known = rows.reduce((n,r) => n+(r.scheduled ?? 0),0);
   const scheduled = unknown ? (known ? known+"+" : "—") : String(known);
   const odds = rows.reduce((n,r) => n+r.odds,0), drops = rows.reduce((n,r) => n+r.drops,0);
-  const stamp = report ? new Date(report.observed).toISOString() : "";
-  const late = failed || (report && now-Date.parse(report.observed)>20*60_000);
+  const stamp = report ? new Date(programme?.observed ?? report.observed).toISOString() : "";
+  const late = failed || (stamp && now-Date.parse(stamp)>20*60_000);
   return <section id="tournament-coverage" className={styles.panel} aria-label={tour+" tournament coverage"}>
-    <div className={styles.top}><h2>Tournament coverage</h2>
+    <div className={styles.top}><h2>{programme ? "Tomorrow’s matches" : "Tournament coverage"}</h2>
       {report && <div className={styles.days} aria-label="Playing day">{days.map((d,i)=>
-        <button type="button" key={d} aria-pressed={i===offset} onClick={()=>setOffset(i)}>{label(d)}</button>)}</div>}
+        <button type="button" key={d} aria-pressed={i===offset} onClick={()=>setOffset(i)}>{d===new Date(now).toISOString().slice(0,10) ? "Today · " : d===new Date(now+86400000).toISOString().slice(0,10) ? "Tomorrow · " : ""}{label(d)}</button>)}</div>}
     </div>
     {!report ? <p role="status">Coverage is temporarily unavailable.</p> : <>
-      <dl className={styles.stats} aria-label={label(day)+" match counts"}>
+      {programme ? <>
+        <dl className={styles.stats} aria-label="Tomorrow’s UTC match counts">
+          <div><dt>Listed singles</dt><dd>{named}</dd></div><div><dt>With odds</dt><dd>{withOdds}</dd></div><div><dt>With drops</dt><dd>{withDrops}</dd></div>
+        </dl>
+        {withOdds===0 && named>0 && <p>Awaiting pre-match odds for {label(day)}. A drop needs two recorded prices on the same line.</p>}
+        {!named && <p>No named singles verified for this UTC date yet.</p>}
+        {programme.retained && <p>Showing the last verified schedule from {new Date(programme.checked).toISOString().slice(11,16)} UTC.</p>}
+        {groups.map((g,i)=><details className={styles.breakdown} key={day+g.name} open={i===0}>
+          <summary>{g.name}<span>{g.matches.length} listed · {g.odds} with odds · {g.drops} with drops</span></summary>
+          <ul className={styles.matches}>{g.matches.map(m=><li key={JSON.stringify([m.home,m.away,m.start])}>
+            <time dateTime={m.start}>{new Date(m.start).toISOString().slice(11,16)} UTC</time><span>{m.home} vs {m.away}</span>
+          </li>)}</ul>
+        </details>)}
+      </> : <><dl className={styles.stats} aria-label={label(day)+" match counts"}>
         <div><dt>Scheduled</dt><dd>{scheduled}</dd></div>
         <div><dt>With odds</dt><dd>{odds}</dd></div>
         <div><dt>With drops</dt><dd>{drops}</dd></div>
@@ -134,7 +152,7 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
         <p>Scheduled singles follow the local order of play, including resumptions. With odds counts matches priced at the scan. With drops counts each match once across all recorded lines. Country ties are listed separately when tracked.</p>
         {unknown && <p>— means the schedule is unverified. The scheduled total includes verified matches only.</p>}
         {rows.some(r=>r.retained) && <p>* Last verified order of play.</p>}
-      </details>
+      </details></>}
       <div className={styles.stamp}>{late && <strong>Delayed update · </strong>}Last coverage scan <time dateTime={stamp}>{label(stamp.slice(0,10))} · {stamp.slice(11,16)} UTC</time></div>
     </>}
   </section>;
