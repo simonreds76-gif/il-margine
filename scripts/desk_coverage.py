@@ -20,9 +20,10 @@ NEXT_ROOT = "presentation/next-singles-v1/"
 def next_programme(latest, moved, day, matches, checked, retained=False):
     groups = {tour: {} for tour in TOURS}
     def group(tour, label):
-        return groups[tour].setdefault(folded(label), dict(name=label, matches=[], odds=set(), drops=set()))
+        return groups[tour].setdefault(folded(label), dict(name=label, matches=[], odds=set(), drops=set(), lastMoves=[]))
     for m in matches:
-        group(m["tour"], m["tournament"])["matches"].append({k:m[k] for k in ("home","away","start")})
+        if utc(m["start"]).date() == day:
+            group(m["tour"], m["tournament"])["matches"].append({k:m[k] for k in ("home","away","start")})
     for metric, rows in (("odds", ((r["fixture"],r) for r in latest["events"].values())), ("drops", moved.items())):
         for uid,row in rows:
             start = utc(row["start"])
@@ -33,32 +34,48 @@ def next_programme(latest, moved, day, matches, checked, retained=False):
             name = re.sub(r"^(?:ATP(?: Challenger)?|WTA(?: 125k?)?)\s+", "", row["league"].split(" - ")[0],flags=re.I).strip()
             if davis_market(row["league"])=="tie": name="Davis Cup country ties"
             tour = "WTA" if row["tour"].startswith("WTA") else "ATP"
-            if uid: group(tour, name)[metric].add(uid)
+            if uid:
+                g = group(tour, name)
+                g[metric].add(uid)
+                if metric == "drops" and row.get("lastMove"):
+                    g["lastMoves"].append(dict(home=row["home"], away=row["away"], start=row["start"], **row["lastMove"]))
     return dict(schema=1, day=str(day), observed=latest["observed"], checked=checked, retained=retained,
-                tours={tour:[dict(name=g["name"], matches=g["matches"], odds=len(g["odds"]), drops=len(g["drops"]))
+                tours={tour:[dict(name=g["name"], matches=g["matches"], odds=len(g["odds"]), drops=len(g["drops"]),
+                                  lastMoves=sorted(g["lastMoves"],key=lambda m:m["after"],reverse=True))
                              for g in sorted(groups[tour].values(),key=lambda x:folded(x["name"]))] for tour in TOURS})
 
 
 def publish_next_programme(store, latest, moved):
-    day = utc(latest["observed"]).date() + timedelta(days=1)
+    today = utc(latest["observed"]).date()
+    day = today + timedelta(days=1)
+    end = today + timedelta(days=7)
     path = NEXT_ROOT + str(day) + ".json"
     prior = store.get(path)
     if prior:
         prior_time, scan_time = utc(prior["observed"]), utc(latest["observed"])
-        if prior_time > scan_time or (prior_time == scan_time and not prior.get("retained")):
+        if prior_time > scan_time or (prior_time == scan_time and prior.get("playingDays") and not prior.get("retained")):
             return
     retained = False
     checked = datetime.now(timezone.utc).isoformat()
     try:
-        matches = next_singles(day)
+        matches = next_singles(today, until=end)
     except (requests.RequestException, KeyError, ValueError, TypeError):
-        if not prior or prior.get("day") != str(day):
+        if not prior:
+            prior = store.get(NEXT_ROOT + str(today) + ".json")
+        if not prior:
             raise
         retained = True
         checked = prior["checked"]
-        matches = [dict(tour=tour,tournament=g["name"],**m) for tour in TOURS
-                   for g in prior["tours"][tour] for m in g["matches"]]
+        old_days = {prior["day"]: prior["tours"], **prior.get("playingDays", {})}
+        matches = [dict(tour=tour,tournament=g["name"],**m) for d,tours in old_days.items()
+                   if str(today) <= d <= str(end) for tour in TOURS for g in tours[tour] for m in g["matches"]]
     packet = next_programme(latest, moved, day, matches, checked, retained)
+    dates = {today + timedelta(days=i) for i in range(8)}
+    # A market published further out also belongs on its actual playing date.
+    dates.update(utc(r["start"]).date() for r in (*latest["events"].values(), *moved.values())
+                 if utc(r["start"]) and utc(r["start"]).date() >= today)
+    packet["playingDays"] = {str(d):next_programme(latest,moved,d,matches,checked,retained)["tours"]
+                             for d in sorted(dates) if d != day}
     store.put(path,packet,replace=True)
     print("Next UTC playing day",day, {t:sum(len(g["matches"]) for g in packet["tours"][t]) for t in TOURS})
 
@@ -114,8 +131,16 @@ def move_index(store, previous, latest):
         for rows in pool.map(read_entry,sorted(paths)):
             for m in rows:
                 if m["start"][:10] >= earliest:
+                    prior = found.get(m["fixture"], {})
+                    stamps = prior.get("earlyScans", []) if prior.get("start") == m["start"] else []
+                    scan = m.get("after", "")
+                    if scan and scan[:10] < m["start"][:10] and (not stamps or stamps[-1] != scan):
+                        stamps.append(scan)
                     found[m["fixture"]] = dict(start=m["start"],league=m["league"],tour=m["tour"],
-                                               home=m["player"],away=m["opponent"])
+                                               home=m["player"],away=m["opponent"],earlyScans=stamps)
+                    if all(k in m for k in ("before","after","old","new")):
+                        found[m["fixture"]]["lastMove"] = dict(selection=m.get("selection") or m["player"],
+                            before=m["before"], after=m["after"], old=m["old"], new=m["new"])
     # Do not silently move an old drop to a new date after a reschedule.
     for e in latest.get("listings",{}).values():
         prior=found.get(e["fixture"])
