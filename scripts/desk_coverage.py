@@ -6,13 +6,61 @@ import re
 
 from desk_davis import folded, market as davis_market
 from desk_match_returns import ReportingStore
-from desk_schedule import schedules
+from desk_schedule import next_singles, schedules
+import requests
 from pinnradar_tennis import BUCKET, utc
 from price_drop_watch import START
 
 
 ROOT = "presentation/tournament-coverage-v1/"
 TOURS = ("ATP","WTA")
+NEXT_ROOT = "presentation/next-singles-v1/"
+
+
+def next_programme(latest, moved, day, matches, checked, retained=False):
+    groups = {tour: {} for tour in TOURS}
+    def group(tour, label):
+        return groups[tour].setdefault(folded(label), dict(name=label, matches=[], odds=set(), drops=set()))
+    for m in matches:
+        group(m["tour"], m["tournament"])["matches"].append({k:m[k] for k in ("home","away","start")})
+    for metric, rows in (("odds", ((r["fixture"],r) for r in latest["events"].values())), ("drops", moved.items())):
+        for uid,row in rows:
+            start = utc(row["start"])
+            if start is None or start.date() != day:
+                continue
+            if metric == "odds" and row.get("verified_until") and utc(row["verified_until"]) <= utc(latest["observed"]):
+                continue
+            name = re.sub(r"^(?:ATP(?: Challenger)?|WTA(?: 125k?)?)\s+", "", row["league"].split(" - ")[0],flags=re.I).strip()
+            if davis_market(row["league"])=="tie": name="Davis Cup country ties"
+            tour = "WTA" if row["tour"].startswith("WTA") else "ATP"
+            if uid: group(tour, name)[metric].add(uid)
+    return dict(schema=1, day=str(day), observed=latest["observed"], checked=checked, retained=retained,
+                tours={tour:[dict(name=g["name"], matches=g["matches"], odds=len(g["odds"]), drops=len(g["drops"]))
+                             for g in sorted(groups[tour].values(),key=lambda x:folded(x["name"]))] for tour in TOURS})
+
+
+def publish_next_programme(store, latest, moved):
+    day = utc(latest["observed"]).date() + timedelta(days=1)
+    path = NEXT_ROOT + str(day) + ".json"
+    prior = store.get(path)
+    if prior:
+        prior_time, scan_time = utc(prior["observed"]), utc(latest["observed"])
+        if prior_time > scan_time or (prior_time == scan_time and not prior.get("retained")):
+            return
+    retained = False
+    checked = datetime.now(timezone.utc).isoformat()
+    try:
+        matches = next_singles(day)
+    except (requests.RequestException, KeyError, ValueError, TypeError):
+        if not prior or prior.get("day") != str(day):
+            raise
+        retained = True
+        checked = prior["checked"]
+        matches = [dict(tour=tour,tournament=g["name"],**m) for tour in TOURS
+                   for g in prior["tours"][tour] for m in g["matches"]]
+    packet = next_programme(latest, moved, day, matches, checked, retained)
+    store.put(path,packet,replace=True)
+    print("Next UTC playing day",day, {t:sum(len(g["matches"]) for g in packet["tours"][t]) for t in TOURS})
 
 
 def batch_names(store, day):
@@ -138,6 +186,8 @@ def run(store, publish=True):
     # update leaves the last complete report with its original timestamp intact.
     previous=store.get(ROOT+"latest.json") or {}
     if previous and utc(previous["observed"]) >= utc(latest["observed"]):
+        if publish and previous["observed"] == latest["observed"]:
+            publish_next_programme(store,latest,previous.get("moved",{}))
         return previous
     moved=move_index(store,previous,latest)
     today=utc(latest["observed"]).date()
@@ -153,7 +203,9 @@ def run(store, publish=True):
                     events[key].setdefault("retained",[]).append(day)
     packet=dict(schema=1,observed=latest["observed"],events=events,moved=moved,
                 tours=coverage(events,failed,latest,moved))
-    if publish:store.put(ROOT+"latest.json",packet,replace=True)
+    if publish:
+        store.put(ROOT+"latest.json",packet,replace=True)
+        publish_next_programme(store,latest,moved)
     return packet
 
 
