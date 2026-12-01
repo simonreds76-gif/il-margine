@@ -1,5 +1,6 @@
 import { TournamentCoverage } from "./TournamentCoverage";
 import { readCoverage } from "./coverage-reader";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -63,9 +64,28 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
   const dateText=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(day+"T00:00:00Z"));
   const standfirstText = <>Follow big odds moves before the first serve. We check {circuit==="ATP"?"ATP, Challenger and Davis Cup":"WTA Tour and WTA 125"} odds about every 15 minutes. Follow moves on match winners, total games and games handicaps.{circuit==="ATP" && " Davis Cup also includes country tie winners."} Each chart shows how the odds and the reported market limit changed before play.</>;
   const showCoverage=!archive && day===today && !batch;
-  const coverageTask=showCoverage ? readCoverage(circuit) : Promise.resolve(null);
+  const coverageTask = showCoverage ? readCoverage(circuit).then(initial => (
+    <TournamentCoverage key={`coverage-${circuit}`} tour={circuit} initial={initial}/>
+  )) : null;
   let content;
-  let activityFold = null;
+  function deskGuide(activityFold?: ReactNode) {
+    return (
+      <section className={styles.deskMeta} aria-label="Desk guide and activity">
+        {activityFold}
+        <details className={styles.fold}>
+          <summary>What triggers an alert?</summary>
+          <p className={styles.standfirst}>{standfirstText}</p>
+          <p className={styles.fine}>Telegram sends at most one alert per match. The implied probability must rise by more than four percentage points before play. The reported limit on that exact selection and line must be at least $500 when we detect the move. If several lines qualify in the first eligible scan, the largest rise gets the alert. For example, odds shortening from 2.00 to 1.85 imply a rise from 50% to 54.1%. Moves with a smaller or unknown limit still appear on the board. A gap in scans starts a fresh comparison. Final-hour moves carry a timing label.</p>
+          <p className={styles.fine}>The market limit is the maximum reported when we checked the odds. The amount actually wagered is unknown. Paper returns use the recorded odds at detection.</p>
+        </details>
+        {!archive && <details className={styles.fold}>
+          <summary>Historical replay · October–November 2026</summary>
+          <p className={styles.fine}>The original ATP and Challenger study found seven qualifying moves across 852 comparable fixtures. It used the old 3-point rule. Daily paper returns and Telegram results are tracked separately.</p>
+          <Link prefetch={false} className={styles.back} href={route+"?view=archive&tour=atp"}>View the seven replayed moves →</Link>
+        </details>}
+      </section>
+    );
+  }
   let scanTime: number | null = null;
   let loadedAt = Date.now();
   let loadFailed = false;
@@ -93,7 +113,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
       const now=Date.now(),seen=Date.parse(data.observed),known=Number.isFinite(seen);
       loadedAt = now;
       scanTime = known ? seen : null;
-      activityFold = <details className={styles.fold}>
+      const activityFold = <details className={styles.fold}>
         <summary>Board activity · {data.scans} {data.scans===1?"scan":"scans"} · {data.moves.length} {data.moves.length===1?"drop":"drops"}</summary>
         <dl className={styles.facts} aria-label="Board activity">
           <div><dt>Recorded scans</dt><dd>{data.scans}</dd></div>
@@ -102,9 +122,13 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           <div><dt>Watchlist matches</dt><dd>{data.fixtures.length}</dd></div>
         </dl>
       </details>;
+      const paperRecord = <PaperReturns day={day} circuit={circuit}/>;
       content=<>
-        <PaperReturns day={day} circuit={circuit}/>
-        <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}/>
+        {day !== today && paperRecord}
+        <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}
+          afterDrops={day === today ? <>{paperRecord}{await coverageTask}</> : undefined}>
+          {deskGuide(activityFold)}
+        </Board>
       </>;
     }
   } catch {
@@ -154,21 +178,8 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           jumpHref={day === today && !loadFailed ? "#desk-upcoming" : undefined}/>
       </section>}
     </header>
-    {showCoverage && <TournamentCoverage key={circuit} tour={circuit} initial={await coverageTask}/>}
+    {loadFailed && await coverageTask}
     {content}
-    <section className={styles.deskMeta} aria-label="Desk guide and activity">
-      {activityFold}
-      <details className={styles.fold}>
-        <summary>What triggers an alert?</summary>
-        <p className={styles.standfirst}>{standfirstText}</p>
-        <p className={styles.fine}>Telegram sends at most one alert per match. The implied probability must rise by more than four percentage points before play. The reported limit on that exact selection and line must be at least $500 when we detect the move. If several lines qualify in the first eligible scan, the largest rise gets the alert. For example, odds shortening from 2.00 to 1.85 imply a rise from 50% to 54.1%. Moves with a smaller or unknown limit still appear on the board. A gap in scans starts a fresh comparison. Final-hour moves carry a timing label.</p>
-        <p className={styles.fine}>The market limit is the maximum reported when we checked the odds. The amount actually wagered is unknown. Paper returns use the recorded odds at detection.</p>
-      </details>
-      {!archive && <details className={styles.fold}>
-        <summary>Historical replay · October–November 2026</summary>
-        <p className={styles.fine}>The original ATP and Challenger study found seven qualifying moves across 852 comparable fixtures. It used the old 3-point rule. Daily paper returns and Telegram results are tracked separately.</p>
-        <Link prefetch={false} className={styles.back} href={route+"?view=archive&tour=atp"}>View the seven replayed moves →</Link>
-      </details>}
-    </section>
+    {(archive || loadFailed) && deskGuide()}
   </main>;
 }

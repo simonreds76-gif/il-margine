@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import styles from "./board.module.css";
 import OddsChart, { KeyGlyph, spanText } from "./OddsChart";
 import { DeskIcon, marketIcon } from "./DeskIcon";
@@ -137,7 +137,9 @@ function DropRow({ move: r, selected, archive, at, venue, onChoose }: {
   );
 }
 
-export default function Board({ moves, fixtures, archive, circuit = "ATP", initialBatchId, day, now, scanSeen, today, venues = NO_VENUES }: {
+export default function Board({ moves, fixtures, archive, circuit = "ATP", initialBatchId, day, now, scanSeen, today, venues = NO_VENUES, afterDrops, children }: {
+  afterDrops?: ReactNode;
+  children?: ReactNode;
   circuit?: "ATP" | "WTA";
   moves: DeskMove[];
   fixtures: DeskFixture[];
@@ -516,15 +518,6 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
       </div>
     </div>
 
-    {revised.length > 0 && <section className={styles.revisions} aria-label="Revised starts">
-      <h3>Revised starts <small>{revised.length}</small></h3>
-      <ul>{revised.map(f=><li key={[f.home,f.away,f.start].join("|")}>
-        <span><strong>{f.home} vs {f.away}</strong><small>{placeOf(f.league)} · {listingStatus(f)}</small></span>
-        <span><time dateTime={f.start}>{utcStamp(f.start)}</time>
-          {f.previousStart && <small>Previously {utcStamp(f.previousStart)}</small>}</span>
-      </li>)}</ul>
-    </section>}
-
     {m ? <div className={styles.desk} data-upcoming-container="">
       <section className={styles.rail} data-upcoming={upcomingOnly || undefined} aria-label={upcomingOnly ? "Upcoming moves" : "Recorded moves"}>
         <div className={styles.railHead}>
@@ -702,6 +695,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
       </svg>
     </section>}
 
+    {afterDrops}
+
     {/* The day's alert results stay in the open: three ruled cells, one per market, the same tallies as before. */}
     {!archive && <section className={styles.results} aria-labelledby={resultsId}>
       <header className={styles.resultsHead}>
@@ -745,5 +740,14 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
           : "No watchlist match is still verified open before its scheduled start.")
         : "No watchlist match fits this tour."}</p>}
     </details>}
+    {children}
+    {revised.length > 0 && <section className={styles.revisions} aria-label="Revised starts">
+      <h3>Revised starts <small>{revised.length}</small></h3>
+      <ul>{revised.map(f=><li key={[f.home,f.away,f.start].join("|")}>
+        <span><strong>{f.home} vs {f.away}</strong><small>{placeOf(f.league)} · {listingStatus(f)}</small></span>
+        <span><time dateTime={f.start}>{utcStamp(f.start)}</time>
+          {f.previousStart && <small>Previously {utcStamp(f.previousStart)}</small>}</span>
+      </li>)}</ul>
+    </section>}
   </div>;
 }
