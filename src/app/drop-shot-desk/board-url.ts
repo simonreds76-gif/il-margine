@@ -9,3 +9,9 @@ export function boardUrl(circuit: Circuit, historyDay?: string, record?: string 
   if (record === "30d" || record === "sent30") query.set("record", record);
   return "/drop-shot-desk?" + query.toString();
 }
+
+export function playingDayUrl(circuit: Circuit, day?: string) {
+  const query = new URLSearchParams({tour:circuit.toLowerCase(),view:day ? "calendar" : "tomorrow"});
+  if (day) query.set("day",day);
+  return "/drop-shot-desk?" + query.toString();
+}

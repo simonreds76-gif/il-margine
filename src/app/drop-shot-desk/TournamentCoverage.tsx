@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CoverageReport } from "./coverage-types";
 import { DESK_SCAN_EVENT } from "./RefreshBoard";
 import { SCAN_VALIDITY_MS } from "./desk";
+import { playingDayUrl } from "./board-url";
 import styles from "./coverage.module.css";
 
 const interval = 15 * 60_000;
@@ -11,7 +12,7 @@ const label = (day: string) => new Intl.DateTimeFormat("en-GB", {
   weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
 }).format(new Date(day+"T12:00:00Z"));
 
-export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]; initial: CoverageReport | null}) {
+export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageReport["tour"]; initial: CoverageReport | null; playingDay?:string}) {
   const [report,setReport] = useState(initial);
   const [offset,setOffset] = useState(1);
   const [failed,setFailed] = useState(false);
@@ -108,8 +109,12 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
     };
   },[tour]);
   const days = Object.keys(report?.days ?? {}).sort();
-  const day = days[offset];
-  const programme = report?.nextDay?.day === day ? report?.nextDay : undefined;
+  const day = playingDay ?? days[offset];
+  const programme = report?.programmes?.[day] ?? (report?.nextDay?.day === day ? report.nextDay : undefined);
+  const tomorrow = new Date(now + 86400000).toISOString().slice(0,10);
+  const today = new Date(now).toISOString().slice(0,10);
+  const title = day===tomorrow ? "Tomorrow’s matches" : day===today ? "Today’s matches" : "Scheduled matches";
+  const laterDays = Object.entries(report?.programmes ?? {}).filter(([d,p])=>d>tomorrow && p.groups.length).map(([d])=>d).sort();
   const groups = programme?.groups ?? [];
   const named = groups.reduce((n,g)=>n+g.matches.length,0);
   const withOdds = groups.reduce((n,g)=>n+g.odds,0);
@@ -122,13 +127,13 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
   const stamp = report ? new Date(programme?.observed ?? report.observed).toISOString() : "";
   const late = failed || (stamp && now-Date.parse(stamp)>20*60_000);
   return <section id="tournament-coverage" className={styles.panel} aria-label={tour+" tournament coverage"}>
-    <div className={styles.top}><h2>{programme ? "Tomorrow’s matches" : "Tournament coverage"}</h2>
-      {report && <div className={styles.days} aria-label="Playing day">{days.map((d,i)=>
+    <div className={styles.top}><h2>{programme || playingDay ? title : "Tournament coverage"}</h2>
+      {report && !playingDay && <div className={styles.days} aria-label="Playing day">{days.map((d,i)=>
         <button type="button" key={d} aria-pressed={i===offset} onClick={()=>setOffset(i)}>{d===new Date(now).toISOString().slice(0,10) ? "Today · " : d===new Date(now+86400000).toISOString().slice(0,10) ? "Tomorrow · " : ""}{label(d)}</button>)}</div>}
     </div>
     {!report ? <p role="status">Coverage is temporarily unavailable.</p> : <>
       {programme ? <>
-        <dl className={styles.stats} aria-label="Tomorrow’s UTC match counts">
+        <dl className={styles.stats} aria-label={label(day)+" UTC match counts"}>
           <div><dt>Listed singles</dt><dd>{named}</dd></div><div><dt>With odds</dt><dd>{withOdds}</dd></div><div><dt>With drops</dt><dd>{withDrops}</dd></div>
         </dl>
         {withOdds===0 && named>0 && <p>Awaiting pre-match odds for {label(day)}. A drop needs two recorded prices on the same line.</p>}
@@ -139,8 +144,10 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
           <ul className={styles.matches}>{g.matches.map(m=><li key={JSON.stringify([m.home,m.away,m.start])}>
             <time dateTime={m.start}>{new Date(m.start).toISOString().slice(11,16)} UTC</time><span>{m.home} vs {m.away}</span>
           </li>)}</ul>
+          {!!g.lastMoves?.length && <div><strong>Latest recorded drop per match</strong>
+            {g.lastMoves.map(m=><p key={JSON.stringify([m.home,m.away,m.after])}>{m.home} vs {m.away} · {m.selection} · {m.old} → {m.new} · {label(m.after.slice(0,10))} {m.after.slice(11,16)} UTC</p>)}</div>}
         </details>)}
-      </> : <><dl className={styles.stats} aria-label={label(day)+" match counts"}>
+      </> : playingDay && !report.days[day] ? <p>Schedule coverage for {label(day)} is unavailable at the latest scan.</p> : <><dl className={styles.stats} aria-label={label(day)+" match counts"}>
         <div><dt>Scheduled</dt><dd>{scheduled}</dd></div>
         <div><dt>With odds</dt><dd>{odds}</dd></div>
         <div><dt>With drops</dt><dd>{drops}</dd></div>
@@ -153,6 +160,7 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
         {unknown && <p>— means the schedule is unverified. The scheduled total includes verified matches only.</p>}
         {rows.some(r=>r.retained) && <p>* Last verified order of play.</p>}
       </details></>}
+      {!!laterDays.length && <nav className={styles.later} aria-label="Later playing dates">{laterDays.map(d=><a key={d} href={playingDayUrl(tour,d)} aria-current={d===day?"date":undefined}>{label(d)}</a>)}</nav>}
       <div className={styles.stamp}>{late && <strong>Delayed update · </strong>}Last coverage scan <time dateTime={stamp}>{label(stamp.slice(0,10))} · {stamp.slice(11,16)} UTC</time></div>
     </>}
   </section>;

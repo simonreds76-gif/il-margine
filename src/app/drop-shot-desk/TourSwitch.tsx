@@ -4,15 +4,15 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import styles from "./board.module.css";
 import type { Circuit } from "./types";
-import { boardUrl } from "./board-url";
+import { boardUrl, playingDayUrl } from "./board-url";
 
-export function TourSwitch({circuit,historyDay,archive}:{circuit:Circuit;historyDay?:string;archive:boolean}) {
+export function TourSwitch({circuit,historyDay,archive,forward}:{circuit:Circuit;historyDay?:string;archive:boolean;forward?:true|string}) {
   const query=useSearchParams();
   const record=query.get("record");
   return <nav className={styles.circuit} aria-label="Tennis tour">
     {(["ATP","WTA"] as const).map(tour=>{
-      const showRecord=!archive && (record==="30d" || record==="sent30");
-      const href=archive && tour==="ATP" ? "/drop-shot-desk?tour=atp&view=archive"
+      const showRecord=!archive && !forward && (record==="30d" || record==="sent30");
+      const href=forward ? playingDayUrl(tour,forward===true ? undefined : forward) : archive && tour==="ATP" ? "/drop-shot-desk?tour=atp&view=archive"
         : boardUrl(tour, historyDay, showRecord ? record : null);
       return <Link key={tour} prefetch={false} aria-current={circuit===tour?"page":undefined}
         href={href+(showRecord?"#big-drop-returns":"")}>

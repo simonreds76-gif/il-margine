@@ -15,7 +15,7 @@ import type { VenueMap } from "./DeskParts";
 import { readArchive, readDay } from "./reader";
 import styles from "./board.module.css";
 import { TourSwitch } from "./TourSwitch";
-import { boardUrl } from "./board-url";
+import { boardUrl, playingDayUrl } from "./board-url";
 import { PaperReturns } from "./PaperReturns";
 import { countryForTournament } from "@/lib/tennis-tournament-country.mjs";
 
@@ -49,23 +49,32 @@ function venuesFor(rows: { tour: string; league: string; start: string }[]) {
 export default async function PriceMoves({searchParams}:{searchParams:Promise<{view?:Query;day?:Query;batch?:Query;tour?:Query;record?:Query}>}) {
   const fullBoard = await isAdminSession();
   const params=await searchParams,archive=one(params.view)==="archive",today=new Date().toISOString().slice(0,10);
-  const day=validDay(one(params.day),today);
+  const tomorrow=shiftDay(today,1);
+  const weekEnd=shiftDay(today,7);
+  const view=one(params.view), requested=one(params.day);
+  const calendar=view==="calendar" && requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) &&
+    Number.isFinite(Date.parse(requested+"T00:00:00Z")) && shiftDay(requested,0)===requested ? requested : undefined;
+  const playingDay=view==="tomorrow" ? tomorrow : calendar && calendar>today ? calendar : undefined;
+  const day=playingDay ?? validDay(requested,today);
   const circuit=one(params.tour)?.toLowerCase()==="wta" ? "WTA" : "ATP";
   const batchParam=one(params.batch);
   const batch=batchParam&&/^[A-Za-z0-9_-]{1,64}$/.test(batchParam)?batchParam:undefined;
   const historyDay=!archive && day<today ? day : undefined;
   // Old live tour links carried a date. Only an explicit history view or a dated receipt pins a day.
   const historyRequested=one(params.view)==="history";
-  if (!archive && !batch && (historyRequested ? !historyDay : params.day !== undefined)) {
+  if (calendar && calendar<=today) redirect(boardUrl(circuit,calendar<today ? calendar : undefined));
+  if (!archive && !batch && !playingDay && (historyRequested ? !historyDay : params.day !== undefined)) {
     redirect(boardUrl(circuit, undefined, one(params.record)));
   }
-  const dailyUrl=(tour: "ATP"|"WTA", date?:string)=>boardUrl(tour,date && date<today ? date : undefined);
+  const dailyUrl=(tour: "ATP"|"WTA", date?:string)=>date && date>today
+    ? playingDayUrl(tour,date===tomorrow ? undefined : date) : boardUrl(tour,date && date<today ? date : undefined);
   const yesterday=shiftDay(today,-1);
   const dateText=new Intl.DateTimeFormat("en-GB",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(day+"T00:00:00Z"));
   const standfirstText = <>Follow big odds moves before the first serve. We check {circuit==="ATP"?"ATP, Challenger and Davis Cup":"WTA Tour and WTA 125"} odds about every 15 minutes. Follow moves on match winners, total games and games handicaps.{circuit==="ATP" && " Davis Cup also includes country tie winners."} Each chart shows how the odds and the reported market limit changed before play.</>;
-  const showCoverage=!archive && day===today && !batch;
+  const live=!archive && !batch && (day===today || !!playingDay);
+  const showCoverage=live;
   const coverageTask = showCoverage ? readCoverage(circuit).then(initial => (
-    <TournamentCoverage key={`coverage-${circuit}`} tour={circuit} initial={initial}/>
+    <TournamentCoverage key={`coverage-${circuit}-${playingDay ?? "daily"}`} tour={circuit} initial={initial} playingDay={playingDay ?? today}/>
   )) : null;
   let content;
   function deskGuide(activityFold?: ReactNode) {
@@ -109,7 +118,10 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         <Board moves={fullBoard ? moves : moves.map(publicMove)} fixtures={[]} archive venues={venuesFor(moves)}/></>;
     } else {
       // Stamped after the read so the first paint never treats a record as open later than the server saw it.
-      const data=await readDay(day,circuit);
+      // Future views select the fixture's start date from observations already made.
+      const saved=await readDay(playingDay ? today : day,circuit,playingDay ?? (live ? "upcoming" : undefined));
+      const data=playingDay ? {...saved, moves:saved.moves.filter(m=>m.start.slice(0,10)===playingDay),
+        fixtures:saved.fixtures.filter(f=>f.start.slice(0,10)===playingDay)} : saved;
       const now=Date.now(),seen=Date.parse(data.observed),known=Number.isFinite(seen);
       loadedAt = now;
       scanTime = known ? seen : null;
@@ -122,11 +134,11 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           <div><dt>Watchlist matches</dt><dd>{data.fixtures.length}</dd></div>
         </dl>
       </details>;
-      const paperRecord = <PaperReturns day={day} circuit={circuit}/>;
+      const paperRecord = playingDay ? null : <PaperReturns day={day} circuit={circuit}/>;
       content=<>
         {day !== today && paperRecord}
-        <Board key={circuit} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={day} now={now} scanSeen={scanTime} today={day===today} venues={venuesFor([...data.moves,...data.fixtures])}
-          afterDrops={day === today ? <>{await coverageTask}{paperRecord}</> : undefined}>
+        <Board key={circuit+(playingDay ?? "")} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={playingDay ? today : day} now={now} scanSeen={scanTime} today={day===today || !!playingDay} venues={venuesFor([...data.moves,...data.fixtures])}
+          afterDrops={day===today || playingDay ? <>{await coverageTask}{paperRecord}</> : undefined}>
           {deskGuide(activityFold)}
         </Board>
       </>;
@@ -146,27 +158,28 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
       </div>
       <div className={styles.mast}>
         <div className={styles.brand}><Image src={brand} unoptimized alt="" width={44} height={24} priority/><div><p className={styles.kicker}>Tennis odds moves</p><h1>Drop Shot Desk</h1></div></div>
-        <TourSwitch circuit={circuit} historyDay={historyDay} archive={archive}/>
+        <TourSwitch circuit={circuit} historyDay={historyDay} archive={archive} forward={view==="tomorrow" ? true : playingDay}/>
       </div>
       {!archive && <section className={styles.dayBar} aria-label="Board date">
         <div className={styles.dayRow}>
           <div className={styles.dayHeading}>
-            <h2>{historyDay ? "Historical moves" : "Today’s moves"}</h2>
+            <h2>{playingDay ? (day===tomorrow ? "Tomorrow’s board" : "Upcoming match board") : historyDay ? "Historical moves" : "Today’s moves"}</h2>
             <time dateTime={day}>{dateText} · UTC</time>
           </div>
           <nav className={styles.dateNav} aria-label="Choose board date">
-            <Link href={dailyUrl(circuit)} prefetch={false} aria-current={day===today?"date":undefined}>Today</Link>
             {yesterday>=firstDay && <Link href={dailyUrl(circuit,yesterday)} prefetch={false} aria-current={day===yesterday?"date":undefined}>Yesterday</Link>}
+            <Link href={dailyUrl(circuit)} prefetch={false} aria-current={day===today?"date":undefined}>Today</Link>
+            <Link href={playingDayUrl(circuit)} prefetch={false} aria-current={day===tomorrow?"date":undefined}>Tomorrow</Link>
             <details key={day} className={styles.datePicker}>
               <summary>Choose date</summary>
               <form className={styles.date} action={route}>
                 <input type="hidden" name="tour" value={circuit.toLowerCase()}/>
-                <input type="hidden" name="view" value="history"/>
+                <input type="hidden" name="view" value="calendar"/>
                 <label htmlFor="desk-day">Board date (UTC)</label>
                 <div className={styles.dateRow}>
                   {day>firstDay && <Link className={styles.dayStep} prefetch={false} href={dailyUrl(circuit,shiftDay(day,-1))} aria-label="Previous day">‹</Link>}
-                  <input id="desk-day" name="day" type="date" min={firstDay} max={today} defaultValue={day} required/>
-                  {day<today && <Link className={styles.dayStep} prefetch={false} href={dailyUrl(circuit,shiftDay(day,1))} aria-label="Next day">›</Link>}
+                  <input id="desk-day" name="day" type="date" min={firstDay} max={day>weekEnd?day:weekEnd} defaultValue={day} required/>
+                  {day<weekEnd && <Link className={styles.dayStep} prefetch={false} href={dailyUrl(circuit,shiftDay(day,1))} aria-label="Next day">›</Link>}
                   <button>Show date</button>
                 </div>
               </form>
@@ -174,8 +187,8 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
           </nav>
         </div>
         <RefreshBoard key={[circuit, day, batch].join("/")} seen={scanTime} loadedAt={loadedAt} tour={circuit}
-          liveDay={day === today && !batch ? day : undefined} isToday={day === today} failed={loadFailed}
-          jumpHref={day === today && !loadFailed ? "#desk-upcoming" : undefined}/>
+          liveDay={live ? today : undefined} isToday={day===today || !!playingDay} failed={loadFailed}
+          jumpHref={live && !loadFailed ? "#desk-upcoming" : undefined}/>
       </section>}
     </header>
     {loadFailed && await coverageTask}

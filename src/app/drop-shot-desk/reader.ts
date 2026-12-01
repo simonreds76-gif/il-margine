@@ -202,22 +202,50 @@ function quotesFor(m:Saved,tapes:(Tape|null)[],latest:{observed:string;events:Re
 // Share simultaneous renders for the same board inside one server instance. Completed
 // reads and failures are evicted so Refresh always starts a new read.
 const inFlight = new Map<string, ReturnType<typeof loadDay>>();
-export function readDay(day: string, circuit: Circuit = "ATP") {
-  const key = circuit + "/" + day;
+export function readDay(day: string, circuit: Circuit = "ATP", playingDay?:string) {
+  const key = [circuit,day,playingDay].join("/");
   const pending = inFlight.get(key);
   if (pending) return pending;
-  const next = loadDay(day,circuit).finally(() => { inFlight.delete(key); });
+  const next = loadDay(day,circuit,playingDay).finally(() => { inFlight.delete(key); });
   inFlight.set(key,next);
   return next;
 }
-async function loadDay(day: string, circuit: Circuit) {
+async function earlyScanFiles(day:string, playingDay:string, circuit:Circuit) {
+  const index = await read<{moved:Record<string,{start:string;tour:string;earlyScans?:string[]}>}>("presentation/tournament-coverage-v1/latest.json");
+  const paths = new Set<string>();
+  for (const match of Object.values(index.moved)) {
+    if (!inCircuit(match.tour,circuit) || (playingDay==="upcoming" ? match.start.slice(0,10)<day : match.start.slice(0,10)!==playingDay)) continue;
+    for (const t of match.earlyScans ?? []) {
+      const m = /^(\d{4}-\d\d-\d\d)T(\d\d):(\d\d):(\d\d)(?:\.(\d{1,6}))?(?:Z|\+00:00)$/.exec(t);
+      if (m && m[1]<day) paths.add(m[1].replaceAll("-","/")+"/"+m[2]+m[3]+m[4]+"-"+(m[5]??"").padEnd(6,"0")+".json");
+    }
+  }
+  return [...paths].sort();
+}
+async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
   const path = day.replaceAll("-", "/");
   const scans = "drop-scans-v2/" + path, deliveries = "drop-deliveries-v2/" + path;
   const results="presentation/outcomes";
-  const [latest, names, notices, listed] = await Promise.all([read<Latest>("latest.json"),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2}))]);
+  const [latest, names, notices, listed, earlier] = await Promise.all([read<Latest>("latest.json"),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2})),
+    playingDay ? earlyScanFiles(day,playingDay,circuit) : []]);
   const outcomes=listed.some(row=>row.name===day+".json")?await read<Record<string,Outcome>>(results+"/"+day+".json"):{};
   const notified = new Map<string,Delivery>();
   const batches: Scan[] = [];
+  const earlierDirs = [...new Set(earlier.map(p=>p.slice(0,10)))];
+  const oldNotices = new Set((await Promise.all(earlierDirs.map(async dir=>
+    (await files("drop-deliveries-v2/"+dir)).map(name=>dir+"/"+name)))).flat());
+  const keepMove = (m: Saved) => inCircuit(m.tour,circuit) && (!playingDay || playingDay==="upcoming" || m.start.slice(0,10)===playingDay);
+  for (let i=0;i<earlier.length;i+=8) {
+    const past=await Promise.all(earlier.slice(i,i+8).map(async p=>{
+      const [b,receipt]=await Promise.all([readScan("drop-scans-v2/"+p),oldNotices.has(p)?read<Receipt>("drop-deliveries-v2/"+p):undefined]);
+      if (receipt?.state==="sent" && receipt.observed===b.observed) {
+        for (const id of receipt.move_ids) notified.set(id,{batchId:p.slice(11,-5),batchAt:receipt.delivered_at,
+          alertedAt:receipt.delivered_at,fourPointAlert:!!b.alert_ids?.includes(id)});
+      }
+      return {...b,moves:b.moves.filter(m=>keepMove(m) && (playingDay!=="upcoming" || !!moveCutoff(m,latest.events[m.event_id],latest.observed,Date.now())))};
+    }));
+    batches.push(...past);
+  }
   for (let i=0;i<names.length;i+=8) {
     const chunk=names.slice(i,i+8);
     const checked=await Promise.all(chunk.map(async name => {
@@ -229,7 +257,7 @@ async function loadDay(day: string, circuit: Circuit) {
           notified.set(id, { batchId, batchAt: receipt.delivered_at, alertedAt: receipt.delivered_at, fourPointAlert: eligible.has(id) });
         }
       }
-      return { ...scan, moves:scan.moves.filter(m => inCircuit(m.tour, circuit)) };
+      return { ...scan, moves:scan.moves.filter(keepMove) };
     }));
     batches.push(...checked);
   }

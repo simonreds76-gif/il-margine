@@ -11,7 +11,8 @@ export type FixtureProgramme = {
   observed: string;
   checked: string;
   retained: boolean;
-  groups: {name: string; odds: number; drops: number; matches: {home: string; away: string; start: string}[]}[];
+  groups: {name: string; odds: number; drops: number; matches: {home: string; away: string; start: string}[];
+    lastMoves?: {home:string; away:string; start:string; selection:string; before:string; after:string; old:number; new:number}[]}[];
 };
 
 export type CoverageReport = {
@@ -20,4 +21,5 @@ export type CoverageReport = {
   calendarComplete: boolean;
   days: Record<string, CoverageRow[]>;
   nextDay?: FixtureProgramme;
+  programmes?: Record<string,FixtureProgramme>;
 };
