@@ -7,6 +7,11 @@ on:
     # Wider weekly reconciliation catches delayed provider corrections.
     - cron: "20 6 * * 1"
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Check the usual nightly window without publishing or sending alerts
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +30,16 @@ jobs:
           token: ${{ github.token }}
           fetch-depth: 1
 
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .weekly-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/penalty_weekly.py
+            /scripts/tests/test_penalty_weekly.py
+
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
@@ -32,32 +47,45 @@ jobs:
       - name: Install dependencies
         run: pip install requests
 
+      - name: Test weekly reconciliation
+        run: python -m unittest discover -s .weekly-tools/scripts/tests -p test_penalty_weekly.py
+
       - name: Select review window
         id: window
         shell: bash
         run: |
-          if [[ "${{ github.event.schedule }}" == "20 0 * * *" ]]; then
+          if [[ "${{ github.event.schedule }}" == "20 0 * * *" || "${{ inputs.verify_only }}" == "true" ]]; then
             echo "days_back=2" >> "$GITHUB_OUTPUT"
           else
             echo "days_back=8" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Scan recent penalty events
+        id: scan
+        env:
+          VERIFY_ONLY: ${{ inputs.verify_only }}
+          DAYS_BACK: ${{ steps.window.outputs.days_back }}
+        run: |
+          args=(--days-back "$DAYS_BACK")
+          if [[ "$VERIFY_ONLY" == "true" ]]; then args+=(--verify-only); fi
+          python .weekly-tools/scripts/penalty_weekly.py "${args[@]}"
+
+      - name: Build verified baseline evidence
+        if: steps.scan.outputs.publish == 'true'
         run: |
           for league in serie-a epl la-liga bundesliga ligue-1; do
             echo "---- Penalty evidence: ${league}"
-            python scripts/goalscorer-live-penalty-review.py --league "${league}" --days-back "${{ steps.window.outputs.days_back }}"
             python scripts/build-penalty-baseline-evidence.py --league "${league}"
           done
 
       - name: Check penalty review age and duplicate names
         id: penalty-quality
         continue-on-error: true
-        if: github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1'
+        if: steps.scan.outputs.publish == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1')
         run: python scripts/audit-club-penalty-squads.py --quality-only --json-output tmp/penalty-quality.json --csv-output tmp/penalty-quality.csv
 
       - name: Alert penalty hierarchy review issues
-        if: always() && steps.penalty-quality.outcome != 'skipped' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1')
+        if: always() && steps.scan.outputs.publish == 'true' && steps.penalty-quality.outcome != 'skipped' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1')
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -69,6 +97,7 @@ jobs:
           python scripts/club-penalty-squad-alert.py --audit tmp/penalty-quality.json
 
       - name: Summarise review queue
+        if: steps.scan.outputs.publish == 'true'
         run: |
           python - <<'PY'
           import json
@@ -94,6 +123,7 @@ jobs:
           PY
 
       - name: Ignore timestamp-only changes
+        if: steps.scan.outputs.publish == 'true'
         run: |
           python - <<'PY'
           import json
@@ -140,6 +170,7 @@ jobs:
           PY
 
       - name: Rebuild monitor when evidence changes
+        if: steps.scan.outputs.publish == 'true'
         run: |
           evidence_paths=(
             data/goalscorer/penalty-duty-live-review.json
@@ -160,6 +191,7 @@ jobs:
           fi
 
       - name: Alert new penalty review tickets
+        if: steps.scan.outputs.publish == 'true'
         continue-on-error: true
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -174,6 +206,7 @@ jobs:
         run: python scripts/validate-club-penalty-pages.py
 
       - name: Commit evidence updates
+        if: steps.scan.outputs.publish == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
