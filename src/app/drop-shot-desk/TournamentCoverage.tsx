@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CoverageReport } from "./coverage-types";
+import { DESK_SCAN_EVENT } from "./RefreshBoard";
+import { SCAN_VALIDITY_MS } from "./desk";
 import styles from "./coverage.module.css";
 
 const interval = 15 * 60_000;
@@ -14,24 +16,45 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
   const [offset,setOffset] = useState(1);
   const [failed,setFailed] = useState(false);
   const [now,setNow] = useState(() => Date.now());
-  useEffect(() => { setReport(initial); setFailed(false); },[initial]);
+  const observed = useRef(Date.parse(initial?.observed ?? "") || 0);
+  useEffect(() => {
+    if (initial && Date.parse(initial.observed) >= observed.current) {
+      observed.current = Date.parse(initial.observed);
+      setReport(initial);
+      setFailed(false);
+    }
+  }, [initial]);
   useEffect(() => {
     let timer: number | undefined;
     let active: AbortController | undefined;
-    let next = Date.now() + interval;
+    let next = Math.min(Date.now() + interval, observed.current + interval + 30_000);
+    let lastProbe = 0;
+    let engagedUntil = 0;
+    let lastActivity = 0;
+    const offerScan = () => {
+      if (document.visibilityState === "visible" && Date.now() <= engagedUntil && observed.current) {
+        window.dispatchEvent(new CustomEvent(DESK_SCAN_EVENT, {detail: {tour, observed: observed.current}}));
+      }
+    };
     const plan = () => {
       window.clearTimeout(timer);
       if (document.visibilityState === "visible") timer = window.setTimeout(update,Math.max(50,next-Date.now()));
     };
     const update = async () => {
       if (active || document.visibilityState !== "visible") return;
+      lastProbe = Date.now();
       active = new AbortController();
       try {
         const response = await fetch("/api/drop-shot-desk/coverage?tour="+tour,{signal:active.signal});
         if (!response.ok) throw new Error("Coverage unavailable");
         const fresh: CoverageReport = await response.json();
-        if (fresh.tour !== tour) throw new Error("Unexpected board");
-        setReport(old => !old || Date.parse(fresh.observed)>=Date.parse(old.observed) ? fresh : old);
+        const stamp = Date.parse(fresh.observed);
+        if (fresh.tour !== tour || !Number.isFinite(stamp) || stamp > Date.now()) throw new Error("Unexpected scan");
+        if (stamp >= observed.current) {
+          observed.current = stamp;
+          setReport(fresh);
+          offerScan();
+        }
         setFailed(false);
       } catch { if (!active.signal.aborted) setFailed(true); }
       finally {
@@ -40,15 +63,45 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
       }
     };
     const wake = () => {
-      setNow(Date.now());
-      if (document.visibilityState === "visible" && Date.now()>=next) void update();
-      else plan();
+      const time = Date.now();
+      setNow(time);
+      if (document.visibilityState === "visible") {
+        engagedUntil = time + interval + 5_000;
+        offerScan();
+        // After an overdue scan, a returning reader can check again. Several
+        // browser wake events or taps still share a single bounded request.
+        if (time >= next || (time - observed.current >= SCAN_VALIDITY_MS && time - lastProbe >= 5 * 60_000)) {
+          void update();
+          return;
+        }
+      } else {
+        engagedUntil = 0;
+      }
+      plan();
     };
-    plan();
+    const interact = () => {
+      const time = Date.now();
+      if (time - lastActivity < 10_000) return;
+      lastActivity = time;
+      wake();
+    };
+    // Let sibling effects subscribe before offering the initial coverage stamp.
+    const frame = window.requestAnimationFrame(wake);
     document.addEventListener("visibilitychange",wake);
     window.addEventListener("pageshow",wake);
-    return () => { window.clearTimeout(timer); active?.abort();
-      document.removeEventListener("visibilitychange",wake); window.removeEventListener("pageshow",wake); };
+    window.addEventListener("focus",wake);
+    document.addEventListener("pointerdown",interact);
+    document.addEventListener("keydown",interact);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      active?.abort();
+      document.removeEventListener("visibilitychange",wake);
+      window.removeEventListener("pageshow",wake);
+      window.removeEventListener("focus",wake);
+      document.removeEventListener("pointerdown",interact);
+      document.removeEventListener("keydown",interact);
+    };
   },[tour]);
   const days = Object.keys(report?.days ?? {}).sort();
   const day = days[offset];

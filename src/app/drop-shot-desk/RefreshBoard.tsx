@@ -9,7 +9,10 @@ const minute = 60_000;
 export const DESK_REFRESH_EVENT = "desk:manual-refresh";
 export const DESK_REFRESH_STATE_EVENT = "desk:refresh-state";
 
-export function RefreshBoard({ seen, loadedAt, liveDay, isToday, failed, jumpHref }: {
+export const DESK_SCAN_EVENT = "desk:available-scan";
+
+export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, jumpHref }: {
+  tour: "ATP" | "WTA";
   seen: number | null;
   loadedAt: number;
   liveDay?: string;
@@ -22,6 +25,7 @@ export function RefreshBoard({ seen, loadedAt, liveDay, isToday, failed, jumpHre
   const [lastCheck, setLastCheck] = useState<{ seen: number | null; loadedAt: number } | null>(null);
   const [cooling, setCooling] = useState(false);
   const nextClick = useRef(0);
+  const requestedScan = useRef(0);
   const rolledDay = useRef<string | null>(null);
   const [expiredScan, setExpiredScan] = useState<number | null>(null);
   const currentBoard = isToday ?? Boolean(liveDay);
@@ -73,18 +77,32 @@ export function RefreshBoard({ seen, loadedAt, liveDay, isToday, failed, jumpHre
   }, [currentBoard, liveDay, seen, loadedAt, router]);
 
   const refresh = useCallback(() => {
-    if (pending || Date.now() < nextClick.current) return;
+    if (pending || Date.now() < nextClick.current) return false;
     nextClick.current = Date.now() + minute;
     setLastCheck({ seen, loadedAt });
     setCooling(true);
     startTransition(() => router.refresh());
+    return true;
   }, [pending, seen, loadedAt, router]);
 
   useEffect(() => {
     const onRequest = () => refresh();
+    const onScan = (event: Event) => {
+      const scan = (event as CustomEvent<{tour: string; observed: number}>).detail;
+      const now = Date.now();
+      if (!liveDay || document.visibilityState !== "visible" || !scan || scan.tour !== tour ||
+          new Date(now).toISOString().slice(0, 10) !== liveDay ||
+          !Number.isFinite(scan.observed) || scan.observed > now || now - scan.observed >= SCAN_VALIDITY_MS ||
+          scan.observed <= Math.max(seen ?? 0, requestedScan.current)) return;
+      if (refresh()) requestedScan.current = scan.observed;
+    };
     window.addEventListener(DESK_REFRESH_EVENT, onRequest);
-    return () => window.removeEventListener(DESK_REFRESH_EVENT, onRequest);
-  }, [refresh]);
+    window.addEventListener(DESK_SCAN_EVENT, onScan);
+    return () => {
+      window.removeEventListener(DESK_REFRESH_EVENT, onRequest);
+      window.removeEventListener(DESK_SCAN_EVENT, onScan);
+    };
+  }, [refresh, liveDay, tour, seen]);
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(DESK_REFRESH_STATE_EVENT, { detail: { pending, cooling } }));

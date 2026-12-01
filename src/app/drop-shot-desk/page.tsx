@@ -173,7 +173,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
             </details>
           </nav>
         </div>
-        <RefreshBoard key={[circuit, day, batch].join("/")} seen={scanTime} loadedAt={loadedAt}
+        <RefreshBoard key={[circuit, day, batch].join("/")} seen={scanTime} loadedAt={loadedAt} tour={circuit}
           liveDay={day === today && !batch ? day : undefined} isToday={day === today} failed={loadFailed}
           jumpHref={day === today && !loadFailed ? "#desk-upcoming" : undefined}/>
       </section>}
