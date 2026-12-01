@@ -148,7 +148,7 @@ function DropRow({ move: r, selected, archive, at, venue, onChoose }: {
   );
 }
 
-export default function Board({ moves, fixtures, archive, circuit = "ATP", initialBatchId, day, now, scanSeen, today, venues = NO_VENUES, afterDrops, children }: {
+export default function Board({ moves, fixtures, archive, circuit = "ATP", initialBatchId, day, now, scanSeen, today, playingDay, venues = NO_VENUES, afterDrops, children }: {
   afterDrops?: ReactNode;
   children?: ReactNode;
   circuit?: "ATP" | "WTA";
@@ -157,6 +157,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   archive: boolean;
   initialBatchId?: string;
   day?: string;
+  playingDay?: string;
   /** Server render time in ms. The first paint uses it, so server and browser agree on what is still open. */
   now?: number;
   /** Latest saved scan timestamp in ms, when known, so the board shares the 20-minute validity boundary. */
@@ -480,6 +481,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
         ? "No saved scan has been recorded yet today."
         : scanLate
           ? `No price drops recorded so far today, and the latest scan is over ${SCAN_VALIDITY_MINUTES} minutes old.`
+          : playingDay ? "No price drops have been recorded for matches starting on this date."
           : today
             ? "No price drops have been recorded yet today."
             : "No price drops were recorded on this date.")

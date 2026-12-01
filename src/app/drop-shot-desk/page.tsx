@@ -137,7 +137,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
       const paperRecord = playingDay ? null : <PaperReturns day={day} circuit={circuit}/>;
       content=<>
         {day !== today && paperRecord}
-        <Board key={circuit+(playingDay ?? "")} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={playingDay ? today : day} now={now} scanSeen={scanTime} today={day===today || !!playingDay} venues={venuesFor([...data.moves,...data.fixtures])}
+        <Board key={circuit+(playingDay ?? "")} circuit={circuit} moves={fullBoard ? data.moves : data.moves.map(publicMove)} fixtures={fullBoard ? data.fixtures : data.fixtures.map(publicFixture)} archive={false} initialBatchId={batch} day={playingDay ? today : day} playingDay={playingDay} now={now} scanSeen={scanTime} today={day===today || !!playingDay} venues={venuesFor([...data.moves,...data.fixtures])}
           afterDrops={day===today || playingDay ? <>{await coverageTask}{paperRecord}</> : undefined}>
           {deskGuide(activityFold)}
         </Board>

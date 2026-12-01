@@ -134,7 +134,7 @@ export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageRep
     {!report ? <p role="status">Coverage is temporarily unavailable.</p> : <>
       {programme ? <>
         <dl className={styles.stats} aria-label={label(day)+" UTC match counts"}>
-          <div><dt>Listed singles</dt><dd>{named}</dd></div><div><dt>With odds</dt><dd>{withOdds}</dd></div><div><dt>With drops</dt><dd>{withDrops}</dd></div>
+          <div><dt>Scheduled singles ahead</dt><dd>{named}</dd></div><div><dt>With odds now</dt><dd>{withOdds}</dd></div><div><dt>With recorded drops</dt><dd>{withDrops}</dd></div>
         </dl>
         {withOdds===0 && named>0 && <p>Awaiting pre-match odds for {label(day)}. A drop needs two recorded prices on the same line.</p>}
         {!named && <p>No named singles verified for this UTC date yet.</p>}
