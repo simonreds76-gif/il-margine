@@ -33,6 +33,17 @@ const ROUNDUPS_HASH = "#desk-roundups";
 /** Longest the local clock sleeps between checks; it wakes exactly on the next cutoff anyway. */
 const TICK_MS = 60_000;
 
+function searchText(value: string) {
+  return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
+    .replace(/['’ʼ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
+function matchesSearch(terms: string[], fields: string[]) {
+  if (!terms.length) return true;
+  const text = searchText(fields.join(" "));
+  return terms.every(term => text.includes(term));
+}
+
 function latestQuoteOf(move: DeskMove | undefined) {
   if (!move?.quotes?.length) return undefined;
   const detection = Date.parse(move.after);
@@ -179,6 +190,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
+  const searchId = useId();
+  const searchInput = useRef<HTMLInputElement>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickedBatch, setPickedBatch] = useState<string | undefined>(initialBatchId);
   // The receipt history is folded away for normal browsing; a direct ?batch= link arrives with it open.
@@ -282,13 +295,13 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const at = archive || clock === null ? null : Math.max(clock, now ?? 0);
   const upcomingOnly = !archive && scope === "upcoming";
 
-  const needle = query.trim().toLowerCase();
+  const terms = useMemo(() => searchText(query).split(" ").filter(Boolean), [query]);
   const passes = useCallback((r: DeskMove) =>
     (archive || !alertedOnly || r.notified)
     && (tour === levels[0] || r.tour === tour)
     && (market==="all" || (r.market??"winner")===market)
     && (draw === DRAWS[0] || isQualifying(r) === (draw === "Qualifying"))
-    && (!needle || (r.player + " " + r.opponent + " " + (r.fixtureLabel??"") + " " + r.league).toLowerCase().includes(needle)), [tour, levels, draw, needle, market, alertedOnly, archive]);
+    && matchesSearch(terms, [r.player, r.opponent, r.fixtureLabel ?? "", r.league]), [tour, levels, draw, terms, market, alertedOnly, archive]);
   const matching = useMemo(() => moves.filter(passes), [moves, passes]);
   const upcoming = useMemo(() => (archive ? [] : matching.filter(r => isOpen(r, at))), [archive, matching, at]);
   const order = upcomingOnly ? upcomingOrder : "oldest";
@@ -423,8 +436,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     buttons[j].focus();
   };
 
-  const activeFilterCount = Number(!archive && alertedOnly) + Number(market !== "all") + Number(tour !== levels[0]) + Number(draw !== DRAWS[0]) + Number(needle !== "");
-  const filtered = activeFilterCount > 0;
+  const activeFilterCount = Number(!archive && alertedOnly) + Number(market !== "all") + Number(tour !== levels[0]) + Number(draw !== DRAWS[0]);
+  const filtered = activeFilterCount > 0 || terms.length > 0;
   const lastQuote = latestQuoteOf(m);
   const latestIsDetection = Boolean(m && lastQuote && Date.parse(lastQuote.time) === Date.parse(m.after));
   const latestDiff = m && lastQuote ? Number((lastQuote.price - m.new).toFixed(3)) : 0;
@@ -442,13 +455,13 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const marketLabel = m ? marketName(m) : "";
   const marketSym = m && marketLabel ? marketIcon(m.market) : null;
   const stagePlace = m ? ([placeOf(m.league), round, isQualifying(m) && !/^q/i.test(round) ? "Qualifying" : ""].filter(Boolean).join(" · ") || m.league) : "";
-  const dayFixtures = fixtures.filter(f => tour === levels[0] || tour === f.tour).sort((a, b) => a.start.localeCompare(b.start));
+  const dayFixtures = fixtures.filter(f => (tour === levels[0] || tour === f.tour) &&
+    matchesSearch(terms, [f.home, f.away, f.league])).sort((a, b) => a.start.localeCompare(b.start));
   const openFixtures = dayFixtures.filter(f => isOpen(f, at));
   const upcomingFixtures = dayFixtures.filter(f => Date.parse(f.start) > (at ?? now ?? 0));
   const shownFixtures = upcomingOnly ? upcomingFixtures : dayFixtures;
   const revised = !archive && today ? upcomingFixtures.filter(f =>
     (f.previousStart || f.playState === "unknown" || f.playState === "started") &&
-    (!needle || [f.home,f.away,f.league].join(" ").toLowerCase().includes(needle)) &&
     (draw === DRAWS[0] || /qualif/i.test(f.league) === (draw === "Qualifying"))) : [];
   function listingStatus(f:DeskFixture) {
     if (f.playState === "started") return "Play already started · pre-match drops closed";
@@ -474,7 +487,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
       ? (scanLate
         ? `The latest scan is over ${SCAN_VALIDITY_MINUTES} minutes old, so pre-match listings are paused until a newer scan is saved.`
         : (matching.length === 1 ? "The one recorded drop here has" : "All " + matching.length + " recorded drops here have") + " passed their scheduled start or pre-match cutoff.")
-      : alertedOnly ? "No confirmed Telegram alerts match these filters." : "No recorded drops match these filters.";
+      : terms.length ? "No drops match your search with the current filters." : alertedOnly ? "No confirmed Telegram alerts match these filters." : "No recorded drops match these filters.";
 
   const sortControls = upcomingOnly && <div className={styles.sortRow} role="group" aria-labelledby={sortId}>
     <span className={styles.lab} id={sortId}>Sort</span>
@@ -486,15 +499,23 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   return <div className={styles.board} data-archive={archive ? "true" : undefined}>
     <div className={styles.tools}>
       <div className={styles.toolsBar}>
+        <div className={`${styles.pick} ${styles.search}`} role="search" aria-label="Search this board">
+          <label htmlFor={searchId}>Search</label>
+          <input id={searchId} ref={searchInput} type="search" value={query}
+            placeholder="Player or tournament" aria-label="Search by player or tournament"
+            autoComplete="off" spellCheck={false} onChange={e => setQuery(e.target.value)}/>
+          {query && <button type="button" className={styles.clearSearch} aria-label="Clear search"
+            onClick={() => { setQuery(""); searchInput.current?.focus(); }}>Clear</button>}
+        </div>
         {!archive && <div className={styles.scope} role="group" aria-label="Show drops">
           <button type="button" aria-pressed={scope === "upcoming"} onClick={() => changeScope("upcoming")}>Upcoming <small>{upcoming.length}</small></button>
           <button type="button" aria-pressed={scope === "all"} onClick={() => changeScope("all")}>All<span className={styles.scopeExtra}> recorded</span> <small>{matching.length}</small></button>
         </div>}
-        <button type="button" className={styles.filterToggle} data-on={filtered ? "true" : undefined}
+        <button type="button" className={styles.filterToggle} data-on={activeFilterCount ? "true" : undefined}
           aria-expanded={filtersOpen} aria-controls={filterTrayId} onClick={() => setFiltersOpen(open => !open)}>
           Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
         </button>
-        {filtered && !filtersOpen && <button type="button" className={styles.clearQuick} onClick={clearFilters}>Reset</button>}
+        {activeFilterCount > 0 && !filtersOpen && <button type="button" className={styles.clearQuick} onClick={clearFilters}>Reset</button>}
         {!archive && roundups.length > 0 && <a className={styles.jump} href={ROUNDUPS_HASH} onClick={() => setRoundupsOpen(true)}>
           <span className={styles.jumpLong}>Telegram roundups</span><span className={styles.jumpShort} aria-hidden="true">Receipts</span> ({roundups.length}) <span aria-hidden="true">↓</span>
         </a>}
@@ -511,8 +532,6 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             <input type="checkbox" checked={alertedOnly} onChange={e => setAlertedOnly(e.target.checked)} />
             Alerted only
           </label>}
-          {moves.length > 0 && <label className={`${styles.pick} ${styles.search}`} data-on={needle ? "true" : undefined}><span>Find</span>
-            <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Player or tournament" aria-label="Find a player or tournament" autoComplete="off" /></label>}
           {filtered && <button type="button" className={styles.clear} onClick={clearFilters}>Clear filters</button>}
         </div>
       </div>

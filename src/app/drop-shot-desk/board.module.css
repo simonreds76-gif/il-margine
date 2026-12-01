@@ -185,7 +185,11 @@
 .pick:focus-within{border-color:var(--ds-accent);outline:2px solid var(--ds-accent);outline-offset:2px}
 .page .pick :is(select,input):focus-visible{outline:none}
 .pick[data-on]{background:var(--ds-accent-bg);border-color:var(--ds-accent-edge);color:#c9f3e0}
-.search{flex:1 1 12rem;max-width:19rem;cursor:text}
+.search{flex:1 1 17rem;max-width:22rem;cursor:text}
+.search label{flex:none;cursor:text}
+.search input::-webkit-search-cancel-button{display:none}
+.clearSearch{align-self:stretch;padding:0 .65rem;border:0;border-radius:6px;background:transparent;color:var(--ds-accent);font:inherit}
+.clearSearch:hover{text-decoration:underline}
 .clear,.linkish{min-height:36px;padding:0 .2rem;background:none;border:0;color:var(--ds-accent);font-size:.8125rem;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .linkish{margin-left:auto}
 .ghost{padding:0 .8rem;font-size:.8125rem;font-weight:600}
@@ -560,7 +564,8 @@
   .filters .pick>span{padding:0 .7rem;font-size:.6875rem;letter-spacing:.07em;text-transform:uppercase}
   .filters .pick select{width:100%;min-height:34px;padding-left:.7rem;font-size:1rem}
   .pick input{font-size:1rem}
-  .search{grid-column:1/-1;max-width:none}
+  .search{flex-basis:100%;max-width:none;min-height:44px}
+  .search input,.clearSearch{min-height:44px}
   .filters .clear{grid-column:1/-1;justify-self:start}
 
   .blank{grid-template-columns:minmax(0,1fr);padding:1rem}
