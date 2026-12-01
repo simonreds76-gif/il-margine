@@ -17,10 +17,10 @@ WTA = "https://www.wtatennis.com"
 WTA_API = "https://api.wtatennis.com/tennis/tournaments/"
 
 
-def next_singles(day, load=read_scoreboard):
-    """Named scheduled singles on one UTC date. The schedule supplies no prices."""
-    stamp = day.strftime("%d/%m/%Y")
-    board = load("games", sports=3, startDate=stamp, endDate=stamp)
+def next_singles(day, load=read_scoreboard, *, until=None):
+    """Fetch the named singles in an inclusive UTC range in one calendar read."""
+    until = until or day
+    board = load("games", sports=3, startDate=day.strftime("%d/%m/%Y"), endDate=until.strftime("%d/%m/%Y"))
     countries = {row["id"]: folded(row["name"]) for row in board["countries"]}
     circuits = {"challenger": "ATP", "atp": "ATP", "wta": "WTA", "wta 125k": "WTA", "wta 125": "WTA"}
     competitions = {}
@@ -37,7 +37,7 @@ def next_singles(day, load=read_scoreboard):
         if key not in competitions or game.get("sportId") != 3 or game.get("statusGroup") != 2:
             continue
         when = datetime.fromisoformat(game["startTime"].replace("Z", "+00:00"))
-        if when.utcoffset() != timedelta(0) or when.date() != day:
+        if when.utcoffset() != timedelta(0) or not day <= when.date() <= until:
             continue
         players = [game.get(side) or {} for side in ("homeCompetitor", "awayCompetitor")]
         if any(p.get("type") != 4 or not p.get("id") or not p.get("name") for p in players):
@@ -47,7 +47,7 @@ def next_singles(day, load=read_scoreboard):
                 or any(folded(n) in {"", "bye", "tbd", "qualifier", "lucky loser", "winner"} or "/" in n for n in (a,b))):
             continue
         level, place = competitions[key]
-        identity = key, tuple(sorted(p["id"] for p in players))
+        identity = key, when.date(), tuple(sorted(p["id"] for p in players))
         record = dict(tour=level, tournament=place, home=a, away=b, start=when.isoformat())
         if identity in matches and matches[identity] != record:
             raise ValueError("Conflicting start times in next-day schedule")

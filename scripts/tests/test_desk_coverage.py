@@ -2,11 +2,38 @@ from datetime import date
 import unittest
 from unittest.mock import patch
 from bs4 import BeautifulSoup
-from desk_coverage import coverage, move_index, next_programme
+from desk_coverage import coverage, move_index, next_programme, publish_next_programme
 from desk_schedule import atp_page, wta_page, atp_dates, next_singles
 
 
 class CoverageTests(unittest.TestCase):
+    def test_early_odds_and_drop_follow_playing_day_through_midnight(self):
+        from price_drop_watch import observe
+        match = dict(id="42",fixture="f",league="ATP Challenger City - R1",tour="Challenger",
+                     home="Player A",away="Player B",start="2026-12-04T09:30:00+00:00")
+        def saved(at, a):
+            return dict(observed=at,events={"42":dict(**match,home_price=a,away_price=1.95)})
+        prev=saved("2026-12-01T23:35:00Z",2.15)
+        now=saved("2026-12-01T23:50:00Z",2.00)
+        drop,=observe(prev,now)["moves"]
+        self.assertEqual((drop["player"], drop["old"], drop["new"]),("Player A",2.15,2.0))
+        moved={"f":dict(**match,lastMove=dict(selection=drop["player"],**{k:drop[k] for k in ("before","after","old","new")}))}
+        fixtures=[dict(tour="ATP",tournament="City",home="Player A",away="Player B",start=match["start"])]
+        class Store:
+            objects={}
+            def get(self,key):return self.objects.get(key)
+            def put(self,key,value,**kwargs):self.objects[key]=value
+        store=Store()
+        with patch("desk_coverage.next_singles",return_value=fixtures) as lookup:
+            for batch in (now,saved("2026-12-02T00:05:00Z",2.0)):
+                publish_next_programme(store,batch,moved)
+                packet=list(store.objects.values())[-1]
+                group,=packet["playingDays"]["2026-12-04"]["ATP"]
+                self.assertEqual((len(group["matches"]),group["odds"],group["drops"]),(1,1,1))
+                self.assertEqual(group["lastMoves"][0]["after"],drop["after"])
+                self.assertEqual(packet["playingDays"]["2026-12-04"]["WTA"],[])
+            self.assertEqual(lookup.call_count,2)
+
     def test_next_day_fixture_does_not_require_prices(self):
         day=date(2026,12,2)
         game=dict(id=4,sportId=3,competitionId=8710,statusGroup=2,startTime="2026-12-02T08:30:00Z",
