@@ -262,62 +262,9 @@
     "5868145": "2026-11-30",
     "5749761": "2026-11-30"
   },
-  "updated_at": "2026-12-01T21:23:40.302084+00:00",
-  "checked_this_run": 13,
-  "errors": [
-    {
-      "match_id": "5881233",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868147",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749768",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795528",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803001",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795526",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795527",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795529",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795534",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881235",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795525",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881237",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868142",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    }
-  ],
+  "updated_at": "2026-12-01T21:38:46.280676+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14909,7 +14856,7 @@
     },
     "20261123": {
       "ok": false,
-      "checked_at": "2026-12-01T21:23:40.302084+00:00",
+      "checked_at": "2026-12-01T21:38:46.280676+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -15011,7 +14958,7 @@
     },
     "20261130": {
       "ok": false,
-      "checked_at": "2026-12-01T21:23:40.302084+00:00",
+      "checked_at": "2026-12-01T21:38:46.280676+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -15024,7 +14971,7 @@
     "20261201": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-01T21:23:40.302084+00:00"
+      "checked_at": "2026-12-01T21:38:46.280676+00:00"
     }
   },
   "coverage": {
