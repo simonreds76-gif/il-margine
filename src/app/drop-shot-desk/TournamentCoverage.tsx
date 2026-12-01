@@ -29,11 +29,11 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
     let active: AbortController | undefined;
     let next = Math.min(Date.now() + interval, observed.current + interval + 30_000);
     let lastProbe = 0;
-    let engagedUntil = 0;
-    let lastActivity = 0;
+    let oddsScan = observed.current;
+    let retriedScan = 0;
     const offerScan = () => {
-      if (document.visibilityState === "visible" && Date.now() <= engagedUntil && observed.current) {
-        window.dispatchEvent(new CustomEvent(DESK_SCAN_EVENT, {detail: {tour, observed: observed.current}}));
+      if (document.visibilityState === "visible" && oddsScan) {
+        window.dispatchEvent(new CustomEvent(DESK_SCAN_EVENT, {detail: {tour, observed: oddsScan}}));
       }
     };
     const plan = () => {
@@ -46,6 +46,8 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
       active = new AbortController();
       try {
         const response = await fetch("/api/drop-shot-desk/coverage?tour="+tour,{signal:active.signal});
+        const priceTime = Date.parse(response.headers.get("X-Desk-Odds-Scan") ?? "");
+        if (Number.isFinite(priceTime) && priceTime <= Date.now()) oddsScan = Math.max(oddsScan, priceTime);
         if (!response.ok) throw new Error("Coverage unavailable");
         const fresh: CoverageReport = await response.json();
         const stamp = Date.parse(fresh.observed);
@@ -53,12 +55,25 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
         if (stamp >= observed.current) {
           observed.current = stamp;
           setReport(fresh);
-          offerScan();
+          oddsScan = Math.max(oddsScan, stamp);
         }
         setFailed(false);
       } catch { if (!active.signal.aborted) setFailed(true); }
       finally {
-        if (!active.signal.aborted) { setNow(Date.now()); next=Date.now()+interval; plan(); }
+        if (!active.signal.aborted) {
+          const now = Date.now();
+          setNow(now);
+          offerScan();
+          // Allow one short follow-up when the collector has just missed its usual slot.
+          const age = now - oddsScan;
+          const due = oddsScan + interval + 90_000;
+          if (due > now) next = Math.min(now + interval, Math.max(now + 60_000, due));
+          else if (age < 2 * interval && retriedScan !== oddsScan) {
+            retriedScan = oddsScan;
+            next = now + 3 * 60_000;
+          } else next = now + interval;
+          plan();
+        }
         active=undefined;
       }
     };
@@ -66,32 +81,21 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
       const time = Date.now();
       setNow(time);
       if (document.visibilityState === "visible") {
-        engagedUntil = time + interval + 5_000;
-        offerScan();
-        // After an overdue scan, a returning reader can check again. Several
-        // browser wake events or taps still share a single bounded request.
-        if (time >= next || (time - observed.current >= SCAN_VALIDITY_MS && time - lastProbe >= 5 * 60_000)) {
+        if (time >= next || (time - oddsScan >= SCAN_VALIDITY_MS && time - lastProbe >= 5 * 60_000)) {
           void update();
           return;
         }
-      } else {
-        engagedUntil = 0;
+        offerScan();
       }
       plan();
-    };
-    const interact = () => {
-      const time = Date.now();
-      if (time - lastActivity < 10_000) return;
-      lastActivity = time;
-      wake();
     };
     // Let sibling effects subscribe before offering the initial coverage stamp.
     const frame = window.requestAnimationFrame(wake);
     document.addEventListener("visibilitychange",wake);
     window.addEventListener("pageshow",wake);
     window.addEventListener("focus",wake);
-    document.addEventListener("pointerdown",interact);
-    document.addEventListener("keydown",interact);
+    window.addEventListener("online",wake);
+    document.addEventListener("resume",wake);
     return () => {
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
@@ -99,8 +103,8 @@ export function TournamentCoverage({tour,initial}: {tour: CoverageReport["tour"]
       document.removeEventListener("visibilitychange",wake);
       window.removeEventListener("pageshow",wake);
       window.removeEventListener("focus",wake);
-      document.removeEventListener("pointerdown",interact);
-      document.removeEventListener("keydown",interact);
+      window.removeEventListener("online",wake);
+      document.removeEventListener("resume",wake);
     };
   },[tour]);
   const days = Object.keys(report?.days ?? {}).sort();

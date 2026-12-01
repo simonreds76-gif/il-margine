@@ -25,7 +25,7 @@ export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, j
   const [lastCheck, setLastCheck] = useState<{ seen: number | null; loadedAt: number } | null>(null);
   const [cooling, setCooling] = useState(false);
   const nextClick = useRef(0);
-  const requestedScan = useRef(0);
+  const requestedScan = useRef({ observed: 0, at: 0 });
   const rolledDay = useRef<string | null>(null);
   const [expiredScan, setExpiredScan] = useState<number | null>(null);
   const currentBoard = isToday ?? Boolean(liveDay);
@@ -36,8 +36,8 @@ export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, j
     return () => window.clearTimeout(timer);
   }, [cooling]);
 
-  // Only the UTC date change can refresh an unattended visible board. Returning
-  // from sleep also checks the date; the age indicator itself never fetches.
+  // The local clock handles expiry and UTC rollover. Saved scan notifications
+  // update today's odds independently of reader activity.
   useEffect(() => {
     if (!currentBoard && !liveDay) return;
     const midnight = liveDay ? Date.parse(liveDay + "T00:00:00Z") + 86_400_000 : Infinity;
@@ -92,9 +92,12 @@ export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, j
       const now = Date.now();
       if (!liveDay || document.visibilityState !== "visible" || !scan || scan.tour !== tour ||
           new Date(now).toISOString().slice(0, 10) !== liveDay ||
-          !Number.isFinite(scan.observed) || scan.observed > now || now - scan.observed >= SCAN_VALIDITY_MS ||
-          scan.observed <= Math.max(seen ?? 0, requestedScan.current)) return;
-      if (refresh()) requestedScan.current = scan.observed;
+          !Number.isFinite(scan.observed) || scan.observed > now || scan.observed <= (seen ?? 0)) return;
+      // The scan index may appear just before its board is committed. If the
+      // returned board still has the older timestamp, a later check can retry.
+      const prior = requestedScan.current;
+      if (scan.observed <= prior.observed && now - prior.at < 5 * minute) return;
+      if (refresh()) requestedScan.current = { observed: scan.observed, at: now };
     };
     window.addEventListener(DESK_REFRESH_EVENT, onRequest);
     window.addEventListener(DESK_SCAN_EVENT, onScan);

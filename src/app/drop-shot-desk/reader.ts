@@ -33,6 +33,18 @@ async function files(prefix: string) {
   if (data.length === 200) throw new Error("Scan listing incomplete");
   return data.map(row => row.name).filter(name => /^\d{6}-\d{6}\.json$/.test(name));
 }
+
+// The scan filenames contain their UTC observation time, including microseconds.
+// Read one index entry; the odds archive stays on the server.
+export async function latestScanTime(): Promise<string | null> {
+  const day = new Date().toISOString().slice(0, 10);
+  const directory = "drop-scans-v2/" + day.replaceAll("-", "/");
+  const entries = await stored(() => storage().list(directory, {
+    limit: 1, sortBy: { column: "name", order: "desc" },
+  }));
+  const match = /^(\d{2})(\d{2})(\d{2})-(\d{3})\d{3}\.json$/.exec(entries[0]?.name ?? "");
+  return match ? `${day}T${match[1]}:${match[2]}:${match[3]}.${match[4]}Z` : null;
+}
 type Saved = {
   alert_reference_limit?: RawLimit; alert_detection_limit?: RawLimit; reported_market_max_at_detection?: RawLimit;
   fixture: string; event_id: string; contract?:string; market?:string; side?:number; selection?:string; opposite?:string;
