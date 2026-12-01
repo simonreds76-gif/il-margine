@@ -296,7 +296,7 @@
     "5749765": "2026-11-30",
     "5749761": "2026-11-30"
   },
-  "updated_at": "2026-11-30T23:49:29.661294+00:00",
+  "updated_at": "2026-12-01T10:23:35.535695+00:00",
   "checked_this_run": 0,
   "errors": [],
   "fixtures": {
@@ -14855,15 +14855,16 @@
       "missing_known_ids": []
     },
     "20261123": {
-      "ok": true,
-      "checked_at": "2026-11-30T22:39:02.570272+00:00",
+      "ok": false,
+      "checked_at": "2026-12-01T10:23:35.535695+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
         "5795517",
         "5868135"
       ],
-      "missing_known_ids": []
+      "missing_known_ids": [],
+      "reason": "HTTPError"
     },
     "20261124": {
       "ok": true,
@@ -14956,15 +14957,21 @@
       "missing_known_ids": []
     },
     "20261130": {
-      "ok": true,
-      "checked_at": "2026-11-30T23:49:29.661294+00:00",
+      "ok": false,
+      "checked_at": "2026-12-01T10:23:35.535695+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
         "5749765",
         "5868145"
       ],
-      "missing_known_ids": []
+      "missing_known_ids": [],
+      "reason": "HTTPError"
+    },
+    "20261201": {
+      "ok": false,
+      "reason": "HTTPError",
+      "checked_at": "2026-12-01T10:23:35.535695+00:00"
     }
   },
   "coverage": {
@@ -14979,6 +14986,10 @@
     "operational_stalled": 0,
     "shared_evidence_errors": [],
     "excluded": 0,
-    "failed_discovery_days": []
+    "failed_discovery_days": [
+      "20261123",
+      "20261130",
+      "20261201"
+    ]
   }
 }
