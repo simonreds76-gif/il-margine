@@ -2,11 +2,30 @@ from datetime import date
 import unittest
 from unittest.mock import patch
 from bs4 import BeautifulSoup
-from desk_coverage import coverage, move_index
-from desk_schedule import atp_page, wta_page, atp_dates
+from desk_coverage import coverage, move_index, next_programme
+from desk_schedule import atp_page, wta_page, atp_dates, next_singles
 
 
 class CoverageTests(unittest.TestCase):
+    def test_next_day_fixture_does_not_require_prices(self):
+        day=date(2026,12,2)
+        game=dict(id=4,sportId=3,competitionId=8710,statusGroup=2,startTime="2026-12-02T08:30:00Z",
+                  homeCompetitor=dict(id=7,name="Player A",type=4),awayCompetitor=dict(id=8,name="Player B",type=4))
+        data=dict(countries=[dict(id=301,name="Challenger"),dict(id=302,name="Challenger-D")],
+                  competitions=[dict(id=8710,name="Chinisau",countryId=301,sportId=3),dict(id=9,name="Chisinau",countryId=302,sportId=3)],
+                  games=[game,game,{**game,"competitionId":9},{**game,"startTime":"2026-12-01T23:30:00Z"}])
+        matches=next_singles(day,lambda *a,**k:data)
+        self.assertEqual([(m["tour"],m["tournament"]) for m in matches],[("ATP","Chisinau")])
+        latest=dict(observed="2026-12-01T22:00:00Z",events={})
+        packet=next_programme(latest,{},day,matches,latest["observed"])
+        row,=packet["tours"]["ATP"]
+        self.assertEqual((len(row["matches"]),row["odds"],row["drops"]),(1,0,0))
+        self.assertEqual(packet["tours"]["WTA"],[])
+        item=dict(fixture="abc",tour="Challenger",league="ATP Challenger Chisinau - R1",start=game["startTime"])
+        latest["events"]={"a":item,"b":item}
+        row,=next_programme(latest,{"abc":{k:v for k,v in item.items() if k!="fixture"}},day,matches,latest["observed"])["tours"]["ATP"]
+        self.assertEqual((row["odds"],row["drops"]),(1,1))
+
     def test_singles_dates_and_tournament_identity(self):
         soup=BeautifulSoup("""<div class="atp_scores-schedule"><h3 class="title"><a href="/en/tournaments/a/123/overview"></a></h3>
             <div class="schedule" data-matchdate="2026-12-01"><div class="schedule-players">
