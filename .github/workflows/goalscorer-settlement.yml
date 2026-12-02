@@ -5,16 +5,64 @@ on:
     # Morning settlement catches late La Liga kickoffs without duplicate runs.
     - cron: "45 8 * * *"
   workflow_dispatch:
+    inputs:
+      preview_only:
+        description: Test both settlement markets against saved evidence without writes
+        type: boolean
+        default: false
+      settlement_only:
+        description: Reconcile outstanding tickets and refresh Monitor without scraping or messaging
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: golden-with-speed-insights-branch-writes
+  group: ${{ inputs.preview_only && format('football-settlement-preview-{0}', github.run_id) || 'golden-with-speed-insights-branch-writes' }}
   cancel-in-progress: false
 
 jobs:
+  preview:
+    if: inputs.preview_only == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+      - name: Load settlement rules from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_settlement_job.py
+            /scripts/football_settlement_evidence.py
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_consumers.py
+            /scripts/tests/test_football_settlement_evidence.py
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Replay both queues without feed calls or publication
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+        run: |
+          python -m unittest discover -s .football-feed/scripts/tests -p test_football_settlement_evidence.py
+          python .football-feed/scripts/football_settlement_job.py keeper --preview
+          python .football-feed/scripts/football_settlement_job.py goalscorer --preview
   settle:
+    if: inputs.preview_only != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -51,6 +99,37 @@ jobs:
             echo "SUPABASE_DB_URL=${{ secrets.SUPABASE_DB_URL }}" >> .env.local
           fi
 
+      - name: Load settlement rules from the workflow revision
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_settlement_job.py
+            /scripts/football_settlement_evidence.py
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_consumers.py
+            /scripts/tests/test_football_settlement_evidence.py
+
+      - name: Settle verified goalscorer tickets and flag overdue cases
+        env:
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          python .football-feed/scripts/football_settlement_job.py goalscorer
+          git add -u -- data/goalscorer
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'data: reconcile verified goalscorer settlements'
+            bash scripts/ci-safe-push.sh golden-with-speed-insights
+          fi
+          python .football-feed/scripts/football_settlement_job.py goalscorer --publish-review
+
       - name: Resolve current season
         id: season
         run: |
@@ -65,6 +144,7 @@ jobs:
           echo "label=${start_year}-${end_year}" >> "$GITHUB_OUTPUT"
 
       - name: Check Understat player-log freshness
+        if: inputs.settlement_only != true
         id: understat_health
         run: |
           python scripts/goalscorer-player-log-health.py \
@@ -74,6 +154,7 @@ jobs:
             --github-output
 
       - name: Refresh stale Understat player logs
+        if: inputs.settlement_only != true
         timeout-minutes: 45
         env:
           STALE_LEAGUES: ${{ steps.understat_health.outputs.stale_leagues }}
@@ -98,89 +179,8 @@ jobs:
             echo "Goalscorer current-season player logs fresh; skipping Understat scrape."
           fi
 
-      - name: Fetch recent FotMob match detail
-        run: |
-          python scripts/fotmob-fetch-match-detail.py \
-            --league serie-a epl la-liga bundesliga ligue-1 \
-            --days-back 3
-        continue-on-error: true
-
-      - name: Build same-night FotMob penalty review
-        run: |
-          for league in serie-a epl la-liga bundesliga ligue-1; do
-            echo "---- Build live penalty review: ${league}"
-            python scripts/goalscorer-live-penalty-review.py \
-              --league "${league}" \
-              --days-back 6
-          done
-        continue-on-error: true
-
-      - name: Settle public and shadow goalscorer signals
-        run: |
-          declare -A SHADOW_OUTPUTS=(
-            [serie-a]="data/goalscorer/goalscorer-shadow-signals.csv"
-            [epl]="data/goalscorer/epl-shadow-signals.csv"
-            [la-liga]="data/goalscorer/la-liga-shadow-signals.csv"
-            [bundesliga]="data/goalscorer/bundesliga-shadow-signals.csv"
-            [ligue-1]="data/goalscorer/ligue-1-shadow-signals.csv"
-          )
-          declare -A SHADOW_SUMMARIES=(
-            [serie-a]="data/goalscorer/goalscorer-shadow-performance.txt"
-            [epl]="data/goalscorer/epl-shadow-performance.txt"
-            [la-liga]="data/goalscorer/la-liga-shadow-performance.txt"
-            [bundesliga]="data/goalscorer/bundesliga-shadow-performance.txt"
-            [ligue-1]="data/goalscorer/ligue-1-shadow-performance.txt"
-          )
-          declare -A PUBLIC_OUTPUTS=(
-            [serie-a]="data/goalscorer/goalscorer-public-signals.csv"
-            [epl]="data/goalscorer/epl-public-signals.csv"
-            [la-liga]="data/goalscorer/la-liga-public-signals.csv"
-            [bundesliga]="data/goalscorer/bundesliga-public-signals.csv"
-            [ligue-1]="data/goalscorer/ligue-1-public-signals.csv"
-          )
-          declare -A PUBLIC_SUMMARIES=(
-            [serie-a]="data/goalscorer/goalscorer-public-performance.txt"
-            [epl]="data/goalscorer/epl-public-performance.txt"
-            [la-liga]="data/goalscorer/la-liga-public-performance.txt"
-            [bundesliga]="data/goalscorer/bundesliga-public-performance.txt"
-            [ligue-1]="data/goalscorer/ligue-1-public-performance.txt"
-          )
-          declare -A FAIR_ODDS_LAB_OUTPUTS=(
-            [serie-a]="data/goalscorer/fair-odds-lab-serie-a-signals.csv"
-            [epl]="data/goalscorer/fair-odds-lab-epl-signals.csv"
-            [la-liga]="data/goalscorer/fair-odds-lab-la-liga-signals.csv"
-            [bundesliga]="data/goalscorer/fair-odds-lab-bundesliga-signals.csv"
-            [ligue-1]="data/goalscorer/fair-odds-lab-ligue-1-signals.csv"
-          )
-          declare -A FAIR_ODDS_LAB_SUMMARIES=(
-            [serie-a]="data/goalscorer/fair-odds-lab-serie-a-performance.txt"
-            [epl]="data/goalscorer/fair-odds-lab-epl-performance.txt"
-            [la-liga]="data/goalscorer/fair-odds-lab-la-liga-performance.txt"
-            [bundesliga]="data/goalscorer/fair-odds-lab-bundesliga-performance.txt"
-            [ligue-1]="data/goalscorer/fair-odds-lab-ligue-1-performance.txt"
-          )
-
-          for league in serie-a epl la-liga bundesliga ligue-1; do
-            echo "---- Settle league: ${league} (shadow)"
-            python scripts/goalscorer-settle.py \
-              --league "${league}" \
-              --signals "${SHADOW_OUTPUTS[$league]}" \
-              --summary "${SHADOW_SUMMARIES[$league]}"
-
-            echo "---- Settle league: ${league} (public)"
-            python scripts/goalscorer-settle.py \
-              --league "${league}" \
-              --signals "${PUBLIC_OUTPUTS[$league]}" \
-              --summary "${PUBLIC_SUMMARIES[$league]}"
-
-            echo "---- Settle league: ${league} (fair odds lab exposure)"
-            python scripts/goalscorer-settle.py \
-              --league "${league}" \
-              --signals "${FAIR_ODDS_LAB_OUTPUTS[$league]}" \
-              --summary "${FAIR_ODDS_LAB_SUMMARIES[$league]}"
-          done
-
       - name: Rebuild penalty review and evidence
+        if: inputs.settlement_only != true
         run: |
           declare -A PLAYER_LOGS=(
             [serie-a]="data/goalscorer/serie-a-player-match-logs-${{ steps.season.outputs.label }}.csv"
@@ -249,6 +249,7 @@ jobs:
         run: python scripts/build-goalscorer-monitor-snapshot.py
 
       - name: Alert new penalty review tickets
+        if: inputs.settlement_only != true
         continue-on-error: true
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
