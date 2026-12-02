@@ -10,12 +10,16 @@ on:
         description: Test both settlement markets against saved evidence without writes
         type: boolean
         default: false
+      settlement_only:
+        description: Reconcile outstanding tickets and refresh Monitor without scraping or messaging
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 concurrency:
-  group: golden-with-speed-insights-branch-writes
+  group: ${{ inputs.preview_only && format('football-settlement-preview-{0}', github.run_id) || 'golden-with-speed-insights-branch-writes' }}
   cancel-in-progress: false
 
 jobs:
@@ -140,6 +144,7 @@ jobs:
           echo "label=${start_year}-${end_year}" >> "$GITHUB_OUTPUT"
 
       - name: Check Understat player-log freshness
+        if: inputs.settlement_only != true
         id: understat_health
         run: |
           python scripts/goalscorer-player-log-health.py \
@@ -149,6 +154,7 @@ jobs:
             --github-output
 
       - name: Refresh stale Understat player logs
+        if: inputs.settlement_only != true
         timeout-minutes: 45
         env:
           STALE_LEAGUES: ${{ steps.understat_health.outputs.stale_leagues }}
@@ -174,6 +180,7 @@ jobs:
           fi
 
       - name: Rebuild penalty review and evidence
+        if: inputs.settlement_only != true
         run: |
           declare -A PLAYER_LOGS=(
             [serie-a]="data/goalscorer/serie-a-player-match-logs-${{ steps.season.outputs.label }}.csv"
@@ -242,6 +249,7 @@ jobs:
         run: python scripts/build-goalscorer-monitor-snapshot.py
 
       - name: Alert new penalty review tickets
+        if: inputs.settlement_only != true
         continue-on-error: true
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

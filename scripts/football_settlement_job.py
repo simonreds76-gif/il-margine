@@ -14,7 +14,7 @@ from pathlib import Path
 import requests
 
 from football_settlement_evidence import (CacheOnlyFeed, Evidence, SettlementFeed, archived_keeper,
-                                         club, keeper, lineup_scorer, require, scorer)
+                                         club, keeper, lineup_scorer, require, reviewed_scorer, scorer)
 from soccer_data_feed import LEAGUES, Pending, dt, opaque
 
 ROOT=Path.cwd()
@@ -47,12 +47,20 @@ def save_csv(path, fields, rows):
     tmp.write_bytes(buf.getvalue().encode("utf-8"))
     tmp.replace(path)
 
-def review_status(now,kickoff,confirmed,first,reason):
+def review_status(now,kickoff,confirmed,first,reason,match_date=None):
     # No guessed full-time timestamp. Use first *verified* finality when available.
     if confirmed and now>=dt(confirmed)+timedelta(hours=48):
         return "review"
     if kickoff and now>=kickoff+timedelta(hours=72):
         return "review"
+    if not kickoff and match_date:
+        try:
+            day_end=dt(str(match_date)[:10]+"T23:59:59Z")
+        except ValueError:
+            pass
+        else:
+            if now>=day_end+timedelta(hours=72):
+                return "review"
     if not kickoff and now>=dt(first)+timedelta(hours=48):
         return "review"
     return "retry"
@@ -125,6 +133,10 @@ def apply_scorer(row,result,old,now):
     pnl={"won":stake*(odds-1),"lost":-stake,"void":Decimal(0)}[outcome]
     row.update(settled="1",bet_outcome=outcome,settlement_note=note,settled_at=now,
                goals_scored=str(goals),pnl_units=format(pnl,".4f"))
+    for key,val in (("super_sub_checked","1" if note=="no_replacement_scored" else "0"),
+                    ("super_sub_replacement",""),("super_sub_replacement_goals","0"),
+                    ("super_sub_replacement_chain","")):
+        if key in row:row[key]=val
     for name,val in (("named_player_goals",str(goals)),("named_player_outcome",outcome),
                      ("super_sub_settlement_policy",old["SUPER_SUB_POLICY"] if row["best_bookmaker"].casefold()=="bet365" else "named_player_only")):
         if name in row:row[name]=val
@@ -188,6 +200,18 @@ def inspect(mode,feed,old,previous,now):
                     row.update(candidate)
                     count+=1
                     continue
+            elif old.get("reviewed"):
+                try:
+                    result=reviewed_scorer(row,league,start,old["reviewed"],scorer_names(row,old))
+                except Pending:
+                    pass
+                else:
+                    candidate=dict(row)
+                    apply_scorer(candidate,result,old,stamp)
+                    row.update(candidate)
+                    changed.add(path)
+                    count+=1
+                    continue
             f=evidence.fixture(league,start,row["home_team"],row["away_team"])
             if not final:
                 final=stamp
@@ -219,7 +243,8 @@ def inspect(mode,feed,old,previous,now):
             last_block=reason
             if limited and prior.get("last_attempt") and prior.get("reason"):
                 reason=prior["reason"]
-            status=review_status(now,start,final,first,reason)
+            match_day=row.get("match_date") or row.get("date")
+            status=review_status(now,start,final,first,reason,match_day)
             entry=dict(first_seen=first,final_verified_at=final,stage=status,reason=reason,action=review_action(reason),
                        last_check_result=last_block,priority="escalated" if status=="review" and
                        now-(start or dt(first))>=timedelta(days=7) else "normal",
@@ -268,6 +293,8 @@ def main():
     else:
         old["aliases"]=old["_load_aliases"](old["DEFAULT_ALIAS_PATH"])
     feed=CacheOnlyFeed() if args.preview else SettlementFeed()
+    if mode=="goalscorer":
+        old["reviewed"]=(feed.store.get("settlement-review/verified-scorer-facts-v1.json") or {}).get("records",[])
     previous=(feed.store.get(dest) or {}).get("cases",{})
     now=feed.clock()
     files,changed,cases,count,deferred=inspect(mode,feed,old,previous,now)

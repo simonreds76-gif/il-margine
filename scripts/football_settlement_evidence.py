@@ -257,3 +257,24 @@ def lineup_scorer(f, row, names, shots, lineup):
         return "won",team_goals.count(selected),"named_player_scored"
     require(book=="grosvenor" or set(team_goals)<=starter_ids,"verify bookmaker replacement and offer on ticket")
     return "lost",0,"verified_starter_did_not_score"
+
+def reviewed_scorer(row,league,start,records,names):
+    # An operator can add independently confirmed match facts to the private
+    # queue. Always calculate the outcome here, never accept a supplied P/L.
+    keys={norm(n) for n in names if n}
+    matches=[r for r in records if r["league"]==league and dt(r["kickoff"])==start and
+             all(club(r[s])==club(row[s+"_team"]) for s in ("home","away")) and
+             club(r["team"])==club(row["team"]) and norm(r["player"]) in keys]
+    require(len(matches)==1,"reviewed player evidence unavailable")
+    r,=matches
+    require(r["regulation_final"] is True and r["started"] is True and
+            r["scope"]=="anytime_goalscorer" and len(set(r["evidence_refs"]))>=2 and
+            norm(row["best_bookmaker"]) in {"bet365","grosvenor","paddypower"} and
+            is_count(r["named_goals"]) and is_count(r["team_goals"]) and is_count(r["substitute_goals"])
+            and r["named_goals"]+r["substitute_goals"]<=r["team_goals"],
+            "reviewed player evidence incomplete")
+    if r["named_goals"]:
+        return "won",r["named_goals"],"named_player_scored"
+    require(r["substitute_goals"]==0 or norm(row["best_bookmaker"])=="grosvenor",
+            "verify bookmaker replacement and offer on ticket")
+    return "lost",0,"no_replacement_scored"
