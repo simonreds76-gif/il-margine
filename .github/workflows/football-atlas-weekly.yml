@@ -10,6 +10,10 @@ on:
         description: "Validate downloads without committing or publishing"
         type: boolean
         default: true
+      saved_commit:
+        description: Optional full SHA for a publication-only retry of already verified Club Atlas data
+        type: string
+        required: false
       extension_only:
         description: "Check only the independent Championship extension"
         type: boolean
@@ -33,6 +37,22 @@ jobs:
         with:
           ref: codex/fair-odds-daily-pitch-20260908
           fetch-depth: 0
+
+      - name: Load shared football calendar and quota controls
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/football_feed_news.py
+
+      - name: Keep tooling outside the publication checkout
+        run: mv .football-feed "$RUNNER_TEMP/football-feed"
 
       - uses: actions/setup-python@v5
         with:
@@ -76,13 +96,21 @@ jobs:
 
       - name: Download, reconcile and update Atlas
         env:
+          FOOTBALL_SHARED_FEED: "1"
+          PYTHONPATH: ${{ runner.temp }}/football-feed/scripts
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SAVED_COMMIT: ${{ inputs.saved_commit }}
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           VERCEL_TOKEN: ${{ secrets.FOOTBALL_ATLAS_VERCEL_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ "$DRY_RUN" = "true" ]; then
+          if [ -n "$SAVED_COMMIT" ] && [ "$DRY_RUN" != "true" ]; then
+            python scripts/football_atlas_weekly.py --publish --saved-commit "$SAVED_COMMIT" --state-directory "$RUNNER_TEMP/football-atlas-state"
+          elif [ "$DRY_RUN" = "true" ]; then
             python scripts/football_atlas_weekly.py --dry-run --state-directory "$RUNNER_TEMP/football-atlas-state"
           else
             python scripts/football_atlas_weekly.py --publish --state-directory "$RUNNER_TEMP/football-atlas-state"
@@ -133,7 +161,7 @@ jobs:
           PY
 
   championship:
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.saved_commit }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

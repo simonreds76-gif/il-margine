@@ -7,6 +7,10 @@ on:
     - cron: "45 6 * * *"
   workflow_dispatch:
     inputs:
+      fixtures_only:
+        description: Recover fixture files independently of player logs and prices
+        type: boolean
+        default: false
       force_understat:
         description: "Re-run Understat scrape even if player-match CSVs already exist"
         type: boolean
@@ -20,7 +24,56 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  fixtures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          fetch-depth: 1
+      - name: Load shared football calendar and quota controls
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/football_feed_news.py
+            /scripts/tests/test_football_shared_feed.py
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Reconcile all five fixture calendars before pricing
+        env:
+          FOOTBALL_SHARED_FEED: "1"
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python -m unittest discover -s .football-feed/scripts/tests -p test_football_shared_feed.py
+          for item in '55 confirmed' '47 epl-confirmed' '87 la-liga-confirmed' '54 bundesliga-confirmed' '53 ligue-1-confirmed'; do
+            read -r league file <<< "$item"
+            target="data/goalscorer/${file}-lineups.json"
+            python scripts/fotmob-fetch-lineups.py --league-id "$league" --days-ahead 3 --out "$target"
+            git add -f -- "$target"
+          done
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'data: reconcile upcoming football fixtures'
+            bash scripts/ci-safe-push.sh golden-with-speed-insights
+          fi
   refresh:
+    needs: fixtures
+    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.fixtures_only)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -28,6 +81,19 @@ jobs:
           ref: golden-with-speed-insights
           token: ${{ github.token }}
           fetch-depth: 1
+
+      - name: Load shared football calendar and quota controls
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/football_feed_news.py
 
       - uses: actions/setup-python@v6
         with:
@@ -104,6 +170,12 @@ jobs:
           fi
 
       - name: Refresh expected lineups + public/shadow board
+        env:
+          FOOTBALL_SHARED_FEED: "1"
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           for league in serie-a epl la-liga bundesliga ligue-1; do
             echo "Running goalscorer expected refresh for ${league}"
