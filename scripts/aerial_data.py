@@ -131,10 +131,11 @@ def make_fixture(row, lineup, matches, heights, now):
         f['teams'].append(team)
     return f
 
-def build(root=ROOT, now=None):
+def build(root=ROOT, now=None, *, calendar=None):
     now = now or datetime.now(timezone.utc)
     data = root/'data/aerial'
-    calendar = read(data/'calendar.json.gz')
+    if calendar is None:
+        calendar = read(data/'calendar.json.gz')
     matches = read(data/'history.json.gz')['matches']
     heights = read(data/'heights.json.gz')
     if len({m['id'] for m in matches}) != len(matches):
@@ -143,7 +144,10 @@ def build(root=ROOT, now=None):
     for slug, _, _ in LEAGUES.values():
         filename = 'confirmed-lineups.json' if slug == 'serie-a' else slug+'-confirmed-lineups.json'
         for f in read(root/'data/goalscorer'/filename, {}).get('fixtures', []):
-            mid = str(f.get('fotmob_match_id'))
+            mid = f.get('fotmob_match_id')
+            if not mid:
+                continue
+            mid = str(mid)
             if mid in lineups:
                 raise ValueError('Duplicate live fixture')
             lineups[mid] = f

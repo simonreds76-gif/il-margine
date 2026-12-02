@@ -1,113 +1,30 @@
 """Bounded enrichment and private header capture in the existing football publisher."""
-from datetime import datetime, timezone, timedelta
-from hashlib import sha256
+from datetime import datetime, timezone
 import argparse
 import json
-import re
-import time
-import requests
-from aerial_data import ROOT, LEAGUES, utc, read, save, build, validate, public_bytes
-from aerial_source import extract
-from aerial_heights import merge_squad, recover as recover_heights
+from aerial_data import ROOT, utc, read, save, build, validate, public_bytes
+from aerial_heights import recover as recover_heights
 
-def page(url):
-    response = requests.get(url, timeout=25)
-    response.raise_for_status()  # No retry or challenge bypass, including 403/429.
-    hit = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', response.text)
-    if not hit:
-        raise ValueError('Source page has no supported data')
-    time.sleep(.5)
-    return json.loads(hit.group(1))['props']['pageProps'], sha256(response.content).hexdigest()
-
-def refresh(root=ROOT, now=None, online=True, force=False):
+def refresh(root=ROOT, now=None, online=False, force=False):
+    """Build from saved evidence. A stale calendar must retain its original timestamp."""
     now = now or datetime.now(timezone.utc)
     data = root/'data/aerial'
     calendar = read(data/'calendar.json.gz')
     health = read(data/'health.json', {})
-    due = force or now-utc(calendar['observed_at']) > timedelta(hours=18)
-    # A failed attempt has a persisted cooldown too, preventing hot-job retries.
-    attempted = health.get('last_attempt_at')
-    if due and online and (force or not attempted or now-utc(attempted) >= timedelta(hours=6)):
-        health['last_attempt_at'] = now.isoformat(); save(data/'health.json', health)
-        rows, evidence = [], []
-        year = now.year if now.month >= 7 else now.year-1
-        season = f'{year}/{year+1}'
-        for lid, (_, label, count) in LEAGUES.items():
-            url = f'https://www.fotmob.com/leagues/{lid}/fixtures?season={year}%2F{year+1}'
-            p, digest = page(url)
-            if str(p['details']['id']) != lid or p['details']['selectedSeason'] != season:
-                raise ValueError('Wrong calendar identity')
-            fixtures = p['fixtures']['allMatches']
-            if len(fixtures) != count*(count-1) or len({str(m['id']) for m in fixtures}) != len(fixtures):
-                raise ValueError('Incomplete season calendar')
-            evidence.append(dict(url=url, sha256=digest))
-            for m in fixtures:
-                s = m['status']; normal = not s.get('cancelled') and not s.get('awarded')
-                rows.append(dict(id=str(m['id']), league_id=lid, league=label, season=season,
-                    date=s['utcTime'], home_id=str(m['home']['id']), away_id=str(m['away']['id']),
-                    home=m['home']['name'], away=m['away']['name'], score=s.get('scoreStr'),
-                    disposition='collect' if s.get('finished') and normal else 'not_completed' if not s.get('finished') and normal else 'excluded',
-                    match_url='https://www.fotmob.com'+m['pageUrl']))
-        calendar = dict(observed_at=now.isoformat(), fixtures=rows, evidence=evidence)
-        save(data/'calendar.json.gz', calendar)
-        history = read(data/'history.json.gz'); existing = {r['id'] for r in history['matches']}
-        missing = sorted([r for r in rows if r['disposition']=='collect' and r['id'] not in existing], key=lambda r:r['date'])
-        # Twenty results plus five calendars per refresh. Catch-up is bounded.
-        for row in missing[:20]:
-            url = f'https://www.fotmob.com/api/data/matchDetails?matchId={row["id"]}'
-            response = requests.get(url, timeout=25); response.raise_for_status(); time.sleep(.5)
-            source_page = response.json()
-            record = extract(source_page, row)
-            # Reuse this exact response for named-keeper research labels. A
-            # missing target cannot stop the established Air Control publisher.
-            try:
-                from named_goalkeeper_history import target_record, retain
-                keeper_record = target_record(source_page, row, response.content, now.isoformat())
-                retain(data/'keeper-history.json.gz', keeper_record)
-                health['keeper_history_last_success_at'] = now.isoformat()
-            except Exception as exc:
-                health['keeper_history_last_error'] = dict(match_id=row['id'], at=now.isoformat(), error=str(exc))
-                print(f'::warning::Named keeper history unavailable for {row["id"]}: {exc}')
-            record['players']=[{k:v for k,v in p.items() if k in ('id','team_id','starter','minutes','aerials_won','aerials_attempted','headed_shots','headed_sot','headed_goals','set_piece_headers','goalkeeper','keeper_high_claims','keeper_punches')} for p in record['players']]
-            record.pop('coverage',None);record.pop('exceptions',None)
-            record.update(home=row['home'], away=row['away'], league=row['league'],
-                          source_url=url, source_sha256=sha256(response.content).hexdigest(), observed_at=now.isoformat())
-            history['matches'].append(record)
-            save(data/'history.json.gz', history)
-        health.update(last_collection_at=now.isoformat(), remaining_results=max(0,len(missing)-20))
-        save(data/'health.json', health)
-        heights = read(data/'heights.json.gz')
-        sources = read(data/'roster-sources.json', {})
-        # Rotate at most eight current squads per daily collection, once per fortnight.
-        due_teams = sorted((tid for tid,s in sources.items() if now-utc(s['observed_at']) >= timedelta(days=14)),
-                           key=lambda tid: sources[tid]['observed_at'])[:8]
-        for tid in due_teams:
-            source=sources[tid]; p,digest=page(source['url'])
-            team=p.get('fallback',{}).get('team-'+tid,{})
-            if str(team.get('details',{}).get('id')) != tid:
-                raise ValueError('Roster identity mismatch')
-            groups=team.get('squad',{}).get('squad',[])
-            if not groups:
-                raise ValueError('Roster unavailable')
-            for group in groups:
-                if group.get('title')=='coach': continue
-                for player in group.get('members',[]):
-                    pid=str(player['id'])
-                    heights[pid]=merge_squad(heights.get(pid,{}),player,tid,group['title'],
-                                             source['url'],digest,now)
-            source['observed_at']=now.isoformat()
-            save(data/'heights.json.gz',heights);save(data/'roster-sources.json',sources)
+    verified = read(root/'.football-feed/air-calendar.json')
+    if verified and utc(verified['observed_at']) > utc(calendar['observed_at']):
+        calendar = verified
     # Run on every existing publication cycle, independently of the fortnightly
     # roster rotation. Exact-ID profiles prioritise newly announced starters.
     # Missing data/one blocked source must not suppress the rest of the board.
     try:
-        height_health = recover_heights(root, calendar, now, page, online=online)
+        height_health = recover_heights(root, calendar, now, None, online=False)
         health['height_recovery'] = {k:height_health[k] for k in
             ('generated_at','missing','upcoming_missing','attempted','recovered','requests_today')}
     except Exception as exc:
         health['height_recovery_error'] = dict(at=now.isoformat(),error=str(exc))
         print(f'::warning::Height recovery unavailable: {exc}')
-    payload = build(root, now)
+    payload = build(root, now, calendar=calendar)
     save(root/'public/fair-odds-lab/aerial.json', payload)
     health.update(last_build_at=now.isoformat(), fixtures=len(payload['fixtures']),
         usable_lineups=sum(f['state'] in ('expected','confirmed') for f in payload['fixtures']),
