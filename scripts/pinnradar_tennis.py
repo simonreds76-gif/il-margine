@@ -340,15 +340,16 @@ def advance(state, snap, *, track_first=True, checks=None, legacy=None):
         if guard.get("previous_start"):
             listing["previous_start"] = guard["previous_start"]
         if verified_until:
+            listing["start"] = verified_until
             listing["verified_until"] = verified_until
             listing["checked"] = proof["checked"]
         listings[eid] = listing
         priced = snap["events"].get(eid)
         issued = bool(last.get("issued"))
         if priced and not guard["blocked"]:
-            open_rows[eid] = {**priced, **({"verified_until":verified_until} if verified_until else {})}
+            open_rows[eid] = {**priced, **({"start":verified_until, "verified_until":verified_until} if verified_until else {})}
             if track_first and not issued and prior_observed:
-                move = detection(old.get(eid), priced, prior_observed, now)
+                move = detection(old.get(eid), open_rows[eid], prior_observed, now)
                 if move:
                     moves.append((uid,move))
                     issued = True

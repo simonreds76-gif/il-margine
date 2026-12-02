@@ -11,9 +11,20 @@ def normal(value):
     return " ".join(re.findall("[a-z0-9]+", "".join(c for c in text if not unicodedata.combining(c))))
 
 
+# Verified alternative names scoped to this calendar's immutable competitor IDs.
+PLAYER_ALIASES = {
+    69417: {"melios efstathiou", "menelaos efstathiou"},
+    52090: {"yshai oliel", "yishai oliel"},
+    76212: {"jacopo bilardo", "bilardo j"},
+}
+
+
 def same_player(name, player):
     expected = normal(name).split()
-    for field in ("name", "longName"):
+    aliases = PLAYER_ALIASES.get(player.get("id"), set())
+    if normal(name) in aliases and normal(player.get("name")) in aliases:
+        return True
+    for field in ("name", "longName", "shortName"):
         parts = normal(player.get(field)).split()
         if len(parts) < 2 or len(parts) != len(expected):
             continue
@@ -52,7 +63,10 @@ def verdict(row, game, detail, checked):
         return None
     reference = datetime.fromisoformat(game["startTime"])
     revised = datetime.fromisoformat(row["start"])
-    if reference.date() != revised.date() or abs(reference - revised) > timedelta(hours=1):
+    # Markets sometimes carry an evening placeholder for a morning match.
+    # The same playing day, independent match identity and explicit score state
+    # are required below. Verification expires at the earlier of the two starts.
+    if reference.astimezone(timezone.utc).date() != revised.astimezone(timezone.utc).date():
         return None
     stages = detail.get("stages") or []
     if not stages or not all(isinstance(s, dict) for s in stages):
