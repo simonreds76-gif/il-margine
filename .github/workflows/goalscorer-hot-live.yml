@@ -29,6 +29,8 @@ jobs:
   live-poll:
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -151,6 +153,18 @@ jobs:
           GOALSCORER_LINEUP_ONLY: ${{ github.event.schedule == '40 10-22 * * *' && '1' || '0' }}
           GOALSCORER_FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python scripts/goalscorer-live-hosted.py
+
+      - name: Load the site's saved player portrait indexes
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: codex/football-portrait-recovery-20261202
+          path: .local-portraits
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/data/football-player-portraits.json
+            /src/data/football-squad-portraits.json
 
       - name: Build goalscorer monitor snapshot
         run: |

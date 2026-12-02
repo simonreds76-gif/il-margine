@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -76,6 +78,8 @@ jobs:
     if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.fixtures_only)
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights

@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -64,6 +66,8 @@ jobs:
     permissions:
       actions: write
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - name: End the one-matchweek pilot
         env:
           GH_TOKEN: ${{ github.token }}

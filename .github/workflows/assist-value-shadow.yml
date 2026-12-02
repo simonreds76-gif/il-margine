@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -78,13 +80,6 @@ jobs:
             --max-events-per-league 10 \
             --max-odds-requests-per-league 1 \
             --disable-global-fallback
-
-      - name: Fetch FotMob assist settlement data
-        if: steps.season.outputs.active == 'true'
-        run: |
-          python scripts/fotmob-fetch-match-detail.py \
-            --league epl la-liga ligue-1 serie-a bundesliga \
-            --days-back 14
 
       - name: Settle assist value shadow signals
         if: steps.season.outputs.active == 'true'
