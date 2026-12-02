@@ -83,15 +83,23 @@ jobs:
           path: .penalty-hot-tools
           sparse-checkout: |
             scripts/penalty_review_hot.py
+            scripts/penalty_match_reports.py
+            scripts/penalty_weekly.py
             scripts/tests/test_penalty_review_hot.py
+            scripts/tests/test_penalty_match_reports.py
           sparse-checkout-cone-mode: false
 
       - name: Check completed matches for penalty reviews independently
         id: penalty_capture
         continue-on-error: true
         if: always() && !cancelled()
+        env:
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          python -m unittest discover -s .penalty-hot-tools/scripts/tests -p test_penalty_review_hot.py
+          cp .football-feed/scripts/{football_feed_consumers,soccer_data_feed}.py .penalty-hot-tools/scripts/
+          python -B -m unittest discover -s .penalty-hot-tools/scripts/tests -p 'test_penalty_*.py'
           python .penalty-hot-tools/scripts/penalty_review_hot.py
 
       - name: Persist penalty capture before notification

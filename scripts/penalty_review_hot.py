@@ -16,6 +16,7 @@ from pathlib import Path
 import sys
 
 
+
 def load(name, path):
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
@@ -25,20 +26,6 @@ def load(name, path):
 
 def evidence_ids(row):
     return {str(e['match_id']) for e in row.get('event_evidence', []) if e.get('match_id')}
-
-
-def exact_match_payload(review, match_id):
-    # The shared team matchup HTML can show a newer meeting: URL fragments
-    # are not sent to the server. Prefer the same ID endpoint as settlement.
-    url='https://www.fotmob.com/api/data/matchDetails'
-    try:
-        detail=review._fetch_json(url,{'matchId':int(match_id)})
-        if str((detail.get('general') or {}).get('matchId'))==str(match_id):
-            return {'props':{'pageProps':detail},'_source_url':url+'?matchId='+str(match_id)}
-    except Exception:
-        pass
-    # Completeness/identity validation below also applies to the HTML fallback.
-    return review._fetch_match_payload(int(match_id))
 
 
 def merge_rows(old, fresh, replaced, earliest, retain=()):
@@ -76,101 +63,6 @@ def coverage_failure(health):
     if health.get('shared_evidence_errors'):
         return 'Recurring penalty evidence problem across fixtures: '+', '.join(health['shared_evidence_errors'])
     return None
-
-
-def roster_player_ids(team, fetch, normalize):
-    """Index full names only when all four player groups are available for this club."""
-    try:
-        roster = fetch('https://www.fotmob.com/api/data/teams', {'id': team})
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(roster, dict) or not isinstance(roster.get('details'), dict):
-        return {}
-    if roster['details'].get('id') != team or not isinstance(roster.get('squad'), dict):
-        return {}
-    positions = {'keepers', 'defenders', 'midfielders', 'attackers'}
-    seen = set()
-    names = {}
-    for group in roster['squad'].get('squad') or []:
-        if not isinstance(group, dict):
-            return {}
-        position = group.get('title')
-        if position not in positions:
-            continue
-        players = group.get('members')
-        if position in seen or not isinstance(players, list) or not players:
-            return {}
-        seen.add(position)
-        for player in players:
-            if not isinstance(player, dict) or not player.get('id') or not player.get('name'):
-                return {}
-            names.setdefault(normalize(player['name']), set()).add(str(player['id']))
-    return names if seen == positions else {}
-
-
-def roster_identities(rows, payload, audit, review, fetch, cache):
-    """Resolve a dated club-audit name to one current roster ID. Minutes still come from the fixture."""
-    props = payload['props']['pageProps']
-    observed = audit.get('generated_at') if isinstance(audit,dict) else None
-    kickoff = props['general'].get('matchTimeUTCDate')
-    if not isinstance(observed, str) or not isinstance(kickoff, str):
-        return {}
-    try:
-        audit_time = datetime.fromisoformat(observed.replace('Z', '+00:00'))
-        match_time = datetime.fromisoformat(kickoff.replace('Z', '+00:00'))
-    except ValueError:
-        return {}
-    if not audit_time.tzinfo or not match_time.tzinfo or audit_time > match_time:
-        return {}
-    content = props['content']
-    lineups = content.get('lineup') or {}
-    if lineups.get('lineupType') != 'standard':
-        return {}
-    shot_teams = {str(s['id']):s['teamId'] for s in content['shotmap']['shots'] if s.get('id')}
-    resolved = {}
-    norm = review._event_name
-    for row in rows:
-        targets = [row.get(slot+'_pre_match') for slot in ('primary','secondary','tertiary')
-                   if row.get(slot+'_on_pitch_at_penalty') == 'Unknown - missing or ambiguous player']
-        if not targets:
-            continue
-        teams = {shot_teams.get(str(e.get('source_event_id'))) for e in row.get('event_evidence',[])}
-        if len(teams) != 1 or None in teams:
-            continue
-        team = next(iter(teams))
-        squad = next((t for t in (lineups.get('homeTeam'),lineups.get('awayTeam')) if t and t.get('id') == team),{})
-        starters, subs = squad.get('starters') or [], squad.get('subs') or []
-        members = starters + subs
-        if len(starters) != 11 or not subs or any(not p.get('id') or not p.get('name') for p in members) or len({p['id'] for p in members}) != len(members):
-            continue
-        for name in targets:
-            target = norm(name)
-            if not name or len(target.split()) < 2 or any(len(t) == 1 for t in target.split()):
-                continue
-            aliases = {norm(r['matched_squad_name']) for r in audit.get('rows',[])
-                       if r.get('status') == 'present' and r.get('fotmob_team_id') == team
-                       and norm(r.get('player')) == target and r.get('matched_squad_name')}
-            if len(aliases) != 1:
-                continue
-            alias = aliases.pop()
-            if alias != target and target != alias+' jr':
-                continue
-            if team not in cache:
-                cache[team] = roster_player_ids(team, fetch, norm)
-            identifiers = cache[team].get(alias,set()) | cache[team].get(target,set())
-            if len(identifiers) != 1:
-                continue
-            pid = next(iter(identifiers))
-            registered = review.PENALTY_PLAYER_IDENTITIES.get(target)
-            if registered and str(registered) != pid:
-                continue
-            shirt_names = [p for p in members if norm(p['name']) in {alias,target}]
-            if any(str(p['id']) != pid for p in shirt_names):
-                continue
-            key = (str(team),target)
-            if key not in review.PENALTY_TEAM_PLAYER_IDENTITIES:
-                resolved[key] = pid
-    return resolved
 
 
 def select_due(fixtures, now, limit=16):
@@ -272,7 +164,7 @@ def validate_payload(payload, fixture):
     return ids
 
 
-def run(root, now=None):
+def run(root, now=None, reports=None):
     now=now or datetime.now(timezone.utc);root=Path(root)
     sys.path.insert(0,str(root/'scripts'))
     review=load('hot_penalty_evidence',root/'scripts/goalscorer-live-penalty-review.py')
@@ -294,12 +186,21 @@ def run(root, now=None):
     older=[(now-timedelta(days=i)).strftime('%Y%m%d') for i in range(8,1,-1)]
     extra=(outstanding or [d for d in older if d not in discovery] or sorted(older,key=lambda d:discovery[d].get('checked_at','')))[:1]
     dates+=extra
-    fetch=review._fetch_json;by_id={v['league_id']:k for k,v in review.LEAGUE_CONFIGS.items()}
+    if reports is None:
+        from penalty_match_reports import MatchReports
+        reports = MatchReports(review.LEAGUE_CONFIGS)
+    # The row builder is retained for editorial classification only. It receives local data.
+    def offline(*args, **kwargs):
+        raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
+    review._fetch_json = review._fetch_text = review._fetch_match_payload = offline
+    review.PENALTY_PLAYER_IDENTITIES = {}
+    review.PENALTY_TEAM_PLAYER_IDENTITIES = {}
+    by_id={v['league_id']:k for k,v in review.LEAGUE_CONFIGS.items()}
     for date in dates:
         try:
-            day=fetch(review.MATCHES_URL,{'date':date,'timezone':'Europe/London','ccode3':'GBR'})
+            day=reports.calendar(date,fixtures)
             if not isinstance(day.get('leagues'),list):raise ValueError('invalid_daily_listing')
-            discovered=0;listing_errors=[];seen=set()
+            discovered=0;listing_errors=list(day.get('errors', []));seen=set()
             for league in day['leagues']:
                 lid=league.get('primaryId',league.get('id'))
                 if lid not in by_id:continue
@@ -316,6 +217,8 @@ def run(root, now=None):
                         stub={k:copy.deepcopy(m[k]) for k in ('id','home','away','status')}
                         changed=old and (any(old['match'][k]['id']!=stub[k]['id'] for k in ('home','away')) or datetime.fromisoformat(old['match']['status']['utcTime'].replace('Z','+00:00'))!=kickoff)
                         entry={**old,'league':by_id[lid],'league_id':lid,'match':stub,'date':status['utcTime'][:10]}
+                        if m.get('report_key'):
+                            entry['report_key'] = m['report_key']
                         entry.setdefault('state','pending');entry.setdefault('first_seen',now.isoformat());entry.setdefault('pending_since',now.isoformat())
                         if changed:
                             entry.pop('evidence_case',None)
@@ -341,43 +244,39 @@ def run(root, now=None):
         if f['state']=='verified' and f['date'] >= (now-timedelta(days=8)).date().isoformat() and datetime.fromisoformat(f['verified_at']) <= now-timedelta(hours=24):
             f.update(state='reverify',reason='daily_reconciliation',next_attempt='')
     chosen=select_due(fixtures,now)
-    failures=[];raw_fetch=review._fetch_match_payload
-    audit=None; roster_cache={}
+    failures=[]
     earliest=(now-timedelta(days=8)).date().isoformat()
     for mid,f in chosen:
         f.update(last_attempt=now.isoformat(),attempts=f.get('attempts',0)+1,proof_version=MATCH_PROOF_VERSION)
         try:
-            payload=exact_match_payload(review,mid)
-            general=payload.get('props',{}).get('pageProps',{}).get('general') or {}
-            if str(general.get('matchId'))==mid and general.get('matchTimeUTCDate'):
-                detail_time=datetime.fromisoformat(general['matchTimeUTCDate'].replace('Z','+00:00'))
-                if detail_time.tzinfo is None:raise ValueError('missing_detail_timezone')
-                f['match']['status']['utcTime']=detail_time.isoformat();f['date']=detail_time.date().isoformat()
-            expected=validate_payload(payload,f)
-            # Use the confirmed completed detail, even after an older pending game
-            # has left all rolling calendar windows.
-            m=copy.deepcopy(f['match']);m['status'].update(started=True,finished=True)
-            day={'leagues':[{'id':f['league_id'],'matches':[m]}]}
-            review._fetch_json=lambda url,params:copy.deepcopy(day) if url==review.MATCHES_URL else fetch(url,params)
-            review._fetch_match_payload=lambda match_id:payload
-            health={};fresh=review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
-            if not health.get('complete') or health.get('matches_checked')!=1:raise ValueError('incomplete_match_processing')
-            if any(not alerts.has_reliable_pitch_context(row) for row in fresh):
-                if audit is None:
-                    audit_path=root/'data/goalscorer/club-penalty-squad-audit.json'
-                    audit=json.loads(audit_path.read_text(encoding='utf8')) if audit_path.is_file() else {}
-                additions=roster_identities(fresh,payload,audit,review,fetch,roster_cache)
-                if additions:
-                    original=review.PENALTY_TEAM_PLAYER_IDENTITIES
-                    review.PENALTY_TEAM_PLAYER_IDENTITIES={**original,**additions}
-                    try:
-                        health={}
-                        fresh=review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
-                    finally:
-                        review.PENALTY_TEAM_PLAYER_IDENTITIES=original
-                    if not health.get('complete') or health.get('matches_checked')!=1:raise ValueError('incomplete_match_processing')
+            config=review.LEAGUE_CONFIGS[f['league']];out=config['output_json']
+            old=json.loads(out.read_text(encoding='utf-8')) if out.exists() else {'rows':[]}
+            previous = [r for r in old['rows'] if mid in evidence_ids(r)]
+            confirmed_rows = previous if all(alerts.has_reliable_pitch_context(r) for r in previous) else []
+            shots, payload = reports.evidence(f, confirmed_rows)
+            preserve = shots is None
+            expected = ({str(e['source_event_id']) for r in previous for e in r['event_evidence']} if preserve else
+                        {str(shot['id']) for shot in shots})
+            health = {'complete': True, 'matches_checked': 1}
+            fresh = previous if preserve else []
+            if previous and not preserve and not shots:
+                raise ValueError('Previously saved penalty evidence differs from the completed match')
+            if shots:
+                m = copy.deepcopy(f['match'])
+                m['status'].update(started=True,finished=True)
+                day = {'leagues':[{'id':f['league_id'],'matches':[m]}]}
+                review._fetch_json = lambda url, params: day if url == review.MATCHES_URL else offline()
+                review._fetch_match_payload = lambda ident: payload if str(ident) == mid else offline()
+                fresh = review.build_live_review_rows(f['league'],[f['date'].replace('-','')],health)
+                if not health.get('complete') or health.get('matches_checked') != 1:
+                    raise ValueError('incomplete_match_processing')
                 if any(not alerts.has_reliable_pitch_context(row) for row in fresh):
                     raise ValueError('unresolved_player_timeline')
+                for row in fresh:
+                    row['review_source'] = 'verified_match_report'
+                    for item in row['event_evidence']:
+                        item['id'] = '|'.join(('review', f['league'], mid, str(item['source_event_id'])))
+                        item['source_url'] = ''
             emitted={str(e.get('source_event_id')) for r in fresh for e in r.get('event_evidence',[])}
             if expected!=emitted:raise ValueError('penalty_parse_coverage_mismatch')
         except Exception as exc:
@@ -390,16 +289,13 @@ def run(root, now=None):
             f.update(state='deferred' if deferred else 'pending',reason=reason,next_attempt=(now+delay).isoformat())
             failures.append({'match_id':mid,'reason':reason})
         else:
-            config=review.LEAGUE_CONFIGS[f['league']];out=config['output_json']
-            old=json.loads(out.read_text(encoding='utf-8')) if out.exists() else {'rows':[]}
             rows=merge_rows(old['rows'],fresh,{mid},earliest,{k for k,v in fixtures.items() if v['state'] in {'pending','reverify','deferred'}})
             review._write_csv(config['output_csv'],rows)
             review._write_json(out,{**old,'schema_version':1,'league':f['league'],'generated_at':now.isoformat(),'row_count':len(rows),'rows':rows,'hot_source_health':health})
             f.pop('evidence_case',None)
             f.update(state='verified',reason='penalties_verified' if expected else 'verified_no_penalty',verified_at=now.isoformat(),penalty_count=len(expected),next_attempt='')
         finally:
-            review._fetch_match_payload=raw_fetch
-            review._fetch_json=fetch
+            review._fetch_match_payload=review._fetch_json=offline
     pending=[f for f in fixtures.values() if f['state']=='pending']
     overdue=[f for f in pending if datetime.fromisoformat(f['match']['status']['utcTime'].replace('Z','+00:00')) < now-timedelta(hours=24)]
     stalled=[f for f in overdue if datetime.fromisoformat(f.get('pending_since',f['first_seen'])) < now-timedelta(hours=24)]

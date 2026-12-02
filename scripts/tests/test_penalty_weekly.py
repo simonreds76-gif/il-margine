@@ -4,13 +4,11 @@ import json
 from pathlib import Path
 import sys
 import tempfile
-from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
-import requests
+from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from penalty_weekly import LEAGUES, primary_review, reconcile
+from penalty_weekly import LEAGUES, main, reconcile
 
 DAY='20261129'
 def event(kind,ident,scored=False):
@@ -94,38 +92,20 @@ class Weekly(unittest.TestCase):
         self.e['status']=self.comp['status']={'type':{'state':'pre','completed':False,'name':'STATUS_POSTPONED'}}
         with self.assertRaisesRegex(ValueError,'Unverified fixture status'):
             reconcile(self.config,[DAY],{},self.read,datetime(2026,11,29,12,tzinfo=timezone.utc))
-    def test_primary_denial_checked_once_and_nothing_written(self):
-        response=requests.Response();response.status_code=401
-        src=Mock(side_effect=requests.HTTPError(response=response))
-        rev=SimpleNamespace(_fetch_json=src,MATCHES_URL='calendar',_write_csv=Mock(),_write_json=Mock())
-        def build(l,d,h):
-            return rev._fetch_json('calendar',{'date':d[0]})
-        rev.build_live_review_rows=build
-        self.assertFalse(primary_review(rev,[DAY],False));src.assert_called_once();rev._write_json.assert_not_called()
-        self.assertIs(rev._fetch_json,src)
-    def test_calendars_shared_and_partial_league_not_published(self):
-        src=Mock(return_value={'leagues':[{'id':47,'matches':[]}]});rev=SimpleNamespace(_fetch_json=src,MATCHES_URL='calendar',_write_json=Mock())
-        def build(l,d,h):
-            rev._fetch_json('calendar',{'date':d[0]});h.update(complete=l!='ligue-1',errors=[]);return []
-        rev.build_live_review_rows=build
-        self.assertFalse(primary_review(rev,[DAY],False));src.assert_called_once();rev._write_json.assert_not_called()
-
-    def test_empty_global_calendar_triggers_crosscheck(self):
-        rev=Mock(MATCHES_URL='calendar')
-        rev._fetch_json.return_value={'leagues':[]}
-        rev.build_live_review_rows.side_effect=lambda league,dates,health: rev._fetch_json('calendar',{'date':dates[0]})
-        self.assertFalse(primary_review(rev,[DAY],False))
-        rev._write_json.assert_not_called()
-
-    def test_verify_only_never_publishes_complete_primary_evidence(self):
-        rev=Mock()
-        def complete(league,dates,health):
-            health.update(complete=True,errors=[])
-            return []
-        rev.build_live_review_rows.side_effect=complete
-        self.assertTrue(primary_review(rev,[DAY],True))
-        self.assertEqual(rev.build_live_review_rows.call_count,len(LEAGUES))
-        rev._write_csv.assert_not_called()
-        rev._write_json.assert_not_called()
+    def test_scheduled_entry_point_uses_match_reports_during_normal_and_verify_only_runs(self):
+        folder=Path(self.folder.name)
+        goals=folder/'data/goalscorer'
+        goals.mkdir(parents=True)
+        (goals/'penalty-hot-capture-state.json').write_text('{"fixtures":{}}')
+        for verify in (False,True):
+            output=folder/'output'
+            output.write_text('')
+            args=['weekly','--days-back','2'] + (['--verify-only'] if verify else [])
+            with patch('sys.argv',args), patch('pathlib.Path.cwd',return_value=folder), \
+                    patch.dict('os.environ',{'GITHUB_OUTPUT':str(output),'GITHUB_STEP_SUMMARY':''}), \
+                    patch('penalty_weekly.reconcile',return_value=(2,0,0,[])) as audit:
+                main()
+            self.assertEqual(len(audit.call_args.args[1]),3)
+            self.assertEqual(output.read_text().strip(),'publish='+str(not verify).lower())
 
 if __name__=='__main__':unittest.main()
