@@ -4,6 +4,7 @@ No odds requests, bets or notifications. League/roster requests are bounded and
 cached privately; a failed calendar validation leaves the last snapshot intact.
 """
 import argparse
+import os
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -220,32 +221,38 @@ def refresh(state, *, offline=False, now=None, days=21):
         source_times[path.name] = now.isoformat()
         return payload
 
-    fixtures = []
-    for league, identity in LEAGUES.items():
-        fixtures.extend(league_fixtures(get('leagues', identity), league, now, aliases, football['teams'], days))
-    if len(fixtures) > 220 or len({f['id'] for f in fixtures}) != len(fixtures):
-        raise ValueError('Fixture count/uniqueness validation failed')
-    ids = sorted({f[s]['providerId'] for f in fixtures for s in ('home', 'away')})
-    if len(ids) > 100:
-        raise ValueError('Roster request budget exceeded')
+    if os.environ.get("FOOTBALL_SHARED_FEED") == "1" and not offline:
+        from football_feed_consumers import atlas_rows
+        fixtures, source_times = atlas_rows(aliases, football['teams'], registry, portraits, now, days)
+        coaches = {f[s]['providerId']: f[s].get('manager') for f in fixtures for s in ('home','away')}
+        ids = sorted(coaches)
+    else:
+        fixtures = []
+        for league, identity in LEAGUES.items():
+            fixtures.extend(league_fixtures(get('leagues', identity), league, now, aliases, football['teams'], days))
+        if len(fixtures) > 220 or len({f['id'] for f in fixtures}) != len(fixtures):
+            raise ValueError('Fixture count/uniqueness validation failed')
+        ids = sorted({f[s]['providerId'] for f in fixtures for s in ('home', 'away')})
+        if len(ids) > 100:
+            raise ValueError('Roster request budget exceeded')
 
-    def roster(identity):
-        try:
-            payload = get('teams', identity)
-            return identity, resolve_manager(payload, identity, registry, crosswalk, portraits,
-                                              dt(source_times[f'teams-{identity}.json']))
-        except (requests.RequestException, ValueError, KeyError) as exc:
-            issues.append({'teamId': identity, 'reason': type(exc).__name__})
-            return identity, None
+        def roster(identity):
+            try:
+                payload = get('teams', identity)
+                return identity, resolve_manager(payload, identity, registry, crosswalk, portraits,
+                                                  dt(source_times[f'teams-{identity}.json']))
+            except (requests.RequestException, ValueError, KeyError) as exc:
+                issues.append({'teamId': identity, 'reason': type(exc).__name__})
+                return identity, None
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        coaches = dict(pool.map(roster, ids))
-    for fixture in fixtures:
-        for side in ('home', 'away'):
-            fixture[side]['manager'] = coaches.get(fixture[side]['providerId'])
-    # A broken roster source must not wipe every manager record in a good snapshot.
-    if ids and all(not value for value in coaches.values()):
-        raise ValueError('No coaching rosters available; previous board retained')
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            coaches = dict(pool.map(roster, ids))
+        for fixture in fixtures:
+            for side in ('home', 'away'):
+                fixture[side]['manager'] = coaches.get(fixture[side]['providerId'])
+        # A broken roster source must not wipe every manager record in a good snapshot.
+        if ids and all(not value for value in coaches.values()):
+            raise ValueError('No coaching rosters available; previous board retained')
     club_rows = [{'id': r[0], 'date': r[1], 'league': football['leagues'][r[2]],
                   'home': football['teams'][r[4]], 'away': football['teams'][r[5]], 'hg': r[6], 'ag': r[7],
                   'odds': r[8:11] if r[8] is not None else None,
