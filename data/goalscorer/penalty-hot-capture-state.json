@@ -248,74 +248,32 @@
     "5795531": "2026-12-02",
     "5795532": "2026-12-02",
     "5795530": "2026-12-02",
-    "5795528": "2026-12-02"
+    "5868147": "2026-12-02",
+    "5868144": "2026-12-02",
+    "5749767": "2026-12-02",
+    "5881240": "2026-12-02",
+    "5803000": "2026-12-02",
+    "5795528": "2026-12-02",
+    "16407042200922137890": "2026-12-02",
+    "9458707970206061329": "2026-12-02",
+    "12658165264233034162": "2026-12-02",
+    "16529346489326587241": "2026-12-02",
+    "16983199594697213020": "2026-12-02",
+    "11036877530993895873": "2026-12-02",
+    "18073158590407004466": "2026-12-02",
+    "7680441354479108243": "2026-12-02",
+    "8345964598603762884": "2026-12-02"
   },
-  "updated_at": "2026-12-02T22:24:07.816692+00:00",
+  "updated_at": "2026-12-02T22:38:51.668347+00:00",
   "checked_this_run": 16,
   "errors": [
     {
-      "match_id": "5749756",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+      "match_id": "17991868012568183536",
+      "reason": "Daily free allowance reserved; retained for next UTC day"
     },
     {
-      "match_id": "5868135",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881241",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749769",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803002",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795533",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868146",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868141",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749763",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881234",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881236",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881238",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881239",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881237",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868142",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881233",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+      "match_id": "5482587565270905406",
+      "reason": "Daily free allowance reserved; retained for next UTC day"
     }
   ],
   "fixtures": {
@@ -11955,7 +11913,7 @@
       "league": "epl",
       "league_id": 47,
       "match": {
-        "id": 5795517,
+        "id": "5795517",
         "home": {
           "id": 9937,
           "score": 4,
@@ -11968,24 +11926,10 @@
           "redCards": 1
         },
         "status": {
-          "utcTime": "2026-11-23T20:00:00+00:00",
-          "numberOfAwayRedCards": 1,
-          "halfs": {
-            "firstHalfStarted": "23.11.2026 21:00:19",
-            "secondHalfStarted": "23.11.2026 22:13:02"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-23T20:00Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "4 - 0",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-23",
@@ -11998,13 +11942,14 @@
       "verified_at": "2026-12-02T13:54:05.756577+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3
+      "proof_version": 3,
+      "report_key": "2265403866849650895"
     },
     "5868135": {
       "league": "la-liga",
       "league_id": 87,
       "match": {
-        "id": 5868135,
+        "id": "5868135",
         "home": {
           "id": 8581,
           "score": 1,
@@ -12016,23 +11961,10 @@
           "name": "Elche"
         },
         "status": {
-          "utcTime": "2026-11-23T20:00:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "23.11.2026 21:01:37",
-            "secondHalfStarted": "23.11.2026 22:04:11"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-23T20:00Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "1 - 1",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-23",
@@ -12045,13 +11977,14 @@
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 0,
       "next_attempt": "2026-12-02T23:24:07.816692+00:00",
-      "proof_version": 3
+      "proof_version": 3,
+      "report_key": "6363506152006444777"
     },
     "5749756": {
       "league": "serie-a",
       "league_id": 55,
       "match": {
-        "id": 5749756,
+        "id": "5749756",
         "home": {
           "id": 6504,
           "score": 3,
@@ -12063,23 +11996,10 @@
           "name": "Fiorentina"
         },
         "status": {
-          "utcTime": "2026-11-23T19:45:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "23.11.2026 20:46:07",
-            "secondHalfStarted": "23.11.2026 21:50:30"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-23T19:45Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "3 - 0",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-23",
@@ -12092,7 +12012,8 @@
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 1,
       "next_attempt": "2026-12-02T23:24:07.816692+00:00",
-      "proof_version": 3
+      "proof_version": 3,
+      "report_key": "1803657579628089673"
     },
     "5795533": {
       "league": "epl",
@@ -12560,16 +12481,17 @@
         }
       },
       "date": "2026-11-28",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T19:00:49.904132+00:00",
-      "last_attempt": "2026-12-02T21:23:40.488076+00:00",
-      "attempts": 18,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T19:00:46.087521+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 19,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:23:40.488076+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5868144": {
       "league": "la-liga",
@@ -12607,16 +12529,25 @@
         }
       },
       "date": "2026-11-28",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-02T07:56:27.604318+00:00",
-      "last_attempt": "2026-12-02T21:23:40.488076+00:00",
-      "attempts": 16,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T23:33:43.207290+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 17,
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T22:23:40.488076+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": [
+        [
+          "away",
+          "alejandro grimaldo",
+          5,
+          0,
+          "scored"
+        ]
+      ]
     },
     "5868148": {
       "league": "la-liga",
@@ -12751,16 +12682,17 @@
         }
       },
       "date": "2026-11-28",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-02T21:23:40.488076+00:00",
-      "attempts": 15,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:53:59.096414+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 16,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:23:40.488076+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5749764": {
       "league": "serie-a",
@@ -13042,16 +12974,17 @@
         }
       },
       "date": "2026-11-28",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-02T21:23:40.488076+00:00",
-      "attempts": 15,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:53:59.096414+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 16,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:23:40.488076+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5803000": {
       "league": "ligue-1",
@@ -13089,16 +13022,17 @@
         }
       },
       "date": "2026-11-28",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-02T21:23:40.488076+00:00",
-      "attempts": 15,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:53:59.096414+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 16,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:23:40.488076+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5803003": {
       "league": "ligue-1",
@@ -14394,6 +14328,392 @@
       "penalty_count": 0,
       "next_attempt": "2026-12-02T22:38:42.387484+00:00",
       "proof_version": 3
+    },
+    "16407042200922137890": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "16407042200922137890",
+        "home": {
+          "id": 388,
+          "name": "Coventry City"
+        },
+        "away": {
+          "id": 373,
+          "name": "Ipswich Town"
+        },
+        "status": {
+          "utcTime": "2026-12-01T20:00Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-01",
+      "report_key": "16407042200922137890",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "9458707970206061329": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "9458707970206061329",
+        "home": {
+          "id": 363,
+          "name": "Chelsea"
+        },
+        "away": {
+          "id": 384,
+          "name": "Crystal Palace"
+        },
+        "status": {
+          "utcTime": "2026-12-02T19:30Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "9458707970206061329",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "17991868012568183536": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "17991868012568183536",
+        "home": {
+          "id": 306,
+          "name": "Hull City"
+        },
+        "away": {
+          "id": 393,
+          "name": "Nottingham Forest"
+        },
+        "status": {
+          "utcTime": "2026-12-02T19:30Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "17991868012568183536",
+      "state": "pending",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [
+        [
+          "home",
+          "oliver mcburnie",
+          45,
+          10,
+          "scored"
+        ]
+      ],
+      "reason": "Daily free allowance reserved; retained for next UTC day",
+      "next_attempt": "2026-12-02T23:38:51.668347+00:00"
+    },
+    "12658165264233034162": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "12658165264233034162",
+        "home": {
+          "id": 364,
+          "name": "Liverpool"
+        },
+        "away": {
+          "id": 366,
+          "name": "Sunderland"
+        },
+        "status": {
+          "utcTime": "2026-12-02T19:30Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "12658165264233034162",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "16529346489326587241": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "16529346489326587241",
+        "home": {
+          "id": 382,
+          "name": "Manchester City"
+        },
+        "away": {
+          "id": 357,
+          "name": "Leeds United"
+        },
+        "status": {
+          "utcTime": "2026-12-02T19:30Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "16529346489326587241",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "16983199594697213020": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "16983199594697213020",
+        "home": {
+          "id": 349,
+          "name": "AFC Bournemouth"
+        },
+        "away": {
+          "id": 331,
+          "name": "Brighton & Hove Albion"
+        },
+        "status": {
+          "utcTime": "2026-12-02T20:15Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "16983199594697213020",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "11036877530993895873": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "11036877530993895873",
+        "home": {
+          "id": 362,
+          "name": "Aston Villa"
+        },
+        "away": {
+          "id": 368,
+          "name": "Everton"
+        },
+        "status": {
+          "utcTime": "2026-12-02T20:15Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "11036877530993895873",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "18073158590407004466": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "18073158590407004466",
+        "home": {
+          "id": 337,
+          "name": "Brentford"
+        },
+        "away": {
+          "id": 359,
+          "name": "Arsenal"
+        },
+        "status": {
+          "utcTime": "2026-12-02T20:15Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "18073158590407004466",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "7680441354479108243": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "7680441354479108243",
+        "home": {
+          "id": 361,
+          "name": "Newcastle United"
+        },
+        "away": {
+          "id": 360,
+          "name": "Manchester United"
+        },
+        "status": {
+          "utcTime": "2026-12-02T20:15Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "7680441354479108243",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "8345964598603762884": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "8345964598603762884",
+        "home": {
+          "id": 89,
+          "name": "Real Sociedad"
+        },
+        "away": {
+          "id": 86,
+          "name": "Real Madrid"
+        },
+        "status": {
+          "utcTime": "2026-12-02T18:00Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "8345964598603762884",
+      "state": "verified",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T22:38:51.668347+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
+    },
+    "5482587565270905406": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "5482587565270905406",
+        "home": {
+          "id": 83,
+          "name": "Barcelona"
+        },
+        "away": {
+          "id": 1068,
+          "name": "Atlético Madrid"
+        },
+        "status": {
+          "utcTime": "2026-12-02T20:30Z",
+          "started": true,
+          "finished": true,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-02",
+      "report_key": "5482587565270905406",
+      "state": "pending",
+      "first_seen": "2026-12-02T22:38:51.668347+00:00",
+      "pending_since": "2026-12-02T22:38:51.668347+00:00",
+      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
+      "attempts": 1,
+      "proof_version": 3,
+      "observed_penalties": [
+        [
+          "home",
+          "raphinha",
+          27,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Daily free allowance reserved; retained for next UTC day",
+      "next_attempt": "2026-12-02T23:38:51.668347+00:00"
     }
   },
   "schema_version": 2,
@@ -14923,16 +15243,15 @@
       "missing_known_ids": []
     },
     "20261123": {
-      "ok": false,
-      "checked_at": "2026-12-02T22:08:44.744637+00:00",
+      "ok": true,
+      "checked_at": "2026-12-02T22:38:51.668347+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
         "5795517",
         "5868135"
       ],
-      "missing_known_ids": [],
-      "reason": "HTTPError"
+      "missing_known_ids": []
     },
     "20261124": {
       "ok": true,
@@ -15037,33 +15356,47 @@
       "reason": "HTTPError"
     },
     "20261201": {
-      "ok": false,
-      "reason": "HTTPError",
-      "checked_at": "2026-12-02T22:24:07.816692+00:00"
+      "ok": true,
+      "checked_at": "2026-12-02T22:38:51.668347+00:00",
+      "expected": 1,
+      "match_ids": [
+        "16407042200922137890"
+      ],
+      "missing_known_ids": []
     },
     "20261202": {
-      "ok": false,
-      "reason": "HTTPError",
-      "checked_at": "2026-12-02T22:24:07.816692+00:00"
+      "ok": true,
+      "checked_at": "2026-12-02T22:38:51.668347+00:00",
+      "expected": 10,
+      "match_ids": [
+        "11036877530993895873",
+        "12658165264233034162",
+        "16529346489326587241",
+        "16983199594697213020",
+        "17991868012568183536",
+        "18073158590407004466",
+        "5482587565270905406",
+        "7680441354479108243",
+        "8345964598603762884",
+        "9458707970206061329"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 295,
-    "verified": 249,
-    "pending": 46,
+    "expected": 306,
+    "verified": 263,
+    "pending": 43,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 46,
-    "stalled": 36,
+    "overdue": 41,
+    "stalled": 39,
     "evidence_review": 0,
-    "operational_stalled": 36,
+    "operational_stalled": 39,
     "shared_evidence_errors": [],
     "excluded": 0,
     "failed_discovery_days": [
-      "20261123",
-      "20261130",
-      "20261201",
-      "20261202"
+      "20261130"
     ]
   }
 }
