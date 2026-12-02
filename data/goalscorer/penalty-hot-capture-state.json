@@ -246,9 +246,74 @@
     "5802994": "2026-11-30",
     "5795531": "2026-12-02"
   },
-  "updated_at": "2026-12-02T11:23:40.529620+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-02T11:38:56.445940+00:00",
+  "checked_this_run": 16,
+  "errors": [
+    {
+      "match_id": "5749756",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5795517",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5868135",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881241",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5749769",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5868141",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5749763",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881234",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881236",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881238",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881239",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5795532",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881237",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5868142",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5881233",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    },
+    {
+      "match_id": "5803002",
+      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -11923,12 +11988,12 @@
       "state": "pending",
       "first_seen": "2026-11-23T22:01:18.678797+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 19,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 20,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5868135": {
@@ -11970,12 +12035,12 @@
       "state": "pending",
       "first_seen": "2026-11-23T22:01:18.678797+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 19,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 20,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5749756": {
@@ -12017,12 +12082,12 @@
       "state": "pending",
       "first_seen": "2026-11-23T22:01:18.678797+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 19,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 20,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5795533": {
@@ -12159,12 +12224,12 @@
       "state": "pending",
       "first_seen": "2026-11-27T02:49:40.456068+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 16,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 17,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881241": {
@@ -12208,12 +12273,12 @@
       "state": "pending",
       "first_seen": "2026-11-27T02:49:40.456068+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 16,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 17,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5803002": {
@@ -12255,12 +12320,12 @@
       "state": "pending",
       "first_seen": "2026-11-27T02:49:40.456068+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-02T10:38:44.352859+00:00",
-      "attempts": 16,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 17,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:38:44.352859+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5795531": {
@@ -12352,12 +12417,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5795530": {
@@ -12447,12 +12512,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5868147": {
@@ -12638,12 +12703,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5749767": {
@@ -12780,12 +12845,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881236": {
@@ -12830,12 +12895,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881238": {
@@ -12879,12 +12944,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881239": {
@@ -12928,12 +12993,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 10,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881240": {
@@ -13648,12 +13713,12 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T20:09:11.179671+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 7,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T19:53:43.778672+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5868149": {
@@ -13985,12 +14050,12 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T19:00:49.904132+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 8,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T19:00:46.087521+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5881233": {
@@ -14034,12 +14099,12 @@
       "state": "pending",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T21:23:40.302084+00:00",
-      "last_attempt": "2026-12-02T10:24:00.200070+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-02T11:38:56.445940+00:00",
+      "attempts": 6,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T21:08:32.927418+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T11:24:00.200070+00:00",
+      "next_attempt": "2026-12-02T12:38:56.445940+00:00",
       "proof_version": 3
     },
     "5803001": {
@@ -14957,7 +15022,7 @@
     },
     "20261130": {
       "ok": false,
-      "checked_at": "2026-12-02T11:09:00.545913+00:00",
+      "checked_at": "2026-12-02T11:38:56.445940+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -14970,12 +15035,12 @@
     "20261201": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T11:23:40.529620+00:00"
+      "checked_at": "2026-12-02T11:38:56.445940+00:00"
     },
     "20261202": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T11:23:40.529620+00:00"
+      "checked_at": "2026-12-02T11:38:56.445940+00:00"
     }
   },
   "coverage": {
