@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react";
 import styles from "./board.module.css";
 import OddsChart, { KeyGlyph, spanText } from "./OddsChart";
+import { oddsScale } from "./odds-scale";
 import { DeskIcon, marketIcon } from "./DeskIcon";
 import Roundups from "./Roundups";
 import { SETTLING_NOTE, State, VenueFlag, hostOf as placeOf, impliedText, marketName, pointsText, venueKey } from "./DeskParts";
@@ -70,13 +71,12 @@ function Spark({ move }: { move: DeskMove }) {
   const w = 104, h = 20, pad = 3;
   const pts = move.quotes
     .map(q => ({ t: Date.parse(q.time), p: q.price, gap: q.gap === true }))
-    .filter(q => Number.isFinite(q.t) && Number.isFinite(q.p));
+    .filter(q => Number.isFinite(q.t) && Number.isFinite(q.p) && q.p >= 1);
   if (!pts.length) return null;
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
-  let lo = Infinity, hi = -Infinity;
-  for (const q of pts) { if (q.p < lo) lo = q.p; if (q.p > hi) hi = q.p; }
+  const scale = oddsScale([move.old, move.new, ...pts.map(q => q.p)]);
   const x = (t: number) => (t1 > t0 ? pad + ((t - t0) / (t1 - t0)) * (w - 2 * pad) : w / 2);
-  const y = (p: number) => (hi > lo ? pad + ((hi - p) / (hi - lo)) * (h - 2 * pad) : h / 2);
+  const y = (p: number) => pad + scale.fraction(p) * (h - 2 * pad);
   const d = pts.map((q, i) => (i === 0 || q.gap ? "M" : "L") + x(q.t).toFixed(1) + " " + y(q.p).toFixed(1)).join(" ");
   const ta = Date.parse(move.after);
   const hit = pts.find(q => q.t === ta);

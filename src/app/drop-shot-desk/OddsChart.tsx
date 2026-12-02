@@ -4,7 +4,8 @@ import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "re
 import type { KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import styles from "./board.module.css";
 import { DeskIcon, marketIcon } from "./DeskIcon";
-import { marketName } from "./DeskParts";
+import { marketName, pointsText } from "./DeskParts";
+import { oddsScale } from "./odds-scale";
 import { amountText, displayedLimit, delta, outcomeLabel, outcomeOf, paper, price, slug, units, utcClock, utcDate, utcStamp } from "./desk";
 import type { DeskMove } from "./desk";
 import type { LimitRun } from "./types";
@@ -46,6 +47,7 @@ type Model = {
   pts: Pt[]; first: number; last: number; full: [number, number];
   tB: number; tA: number; tS: number; toStart: boolean; iB: number; iA: number; iL: number; multiDay: boolean;
   lim: Limits | null;
+  scale: ReturnType<typeof oddsScale>;
 };
 /** G is the left edge the gutter labels may reach; strip, when present, is the limit band under the plot. */
 type Geo = { L: number; R: number; T: number; B: number; s: number; G?: number; strip?: { cap: number; T: number; B: number } };
@@ -144,7 +146,7 @@ function buildModel(m: DeskMove): Model {
   const pts: Pt[] = [];
   for (const q of m.quotes ?? []) {
     const t = Date.parse(q.time);
-    if (Number.isFinite(t) && Number.isFinite(q.price)) pts.push({ i: pts.length, t, time: q.time, price: q.price, other: q.other, gap: q.gap === true });
+    if (Number.isFinite(t) && Number.isFinite(q.price) && q.price >= 1) pts.push({ i: pts.length, t, time: q.time, price: q.price, other: q.other, gap: q.gap === true });
   }
   const tB = Date.parse(m.before), tA = Date.parse(m.after), tS = Date.parse(m.start);
   const find = (t: number) => {
@@ -162,7 +164,8 @@ function buildModel(m: DeskMove): Model {
   // empty tail that adds is at most half the recorded span, so the move is never squeezed.
   const toStart = hi > lo && Number.isFinite(tS) && tS > hi && tS - hi <= 0.5 * (hi - lo);
   const full: [number, number] = toStart ? [lo, tS] : hi > lo ? [lo, hi] : [lo - 30 * MIN, lo + 30 * MIN];
-  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim };
+  const scale = oddsScale([m.old, m.new, ...pts.map(p => p.price)]);
+  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim, scale };
 }
 
 function niceStep(raw: number) {
@@ -173,7 +176,7 @@ function niceStep(raw: number) {
   return Math.max(0.01, Number((m * pow).toFixed(6)));
 }
 
-/** Linear time on x, linear decimal odds on y with the higher price drawn higher. */
+/** Time zoom keeps the full history's probability scale. Tick labels show decimal odds. */
 function layout(model: Model, view: [number, number], g: Geo) {
   const { pts } = model;
   const t0 = view[0], t1 = view[1];
@@ -184,30 +187,17 @@ function layout(model: Model, view: [number, number], g: Geo) {
   const tAt = (px: number) => t0 + ((px - g.L - inset) / inner) * span;
   const inView = (t: number) => t >= t0 && t <= t1;
 
-  let basis = pts.filter(p => inView(p.t));
-  const visible = basis.length;
-  if (!basis.length) {
-    basis = [...pts.filter(p => p.t < t0).slice(-1), ...pts.filter(p => p.t > t1).slice(0, 1)];
-    if (!basis.length) basis = pts;
-  }
-  let lo = Infinity, hi = -Infinity;
-  for (const p of basis) { if (p.price < lo) lo = p.price; if (p.price > hi) hi = p.price; }
-  if (!Number.isFinite(lo) || !Number.isFinite(hi)) { lo = 1; hi = 2; }
-  const least = Math.max(0.04, hi * 0.02);
-  if (hi - lo < least) { const mid = (hi + lo) / 2; lo = mid - least / 2; hi = mid + least / 2; }
-  // A little air above and below the extremes, so no mark ever sits on the frame.
+  const visible = pts.filter(p => inView(p.t)).length;
+  const { scale } = model;
   const padY = 18 * g.s;
-  const k = Math.max(1, g.B - g.T - 2 * padY) / (hi - lo);
-  const y = (p: number) => g.T + padY + (hi - p) * k;
-  const pTop = hi + padY / k, pBot = lo - padY / k;
+  const plotHeight = Math.max(1, g.B - g.T - 2 * padY);
+  const y = (p: number) => g.T + padY + scale.fraction(p) * plotHeight;
 
   const wantY = Math.max(2, Math.min(6, Math.floor((g.B - g.T) / (46 * g.s))));
-  const stepY = niceStep((pTop - pBot) / wantY);
+  const stepY = niceStep((scale.high - scale.low) / wantY);
   const yTicks: number[] = [];
-  for (let v = Math.ceil(pBot / stepY) * stepY, n = 0; v <= pTop + 1e-9 && n < 60; v += stepY, n += 1) {
-    const tick = Number(v.toFixed(4));
-    const py = y(tick);
-    if (tick >= 1 && py > g.T + 8 * g.s && py < g.B - 4 * g.s) yTicks.push(tick);
+  for (let pp = Math.max(stepY, Math.ceil(scale.low / stepY) * stepY); pp <= scale.high; pp += stepY) {
+    yTicks.push(100 / pp);
   }
 
   const maxX = Math.max(2, Math.floor((g.R - g.L) / (84 * g.s)));
@@ -280,7 +270,7 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
   };
   const key = (i: number, t: number, p: number) =>
     i >= 0 ? { t: pts[i].t, x: x(pts[i].t), y: y(pts[i].price) }
-      : Number.isFinite(t) && Number.isFinite(p) ? { t, x: x(t), y: y(p) } : null;
+      : Number.isFinite(t) && Number.isFinite(p) && p >= 1 ? { t, x: x(t), y: y(p) } : null;
   const kB = key(iB, tB, move.old);
   const kA = key(iA, tA, move.new);
   const kL = iL >= 0 && iL !== iA && iL !== iB ? key(iL, NaN, NaN) : null;
@@ -566,19 +556,14 @@ function ExportCard({ svgRef, model, move, view, archive, uid }: {
   // a recorded score, the replay stake, and how the line was drawn.
   const startShown = Number.isFinite(model.tS) && lay.inView(model.tS);
   const context = [
+    pointsText(move) + " implied probability",
     !startShown && Number.isFinite(model.tS) ? "Scheduled start " + utcStamp(move.start) : "",
     move.score ? clipText(move.score, 40) : "",
     archive && pl !== null ? "Historical replay: 1u at the odds of the observed move" : "",
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
-  const method = lim
-    ? (move.chartSummary
-      ? "Decimal odds, UTC. Selected odds observations only; gaps stay open."
-      : "Decimal odds, UTC. Lines join consecutive captures; breaks stay open.")
-      + ` ${LIMIT_NAME}s show the reported maximum in ${lim.currency}. Actual turnover is unknown.`
-    : move.chartSummary
-      ? "Decimal odds, times in UTC. Selected observations only: earlier, observed move, later low, high, break boundaries and latest. Known gaps are left open."
-      : "Decimal odds, times in UTC. The line joins consecutive recorded captures only; breaks in capture are left open.";
+  const method = "Decimal odds, UTC. Equal vertical distances show equal probability changes. Gaps stay open."
+    + (lim ? ` Limits in ${lim.currency} show the reported maximum.` : "");
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
     <rect width={W} height={H} fill={C.bg} />
@@ -850,10 +835,8 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
 
   // Overview strip: the whole series with the current window marked.
   const navH = 40;
-  let navLo = Infinity, navHi = -Infinity;
-  for (const p of pts) { if (p.price < navLo) navLo = p.price; if (p.price > navHi) navHi = p.price; }
   const navX = (t: number) => g.L + ((t - full[0]) / Math.max(1, fullSpan)) * (g.R - g.L);
-  const navY = (p: number) => (navHi > navLo ? 7 + ((navHi - p) / (navHi - navLo)) * (navH - 14) : navH / 2);
+  const navY = (p: number) => 7 + model.scale.fraction(p) * (navH - 14);
   const navPath = pts.map((p, i) => (i === 0 || p.gap ? "M" : "L") + r2(navX(p.t)) + " " + r2(navY(p.price))).join(" ");
   const onNav = (e: PointerEvent<SVGSVGElement>) => {
     if (!win) return;
@@ -992,7 +975,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
         {limitGaps && !broken && <li><KeyGlyph kind="break" />No limit recorded</li>}
       </ul>
       <p className={styles.caption}>
-        Decimal odds on a linear axis, times in UTC: higher odds are drawn higher, so shortening odds fall and drifting odds rise. The tinted band spans the two captures that make the move.
+        The labels show decimal odds. Equal vertical distances represent equal changes in implied probability. The scale spans at least 20 percentage points and stays fixed when you zoom in on time. Shortening odds fall and drifting odds rise. The tinted band marks the period between the two observations.
         {move.chartSummary ? " This view connects the earlier odds, the move, the later low and high, any break boundaries, and the latest odds. Gaps in recording stay open." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
         {canZoom ? " Drag across the chart with a mouse to zoom in, double-click to return to the full series; plus, minus and zero do the same from the keyboard." : ""}
       </p>
