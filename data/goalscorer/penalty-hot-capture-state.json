@@ -250,71 +250,11 @@
     "5795530": "2026-12-02",
     "5795528": "2026-12-02"
   },
-  "updated_at": "2026-12-02T21:38:42.387484+00:00",
-  "checked_this_run": 16,
+  "updated_at": "2026-12-02T21:54:00.614143+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "5803003",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803004",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803006",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803007",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749768",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803001",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795526",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795527",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795529",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795534",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5881235",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5795525",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5803005",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868149",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749765",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5749761",
+      "match_id": "5868145",
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
     }
   ],
@@ -14293,12 +14233,12 @@
       "state": "pending",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-02T20:39:02.025601+00:00",
-      "attempts": 12,
+      "last_attempt": "2026-12-02T21:54:00.614143+00:00",
+      "attempts": 13,
       "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
       "verified_at": "2026-11-30T22:08:41.464684+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T21:39:02.025601+00:00",
+      "next_attempt": "2026-12-02T22:54:00.614143+00:00",
       "proof_version": 3
     },
     "5749765": {
@@ -15026,7 +14966,7 @@
     },
     "20261130": {
       "ok": false,
-      "checked_at": "2026-12-02T21:23:40.488076+00:00",
+      "checked_at": "2026-12-02T21:54:00.614143+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -15039,12 +14979,12 @@
     "20261201": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T21:38:42.387484+00:00"
+      "checked_at": "2026-12-02T21:54:00.614143+00:00"
     },
     "20261202": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T21:38:42.387484+00:00"
+      "checked_at": "2026-12-02T21:54:00.614143+00:00"
     }
   },
   "coverage": {
@@ -15054,9 +14994,9 @@
     "reverify": 0,
     "deferred": 0,
     "overdue": 46,
-    "stalled": 30,
+    "stalled": 31,
     "evidence_review": 0,
-    "operational_stalled": 30,
+    "operational_stalled": 31,
     "shared_evidence_errors": [],
     "excluded": 0,
     "failed_discovery_days": [
