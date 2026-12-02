@@ -63,12 +63,18 @@ class ReleaseIntegration(unittest.TestCase):
    def run(args,cwd=None,**kw):
     return subprocess.run(list(map(str,args)),cwd=cwd or source,check=True,capture_output=True,text=True).stdout
    run(['git','init','--bare',remote]);run(['git','init']);run(['git','config','user.name','test']);run(['git','config','user.email','test@example.invalid']);run(['git','remote','add','origin',remote])
+   retired_file = 'public/football-atlas/fixtures/evidence-111111111111.json'
+   retained_file = 'public/football-atlas/fixtures/evidence-222222222222.json'
+   write(source,retired_file,{'old':True});write(source,retained_file,{'prior':True})
    fixture(source,'old',[[1,2]]);write(source,'src/ui.json',{'design':'current'});write(source,'src/tennis.json',{'version':'latest'})
    run(['git','add','.']);run(['git','commit','-m','live']);base=run(['git','rev-parse','HEAD']).strip();run(['git','push','origin','HEAD:live'])
+   run(['git','rm','--',retired_file])
    fixture(source,'new',[[1,2],[3,4]]);write(source,'src/ui.json',{'design':'obsolete'});write(source,'src/tennis.json',{'version':'obsolete'})
    run(['git','add','.']);run(['git','commit','-m','publisher'])
    deployment={'meta':{'gitCommitSha':base}}
    target,branch,prior,sha=stage_football(source,root/'state',deployment,run)
+   self.assertFalse((target/retired_file).exists());self.assertTrue((target/retained_file).exists())
+   self.assertTrue(run(['git','show',base+':'+retired_file],target))
    self.assertEqual(prior,base);self.assertEqual(json.loads((target/'src/ui.json').read_text()),{'design':'current'});self.assertEqual(json.loads((target/'src/tennis.json').read_text()),{'version':'latest'})
    self.assertEqual(stage_football(source,root/'state',deployment,run)[-1],sha)
    self.assertEqual(run(['git','rev-parse',sha+'^'],target).strip(),base)

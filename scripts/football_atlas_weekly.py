@@ -626,6 +626,7 @@ def main():
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument('--publish', action='store_true')
     mode.add_argument('--dry-run', action='store_true')
+    p.add_argument('--saved-commit', help='Publish the unchanged data from a previous verified archive commit')
     args = p.parse_args()
     state = args.state_directory.resolve()
     state.mkdir(parents=True, exist_ok=True)
@@ -640,6 +641,18 @@ def main():
             if dirty:
                 raise ValueError('Publication checkout dirty before collection: ' + dirty[:1000])
         manifest = legacy.read(ROOT / MANIFEST)
+        if args.saved_commit:
+            if not args.publish or not re.fullmatch(r'[0-9a-f]{40}', args.saved_commit):
+                raise ValueError('A full archived production-branch commit is required')
+            from atlas_production_release import football_paths
+            run(['git','merge-base','--is-ancestor',args.saved_commit,'HEAD'],ROOT)
+            release_files = [p.as_posix() for p in football_paths(ROOT)]
+            run(['git','diff','--exit-code',args.saved_commit,'HEAD','--',*release_files],ROOT)
+            report.update(savedDataCommit=args.saved_commit, through=manifest['through'], version=manifest['version'])
+            publish(state,manifest,report)
+            legacy.write(state / 'publish-status.json',report)
+            print('Verified publication of the saved Club Atlas release',manifest['version'])
+            return
         old = legacy.read(ROOT / 'public' / manifest['indexUrl'].lstrip('/'))
         try:
             new, report = collect(old, manifest, state, datetime.now(UTC), OddsPapi(os.environ.get('ODDSPAPI_API_KEY')))

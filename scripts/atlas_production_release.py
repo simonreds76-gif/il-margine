@@ -70,11 +70,41 @@ def preserve_history(live, source):
                 raise RuntimeError('Current production identity ordering would change: ' + key)
 
 
+def superseded_assets(source, target, base, run):
+    """Package only retained releases. The live manifest and old deployment stay usable."""
+    folders = ['public/football-atlas', 'public/manager-atlas']
+    def tracked(root, rev):
+        return set(run(['git','ls-tree','-r','--name-only',rev,'--',*folders],root).splitlines())
+    live = tracked(target, base)
+    keep = tracked(source, 'HEAD')
+    def version(path):
+        return json.loads(run(['git','show',base+':'+path],target))
+    def protect(url):
+        if not isinstance(url,str) or not url.startswith('/') or '..' in url or chr(92) in url:
+            raise ValueError('Invalid current release asset')
+        path = 'public'+url
+        if path not in live:
+            raise ValueError('Current release asset missing from git')
+        keep.add(path)
+        return path
+    for name in ('football-atlas-release','manager-atlas-release'):
+        protect(version('src/data/'+name+'.json')['indexUrl'])
+    protect(version('src/data/atlas-fixtures.json')['evidenceUrl'])
+    ext = 'src/data/covered-leagues-release.json'
+    if run(['git','ls-tree','--name-only',base,'--',ext],target).strip():
+        covered = version(ext)
+        protect(covered['historyUrl'])
+        board = protect(covered['boardUrl'])
+        protect(version(board)['evidenceUrl'])
+    pattern = r'public/(?:(?:football|manager)-atlas/index|football-atlas/fixtures/evidence|football-atlas/covered/(?:board|history|evidence))-[0-9a-f]{12}\.json'
+    return sorted(name for name in live - keep if re.fullmatch(pattern,name))
+
+
 def stage_football(source, state, deployment, run, *, worktree_root=None):
     source, state = Path(source), Path(state)
     base = production_commit(deployment)
     paths = football_paths(source)
-    digest = hashlib.sha256(b''.join(p.as_posix().encode() + b'\0' + (source / p).read_bytes() for p in paths)).hexdigest()[:12]
+    digest = hashlib.sha256(b'asset-retention-v2' + b''.join(p.as_posix().encode() + b'\0' + (source / p).read_bytes() for p in paths)).hexdigest()[:12]
     branch = f'codex/football-atlas-release-{base[:12]}-{digest}'
     root = Path(worktree_root) if worktree_root else state / 'production-releases'
     root.mkdir(parents=True, exist_ok=True)
@@ -90,12 +120,15 @@ def stage_football(source, state, deployment, run, *, worktree_root=None):
             raise RuntimeError('Independent worktree configuration required')
         run(['git','sparse-checkout','add','public'],target)
     preserve_history(target, source)
+    retired = superseded_assets(source, target, base, run)
+    if retired:
+        run(['git','rm','--ignore-unmatch','--',*retired],target)
     for path in paths:
         (target / path).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(source / path, target / path)
     run(['git','add','--',*paths],target)
     changed = set(run(['git','diff','--name-only',base],target).splitlines())
-    if not changed.issubset({p.as_posix() for p in paths}):
+    if not changed.issubset({p.as_posix() for p in paths} | set(retired)):
         raise RuntimeError('Unrelated file entered Football Atlas release')
     if run(['git','diff','--cached','--name-only'],target).strip():
         run(['git','-c','user.name=Il Margine Publisher','-c','user.email=partners@ilmargine.bet',
