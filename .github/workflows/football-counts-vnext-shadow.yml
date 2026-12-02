@@ -68,6 +68,39 @@ jobs:
         if: steps.season.outputs.active == 'true'
         run: pip install requests
 
+      - name: Load settlement rules from the workflow revision
+        if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_settlement_job.py
+            /scripts/football_settlement_evidence.py
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_consumers.py
+            /scripts/tests/test_football_settlement_evidence.py
+
+      - name: Settle verified keeper tickets and flag overdue cases
+        if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        env:
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        shell: bash
+        run: |
+          python .football-feed/scripts/football_settlement_job.py keeper
+          git add -u -- data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv data/goalkeeper-saves/gk-saves-v1-settlement-status.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'data: reconcile verified keeper settlements'
+            bash scripts/ci-safe-push.sh golden-with-speed-insights
+          fi
+          python .football-feed/scripts/football_settlement_job.py keeper --publish-review
+
       - name: Recover goalkeeper capture only
         if: steps.season.outputs.active == 'true' && github.event.inputs.gk_only == 'true'
         env:
@@ -186,15 +219,9 @@ jobs:
           python scripts/team-shots-live-snapshot.py
           python scripts/corners-live-snapshot.py
 
-      - name: Settle goalkeeper saves shadow evidence
+      - name: Refresh settled goalkeeper snapshots
         if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
-        env:
-          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
-        shell: bash
         run: |
-          # FotMob's named-keeper shot map is the primary settlement source;
-          # API-Football's free plan does not expose the current season.
-          python scripts/goalkeeper-saves-settle.py --max-requests 10 --max-fotmob-requests 50
           python scripts/goalkeeper-saves-shadow.py
           python scripts/team-shots-live-snapshot.py
 

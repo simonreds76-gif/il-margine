@@ -112,7 +112,7 @@ class Feed:
         if cached and timedelta(0) <= now - dt(cached["at"]) < ttl and not refresh:
             self.memo[key] = cached
             return cached
-        if not re.fullmatch(r"matches(?:/match_[a-zA-Z0-9]+/(?:shotmap|timeline|lineups))?", path):
+        if not re.fullmatch(r"matches(?:/match_[a-zA-Z0-9]+/(?:shotmap|timeline|lineups|player-stats))?", path):
             raise ValueError("Unexpected resource")
         # Deduplicate concurrent cache misses. Failed attempts become retryable next minute.
         lease = f"locks/{now:%Y%m%d%H%M}/{digest}.json"
