@@ -90,6 +90,38 @@ class RevisedStartTests(unittest.TestCase):
         board["countries"][0]["name"]="Challenger-D"
         self.assertFalse(schedules.candidates(row,board))
 
+    def test_calendar_alias_is_scoped_to_verified_competitor_and_name(self):
+        for pid, listing, calendar in [(69417,"Melios Efstathiou","Menelaos Efstathiou"),
+                                       (52090,"Yshai Oliel","Yishai Oliel"),
+                                       (76212,"Jacopo Bilardo","Bilardo J.")]:
+            self.assertTrue(schedules.same_player(listing, {"id":pid,"name":calendar}))
+            self.assertFalse(schedules.same_player(listing, {"id":999,"name":calendar}))
+            self.assertFalse(schedules.same_player(listing, {"id":pid,"name":"Other Player"}))
+
+    def test_evening_market_placeholder_uses_earlier_verified_start(self):
+        from datetime import datetime
+        revised = datetime.fromisoformat(self.start)
+        earlier = revised - timedelta(hours=8)
+        row = self.revised["events"]["100"]
+        game = dict(id=23, sportId=3, competitionId=7, startTime=earlier.isoformat(),
+                    statusText="Scheduled", statusGroup=2, gameTime=-1, hasPointByPoint=False,
+                    homeCompetitor=dict(id=1,score=-1), awayCompetitor=dict(id=2,score=-1))
+        detail = {**game, "stages":[dict(homeCompetitorScore=-1,awayCompetitorScore=-1)]}
+        # Keep the two league times on the same UTC day, independent of the test clock.
+        row = {**row, "start":revised.replace(hour=18).isoformat()}
+        early = revised.replace(hour=8)
+        game["startTime"] = detail["startTime"] = early.isoformat()
+        before = early - timedelta(minutes=30)
+        proof = schedules.verdict(row, game, detail, before)
+        self.assertEqual(proof["until"],early.isoformat())
+        self.assertIsNone(schedules.verdict(row,game,detail,early))
+        self.assertIsNone(schedules.verdict({**row,"start":(early+timedelta(days=1)).isoformat()},game,detail,before))
+        board = {**self.revised,"observed":before.isoformat(), "events":{"100":row},"listings":{"100":row}}
+        state,_ = pilot.advance(self.last,board,checks={self.uid:proof})
+        self.assertEqual(state["events"]["100"]["start"],early.isoformat())
+        self.assertEqual(state["listings"]["100"]["start"],early.isoformat())
+        self.assertEqual(state["guards"][self.uid]["start"],row["start"])
+
     def test_wta_revision_checks_each_scan_and_preserves_existing_alert_reservation(self):
         old=event(league_name="WTA 125K Angers - R1")
         base,_=pilot.advance({},snap([old],120))
