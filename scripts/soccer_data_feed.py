@@ -99,7 +99,7 @@ class Feed:
             if self.store.put(f"budget/{day}/{n:02}.json", {"reservedAt": self.clock().isoformat()}, False):
                 self.cursor[(day, kind)] = n + 1
                 self.used += 1
-                return
+                return day
         raise Pending("Daily free allowance reserved; retained for next UTC day")
 
     def read(self, path, params=None, ttl=timedelta(days=3), refresh=False):
@@ -124,7 +124,7 @@ class Feed:
                     self.memo[key] = saved
                     return saved
             raise Pending("Another job is refreshing this resource")
-        self.reserve(path)
+        charged_day = self.reserve(path)
         # Separate processes share seven-second slots, including retries.
         # A rolling minute contains at most ten slot starts.
         for _ in range(16):
@@ -135,6 +135,9 @@ class Feed:
             time.sleep(max(0.2, (tick + 1) * 7 - instant + 0.1))
         else:
             raise Pending("Concurrent feed requests deferred")
+        sent_at = self.clock()
+        if sent_at.date().isoformat() != charged_day or (sent_at.hour, sent_at.minute, sent_at.second) >= (23, 59, 30):
+            raise Pending("UTC allowance rollover; retry after midnight")
         r = self.http.get(ROOT + path, params=params, headers={"X-Api-Key": os.environ["SOCCER_DATA_API_KEY"]},
                           timeout=25, allow_redirects=False)
         if r.status_code != 200 or r.headers.get("X-Cache", "").upper() == "STALE":

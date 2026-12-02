@@ -46,6 +46,19 @@ class Static:
 
 
 class Coverage(unittest.TestCase):
+    def test_midnight_lease_never_spends_tomorrows_call_against_yesterday(self):
+        from unittest.mock import Mock
+        before=datetime(2026,12,3,23,59,59,tzinfo=timezone.utc)
+        after=datetime(2026,12,4,tzinfo=timezone.utc)
+        feed=Feed(Store(),lambda:before,http=Mock())
+        def reserve(path):
+            feed.clock=lambda:after
+            return "2026-12-03"
+        feed.reserve=reserve
+        with self.assertRaisesRegex(Pending,"rollover"):
+            feed.read("matches")
+        feed.http.get.assert_not_called()
+
     def test_parallel_clients_share_exact_cap_even_on_restarts(self):
         for day,limit in ((2,7),(3,50)):
             store=Store()
