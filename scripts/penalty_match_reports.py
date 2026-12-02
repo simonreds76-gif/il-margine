@@ -1,0 +1,193 @@
+"""Match reports and shared shot evidence for the scheduled penalty review."""
+from collections import Counter
+from hashlib import sha256
+
+import requests
+from functools import lru_cache
+
+from football_feed_consumers import team, verified_penalties
+from penalty_weekly import LEAGUES, UK, aliases, clock, day_board, match_incidents, normalized, participants, read_feed, require
+from soccer_data_feed import Feed, Pending, dt, opaque
+
+
+def matches_team(name, club):
+    return team(name) in {team(n) for n in aliases(club)}
+
+
+def internal_number(kind, value):
+    # Numeric IDs are required by the existing row formatter.
+    return str(int.from_bytes(sha256(f'{kind}/{value}'.encode()).digest()[:8], 'big') + 10**10)
+
+
+def same_fixture(league, event, fixture):
+    match = fixture['match']
+    sides = participants(event['competitions'][0])
+    return (fixture['league'] == league and dt(match['status']['utcTime']) == dt(event['date'])
+            and all(matches_team(match[s]['name'], sides[s]['team']) for s in sides))
+
+
+def squad_and_changes(report, sides):
+    lineups = {'lineupType': 'standard'}
+    moves = []
+    flags = {}
+    for side, participant in sides.items():
+        squad, = [r for r in report['rosters'] if r['homeAway'] == side and r['team']['id'] == participant['team']['id']]
+        starters, bench = [], []
+        for row in squad['roster']:
+            player = row['athlete']
+            require(bool(player['id'] and player['displayName']) and type(row['starter']) is bool, 'Incomplete matchday squad')
+            members = starters if row['starter'] else bench
+            members.append({'id': player['id'], 'name': player['displayName']})
+            for flag in ('subbedIn', 'subbedOut'):
+                require(type(row.get(flag)) is bool, 'Missing substitution status')
+                if row[flag]:
+                    flags[side, player['id'], flag] = 1
+        require(len(starters) == 11 and bench and len({p['id'] for p in starters+bench}) == len(starters+bench),
+                'Incomplete matchday squad')
+        lineups[side+'Team'] = {'id': participant['team']['id'], 'starters': starters, 'subs': bench}
+    seen = Counter()
+    for event in report['keyEvents']:
+        kind = event['type']['text'].lower()
+        if kind != 'substitution' and 'red card' not in kind and 'second yellow' not in kind and 'yellow/red' not in kind:
+            continue
+        side, = [s for s in sides if sides[s]['team']['id'] == event['team']['id']]
+        minute, added = clock(event['clock']['displayValue'])
+        # The recorded half-time change applies after first-half stoppage time.
+        if event['period']['number'] == 2 and (minute, added) == (45, 0):
+            minute, added = 46, 0
+        change = {'isHome': side == 'home', 'time': minute, 'overloadTime': added}
+        players = [p['athlete'] for p in event['participants']]
+        if kind == 'substitution':
+            incoming, outgoing = players
+            require(normalized(incoming['displayName'] + ' replaces ' + outgoing['displayName']) in normalized(event['text']),
+                    'Unverified substitution order')
+            seen[side, incoming['id'], 'subbedIn'] += 1
+            seen[side, outgoing['id'], 'subbedOut'] += 1
+            change.update(type='Substitution', swap=[{'id': p['id']} for p in players])
+        else:
+            player, = players
+            change.update(type='Card', card='red', playerId=player['id'])
+        moves.append(change)
+    require(seen == flags, 'Incomplete substitution timeline')
+    return lineups, moves
+
+
+class MatchReports:
+    def __init__(self, config, read=read_feed, feed_factory=Feed):
+        self.config = config
+        self.read = read
+        self.shared = lru_cache(maxsize=1)(feed_factory)
+        self.board = lru_cache(maxsize=30)(lambda league, date: day_board(league, date, self.read))
+
+    def calendar(self, date, fixtures):
+        leagues, errors = [], []
+        for league in LEAGUES:
+            matches = []
+            try:
+                board = self.board(league, date)
+            except (ValueError, KeyError, TypeError, requests.RequestException) as exc:
+                errors.append(f'{league} calendar: {type(exc).__name__}')
+                continue
+            for _, _, _, event in board:
+                sides = participants(event['competitions'][0])
+                report_key = internal_number('match', event['id'])
+                known = [(mid, f) for mid, f in fixtures.items() if f.get('report_key') == report_key
+                         or same_fixture(league, event, f)]
+                require(len(known) <= 1, 'Ambiguous saved match identity')
+                mid, prior = known[0] if known else (report_key, {})
+                require((mid not in fixtures or prior) and prior.get('league', league) == league,
+                        'Conflicting match identity')
+                require(not prior or all(matches_team(prior['match'][s]['name'], sides[s]['team']) for s in sides),
+                        'Changed match participants')
+                status = event['status']['type']
+                listed = event['competitions'][0]['status']['type']
+                require(all(status.get(k) == listed.get(k) for k in ('state', 'completed', 'name')), 'Conflicting match status')
+                m = {'id': mid, 'report_key': report_key, 'status': {
+                    'utcTime': event['date'], 'started': status['state'] in ('in', 'post'),
+                    'finished': status['completed'] is True and status['state']=='post',
+                    'cancelled': status.get('name') in ('STATUS_POSTPONED', 'STATUS_CANCELED')}}
+                for s in sides:
+                    m[s] = prior['match'][s] if prior else {'id': int(sides[s]['team']['id']), 'name': sides[s]['team']['displayName']}
+                matches.append(m)
+            leagues.append({'id': self.config[league]['league_id'], 'matches': matches})
+        return {'leagues': leagues, 'errors': errors}
+
+    def evidence(self, fixture, previous=()):
+        league = fixture['league']
+        match = fixture['match']
+        day = dt(match['status']['utcTime']).astimezone(UK).strftime('%Y%m%d')
+        events = [e for *_, e in self.board(league, day) if same_fixture(league, e, fixture)]
+        require(len(events) == 1, 'Fixture missing or ambiguous on its scheduled date')
+        event, = events
+        key = internal_number('match', event['id'])
+        require(fixture.get('report_key', key) == key, 'Conflicting report identity')
+        if event['status']['type'].get('name') in ('STATUS_POSTPONED','STATUS_CANCELED'):
+            raise ValueError('match_postponed_or_cancelled')
+        require(event['status']['type'].get('completed') is True, 'match_not_confirmed_complete')
+        report = self.read(league, 'summary', {'event': event['id']})
+        counts = match_incidents(league, event, lambda *_: report)
+        sides = participants(event['competitions'][0])
+        for side in sides:
+            stats, = [s for s in report['boxscore']['teams'] if s['team']['id'] == sides[side]['team']['id']]
+            stat, = [x for x in stats['statistics'] if x['name']=='penaltyKickShots']
+            require(int(stat['displayValue']) == sum(n for k,n in counts.items() if k[0] == side),
+                    'Penalty attempt count differs from match timeline')
+        fixture['observed_penalties'] = [list(key) for key in sorted(counts.elements())]
+        if previous:
+            saved = Counter()
+            for row in previous:
+                require(len(row['event_evidence']) == int(row['penalties_attempted']), 'Incomplete saved incident')
+                for item in row['event_evidence']:
+                    side, = [s for s in sides if matches_team(item['team'], sides[s]['team'])]
+                    require(item['finished'] is True and item['penalty_kind']=='in_match'
+                            and item['event_date']==fixture['date'] and normalized(item['taker'])==normalized(row['actual_taker']),
+                            'Invalid saved penalty identity')
+                    saved[side, normalized(item['taker']), int(item['minute']),
+                          int((item.get('on_pitch_proof') or {}).get('added_time') or 0),item['event_result']] += 1
+            require(saved == counts, 'Previously saved penalty evidence differs from the completed match')
+            return None, None
+        if not counts:
+            return [], None
+        # The same shared cache and reservation ledger is used by Penalty News.
+        feed = self.shared()
+        cache_key = 'penalty-review/fixtures/' + opaque(league, event['id']) + '.json'
+        f = feed.store.get(cache_key)
+        def exact(row):
+            return (row and row.get('status') == 'finished' and dt(row['utc_date']) == dt(event['date'])
+                    and all(matches_team(row[s+'_team']['name'], sides[s]['team'])
+                            and row['score'][s] == int(sides[s]['score']) for s in sides))
+        if not exact(f):
+            calendar, _ = feed.calendar(league)
+            hits = [row for row in calendar if exact(row)]
+            if len(hits) != 1:
+                raise Pending('Awaiting matching final fixture and score on the shared calendar')
+            f, = hits
+            feed.store.put(cache_key, f)
+        shots, verified = [], Counter()
+        for shot in verified_penalties(f, feed):
+            side, = [s for s in sides if f[s+'_team']['id'] == shot['team_id']]
+            minute, added = clock(shot['label'])
+            result = 'scored' if shot['outcome'] == 'scored' else 'missed'
+            player = shot['player_name']
+            # Both sources must identify the same taker, team, clock and result.
+            event_candidates = [e for e in report['keyEvents'] if e['type']['text'].lower().startswith('penalty - ')
+                                and e.get('shootout') is not True and e['team']['id'] == sides[side]['team']['id']
+                                and clock(e['clock']['displayValue']) == (minute, added)
+                                and e['scoringPlay'] is (result == 'scored')]
+            require(len(event_candidates)==1, 'Ambiguous penalty identity')
+            incident, = event_candidates
+            athlete, = [p['athlete'] for p in incident['participants']]
+            require(normalized(player)==normalized(athlete['displayName']), 'Penalty taker names disagree')
+            verified[side, normalized(player), minute, added, result] += 1
+            shots.append({'id': internal_number('attempt', incident['id']), 'min': minute, 'minAdded': added, 'fullName': athlete['displayName'],
+                          'teamId': int(sides[side]['team']['id']), 'playerId': athlete['id'], 'situation':'Penalty',
+                          'eventType': {'scored':'Goal','missed':'Miss','saved':'AttemptSaved','woodwork':'Post'}[shot['outcome']]})
+        require(verified == counts, 'Penalty attempts differ between completed reports')
+        lineup, moves = squad_and_changes(report, sides)
+        general = {'matchId': int(match['id']), 'matchTimeUTCDate': event['date'], 'finished': True}
+        for side in sides:
+            general[side+'Team'] = {'id': int(sides[side]['team']['id']), 'name': match[side]['name']}
+        props = {'general': general, 'header': {'status': {'finished': True}},
+                 'content': {'shotmap': {'shots': shots}, 'lineup': lineup,
+                             'matchFacts': {'events': {'ongoing': False, 'events': moves}}}}
+        return shots, {'props': {'pageProps': props}}

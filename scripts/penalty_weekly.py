@@ -3,13 +3,10 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from functools import lru_cache
-import importlib.util
 import json
 import os
 from pathlib import Path
 import re
-import sys
 import unicodedata
 from zoneinfo import ZoneInfo
 
@@ -18,9 +15,6 @@ import requests
 LEAGUES = {'serie-a':'ita.1', 'epl':'eng.1', 'la-liga':'esp.1', 'bundesliga':'ger.1', 'ligue-1':'fra.1'}
 UK = ZoneInfo('Europe/London')
 LIVE_PHASES = {'STATUS_FIRST_HALF', 'STATUS_HALFTIME', 'STATUS_SECOND_HALF', 'STATUS_IN_PROGRESS'}
-
-class IncompleteCalendar(ValueError):
-    """A global fixture listing cannot establish coverage for this date."""
 
 def require(condition, message):
     if not condition:
@@ -31,55 +25,11 @@ def normalized(name):
     plain = ''.join(c for c in unicodedata.normalize('NFKD', name.casefold()) if not unicodedata.combining(c))
     return ' '.join(re.findall(r'\w+', plain))
 
-def primary_review(review, dates, verify_only):
-    original = review._fetch_json
-
-    @lru_cache(None)
-    def calendar(date):
-        data = original(review.MATCHES_URL, {'date':date,'timezone':'Europe/London','ccode3':'GBR'})
-        if not isinstance(data, dict) or not isinstance(data.get('leagues'), list) or not data['leagues']:
-            raise IncompleteCalendar('Missing global fixture listing for '+date)
-        return data
-
-    def shared(url, params):
-        return calendar(params['date']) if url == review.MATCHES_URL else original(url, params)
-
-    staged = {}
-    review._fetch_json = shared
-    try:
-        for league in LEAGUES:
-            health = {}
-            rows = review.build_live_review_rows(league, dates, health)
-            if not health.get('complete') or health.get('errors'):
-                print('Incomplete primary fixture evidence for '+league, flush=True)
-                return False
-            staged[league] = rows, health
-    except requests.HTTPError as ex:
-        if ex.response is None or ex.response.status_code not in (401, 403, 429, 500, 502, 503, 504):
-            raise
-        print('Primary evidence unavailable (HTTP '+str(ex.response.status_code)+')', flush=True)
-        return False
-    except (requests.Timeout, requests.ConnectionError):
-        print('Primary evidence connection unavailable', flush=True)
-        return False
-    except IncompleteCalendar as ex:
-        print(str(ex), flush=True)
-        return False
-    finally:
-        review._fetch_json = original
-    if not verify_only:
-        for league,(rows,health) in staged.items():
-            conf = review.LEAGUE_CONFIGS[league]
-            review._write_csv(conf['output_csv'], rows)
-            review._write_json(conf['output_json'], {
-                'schema_version':1, 'generated_at':datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'league':league, 'row_count':len(rows), 'rows':rows, 'source_health':health})
-    return True
-
 def read_feed(league, path, params):
     url = 'https://site.api.espn.com/apis/site/v2/sports/soccer/'+LEAGUES[league]+'/'+path
-    response = requests.get(url, params=params, timeout=(5, 15))
+    response = requests.get(url, params=params, timeout=(5, 15), allow_redirects=False)
     response.raise_for_status()
+    require(response.status_code == 200, 'Unexpected match report response')
     return response.json()
 
 def participants(comp):
@@ -227,32 +177,29 @@ def main():
     parser.add_argument('--days-back',type=int,choices=[2,8],required=True)
     parser.add_argument('--verify-only',action='store_true')
     args=parser.parse_args()
-    scripts=Path.cwd()/'scripts'
-    sys.path.insert(0,str(scripts))
-    spec=importlib.util.spec_from_file_location('weekly_review',scripts/'goalscorer-live-penalty-review.py')
-    review=importlib.util.module_from_spec(spec);spec.loader.exec_module(review)
-    dates=review._fotmob_date_window(review._today_fotmob_date(),args.days_back)
-    primary=primary_review(review,dates,args.verify_only)
-    if primary:
-        message='Primary penalty evidence checked for all five leagues.'
-    else:
-        ledger=json.loads((Path.cwd()/'data/goalscorer/penalty-hot-capture-state.json').read_bytes())
-        try:
-            matches,pens,future,live=reconcile(review.LEAGUE_CONFIGS,dates,ledger['fixtures'])
-        except ValueError as exc:
-            if os.getenv('GITHUB_STEP_SUMMARY'):
-                with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out:
-                    print('### Penalty evidence needs review\n\n' + str(exc),file=out)
-            raise
-        message=(f'Independent check matched {pens} penalty attempts across {matches} completed fixtures. '
-                 f'{future} fixtures were scheduled for later. The saved evidence was retained.')
-        if live:
-            message += f'\n\n{len(live)} live fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
+    root = Path.cwd()
+    folder = root / 'data/goalscorer'
+    config = {league: {'output_json': folder / ((league+'-' if league!='serie-a' else '')+'penalty-duty-live-review.json')}
+              for league in LEAGUES}
+    today = datetime.now(UK).date()
+    dates = [(today - timedelta(days=offset)).strftime('%Y%m%d') for offset in range(args.days_back, -1, -1)]
+    ledger = json.loads((folder / 'penalty-hot-capture-state.json').read_bytes())
+    try:
+        matches, pens, future, live = reconcile(config, dates, ledger['fixtures'])
+    except ValueError as exc:
+        if os.getenv('GITHUB_STEP_SUMMARY'):
+            with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as out:
+                print('### Penalty evidence needs review\n\n' + str(exc), file=out)
+        raise
+    message = (f'Checked {pens} penalty attempts across {matches} completed fixtures. '
+               f'{future} fixtures were scheduled for later.')
+    if live:
+        message += '\n\nLive fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
     print(message,flush=True)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out: print(message,file=out)
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
-            print('publish='+str(primary and not args.verify_only).lower(),file=out)
+            print('publish='+str(not args.verify_only).lower(),file=out)
 
 if __name__=='__main__': main()
