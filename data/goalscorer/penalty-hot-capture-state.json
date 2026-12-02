@@ -249,22 +249,9 @@
     "5795532": "2026-12-02",
     "5795528": "2026-12-02"
   },
-  "updated_at": "2026-12-02T19:23:48.684512+00:00",
-  "checked_this_run": 3,
-  "errors": [
-    {
-      "match_id": "5795525",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868149",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    },
-    {
-      "match_id": "5868145",
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page"
-    }
-  ],
+  "updated_at": "2026-12-02T19:38:38.611479+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14871,7 +14858,7 @@
     },
     "20261123": {
       "ok": false,
-      "checked_at": "2026-12-02T19:09:16.673079+00:00",
+      "checked_at": "2026-12-02T19:38:38.611479+00:00",
       "expected": 3,
       "match_ids": [
         "5749756",
@@ -14986,12 +14973,12 @@
     "20261201": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T19:23:48.684512+00:00"
+      "checked_at": "2026-12-02T19:38:38.611479+00:00"
     },
     "20261202": {
       "ok": false,
       "reason": "HTTPError",
-      "checked_at": "2026-12-02T19:23:48.684512+00:00"
+      "checked_at": "2026-12-02T19:38:38.611479+00:00"
     }
   },
   "coverage": {
