@@ -1,608 +1,6 @@
 {
-  "captured_at": "2026-12-02T07:16:13Z",
+  "captured_at": "2026-12-02T18:44:55Z",
   "contracts": [
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.57
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723989005",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:59Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723989005,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437972991,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1570,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2723989005,
-              "changedDate": "2026-12-01T23:22:59Z",
-              "oddsFractional": "11/20",
-              "oddsAmerican": "-177",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.24
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723989016",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:59Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723989016,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437973013,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1240,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2723989016,
-              "changedDate": "2026-12-01T23:22:59Z",
-              "oddsFractional": "6/25",
-              "oddsAmerican": "-420",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723989022",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:59Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723989022,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437973025,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1600,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2723989022,
-              "changedDate": "2026-12-01T23:22:59Z",
-              "oddsFractional": "3/5",
-              "oddsAmerican": "-167",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 2.35
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723997500",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:58Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723997500,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4438011354,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2350,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2723997500,
-              "changedDate": "2026-12-01T23:22:58Z",
-              "oddsFractional": "27/20",
-              "oddsAmerican": "135",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 5.75
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723997502",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:58Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723997502,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4438011358,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 5750,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2723997502,
-              "changedDate": "2026-12-01T23:22:58Z",
-              "oddsFractional": "19/4",
-              "oddsAmerican": "475",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.15
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723997511",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:58Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723997511,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4438011375,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2150,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2723997511,
-              "changedDate": "2026-12-01T23:22:58Z",
-              "oddsFractional": "23/20",
-              "oddsAmerican": "115",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 3.1
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2723997527",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:59Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723997527,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4438011410,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3100,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2723997527,
-              "changedDate": "2026-12-01T23:22:59Z",
-              "oddsFractional": "21/10",
-              "oddsAmerican": "210",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.2
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2724000476",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:58Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2724000476,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437967936,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1200,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2724000476,
-              "changedDate": "2026-12-01T23:22:58Z",
-              "oddsFractional": "1/5",
-              "oddsAmerican": "-500",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 3.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2724000478",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:58Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2724000478,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Madrid (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437967940,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3600,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2724000478,
-              "changedDate": "2026-12-01T23:22:58Z",
-              "oddsFractional": "13/5",
-              "oddsAmerican": "260",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478922",
-      "home": "Real Sociedad San Sebastian",
-      "away": "Real Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 6.5,
-            "over": 4.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209335",
-        "source_offer_id": "2724000488",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209335.json",
-        "updatedAt": "2026-12-01T23:22:59Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2724000488,
-          "closed": "2026-12-02T18:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Real Sociedad (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209335,
-          "outcomes": [
-            {
-              "id": 4437967960,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4600,
-              "line": 6500,
-              "type": "OT_OVER",
-              "betOfferId": 2724000488,
-              "changedDate": "2026-12-01T23:22:59Z",
-              "oddsFractional": "18/5",
-              "oddsAmerican": "360",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
     {
       "event_id": "72221442",
       "home": "Chelsea FC",
@@ -613,15 +11,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.52
+            "over": 1.57
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723965315",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723965315,
           "closed": "2026-12-02T19:30:00Z",
@@ -643,13 +41,13 @@
               "id": 4437974889,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1520,
+              "odds": 1570,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723965315,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "13/25",
-              "oddsAmerican": "-195",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "11/20",
+              "oddsAmerican": "-177",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -674,15 +72,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.22
+            "over": 1.24
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723968311",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968311,
           "closed": "2026-12-02T19:30:00Z",
@@ -704,13 +102,13 @@
               "id": 4437969514,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1220,
+              "odds": 1240,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723968311,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "11/50",
-              "oddsAmerican": "-455",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "6/25",
+              "oddsAmerican": "-420",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -741,8 +139,8 @@
         "source_event_id": "1028072701",
         "source_offer_id": "2723968323",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968323,
           "closed": "2026-12-02T19:30:00Z",
@@ -768,7 +166,7 @@
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2723968323,
-              "changedDate": "2026-12-01T17:32:38Z",
+              "changedDate": "2026-12-02T18:30:37Z",
               "oddsFractional": "4/11",
               "oddsAmerican": "-265",
               "status": "OPEN",
@@ -795,15 +193,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 2.05
+            "over": 2.02
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723968324",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968324,
           "closed": "2026-12-02T19:30:00Z",
@@ -825,13 +223,13 @@
               "id": 4437969540,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2050,
+              "odds": 2020,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723968324,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "21/20",
-              "oddsAmerican": "105",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "Evens",
+              "oddsAmerican": "102",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -855,15 +253,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 5.75
+            "over": 5.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723968326",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968326,
           "closed": "2026-12-02T19:30:00Z",
@@ -885,13 +283,13 @@
               "id": 4437969544,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5750,
+              "odds": 5500,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723968326,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "19/4",
-              "oddsAmerican": "475",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "9/2",
+              "oddsAmerican": "450",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -915,15 +313,15 @@
         "odds": [
           {
             "hdp": 6.5,
-            "over": 4.3
+            "over": 4.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723971217",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971217,
           "closed": "2026-12-02T19:30:00Z",
@@ -945,13 +343,13 @@
               "id": 4437949044,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4300,
+              "odds": 4500,
               "line": 6500,
               "type": "OT_OVER",
               "betOfferId": 2723971217,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "33/10",
-              "oddsAmerican": "330",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "7/2",
+              "oddsAmerican": "350",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -975,15 +373,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.05
+            "over": 2.12
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723971219",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971219,
           "closed": "2026-12-02T19:30:00Z",
@@ -1005,13 +403,13 @@
               "id": 4437949048,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2050,
+              "odds": 2120,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723971219,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "21/20",
-              "oddsAmerican": "105",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "112",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1035,15 +433,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 2.95
+            "over": 3.05
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723971220",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971220,
           "closed": "2026-12-02T19:30:00Z",
@@ -1065,13 +463,13 @@
               "id": 4437949050,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2950,
+              "odds": 3050,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2723971220,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "39/20",
-              "oddsAmerican": "195",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "41/20",
+              "oddsAmerican": "205",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1095,15 +493,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 3.4
+            "over": 3.3
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072701",
         "source_offer_id": "2723971232",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072701.json",
-        "updatedAt": "2026-12-01T17:32:38Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:37Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971232,
           "closed": "2026-12-02T19:30:00Z",
@@ -1125,13 +523,13 @@
               "id": 4437949074,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3400,
+              "odds": 3300,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723971232,
-              "changedDate": "2026-12-01T17:32:38Z",
-              "oddsFractional": "12/5",
-              "oddsAmerican": "240",
+              "changedDate": "2026-12-02T18:30:37Z",
+              "oddsFractional": "23/10",
+              "oddsAmerican": "230",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1155,15 +553,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.55
+            "over": 1.57
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008760",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008760,
           "closed": "2026-12-02T19:30:00Z",
@@ -1185,13 +583,13 @@
               "id": 4437998472,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1550,
+              "odds": 1570,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724008760,
-              "changedDate": "2026-12-02T04:43:15Z",
+              "changedDate": "2026-12-02T18:30:33Z",
               "oddsFractional": "11/20",
-              "oddsAmerican": "-182",
+              "oddsAmerican": "-177",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1215,15 +613,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.25
+            "over": 2.28
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008763",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008763,
           "closed": "2026-12-02T19:30:00Z",
@@ -1245,13 +643,13 @@
               "id": 4437998478,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2250,
+              "odds": 2280,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724008763,
-              "changedDate": "2026-12-02T04:43:15Z",
+              "changedDate": "2026-12-02T18:30:33Z",
               "oddsFractional": "5/4",
-              "oddsAmerican": "125",
+              "oddsAmerican": "128",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1275,15 +673,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 5.5
+            "over": 5.6
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008765",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008765,
           "closed": "2026-12-02T19:30:00Z",
@@ -1305,13 +703,13 @@
               "id": 4437998482,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5500,
+              "odds": 5600,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2724008765,
-              "changedDate": "2026-12-02T04:43:15Z",
-              "oddsFractional": "9/2",
-              "oddsAmerican": "450",
+              "changedDate": "2026-12-02T18:30:33Z",
+              "oddsFractional": "23/5",
+              "oddsAmerican": "460",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1335,15 +733,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.5
+            "over": 3.55
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008767",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008767,
           "closed": "2026-12-02T19:30:00Z",
@@ -1365,13 +763,13 @@
               "id": 4437998486,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3500,
+              "odds": 3550,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724008767,
-              "changedDate": "2026-12-02T04:43:15Z",
+              "changedDate": "2026-12-02T18:30:33Z",
               "oddsFractional": "5/2",
-              "oddsAmerican": "250",
+              "oddsAmerican": "255",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1395,15 +793,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.18
+            "over": 1.19
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008771",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008771,
           "closed": "2026-12-02T19:30:00Z",
@@ -1425,13 +823,13 @@
               "id": 4437998494,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1180,
+              "odds": 1190,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724008771,
-              "changedDate": "2026-12-02T04:43:15Z",
-              "oddsFractional": "1/6",
-              "oddsAmerican": "-560",
+              "changedDate": "2026-12-02T18:30:33Z",
+              "oddsFractional": "2/11",
+              "oddsAmerican": "-530",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1456,15 +854,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 4.7
+            "over": 5.4
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724008772",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008772,
           "closed": "2026-12-02T19:30:00Z",
@@ -1486,13 +884,13 @@
               "id": 4437998496,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4700,
+              "odds": 5400,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724008772,
-              "changedDate": "2026-12-02T04:43:16Z",
-              "oddsFractional": "18/5",
-              "oddsAmerican": "370",
+              "changedDate": "2026-12-02T18:30:33Z",
+              "oddsFractional": "22/5",
+              "oddsAmerican": "440",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1517,15 +915,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.9
+            "over": 3.25
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724014425",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014425,
           "closed": "2026-12-02T19:30:00Z",
@@ -1547,13 +945,13 @@
               "id": 4437958721,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2900,
+              "odds": 3250,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724014425,
-              "changedDate": "2026-12-02T04:43:16Z",
-              "oddsFractional": "19/10",
-              "oddsAmerican": "190",
+              "changedDate": "2026-12-02T18:30:33Z",
+              "oddsFractional": "9/4",
+              "oddsAmerican": "225",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1577,15 +975,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.83
+            "over": 2.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724014426",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014426,
           "closed": "2026-12-02T19:30:00Z",
@@ -1607,13 +1005,13 @@
               "id": 4437958723,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1830,
+              "odds": 2000,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724014426,
-              "changedDate": "2026-12-02T04:43:16Z",
-              "oddsFractional": "41/50",
-              "oddsAmerican": "-121",
+              "changedDate": "2026-12-02T18:30:34Z",
+              "oddsFractional": "Evens",
+              "oddsAmerican": "100",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1637,15 +1035,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.29
+            "over": 1.36
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072706",
         "source_offer_id": "2724014429",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072706.json",
-        "updatedAt": "2026-12-02T04:43:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014429,
           "closed": "2026-12-02T19:30:00Z",
@@ -1667,13 +1065,73 @@
               "id": 4437958729,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1290,
+              "odds": 1360,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724014429,
-              "changedDate": "2026-12-02T04:43:16Z",
-              "oddsFractional": "2/7",
-              "oddsAmerican": "-345",
+              "changedDate": "2026-12-02T18:30:34Z",
+              "oddsFractional": "7/20",
+              "oddsAmerican": "-278",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221448",
+      "home": "Liverpool FC",
+      "away": "Sunderland AFC",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 0.5,
+            "over": 1.1
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072704",
+        "source_offer_id": "2723985642",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
+        "updatedAt": "2026-12-02T18:30:31Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
+        "raw_offer": {
+          "id": 2723985642,
+          "closed": "2026-12-02T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Liverpool (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Liverpool (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072704,
+          "outcomes": [
+            {
+              "id": 4437977738,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1100,
+              "line": 500,
+              "type": "OT_OVER",
+              "betOfferId": 2723985642,
+              "changedDate": "2026-12-02T18:30:31Z",
+              "oddsFractional": "1/10",
+              "oddsAmerican": "-1000",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1697,15 +1155,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 2.25
+            "over": 2.35
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724008948",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:30Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008948,
           "closed": "2026-12-02T19:30:00Z",
@@ -1727,13 +1185,13 @@
               "id": 4437998861,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2250,
+              "odds": 2350,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724008948,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "5/4",
-              "oddsAmerican": "125",
+              "changedDate": "2026-12-02T18:30:30Z",
+              "oddsFractional": "27/20",
+              "oddsAmerican": "135",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1758,15 +1216,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.23
+            "over": 1.26
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724008954",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:31Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724008954,
           "closed": "2026-12-02T19:30:00Z",
@@ -1788,13 +1246,13 @@
               "id": 4437998873,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1230,
+              "odds": 1260,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724008954,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "2/9",
-              "oddsAmerican": "-435",
+              "changedDate": "2026-12-02T18:30:31Z",
+              "oddsFractional": "1/4",
+              "oddsAmerican": "-385",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1818,15 +1276,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 3.05
+            "over": 3.3
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014596",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:35Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014596,
           "closed": "2026-12-02T19:30:00Z",
@@ -1848,13 +1306,13 @@
               "id": 4438001484,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3050,
+              "odds": 3300,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2724014596,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "41/20",
-              "oddsAmerican": "205",
+              "changedDate": "2026-12-02T18:30:35Z",
+              "oddsFractional": "23/10",
+              "oddsAmerican": "230",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1879,15 +1337,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.56
+            "over": 1.63
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014602",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:09:01Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014602,
           "closed": "2026-12-02T19:30:00Z",
@@ -1909,13 +1367,13 @@
               "id": 4438001496,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1560,
+              "odds": 1630,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724014602,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "11/20",
-              "oddsAmerican": "-180",
+              "changedDate": "2026-12-02T18:09:01Z",
+              "oddsFractional": "8/13",
+              "oddsAmerican": "-159",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1939,15 +1397,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 3.8
+            "over": 4.1
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014604",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:35Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014604,
           "closed": "2026-12-02T19:30:00Z",
@@ -1969,13 +1427,13 @@
               "id": 4438001500,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3800,
+              "odds": 4100,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724014604,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "14/5",
-              "oddsAmerican": "280",
+              "changedDate": "2026-12-02T18:30:35Z",
+              "oddsFractional": "3/1",
+              "oddsAmerican": "310",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1999,15 +1457,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.12
+            "over": 2.25
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014616",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:35Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014616,
           "closed": "2026-12-02T19:30:00Z",
@@ -2029,13 +1487,13 @@
               "id": 4438001524,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2120,
+              "odds": 2250,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724014616,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "11/10",
-              "oddsAmerican": "112",
+              "changedDate": "2026-12-02T18:30:35Z",
+              "oddsFractional": "5/4",
+              "oddsAmerican": "125",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2059,15 +1517,15 @@
         "odds": [
           {
             "hdp": 6.5,
-            "over": 4.6
+            "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014618",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:35Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014618,
           "closed": "2026-12-02T19:30:00Z",
@@ -2089,13 +1547,13 @@
               "id": 4438001528,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4600,
+              "odds": 5000,
               "line": 6500,
               "type": "OT_OVER",
               "betOfferId": 2724014618,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "18/5",
-              "oddsAmerican": "360",
+              "changedDate": "2026-12-02T18:30:35Z",
+              "oddsFractional": "4/1",
+              "oddsAmerican": "400",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2119,15 +1577,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.46
+            "over": 1.49
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072704",
         "source_offer_id": "2724014620",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072704.json",
-        "updatedAt": "2026-12-02T05:17:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:35Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014620,
           "closed": "2026-12-02T19:30:00Z",
@@ -2149,13 +1607,13 @@
               "id": 4438001532,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1460,
+              "odds": 1490,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724014620,
-              "changedDate": "2026-12-02T05:17:36Z",
-              "oddsFractional": "4/9",
-              "oddsAmerican": "-220",
+              "changedDate": "2026-12-02T18:30:35Z",
+              "oddsFractional": "12/25",
+              "oddsAmerican": "-205",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2179,15 +1637,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 4.1
+            "over": 4.3
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723965441",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:09Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:27:38Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723965441,
           "closed": "2026-12-02T19:30:00Z",
@@ -2209,13 +1667,13 @@
               "id": 4437975160,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4100,
+              "odds": 4300,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723965441,
-              "changedDate": "2026-12-01T18:13:09Z",
-              "oddsFractional": "3/1",
-              "oddsAmerican": "310",
+              "changedDate": "2026-12-02T18:27:38Z",
+              "oddsFractional": "33/10",
+              "oddsAmerican": "330",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2239,15 +1697,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.67
+            "over": 1.68
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723965454",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:09Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723965454,
           "closed": "2026-12-02T19:30:00Z",
@@ -2269,13 +1727,13 @@
               "id": 4437975186,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1670,
+              "odds": 1680,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723965454,
-              "changedDate": "2026-12-01T18:13:09Z",
+              "changedDate": "2026-12-02T18:30:34Z",
               "oddsFractional": "4/6",
-              "oddsAmerican": "-150",
+              "oddsAmerican": "-148",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2299,15 +1757,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.5
+            "over": 1.53
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723968456",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:09Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:33Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968456,
           "closed": "2026-12-02T19:30:00Z",
@@ -2329,13 +1787,13 @@
               "id": 4437969822,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1500,
+              "odds": 1530,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2723968456,
-              "changedDate": "2026-12-01T18:13:09Z",
-              "oddsFractional": "1/2",
-              "oddsAmerican": "-200",
+              "changedDate": "2026-12-02T18:30:33Z",
+              "oddsFractional": "13/25",
+              "oddsAmerican": "-190",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2359,15 +1817,15 @@
         "odds": [
           {
             "hdp": 6.5,
-            "over": 5.1
+            "over": 5.3
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723968457",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:10Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:12:55Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968457,
           "closed": "2026-12-02T19:30:00Z",
@@ -2389,13 +1847,13 @@
               "id": 4437969824,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5100,
+              "odds": 5300,
               "line": 6500,
               "type": "OT_OVER",
               "betOfferId": 2723968457,
-              "changedDate": "2026-12-01T18:13:10Z",
-              "oddsFractional": "4/1",
-              "oddsAmerican": "410",
+              "changedDate": "2026-12-02T16:12:55Z",
+              "oddsFractional": "17/4",
+              "oddsAmerican": "430",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2419,15 +1877,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.33
+            "over": 2.38
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723968473",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:09Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723968473,
           "closed": "2026-12-02T19:30:00Z",
@@ -2449,13 +1907,13 @@
               "id": 4437969856,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2330,
+              "odds": 2380,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723968473,
-              "changedDate": "2026-12-01T18:13:09Z",
-              "oddsFractional": "13/10",
-              "oddsAmerican": "133",
+              "changedDate": "2026-12-02T18:30:34Z",
+              "oddsFractional": "11/8",
+              "oddsAmerican": "138",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2479,15 +1937,15 @@
         "odds": [
           {
             "hdp": 0.5,
-            "over": 1.1
+            "over": 1.11
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723971361",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T15:21:36Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:12:55Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971361,
           "closed": "2026-12-02T19:30:00Z",
@@ -2509,13 +1967,13 @@
               "id": 4437949418,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1100,
+              "odds": 1110,
               "line": 500,
               "type": "OT_OVER",
               "betOfferId": 2723971361,
-              "changedDate": "2026-12-01T15:21:36Z",
+              "changedDate": "2026-12-02T16:12:55Z",
               "oddsFractional": "1/10",
-              "oddsAmerican": "-1000",
+              "oddsAmerican": "-910",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2539,15 +1997,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 2.38
+            "over": 2.45
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723971363",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:10Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971363,
           "closed": "2026-12-02T19:30:00Z",
@@ -2569,13 +2027,13 @@
               "id": 4437949422,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2380,
+              "odds": 2450,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723971363,
-              "changedDate": "2026-12-01T18:13:10Z",
-              "oddsFractional": "11/8",
-              "oddsAmerican": "138",
+              "changedDate": "2026-12-02T18:30:34Z",
+              "oddsFractional": "29/20",
+              "oddsAmerican": "145",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2600,15 +2058,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 3.45
+            "over": 3.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072713",
         "source_offer_id": "2723971377",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:10Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:27:38Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971377,
           "closed": "2026-12-02T19:30:00Z",
@@ -2630,13 +2088,13 @@
               "id": 4437949450,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3450,
+              "odds": 3500,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2723971377,
-              "changedDate": "2026-12-01T18:13:10Z",
-              "oddsFractional": "49/20",
-              "oddsAmerican": "245",
+              "changedDate": "2026-12-02T18:27:38Z",
+              "oddsFractional": "5/2",
+              "oddsAmerican": "250",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2668,8 +2126,8 @@
         "source_event_id": "1028072713",
         "source_offer_id": "2723971380",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072713.json",
-        "updatedAt": "2026-12-01T18:13:09Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:30:34Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723971380,
           "closed": "2026-12-02T19:30:00Z",
@@ -2695,7 +2153,7 @@
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723971380,
-              "changedDate": "2026-12-01T18:13:09Z",
+              "changedDate": "2026-12-02T18:30:34Z",
               "oddsFractional": "2/7",
               "oddsAmerican": "-345",
               "status": "OPEN",
@@ -2721,15 +2179,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.33
+            "over": 1.32
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2723982855",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T21:06:48Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:53Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723982855,
           "closed": "2026-12-02T20:15:00Z",
@@ -2751,13 +2209,13 @@
               "id": 4437992959,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1330,
+              "odds": 1320,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723982855,
-              "changedDate": "2026-12-01T21:06:48Z",
-              "oddsFractional": "33/100",
-              "oddsAmerican": "-305",
+              "changedDate": "2026-12-02T07:58:53Z",
+              "oddsFractional": "8/25",
+              "oddsAmerican": "-315",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2782,15 +2240,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.55
+            "over": 2.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2723982857",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T18:14:17Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:53Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723982857,
           "closed": "2026-12-02T20:15:00Z",
@@ -2812,13 +2270,13 @@
               "id": 4437992963,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2550,
+              "odds": 2500,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723982857,
-              "changedDate": "2026-12-01T18:14:17Z",
-              "oddsFractional": "31/20",
-              "oddsAmerican": "155",
+              "changedDate": "2026-12-02T07:58:53Z",
+              "oddsFractional": "6/4",
+              "oddsAmerican": "150",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2842,15 +2300,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.29
+            "over": 1.3
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724005686",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T18:14:17Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:52Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005686,
           "closed": "2026-12-02T20:15:00Z",
@@ -2872,13 +2330,13 @@
               "id": 4437995885,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1290,
+              "odds": 1300,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724005686,
-              "changedDate": "2026-12-01T18:14:17Z",
-              "oddsFractional": "2/7",
-              "oddsAmerican": "-345",
+              "changedDate": "2026-12-02T07:58:52Z",
+              "oddsFractional": "3/10",
+              "oddsAmerican": "-335",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2902,15 +2360,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 4.7
+            "over": 4.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724005698",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T18:14:17Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:52Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005698,
           "closed": "2026-12-02T20:15:00Z",
@@ -2932,13 +2390,13 @@
               "id": 4437995909,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4700,
+              "odds": 4800,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724005698,
-              "changedDate": "2026-12-01T18:14:17Z",
-              "oddsFractional": "18/5",
-              "oddsAmerican": "370",
+              "changedDate": "2026-12-02T07:58:52Z",
+              "oddsFractional": "19/5",
+              "oddsAmerican": "380",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -2963,15 +2421,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.85
+            "over": 2.9
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724005699",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T21:06:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:52Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005699,
           "closed": "2026-12-02T20:15:00Z",
@@ -2993,13 +2451,13 @@
               "id": 4437995911,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2850,
+              "odds": 2900,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724005699,
-              "changedDate": "2026-12-01T21:06:47Z",
-              "oddsFractional": "37/20",
-              "oddsAmerican": "185",
+              "changedDate": "2026-12-02T07:58:52Z",
+              "oddsFractional": "19/10",
+              "oddsAmerican": "190",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3023,15 +2481,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 3.8
+            "over": 3.75
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724005726",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T18:14:17Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:53Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005726,
           "closed": "2026-12-02T20:15:00Z",
@@ -3053,13 +2511,13 @@
               "id": 4437995967,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3800,
+              "odds": 3750,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2724005726,
-              "changedDate": "2026-12-01T18:14:17Z",
-              "oddsFractional": "14/5",
-              "oddsAmerican": "280",
+              "changedDate": "2026-12-02T07:58:53Z",
+              "oddsFractional": "11/4",
+              "oddsAmerican": "275",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3083,15 +2541,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.78
+            "over": 1.75
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724005727",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T21:06:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:53Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005727,
           "closed": "2026-12-02T20:15:00Z",
@@ -3113,13 +2571,13 @@
               "id": 4437995969,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1780,
+              "odds": 1750,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724005727,
-              "changedDate": "2026-12-01T21:06:47Z",
-              "oddsFractional": "10/13",
-              "oddsAmerican": "-129",
+              "changedDate": "2026-12-02T07:58:53Z",
+              "oddsFractional": "3/4",
+              "oddsAmerican": "-134",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3143,15 +2601,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.84
+            "over": 1.86
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072688",
         "source_offer_id": "2724011450",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T21:06:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:52Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724011450,
           "closed": "2026-12-02T20:15:00Z",
@@ -3173,13 +2631,13 @@
               "id": 4437964158,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1840,
+              "odds": 1860,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724011450,
-              "changedDate": "2026-12-01T21:06:47Z",
-              "oddsFractional": "5/6",
-              "oddsAmerican": "-120",
+              "changedDate": "2026-12-02T07:58:52Z",
+              "oddsFractional": "17/20",
+              "oddsAmerican": "-117",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3210,8 +2668,8 @@
         "source_event_id": "1028072688",
         "source_offer_id": "2724694406",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072688.json",
-        "updatedAt": "2026-12-01T21:06:51Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T07:58:52Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724694406,
           "closed": "2026-12-02T20:15:00Z",
@@ -3237,7 +2695,7 @@
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724694406,
-              "changedDate": "2026-12-01T21:06:51Z",
+              "changedDate": "2026-12-02T07:58:52Z",
               "oddsFractional": "1/10",
               "oddsAmerican": "-1000",
               "status": "OPEN",
@@ -3263,15 +2721,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.27
+            "over": 1.29
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2723988604",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T18:27:13Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:58:31Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723988604,
           "closed": "2026-12-02T20:15:00Z",
@@ -3293,13 +2751,13 @@
               "id": 4437972014,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1270,
+              "odds": 1290,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2723988604,
-              "changedDate": "2026-12-01T18:27:13Z",
-              "oddsFractional": "27/100",
-              "oddsAmerican": "-375",
+              "changedDate": "2026-12-02T16:58:31Z",
+              "oddsFractional": "2/7",
+              "oddsAmerican": "-345",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3323,15 +2781,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.7
+            "over": 2.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2723988609",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T08:05:46Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:16:24Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723988609,
           "closed": "2026-12-02T20:15:00Z",
@@ -3353,13 +2811,13 @@
               "id": 4437972022,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2700,
+              "odds": 2800,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723988609,
-              "changedDate": "2026-12-01T08:05:46Z",
-              "oddsFractional": "17/10",
-              "oddsAmerican": "170",
+              "changedDate": "2026-12-02T16:16:24Z",
+              "oddsFractional": "9/5",
+              "oddsAmerican": "180",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3384,15 +2842,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 5.2
+            "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2723997101",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T18:27:14Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:17:08Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723997101,
           "closed": "2026-12-02T20:15:00Z",
@@ -3414,13 +2872,13 @@
               "id": 4437961082,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5200,
+              "odds": 5000,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2723997101,
-              "changedDate": "2026-12-01T18:27:14Z",
-              "oddsFractional": "21/5",
-              "oddsAmerican": "420",
+              "changedDate": "2026-12-02T18:17:08Z",
+              "oddsFractional": "4/1",
+              "oddsAmerican": "400",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3444,15 +2902,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.76
+            "over": 1.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2723997102",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T18:27:14Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:17:09Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723997102,
           "closed": "2026-12-02T20:15:00Z",
@@ -3474,13 +2932,13 @@
               "id": 4437961084,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1760,
+              "odds": 1800,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723997102,
-              "changedDate": "2026-12-01T18:27:14Z",
-              "oddsFractional": "3/4",
-              "oddsAmerican": "-132",
+              "changedDate": "2026-12-02T18:17:09Z",
+              "oddsFractional": "4/5",
+              "oddsAmerican": "-125",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3504,15 +2962,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.17
+            "over": 1.16
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2723997105",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T15:33:43Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:16:24Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723997105,
           "closed": "2026-12-02T20:15:00Z",
@@ -3534,13 +2992,13 @@
               "id": 4437961090,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1170,
+              "odds": 1160,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2723997105,
-              "changedDate": "2026-12-01T15:33:43Z",
-              "oddsFractional": "1/6",
-              "oddsAmerican": "-590",
+              "changedDate": "2026-12-02T16:16:24Z",
+              "oddsFractional": "2/13",
+              "oddsAmerican": "-625",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3564,15 +3022,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 4.4
+            "over": 4.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2724000088",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T18:27:13Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:17:08Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724000088,
           "closed": "2026-12-02T20:15:00Z",
@@ -3594,13 +3052,13 @@
               "id": 4437966964,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4400,
+              "odds": 4500,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724000088,
-              "changedDate": "2026-12-01T18:27:13Z",
-              "oddsFractional": "17/5",
-              "oddsAmerican": "340",
+              "changedDate": "2026-12-02T18:17:08Z",
+              "oddsFractional": "7/2",
+              "oddsAmerican": "350",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3624,15 +3082,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.15
+            "over": 2.12
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2724000090",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T15:33:43Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:58:31Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724000090,
           "closed": "2026-12-02T20:15:00Z",
@@ -3654,13 +3112,13 @@
               "id": 4437966968,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2150,
+              "odds": 2120,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724000090,
-              "changedDate": "2026-12-01T15:33:43Z",
-              "oddsFractional": "23/20",
-              "oddsAmerican": "115",
+              "changedDate": "2026-12-02T16:58:31Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "112",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3691,8 +3149,8 @@
         "source_event_id": "1028072685",
         "source_offer_id": "2724000092",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T18:27:13Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:16:24Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724000092,
           "closed": "2026-12-02T20:15:00Z",
@@ -3718,7 +3176,7 @@
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724000092,
-              "changedDate": "2026-12-01T18:27:13Z",
+              "changedDate": "2026-12-02T16:16:24Z",
               "oddsFractional": "1/2",
               "oddsAmerican": "-200",
               "status": "OPEN",
@@ -3744,15 +3202,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.3
+            "over": 3.2
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072685",
         "source_offer_id": "2724000098",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072685.json",
-        "updatedAt": "2026-12-01T14:47:52Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:58:31Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724000098,
           "closed": "2026-12-02T20:15:00Z",
@@ -3774,13 +3232,13 @@
               "id": 4437966982,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3300,
+              "odds": 3200,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724000098,
-              "changedDate": "2026-12-01T14:47:52Z",
-              "oddsFractional": "23/10",
-              "oddsAmerican": "230",
+              "changedDate": "2026-12-02T16:58:31Z",
+              "oddsFractional": "11/5",
+              "oddsAmerican": "220",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3805,15 +3263,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.62
+            "over": 1.58
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072693",
         "source_offer_id": "2723982973",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:08:38Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723982973,
           "closed": "2026-12-02T20:15:00Z",
@@ -3835,13 +3293,13 @@
               "id": 4437993200,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1620,
+              "odds": 1580,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723982973,
-              "changedDate": "2026-12-02T06:12:15Z",
-              "oddsFractional": "8/13",
-              "oddsAmerican": "-162",
+              "changedDate": "2026-12-02T16:08:38Z",
+              "oddsFractional": "4/7",
+              "oddsAmerican": "-175",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3872,8 +3330,8 @@
         "source_event_id": "1028072693",
         "source_offer_id": "2723982976",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:46:44Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723982976,
           "closed": "2026-12-02T20:15:00Z",
@@ -3899,7 +3357,7 @@
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723982976,
-              "changedDate": "2026-12-02T06:12:16Z",
+              "changedDate": "2026-12-02T17:46:44Z",
               "oddsFractional": "19/5",
               "oddsAmerican": "380",
               "status": "OPEN",
@@ -3926,15 +3384,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.75
+            "over": 3.65
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072693",
         "source_offer_id": "2724005860",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:08:38Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005860,
           "closed": "2026-12-02T20:15:00Z",
@@ -3956,13 +3414,13 @@
               "id": 4437996238,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3750,
+              "odds": 3650,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724005860,
-              "changedDate": "2026-12-02T06:12:16Z",
-              "oddsFractional": "11/4",
-              "oddsAmerican": "275",
+              "changedDate": "2026-12-02T16:08:38Z",
+              "oddsFractional": "13/5",
+              "oddsAmerican": "265",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -3993,8 +3451,8 @@
         "source_event_id": "1028072693",
         "source_offer_id": "2724005868",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:46:44Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005868,
           "closed": "2026-12-02T20:15:00Z",
@@ -4020,7 +3478,7 @@
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724005868,
-              "changedDate": "2026-12-02T06:12:16Z",
+              "changedDate": "2026-12-02T17:46:44Z",
               "oddsFractional": "39/20",
               "oddsAmerican": "195",
               "status": "OPEN",
@@ -4046,15 +3504,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.86
+            "over": 1.89
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072693",
         "source_offer_id": "2724005869",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:46:44Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005869,
           "closed": "2026-12-02T20:15:00Z",
@@ -4076,13 +3534,13 @@
               "id": 4437996256,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1860,
+              "odds": 1890,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724005869,
-              "changedDate": "2026-12-02T06:12:16Z",
-              "oddsFractional": "17/20",
-              "oddsAmerican": "-117",
+              "changedDate": "2026-12-02T17:46:44Z",
+              "oddsFractional": "22/25",
+              "oddsAmerican": "-113",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4106,15 +3564,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.21
+            "over": 1.2
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072693",
         "source_offer_id": "2724005870",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:46:44Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724005870,
           "closed": "2026-12-02T20:15:00Z",
@@ -4136,13 +3594,13 @@
               "id": 4437996258,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1210,
+              "odds": 1200,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724005870,
-              "changedDate": "2026-12-02T06:12:16Z",
+              "changedDate": "2026-12-02T17:46:44Z",
               "oddsFractional": "1/5",
-              "oddsAmerican": "-480",
+              "oddsAmerican": "-500",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4166,15 +3624,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.38
+            "over": 2.35
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072693",
         "source_offer_id": "2724011591",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:46:44Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724011591,
           "closed": "2026-12-02T20:15:00Z",
@@ -4196,13 +3654,13 @@
               "id": 4437964446,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2380,
+              "odds": 2350,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724011591,
-              "changedDate": "2026-12-02T06:12:16Z",
-              "oddsFractional": "11/8",
-              "oddsAmerican": "138",
+              "changedDate": "2026-12-02T17:46:44Z",
+              "oddsFractional": "27/20",
+              "oddsAmerican": "135",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4211,6 +3669,66 @@
           "tags": [
             "OFFERED_PREMATCH",
             "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72221436",
+      "home": "Brentford FC",
+      "away": "Arsenal FC",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 5.75
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028072693",
+        "source_offer_id": "2724011592",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
+        "updatedAt": "2026-12-02T17:46:47Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
+        "raw_offer": {
+          "id": 2724011592,
+          "closed": "2026-12-02T20:15:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Brentford (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Brentford (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028072693,
+          "outcomes": [
+            {
+              "id": 4437964448,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5750,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2724011592,
+              "changedDate": "2026-12-02T17:46:47Z",
+              "oddsFractional": "19/4",
+              "oddsAmerican": "475",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
             "BET_BUILDER"
           ],
           "cashOutStatus": "ENABLED"
@@ -4234,8 +3752,8 @@
         "source_event_id": "1028072693",
         "source_offer_id": "2724011599",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072693.json",
-        "updatedAt": "2026-12-02T06:12:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T16:08:38Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724011599,
           "closed": "2026-12-02T20:15:00Z",
@@ -4261,7 +3779,7 @@
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724011599,
-              "changedDate": "2026-12-02T06:12:16Z",
+              "changedDate": "2026-12-02T16:08:38Z",
               "oddsFractional": "3/10",
               "oddsAmerican": "-335",
               "status": "OPEN",
@@ -4294,8 +3812,8 @@
         "source_event_id": "1028072711",
         "source_offer_id": "2724009186",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009186,
           "closed": "2026-12-02T20:15:00Z",
@@ -4321,7 +3839,7 @@
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724009186,
-              "changedDate": "2026-12-02T06:53:15Z",
+              "changedDate": "2026-12-02T17:11:15Z",
               "oddsFractional": "21/10",
               "oddsAmerican": "210",
               "status": "OPEN",
@@ -4348,15 +3866,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.15
+            "over": 1.16
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724009187",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009187,
           "closed": "2026-12-02T20:15:00Z",
@@ -4378,13 +3896,13 @@
               "id": 4437999383,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1150,
+              "odds": 1160,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724009187,
-              "changedDate": "2026-12-02T06:53:15Z",
-              "oddsFractional": "1/7",
-              "oddsAmerican": "-670",
+              "changedDate": "2026-12-02T17:11:15Z",
+              "oddsFractional": "2/13",
+              "oddsAmerican": "-625",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4408,15 +3926,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.07
+            "over": 2.05
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724009188",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009188,
           "closed": "2026-12-02T20:15:00Z",
@@ -4438,13 +3956,13 @@
               "id": 4437999385,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2070,
+              "odds": 2050,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724009188,
-              "changedDate": "2026-12-02T06:53:15Z",
+              "changedDate": "2026-12-02T17:11:15Z",
               "oddsFractional": "21/20",
-              "oddsAmerican": "107",
+              "oddsAmerican": "105",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4475,8 +3993,8 @@
         "source_event_id": "1028072711",
         "source_offer_id": "2724009205",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009205,
           "closed": "2026-12-02T20:15:00Z",
@@ -4502,7 +4020,7 @@
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724009205,
-              "changedDate": "2026-12-02T06:53:15Z",
+              "changedDate": "2026-12-02T17:11:15Z",
               "oddsFractional": "12/25",
               "oddsAmerican": "-210",
               "status": "OPEN",
@@ -4528,15 +4046,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.05
+            "over": 3.2
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724009224",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009224,
           "closed": "2026-12-02T20:15:00Z",
@@ -4558,13 +4076,13 @@
               "id": 4437999457,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3050,
+              "odds": 3200,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2724009224,
-              "changedDate": "2026-12-02T06:53:15Z",
-              "oddsFractional": "41/20",
-              "oddsAmerican": "205",
+              "changedDate": "2026-12-02T17:11:15Z",
+              "oddsFractional": "11/5",
+              "oddsAmerican": "220",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4588,15 +4106,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.05
+            "over": 2.1
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724009249",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:01:14Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724009249,
           "closed": "2026-12-02T20:15:00Z",
@@ -4618,13 +4136,13 @@
               "id": 4437999507,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2050,
+              "odds": 2100,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2724009249,
-              "changedDate": "2026-12-02T06:53:15Z",
-              "oddsFractional": "21/20",
-              "oddsAmerican": "105",
+              "changedDate": "2026-12-02T18:01:14Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "110",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4655,8 +4173,8 @@
         "source_event_id": "1028072711",
         "source_offer_id": "2724014821",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014821,
           "closed": "2026-12-02T20:15:00Z",
@@ -4682,7 +4200,7 @@
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2724014821,
-              "changedDate": "2026-12-02T06:53:15Z",
+              "changedDate": "2026-12-02T17:11:15Z",
               "oddsFractional": "19/5",
               "oddsAmerican": "380",
               "status": "OPEN",
@@ -4708,15 +4226,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.15
+            "over": 1.16
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724014844",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014844,
           "closed": "2026-12-02T20:15:00Z",
@@ -4738,13 +4256,13 @@
               "id": 4438002044,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1150,
+              "odds": 1160,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2724014844,
-              "changedDate": "2026-12-02T06:53:15Z",
-              "oddsFractional": "1/7",
-              "oddsAmerican": "-670",
+              "changedDate": "2026-12-02T17:11:15Z",
+              "oddsFractional": "2/13",
+              "oddsAmerican": "-625",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4768,15 +4286,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 4.7
+            "over": 5.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724014853",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:15Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014853,
           "closed": "2026-12-02T20:15:00Z",
@@ -4798,13 +4316,13 @@
               "id": 4438002062,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4700,
+              "odds": 5000,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2724014853,
-              "changedDate": "2026-12-02T06:53:15Z",
-              "oddsFractional": "18/5",
-              "oddsAmerican": "370",
+              "changedDate": "2026-12-02T17:11:15Z",
+              "oddsFractional": "4/1",
+              "oddsAmerican": "400",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4828,15 +4346,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.46
+            "over": 1.49
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028072711",
         "source_offer_id": "2724014864",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072711.json",
-        "updatedAt": "2026-12-02T06:53:16Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T17:11:15Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2724014864,
           "closed": "2026-12-02T20:15:00Z",
@@ -4858,13 +4376,13 @@
               "id": 4438002084,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1460,
+              "odds": 1490,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2724014864,
-              "changedDate": "2026-12-02T06:53:16Z",
-              "oddsFractional": "4/9",
-              "oddsAmerican": "-220",
+              "changedDate": "2026-12-02T17:11:15Z",
+              "oddsFractional": "12/25",
+              "oddsAmerican": "-205",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4889,15 +4407,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.32
+            "over": 1.42
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723980302",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723980302,
           "closed": "2026-12-02T20:30:00Z",
@@ -4919,13 +4437,13 @@
               "id": 4437981786,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1320,
+              "odds": 1420,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723980302,
-              "changedDate": "2026-12-02T05:16:47Z",
-              "oddsFractional": "8/25",
-              "oddsAmerican": "-315",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "21/50",
+              "oddsAmerican": "-240",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -4949,15 +4467,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 2.04
+            "over": 2.14
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723991299",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-01T23:37:20Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723991299,
           "closed": "2026-12-02T20:30:00Z",
@@ -4979,13 +4497,13 @@
               "id": 4437987603,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2040,
+              "odds": 2140,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723991299,
-              "changedDate": "2026-12-01T23:37:20Z",
-              "oddsFractional": "26/25",
-              "oddsAmerican": "104",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "57/50",
+              "oddsAmerican": "114",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5010,15 +4528,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.38
+            "over": 1.41
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723991301",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-01T23:37:20Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723991301,
           "closed": "2026-12-02T20:30:00Z",
@@ -5040,13 +4558,13 @@
               "id": 4437987607,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1380,
+              "odds": 1410,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2723991301,
-              "changedDate": "2026-12-01T23:37:20Z",
-              "oddsFractional": "4/11",
-              "oddsAmerican": "-265",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "2/5",
+              "oddsAmerican": "-245",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5070,15 +4588,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 1.67
+            "over": 1.83
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723991317",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:46Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723991317,
           "closed": "2026-12-02T20:30:00Z",
@@ -5100,13 +4618,13 @@
               "id": 4437987639,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1670,
+              "odds": 1830,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2723991317,
-              "changedDate": "2026-12-02T05:16:46Z",
-              "oddsFractional": "4/6",
-              "oddsAmerican": "-150",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "41/50",
+              "oddsAmerican": "-121",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5130,15 +4648,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.12
+            "over": 1.16
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723991319",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723991319,
           "closed": "2026-12-02T20:30:00Z",
@@ -5160,73 +4678,13 @@
               "id": 4437987643,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1120,
+              "odds": 1160,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2723991319,
-              "changedDate": "2026-12-02T05:16:47Z",
-              "oddsFractional": "1/9",
-              "oddsAmerican": "-835",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478918",
-      "home": "FC Barcelona",
-      "away": "Atletico Madrid",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 5.5
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209348",
-        "source_offer_id": "2723994322",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-01T23:37:20Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
-        "raw_offer": {
-          "id": 2723994322,
-          "closed": "2026-12-02T20:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - FC Barcelona (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - FC Barcelona (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209348,
-          "outcomes": [
-            {
-              "id": 4437984829,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 5500,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2723994322,
-              "changedDate": "2026-12-01T23:37:20Z",
-              "oddsFractional": "9/2",
-              "oddsAmerican": "450",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "2/13",
+              "oddsAmerican": "-625",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5250,15 +4708,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 3.3
+            "over": 3.55
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723994323",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-01T23:37:20Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723994323,
           "closed": "2026-12-02T20:30:00Z",
@@ -5280,13 +4738,13 @@
               "id": 4437984831,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3300,
+              "odds": 3550,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2723994323,
-              "changedDate": "2026-12-01T23:37:20Z",
-              "oddsFractional": "23/10",
-              "oddsAmerican": "230",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "5/2",
+              "oddsAmerican": "255",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5310,15 +4768,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 2.23
+            "over": 2.55
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723994335",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:46Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723994335,
           "closed": "2026-12-02T20:30:00Z",
@@ -5340,13 +4798,13 @@
               "id": 4437984855,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2230,
+              "odds": 2550,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2723994335,
-              "changedDate": "2026-12-02T05:16:46Z",
-              "oddsFractional": "6/5",
-              "oddsAmerican": "123",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "31/20",
+              "oddsAmerican": "155",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5370,15 +4828,15 @@
         "odds": [
           {
             "hdp": 6.5,
-            "over": 3.1
+            "over": 3.6
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723994336",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:47Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723994336,
           "closed": "2026-12-02T20:30:00Z",
@@ -5400,13 +4858,13 @@
               "id": 4437984857,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3100,
+              "odds": 3600,
               "line": 6500,
               "type": "OT_OVER",
               "betOfferId": 2723994336,
-              "changedDate": "2026-12-02T05:16:47Z",
-              "oddsFractional": "21/10",
-              "oddsAmerican": "210",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "13/5",
+              "oddsAmerican": "260",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -5430,15 +4888,15 @@
         "odds": [
           {
             "hdp": 7.5,
-            "over": 4.4
+            "over": 5.1
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209348",
         "source_offer_id": "2723994338",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209348.json",
-        "updatedAt": "2026-12-02T05:16:46Z",
-        "captured_at": "2026-12-02T07:16:13+00:00",
+        "updatedAt": "2026-12-02T18:40:02Z",
+        "captured_at": "2026-12-02T18:44:55+00:00",
         "raw_offer": {
           "id": 2723994338,
           "closed": "2026-12-02T20:30:00Z",
@@ -5460,13 +4918,13 @@
               "id": 4437984861,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4400,
+              "odds": 5100,
               "line": 7500,
               "type": "OT_OVER",
               "betOfferId": 2723994338,
-              "changedDate": "2026-12-02T05:16:46Z",
-              "oddsFractional": "17/5",
-              "oddsAmerican": "340",
+              "changedDate": "2026-12-02T18:40:02Z",
+              "oddsFractional": "4/1",
+              "oddsAmerican": "410",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
