@@ -59,6 +59,19 @@ jobs:
               out.write(f'enabled={str(enabled).lower()}\n')
           print('Public news enabled' if enabled else 'Penalty News remains on preview; no publication')
           PY
+      - name: Load shared football calendar and quota controls
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/soccer_data_feed.py
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/football_feed_news.py
+
       - uses: actions/setup-python@v5
         if: steps.launch.outputs.enabled == 'true'
         with:
@@ -78,6 +91,11 @@ jobs:
       - name: Collect, validate and publish independently
         if: steps.launch.outputs.enabled == 'true'
         env:
+          FOOTBALL_SHARED_FEED: "1"
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VERCEL_TOKEN: ${{ secrets.FOOTBALL_ATLAS_VERCEL_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           CAPTURE_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || github.event.workflow_run.name == 'Goalscorer Hot Live Poll' && 'post-match' || 'daily' }}
