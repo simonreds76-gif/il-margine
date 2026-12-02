@@ -365,6 +365,20 @@ class TemporaryStorageError(RuntimeError):
 RETRYABLE_STORAGE = (TemporaryStorageError, requests.Timeout, requests.ConnectionError)
 
 
+def retry_report_request(request, *args, **kwargs):
+    """Retry a repeatable reporting request, including timeouts while reading the body."""
+    for attempt in range(3):
+        try:
+            response = request(*args, **kwargs)
+            if response.status_code not in (408, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524) or attempt == 2:
+                return response
+            response.close()
+        except (requests.Timeout, requests.ConnectionError):
+            if attempt == 2:
+                raise
+        time.sleep(2 ** attempt)
+
+
 class Store:
     def __init__(self):
         url=os.environ["SUPABASE_URL"].rstrip("/")

@@ -1,11 +1,60 @@
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, call, patch
 from datetime import datetime, timezone
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import drop_desk_history as history
 import price_drop_watch as watch
+
+
+class ResultLookupTests(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict(history.os.environ, SUPABASE_URL="https://example.test", SUPABASE_SERVICE_ROLE_KEY="test")
+        env.start()
+        self.addCleanup(env.stop)
+
+    def lookup(self):
+        return history.api_rows("oncourt_today", "tour_id,result", tour_id="in.(9)")
+
+    @patch("pinnradar_tennis.time.sleep")
+    @patch("drop_desk_history.requests.get")
+    def test_schedule_timeout_repeats_only_the_same_lookup(self, get, sleep):
+        rows = [{"tour_id": 9, "result": "6-4 6-3"}]
+        busy = Mock(status_code=503)
+        ready = Mock(status_code=200)
+        ready.json.return_value = rows
+        get.side_effect = [history.requests.ReadTimeout(), busy, ready]
+        self.assertEqual(self.lookup(), rows)
+        request = call("https://example.test/rest/v1/oncourt_today",
+                       headers={"apikey": "test", "Authorization": "Bearer test"},
+                       params={"select": "tour_id,result", "limit": 1000, "tour_id": "in.(9)"},
+                       timeout=18, allow_redirects=False)
+        self.assertEqual(get.call_args_list, [request] * 3)
+        self.assertEqual(sleep.call_args_list, [call(1), call(2)])
+        busy.close.assert_called_once_with()
+
+    @patch("pinnradar_tennis.time.sleep")
+    @patch("drop_desk_history.requests.get")
+    def test_persistent_timeout_remains_a_failure(self, get, sleep):
+        get.side_effect = history.requests.ReadTimeout()
+        with self.assertRaises(history.requests.ReadTimeout):
+            self.lookup()
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+    @patch("pinnradar_tennis.time.sleep")
+    @patch("drop_desk_history.requests.get")
+    def test_access_errors_and_truncated_result_pages_still_fail_immediately(self, get, sleep):
+        for status, rows, error in [(403, [], "HTTP 403"), (200, [{}] * 1000, "Incomplete result page")]:
+            with self.subTest(status=status):
+                get.reset_mock()
+                get.return_value.status_code = status
+                get.return_value.json.return_value = rows
+                with self.assertRaisesRegex(RuntimeError, error):
+                    self.lookup()
+                get.assert_called_once()
+                sleep.assert_not_called()
 
 
 class DeskTests(unittest.TestCase):

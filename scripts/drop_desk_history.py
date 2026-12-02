@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
 import requests
-from pinnradar_tennis import BUCKET, Store, utc
+from pinnradar_tennis import BUCKET, Store, retry_report_request, utc
 from price_drop_watch import START, object_key
 from desk_games import market_limit, pairs, remember_first
 
@@ -187,8 +187,10 @@ def round_ids(label, tour):
 def api_rows(table, fields, **filters):
     url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/" + table
     token = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    response = requests.get(url, headers={"apikey":token, "Authorization":"Bearer " + token},
-                            params={"select":fields, "limit":1000, **filters}, timeout=18, allow_redirects=False)
+    response = retry_report_request(
+        requests.get, url, headers={"apikey": token, "Authorization": "Bearer " + token},
+        params={"select": fields, "limit": 1000, **filters}, timeout=18, allow_redirects=False,
+    )
     if response.status_code != 200:
         raise RuntimeError(f"Result records unavailable (HTTP {response.status_code})")
     result = response.json()
