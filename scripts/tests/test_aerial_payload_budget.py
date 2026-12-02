@@ -12,7 +12,7 @@ class AerialPayloadBudgetTests(unittest.TestCase):
                       'calendar_observed_at':self.now.isoformat(),'fixtures':[]}
 
     def test_budget_uses_actual_published_utf8_not_escaped_display_json(self):
-        self.payload['padding']=['Ã‰derson']*330000
+        self.payload['padding']=['\u00c9derson']*330000
         self.assertGreater(len(json.dumps(self.payload).encode()),4_000_000)
         self.assertLess(len(public_bytes(self.payload)),4_000_000)
         self.assertTrue(validate(self.payload,self.now))
