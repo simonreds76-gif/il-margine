@@ -113,6 +113,12 @@ class MatchReports:
         return {'leagues': leagues, 'errors': errors}
 
     def evidence(self, fixture, previous=()):
+        try:
+            return self._completed_report(fixture, previous)
+        except Pending as exc:
+            raise ValueError(str(exc)) from exc
+
+    def _completed_report(self, fixture, previous):
         league = fixture['league']
         match = fixture['match']
         day = dt(match['status']['utcTime']).astimezone(UK).strftime('%Y%m%d')

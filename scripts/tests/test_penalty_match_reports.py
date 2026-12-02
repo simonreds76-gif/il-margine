@@ -60,7 +60,7 @@ class PenaltyMatchReports(unittest.TestCase):
 
     def test_out_of_budget_retains_exact_observation(self):
         self.feed.calendar.side_effect=Pending('Daily allowance reserved')
-        with self.assertRaises(Pending):self.source.evidence(self.fixture)
+        with self.assertRaisesRegex(ValueError,'Daily allowance'):self.source.evidence(self.fixture)
         self.assertEqual(self.fixture['observed_penalties'],[['home','a player',45,10,'scored']])
 
     def test_unmatched_player_and_disagreement_cannot_create_ticket(self):

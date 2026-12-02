@@ -15,8 +15,6 @@ import re
 from pathlib import Path
 import sys
 
-from penalty_match_reports import MatchReports
-from soccer_data_feed import Pending
 
 
 def load(name, path):
@@ -188,7 +186,9 @@ def run(root, now=None, reports=None):
     older=[(now-timedelta(days=i)).strftime('%Y%m%d') for i in range(8,1,-1)]
     extra=(outstanding or [d for d in older if d not in discovery] or sorted(older,key=lambda d:discovery[d].get('checked_at','')))[:1]
     dates+=extra
-    reports = reports or MatchReports(review.LEAGUE_CONFIGS)
+    if reports is None:
+        from penalty_match_reports import MatchReports
+        reports = MatchReports(review.LEAGUE_CONFIGS)
     # The row builder is retained for editorial classification only. It receives local data.
     def offline(*args, **kwargs):
         raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
@@ -280,7 +280,7 @@ def run(root, now=None, reports=None):
             emitted={str(e.get('source_event_id')) for r in fresh for e in r.get('event_evidence',[])}
             if expected!=emitted:raise ValueError('penalty_parse_coverage_mismatch')
         except Exception as exc:
-            reason=str(exc) if isinstance(exc,(ValueError,Pending)) else type(exc).__name__
+            reason=str(exc) if isinstance(exc,ValueError) else type(exc).__name__
             if f['state']!='pending':f['pending_since']=now.isoformat()
             deferred=reason=='match_postponed_or_cancelled'
             delay=timedelta(hours=24 if deferred else 1)
