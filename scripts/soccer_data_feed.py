@@ -79,7 +79,8 @@ class PrivateStore:
 
 
 class Feed:
-    def __init__(self, store=None, clock=None, http=None):
+    def __init__(self, store=None, clock=None, http=None, *, cache_only=False):
+        self.cache_only = cache_only
         self.store = store or PrivateStore()
         self.clock = clock or (lambda: datetime.now(UTC))
         self.http = http or requests.Session()
@@ -109,9 +110,11 @@ class Feed:
         key = "cache/" + digest + ".json"
         cached = self.memo.get(key) or self.store.get(key)
         now = self.clock()
-        if cached and timedelta(0) <= now - dt(cached["at"]) < ttl and not refresh:
+        if cached and timedelta(0) <= now - dt(cached["at"]) < ttl and (self.cache_only or not refresh):
             self.memo[key] = cached
             return cached
+        if self.cache_only:
+            raise Pending("Fresh saved football evidence unavailable")
         if not re.fullmatch(r"matches(?:/match_[a-zA-Z0-9]+/(?:shotmap|timeline|lineups|player-stats))?", path):
             raise ValueError("Unexpected resource")
         # Deduplicate concurrent cache misses. Failed attempts become retryable next minute.

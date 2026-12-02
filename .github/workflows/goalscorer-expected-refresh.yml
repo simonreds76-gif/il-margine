@@ -43,6 +43,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
             /scripts/football_feed_news.py
@@ -95,6 +96,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
             /scripts/football_feed_news.py
@@ -195,6 +197,18 @@ jobs:
               --track-shadow
           done
 
+      - name: Load the site's saved player portrait indexes
+        uses: actions/checkout@v5
+        continue-on-error: true
+        with:
+          ref: codex/football-portrait-recovery-20261202
+          path: .local-portraits
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/data/football-player-portraits.json
+            /src/data/football-squad-portraits.json
+
       - name: Build goalscorer monitor snapshot
         run: |
           python scripts/build-goalscorer-monitor-snapshot.py
@@ -202,6 +216,13 @@ jobs:
           python scripts/generate-fair-odds-lab.py --team-match-base "${RUNNER_TEMP}/football-form/team-match-base.csv"
           python scripts/generate-fair-odds-lab-highlights.py
           python scripts/validate-fair-odds-lab-highlights.py
+
+      - name: Read Air Control fixtures from the existing private calendar cache
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python .football-feed/scripts/export_aerial_calendar.py
 
       - name: Upload Fair Odds Lab artifacts to Vercel Blob
         env:

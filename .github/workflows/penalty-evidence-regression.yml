@@ -13,6 +13,8 @@ on:
       - 'scripts/tests/test_penalty_*.py'
       - '.github/workflows/**'
       - 'scripts/tests/test_retired_football_source.py'
+      - 'scripts/export_aerial_calendar.py'
+      - 'scripts/tests/test_cached_aerial_calendar.py'
 
 permissions:
   contents: read
@@ -30,6 +32,8 @@ jobs:
           sparse-checkout: |
             /.github/workflows/
             scripts/tests/test_retired_football_source.py
+            scripts/tests/test_cached_aerial_calendar.py
+            scripts/export_aerial_calendar.py
             scripts/penalty_review_hot.py
             scripts/penalty_scan_clock.py
             scripts/penalty_weekly.py
@@ -60,3 +64,6 @@ jobs:
               addresses = {item[4][0] for item in socket.getaddrinfo(host,443)}
               assert addresses == {"0.0.0.0"}, (host,addresses)
           PY
+
+      - name: Verify archive-only Air Control calendars
+        run: PYTHONPATH=scripts python3 -B -m unittest discover -s scripts/tests -p test_cached_aerial_calendar.py

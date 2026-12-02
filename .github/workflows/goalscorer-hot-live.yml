@@ -46,6 +46,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
             /scripts/football_feed_news.py
@@ -174,6 +175,13 @@ jobs:
           python scripts/generate-fair-odds-lab.py --team-match-base "${RUNNER_TEMP}/football-form/team-match-base.csv"
           python scripts/generate-fair-odds-lab-highlights.py
           python scripts/validate-fair-odds-lab-highlights.py
+
+      - name: Read Air Control fixtures from the existing private calendar cache
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python .football-feed/scripts/export_aerial_calendar.py
 
       - name: Upload Fair Odds Lab artifacts to Vercel Blob
         if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
