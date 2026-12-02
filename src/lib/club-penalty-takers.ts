@@ -2,6 +2,7 @@ import "server-only";
 import penaltyPortraits from "../../data/goalscorer/penalty-player-portraits.json";
 import { foldNameText } from "@/lib/player-name-matching";
 import { correctFootballClubNames } from "@/lib/football-club-names";
+import { localFootballPortrait } from "./local-football-portrait";
 
 import { cache } from "react";
 import { promises as fs } from "node:fs";
@@ -450,6 +451,8 @@ function mapTeam(
     tertiary: verifiedNames[2] ?? "",
     verifiedNames,
     portraitUrls: verifiedNames.map(name => {
+      const local = localFootballPortrait(name, [team]);
+      if (local) return local.src;
       const key = foldNameText(name).toLowerCase().replace(/[^a-z0-9]/g, "");
       const clubKey = foldNameText(team).toLowerCase().replace(/[^a-z0-9]/g, "");
       const portraits = penaltyPortraits as Record<string, string>;

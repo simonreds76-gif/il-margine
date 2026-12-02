@@ -2,6 +2,7 @@ import "server-only";
 import news from "@/data/penalty-news.json";
 import type { PenaltyArticle } from "./penalty-news";
 import { distinctNewsTitle } from "./penalty-news";
+import { localFootballPortrait } from "./local-football-portrait";
 
 // Evidence and provider provenance stay in the saved audit input, not browser props.
 // The presentation helpers deliberately do not import the full archive.
@@ -10,6 +11,7 @@ const articles: PenaltyArticle[] = news.articles.map(article => {
   delete publicArticle.sourceUrl;
   delete publicArticle.sourceHash;
   delete publicArticle.incident;
+  publicArticle.portrait = localFootballPortrait(article.player, [article.club])?.src ?? article.portrait;
   return { ...publicArticle, title: distinctNewsTitle(article as PenaltyArticle, news.articles as PenaltyArticle[]) } as PenaltyArticle;
 });
 export const penaltyNews = {

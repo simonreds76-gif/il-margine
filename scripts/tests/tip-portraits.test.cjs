@@ -85,6 +85,27 @@ test('stored and newly entered Padeborn spellings resolve the same squad on eith
   assert.equal(correctFootballClubNames('Padeborner'),'Padeborner');
 });
 
+test('saved football photos work on both fixture sides and stale thumbnail URLs without an upstream read', async () => {
+  const h = harness({ fail: true });
+  const artwork = h.load(path.join(root, 'src/lib/tip-artwork.ts')).getTipArtwork;
+  const { GET } = h.load(path.join(root, 'src/app/api/tip-portrait/[id]/route.ts'));
+  Object.assign(h.pick, { category: 'bundesliga', event: 'Bayer Leverkusen vs Padeborn', player: 'Noll' });
+  const [noll] = artwork(h.pick);
+  assert.match(noll.src, /^\/players\/football\/nahuel-noll-[a-f0-9]{12}\.webp$/);
+  assert.equal(artwork({ ...h.pick, event: 'SC Paderborn 07 vs Bayer Leverkusen', player: 'Nahuel Noll' })[0].src, noll.src);
+  assert.notEqual(artwork({ ...h.pick, event: 'Rennes vs Auxerre' })[0].src, noll.src);
+  assert.notEqual(artwork({ ...h.pick, player: 'Another Noll' })[0].src, noll.src);
+  const res = await GET(new Request('https://example.test/api/tip-portrait/123?thumb=96'), { params: Promise.resolve({ id: '123' }) });
+  assert.equal(res.headers.get('location'), noll.src);
+  assert.equal(h.counts().fetches, 0);
+  for (const row of require('../../src/data/football-player-portraits.json')) {
+    const bytes = fs.readFileSync(path.join(root, 'public', row.src));
+    const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+    assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(row.src.endsWith('-' + hash + '.webp'));
+  }
+});
+
 test('new players resolve automatically despite missing opponent data, without a curated player entry',async()=>{
   const responses={};
   for(const [id,team] of Object.entries(independent.teams)) responses[`https://www.fotmob.com/teams/${id}/overview`]={fallback:{['team-'+id]:team}};

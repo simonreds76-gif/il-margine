@@ -34,6 +34,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     // verified identity first, without an id that could point back to this API.
     const artwork = pick ? getTipArtwork(pick) : [];
     const known = artwork.length === 1 && artwork[0].kind === "player" ? artwork[0].src : null;
+    if (known?.startsWith("/players/football/")) {
+      return new Response(null, { status: 307, headers: {
+        Location: known, "Cache-Control": "public, max-age=300, s-maxage=21600",
+      } });
+    }
     if (known && /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(known)) {
       return portraitRedirect(known, request);
     }

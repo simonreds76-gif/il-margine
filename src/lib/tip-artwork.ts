@@ -5,6 +5,7 @@ import { resolveTennisPortrait } from "./tennis-portrait.mjs";
 import penaltyPortraits from "../../data/goalscorer/penalty-player-portraits.json";
 import labPortraits from "../../data/goalscorer/lab-player-portraits.json";
 import { foldNameText } from "./player-name-matching";
+import { localFootballPortrait } from "./local-football-portrait";
 import { resolveTeamLogoPath } from "./team-logos";
 import type { TipPortrait } from "./tip-artwork-types";
 
@@ -75,6 +76,9 @@ export function getTipArtwork(pick: PickIdentity): TipPortrait[] {
   const name = pick.player?.trim();
   const clubPortraits = sides.map((club): TipPortrait => ({ name: club, src: resolveTeamLogoPath(club, pick.category), kind: "club" }));
   if (!name || sides.some((club) => key(club) === key(name))) return clubPortraits;
+
+  const local = localFootballPortrait(name, sides);
+  if (local) return [{ name: local.name, src: local.src, kind: "player", fallbackSrc: resolveTeamLogoPath(local.clubs[0], pick.category) }];
 
   const known = footballPlayers.find((row) => [row.name, row.alias].some((alias) => key(alias) === key(name))
     && sides.some((club) => key(club) === key(row.club) || (resolveTeamLogoPath(club, pick.category) != null && resolveTeamLogoPath(club, pick.category) === resolveTeamLogoPath(row.club, pick.category))));
