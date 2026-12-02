@@ -33,7 +33,7 @@ class MatchReturns(unittest.TestCase):
     def test_storage_520_retries_exact_checkpoint_but_never_repeats_a_claim(self):
         from pinnradar_tennis import Store
         store=object.__new__(ReportingStore)
-        with patch("desk_match_returns.time.sleep"),patch.object(Store,"request",side_effect=[
+        with patch("pinnradar_tennis.time.sleep"),patch.object(Store,"request",side_effect=[
                 Mock(status_code=520),Mock(status_code=200),Mock(status_code=520),Mock(status_code=403)]) as request:
             self.assertEqual(store.request("POST","/object/bucket/state",headers={"x-upsert":"true"},json={"run":1}).status_code,200)
             self.assertEqual(request.call_args_list[0],request.call_args_list[1])
