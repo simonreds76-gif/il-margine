@@ -351,13 +351,11 @@ def main() -> int:
             run_detail_tasks = not (last_detail_age is not None and last_detail_age < DETAIL_CADENCE_HOT_MINUTES)
 
         if run_detail_tasks:
-            review_proc = run_cmd([sys.executable, str(ROOT / "scripts" / "goalscorer-live-penalty-review.py"), "--league", league, "--days-back", "6"])
-            if review_proc.returncode != 0:
-                warnings.append(f"same-night penalty review failed for {league} ({review_proc.returncode})")
+            # The workflow captures penalty evidence once for all leagues before pricing.
             baseline_proc = run_cmd([sys.executable, str(ROOT / "scripts" / "build-penalty-baseline-evidence.py"), "--league", league])
             if baseline_proc.returncode != 0:
                 warnings.append(f"penalty baseline evidence failed for {league} ({baseline_proc.returncode})")
-            if review_proc.returncode == 0 and baseline_proc.returncode == 0:
+            if baseline_proc.returncode == 0:
                 detail_run_at = successful_run_at
 
         entry.update({
