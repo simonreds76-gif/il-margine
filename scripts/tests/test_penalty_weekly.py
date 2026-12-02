@@ -1,3 +1,4 @@
+from copy import deepcopy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -42,7 +43,7 @@ class Weekly(unittest.TestCase):
     def audit(self,known=None):
         return reconcile(self.config,[DAY],known or {},self.read,datetime(2026,12,1,tzinfo=timezone.utc))
     def test_existing_miss_verified_with_full_clock(self):
-        self.assertEqual(self.audit(),(1,1,0))
+        self.assertEqual(self.audit(),(1,1,0,[]))
     def test_missing_new_penalty_is_reported_without_writes(self):
         self.save([]);before=self.config['epl']['output_json'].read_bytes()
         with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit()
@@ -59,8 +60,40 @@ class Weekly(unittest.TestCase):
                'home':{'name':'Unknown City'},'away':{'name':'away'}}}}
         with self.assertRaisesRegex(ValueError,'Missing or ambiguous saved fixture'):self.audit(known)
     def test_started_fixture_cannot_be_silently_dropped(self):
-        self.e['status']={'type':{'state':'in','completed':False}}
-        with self.assertRaisesRegex(ValueError,'Live, postponed or unverified'):self.audit()
+        self.e['status']=self.comp['status']={'type':{'state':'in','completed':False,'name':'STATUS_SECOND_HALF'}}
+        with self.assertRaisesRegex(ValueError,'Unverified fixture status'):self.audit()
+
+    def test_live_match_deferred_alongside_checked_final_then_verified_after_play(self):
+        live=deepcopy(self.e)
+        comp=live['competitions'][0]
+        live['id']=comp['id']='2'
+        live['name']='Brighton at Bournemouth'
+        for side in comp['competitors']:
+            side['team']['name']=side['team']['name']+' City'
+        live['status']=comp['status']={'type':{'state':'in','completed':False,'name':'STATUS_SECOND_HALF'}}
+        def read(league,path,params):
+            if league=='epl' and path=='scoreboard':
+                return {'leagues':[{'slug':LEAGUES[league]}],'events':[self.e,live]}
+            if path=='summary' and params['event']=='2':
+                self.assertTrue(live['status']['type']['completed'])
+                return {'header':{'id':'2','league':{'slug':LEAGUES[league]},'competitions':[comp]},
+                        'keyEvents':[event('Kickoff','1'),event('End Regular Time','2')]}
+            return self.read(league,path,params)
+        now=datetime(2026,11,29,15,30,tzinfo=timezone.utc)
+        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(1,1,0,['epl Brighton at Bournemouth']))
+        live['status']=comp['status']={'type':{'state':'post','completed':True,'name':'STATUS_FULL_TIME'}}
+        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(2,1,0,[]))
+
+    def test_deferred_match_cannot_hide_existing_finished_incident(self):
+        self.e['status']=self.comp['status']={'type':{'state':'in','completed':False,'name':'STATUS_SECOND_HALF'}}
+        now=datetime(2026,11,29,15,tzinfo=timezone.utc)
+        with self.assertRaisesRegex(ValueError,'Saved incident on unfinished fixture'):
+            reconcile(self.config,[DAY],{},self.read,now)
+
+    def test_postponed_fixture_is_not_counted_as_scheduled(self):
+        self.e['status']=self.comp['status']={'type':{'state':'pre','completed':False,'name':'STATUS_POSTPONED'}}
+        with self.assertRaisesRegex(ValueError,'Unverified fixture status'):
+            reconcile(self.config,[DAY],{},self.read,datetime(2026,11,29,12,tzinfo=timezone.utc))
     def test_primary_denial_checked_once_and_nothing_written(self):
         response=requests.Response();response.status_code=401
         src=Mock(side_effect=requests.HTTPError(response=response))

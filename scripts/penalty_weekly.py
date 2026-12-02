@@ -2,7 +2,7 @@
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 import importlib.util
 import json
@@ -17,6 +17,7 @@ import requests
 
 LEAGUES = {'serie-a':'ita.1', 'epl':'eng.1', 'la-liga':'esp.1', 'bundesliga':'ger.1', 'ligue-1':'fra.1'}
 UK = ZoneInfo('Europe/London')
+LIVE_PHASES = {'STATUS_FIRST_HALF', 'STATUS_HALFTIME', 'STATUS_SECOND_HALF', 'STATUS_IN_PROGRESS'}
 
 class IncompleteCalendar(ValueError):
     """A global fixture listing cannot establish coverage for this date."""
@@ -155,12 +156,22 @@ def reconcile(config, dates, known, read=read_feed, now=None):
         require(len(ids)==len(set(ids)), 'Duplicate fixture in calendar')
         expected = {k:Counter() for k in ids}
         completed=[]
+        live=[]
+        future=0
         for league,date,kick,e in fixtures:
             typ=e['status']['type']
+            listed=e['competitions'][0]['status']['type']
+            require(all(typ.get(k)==listed.get(k) for k in ('state','completed','name')),
+                    'Conflicting fixture status: '+e['name'])
             if typ['completed'] is True and typ['state']=='post':
                 completed.append((league,e))
+            elif (typ['completed'] is False and typ['state']=='in' and typ.get('name') in LIVE_PHASES
+                  and timedelta(0)<=now-kick<=timedelta(hours=4)):
+                live.append(f"{league} {e['name']}")
+            elif typ['completed'] is False and typ['state']=='pre' and typ.get('name')=='STATUS_SCHEDULED' and kick>now:
+                future+=1
             else:
-                require(typ['state']=='pre' and kick>now, 'Live, postponed or unverified fixture: '+e['name'])
+                raise ValueError('Unverified fixture status: '+e['name'])
         reports=list(pool.map(lambda pair:match_incidents(*pair,read),completed))
     for league in LEAGUES:
         queue=json.loads(config[league]['output_json'].read_text(encoding='utf-8-sig'))
@@ -196,12 +207,20 @@ def reconcile(config, dates, known, read=read_feed, now=None):
                     and all(normalized(f['match'][s]['name']) in aliases(participants(e['competitions'][0])[s]['team'])
                             for s in ('home','away'))]
         require(len(candidates)==1,'Missing or ambiguous saved fixture: '+f['match']['home']['name']+' vs '+f['match']['away']['name'])
+    gaps=[]
     for (league,e),report in zip(completed,reports):
         from_queue=expected[league,e['id']]
-        require(report==from_queue, f"Penalty discrepancy in {e['name']}: match report {dict(report)}, saved {dict(from_queue)}")
+        if report!=from_queue:
+            gaps.append(f"Penalty discrepancy in {e['name']}: missing from saved review {dict(report-from_queue)}, "
+                        f"only in saved review {dict(from_queue-report)}")
         verified.add((league,e['id']))
     require(all(not inc or k in verified for k,inc in expected.items()),'Saved incident on unfinished fixture')
-    return len(completed),sum(sum(r.values()) for r in reports),len(fixtures)-len(completed)
+    if gaps:
+        header=f'Checked {len(completed)} completed fixtures. {len(gaps)} with discrepancies.'
+        if live:
+            header+=' Live fixtures deferred: '+', '.join(live)+'.'
+        raise ValueError('\n'.join([header,*gaps]))
+    return len(completed),sum(sum(r.values()) for r in reports),future,live
 
 def main():
     parser=argparse.ArgumentParser()
@@ -218,9 +237,17 @@ def main():
         message='Primary penalty evidence checked for all five leagues.'
     else:
         ledger=json.loads((Path.cwd()/'data/goalscorer/penalty-hot-capture-state.json').read_bytes())
-        matches,pens,future=reconcile(review.LEAGUE_CONFIGS,dates,ledger['fixtures'])
+        try:
+            matches,pens,future,live=reconcile(review.LEAGUE_CONFIGS,dates,ledger['fixtures'])
+        except ValueError as exc:
+            if os.getenv('GITHUB_STEP_SUMMARY'):
+                with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out:
+                    print('### Penalty evidence needs review\n\n' + str(exc),file=out)
+            raise
         message=(f'Independent check matched {pens} penalty attempts across {matches} completed fixtures. '
                  f'{future} fixtures were scheduled for later. The saved evidence was retained.')
+        if live:
+            message += f'\n\n{len(live)} live fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
     print(message,flush=True)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out: print(message,file=out)
