@@ -1,21 +1,14 @@
-/** Vertical distance represents the same implied-probability change at any starting odds. */
-export function oddsScale(prices: readonly number[]) {
-  let low = Infinity;
-  let high = -Infinity;
-  for (const odds of prices) {
-    if (!Number.isFinite(odds) || odds < 1) continue;
-    const probability = 100 / odds;
-    low = Math.min(low, probability);
-    high = Math.max(high, probability);
-  }
-  if (low > high) low = high = 50;
+/** Shorter decimal odds are lower on the chart. One implied percentage point
+ * always occupies one hundredth of the odds plot, independent of the fixture. */
+export function oddsHeightFraction(decimalOdds: number) {
+  return 1 / decimalOdds;
+}
 
-  const span = Math.min(100, Math.max(20, (high - low) * 1.15));
-  const lowerProbability = Math.max(0, Math.min(100 - span, (high + low - span) / 2));
-  return {
-    low: lowerProbability,
-    high: lowerProbability + span,
-    // SVG y grows downwards. Shortening odds must descend.
-    fraction: (odds: number) => (100 / odds - lowerProbability) / span,
-  };
+/** Limit readings can start hours before the first pair of odds. Keep those
+ * readings available on the full timeline without squeezing the odds together. */
+export function oddsHistoryWindow(first: number, last: number, full: [number, number]) {
+  const duration = last - first;
+  if (!(duration > 0) || duration >= (full[1] - full[0]) / 2) return null;
+  const pad = duration * 0.1;
+  return { name: "prices", from: Math.max(full[0], first - pad), to: Math.min(full[1], last + pad) };
 }

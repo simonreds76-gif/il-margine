@@ -370,6 +370,7 @@
 
 /* ---------- chart: drawn directly on stage ---------- */
 .figure{margin-top:.75rem}
+.scaleCaption{color:var(--ds-soft);font-size:.8125rem;line-height:1.5;margin:0 0 .45rem}.scaleCaption strong{color:var(--ds-ink)}
 .chartBar{display:flex;align-items:center;gap:.5rem .7rem;flex-wrap:wrap;padding-top:.65rem;border-top:1px solid var(--ds-rule)}
 .steps{display:inline-flex;gap:.25rem}
 .steps button{width:38px;min-height:38px;padding:0;font-size:1.15rem;line-height:1}

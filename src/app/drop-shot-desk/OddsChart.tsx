@@ -5,7 +5,7 @@ import type { KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import styles from "./board.module.css";
 import { DeskIcon, marketIcon } from "./DeskIcon";
 import { marketName, pointsText } from "./DeskParts";
-import { oddsScale } from "./odds-scale";
+import { oddsHeightFraction, oddsHistoryWindow } from "./odds-scale";
 import { amountText, displayedLimit, delta, outcomeLabel, outcomeOf, paper, price, slug, units, utcClock, utcDate, utcStamp } from "./desk";
 import type { DeskMove } from "./desk";
 import type { LimitRun } from "./types";
@@ -47,7 +47,7 @@ type Model = {
   pts: Pt[]; first: number; last: number; full: [number, number];
   tB: number; tA: number; tS: number; toStart: boolean; iB: number; iA: number; iL: number; multiDay: boolean;
   lim: Limits | null;
-  scale: ReturnType<typeof oddsScale>;
+  oddsWindow: ReturnType<typeof oddsHistoryWindow>;
 };
 /** G is the left edge the gutter labels may reach; strip, when present, is the limit band under the plot. */
 type Geo = { L: number; R: number; T: number; B: number; s: number; G?: number; strip?: { cap: number; T: number; B: number } };
@@ -164,16 +164,8 @@ function buildModel(m: DeskMove): Model {
   // empty tail that adds is at most half the recorded span, so the move is never squeezed.
   const toStart = hi > lo && Number.isFinite(tS) && tS > hi && tS - hi <= 0.5 * (hi - lo);
   const full: [number, number] = toStart ? [lo, tS] : hi > lo ? [lo, hi] : [lo - 30 * MIN, lo + 30 * MIN];
-  const scale = oddsScale([m.old, m.new, ...pts.map(p => p.price)]);
-  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim, scale };
-}
-
-function niceStep(raw: number) {
-  const safe = Math.max(raw, 1e-6);
-  const pow = Math.pow(10, Math.floor(Math.log10(safe)));
-  const n = safe / pow;
-  const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10;
-  return Math.max(0.01, Number((m * pow).toFixed(6)));
+  const oddsWindow = pts.length > 1 ? oddsHistoryWindow(first, last, full) : null;
+  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim, oddsWindow };
 }
 
 /** Time zoom keeps the full history's probability scale. Tick labels show decimal odds. */
@@ -188,17 +180,10 @@ function layout(model: Model, view: [number, number], g: Geo) {
   const inView = (t: number) => t >= t0 && t <= t1;
 
   const visible = pts.filter(p => inView(p.t)).length;
-  const { scale } = model;
   const padY = 18 * g.s;
   const plotHeight = Math.max(1, g.B - g.T - 2 * padY);
-  const y = (p: number) => g.T + padY + scale.fraction(p) * plotHeight;
-
-  const wantY = Math.max(2, Math.min(6, Math.floor((g.B - g.T) / (46 * g.s))));
-  const stepY = niceStep((scale.high - scale.low) / wantY);
-  const yTicks: number[] = [];
-  for (let pp = Math.max(stepY, Math.ceil(scale.low / stepY) * stepY); pp <= scale.high; pp += stepY) {
-    yTicks.push(100 / pp);
-  }
+  const y = (p: number) => g.T + padY + oddsHeightFraction(p) * plotHeight;
+  const yTicks = [10, 4, 2, 4 / 3, 1];
 
   const maxX = Math.max(2, Math.floor((g.R - g.L) / (84 * g.s)));
   const stepX = X_STEPS.find(step => span / step <= maxX) ?? X_STEPS[X_STEPS.length - 1];
@@ -310,7 +295,7 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
 
     <g fontSize={fs} fill={C.text}>
       {lay.yTicks.map(v => <g key={v}>
-        <path d={`M${L} ${r2(y(v))}H${R}`} stroke={C.grid} strokeWidth={s} />
+        <path d={`M${L} ${r2(y(v))}H${R}`} stroke={v === 2 ? C.mute : C.grid} strokeWidth={s} />
         <text x={L - 8 * s} y={r2(y(v) + 4 * s)} textAnchor="end">{v.toFixed(2)}</text>
       </g>)}
       <path d={`M${L} ${B}H${R}`} stroke={C.grid} strokeWidth={s} />
@@ -562,7 +547,7 @@ function ExportCard({ svgRef, model, move, view, archive, uid }: {
     archive && pl !== null ? "Historical replay: 1u at the odds of the observed move" : "",
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
-  const method = "Decimal odds, UTC. Equal vertical distances show equal probability changes. Gaps stay open."
+  const method = "Decimal odds on a fixed 0–100% implied probability scale. Times in UTC. Gaps stay open."
     + (lim ? ` Limits in ${lim.currency} show the reported maximum.` : "");
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
@@ -641,7 +626,8 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   const exportRef = useRef<SVGSVGElement>(null);
   const drag = useRef<number | null>(null);
   const [W, setW] = useState(720);
-  const [win, setWin] = useState<{ from: number; to: number; name: string } | null>(null);
+  const [chosenWindow, setWin] = useState<{ from: number; to: number; name: string } | null | undefined>(undefined);
+  const win = chosenWindow === undefined ? model.oddsWindow : chosenWindow;
   const [active, setActive] = useState<number | null>(null);
   // The stretch of the limit strip in hand. An odds observation and a limit stretch are never in hand together.
   const [activeSpan, setActiveSpan] = useState<number | null>(null);
@@ -715,7 +701,9 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
     applyView(view[0] + shift, view[1] + shift, "custom");
   };
 
-  const presets: { name: string; label: string; range: [number, number] | null }[] = [{ name: "all", label: "All", range: null }];
+  const presets: { name: string; label: string; range: [number, number] | null }[] = [];
+  if (model.oddsWindow) presets.push({ name: "prices", label: "Odds history", range: [model.oddsWindow.from, model.oddsWindow.to] });
+  presets.push({ name: "all", label: model.oddsWindow ? "Full timeline" : "All", range: null });
   if (canZoom) {
     const { tA, tB } = model;
     if (Number.isFinite(tA) && Number.isFinite(tB)) {
@@ -836,7 +824,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   // Overview strip: the whole series with the current window marked.
   const navH = 40;
   const navX = (t: number) => g.L + ((t - full[0]) / Math.max(1, fullSpan)) * (g.R - g.L);
-  const navY = (p: number) => 7 + model.scale.fraction(p) * (navH - 14);
+  const navY = (p: number) => 7 + oddsHeightFraction(p) * (navH - 14);
   const navPath = pts.map((p, i) => (i === 0 || p.gap ? "M" : "L") + r2(navX(p.t)) + " " + r2(navY(p.price))).join(" ");
   const onNav = (e: PointerEvent<SVGSVGElement>) => {
     if (!win) return;
@@ -884,6 +872,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       + `latest ${money(lim.latest)}. Every limit and every gap is listed in the recorded limits table.` : "");
 
   return <figure className={styles.figure}>
+    <figcaption className={styles.scaleCaption}><strong>Decimal odds</strong> · fixed 0–100% implied probability scale</figcaption>
     {/* Tool row at first glance: the window segments and the export. Pan and zoom steps join only once the view is zoomed. */}
     <div className={styles.chartBar}>
       {presets.length > 1 && <div className={styles.ranges} role="group" aria-label="Chart range">
@@ -975,7 +964,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
         {limitGaps && !broken && <li><KeyGlyph kind="break" />No limit recorded</li>}
       </ul>
       <p className={styles.caption}>
-        The labels show decimal odds. Equal vertical distances represent equal changes in implied probability. The scale spans at least 20 percentage points and stays fixed when you zoom in on time. Shortening odds fall and drifting odds rise. The tinted band marks the period between the two observations.
+        The labels show decimal odds on a fixed 0–100% implied probability scale. Odds of 2.00 sit halfway. Shortening odds fall and drifting odds rise. The highlighted segment shows the selected move. Zoom changes only the time range.
         {move.chartSummary ? " This view connects the earlier odds, the move, the later low and high, any break boundaries, and the latest odds. Gaps in recording stay open." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
         {canZoom ? " Drag across the chart with a mouse to zoom in, double-click to return to the full series; plus, minus and zero do the same from the keyboard." : ""}
       </p>
