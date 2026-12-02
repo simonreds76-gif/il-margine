@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-30T21:28:16.742724+00:00",
+  "checked_at": "2026-12-02T05:49:55.972750+00:00",
   "scopes": {
     "epl/2026": {
       "matches": 120,
@@ -751,9 +751,9 @@
       ]
     },
     "serie-a/2026": {
-      "matches": 128,
+      "matches": 130,
       "matched": 0,
-      "missing": 128,
+      "missing": 130,
       "affected_clubs": [
         "Atalanta",
         "Bologna",
@@ -1544,13 +1544,25 @@
           "home": "Como",
           "away": "Juventus",
           "reason": "no_exact_fixture"
+        },
+        {
+          "date": "2026-11-30",
+          "home": "Lecce",
+          "away": "Atalanta",
+          "reason": "no_exact_fixture"
+        },
+        {
+          "date": "2026-11-30",
+          "home": "Cagliari",
+          "away": "Milan",
+          "reason": "no_exact_fixture"
         }
       ]
     },
     "la-liga/2026": {
-      "matches": 138,
+      "matches": 139,
       "matched": 0,
-      "missing": 138,
+      "missing": 139,
       "affected_clubs": [
         "Alaves",
         "Ath Bilbao",
@@ -2400,6 +2412,12 @@
           "date": "2026-11-29",
           "home": "Sociedad",
           "away": "Sevilla",
+          "reason": "no_exact_fixture"
+        },
+        {
+          "date": "2026-11-30",
+          "home": "Espanol",
+          "away": "Getafe",
           "reason": "no_exact_fixture"
         }
       ]
