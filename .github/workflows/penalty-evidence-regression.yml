@@ -6,6 +6,7 @@ on:
     paths:
       - 'scripts/penalty_review_hot.py'
       - 'scripts/penalty_scan_clock.py'
+      - 'scripts/penalty_weekly.py'
       - 'scripts/tests/test_penalty_*.py'
       - '.github/workflows/penalty-evidence-regression.yml'
       - '.github/workflows/goalscorer-hot-live*.yml'
@@ -24,9 +25,15 @@ jobs:
           sparse-checkout: |
             scripts/penalty_review_hot.py
             scripts/penalty_scan_clock.py
+            scripts/penalty_weekly.py
             scripts/tests/test_penalty_review_hot.py
             scripts/tests/test_penalty_scan_clock.py
+            scripts/tests/test_penalty_weekly.py
           sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: python3 -m pip install requests
       - name: Replay isolated fixtures and verify the recovery clock
         env:
           PYTHONPATH: scripts
