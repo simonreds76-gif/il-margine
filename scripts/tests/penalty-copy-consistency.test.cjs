@@ -15,6 +15,7 @@ function load(file, imports = {}) {
   return module.exports;
 }
 const api = load('src/lib/club-penalty-takers.ts', {
+  './local-football-portrait': {localFootballPortrait: () => null},
   'server-only': {}, react: { cache: f => f },
   '@/lib/config': { BASE_URL: 'https://ilmargine.bet' },
   '@/lib/project-file-paths': { getKnownProjectFilePath: p => path.join(root, p) },

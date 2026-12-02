@@ -121,6 +121,7 @@ test('penalty data reuses its date formatter and preserves date output',async()=
  let constructions=0;
  const NativeFormat=Intl.DateTimeFormat;
  const api=compile(fs.readFileSync(path.join(root,'src/lib/club-penalty-takers.ts'),'utf8'),{
+  './local-football-portrait': {localFootballPortrait: () => null},
   '@/lib/penalty-editorial-store': {readPenaltyOverrides: async () => ({})},
   '@/lib/penalty-editorial': {penaltyKey: (league, team) => `${league}|${team}`},
   'server-only':{},'react':{cache:f=>f},

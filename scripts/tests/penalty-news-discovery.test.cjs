@@ -15,18 +15,25 @@ function load(file, imports = {}) {
   return module.exports;
 }
 const helpers = load('src/lib/penalty-news.ts');
-const { penaltyNews } = load('src/lib/penalty-news-data.ts', { 'server-only': {}, '@/data/penalty-news.json': source, './penalty-news': helpers });
+const portraits = load('src/lib/local-football-portrait.ts', {
+  '../data/football-player-portraits.json': require('../../src/data/football-player-portraits.json'),
+  './football-club-names': load('src/lib/football-club-names.ts'),
+  './player-name-matching': load('src/lib/player-name-matching.ts'),
+});
+const { penaltyNews } = load('src/lib/penalty-news-data.ts', { './local-football-portrait': portraits, 'server-only': {}, '@/data/penalty-news.json': source, './penalty-news': helpers });
 const Link = ({ children, prefetch, ...props }) => React.createElement('a', props, children);
 const Image = ({ unoptimized, ...props }) => React.createElement('img', props);
 const shared = { 'next/link': Link, 'next/image': Image, '@/lib/penalty-news': helpers, '@/lib/penalty-news-data': { penaltyNews }, './PenaltyNews.module.css': {}, '@/components/PenaltyNews.module.css': {}, '@/components/ToolEmblem': () => null, '@/components/Footer': () => null, '@/components/PageHeading': () => null };
+shared['@/components/PerformanceFilterIcon'] = load('src/components/PerformanceFilterIcon.tsx');
 const feed = load('src/components/PenaltyNewsFeed.tsx', shared);
 
 test('presentation preserves all source records, dates and incident evidence', () => {
   assert.equal(penaltyNews.articles.length, source.articles.length);
   for (const a of penaltyNews.articles) {
     const original = source.articles.find(r => r.id === a.id);
-    const { title, sourceUrl, sourceHash, incident, ...rest } = original;
-    const { title: shown, ...actual } = a;
+    const { title, portrait, sourceUrl, sourceHash, incident, ...rest } = original;
+    const { title: shown, portrait: shownPortrait, ...actual } = a;
+    assert.equal(shownPortrait, portraits.localFootballPortrait(a.player, [a.club])?.src ?? portrait);
     assert.equal(JSON.stringify(actual), JSON.stringify(rest));
     assert.equal(a.title, helpers.distinctNewsTitle(original, source.articles));
   }
