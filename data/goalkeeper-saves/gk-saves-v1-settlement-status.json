@@ -1,139 +1,16 @@
 {
-  "api_errors": [],
   "deferred_not_due": 0,
-  "details": [
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261031",
-      "goalkeeper": "Nahuel Noll",
-      "match": "Borussia Monchengladbach vs SC Paderborn 07",
-      "match_date": "2026-10-31",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513284|nahuel noll|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261031",
-      "goalkeeper": "\u00d8rjan H\u00e5skjold Nyland",
-      "match": "Schalke 04 vs RB Leipzig",
-      "match_date": "2026-10-31",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513288|\u00f8rjan h\u00e5skjold nyland|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261107",
-      "goalkeeper": "Manuel Neuer",
-      "match": "FSV Mainz vs Bayern Munich",
-      "match_date": "2026-11-07",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513302|manuel neuer|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261108",
-      "goalkeeper": "Mike Maignan",
-      "match": "Genoa CFC vs AC Milan",
-      "match_date": "2026-11-08",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "71945390|mike maignan|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261121",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Union Berlin vs RB Leipzig",
-      "match_date": "2026-11-21",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513318|away goalkeeper|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261121",
-      "goalkeeper": "Devis V\u00e1squez",
-      "match": "Parma Calcio vs AS Roma",
-      "match_date": "2026-11-21",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|71945422|devis v\u00e1squez|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261121",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Schalke 04 vs VfB Stuttgart",
-      "match_date": "2026-11-21",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513324|away goalkeeper|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261122",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Werder Bremen vs Hamburger SV",
-      "match_date": "2026-11-22",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513322|away goalkeeper|4.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261121",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Lille OSC vs Olympique Lyon",
-      "match_date": "2026-11-21",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72036294|away goalkeeper|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261127",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Werder Bremen vs Borussia Monchengladbach",
-      "match_date": "2026-11-27",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513342|away goalkeeper|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261128",
-      "goalkeeper": "Away goalkeeper",
-      "match": "FSV Mainz vs Union Berlin",
-      "match_date": "2026-11-28",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513336|away goalkeeper|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261128",
-      "goalkeeper": "Away goalkeeper",
-      "match": "SC Paderborn 07 vs Schalke 04",
-      "match_date": "2026-11-28",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513344|away goalkeeper|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261129",
-      "goalkeeper": "Away goalkeeper",
-      "match": "SC Freiburg vs RB Leipzig",
-      "match_date": "2026-11-29",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|72513334|away goalkeeper|3.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261130",
-      "goalkeeper": "Away goalkeeper",
-      "match": "Cagliari Calcio vs AC Milan",
-      "match_date": "2026-11-30",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "grosvenor|71945426|away goalkeeper|2.5|over"
-    },
-    {
-      "detail": "401 Client Error: Unauthorized for url: https://www.fotmob.com/api/data/matches?date=20261129",
-      "goalkeeper": "Jeffrey de Lange",
-      "match": "AJ Auxerre vs Olympique Marseille",
-      "match_date": "2026-11-29",
-      "reason": "fotmob_fixture_request_failed",
-      "signal_id": "72036312|jeffrey de lange|2.5|over"
-    }
-  ],
-  "fotmob_requests_used": 15,
-  "generated_at": "2026-12-02T05:54:50Z",
-  "max_fotmob_requests": 50,
-  "max_requests": 10,
-  "pending_due": 15,
-  "pending_total": 15,
+  "generated_at": "2026-12-02T14:04:22.126372+00:00",
+  "needs_review": 11,
+  "pending_due": 11,
+  "pending_total": 11,
   "reason_counts": {
-    "fotmob_fixture_request_failed": 15
+    "Daily free allowance reserved; retained for next UTC day": 1,
+    "daily settlement allowance reserved": 5,
+    "exact fixture or revised kickoff needs verification": 1,
+    "original odds or saves line quarantined": 4
   },
   "requests_used": 0,
-  "settled": 0,
-  "status": "BLOCKED",
-  "verified_player_targets": []
+  "settled": 5,
+  "status": "PARTIAL"
 }
