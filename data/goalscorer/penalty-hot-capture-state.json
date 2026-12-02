@@ -261,14 +261,23 @@
     "5795528": "2026-12-02",
     "5795526": "2026-12-02",
     "5795527": "2026-12-02",
+    "5795529": "2026-12-02",
+    "5795534": "2026-12-02",
+    "5795525": "2026-12-02",
     "5868150": "2026-12-02",
     "5868143": "2026-12-02",
+    "5868149": "2026-12-02",
     "5749768": "2026-12-02",
     "5749766": "2026-12-02",
     "5749760": "2026-12-02",
     "5749762": "2026-12-02",
+    "5881235": "2026-12-02",
     "5803001": "2026-12-02",
     "5803008": "2026-12-02",
+    "5803005": "2026-12-02",
+    "5868145": "2026-12-02",
+    "5749765": "2026-12-02",
+    "5749761": "2026-12-02",
     "16407042200922137890": "2026-12-02",
     "9458707970206061329": "2026-12-02",
     "12658165264233034162": "2026-12-02",
@@ -279,14 +288,9 @@
     "7680441354479108243": "2026-12-02",
     "8345964598603762884": "2026-12-02"
   },
-  "updated_at": "2026-12-02T22:53:56.506297+00:00",
-  "checked_this_run": 16,
-  "errors": [
-    {
-      "match_id": "5803003",
-      "reason": "Fixture missing or ambiguous on its scheduled date"
-    }
-  ],
+  "updated_at": "2026-12-02T23:08:43.009109+00:00",
+  "checked_this_run": 9,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -13451,16 +13455,25 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 19,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T16:38:33.448242+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 20,
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": [
+        [
+          "home",
+          "rodrigo muniz",
+          28,
+          0,
+          "scored"
+        ]
+      ]
     },
     "5795534": {
       "league": "epl",
@@ -13501,16 +13514,17 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 19,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T16:38:33.448242+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 20,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5795525": {
       "league": "epl",
@@ -13549,16 +13563,17 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T19:00:49.904132+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 17,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T19:00:46.087521+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 18,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5868150": {
       "league": "la-liga",
@@ -13739,16 +13754,17 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 14,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T22:23:38.563261+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 15,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5749768": {
       "league": "serie-a",
@@ -13982,16 +13998,32 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:54:07.817254+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 19,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T16:53:29.798486+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 20,
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 2,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": [
+        [
+          "away",
+          "christopher nkunku",
+          53,
+          0,
+          "scored"
+        ],
+        [
+          "home",
+          "maximilian eggestein",
+          43,
+          0,
+          "scored"
+        ]
+      ]
     },
     "5881237": {
       "league": "bundesliga",
@@ -14250,16 +14282,17 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 14,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:53:59.096414+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 15,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5868145": {
       "league": "la-liga",
@@ -14284,17 +14317,18 @@
         }
       },
       "date": "2026-11-30",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-02T21:54:00.614143+00:00",
-      "attempts": 13,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T22:08:41.464684+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 14,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:54:00.614143+00:00",
+      "next_attempt": "",
       "proof_version": 3,
-      "report_key": "676962646405702328"
+      "report_key": "676962646405702328",
+      "observed_penalties": []
     },
     "5749765": {
       "league": "serie-a",
@@ -14319,17 +14353,26 @@
         }
       },
       "date": "2026-11-30",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T19:39:05.053891+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 15,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T19:38:41.681468+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 16,
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
+      "next_attempt": "",
       "proof_version": 3,
-      "report_key": "9330230088305413665"
+      "report_key": "9330230088305413665",
+      "observed_penalties": [
+        [
+          "away",
+          "franck kessie",
+          78,
+          0,
+          "missed"
+        ]
+      ]
     },
     "5749761": {
       "league": "serie-a",
@@ -14354,17 +14397,18 @@
         }
       },
       "date": "2026-11-30",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T21:53:57.872929+00:00",
-      "last_attempt": "2026-12-02T21:38:42.387484+00:00",
-      "attempts": 13,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:38:59.564279+00:00",
+      "last_attempt": "2026-12-02T23:08:43.009109+00:00",
+      "attempts": 14,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-02T23:08:43.009109+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T22:38:42.387484+00:00",
+      "next_attempt": "",
       "proof_version": 3,
-      "report_key": "14214913811989167625"
+      "report_key": "14214913811989167625",
+      "observed_penalties": []
     },
     "16407042200922137890": {
       "league": "epl",
@@ -15306,7 +15350,7 @@
     },
     "20261126": {
       "ok": true,
-      "checked_at": "2026-11-30T22:53:06.825705+00:00",
+      "checked_at": "2026-12-02T23:08:43.009109+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -15393,7 +15437,7 @@
     },
     "20261201": {
       "ok": true,
-      "checked_at": "2026-12-02T22:53:56.506297+00:00",
+      "checked_at": "2026-12-02T23:08:43.009109+00:00",
       "expected": 1,
       "match_ids": [
         "16407042200922137890"
@@ -15402,7 +15446,7 @@
     },
     "20261202": {
       "ok": true,
-      "checked_at": "2026-12-02T22:53:56.506297+00:00",
+      "checked_at": "2026-12-02T23:08:43.009109+00:00",
       "expected": 10,
       "match_ids": [
         "11036877530993895873",
@@ -15421,14 +15465,14 @@
   },
   "coverage": {
     "expected": 306,
-    "verified": 278,
-    "pending": 28,
+    "verified": 287,
+    "pending": 19,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 26,
-    "stalled": 26,
+    "overdue": 17,
+    "stalled": 17,
     "evidence_review": 0,
-    "operational_stalled": 26,
+    "operational_stalled": 17,
     "shared_evidence_errors": [],
     "excluded": 0,
     "failed_discovery_days": []
