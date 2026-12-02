@@ -55,16 +55,11 @@ def _safe_int(value: object) -> Optional[int]:
 
 
 def _fetch_json(url: str, params: dict) -> dict:
-    response = requests.get(url, params=params, headers=HEADERS, timeout=30)
-    response.raise_for_status()
-    return response.json()
+    raise RuntimeError("Retired football results provider")
 
 
 def _fetch_text(url: str) -> str:
-    response = requests.get(url, headers=HEADERS, timeout=30)
-    response.raise_for_status()
-    response.encoding = "utf-8"
-    return response.text
+    raise RuntimeError("Retired football results provider")
 
 
 def _extract_next_payload(html_text: str) -> dict:

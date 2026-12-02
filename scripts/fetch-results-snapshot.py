@@ -20,7 +20,6 @@ if str(_RS_REPO_ROOT) not in sys.path:
 from scripts._lib.run_status import run_status
 
 from api_football_match_stats import fetch_api_football_results
-from fotmob_match_stats import fetch_fotmob_recent_results
 from football_count_results import snapshot_index, identity, stamp, count
 from settlement_utils import (
     LEAGUE_CODES,
@@ -304,39 +303,7 @@ def main() -> int:
         fixtures, freshness = fetch_football_data_results(league)
 
         target_dates = target_dates_by_league.get(league, set())
-        fotmob_results = (
-            fetch_fotmob_recent_results(
-                league,
-                target_dates,
-                target_fixtures_by_league.get(league, []),
-            )
-            if target_dates
-            else {}
-        )
-        normalized_fotmob: Dict[str, dict] = {}
-        for key, row in fotmob_results.items():
-            parts = key.split("|")
-            if len(parts) != 3:
-                continue
-            date_str, home, away = parts
-            normalized_key = build_fixture_key(date_str, home, away)
-            normalized_fotmob[normalized_key] = {
-                "home_team": normalize_team_name(home),
-                "away_team": normalize_team_name(away),
-                "home_shots": optional_int(row.get("home_shots")),
-                "away_shots": optional_int(row.get("away_shots")),
-                "home_sot": optional_int(row.get("home_sot")),
-                "away_sot": optional_int(row.get("away_sot")),
-                "home_corners": optional_int(row.get("home_corners")),
-                "away_corners": optional_int(row.get("away_corners")),
-                "total_corners": optional_int(row.get("total_corners")),
-                "source": "fotmob",
-                "match_id": row.get("match_id"),
-            }
-
         merged = dict(fixtures)
-        for key, row in normalized_fotmob.items():
-            merged.setdefault(key, row)
 
         unresolved_fixtures = [
             fixture
@@ -364,15 +331,12 @@ def main() -> int:
             for key, row in api_football_results.items():
                 merged.setdefault(key, row)
 
-        latest_fotmob = max((key.split("|", 1)[0] for key in normalized_fotmob.keys()), default=None)
         payload["leagues"][league] = {
             "source": "football-data",
             "source_latest": freshness.get("football_data_latest"),
             "football_data_latest": freshness.get("football_data_latest"),
             "lag_days": freshness.get("lag_days"),
             "football_data_count": freshness.get("football_data_count", 0),
-            "fotmob_count": len(normalized_fotmob),
-            "fotmob_latest": latest_fotmob,
             "api_football_count": api_football_meta.get("api_football_count", 0),
             "api_football_latest": api_football_meta.get("api_football_latest"),
             "api_football_requests_used": api_football_meta.get("requests_used", 0),
