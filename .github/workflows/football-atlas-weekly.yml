@@ -47,6 +47,9 @@ jobs:
             /scripts/football_feed_consumers.py
             /scripts/football_feed_news.py
 
+      - name: Keep tooling outside the publication checkout
+        run: mv .football-feed "$RUNNER_TEMP/football-feed"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -90,7 +93,7 @@ jobs:
       - name: Download, reconcile and update Atlas
         env:
           FOOTBALL_SHARED_FEED: "1"
-          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          PYTHONPATH: ${{ runner.temp }}/football-feed/scripts
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

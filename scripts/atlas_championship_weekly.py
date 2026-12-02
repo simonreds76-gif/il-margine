@@ -290,9 +290,7 @@ def run(state, evidence_directory, now, capture=False, env=None):
                 dayname='fotmob-'+row['date'].replace('-','')+'.json'
                 try:day=evidence.named(dayname)
                 except FileNotFoundError:
-                    if not api: raise ValueError('result_evidence_missing')
-                    day=api.get('https://www.fotmob.com/api/data/matches',{'date':row['date'].replace('-',''),'timezone':'Europe/London','ccode3':'GBR'})
-                    atomic(cache/dayname,day);day=evidence.named(dayname)
+                    raise ValueError('result_evidence_missing')
                 mid=verify_result(row,day,config)
             except (ValueError,KeyError) as exc:
                 pending.append({'id':row['id'],'fixture':key(row),'state':'result_review','reason':str(exc)});continue

@@ -39,7 +39,8 @@ def new_article(legacy, league, f, shot, club, crest, at):
                 clubSlug=legacy.slug(club), clubUrl=f"/penalty-takers/{league}/{legacy.slug(club)}",
                 crest=crest, opponent=opponent, home=home, away=away, homeScore=hg, awayScore=ag,
                 minute=minute, outcome=outcome, title=f"{player} {short[outcome]} against {opponent}",
-                sentences=sentences, cause=None, incident=None, stats=None, keeper=None, moment=None,
+                sentences=sentences, cause=None, incident=None,
+                stats=dict.fromkeys(("minutes","goals","shots","onTarget","chances")), keeper=None, moment=None,
                 paragraphs=sentences, sourceUrl=None, sourceHash=fingerprint, eventHash=fingerprint,
                 publishedAt=at, updatedAt=at)
 

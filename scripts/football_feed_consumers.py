@@ -23,6 +23,10 @@ ALIASES = {"scfreiburg":"freiburg","fcunionberlin":"unionberlin","1fcunionberlin
 
 def team(name):
     key = norm(name)
+    if key in {"1fckoln", "fckoln", "fccologne"}:
+        return "koln"
+    if key == "svelversberg":
+        return "elversberg"
     return ALIASES.get(key, key)
 
 
