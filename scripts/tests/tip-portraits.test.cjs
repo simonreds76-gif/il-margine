@@ -10,7 +10,7 @@ const squads = require('./fixtures/tip-portrait-squads.json');
 const independent = require('./fixtures/tip-portrait-independent.json');
 const source = (club) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props:{pageProps:{fallback:{['team-'+squads[club].details.id]:squads[club]}}}})}</script>`;
 
-function harness({ fail = false, empty = false, noSquad = false, savedSquads = true, updateError = false, unauthorized = false, allowPost = false, responses = {} } = {}) {
+function harness({ fail = false, empty = false, noSquad = false, savedSquads = false, updateError = false, unauthorized = false, allowPost = false, responses = {} } = {}) {
   const cache = new Map();
   const cachedValues = new Map(), invalidations = [], paths = [];
   let fetches = 0, queries = 0;
@@ -87,7 +87,7 @@ test('stored and newly entered Padeborn spellings resolve the same squad on eith
 });
 
 test('saved football photos work on both fixture sides and stale thumbnail URLs without an upstream read', async () => {
-  const h = harness({ fail: true });
+  const h = harness({ fail: true, savedSquads: true });
   const artwork = h.load(path.join(root, 'src/lib/tip-artwork.ts')).getTipArtwork;
   const { GET } = h.load(path.join(root, 'src/app/api/tip-portrait/[id]/route.ts'));
   Object.assign(h.pick, { category: 'bundesliga', event: 'Bayer Leverkusen vs Padeborn', player: 'Noll' });
@@ -108,9 +108,9 @@ test('saved football photos work on both fixture sides and stale thumbnail URLs 
 });
 
 test('club-scoped saved photos cover European tips without depending on a remote image', () => {
-  const h=harness({fail:true});
+  const h=harness({fail:true, savedSquads:true});
   const {localFootballPortrait:photo}=h.load(path.join(root,'src/lib/local-football-portrait.ts'));
-  for(const [name,club] of [['Vinicius Junior','Real Madrid'],['Botheim','Viking FK'],['David Zima','Slavia Prague'],['Futkeu','SV Elversberg']]) {
+  for(const [name,club] of [['Vinicius Junior','Real Madrid'],['Botheim','Viking FK'],['David Zima','Slavia Prague'],['Futkeu','SV Elversberg'],['Charlie Cresswell','Stade Rennais']]) {
     const saved=photo(name,[club]);
     assert.match(saved?.src ?? '',/^\/players\/football\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
     assert.ok(fs.existsSync(path.join(root,'public',saved.src)));
