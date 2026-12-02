@@ -1,6 +1,7 @@
 """Local-only companion to the existing Atlas publisher. No provider calls."""
 import importlib.util
 import json
+import re
 from pathlib import Path
 from tennis_score_integrity import score_detail_enrichment
 
@@ -43,6 +44,32 @@ def canonical(data):
             row[side] = data['players'][row[side]]['id']
         rows[row['id']] = row
     return rows
+
+
+DAVIS_TIE = re.compile(r'(Davis Cup, .*, [A-Z]{3}-[A-Z]{3})(?: [0-5]-[0-5])?')
+
+
+def stable_davis_cup_names(previous, results):
+    """Keep the team rubber tally out of new tie names and preserve published labels."""
+    old_names = {row['id']: row['event'] for row in previous
+                 if row.get('competition') == 'Team competition' and row.get('event')}
+    count = 0
+    for row in results:
+        if row.get('competition') != 'Team competition':
+            continue
+        current = DAVIS_TIE.fullmatch(row.get('event') or '')
+        if not current:
+            continue
+        old = old_names.get(row['id'])
+        if old is not None:
+            prior = DAVIS_TIE.fullmatch(old)
+            if not prior or current[1] != prior[1]:
+                continue  # Leave a genuine event change for the integrity check.
+        label = old if old is not None else current[1]
+        if row['event'] != label:
+            row['event'] = label
+            count += 1
+    return count
 
 
 def validate(old, new):
@@ -139,6 +166,7 @@ def prepare(checkout, candidate, atlas_release, as_of, historical_prices=(), sch
     from build_matchday_supplement import build as build_supplement, read_csv
     payload_path = private / 'data.json'
     payload = read(payload_path)
+    tie_names = stable_davis_cup_names(old.get('results', []), payload.get('results', []))
     audit_path = private / 'matchday-supplement-audit.json'
     prior_requests = read(audit_path).get('requests', []) if audit_path.exists() else []
     schedule_rows = read_csv(schedule) if schedule and schedule.exists() else []
@@ -152,7 +180,9 @@ def prepare(checkout, candidate, atlas_release, as_of, historical_prices=(), sch
         scheduleState='loaded' if schedule_rows else 'empty' if schedule and schedule.exists() else 'missing')
     if supplement['pairs']:
         payload['matchdaySupplement'] = supplement
+    if supplement['pairs'] or tie_names:
         payload_path.write_text(json.dumps(payload), encoding='utf-8')
+    supplement_audit['stableDavisCupNames'] = tie_names
     (private / 'matchday-supplement-audit.json').write_text(json.dumps(supplement_audit, indent=2), encoding='utf-8')
     prepare_context(checkout,candidate,payload,schedule_rows,as_of)
     from refresh_matchday_portraits import prepare as prepare_portraits
