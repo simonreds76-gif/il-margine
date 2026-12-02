@@ -1,21 +1,10 @@
 {
-  "checked_at": "2026-12-02T07:16:51.568293+00:00",
+  "checked_at": "2026-12-02T14:04:31.475279+00:00",
   "actual_stake": 0,
-  "saved": 10,
-  "accepted_packets": [
-    "2887cf8c1d3404e1e7c5453c94ba30a0f9f5583a9dc241a10587ec0dcc7e0043",
-    "8d6574c13533bbdf0bd020a2d2c822c630f421da81ad3f3b7e6883fe20864c28",
-    "50ac0923df257765ce1a192b117ca65037c73765875bef7f8d39d02acbdbb42b",
-    "470be0de96abdd2f936e8c1fbbe0bf7cf4d706c9a540f57e088f5eb0b83eff8d",
-    "7c2ee1ddd64deb8b41f5d9158906608161c86ca2962cc3cf745c180a3bfa5af8",
-    "344ca7a1d4564cdca2a215dbeed2c4388d2e330a39c07c46cad1663aeb868b20",
-    "e627c0c4971269e2251a451e6d857dacc244a6d94fcb99cde4750c212d500314",
-    "7f67adf7d6b0f4a3d73f8e382f793ebcc01d147b50efef3f83dec260f768c90c",
-    "440f2985db883b06d360db652c5bdcac40af68aba636d851a21aa251db146f02",
-    "d00039c2c2e18eebe86d888acc559cd9badcd60f6f42fa9041cd5d8c40abd0be"
-  ],
-  "status": "CAPTURED",
+  "saved": 0,
+  "accepted_packets": [],
+  "status": "NO_NEW_ELIGIBLE_INPUTS",
   "counts": {
-    "offers_saved": 92
+    "not_fresh_prematch": 92
   }
 }
