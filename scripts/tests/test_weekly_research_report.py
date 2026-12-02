@@ -53,13 +53,11 @@ class WeeklyResearchReportTests(unittest.TestCase):
         self.assertEqual(summary["pnl_units"], 0.0)
         self.assertEqual(summary["roi_pct"], 0.0)
 
-    def test_assist_summary_is_fail_closed(self) -> None:
-        summary = REPORT["assist_value_research_summary"]()
-        self.assertIn(summary["lane_status"], {"FROZEN_RESEARCH", "NOT_RUN"})
-        self.assertIn("backtest_status", summary)
-        self.assertIn("settlement_status", summary)
-        self.assertIn("market_status", summary)
-        self.assertIn("prospective", summary)
+    def test_weekly_workflow_excludes_retired_assist_research(self) -> None:
+        workflow = (ROOT / ".github/workflows/weekly-research-report.yml").read_text(encoding="utf-8")
+        self.assertNotIn("scripts/assist-value-", workflow)
+        self.assertNotIn("data/assist-value/", workflow)
+        self.assertIn("python scripts/weekly-research-report.py", workflow)
 
     def test_break_report_separates_strict_and_bet365_only_roi(self) -> None:
         gate = {

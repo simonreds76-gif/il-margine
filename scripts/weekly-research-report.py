@@ -53,8 +53,6 @@ TENNIS_MOST_ACES_A0_MODEL = "v3_aces_gaussian_copula_nb2"
 TENNIS_MOST_ACES_DIRECT_MODEL = "most_aces_direct_1x2_v1"
 TELEGRAM_RELAY_REPOSITORY = "simonreds76-gif/il-margine"
 TELEGRAM_RELAY_WORKFLOW = "tennis-daily-signal-digest.yml"
-ASSIST_GATES = ROOT / "data" / "assist-value" / "research" / "assist-value-gates.json"
-ASSIST_PROSPECTIVE = ROOT / "data" / "assist-value" / "research" / "assist-value-v1-prospective.csv"
 AUTOMATION_BUDGET = ROOT / "data" / "ops" / "automation-budget-report.json"
 GOALKEEPER_SAVES_EVIDENCE = ROOT / "data" / "goalkeeper-saves" / "gk-saves-v1-evidence.json"
 GOALKEEPER_SAVES_MARKET_PROBE = ROOT / "data" / "goalkeeper-saves" / "gk-saves-market-probe.json"
@@ -502,51 +500,6 @@ def goalscorer_research_summary() -> dict[str, Any]:
             "by_league": quarantine_by_league,
         },
         "freshness": evidence_freshness(latest_activity),
-    }
-
-
-def assist_value_research_summary() -> dict[str, Any]:
-    gates = load_json(ASSIST_GATES)
-    prospective_rows = load_csv(ASSIST_PROSPECTIVE)
-    prospective = settled_ledger_summary(prospective_rows, stake_field="stake_units")
-    backtest = gates.get("backtest") or {}
-    settlement = gates.get("settlement") or {}
-    market = gates.get("market") or {}
-    gate_prospective = gates.get("prospective") or {}
-    if gates.get("reactivation_ready"):
-        decision = "REVIEW_FOR_REACTIVATION"
-    elif market.get("status") != "PASS":
-        decision = "KEEP_FROZEN_MARKET_EVIDENCE"
-    elif gate_prospective.get("status") != "PASS":
-        decision = "KEEP_FROZEN_PROSPECTIVE_SAMPLE"
-    else:
-        decision = "KEEP_FROZEN_GATE_REVIEW"
-    calibration = market.get("one_sided_margin_calibration") or {}
-    return {
-        "label": "Assist Value V1 Research",
-        "lane_status": gates.get("lane_status", "FROZEN_RESEARCH"),
-        "reactivation_ready": bool(gates.get("reactivation_ready")),
-        "decision": decision,
-        "backtest_status": backtest.get("status", "NOT_RUN"),
-        "test_rows": int((((backtest.get("splits") or {}).get("test") or {}).get("calibrated") or {}).get("n") or 0),
-        "test_brier": (((backtest.get("splits") or {}).get("test") or {}).get("calibrated") or {}).get("brier"),
-        "settlement_status": settlement.get("status", "NOT_RUN"),
-        "settlement_agreement_pct": number(settlement.get("agreement_rate")) * 100.0,
-        "market_status": market.get("status", "NOT_RUN"),
-        "market_rows": int(market.get("matched_participants") or 0),
-        "market_calendar_span_days": int(calibration.get("calendar_span_days") or 0),
-        "prospective_target": int(gate_prospective.get("target_minimum") or 100),
-        "prospective": prospective,
-        "freshness": evidence_freshness(str(gates.get("generated_at") or "")),
-        "automation": {
-            "capture_schedule": "Friday-Sunday 07:10 UTC, August-May",
-            "captures_per_week": 3,
-            "max_paid_api_calls_per_run": 10,
-            "max_paid_api_calls_per_week": 30,
-            "database_reads_per_capture": 0,
-            "database_writes_per_capture": 0,
-            "lineup_refresh_reuses_captured_prices": True,
-        },
     }
 
 
@@ -1587,7 +1540,6 @@ def build_payload() -> dict[str, Any]:
     tennis_props_benchmark = tennis_props_market_benchmark()
     tennis_props_shadow = tennis_props_shadow_decision()
     goalscorer_research = goalscorer_research_summary()
-    assist_value_research = assist_value_research_summary()
     goalkeeper_saves_research = goalkeeper_saves_research_summary()
     automation_budget = load_json(AUTOMATION_BUDGET)
     tennis_input_health = load_json(ROOT / "data/tennis-input-health/status.json")
@@ -1701,7 +1653,6 @@ def build_payload() -> dict[str, Any]:
             "error": tennis_snapshot.get("_error", ""),
         },
         "goalscorer_v2": goalscorer_research,
-        "assist_value_v1": assist_value_research,
         "goalkeeper_saves_v1": goalkeeper_saves_research,
         "automation_budget": automation_budget,
     }
@@ -1711,7 +1662,6 @@ def build_payload() -> dict[str, Any]:
         name
         for name, summary in (
             ("goalscorer_v2", goalscorer_research),
-            ("assist_value_v1", assist_value_research),
         )
         if (summary.get("freshness") or {}).get("status") in {"MISSING", "INVALID", "STALE"}
     ]
@@ -1746,7 +1696,6 @@ def render_report(payload: dict[str, Any]) -> str:
     tennis_props_shadow = payload.get("tennis_props_shadow_decision") or {}
     tennis_breaks_v1 = payload.get("tennis_breaks_v1") or {}
     goalscorer = payload["goalscorer_v2"]
-    assist = payload["assist_value_v1"]
     automation = payload.get("automation_budget") or {}
     odds_budget = (automation.get("providers") or {}).get("odds_api_io") or {}
     team_gate = team["segment_gate"]
@@ -1864,17 +1813,6 @@ def render_report(payload: dict[str, Any]) -> str:
             f"- Evidence freshness: {goalscorer['freshness']['status']} ({goalscorer['freshness']['generated_at'] or 'missing'}).",
             f"- Decision: {goalscorer['decision']} | blockers: {', '.join(goalscorer['blockers']) or 'none'}.",
             "",
-            "## Assist Value V1 Research Gate",
-            "",
-            f"- Lane: {assist['lane_status']} | decision {assist['decision']} | reactivation ready {'YES' if assist['reactivation_ready'] else 'NO'}.",
-            f"- Historical gate: {assist['backtest_status']} on {assist['test_rows']:,} test rows; calibrated Brier {number(assist['test_brier']):.5f}.",
-            f"- Settlement gate: {assist['settlement_status']} | player-assist agreement {assist['settlement_agreement_pct']:.2f}%.",
-            f"- Market gate: {assist['market_status']} | {assist['market_rows']} matched player prices across {assist['market_calendar_span_days']} calendar days.",
-            f"- Prospective ledger: {assist['prospective']['settled']}/{assist['prospective']['registered']} settled (target {assist['prospective_target']}), {assist['prospective']['pnl_units']:+.2f}u, ROI {pct(assist['prospective']['roi_pct'])}.",
-            f"- Evidence freshness: {assist['freshness']['status']} ({assist['freshness']['generated_at'] or 'missing'}).",
-            f"- Automation budget: {assist['automation']['capture_schedule']}; <= {assist['automation']['max_paid_api_calls_per_run']} Odds-API calls/run and <= {assist['automation']['max_paid_api_calls_per_week']} calls/week; zero database reads/writes.",
-            "- No public output, staking, database writes or automatic promotion are authorised.",
-            "",
             "## Automation Budget",
             "",
             f"- Registry status: {automation.get('status', 'NOT_RUN')}; every scheduled GitHub workflow must be registered.",
@@ -1983,7 +1921,6 @@ def render_report(payload: dict[str, Any]) -> str:
             "- Team-shots V3 is not proven profitable live yet; it is the first broad research candidate that passed the backtest segment gates.",
             "- Corners V0 is narrower and deliberately blocked in two leagues. That is a discipline feature, not a failure.",
             "- Goalscorer V2 fixes live/backtest mechanics, but it is not a betting edge until captured prices validate it.",
-            f"- Assist V1: count gate {assist.get('backtest_status', 'UNAVAILABLE')}; settlement gate {assist.get('settlement_status', 'UNAVAILABLE')}. Remains frozen until all registered evidence gates pass.",
             "- Tennis ML gap-guard remains a safety brake. The backtest is not stable enough to unblock those big market-disagreement ML dogs.",
             "- Tennis props v3 remains prospective shadow evidence; historical accuracy alone does not authorise tips.",
             "- The next real evidence is CLV and settled live sample. Until 50 settled picks, do not overreact to wins/losses.",
@@ -2054,7 +1991,6 @@ def telegram_text(payload: dict[str, Any]) -> str:
     tennis_props_shadow = payload.get("tennis_props_shadow_decision") or {}
     tennis_breaks_v1 = payload.get("tennis_breaks_v1") or {}
     goalscorer = payload["goalscorer_v2"]
-    assist = payload["assist_value_v1"]
     automation = payload.get("automation_budget") or {}
     odds_budget = (automation.get("providers") or {}).get("odds_api_io") or {}
     team_clv = team["clv"]
@@ -2200,7 +2136,6 @@ def telegram_text(payload: dict[str, Any]) -> str:
         f"Goalscorer V2: {goalscorer['ledger']['settled']} settled | {goalscorer['ledger']['pnl_units']:+.2f}u | ROI {pct(goalscorer['ledger']['roi_pct'])} | CLV {goalscorer['matched_closes']}/{goalscorer['signals']} | PUBLIC RESEARCH ONLY",
         f"Goalscorer beta vs raw n={goalscorer['calibration']['n']}: Brier {fixed(goalscorer['calibration']['raw_brier'])}->{fixed(goalscorer['calibration']['beta_brier'])} ({fixed(goalscorer['calibration']['brier_delta'])}) | ECE {ratio_pct(goalscorer['calibration']['raw_ece'], 2)}->{ratio_pct(goalscorer['calibration']['beta_ece'], 2)} | folds {goalscorer['beta_fold_wins']}/{goalscorer['beta_folds']}",
         f"Goalscorer gaps [ZERO-STAKE]: {goalscorer['extreme_gap_quarantine']['settled']}/{goalscorer['extreme_gap_quarantine']['registered']} settled | {goalscorer['extreme_gap_quarantine']['pnl_units']:+.2f}u | ROI {pct(goalscorer['extreme_gap_quarantine']['roi_pct'])} | weekly verdict {goalscorer['decision']} | blockers {', '.join(goalscorer['blockers']) or 'none'}",
-        f"Assist V1: {assist['lane_status']} | backtest {assist['backtest_status']} | settlement {assist['settlement_status']} | market {assist['market_status']} ({assist['market_calendar_span_days']}/90d) | prospective {assist['prospective']['settled']}/{assist['prospective_target']} | <=30 API calls/week | {assist['decision']}",
         f"Automation: {automation.get('status', 'NOT_RUN')} | Odds-API worst hour {odds_budget.get('max_requests_in_one_hour', '-')}/{odds_budget.get('requests_per_hour', '-')} | DB writes/week max {(automation.get('database') or {}).get('registered_writes_per_week_max', '-')}",
     ]
     lines.extend(["", tennis_telegram_text(payload)])
