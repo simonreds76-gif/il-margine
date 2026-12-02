@@ -268,11 +268,8 @@ def main() -> int:
     }
     completed_fixtures: list[dict[str, Any]] = []
     for date_str in _fotmob_dates(now_utc, args.lookahead_hours):
-        if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
-            from football_feed_fixtures import planner_board
-            payload = planner_board(date_str, requested_leagues)
-        else:
-            payload = fetch_daily_payload(date_str)
+        from football_feed_fixtures import planner_board
+        payload = planner_board(date_str, requested_leagues)
         for league in payload.get("leagues", []):
             league_id = league.get("id")
             league_key = league_ids.get(league_id)

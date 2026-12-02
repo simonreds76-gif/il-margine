@@ -504,62 +504,8 @@ def main() -> None:
 
     team_key_func = _team_key_func()
     roster_by_team = _load_understat_rosters(Path(args.player_log), team_key_func)
-    if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
-        from football_feed_fixtures import fixture_output
-        fixture_output(sys.modules[__name__], args, roster_by_team, team_key_func)
-        return
-
-    print("\n" + "=" * 64)
-    print("  IL MARGINE - FotMob Confirmed Lineups")
-    print("=" * 64)
-    date_window = _fotmob_date_window(args.date, args.days_ahead)
-    print(
-        "  Date Window:          "
-        f"{date_window[0]}{' -> ' + date_window[-1] if len(date_window) > 1 else ''}"
-    )
-    print(f"  League:               {LEAGUE_LABELS.get(args.league_id, 'League ' + str(args.league_id))}")
-    print(f"  League ID:            {args.league_id}")
-
-    fixtures: List[dict] = []
-    stats = {
-        "league_matches": 0,
-        "page_fetches": 0,
-        "page_fetch_errors": 0,
-        "confirmed_fixtures": 0,
-        "predicted_fixtures": 0,
-        "missing_lineup_payload": 0,
-    }
-    seen_keys = set()
-    for date_str in date_window:
-        daily_fixtures, daily_stats = fetch_confirmed_lineups(date_str, args.league_id, roster_by_team, team_key_func)
-        stats = {key: stats[key] + daily_stats.get(key, 0) for key in stats}
-        for fixture in daily_fixtures:
-            key = (fixture.get("match_date", ""), fixture.get("home_team", ""), fixture.get("away_team", ""))
-            if key in seen_keys:
-                continue
-            seen_keys.add(key)
-            fixtures.append(fixture)
-
-    fixtures.sort(key=lambda item: (item["match_date"], item["home_team"], item["away_team"]))
-    fixtures, preserved_fixtures = _preserve_future_fixtures(
-        Path(args.out),
-        fixtures,
-        date_window[0],
-        date_window[-1],
-        stats["page_fetch_errors"] > 0,
-    )
-    write_output(Path(args.out), fixtures)
-
-    print(f"  League fixtures:      {stats['league_matches']:,}")
-    print(f"  Page fetches:         {stats['page_fetches']:,}")
-    print(f"  Page fetch errors:    {stats['page_fetch_errors']:,}")
-    print(f"  Confirmed lineups:    {stats['confirmed_fixtures']:,}")
-    print(f"  Expected XIs:         {stats['predicted_fixtures']:,}")
-    if preserved_fixtures:
-        print(f"  Preserved future XIs: {preserved_fixtures:,}")
-    print(f"  Missing payload:      {stats['missing_lineup_payload']:,}")
-    print(f"  Saved:                {args.out}")
-    print("\n  Done.\n")
+    from football_feed_fixtures import fixture_output
+    fixture_output(sys.modules[__name__], args, roster_by_team, team_key_func)
 
 
 if __name__ == "__main__":

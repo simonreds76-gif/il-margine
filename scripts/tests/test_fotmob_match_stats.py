@@ -41,6 +41,14 @@ class FotMobMatchStatsTests(unittest.TestCase):
                     row = rows[day + "|lens|toulouse"]
                     self.assertEqual((row["home_corners"], row["away_corners"], row["total_corners"]), (0, 5, 5))
 
+    def test_network_entry_points_are_retired(self) -> None:
+        from fotmob_match_stats import _fetch_json, _fetch_text
+        with patch("socket.getaddrinfo", side_effect=AssertionError("unexpected network")):
+            with self.assertRaisesRegex(RuntimeError,"Retired"):
+                _fetch_json("https://www.fotmob.com",{})
+            with self.assertRaisesRegex(RuntimeError,"Retired"):
+                _fetch_text("https://www.fotmob.com")
+
     def test_target_filter_avoids_unrelated_match_detail_requests(self) -> None:
         match = {
             "home": {"longName": "Real Sociedad"},
