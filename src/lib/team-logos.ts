@@ -1,5 +1,6 @@
 import teamLogoManifest from "../../data/goalscorer/team-logo-map.json";
 import europeanLogos from "../../data/team-logos/europe.json";
+import squadCrests from "../data/football-squad-crests.json";
 import { foldNameText } from "./player-name-matching";
 import { correctFootballClubNames } from "./football-club-names";
 
@@ -209,6 +210,9 @@ export function resolveTeamLogoPath(team: string | null, category: string): stri
   if (category === "worldcup") return worldCupTeamLogoPath(team) ?? teamLogoPathFromCategory(team, category);
   const european = europeanLogos.teams.find((club) => [club.name, ...club.aliases].some((alias) => normalizeText(alias) === normalizeText(team)));
   if (european) return european.logo_path;
+  const squadKey = foldNameText(correctFootballClubNames(team)).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const saved = (squadCrests as Record<string, string>)[squadKey];
+  if (typeof saved === "string") return saved;
   return (
     resolveManifestLogoPath(team, category) ??
     teamLogoPathFromCategory(team, category) ??

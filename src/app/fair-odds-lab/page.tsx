@@ -8,6 +8,7 @@ import { emptyBoard, isDailyBoard } from "@/components/fair-odds-lab/daily-board
 import { LabHitsSection } from "@/components/fair-odds-lab/LabHitsSection";
 import { BASE_URL } from "@/lib/config";
 import playerPortraits from "../../../data/goalscorer/lab-player-portraits.json";
+import { localFootballPortrait } from "@/lib/local-football-portrait";
 
 export const metadata: Metadata = {
   title: "Goalscorer Fair Odds Lab: Lineups & Prices",
@@ -35,6 +36,8 @@ type Highlight = { id: string; player: string; player_photo_url?: string; match:
 async function readClock() { return Date.now(); }
 
 function highlightPortrait(h: Highlight) {
+  const saved = localFootballPortrait(h.player, h.team ? [h.team] : h.match.split(/\s+v(?:s)?\.?\s+/i));
+  if (saved) return saved.src;
   if (/^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(h.player_photo_url ?? "")) return h.player_photo_url;
   // Legacy player_id values belong to Understat, not FotMob. Use verified identities only.
   const name = h.player.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -51,7 +54,10 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     preview ? fs.readFile(path.join(process.cwd(), "tests/fixtures/lab-daily-board.json"), "utf8").then(JSON.parse).catch(() => null) : remote(boardUrl),
     remote(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || artifactUrl("highlights.json")),
   ]);
-  const board = isDailyBoard(raw) ? raw : emptyBoard;
+  const source = isDailyBoard(raw) ? raw : emptyBoard;
+  const board = { ...source, fixtures: source.fixtures.map(f => ({ ...f, teams: f.teams.map(team => ({
+    ...team, players: team.players.map(p => ({ ...p, photoUrl: localFootballPortrait(p.name, [team.name])?.src ?? p.photoUrl })),
+  })) })) };
   const highlights: Highlight[] = Array.isArray(highlightsRaw?.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
     h && typeof h.player === "string" && typeof h.match === "string" && Number.isFinite(h.best_odds) && h.best_odds > 1 &&
     Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&

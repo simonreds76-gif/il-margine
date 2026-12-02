@@ -10,7 +10,7 @@ const squads = require('./fixtures/tip-portrait-squads.json');
 const independent = require('./fixtures/tip-portrait-independent.json');
 const source = (club) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({props:{pageProps:{fallback:{['team-'+squads[club].details.id]:squads[club]}}}})}</script>`;
 
-function harness({ fail = false, empty = false, noSquad = false, updateError = false, unauthorized = false, allowPost = false, responses = {} } = {}) {
+function harness({ fail = false, empty = false, noSquad = false, savedSquads = true, updateError = false, unauthorized = false, allowPost = false, responses = {} } = {}) {
   const cache = new Map();
   const cachedValues = new Map(), invalidations = [], paths = [];
   let fetches = 0, queries = 0;
@@ -30,6 +30,7 @@ function harness({ fail = false, empty = false, noSquad = false, updateError = f
     const code = ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
     const req = (id) => {
       if(id === 'server-only') return {};
+      if(id === '../data/football-squad-portraits.json' && !savedSquads) return [];
       if(id === 'node:crypto' || id === 'crypto') return require(id);
       if(id === 'next/cache') return {unstable_cache:cached,revalidatePath:p=>paths.push(p),revalidateTag:(tag,profile)=>{
         invalidations.push({tag,profile});
@@ -106,11 +107,52 @@ test('saved football photos work on both fixture sides and stale thumbnail URLs 
   }
 });
 
+test('club-scoped saved photos cover European tips without depending on a remote image', () => {
+  const h=harness({fail:true});
+  const {localFootballPortrait:photo}=h.load(path.join(root,'src/lib/local-football-portrait.ts'));
+  for(const [name,club] of [['Vinicius Junior','Real Madrid'],['Botheim','Viking FK'],['David Zima','Slavia Prague'],['Futkeu','SV Elversberg']]) {
+    const saved=photo(name,[club]);
+    assert.match(saved?.src ?? '',/^\/players\/football\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
+    assert.ok(fs.existsSync(path.join(root,'public',saved.src)));
+    assert.equal(photo(name,['Unknown FC']),null);
+  }
+  assert.equal(h.counts().fetches,0);
+});
+
+test('saved squad files and compact club indexes agree with their content hashes',()=>{
+  const groups=require('../../src/data/football-squad-portraits.json');
+  const indexes=require('../../src/data/football-portrait-clubs.json');
+  const {foldNameText}=harness().load(path.join(root,'src/lib/player-name-matching.ts'));
+  const key=s=>foldNameText(s).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const crypto=require('node:crypto'),seen=new Set();
+  const checked=(url,ext)=>{
+    const bytes=fs.readFileSync(path.join(root,'public',url));
+    assert.ok(url.endsWith('-'+crypto.createHash('sha256').update(bytes).digest('hex').slice(0,12)+ext),url);
+    return bytes;
+  };
+  for(const group of groups){
+    const url=indexes[key(group.clubs[0])], lookup=JSON.parse(checked(url,'.json'));
+    assert.ok(group.clubs.every(c=>indexes[key(c)]===url));
+    const aliases=new Map();
+    for(const player of group.players){
+      if(player.file && !seen.has(player.file)){
+        assert.match(player.file,/^[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
+        assert.equal(checked('/players/football/'+player.file,'.webp').toString('ascii',8,12),'WEBP');
+        seen.add(player.file);
+      }
+      for(const n of new Set([player.name,...player.aliases].map(key).filter(Boolean))){
+        const rows=aliases.get(n) || []; rows.push(player.file); aliases.set(n,rows);
+      }
+    }
+    assert.deepEqual(lookup,Object.fromEntries([...aliases].filter(([,values])=>values.length===1 && values[0]).map(([n,values])=>[n,values[0]])));
+  }
+});
+
 test('new players resolve automatically despite missing opponent data, without a curated player entry',async()=>{
   const responses={};
   for(const [id,team] of Object.entries(independent.teams)) responses[`https://www.fotmob.com/teams/${id}/overview`]={fallback:{['team-'+id]:team}};
   for(const [id,profile] of Object.entries(independent.profiles)) responses[`https://www.fotmob.com/players/${id}/${profile.name.toLowerCase().replaceAll(' ','-')}`]={data:profile};
-  const h=harness({responses});
+  const h=harness({responses,savedSquads:false});
   Object.assign(h.pick,{id:1301,category:'ucl',event:'Viking vs Sabah',player:'Botheim'});
   const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
   const photo='https://images.fotmob.com/image_resources/playerimages/741561.png';
@@ -287,7 +329,7 @@ test('unavailable opponent squad uses independent current-club identity verifica
 });
 
 test('verified Zima portrait also repairs old API URLs without depending on either squad source',async()=>{
-  const h=harness({fail:true});
+  const h=harness({fail:true,savedSquads:false});
   Object.assign(h.pick,{id:1133,category:'ucl',event:'Sabah vs Slavia Prague',player:'Zima'});
   const {GET}=h.load(path.join(root,'src/app/api/tip-portrait/[id]/route.ts'));
   const response=await GET(new Request('https://example.test'),{params:Promise.resolve({id:'1133'})});

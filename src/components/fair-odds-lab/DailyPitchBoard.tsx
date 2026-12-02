@@ -12,6 +12,7 @@ import "./daily-pitch.css";
 import "./editorial-pitch.css";
 
 import { isDailyBoard, type BoardPlayer, type BoardFixture, type DailyBoard } from "./daily-board-data";
+import { refreshedBoardPhotos, savedFootballPhoto } from "./board-portraits";
 // Reuse identical locale formatters across players, filters and clock ticks.
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
 const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -35,9 +36,10 @@ function openSection(id: string) {
 }
 
 function Portrait({ player }: { player: BoardPlayer }) {
-  const [failed, setFailed] = useState(false);
-  const photo = player.photoUrl?.match(/^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/);
-  return photo && !failed ? <Image unoptimized src={player.photoUrl!} alt="" width={42} height={42} className="ip-photo" onError={() => setFailed(true)} /> : <span className="ip-shirt" aria-hidden="true">{player.number ?? ""}</span>;
+  const [failed, setFailed] = useState<string | null>(null);
+  const photo = player.photoUrl;
+  const valid = savedFootballPhoto(photo) || /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(photo ?? "");
+  return photo && valid && failed !== photo ? <Image unoptimized src={photo} alt="" width={42} height={42} className="ip-photo" onError={() => setFailed(photo)} /> : <span className="ip-shirt" aria-hidden="true">{player.number ?? ""}</span>;
 }
 
 function ClubBadge({ name, path, league }: { name: string; path?: string; league: string }) {
@@ -127,7 +129,8 @@ export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, high
         if (!response.ok) throw new Error("Snapshot unavailable");
         const data: unknown = await response.json();
         if (!isDailyBoard(data)) throw new Error("Invalid snapshot");
-        if (alive) { setBoard(previous => Date.parse(data.generatedAt ?? "") >= Date.parse(previous.generatedAt ?? "1970-01-01") ? data : previous); setRefreshFailed(false); }
+        const refreshed = await refreshedBoardPhotos(data);
+        if (alive) { setBoard(previous => Date.parse(refreshed.generatedAt ?? "") >= Date.parse(previous.generatedAt ?? "1970-01-01") ? refreshed : previous); setRefreshFailed(false); }
       } catch { if (alive) setRefreshFailed(true); } finally { busy = false; }
     }
     const tick = setInterval(() => setNow(Date.now()), 30_000);

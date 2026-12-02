@@ -4,7 +4,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = path.resolve(__dirname, '../..');
 const fixture = require('./fixtures/penalty-portrait-elversberg.json');
 
-function harness({ archived = false, fail = false } = {}) {
+function harness({ archived = false, fail = false, savedSquads = true } = {}) {
   const modules = new Map(); let fetches = 0;
   const cached = fn => { const entries = new Map(); return (...args) => {
     const key = JSON.stringify(args);
@@ -18,6 +18,7 @@ function harness({ archived = false, fail = false } = {}) {
     const module = { exports: {} }; modules.set(file, module);
     const req = id => {
       if (id === 'server-only') return {};
+      if (id === '../data/football-squad-portraits.json' && !savedSquads) return [];
       if (id === 'next/cache') return { unstable_cache: cached };
       if (id === '@/lib/club-penalty-takers') return { getClubPenaltyTeam: async (league, club) => league === 'bundesliga' && club === 'sv-elversberg' ? { team: 'SV Elversberg', isArchived: archived, verifiedNames: ['Noel Futkeu', 'Lukas Petkov'] } : undefined };
       return load(id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id));
@@ -36,7 +37,7 @@ function harness({ archived = false, fail = false } = {}) {
 }
 
 test('new editorial takers resolve from their actual club and share one cached squad fetch', async () => {
-  const h = harness();
+  const h = harness({ savedSquads: false });
   for (const player of ['noelfutkeu', 'lukaspetkov', 'noelfutkeu']) {
     const response = await h.get({ player });
     assert.equal(response.status, 307);
@@ -53,7 +54,7 @@ test('unknown or archived takers cannot trigger external lookups', async () => {
   const old = harness({ archived: true }); assert.equal((await old.get()).status, 404); assert.equal(old.fetches(), 0);
 });
 test('outages retry and ambiguous or surname-only identities are not guessed', async () => {
-  const outage = harness({ fail: true });
+  const outage = harness({ fail: true, savedSquads: false });
   assert.equal((await outage.get()).status, 503);
   assert.equal((await outage.get()).headers.get('retry-after'), '300');
   assert.equal(outage.fetches(), 2);

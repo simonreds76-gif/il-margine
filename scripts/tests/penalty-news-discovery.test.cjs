@@ -16,6 +16,7 @@ function load(file, imports = {}) {
 }
 const helpers = load('src/lib/penalty-news.ts');
 const portraits = load('src/lib/local-football-portrait.ts', {
+  '../data/football-squad-portraits.json': require('../../src/data/football-squad-portraits.json'),
   '../data/football-player-portraits.json': require('../../src/data/football-player-portraits.json'),
   './football-club-names': load('src/lib/football-club-names.ts'),
   './player-name-matching': load('src/lib/player-name-matching.ts'),
