@@ -263,6 +263,9 @@ def collect(old, manifest, state, now, api):
                     raise
                 time.sleep(2 ** attempt)
     fixtures = legacy.calendar(config, now, force=True, fetcher=calendar_fetch)
+    if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
+        from football_feed_fixtures import reconcile_results
+        fixtures = reconcile_results(fixtures, aliases, old["teams"], now)
     end = now - timedelta(hours=6)
     base = max(FORWARD_START - timedelta(days=7), min(now - timedelta(days=14), legacy.dt(manifest['through'] + 'T00:00:00Z')))
     if end - base > timedelta(days=35):

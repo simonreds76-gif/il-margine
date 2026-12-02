@@ -5,6 +5,7 @@ league matches with shot-level evidence are published. Failed sources preserve
 the last validated articles and return a failing exit code for the operator.
 """
 import argparse
+import os
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import gzip
@@ -243,6 +244,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.days <= 8:
         parser.error("Use a bounded 1–8 day window")
+    if os.environ.get("FOOTBALL_SHARED_FEED") == "1" and not args.offline:
+        from football_feed_news import capture
+        capture(sys.modules[__name__], args)
+        return
     now = datetime.now(timezone.utc).isoformat()
     checkpoint = read(args.checkpoint, {'schemaVersion': 1, 'matches': {}}) if args.checkpoint else {'schemaVersion': 1, 'matches': {}}
     records = checkpoint['matches']
