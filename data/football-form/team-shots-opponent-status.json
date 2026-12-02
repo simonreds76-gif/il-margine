@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T05:53:29Z",
+  "generated_at": "2026-12-02T07:17:07Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -19,11 +19,11 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 40,
+    "scored_rows": 48,
     "scored_fixtures": 10,
-    "explanation": "20 fresh paired contracts; 40 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=16, stale_price=64. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 35 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "explanation": "24 fresh paired contracts; 48 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=16, stale_price=64. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 35 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
-  "settled_this_run": 3,
+  "settled_this_run": 0,
   "result_source": {
     "bundesliga": {
       "football_data_latest": "2026-11-29",
@@ -139,8 +139,8 @@
   "age_days": 80,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-02T05:53:29.005004+00:00",
-    "base_sha256": "e99236f09cc56730d2a49ff74d7d4b1e38b821f696d4cd74671f0bee416da1d8",
+    "generated_at": "2026-12-02T07:17:07.014479+00:00",
+    "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44372,
     "prediction_rows": 44366,

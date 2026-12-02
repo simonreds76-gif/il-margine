@@ -11,7 +11,7 @@
       "events_with_save_markets": 10,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 92
+      "unnamed_or_team_lines": 91
     },
     "Paddy Power": {
       "events_with_any_market": 10,
@@ -50,7 +50,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "deferred": [],
@@ -59,7 +59,7 @@
       "current_quotes": 171,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 13,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 10,
@@ -69,22 +69,22 @@
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221432": "2026-12-02T05:52:09Z",
-    "72221434": "2026-12-02T05:52:09Z",
-    "72221436": "2026-12-02T05:52:09Z",
-    "72221442": "2026-12-02T05:52:09Z",
-    "72221446": "2026-12-02T05:52:09Z",
-    "72221448": "2026-12-02T05:52:09Z",
-    "72221450": "2026-12-02T05:52:09Z",
-    "72221452": "2026-12-02T05:52:09Z",
-    "72478918": "2026-12-02T05:52:09Z",
-    "72478922": "2026-12-02T05:52:09Z"
+    "72221432": "2026-12-02T07:16:13Z",
+    "72221434": "2026-12-02T07:16:13Z",
+    "72221436": "2026-12-02T07:16:13Z",
+    "72221442": "2026-12-02T07:16:13Z",
+    "72221446": "2026-12-02T07:16:13Z",
+    "72221448": "2026-12-02T07:16:13Z",
+    "72221450": "2026-12-02T07:16:13Z",
+    "72221452": "2026-12-02T07:16:13Z",
+    "72478918": "2026-12-02T07:16:13Z",
+    "72478922": "2026-12-02T07:16:13Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 10,
   "events_supported": 10,
   "events_with_lines": 10,
-  "generated_at": "2026-12-02T05:52:09Z",
+  "generated_at": "2026-12-02T07:16:13Z",
   "keeper_display_coverage": {
     "fixtures": {
       "72221432": "browser_unavailable_after_three_pages",
@@ -124,7 +124,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 363,
+  "market_inventory_rows_added": 362,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -163,8 +163,9 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 798,
-      "unmatched_or_unsupported_fixture": 393
+      "fixture_not_eligible": 811,
+      "stale_or_missing_market_poll": 1,
+      "unmatched_or_unsupported_fixture": 404
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
@@ -172,7 +173,7 @@
         "away": "Real Madrid",
         "event_id": "72478922",
         "home": "Real Sociedad San Sebastian",
-        "market_polled_at": "2026-12-02T05:49:47.26396516Z",
+        "market_polled_at": "2026-12-02T07:15:46.982264322Z",
         "quote_count": 0,
         "source_event_id": "204738889",
         "source_site": "com",
@@ -185,7 +186,7 @@
         "away": "Crystal Palace",
         "event_id": "72221442",
         "home": "Chelsea FC",
-        "market_polled_at": "2026-12-02T05:49:44.937178656Z",
+        "market_polled_at": "2026-12-02T07:15:04.447371234Z",
         "quote_count": 0,
         "source_event_id": "204331165",
         "source_site": "com",
@@ -198,7 +199,7 @@
         "away": "Nottingham Forest",
         "event_id": "72221446",
         "home": "Hull City",
-        "market_polled_at": "2026-12-02T05:49:42.1583252Z",
+        "market_polled_at": "2026-12-02T07:15:04.300531668Z",
         "quote_count": 0,
         "source_event_id": "204331172",
         "source_site": "com",
@@ -211,7 +212,7 @@
         "away": "Sunderland AFC",
         "event_id": "72221448",
         "home": "Liverpool FC",
-        "market_polled_at": "2026-12-02T05:49:42.46718965Z",
+        "market_polled_at": "2026-12-02T07:09:04.778649664Z",
         "quote_count": 0,
         "source_event_id": "204331174",
         "source_site": "com",
@@ -224,7 +225,7 @@
         "away": "Leeds United",
         "event_id": "72221450",
         "home": "Manchester City",
-        "market_polled_at": "2026-12-02T05:49:45.755043264Z",
+        "market_polled_at": "2026-12-02T07:15:05.243219695Z",
         "quote_count": 0,
         "source_event_id": "204331176",
         "source_site": "com",
@@ -237,7 +238,7 @@
         "away": "Everton FC",
         "event_id": "72221432",
         "home": "Aston Villa",
-        "market_polled_at": "2026-12-02T05:49:43.112554037Z",
+        "market_polled_at": "2026-12-02T07:15:06.262037331Z",
         "quote_count": 0,
         "source_event_id": "204331178",
         "source_site": "com",
@@ -250,7 +251,7 @@
         "away": "Brighton & Hove Albion",
         "event_id": "72221434",
         "home": "AFC Bournemouth",
-        "market_polled_at": "2026-12-02T05:49:43.909476669Z",
+        "market_polled_at": "2026-12-02T07:15:06.182717852Z",
         "quote_count": 0,
         "source_event_id": "204331181",
         "source_site": "com",
@@ -263,7 +264,7 @@
         "away": "Arsenal FC",
         "event_id": "72221436",
         "home": "Brentford FC",
-        "market_polled_at": "2026-12-02T05:49:43.758830754Z",
+        "market_polled_at": "2026-12-02T07:15:06.605479848Z",
         "quote_count": 0,
         "source_event_id": "204331183",
         "source_site": "com",
@@ -276,7 +277,7 @@
         "away": "Manchester United",
         "event_id": "72221452",
         "home": "Newcastle United",
-        "market_polled_at": "2026-12-02T05:49:44.044017455Z",
+        "market_polled_at": "2026-12-02T07:15:07.061301255Z",
         "quote_count": 0,
         "source_event_id": "204331186",
         "source_site": "com",
@@ -289,7 +290,7 @@
         "away": "Atletico Madrid",
         "event_id": "72478918",
         "home": "FC Barcelona",
-        "market_polled_at": "2026-12-02T05:49:47.623947705Z",
+        "market_polled_at": "2026-12-02T07:15:11.169304419Z",
         "quote_count": 0,
         "source_event_id": "204738893",
         "source_site": "com",
@@ -388,9 +389,9 @@
       "verified_quotes": 0,
       "version": "moviodds_gk_atomic_v1"
     },
-    "market_count": 10,
-    "quote_count": 700,
-    "received_at": "2026-12-02T05:52:14.779796+00:00",
+    "market_count": 9,
+    "quote_count": 630,
+    "received_at": "2026-12-02T07:16:16.981715+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -400,8 +401,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 92,
-  "rows_observed": 92,
+  "rows_added": 91,
+  "rows_observed": 91,
   "selected_events": [
     {
       "away": "Real Madrid",
