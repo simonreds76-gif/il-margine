@@ -16,6 +16,8 @@ jobs:
   accumulate:
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -29,14 +31,8 @@ jobs:
       - name: Install HTTP dependency
         run: pip install requests
 
-      - name: Accumulate deterministic FotMob agreement sample
-        run: |
-          python scripts/fouls-fotmob-definition-agreement.py \
-            --dates-per-league 1 \
-            --target-team-values 200 \
-            --target-within-one-pct 97 \
-            --allow-empty
-          python scripts/fouls-definition-agreement.py --allow-empty
+      - name: Evaluate saved agreement evidence
+        run: python scripts/fouls-definition-agreement.py --allow-empty
 
       - name: Probe configured Bet365 foul-market feed
         if: github.event_name == 'workflow_dispatch'
@@ -55,9 +51,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add \
-            data/football-form/team-fouls-fotmob-agreement.csv \
-            data/football-form/team-fouls-fotmob-agreement.json \
-            data/football-form/team-fouls-fotmob-agreement.md \
             data/football-form/team-fouls-definition-agreement.json \
             data/football-form/team-fouls-definition-agreement.md
           if [ -f data/football-form/football-foul-market-probe.json ]; then
@@ -66,7 +59,7 @@ jobs:
               data/football-form/football-foul-market-probe.md
           fi
           if git diff --cached --quiet; then
-            echo "FotMob agreement target already passed or no new comparable rows."
+            echo "No new comparable rows."
             exit 0
           fi
           git commit -m "chore: accumulate team fouls source agreement"

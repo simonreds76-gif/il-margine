@@ -16,6 +16,8 @@ jobs:
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -41,7 +43,7 @@ jobs:
           if [ -n "${{ secrets.API_FOOTBALL_KEY }}" ]; then
             echo "API_FOOTBALL_KEY=${{ secrets.API_FOOTBALL_KEY }}" >> .env.local
           else
-            echo "::warning::API_FOOTBALL_KEY not configured; results snapshot fallback coverage is reduced when Football-Data is stale and FotMob misses fixtures."
+            echo "::warning::API_FOOTBALL_KEY not configured; results snapshot fallback coverage is reduced when the primary results are delayed."
           fi
           if [ -n "${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" ]; then
             echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" >> .env.local

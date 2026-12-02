@@ -41,6 +41,8 @@ jobs:
     if: github.event.inputs.keeper_probe_only != 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - name: Seasonal gate
         id: season
         shell: bash
@@ -124,7 +126,7 @@ jobs:
           # Understat supplements. Individual lanes fail closed on missing
           # registered inputs; generic offseason league staleness is reported.
           python scripts/build-football-form-layer.py
-          python scripts/refresh-football-count-inputs.py --refresh --max-matches 30 --max-requests 75
+          python scripts/refresh-football-count-inputs.py
           if [ -n "${API_FOOTBALL_KEY:-}" ]; then
             # Free access is date-limited. Accumulate recent results prospectively;
             # historical backfills stay available as an explicit CLI operation.
@@ -133,7 +135,6 @@ jobs:
             echo "::warning::API_FOOTBALL_KEY is missing; API-Football count archive skipped."
           fi
           python scripts/api-football-source-agreement.py --allow-empty
-          python scripts/fouls-fotmob-definition-agreement.py --dates-per-league 1 --allow-empty
           python scripts/fouls-definition-agreement.py --allow-empty
 
       - name: Capture paired market prices
@@ -366,6 +367,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -399,6 +402,8 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights

@@ -11,8 +11,8 @@ on:
       - 'scripts/football_feed_consumers.py'
       - 'scripts/soccer_data_feed.py'
       - 'scripts/tests/test_penalty_*.py'
-      - '.github/workflows/penalty-evidence-regression.yml'
-      - '.github/workflows/goalscorer-hot-live*.yml'
+      - '.github/workflows/**'
+      - 'scripts/tests/test_retired_football_source.py'
 
 permissions:
   contents: read
@@ -22,10 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
           sparse-checkout: |
+            /.github/workflows/
+            scripts/tests/test_retired_football_source.py
             scripts/penalty_review_hot.py
             scripts/penalty_scan_clock.py
             scripts/penalty_weekly.py
@@ -45,3 +49,14 @@ jobs:
         env:
           PYTHONPATH: scripts
         run: python3 -B -m unittest discover -s scripts/tests -p 'test_penalty_*.py'
+
+      - name: Verify the football workflow source policy
+        run: python3 -B -m unittest discover -s scripts/tests -p test_retired_football_source.py
+      - name: Verify the runner cannot resolve the retired service externally
+        run: |
+          python3 - <<'PY'
+          import socket
+          for host in ("fotmob.com", "www.fotmob.com", "images.fotmob.com"):
+              addresses = {item[4][0] for item in socket.getaddrinfo(host,443)}
+              assert addresses == {"0.0.0.0"}, (host,addresses)
+          PY
