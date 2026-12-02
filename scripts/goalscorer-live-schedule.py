@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import csv
 import glob
 import json
@@ -43,7 +44,7 @@ class FixtureWindow:
     minutes_to_kickoff: int
     home_team: str
     away_team: str
-    match_id: int | None
+    match_id: int | str | None
     already_confirmed: bool = False
 
 
@@ -198,15 +199,17 @@ def _read_json(path: Path) -> dict[str, Any] | None:
         return None
 
 
-def _confirmed_match_ids(lineups_path: Path) -> set[int]:
+def _confirmed_match_ids(lineups_path: Path) -> set[int | str]:
     payload = _read_json(lineups_path)
     fixtures = payload.get("fixtures", []) if isinstance(payload, dict) else []
-    confirmed: set[int] = set()
+    confirmed: set[int | str] = set()
     for fixture in fixtures:
         if not isinstance(fixture, dict):
             continue
         if str(fixture.get("lineup_type") or "").strip().lower() != "standard":
             continue
+        if fixture.get("fixture_id"):
+            confirmed.add(fixture["fixture_id"])
         match_id = fixture.get("fotmob_match_id")
         try:
             confirmed.add(int(match_id))
@@ -265,7 +268,11 @@ def main() -> int:
     }
     completed_fixtures: list[dict[str, Any]] = []
     for date_str in _fotmob_dates(now_utc, args.lookahead_hours):
-        payload = fetch_daily_payload(date_str)
+        if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
+            from football_feed_fixtures import planner_board
+            payload = planner_board(date_str, requested_leagues)
+        else:
+            payload = fetch_daily_payload(date_str)
         for league in payload.get("leagues", []):
             league_id = league.get("id")
             league_key = league_ids.get(league_id)
@@ -275,7 +282,7 @@ def main() -> int:
                 kickoff_utc = _parse_kickoff(match)
                 if kickoff_utc is None or kickoff_utc > lookahead_limit:
                     continue
-                match_id = int(match.get("id")) if match.get("id") else None
+                match_id = match.get("fixture_id") or (int(match["id"]) if match.get("id") else None)
                 home_name = str(match.get("home", {}).get("name") or "").strip()
                 away_name = str(match.get("away", {}).get("name") or "").strip()
                 tracked_signal = _fixture_key(kickoff_utc.date().isoformat(), home_name, away_name) in tracked_signals.get(league_key, set())
@@ -295,7 +302,7 @@ def main() -> int:
                             }
                         )
                     continue
-                already_confirmed = bool(match_id and match_id in confirmed_by_league.get(league_key, set()))
+                already_confirmed = bool((match.get("fixture_id") or match_id) in confirmed_by_league.get(league_key, set()))
                 tier = _effective_fixture_tier(
                     now_utc,
                     kickoff_utc,

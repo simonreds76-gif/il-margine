@@ -17,6 +17,8 @@ logic in the pricing pipeline.
 from __future__ import annotations
 
 import argparse
+import sys
+import os
 import csv
 import json
 import re
@@ -502,6 +504,10 @@ def main() -> None:
 
     team_key_func = _team_key_func()
     roster_by_team = _load_understat_rosters(Path(args.player_log), team_key_func)
+    if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
+        from football_feed_fixtures import fixture_output
+        fixture_output(sys.modules[__name__], args, roster_by_team, team_key_func)
+        return
 
     print("\n" + "=" * 64)
     print("  IL MARGINE - FotMob Confirmed Lineups")
