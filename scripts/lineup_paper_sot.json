@@ -1,0 +1,32 @@
+{
+  "columns": [
+    "home",
+    "Ligue 1",
+    "Premier League",
+    "Serie A",
+    "attack_shots",
+    "allowed_shots",
+    "attack_sot",
+    "allowed_sot"
+  ],
+  "intercept": -2.0261682572285173,
+  "coefficients": [
+    0.21563432357664736,
+    0.01658752409985409,
+    -0.08471408574568873,
+    -0.07793310891039162,
+    0.7626689923712302,
+    0.3862085186198416,
+    0.08547042845006358,
+    0.2462901815023335
+  ],
+  "leagues": [
+    "La Liga",
+    "Ligue 1",
+    "Premier League",
+    "Serie A"
+  ],
+  "training_matches": 695,
+  "parity_team_forecasts": 1242,
+  "max_parity_error": 1.4210854715202004e-14
+}
