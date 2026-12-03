@@ -221,7 +221,7 @@ jobs:
       startsWith(inputs.scheduled_slot_utc, '2026-12-12T') || startsWith(inputs.scheduled_slot_utc, '2026-12-13T') ||
       startsWith(inputs.scheduled_slot_utc, '2026-12-14T') || startsWith(inputs.scheduled_slot_utc, '2026-12-15T') ||
       startsWith(inputs.scheduled_slot_utc, '2026-12-16T'))) ||
-      (github.ref == 'refs/heads/codex/private-desk-coverage-pilot-20261203' &&
+      (github.ref == 'refs/heads/codex/private-desk-coverage-pilot-books-20261203' &&
       (inputs.scheduled_slot_utc == 'comparison-probe' || startsWith(inputs.scheduled_slot_utc, 'comparison-slot-'))))
     runs-on: ubuntu-latest
     permissions: {}
@@ -234,7 +234,7 @@ jobs:
         env:
           STORE: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           STORAGE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          DIGEST: 52af41e520c3ccfaf801f9f3e636b735a0921dec244039fd7f3c4f2dd84187c5
+          DIGEST: 6af130fcd98185604a21653bae7fa1e00659bd9eeac83bcfb6c3b0f975a13d53
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, urllib.request
