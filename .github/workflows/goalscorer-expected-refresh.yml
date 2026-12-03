@@ -36,6 +36,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  match-evidence:
+    if: github.event_name == 'schedule'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/private-football-match-evidence.yml
+    secrets:
+      FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   fixtures:
     if: github.event_name != 'workflow_dispatch' || (!inputs.team_context_rehearsal && !inputs.team_context_cache_only)
     runs-on: ubuntu-latest
@@ -56,6 +65,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
@@ -70,6 +81,7 @@ jobs:
         env:
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -109,6 +121,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/published_team_context_job.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
@@ -203,6 +217,7 @@ jobs:
         env:
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

@@ -47,6 +47,8 @@ jobs:
             /scripts/football_settlement_job.py
             /scripts/football_settlement_evidence.py
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/football_feed_consumers.py
             /scripts/tests/test_football_settlement_evidence.py
 
@@ -61,8 +63,8 @@ jobs:
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
         run: |
           python -m unittest discover -s .football-feed/scripts/tests -p test_football_settlement_evidence.py
-          python .football-feed/scripts/football_settlement_job.py keeper --preview
-          python .football-feed/scripts/football_settlement_job.py goalscorer --preview
+          FOOTBALL_HOSTED_MATCH_EVIDENCE=1 python .football-feed/scripts/football_settlement_job.py keeper --preview
+          FOOTBALL_HOSTED_MATCH_EVIDENCE=1 python .football-feed/scripts/football_settlement_job.py goalscorer --preview
   settle:
     if: inputs.preview_only != true
     runs-on: ubuntu-latest
@@ -114,11 +116,14 @@ jobs:
             /scripts/football_settlement_job.py
             /scripts/football_settlement_evidence.py
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/football_feed_consumers.py
             /scripts/tests/test_football_settlement_evidence.py
 
       - name: Settle verified goalscorer tickets and flag overdue cases
         env:
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

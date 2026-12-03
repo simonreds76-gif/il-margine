@@ -1,5 +1,5 @@
 name: Goalscorer Hot Live Poll
-run-name: ${{ inputs.reason || 'Goalscorer Hot Live Poll' }}
+run-name: ${{ inputs.evidence_only && 'Private match evidence rehearsal' || inputs.reason || 'Goalscorer Hot Live Poll' }}
 
 on:
   schedule:
@@ -17,16 +17,41 @@ on:
         description: "Recover penalty reviews without refreshing any model prices"
         type: boolean
         default: false
+      evidence_only:
+        description: Collect private match evidence without publishing or settling
+        type: boolean
+        default: false
+      from_date:
+        description: Optional recent matchday start (UTC)
+        type: string
+      to_date:
+        description: Optional recent matchday end (UTC)
+        type: string
+      league:
+        description: Optional competition for a bounded matchday replay
+        type: string
 
 permissions:
   contents: write
 
-concurrency:
-  group: golden-with-speed-insights-branch-writes
-  cancel-in-progress: false
-
 jobs:
+  match-evidence:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/private-football-match-evidence.yml
+    with:
+      from_date: ${{ inputs.from_date || '' }}
+      to_date: ${{ inputs.to_date || '' }}
+      league: ${{ inputs.league || '' }}
+    secrets:
+      FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   live-poll:
+    if: github.event_name != 'workflow_dispatch' || !inputs.evidence_only
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -46,6 +71,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/published_team_context_job.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
@@ -98,11 +125,12 @@ jobs:
         continue-on-error: true
         if: always() && !cancelled()
         env:
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
-          cp .football-feed/scripts/{football_feed_consumers,soccer_data_feed}.py .penalty-hot-tools/scripts/
+          cp .football-feed/scripts/{football_feed_consumers,soccer_data_feed,hosted_match_store,hosted_match_consumers}.py .penalty-hot-tools/scripts/
           python -B -m unittest discover -s .penalty-hot-tools/scripts/tests -p 'test_penalty_*.py'
           python .penalty-hot-tools/scripts/penalty_review_hot.py
 
@@ -158,6 +186,7 @@ jobs:
         env:
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

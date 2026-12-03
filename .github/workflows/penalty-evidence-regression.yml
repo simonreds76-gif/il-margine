@@ -40,6 +40,8 @@ jobs:
             scripts/penalty_match_reports.py
             scripts/football_feed_consumers.py
             scripts/soccer_data_feed.py
+            scripts/hosted_match_store.py
+            scripts/hosted_match_consumers.py
             scripts/tests/test_penalty_match_reports.py
             scripts/tests/test_penalty_review_hot.py
             scripts/tests/test_penalty_scan_clock.py

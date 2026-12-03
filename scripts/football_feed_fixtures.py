@@ -5,6 +5,7 @@ from pathlib import Path
 
 from football_feed_consumers import game_id, scheduled
 from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm
+from hosted_match_consumers import atlas_agrees, fixture_lineup, lineup_horizon
 
 @lru_cache(maxsize=1)
 def shared():
@@ -42,10 +43,10 @@ def fixture_output(legacy, args, roster, team_key):
     for row in fixtures:
         f = by_id[row["fixture_id"]]
         until = dt(f["utc_date"]) - feed.clock()
-        if row["lineup_type"] == "standard" or not -timedelta(minutes=15) < until <= timedelta(minutes=75):
+        if row["lineup_type"] == "standard" or not -timedelta(minutes=15) < until <= lineup_horizon():
             continue
         try:
-            packet = feed.read("matches/" + f["id"] + "/lineups",ttl=timedelta(minutes=30))["body"]["data"]
+            packet = fixture_lineup(feed, league, f)
             if packet.get("match_id") != f["id"]:
                 raise Pending("Lineup fixture mismatch")
             confirmed = packet.get("confirmed") is True and packet.get("type") in {"confirmed","official","played","starting"}
@@ -84,6 +85,9 @@ def reconcile_results(existing, aliases, canonical, now, feed=None):
         rows,_ = feed.calendar(league)
         for f in rows:
             if f["status"] != "finished":
+                continue
+            if not atlas_agrees(feed,league,f):
+                print("A completed fixture has conflicting final scores; retained for verification.")
                 continue
             score = f.get("score") or {}
             if score.get("went_to_extra_time") or score.get("went_to_penalties"):
