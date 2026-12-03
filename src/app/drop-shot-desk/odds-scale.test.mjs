@@ -1,6 +1,47 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { oddsHeightFraction, oddsHistoryWindow } from "./odds-scale.ts";
+import { oddsHeightFraction, oddsHistoryWindow, priceAxis } from "./odds-scale.ts";
+import { publicMove } from "./public-view.ts";
+
+test("every tour and market uses a linear decimal scale with room for small changes and drift", () => {
+  for (const odds of [[2.06, 1.781, 1.925], [2.51,2.36], [1.581,1.555], [1.001,1.007],
+    [1,500], [40,80,118], [1.2,1.2], [22.5,25], [5.12,1.32,8.9]]) {
+    for (const mode of ["odds", "chance", "full"]) {
+      const axis = priceAxis(odds, mode);
+      assert.ok(odds.every(o => axis.fraction(o) >= -1e-9 && axis.fraction(o) <= 1 + 1e-9));
+      assert.ok(axis.ticks.length >= 4);
+      assert.equal(new Set(axis.ticks.map(t => t.label)).size, axis.ticks.length);
+      for (const tick of axis.ticks) {
+        if (mode === "odds") assert.ok(Math.abs(axis.fraction(Number(tick.label)) - tick.position) < 1e-9);
+      }
+      if (mode === "odds") {
+        const mid = (odds[0] + odds[1]) / 2;
+        assert.ok(Math.abs(axis.fraction(mid) - (axis.fraction(odds[0]) + axis.fraction(odds[1])) / 2) < 1e-9);
+      }
+    }
+  }
+  const height = (a,b) => { const axis = priceAxis([a,b]); return 240 * (axis.fraction(b) - axis.fraction(a)); };
+  assert.ok(height(2.06,1.781) > 40 && height(2.06,1.781) < 70);
+  assert.ok(height(1.581,1.555) > 0 && height(1.581,1.555) < 12);
+  assert.ok(height(2.51,2.36) > 9 && height(2.51,2.36) < 25);
+  for (const first of [1.02, 1.58, 2.51, 15, 51]) {
+    assert.deepEqual(priceAxis([first]).ticks, priceAxis([first, first * 1.015, first * 1.025]).ticks);
+  }
+});
+
+test("public chart preserves a long plateau, successive drops, a missing hour and a reversal", () => {
+  const start = Date.parse("2026-12-03T01:22:14Z");
+  const prices = [...Array(18).fill(2.06), 1.98, 1.781, 1.83, 1.925, 1.925];
+  const quotes = prices.map((price, i) => ({
+    time: new Date(start + (i * 15 + (i >= 20 ? 45 : 0)) * 60000).toISOString(),
+    price, other: 1.5, gap: i === 20,
+  }));
+  const published = publicMove({before: quotes[0].time, after: quotes[19].time, quotes});
+  const times = published.quotes.map(q => q.time);
+  for (const i of [0,17,18,19,20,21,22]) assert.ok(times.includes(quotes[i].time));
+  assert.deepEqual(published.quotes.filter(q => q.gap).map(q => q.time), [quotes[20].time]);
+  assert.ok(published.quotes.every(q => !("other" in q)));
+});
 
 test("the full-scale odds chart gives the same height per point at every price", () => {
   for (const [earlier, detected, percent] of [[2.51, 2.36, 2.53224], [1.581, 1.555, 1.0576], [2, 1.25, 30], [2, 4, -25]]) {

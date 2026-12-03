@@ -5,7 +5,7 @@ import type { KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import styles from "./board.module.css";
 import { DeskIcon, marketIcon } from "./DeskIcon";
 import { marketName, pointsText } from "./DeskParts";
-import { oddsHeightFraction, oddsHistoryWindow } from "./odds-scale";
+import { oddsHistoryWindow, priceAxis, type AxisMode } from "./odds-scale";
 import { amountText, displayedLimit, delta, outcomeLabel, outcomeOf, paper, price, slug, units, utcClock, utcDate, utcStamp } from "./desk";
 import type { DeskMove } from "./desk";
 import type { LimitRun } from "./types";
@@ -47,6 +47,7 @@ type Model = {
   pts: Pt[]; first: number; last: number; full: [number, number];
   tB: number; tA: number; tS: number; toStart: boolean; iB: number; iA: number; iL: number; multiDay: boolean;
   lim: Limits | null;
+  axes: Record<AxisMode, ReturnType<typeof priceAxis>>;
   oddsWindow: ReturnType<typeof oddsHistoryWindow>;
 };
 /** G is the left edge the gutter labels may reach; strip, when present, is the limit band under the plot. */
@@ -89,7 +90,7 @@ function buildLimits(m: DeskMove, oddsFirst: number, oddsLast: number): Limits |
   const runs: Span[] = [];
   for (const r of raw) {
     const t0 = Date.parse(r.start), end = Date.parse(r.end);
-    if (!Number.isFinite(t0) || typeof r.amount !== "number" || !Number.isFinite(r.amount)) continue;
+    if (!Number.isFinite(t0) || typeof r.amount !== "number" || !Number.isFinite(r.amount) || r.amount < 0) continue;
     const t1 = Number.isFinite(end) && end > t0 ? end : t0;
     const code = typeof r.currency === "string" ? r.currency.trim().toUpperCase() : "";
     // Where the source names no currency, USD is assumed (and said so under the chart).
@@ -165,11 +166,12 @@ function buildModel(m: DeskMove): Model {
   const toStart = hi > lo && Number.isFinite(tS) && tS > hi && tS - hi <= 0.5 * (hi - lo);
   const full: [number, number] = toStart ? [lo, tS] : hi > lo ? [lo, hi] : [lo - 30 * MIN, lo + 30 * MIN];
   const oddsWindow = pts.length > 1 ? oddsHistoryWindow(first, last, full) : null;
-  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim, oddsWindow };
+  const prices = [...pts.map(p => p.price), m.old, m.new];
+  const axes = {odds: priceAxis(prices), chance: priceAxis(prices, "chance"), full: priceAxis(prices, "full")};
+  return { pts, first, last, full, tB, tA, tS, toStart, iB: find(tB), iA: find(tA), iL: pts.length - 1, multiDay: utcDate(full[0]) !== utcDate(full[1]), lim, oddsWindow, axes };
 }
 
-/** Time zoom keeps the full history's probability scale. Tick labels show decimal odds. */
-function layout(model: Model, view: [number, number], g: Geo) {
+function layout(model: Model, view: [number, number], g: Geo, mode: AxisMode) {
   const { pts } = model;
   const t0 = view[0], t1 = view[1];
   const span = Math.max(1, t1 - t0);
@@ -182,13 +184,16 @@ function layout(model: Model, view: [number, number], g: Geo) {
   const visible = pts.filter(p => inView(p.t)).length;
   const padY = 18 * g.s;
   const plotHeight = Math.max(1, g.B - g.T - 2 * padY);
-  const y = (p: number) => g.T + padY + oddsHeightFraction(p) * plotHeight;
-  const yTicks = [10, 4, 2, 4 / 3, 1];
+  const axis = model.axes[mode];
+  const y = (p: number) => g.T + padY + axis.fraction(p) * plotHeight;
+  const yTicks = axis.ticks.map(tick => ({...tick, y: g.T + padY + tick.position * plotHeight}));
 
-  const maxX = Math.max(2, Math.floor((g.R - g.L) / (84 * g.s)));
-  const stepX = X_STEPS.find(step => span / step <= maxX) ?? X_STEPS[X_STEPS.length - 1];
-  const xTicks: number[] = [];
+  const stepX = X_STEPS.find(step => step * inner / span >= 51 * g.s) ?? Math.ceil(span / 4 / HOUR) * HOUR;
+  let xTicks: number[] = [];
   for (let t = Math.ceil(t0 / stepX) * stepX; t <= t1 && xTicks.length < 40; t += stepX) xTicks.push(t);
+  // A long rounded step can leave just one label on a phone. Axis labels are clock
+  // coordinates, so endpoints and elapsed midpoint are valid even without a capture.
+  if (xTicks.length < 3) xTicks = [t0, t0 + span / 2, t1];
 
   return { t0, t1, x, y, tAt, inView, visible, yTicks, xTicks, stepX };
 }
@@ -220,8 +225,8 @@ function keyMark(kind: KeyKind, cx: number, cy: number, s: number): ReactNode {
       fill="none" stroke={C.mute} strokeWidth={1.4 * s} />
   </>;
   if (kind === "limit") return <>
-    <path d={`M${cx - 1 * s} ${cy + 4 * s}V${cy - 4 * s}`} fill="none" stroke={C.mute} strokeWidth={1.2 * s} />
-    <path d={`M${cx - 8 * s} ${cy + 4 * s}H${cx - 1 * s}M${cx - 1 * s} ${cy - 4 * s}H${cx + 8 * s}`} fill="none" stroke={C.text} strokeWidth={2 * s} />
+    <path d={`M${cx - 1 * s} ${cy + 4 * s}V${cy - 4 * s}`} fill="none" stroke={C.amber} strokeWidth={1.2 * s} />
+    <path d={`M${cx - 8 * s} ${cy + 4 * s}H${cx - 1 * s}M${cx - 1 * s} ${cy - 4 * s}H${cx + 8 * s}`} fill="none" stroke={C.amber} strokeWidth={2 * s} />
   </>;
   if (kind === "rise" || kind === "fall") return tri(kind === "rise", cx, cy, 1.5 * s);
   return mark(kind, cx, cy, s);
@@ -273,17 +278,18 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
   const xA = hasA ? x(tA) : NaN, xB = hasB ? x(tB) : NaN;
   const bandOn = pair && !moveBroken && tA >= lay.t0 && tB <= lay.t1;
 
-  const edgeOnly = lay.xTicks.length < 2;
   const dayStep = lay.stepX >= 1440 * MIN;
+  const timeLabel = (t: number) => dayStep ? utcDate(t) : utcClock(t, lay.t1 - lay.t0 < 2 * MIN);
   const hover = active !== null && pts[active] && inView(pts[active].t) ? pts[active] : null;
 
   // Scheduled start: the solid axis-coloured line the original charts end on. Clock ticks that would run into its label give way.
   const tS = model.tS;
   const startOn = Number.isFinite(tS) && inView(tS);
   const xS = startOn ? x(tS) : NaN;
-  const nearStart = (px: number) => startOn && Math.abs(px - xS) < (small ? 62 : 100) * s;
-  const startAnchor = !startOn ? "middle" : xS > R - 60 * s ? "end" : xS < L + 60 * s ? "start" : "middle";
-  const startAt = startAnchor === "end" ? R : startAnchor === "start" ? L : xS;
+  // Start gets one tick at its true time and a short caption below. Its clock
+  // replaces only a tick that would physically overlap it, never a whole hour band.
+  const nearStart = (px: number) => startOn && Math.abs(px - xS) < (dayStep ? 53 : 43) * s;
+  const startAnchor = xS > R - 26 * s ? "end" : xS < L + 26 * s ? "start" : "middle";
 
   return <g>
     <defs>
@@ -294,32 +300,28 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
     </defs>
 
     <g fontSize={fs} fill={C.text}>
-      {lay.yTicks.map(v => <g key={v}>
-        <path d={`M${L} ${r2(y(v))}H${R}`} stroke={v === 2 ? C.mute : C.grid} strokeWidth={s} />
-        <text x={L - 8 * s} y={r2(y(v) + 4 * s)} textAnchor="end">{v.toFixed(2)}</text>
+      {lay.yTicks.map(tick => <g key={tick.label} data-axis-tick="y">
+        <path d={`M${L} ${r2(tick.y)}H${R}`} stroke={C.grid} strokeWidth={s} />
+        <text x={L - 8 * s} y={r2(tick.y + 4 * s)} textAnchor="end">{tick.label}</text>
       </g>)}
       <path d={`M${L} ${B}H${R}`} stroke={C.grid} strokeWidth={s} />
-      {!edgeOnly && lay.xTicks.map((t, i) => {
+      {lay.xTicks.map((t, i) => {
         const px = r2(x(t));
+        if (nearStart(px)) return null;
         const withDate = !dayStep && (i === 0 || utcDate(t) !== utcDate(lay.xTicks[i - 1]));
-        return <g key={t}>
+        return <g key={t} data-role="time-tick" data-time={new Date(t).toISOString()}>
           <path d={`M${px} ${T}V${AX + 5 * s}`} stroke={C.grid} strokeWidth={s} strokeDasharray={`${s} ${4 * s}`} />
-          {!nearStart(px) && <text x={px} y={AX + 19 * s} textAnchor="middle" fill={C.ink}>{dayStep ? utcDate(t) : utcClock(t)}</text>}
-          {withDate && !nearStart(px) && <text x={px} y={AX + 33 * s} textAnchor="middle" fill={C.mute} fontSize={fs * 0.92}>{utcDate(t)}</text>}
+          <text x={px} y={AX + 19 * s} textAnchor="middle" fill={C.ink}>{timeLabel(t)}</text>
+          {withDate && <text x={px} y={AX + 33 * s} textAnchor="middle" fill={C.mute} fontSize={fs * 0.92}>{utcDate(t)}</text>}
         </g>;
       })}
-      {edgeOnly && <>
-        <text x={L + 12 * s} y={AX + 19 * s} fill={C.ink}>{utcClock(lay.t0, true)}</text>
-        <text x={L + 12 * s} y={AX + 33 * s} fill={C.mute} fontSize={fs * 0.92}>{utcDate(lay.t0)}</text>
-        {!nearStart(R - 12 * s) && <text x={R - 12 * s} y={AX + 19 * s} textAnchor="end" fill={C.ink}>{utcClock(lay.t1, true)}</text>}
-      </>}
       <text x={L - 8 * s} y={AX + 19 * s} textAnchor="end" fill={C.mute} fontSize={fs * 0.92}>UTC</text>
     </g>
 
     {startOn && <g {...(annotate ? { "data-role": "scheduled-start", "data-time": move.start } : {})}>
       <path d={`M${r2(xS)} ${T}V${AX + 5 * s}`} stroke={C.mute} strokeWidth={s} />
-      <text x={r2(startAt)} y={AX + 19 * s} textAnchor={startAnchor} fontSize={fs} fill={C.ink}>{small ? "Start" : "Scheduled start"}</text>
-      <text x={r2(startAt)} y={AX + 33 * s} textAnchor={startAnchor} fontSize={fs * 0.92} fill={C.mute}>{utcClock(tS) + " UTC"}</text>
+      <text x={r2(xS)} y={AX + 19 * s} textAnchor={startAnchor} fontSize={fs} fill={C.ink}>{utcClock(tS)}</text>
+      <text x={r2(xS)} y={AX + 33 * s} textAnchor={startAnchor} fontSize={fs * 0.92} fill={C.mute}>{small ? "Start" : "Scheduled start"}</text>
     </g>}
 
     <g clipPath={`url(#${clipId})`}>
@@ -391,8 +393,7 @@ function textW(text: string, size: number, tracking = 0) {
  * live chart and the PNG carry the identical strip. It shows the record and nothing else:
  * a level only between the first and last scan that saw that amount, a thin join only where a change was
  * seen with no gap (an arrowhead says raised or lowered), hatching wherever no limit was recorded.
- * The band runs from the lowest to the highest recorded limit in view, both labelled; there is no zero
- * line, no fill down to a floor and no run carried on to the scheduled start.
+ * Its zero baseline and full-history maximum persist when the time window changes.
  * Must be rendered after PlotLayer with the same uid: it reuses that layer's hatch pattern.
  */
 function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = null }: {
@@ -405,17 +406,15 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
   const clipId = uid + "-limit-clip", hatchId = uid + "-hatch";
   const seen = (sp: Span) => sp.t1 >= lay.t0 && sp.t0 <= lay.t1;
   const plotted = lim.runs.filter(r => r.plot);
-  let basis = plotted.filter(seen);
-  if (!basis.length) basis = plotted;
-  let lo = Infinity, hi = -Infinity;
-  for (const r of basis) { if (r.amount < lo) lo = r.amount; if (r.amount > hi) hi = r.amount; }
-  const pad = 8 * s, mid = (st.T + st.B) / 2;
-  const y = (a: number) => (hi > lo ? st.T + pad + ((hi - a) / (hi - lo)) * (st.B - st.T - 2 * pad) : mid);
+  const hi = plotted.reduce((highest, r) => Math.max(highest, r.amount), 0);
+  const pad = 6 * s, mid = (st.T + st.B) / 2;
+  const y = (a: number) => st.B - pad - a / (hi || 1) * (st.B - st.T - 2 * pad);
 
-  // Gutter labels are the recorded extremes themselves, shrunk rather than rounded when they are long.
+  // Zero anchors the strip even when every recorded maximum is the same.
   const cap = 11 * s, room = Math.max(8 * s, L - 8 * s - (g.G ?? 0));
   const edge = (a: number) => {
-    const text = amountShort(a), size = Math.min(cap, (cap * room) / Math.max(1, textW(text, cap)));
+    const text = (lim.currency === "USD" ? "$" : "") + amountShort(a);
+    const size = Math.min(cap, (cap * room) / Math.max(1, textW(text, cap)));
     return <text key={a} x={L - 8 * s} y={r2(y(a) + size * 0.36)} textAnchor="end" fontSize={r2(size)} fill={C.text}>{text}</text>;
   };
   const tight = R - L < 250 * s;
@@ -425,10 +424,10 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
   const act = activeSpan !== null ? lim.spans[activeSpan] : undefined;
   let lastArrow = -Infinity;
 
-  return <g {...(annotate ? { "data-role": "limit-strip", "data-currency": lim.currency, "data-runs": lim.runs.length } : {})}>
+  return <g {...(annotate ? { "data-role": "limit-strip", "data-currency": lim.currency, "data-runs": lim.runs.length, "data-min": 0, "data-max": hi } : {})}>
     <defs><clipPath id={clipId}><rect x={L} y={st.T} width={R - L} height={st.B - st.T} /></clipPath></defs>
-    <path d={`M${L} ${st.B}H${R}`} stroke={C.grid} strokeWidth={s} />
-    {Number.isFinite(lo) && (hi > lo ? [hi, lo].map(edge) : edge(lo))}
+    <path d={`M${L} ${r2(y(0))}H${R}`} stroke={C.hatch} strokeWidth={s} />
+    {hi > 0 ? [hi, 0].map(edge) : edge(0)}
 
     <g clipPath={`url(#${clipId})`}>
       {lim.spans.map(sp => {
@@ -447,7 +446,7 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
       {lim.runs.map((r, i) => {
         const p = i ? lim.runs[i - 1] : null;
         if (!p || !r.joined || !r.plot || !p.plot) return null;
-        return <path key={"j" + r.k} d={`M${r2(x(p.t1))} ${r2(y(p.amount))}L${r2(x(r.t0))} ${r2(y(r.amount))}`} fill="none" stroke={C.mute} strokeWidth={1.2 * s} />;
+        return <path key={"j" + r.k} d={`M${r2(x(p.t1))} ${r2(y(p.amount))}H${r2(x(r.t0))}V${r2(y(r.amount))}`} fill="none" stroke={C.amber} strokeOpacity={0.7} strokeWidth={1.2 * s} />;
       })}
       {plotted.map(r => {
         const a = x(r.t0), b = x(r.t1), py = r2(y(r.amount));
@@ -455,12 +454,12 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
           "data-change": r.change, "data-joined": String(r.joined), "data-latest": r.latest ? "true" : undefined } : {};
         // A limit seen at a single scan has no length to draw: it is a dot, like a lone odds capture.
         return b - a < 3 * s
-          ? <circle key={"r" + r.k} cx={r2((a + b) / 2)} cy={py} r={2.6 * s} fill={C.text} stroke={C.bg} strokeWidth={1.2 * s} {...data} />
-          : <path key={"r" + r.k} d={`M${r2(a)} ${py}H${r2(b)}`} fill="none" stroke={C.text} strokeWidth={2 * s} {...data} />;
+          ? <circle key={"r" + r.k} cx={r2((a + b) / 2)} cy={py} r={2.6 * s} fill={C.amber} stroke={C.bg} strokeWidth={1.2 * s} {...data} />
+          : <path key={"r" + r.k} d={`M${r2(a)} ${py}H${r2(b)}`} fill="none" stroke={C.amber} strokeWidth={2 * s} {...data} />;
       })}
       {lim.runs.map((r, i) => {
         if (!i || !r.plot || (r.change !== "rise" && r.change !== "fall")) return null;
-        const p = lim.runs[i - 1], cx = (x(p.t1) + x(r.t0)) / 2;
+        const p = lim.runs[i - 1], cx = x(r.t0);
         // Where changes crowd, the steps themselves still show the direction; arrowheads thin out instead of piling up.
         if (cx < L || cx > R || cx - lastArrow < 10 * s) return null;
         lastArrow = cx;
@@ -484,7 +483,7 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
     </g>
 
     <text x={L} y={st.cap} fontSize={10.5 * s} fontWeight="600" letterSpacing={0.9 * s} fill={C.mute} {...halo}>
-      {(tight ? "LIMIT" : LIMIT_NAME.toUpperCase()) + " · " + lim.currency}
+      {(tight ? "MAX STAKE" : "MAXIMUM STAKE") + " · " + lim.currency}
     </text>
     <text x={R} y={st.cap} textAnchor="end" fontSize={11 * s} fill={C.mute} {...halo}>
       {"Latest "}<tspan fill={C.ink} fontWeight="600">{displayedLimit(lim.latest.amount, lim.latest.currency)}</tspan>
@@ -501,15 +500,15 @@ function LimitLayer({ model, lay, g, uid, annotate, activeSpan = null, hoverT = 
  * With recorded limits the plot gives up its lower third to the limit strip, captioned
  * with its currency; the clock stays where it was, now under both.
  */
-function ExportCard({ svgRef, model, move, view, archive, uid }: {
-  svgRef: Ref<SVGSVGElement>; model: Model; move: DeskMove; view: [number, number]; archive: boolean; uid: string;
+function ExportCard({ svgRef, model, move, view, mode, archive, uid }: {
+  svgRef: Ref<SVGSVGElement>; model: Model; move: DeskMove; view: [number, number]; mode: AxisMode; archive: boolean; uid: string;
 }) {
   const W = 1200, H = 675, M = SHARE_MARGIN;
   const lim = model.lim;
   const g: Geo = lim
     ? { L: 112, R: W - M, T: 240, B: 446, s: 1.4, G: M, strip: { cap: 467, T: 474, B: 528 } }
     : { L: 112, R: W - M, T: 240, B: 528, s: 1.4, G: M };
-  const lay = layout(model, view, g);
+  const lay = layout(model, view, g, mode);
   const outcome = outcomeOf(move.result), pl = paper(move);
   const tone = outcome === "won" ? C.mint : outcome === "lost" ? C.loss : C.text;
   const label = archive && !move.market ? "" : marketName(move);
@@ -547,7 +546,7 @@ function ExportCard({ svgRef, model, move, view, archive, uid }: {
     archive && pl !== null ? "Historical replay: 1u at the odds of the observed move" : "",
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
-  const method = "Decimal odds on a fixed 0–100% implied probability scale. Times in UTC. Gaps stay open."
+  const method = model.axes[mode].unit + " on a linear scale. Times in UTC. Gaps stay open."
     + (lim ? ` Limits in ${lim.currency} show the reported maximum.` : "");
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
@@ -626,6 +625,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   const exportRef = useRef<SVGSVGElement>(null);
   const drag = useRef<number | null>(null);
   const [W, setW] = useState(720);
+  const [axisMode, setAxisMode] = useState<AxisMode>("odds");
   const [chosenWindow, setWin] = useState<{ from: number; to: number; name: string } | null | undefined>(undefined);
   const win = chosenWindow === undefined ? model.oddsWindow : chosenWindow;
   const [active, setActive] = useState<number | null>(null);
@@ -666,12 +666,12 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
 
   // Phones get a taller plot; wide stages keep roughly 2:1. Nothing is written above the plot, so it starts at the top.
   // The limit strip, when there is one, is added under the plot: the odds keep the height they always had.
-  const plotH = Math.round(W < 480 ? Math.min(330, Math.max(270, W * 0.82)) : Math.min(440, Math.max(280, W * 0.46)));
+  const plotH = Math.round(W < 480 ? 330 : Math.min(460, Math.max(390, W * 0.46)));
   const H = plotH + (lim ? STRIP_H : 0);
   const g: Geo = { L: W < 480 ? 44 : 50, R: W - 10, T: 12, B: plotH - 42, s: 1, G: 2,
     strip: lim ? { cap: plotH - 42 + 16, T: plotH - 42 + 22, B: H - 42 } : undefined };
   const view: [number, number] = win ? [win.from, win.to] : full;
-  const lay = layout(model, view, g);
+  const lay = layout(model, view, g, axisMode);
 
   const fullSpan = full[1] - full[0];
   const minSpan = Math.min(fullSpan, 2 * MIN);
@@ -824,7 +824,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   // Overview strip: the whole series with the current window marked.
   const navH = 40;
   const navX = (t: number) => g.L + ((t - full[0]) / Math.max(1, fullSpan)) * (g.R - g.L);
-  const navY = (p: number) => 7 + oddsHeightFraction(p) * (navH - 14);
+  const navY = (p: number) => 7 + model.axes[axisMode].fraction(p) * (navH - 14);
   const navPath = pts.map((p, i) => (i === 0 || p.gap ? "M" : "L") + r2(navX(p.t)) + " " + r2(navY(p.price))).join(" ");
   const onNav = (e: PointerEvent<SVGSVGElement>) => {
     if (!win) return;
@@ -872,9 +872,13 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       + `latest ${money(lim.latest)}. Every limit and every gap is listed in the recorded limits table.` : "");
 
   return <figure className={styles.figure}>
-    <figcaption className={styles.scaleCaption}><strong>Decimal odds</strong> · fixed 0–100% implied probability scale</figcaption>
+    <figcaption className={styles.scaleCaption}><strong>{model.axes[axisMode].unit}</strong> · {axisMode === "odds" ? "shorter odds move down" : "higher implied chance moves down"}</figcaption>
     {/* Tool row at first glance: the window segments and the export. Pan and zoom steps join only once the view is zoomed. */}
     <div className={styles.chartBar}>
+      <div className={styles.ranges} role="group" aria-label="Vertical scale">
+        {([["odds", "Odds"], ["chance", "Chance %"], ["full", "Full 0–100%"]] as const).map(([mode, label]) =>
+          <button key={mode} type="button" aria-pressed={axisMode === mode} onClick={() => setAxisMode(mode)}>{label}</button>)}
+      </div>
       {presets.length > 1 && <div className={styles.ranges} role="group" aria-label="Chart range">
         {presets.map(p => <button key={p.name} type="button" aria-pressed={current === p.name} onClick={() => (p.range ? applyView(p.range[0], p.range[1], p.name) : reset())}>{p.label}</button>)}
       </div>}
@@ -892,7 +896,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       <div className={styles.canvas}>
         <svg ref={svgRef} className={styles.chart} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} fontFamily={FONT}
           role="img" aria-label={move.player + " decimal odds, earlier " + price(move.old) + ", " + price(move.new) + " when the move was observed"} aria-describedby={uid + "-desc"}
-          data-chart="odds" data-y-direction="higher-price-higher" data-point-count={pts.length}
+          data-chart="odds" data-y-unit={axisMode} data-y-direction="higher-price-higher" data-point-count={pts.length}
           data-view-from={new Date(view[0]).toISOString()} data-view-to={new Date(view[1]).toISOString()} data-view={current}
           data-earlier-time={move.before} data-earlier-price={move.old} data-detected-time={move.after} data-detected-price={move.new}
           data-latest-time={latest.time} data-latest-price={latest.price}
@@ -964,15 +968,15 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
         {limitGaps && !broken && <li><KeyGlyph kind="break" />No limit recorded</li>}
       </ul>
       <p className={styles.caption}>
-        The labels show decimal odds on a fixed 0–100% implied probability scale. Odds of 2.00 sit halfway. Shortening odds fall and drifting odds rise. The highlighted segment shows the selected move. Zoom changes only the time range.
-        {move.chartSummary ? " This view connects the earlier odds, the move, the later low and high, any break boundaries, and the latest odds. Gaps in recording stay open." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
+        In Odds view each vertical interval represents the same change in decimal odds. Chance % compares implied moves on a 40-point scale, expanding to 100 points when needed. Shortening odds fall and drifting odds rise in every view. Zoom changes only the time range.
+        {move.chartSummary ? " Dots mark selected recorded odds, including turns before and after detection. Hatched breaks mark missing scans." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
         {canZoom ? " Drag across the chart with a mouse to zoom in, double-click to return to the full series; plus, minus and zero do the same from the keyboard." : ""}
       </p>
       {lim && <p className={styles.caption}>
         The strip under the odds is the {LIMIT_NAME.toLowerCase()} recorded for this selection, in {lim.currency}, on the same time axis. It is a separate record from the odds line: a limit can change while the odds stay flat, and every change is drawn.
         {" "}Each level runs only from the first to the last scan that recorded that amount. A thin join links two levels only where the change was seen with no gap between them, with an arrowhead pointing up for a raise and down for a cut.
         {" "}Hatching marks time with no recorded limit{lim.spans.some(sp => sp.why === "before") ? ", including the stretch before limits were tracked" : ""}; nothing is drawn or assumed there, and the latest level stops at its last scan.
-        {" "}The strip is scaled from the lowest to the highest recorded limit in view, both written at its left edge, so it has no zero line. The limit is the maximum reported at each check. The amount actually wagered is unknown.
+        {" "}The scale runs from zero to the largest maximum stake recorded on this line. Each step marks the scan when a new limit was observed. The amount actually wagered is unknown.
         {lim.assumed ? " Where the source names no currency, USD is assumed." : ""}
         {lim.mixed ? " Limits quoted in another currency are listed in the table and hatched on the strip, not converted." : ""}
         {" "}Tab to the strip and use ← → to step through each limit and gap.
@@ -1012,7 +1016,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
     </details>}
 
     {exporting && <div hidden aria-hidden="true">
-      <ExportCard svgRef={exportRef} model={model} move={move} view={view} archive={archive} uid={uid + "-x"} />
+      <ExportCard svgRef={exportRef} model={model} move={move} view={view} mode={axisMode} archive={archive} uid={uid + "-x"} />
     </div>}
   </figure>;
 }

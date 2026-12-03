@@ -8,9 +8,12 @@ export function publicMove(move: Move): Move {
   let high = -1;
   const before = Date.parse(move.before);
   const detection = Date.parse(move.after);
+  const times = quotes.map(q => Date.parse(q.time));
+  if (quotes.length) landmarks.add(0);
   for (const [i, quote] of quotes.entries()) {
-    const t = Date.parse(quote.time);
+    const t = times[i];
     if (t === before || t === detection) landmarks.add(i);
+    if (t === detection && i > 0) landmarks.add(i - 1);
     if (t < detection) continue;
     if (low < 0 || quote.price < quotes[low].price) low = i;
     if (high < 0 || quote.price > quotes[high].price) high = i;
@@ -25,6 +28,31 @@ export function publicMove(move: Move): Move {
         landmarks.add(i);
       }
     }
+  }
+
+  // Keep a bounded one-sided outline. Choose the recorded price furthest from
+  // the line a reader would otherwise see. This preserves plateaux and reversals
+  // on both sides of detection without publishing the two-sided scan history.
+  for (let extra = 0; extra < 12; extra++) {
+    const selected = [...landmarks].sort((a,b) => a-b);
+    let next = -1;
+    let largestDeviation = 0.0015; // 0.15 percentage points of implied probability
+    for (let j = 1; j < selected.length; j++) {
+      const a = selected[j-1], b = selected[j];
+      const span = times[b] - times[a];
+      if (b === a + 1 || span <= 0 || quotes[b].gap) continue;
+      const start = 1 / quotes[a].price, end = 1 / quotes[b].price;
+      for (let i = a+1; i < b; i++) {
+        const interpolated = start + (end-start) * ((times[i]-times[a])/span);
+        const deviation = Math.abs(1 / quotes[i].price - interpolated);
+        if (deviation > largestDeviation) {
+          largestDeviation = deviation;
+          next = i;
+        }
+      }
+    }
+    if (next === -1) break;
+    landmarks.add(next);
   }
 
   const chart: Quote[] = [];

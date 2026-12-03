@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import type { KeyboardEvent, ReactNode } from "react";
 import styles from "./board.module.css";
 import OddsChart, { KeyGlyph, spanText } from "./OddsChart";
-import { oddsHeightFraction } from "./odds-scale";
+import { priceAxis } from "./odds-scale";
 import { DeskIcon, marketIcon } from "./DeskIcon";
 import Roundups from "./Roundups";
 import { SETTLING_NOTE, State, VenueFlag, hostOf as placeOf, impliedText, marketName, pointsText, venueKey } from "./DeskParts";
@@ -75,7 +75,8 @@ function Spark({ move }: { move: DeskMove }) {
   if (!pts.length) return null;
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t;
   const x = (t: number) => (t1 > t0 ? pad + ((t - t0) / (t1 - t0)) * (w - 2 * pad) : w / 2);
-  const y = (p: number) => pad + oddsHeightFraction(p) * (h - 2 * pad);
+  const axis = priceAxis([...pts.map(q => q.p), move.old, move.new]);
+  const y = (p: number) => pad + axis.fraction(p) * (h - 2 * pad);
   const d = pts.map((q, i) => (i === 0 || q.gap ? "M" : "L") + x(q.t).toFixed(1) + " " + y(q.p).toFixed(1)).join(" ");
   const ta = Date.parse(move.after);
   const hit = pts.find(q => q.t === ta);
