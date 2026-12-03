@@ -49,21 +49,25 @@ export function scorerComparison(player: ScorerProfile, time: ComparisonTime, si
   const historyBehind = recordedFair !== null && !player.limited && hasAppearances &&
     verifiedCutoff && Math.floor(latest / 86_400_000) > Math.floor(lastUsed / 86_400_000);
   const historyUnverified = recordedFair !== null && !player.limited && hasAppearances && !verifiedCutoff;
-  const fair = historyBehind || historyUnverified || player.limited ? null : recordedFair;
   const snapshotAt = Date.parse(player.fairSnapshotAt ?? "");
+  const matchesLineup = Number.isFinite(forecastAt) && forecastAt <= time.now && forecastAt < time.kickoff &&
+    (!Number.isFinite(time.changed) || forecastAt >= time.changed);
+  const displayFair = matchesLineup ? recordedFair : null;
+  const fair = historyBehind || historyUnverified || player.limited ? null : displayFair;
+  const snapshotCurrent = Number.isFinite(snapshotAt) && snapshotAt >= forecastAt &&
+    snapshotAt <= time.now + 60_000 && time.now - snapshotAt <= snapshotMaxAge;
   let reason = "";
   if (time.now >= time.kickoff) reason = "Match started";
   else if (historyBehind) reason = "A newer league appearance is missing from this forecast";
   else if (historyUnverified) reason = "The forecast does not identify its latest player appearance";
   else if (player.limited) reason = "Limited player history";
+  else if (recordedFair !== null && !matchesLineup) reason = "Awaiting a forecast for this XI";
   else if (fair === null) reason = player.fairStatus || "No model price for this XI";
   else if (!quote) reason = "No recorded UK odds";
   else if (!fresh) reason = "Bookmaker odds need rechecking";
-  else if (!Number.isFinite(forecastAt) || forecastAt > time.now || forecastAt >= time.kickoff ||
-    (Number.isFinite(time.changed) && forecastAt < time.changed) || !Number.isFinite(snapshotAt) ||
-    snapshotAt < forecastAt || snapshotAt > time.now + 60_000 || time.now - snapshotAt > snapshotMaxAge) reason = "Model needs updating";
+  else if (!snapshotCurrent) reason = "Model needs updating";
   const edge = !reason && quote && fair !== null ? scorerEdge(1 / fair, quote.decimal) : null;
-  return { quote, fair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh) };
+  return { quote, fair, displayFair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh) };
 }
 
 export function signedMetric(value: number, unit: "%" | " pp") {

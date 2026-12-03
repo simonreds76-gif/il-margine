@@ -31,12 +31,13 @@ test("a gap in the inputs, a changed XI, or kickoff suppresses the edge", () => 
   assert.equal(scorerComparison(model,{...time,changed:Date.parse(at("14:59"))}).edge,null);
 });
 
-test("keep the bookmaker odds but withdraw a forecast missing a played league appearance", () => {
+test("show both recorded odds when a newer appearance is missing, without a value signal", () => {
   const lateHistory = {...model, inputThrough:"2026-10-31",latestLeagueAppearance:"2026-11-29T14:00:00Z"};
   for (const book of [undefined, price(3,"14:50","Betfair")]) {
     const result = scorerComparison(lateHistory,time,book);
     assert.equal(result.historyBehind,true);
     assert.equal(result.fair,null);
+    assert.equal(result.displayFair,4);
     assert.equal(result.edge,null);
     assert.deepEqual(result.quote,book ?? model.atgPrices[0]);
   }
@@ -45,13 +46,22 @@ test("keep the bookmaker odds but withdraw a forecast missing a played league ap
   assert.equal(repaired.edge.ev,25);
 });
 
-test("a verified appearance needs an identifiable model cutoff and a limited forecast gets no fair price", () => {
+test("retain estimates with unverified or limited history, without using them for EV", () => {
   const unverified = scorerComparison({...model,latestLeagueAppearance:"2026-11-29"},time);
   assert.equal(unverified.historyUnverified,true);
   assert.equal(unverified.fair,null);
+  assert.equal(unverified.displayFair,4);
+  assert.equal(scorerComparison({...model,limited:true},time).displayFair,4);
   assert.equal(scorerComparison({...model,inputThrough:"2027-01-01",latestLeagueAppearance:"2026-11-29"},time).fair,null);
   assert.equal(scorerComparison({...model,limited:true},time).fair,null);
   assert.equal(scorerComparison({...model,latestLeagueAppearance:"2026-12-04"},time).fair,4);
+});
+
+test("a missing, future or superseded forecast cannot supply displayed odds for the new XI", () => {
+  for (const change of [{fair:null}, {fair:0}, {fairAt:null}, {fairAt:at("15:20")}, {fairAt:at("12:59")}]) {
+    assert.equal(scorerComparison({...model,...change},time).displayFair,null);
+  }
+  assert.equal(scorerComparison(model,time).displayFair,4);
 });
 
 test("keeper positions and EV signs have consistent presentation", () => {

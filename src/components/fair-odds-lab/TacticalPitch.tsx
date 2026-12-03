@@ -56,7 +56,7 @@ function TeamCaption({team,side}: {team:PitchSide;side:number}) {
   const asOf = team.observedAt && Number.isFinite(Date.parse(team.observedAt)) ? new Intl.DateTimeFormat("en-GB", {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/London"}).format(new Date(team.observedAt)) : null;
   return <header className={styles.cap} data-side={side}>
     {team.crest && <Image unoptimized width={32} height={32} src={team.crest} alt=""/>}
-    <div><span>{side===0 ? "Home XI" : "Away XI"}</span><h3>{team.name}</h3></div>
+    <div><span className={styles.xiLabel}>{side===0 ? "Home XI" : "Away XI"}</span><h3>{team.name}</h3></div>
     <div className={styles.scheme}><strong>{team.formation || "XI"}</strong>
       <small>{team.status === "confirmed" ? "Confirmed" : team.status === "expected" ? "Expected" : "Pending"}</small></div>
     {asOf && <time dateTime={team.observedAt!}>{asOf} UK</time>}

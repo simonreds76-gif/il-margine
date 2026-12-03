@@ -172,12 +172,12 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
       })}</div>
       <dl className="figures">{player.expectedMinutes != null && <div><dt>Expected minutes</dt><dd>{Math.round(player.expectedMinutes)}</dd></div>}
         {pricing?.quote && <div className="market-odds"><dt>{ukFootballBookName(pricing.quote.bookmaker)} · anytime</dt><dd>{pricing.quote.decimal.toFixed(2)}</dd></div>}
-        {pricing && <div className="our-fair"><dt>Our fair odds</dt><dd>{pricing.historyBehind || pricing.historyUnverified ? "Under review" : pricing.fair?.toFixed(2) ?? "—"}</dd></div>}
+        {pricing && <div className="our-fair"><dt>Our fair</dt><dd>{pricing.displayFair?.toFixed(2) ?? "—"}</dd></div>}
         {pricing?.edge && <div data-tone={evTone(pricing.edge.ev)}><dt>Estimated EV</dt><dd>{pricing.edge.ev >= reviewEvPercent && "⚠ "}{signedMetric(pricing.edge.ev,"%")}</dd></div>}
         {player.penaltyGuideHref && player.penaltyGuideRank && <div><dt>Penalty duty</dt><dd>
           <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Deputy in this XI · rank ${player.penaltyGuideRank}`} ↗</Link>
         </dd></div>}</dl>
-      {pricing?.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}.</p>}
+      {pricing?.displayFair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}.</p>}
       {pricing?.reason && <p className="hint">{pricing.reason}.</p>}
       {pricing && (player.inputThrough || player.latestLeagueAppearance) && <p className="hint">
         {player.latestLeagueAppearance && <>Latest league appearance {researchDate(player.latestLeagueAppearance)}. </>}
