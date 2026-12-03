@@ -46,6 +46,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/published_team_context_job.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
@@ -141,6 +142,16 @@ jobs:
             git commit -m "data: retain completed penalty notification receipts"
             bash scripts/ci-safe-push.sh golden-with-speed-insights
           fi
+
+      - name: Load verified published team xG for upcoming forecasts
+        if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python .football-feed/scripts/published_team_context_job.py read --output "$RUNNER_TEMP/football-team-xg.json"
+          echo "FOOTBALL_TEAM_XG_FILE=$RUNNER_TEMP/football-team-xg.json" >> "$GITHUB_ENV"
 
       - name: Run hosted hot live poll
         if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only

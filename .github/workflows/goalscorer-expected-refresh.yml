@@ -7,6 +7,18 @@ on:
     - cron: "45 6 * * *"
   workflow_dispatch:
     inputs:
+      team_context_cache_only:
+        description: Refresh the private team-context cache only
+        type: boolean
+        default: false
+      team_context_rehearsal:
+        description: Compare a verified final to the prospective model inputs only
+        type: boolean
+        default: false
+      context_runtime_ref:
+        description: Model runtime branch for the isolated rehearsal
+        type: string
+        default: golden-with-speed-insights
       fixtures_only:
         description: Recover fixture files independently of player logs and prices
         type: boolean
@@ -20,11 +32,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: golden-with-speed-insights-branch-writes
+  group: ${{ (inputs.team_context_rehearsal || inputs.team_context_cache_only) && format('team-context-only-{0}', github.run_id) || 'golden-with-speed-insights-branch-writes' }}
   cancel-in-progress: false
 
 jobs:
   fixtures:
+    if: github.event_name != 'workflow_dispatch' || (!inputs.team_context_rehearsal && !inputs.team_context_cache_only)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -75,8 +88,8 @@ jobs:
             bash scripts/ci-safe-push.sh golden-with-speed-insights
           fi
   refresh:
-    needs: fixtures
-    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.fixtures_only)
+    needs: [fixtures, team-context-cache]
+    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || (!inputs.fixtures_only && !inputs.team_context_rehearsal && !inputs.team_context_cache_only))
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -96,6 +109,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/soccer_data_feed.py
+            /scripts/published_team_context_job.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
@@ -128,6 +142,16 @@ jobs:
           elif [ -n "${{ secrets.SUPABASE_DB_URL }}" ]; then
             echo "SUPABASE_DB_URL=${{ secrets.SUPABASE_DB_URL }}" >> .env.local
           fi
+
+      - name: Load verified published team xG for upcoming forecasts
+        if: success()
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python .football-feed/scripts/published_team_context_job.py read --output "$RUNNER_TEMP/football-team-xg.json"
+          echo "FOOTBALL_TEAM_XG_FILE=$RUNNER_TEMP/football-team-xg.json" >> "$GITHUB_ENV"
 
       - name: Check Understat player-log freshness
         id: understat_health
@@ -281,3 +305,71 @@ jobs:
             git restore --worktree .
           fi
           bash scripts/ci-safe-push.sh golden-with-speed-insights
+
+  team-context-rehearsal:
+    if: github.event_name == 'workflow_dispatch' && inputs.team_context_rehearsal && (inputs.context_runtime_ref == 'golden-with-speed-insights' || inputs.context_runtime_ref == 'codex/published-team-xg-runtime-20261203')
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.context_runtime_ref }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /config/shots-input-corrections.json
+            /data/football-form/team-match-base.csv
+            /data/football-form/count-input-completed-check.json
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Check the model field contract
+        run: |
+          python -m unittest discover -s .football-feed/scripts/tests -p test_context_feed.py
+          python -m unittest discover -s scripts/tests -p test_team_xg_context.py
+      - name: Read one finished fixture privately
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python .football-feed/scripts/published_team_context_job.py rehearse --output "$RUNNER_TEMP/football-team-xg.json"
+      - name: Check the actual model inputs without issuing a forecast
+        run: |
+          export FOOTBALL_TEAM_XG_FILE="$RUNNER_TEMP/football-team-xg.json"
+          PYTHONPATH="$PWD/scripts" python .football-feed/scripts/verify_context_consumers.py
+
+  team-context-cache:
+    if: github.event_name == 'schedule' || (!inputs.team_context_rehearsal && (!inputs.fixtures_only || inputs.team_context_cache_only))
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    permissions:
+      contents: read
+    concurrency:
+      group: private-football-team-context-writer
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Update verified team context privately
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python scripts/published_team_context_job.py refresh --output "$RUNNER_TEMP/current-team-context.json"
