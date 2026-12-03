@@ -1662,6 +1662,18 @@ def main() -> None:
     team_histories: Dict[str, object] = defaultdict(TeamHistory)
     player_latest_history_date: Dict[str, object] = {}
 
+    from team_xg_context import load_context, scorer_summary, time_utc
+    context_cutoff = time_utc(compared_at)
+    published_context, context_hash = load_context(context_cutoff)
+    historical_club_xg = defaultdict(list)
+
+    def current_team_summary(key, name, day):
+        base = team_histories[key].summary()
+        if not published_context or day < context_cutoff.date().isoformat():
+            return base
+        return scorer_summary(base, historical_club_xg[key], published_context,
+                              args.league, name, day, model_mod["FORM_DECAY"])
+
     def apply_history_batch(batch: List[object]) -> None:
         team_match_summaries: Dict[tuple[str, str, bool], dict] = {}
         for row in batch:
@@ -1711,8 +1723,10 @@ def main() -> None:
             if latest_seen is None or row.match_date > latest_seen:
                 player_latest_history_date[row.player_id] = row.match_date
 
-        for (team_key, _, _), summary in team_match_summaries.items():
+        for (team_key, opponent_key, home), summary in team_match_summaries.items():
             team_histories[team_key].add_match(summary)
+            if published_context:
+                historical_club_xg[team_key].append((batch[0].match_date_str,opponent_key,home,summary["team_xg"],summary["team_xga"]))
 
     history_index = 0
     results: List[dict] = []
@@ -1720,6 +1734,7 @@ def main() -> None:
     penalty_context_rows: List[dict] = []
     fixture_health_rows: List[dict] = []
     stats = {
+        "team_context_sha256": context_hash,
         "historical_rows": len(historical_rows),
         "odds_rows": sum(not r.get("board_context_only") for r in odds_rows),
         "matched_rows": 0,
@@ -1814,7 +1829,7 @@ def main() -> None:
         if history_stale:
             player_recent = None
             player_long = None
-        opponent_summary = team_histories[opponent_key].summary()
+        opponent_summary = current_team_summary(opponent_key, opponent, fixture_date.isoformat())
         stacked_features = _stacked_signal_features(player_histories[player_id], opponent_summary)
         roster_games = player_meta.get("games", 0.0) or 0.0
         roster_minutes = player_meta.get("minutes", 0.0) or 0.0
@@ -2007,8 +2022,9 @@ def main() -> None:
         computed_predictions: Dict[tuple[str, str], dict] = {}
         for team_key, team_candidates in team_buckets.items():
             sample = team_candidates[0]
-            team_summary = team_histories[team_key].summary()
-            opponent_summary = team_histories[sample["opponent_key"]].summary()
+            match_day = fixture_sample["match_date"][:10]
+            team_summary = current_team_summary(team_key, sample["player_team"], match_day)
+            opponent_summary = current_team_summary(sample["opponent_key"], sample["opponent"], match_day)
             team_pen_rate = _team_pen_rate(team_summary, shrink_func, TEAM_SHRINK_MATCHES)
             (
                 team_expected_npxg,

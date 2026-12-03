@@ -102,9 +102,11 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
-def load_team_histories(path: Path) -> dict[str, list[dict[str, str]]]:
+def load_team_histories(path: Path, *, context=None) -> dict[str, list[dict[str, str]]]:
     histories: dict[str, list[dict[str, str]]] = defaultdict(list)
-    for row in read_csv(path):
+    from team_xg_context import count_view
+    rows, _ = count_view(read_csv(path), context or {})
+    for row in rows:
         key = football_form_team_key(row.get("team") or row.get("team_key"))
         if key and parse_day(row.get("date")):
             histories[key].append(row)

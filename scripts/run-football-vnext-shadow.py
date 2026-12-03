@@ -22,7 +22,7 @@ def run(*args: str) -> None:
 def main() -> int:
     run(str(SCRIPTS / "refresh-football-count-inputs.py"))
     run(str(SCRIPTS / "football-counts-capture-coverage.py"))
-    run(str(SCRIPTS / "publish-football-vnext-shadow.py"))
+    run(str(SCRIPTS / "team_xg_context.py"), "--publish-vnext")
     run(str(SCRIPTS / "team-shots-opponent-shadow.py"))
     run(
         str(SCRIPTS / "team-shots-v1-clv-monitor.py"),
