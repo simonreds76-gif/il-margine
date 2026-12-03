@@ -6,7 +6,7 @@ import sys
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from lineup_paper_job import build_row, sot_offers
+from lineup_paper_job import build_row, period_reports, sot_offers
 from lineup_paper_model import blended, composition, prob, report
 
 
@@ -114,6 +114,33 @@ class LineupPaper(unittest.TestCase):
         self.assertTrue(c["ready"])
         for name in ("brier_delta","log_loss_delta","net_delta_per_common_opportunity"):
             self.assertEqual(c[name],[0,0])
+
+    def test_profit_curves_use_selected_settled_stakes_and_reconcile(self):
+        rows=[]
+        for i,(day,actual,void) in enumerate(((1,6,False),(1,1,False),(2,6,True),(3,None,False))):
+            r=self.row()
+            r.update(id=i,kick=self.now.replace(day=day).isoformat(),contract=str(i),key=str(i),
+                     actual=actual,void=void,base_bet=True,candidate_bet=(i!=1))
+            rows.append(r)
+        result=report(rows)["sot_first"]
+        for arm,expected in (("base",.2),("candidate",1.2)):
+            a=result[arm]
+            history=a["profit_history"]
+            self.assertEqual(len(history["days"]),1)
+            self.assertEqual(history["days"][0]["date"],"2026-12-01")
+            self.assertEqual(history["days"][0]["settled"],a["wins"]+a["losses"])
+            self.assertEqual((a["pending"],a["voids"]),(1,1))
+            self.assertAlmostEqual(history["days"][-1]["cumulative"],expected)
+            self.assertAlmostEqual(history["profit"],a["net_units"])
+
+    def test_completed_uk_calendar_periods(self):
+        previous=dict(self.row(),kick="2026-11-30T22:00:00Z")
+        current=dict(self.row(),id=500,kick="2026-12-03T20:00:00Z")
+        periods=period_reports([previous,current],self.now)
+        self.assertEqual(periods["last_week"]["start"],"2026-11-26")
+        self.assertEqual(periods["previous_month"]["end_exclusive"],"2026-12-01")
+        self.assertEqual(periods["previous_month"]["metrics"]["sot_first"]["paired_contracts"],1)
+        self.assertEqual(periods["last_week"]["metrics"]["sot_first"]["paired_contracts"],1)
 
 
 if __name__=="__main__":

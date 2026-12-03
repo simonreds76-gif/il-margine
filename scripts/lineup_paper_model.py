@@ -127,12 +127,12 @@ def uncertainty(scored, priced, picks):
                 net_delta_per_common_opportunity=interval(samples[2]),replicates=2000)
 
 
-def report(rows):
+def report(rows, stages=("first","predicted","confirmed")):
     """First common capture per contract. Probability scoring uses one direction and equal fixture weights."""
     result={}
     for market in ("shots","sot","saves"):
         all_rows=[r for r in rows if r["market"]==market]
-        for stage in ("first","predicted","confirmed"):
+        for stage in stages:
             scope=sorted((r for r in all_rows if stage=="first" or r["stage"]==stage),key=lambda r:(r["at"],r["key"]))
             seen=set()
             scored=defaultdict(list)
@@ -173,6 +173,7 @@ def report(rows):
                     if r[version+"_bet"] and r["id"] not in picks[version]:
                         picks[version][r["id"]]=r
                 w=l=void=pending=0; pnl=0.; curve=[]
+                daily=defaultdict(list)
                 for r in sorted(picks[version].values(),key=lambda r:(r.get("settled_at") or "z",r["key"])):
                     if r.get("void"):
                         void+=1
@@ -180,7 +181,15 @@ def report(rows):
                         pending+=1
                     else:
                         won=(r["actual"]>r["line"])==(r["side"]=="over")
-                        w+=int(won); l+=int(not won); pnl+=r["odds"]-1 if won else -1; curve.append(pnl)
+                        profit=r["odds"]-1 if won else -1
+                        w+=int(won); l+=int(not won); pnl+=profit; curve.append(pnl)
+                        daily[r["kick"][:10]].append(profit)
+                days=[]
+                cumulative=0.
+                for day, returns in sorted(daily.items()):
+                    daily_profit=math.fsum(returns)
+                    cumulative+=daily_profit
+                    days.append(dict(date=day,profit=daily_profit,cumulative=cumulative,settled=len(returns)))
                 peak=dd=0
                 for net in curve:
                     peak=max(peak,net);dd=max(dd,peak-net)
@@ -188,7 +197,8 @@ def report(rows):
                     count_bias=mean(bias) if bias else None,mae=mean(mae) if mae else None,
                     reliability=[dict(n=len(b),forecast=mean(x[0] for x in b),actual=mean(x[1] for x in b)) if b else {"n":0} for b in bins],
                     wins=w,losses=l,voids=void,pending=pending,selected=len(picks[version]),no_bets=len(priced)-len(picks[version]),
-                    net_units=pnl,settled_units=w+l,roi=pnl/(w+l) if w+l else None,drawdown=dd)
+                    net_units=pnl,settled_units=w+l,roi=pnl/(w+l) if w+l else None,drawdown=dd,
+                    profit_history=dict(days=days,profit=pnl,settled=w+l,omitted=0))
             common=lambda arm:{r["contract"] for r in picks[arm].values()}
             record.update(added=len(common("candidate")-common("base")),removed=len(common("base")-common("candidate")),
                           net_delta_per_opportunity=(record["candidate"]["net_units"]-record["base"]["net_units"])/len(priced)
