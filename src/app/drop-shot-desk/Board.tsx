@@ -70,7 +70,7 @@ const fixtureTitle = (r: DeskMove) => r.fixtureLabel ?? `${r.player} vs ${r.oppo
 function Spark({ move }: { move: DeskMove }) {
   const w = 104, h = 32, pad = 3;
   const pts = move.quotes
-    .map(q => ({ t: Date.parse(q.time), p: q.price, gap: q.gap === true }))
+    .map(q => ({ t: Date.parse(q.time), p: q.price, gap: q.gap === true || q.omittedChanges === true }))
     .filter(q => Number.isFinite(q.t) && Number.isFinite(q.p) && q.p >= 1);
   if (!pts.length) return null;
   const t0 = pts[0].t, t1 = pts[pts.length - 1].t;

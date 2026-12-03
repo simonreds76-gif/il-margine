@@ -9,8 +9,16 @@ export function publicMove(move: Move): Move {
   const before = Date.parse(move.before);
   const detection = Date.parse(move.after);
   const times = quotes.map(q => Date.parse(q.time));
+  const changes = new Set<number>();
+  let overallLow = 0, overallHigh = 0;
   if (quotes.length) landmarks.add(0);
   for (const [i, quote] of quotes.entries()) {
+    if (quote.price < quotes[overallLow].price) overallLow = i;
+    if (quote.price > quotes[overallHigh].price) overallHigh = i;
+    if (i && quote.price !== quotes[i - 1].price) {
+      changes.add(i - 1);
+      changes.add(i);
+    }
     const t = times[i];
     if (t === before || t === detection) landmarks.add(i);
     if (t === detection && i > 0) landmarks.add(i - 1);
@@ -19,6 +27,14 @@ export function publicMove(move: Move): Move {
     if (high < 0 || quote.price > quotes[high].price) high = i;
   }
   for (const i of [low, high, quotes.length - 1]) if (i >= 0) landmarks.add(i);
+  if (quotes.length) {
+    landmarks.add(overallLow);
+    landmarks.add(overallHigh);
+  }
+  // Keep both sides of each actual change on ordinary histories. Identical
+  // consecutive prices need only the ends of their plateau. Busy histories
+  // use the bounded outline below, with omitted changes explicitly separated.
+  if (changes.size <= 40) for (const i of changes) landmarks.add(i);
   if (landmarks.size > 0) {
     const first = Math.min(...landmarks);
     const last = Math.max(...landmarks);
@@ -56,11 +72,16 @@ export function publicMove(move: Move): Move {
   }
 
   const chart: Quote[] = [];
+  let lastIndex = -1;
   for (const [i, quote] of quotes.entries()) {
     if (!landmarks.has(i)) continue;
-    chart.push({ time:quote.time, price:quote.price, gap:chart.length > 0 && quote.gap === true });
+    const omittedChanges = lastIndex >= 0 && i > lastIndex + 1 &&
+      quotes.slice(lastIndex + 1, i + 1).some(q => q.price !== quotes[lastIndex].price);
+    chart.push({ time:quote.time, price:quote.price, gap:chart.length > 0 && quote.gap === true,
+      ...(omittedChanges ? {omittedChanges: true} : {}) });
+    lastIndex = i;
   }
-  return { ...move, quotes:chart, chartSummary:true };
+  return { ...move, quotes:chart, chartSummary:true, captureCount:quotes.length };
 }
 
 export function publicFixture({tour,league,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced}: Fixture): Fixture {

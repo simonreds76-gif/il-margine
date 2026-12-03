@@ -66,6 +66,28 @@ test("all axis tiers contain favourites, extreme prices, reversals and flat mark
   }
 });
 
+test("a late three-tick change never becomes five hours of invented drift", () => {
+  const start = Date.parse("2026-12-03T01:00:00Z");
+  const rows = prices => prices.map((price, i) => ({
+    time: new Date(start + i * 15 * 60000).toISOString(), price, other: 2,
+  }));
+  const qs = rows([1.699, ...Array(20).fill(1.68), 1.683]);
+  const result = publicMove({quotes:qs, before:qs[0].time, after:qs[1].time});
+  assert.equal(result.captureCount, 22);
+  assert.deepEqual(result.quotes.map(q=>q.time), [qs[0],qs[1],qs[20],qs[21]].map(q=>q.time));
+  const busy = rows(Array.from({length:240}, (_,i)=>1.7+(i%11)/1000));
+  const outline = publicMove({quotes:busy, before:busy[0].time, after:busy[1].time});
+  assert.ok(outline.quotes.length < busy.length);
+  assert.equal(outline.captureCount,busy.length);
+  for (let i=1; i<outline.quotes.length; i++) {
+    const prev=outline.quotes[i-1], q=outline.quotes[i];
+    if (Date.parse(q.time) - Date.parse(prev.time) > 15*60000)
+      assert.equal(q.omittedChanges, true);
+    assert.ok(!q.gap);
+    assert.ok(!("other" in q));
+  }
+});
+
 test("the full-scale odds chart gives the same height per point at every price", () => {
   for (const [earlier, detected, percent] of [[2.51, 2.36, 2.53224], [1.581, 1.555, 1.0576], [2, 1.25, 30], [2, 4, -25]]) {
     const movement = 100 * (oddsHeightFraction(detected) - oddsHeightFraction(earlier));

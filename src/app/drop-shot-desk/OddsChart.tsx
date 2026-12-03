@@ -31,7 +31,7 @@ const LIMIT_NAME = "Stake limit";
 // Height the limit strip adds under the plot in the live chart: a caption row and the band itself.
 const STRIP_H = 66;
 
-type Pt = { i: number; t: number; time: string; price: number; other?: number; gap: boolean };
+type Pt = { i: number; t: number; time: string; price: number; other?: number; gap: boolean; omitted: boolean };
 /**
  * One stretch of the limit strip in time order: a recorded run, or a stretch with no recorded limit.
  * A run is only ever as long as its evidence (first to last scan that saw the amount).
@@ -147,7 +147,7 @@ function buildModel(m: DeskMove): Model {
   const pts: Pt[] = [];
   for (const q of m.quotes ?? []) {
     const t = Date.parse(q.time);
-    if (Number.isFinite(t) && Number.isFinite(q.price) && q.price >= 1) pts.push({ i: pts.length, t, time: q.time, price: q.price, other: q.other, gap: q.gap === true });
+    if (Number.isFinite(t) && Number.isFinite(q.price) && q.price >= 1) pts.push({ i: pts.length, t, time: q.time, price: q.price, other: q.other, gap: q.gap === true, omitted: q.omittedChanges === true });
   }
   const tB = Date.parse(m.before), tA = Date.parse(m.after), tS = Date.parse(m.start);
   const find = (t: number) => {
@@ -255,7 +255,7 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
 
   const seg = (from: number, to: number) => {
     let d = "";
-    for (let i = from; i <= to; i += 1) d += (i === from || pts[i].gap ? "M" : "L") + r2(x(pts[i].t)) + " " + r2(y(pts[i].price)) + " ";
+    for (let i = from; i <= to; i += 1) d += (i === from || pts[i].gap || pts[i].omitted ? "M" : "L") + r2(x(pts[i].t)) + " " + r2(y(pts[i].price)) + " ";
     return d.trim();
   };
   const key = (i: number, t: number, p: number) =>
@@ -266,15 +266,15 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
   const kL = iL >= 0 && iL !== iA && iL !== iB ? key(iL, NaN, NaN) : null;
   // The line tells the story. A dot is drawn only where the line cannot: a capture that no
   // segment joins, or a series so short that every observation is a landmark of its own.
-  const lone = (i: number) => (i === 0 || pts[i].gap) && (i === pts.length - 1 || pts[i + 1].gap);
+  const lone = (i: number) => (i === 0 || pts[i].gap || pts[i].omitted) && (i === pts.length - 1 || pts[i + 1].gap || pts[i+1].omitted);
   const sparse = !!move.chartSummary || pts.length <= 6;
-  const segments = 1 + pts.filter((p, i) => i > 0 && p.gap).length;
+  const segments = 1 + pts.filter((p, i) => i > 0 && (p.gap || p.omitted)).length;
 
   // The move itself: a faint band between its two captures, closed by a hairline at the later one.
   // Nothing is written on the plot; times, odds and roles are read under the chart.
   const hasA = Number.isFinite(tA), hasB = Number.isFinite(tB);
   const pair = hasA && hasB && tA > tB;
-  const moveBroken = iB >= 0 && iA > iB && pts.slice(iB + 1, iA + 1).some(p => p.gap);
+  const moveBroken = iB >= 0 && iA > iB && pts.slice(iB + 1, iA + 1).some(p => p.gap || p.omitted);
   const xA = hasA ? x(tA) : NaN, xB = hasB ? x(tB) : NaN;
   const bandOn = pair && !moveBroken && tA >= lay.t0 && tB <= lay.t1;
 
@@ -355,7 +355,7 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
         const after = hasA && p.t > tA;
         const data = annotate ? {
           "data-index": p.i, "data-time": p.time, "data-price": p.price, "data-other": p.other, "data-role": roles,
-          "data-phase": after ? "after-detection" : "to-detection", "data-gap": p.gap ? "true" : undefined, "data-in-view": String(inView(p.t)),
+          "data-phase": after ? "after-detection" : "to-detection", "data-gap": p.gap ? "true" : undefined, "data-omitted": p.omitted || undefined, "data-in-view": String(inView(p.t)),
         } : {};
         // Every observation stays in the live drawing with its data; only the ones the line cannot show are painted.
         const shown = sparse || lone(p.i);
@@ -557,7 +557,7 @@ function ExportCard({ svgRef, model, move, view, mode, archive, uid }: {
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
   const method = model.axes[mode].unit + " on a linear scale · " + model.axes[mode].interval + " per division. Times in UTC. Gaps stay open."
-    + (lim ? ` Limits in ${lim.currency} show the reported maximum.` : "");
+    + (model.pts.some(p => p.omitted) ? " Unjoined points omit intervening price changes." : "");
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
     <rect width={W} height={H} fill={C.bg} />
@@ -835,7 +835,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   const navH = 40;
   const navX = (t: number) => g.L + ((t - full[0]) / Math.max(1, fullSpan)) * (g.R - g.L);
   const navY = (p: number) => 7 + model.axes[axisMode].fraction(p) * (navH - 14);
-  const navPath = pts.map((p, i) => (i === 0 || p.gap ? "M" : "L") + r2(navX(p.t)) + " " + r2(navY(p.price))).join(" ");
+  const navPath = pts.map((p, i) => (i === 0 || p.gap || p.omitted ? "M" : "L") + r2(navX(p.t)) + " " + r2(navY(p.price))).join(" ");
   const onNav = (e: PointerEvent<SVGSVGElement>) => {
     if (!win) return;
     const px = svgX(e.clientX, e.currentTarget);
@@ -863,6 +863,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       : Number.isFinite(model.tA) && point.t > model.tA ? delta(point.price - move.new) + " since the move"
       : Number.isFinite(model.tB) && point.t < model.tB ? "Before the move" : "Recorded observation";
     if (point.gap && point.i > 0) role += " · first capture after a break";
+    else if (point.omitted) role += " · intervening price changes omitted";
   }
   // The limit stretch in hand, and, for an odds observation in hand, the limit recorded at that same moment.
   const span = lim && activeSpan !== null ? lim.spans[activeSpan] : undefined;
@@ -873,11 +874,13 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   const limitGaps = !!lim && lim.spans.some(sp => sp.kind === "gap");
   const spansInView = lim ? lim.spans.filter(spanInView).length : 0;
 
-  const count = pts.length + " recorded " + (pts.length === 1 ? "observation" : "observations")
+  const total = move.captureCount ?? pts.length;
+  const shownCount = total > pts.length ? pts.length + " of " + total + " captures shown" : total + (total === 1 ? " recorded observation" : " recorded observations");
+  const count = shownCount
     + (lim ? " · " + runCount + " recorded " + (runCount === 1 ? "limit" : "limits") : "");
-  const describe = `${pts.length} recorded observations from ${utcStamp(model.first, true)} to ${utcStamp(model.last, true)}. `
+  const describe = `${shownCount} from ${utcStamp(model.first, true)} to ${utcStamp(model.last, true)}. `
     + `Earlier odds ${price(move.old)} at ${utcStamp(move.before, true)}. Move observed at ${price(move.new)}, ${utcStamp(move.after, true)}. `
-    + `Latest odds ${price(latest.price)} at ${utcStamp(latest.t, true)}. Every value is listed in the recorded odds table.`
+    + `Latest odds ${price(latest.price)} at ${utcStamp(latest.t, true)}. The displayed points are listed in the recorded odds table.`
     + (lim ? ` Under the odds, a ${LIMIT_NAME.toLowerCase()} strip on the same time axis: ${runCount} recorded ${runCount === 1 ? "limit" : "limits"} from ${utcStamp(lim.first, true)} to ${utcStamp(lim.last, true)}, `
       + `latest ${money(lim.latest)}. Every limit and every gap is listed in the recorded limits table.` : "");
 
@@ -980,6 +983,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       <p className={styles.caption}>
         The vertical axis shows the unit and spacing above the chart. Lower decimal odds move down. Higher implied chance moves up. The scale covers this selection’s recorded history. Full 0–100% gives every match the same probability scale. Zoom changes only the time range.
         {move.chartSummary ? " Dots mark selected recorded odds, including turns before and after detection. Hatched breaks mark missing scans." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
+        {pts.some(p => p.omitted) && " Other breaks separate displayed readings where intervening changes were omitted."}
         {canZoom ? " Drag across the chart with a mouse to zoom in, double-click to return to the full series; plus, minus and zero do the same from the keyboard." : ""}
       </p>
       {lim && <p className={styles.caption}>
@@ -994,12 +998,12 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
     </details>
 
     <details className={styles.fold}>
-      <summary>Recorded odds ({pts.length})</summary>
+      <summary>Recorded odds ({total > pts.length ? pts.length + " of " + total : pts.length})</summary>
       <div className={styles.scroll}>
         <table className={styles.table}>
           <thead><tr><th scope="col">Time (UTC)</th><th scope="col">{move.player}</th>{!move.chartSummary && <th scope="col">{move.opponent}</th>}<th scope="col">Note</th></tr></thead>
           <tbody>{pts.map(p => {
-            const notes = [p.i === model.iB && "Earlier odds", p.i === model.iA && "Move observed", p.i === model.iL && "Latest", p.gap && p.i > 0 && "After a break"].filter(Boolean).join(" · ");
+            const notes = [p.i === model.iB && "Earlier odds", p.i === model.iA && "Move observed", p.i === model.iL && "Latest", p.gap && p.i > 0 && "After a break", p.omitted && "Intervening changes omitted"].filter(Boolean).join(" · ");
             return <tr key={p.i} data-key={p.i === model.iA ? "detected" : p.i === model.iB ? "earlier" : undefined}>
               <td><time dateTime={p.time}>{utcDate(p.t)} · {utcClock(p.t, true)}</time></td><td>{price(p.price)}</td>{!move.chartSummary && <td>{p.other === undefined ? "—" : price(p.other)}</td>}<td>{notes}</td>
             </tr>;
