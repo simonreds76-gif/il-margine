@@ -8,6 +8,9 @@ import type { ResearchMetric,ResearchPlayerMatch } from "@/lib/football-research
 import StatCatalog from "@/app/football-atlas/clubs/[club]/StatCatalog";
 import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import { RecordedPlayerMarkets } from "./RecordedPlayerMarkets";
+import { useScorerClock } from "./ScorerPricingClock";
+import { reviewEvPercent, scorerComparison, signedMetric } from "./scorer-comparison";
+import { ukFootballBookName } from "@/lib/football-uk-prices";
 import { FixturePitch, PitchKey } from "./TacticalPitch";
 import AppearanceRole from "./AppearanceRole";
 import { researchDate } from "./research-market";
@@ -111,6 +114,8 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
   const opener = useRef<HTMLElement|null>(null);
   const panel = useRef<HTMLHeadingElement>(null);
   const team = data.teams[side], player = team.players[index];
+  const pricingTime = useScorerClock();
+  const pricing = player && pricingTime ? scorerComparison(player, pricingTime) : null;
   const all = data.teams.flatMap((t,s) => t.players.map((p,i) => ({ key: formKey(s,i), p, club: t.name })));
   const peer = all.find(option => option.key === compare && option.key !== formKey(side,index));
   const cups = [...new Set([...(player?.cupMatches ?? []),...(peer?.p.cupMatches ?? [])].map(match=>match.competition))].sort();
@@ -145,7 +150,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
           {t.form.length > 0 && <ol aria-label={t.name + " last " + t.form.length + " league results, oldest first"}>{t.form.map(m => <li key={m.date}
             title={researchDate(m.date)+" · "+m.opponent+" · "+m.score} aria-label={m.result+" against "+m.opponent+", "+m.score} data-result={m.result}>{m.result}</li>)}</ol>}
         </div></div>)}</div>
-      {data.archived && <p className="hint">Archived pre-match edition · {data.boardAt && researchDate(data.boardAt,true)} UK</p>}
+      {data.archived && data.boardAt && <p className="hint">Fixture board saved {researchDate(data.boardAt,true)} UK</p>}
     </header>
     <section className="card matchday__lineup" id="tactical-lineup" aria-labelledby="frv-lineup-heading">
       <header className="stat-heading"><h2 id="frv-lineup-heading">Line-ups</h2><PitchKey/></header>
@@ -165,11 +170,15 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
         return <div key={key}><span>{labels[key]}</span><strong>{sample.n ? sample.total : "—"}</strong><small>{sample.n} {sample.n===1?"appearance":"appearances"} · {sample.mins} min</small></div>;
       })}</div>
       <dl className="figures">{player.expectedMinutes != null && <div><dt>Expected minutes</dt><dd>{Math.round(player.expectedMinutes)}</dd></div>}
-        {player.fair != null && <div><dt>Anytime fair odds{player.limited ? "*" : ""}</dt><dd>{player.fair.toFixed(2)}</dd></div>}
+        {pricing?.quote && <div><dt>{ukFootballBookName(pricing.quote.bookmaker)} · anytime</dt><dd>{pricing.quote.decimal.toFixed(2)}</dd></div>}
+        <div><dt>Our fair odds</dt><dd>{player.fair == null ? "—" : (player.limited ? "~" : "") + player.fair.toFixed(2)}</dd></div>
+        {pricing?.edge && <div className={pricing.edge.ev >= reviewEvPercent ? "model-review" : pricing.edge.ev > 1e-9 ? "model-value" : undefined}><dt>Estimated EV</dt><dd>{pricing.edge.ev >= reviewEvPercent && "⚠ "}{signedMetric(pricing.edge.ev,"%")}</dd></div>}
         {player.penaltyGuideHref && player.penaltyGuideRank && <div><dt>Penalty duty</dt><dd>
           <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Deputy in this XI · rank ${player.penaltyGuideRank}`} ↗</Link>
         </dd></div>}</dl>
-      {player.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}{player.limited ? " · Limited player history" : ""}.</p>}
+      {player.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}{player.limited ? " · Limited player history" : ""}.
+        {player.inputThrough && <> Latest appearance used by the model {researchDate(player.inputThrough)}.</>}</p>}
+      {pricing?.reason && !(player.limited && pricing.reason === "Limited player history") && <p className="hint">{pricing.reason}.</p>}
       <nav className="profile-nav" aria-label="Player research sections" onClick={e => { const link=e.target instanceof Element ? e.target.closest("a") : null;
         if (link && sheet) { e.preventDefault(); document.getElementById(link.hash.slice(1))?.scrollIntoView({block:"start"}); } }}>
         <a href="#player-form">Season stats</a><a href="#compare-players">Compare players</a><a href="#player-prices">Recorded odds</a>

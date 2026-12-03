@@ -74,11 +74,38 @@ export function chooseTacticalSide(fixture: BoardFixture, records: TacticalSide[
   return latest;
 }
 
-export function tacticalLineups(fixture: BoardFixture): [TacticalSide | null, TacticalSide | null] {
+function fixtureEditions(fixture: BoardFixture) {
   const find = (editions as Edition[]).filter(r => r.league === fixture.league &&
     Date.parse(r.kickoff) === Date.parse(fixture.kickoffUtc) && r.teams.length === 2 &&
     r.teams.every((name,i) => researchNameKey(name) === researchNameKey(fixture.teams[i].name)));
-  if (find.length !== 1) return [null, null];
-  const select = (i: number) => chooseTacticalSide(fixture, find[0].editions.map(e => e[i]), i);
+  return find.length === 1 ? find[0].editions : [];
+}
+
+export function tacticalLineups(fixture: BoardFixture): [TacticalSide | null, TacticalSide | null] {
+  const history = fixtureEditions(fixture);
+  const select = (i: number) => chooseTacticalSide(fixture, history.map(e => e[i]), i);
   return [select(0), select(1)];
+}
+
+export function tacticalChangeTime(fixture:BoardFixture, selected:(TacticalSide|null)[]) {
+  const history = fixtureEditions(fixture);
+  const changes = selected.map((sheet,i) => {
+    const boardChange = fixture.lineupChangedAt ?? fixture.lineupObservedAt;
+    if (!sheet) return boardChange;
+    const current = new Map(sheet.players.map(p => [nameKey(p),p]));
+    const records = history.map(e => e[i]).filter(r => Date.parse(r.observedAt) <= Date.parse(sheet.observedAt))
+      .sort((a,b) => Date.parse(b.observedAt) - Date.parse(a.observedAt));
+    let first = sheet.observedAt;
+    for (const r of records) {
+      if (r.formation !== sheet.formation || r.status !== sheet.status || !samePlayers(r.players,sheet.players) ||
+          (r.layout === "positioned" && r.players.some(p => {
+            const selectedPlayer = current.get(nameKey(p));
+            return !selectedPlayer || selectedPlayer.role !== p.role || selectedPlayer.row !== p.row || selectedPlayer.slot !== p.slot;
+          }))) break;
+      first = r.observedAt;
+    }
+    // A later genuine board change supersedes an older matching tactical observation too.
+    return boardChange && Date.parse(boardChange) > Date.parse(first) ? boardChange : first;
+  });
+  return changes.filter((s): s is string => !!s).sort((a,b) => Date.parse(b) - Date.parse(a))[0] ?? null;
 }

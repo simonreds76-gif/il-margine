@@ -41,7 +41,7 @@
 .frv .club-form-link li[data-result=L] { color:#f1b9b3; border-color:#784f4f; background:#382a30; }
 .frv .profile-nav { display:flex; gap:16px; margin:.8rem 0; border-bottom:1px solid var(--line); }
 .frv .profile-nav a { display:inline-flex; align-items:center; min-height:40px; color:var(--accent); font-size:.8rem; font-weight:650; }
-.frv [id^=player-],.frv #compare-players { scroll-margin-top:5rem; }
+.frv [id^=player-],.frv #compare-players,.frv #tactical-lineup { scroll-margin-top:5rem; }
 .frv .stat-heading,.frv .xi-meta { justify-content:space-between; flex-wrap:wrap; }
 .frv ul { padding:0; list-style:none; }
 .frv .profile__shirt { display:grid;place-items:center;overflow:hidden;width:52px;height:52px;flex-shrink:0;background:#2c3941;color:#b8cfcc;border-radius:50%;font-size:1rem;font-weight:650; }
@@ -53,6 +53,8 @@
 .frv .figures:empty { display:none; }
 .frv .figures dt,.frv .compare { font-size:.8rem; color:var(--muted); }
 .frv .figures dd { font-size:1.18rem; font-weight:700; }
+.frv .model-value dd {color:var(--accent);}
+.frv .model-review dd {color:#f2c77e;}
 .frv .rp-markets { margin:1rem 0; }
 .frv .compare { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
 .frv select { color:var(--ink); border:1px solid #465361; border-radius:6px; background:#1b232d; padding:.5rem; max-width:100%; font-size:.82rem; }

@@ -2,14 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ukFootballBookLogo } from "@/lib/football-uk-prices";
-import { useId, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
+import { ScorerPriceBadge } from "./ScorerPriceBadge";
+import { reviewEvPercent, type ScorerProfile } from "./scorer-comparison";
 import styles from "./tactical-pitch.module.css";
 
-export type PitchPlayer = {
+export type PitchPlayer = ScorerProfile & {
   name: string; image: string | null; number: string | number | null; role: string | null;
   row: number | null; slot: number | null; href?: string | null;
-  atg?: { decimal:number; bookmaker:string; capturedAt:string } | null;
   penaltyGuideHref?: string | null;
   penaltyGuideRank?: number | null;
 };
@@ -20,7 +20,7 @@ export type PitchSide = {
 
 export function PitchKey() {
   return <div className={styles.pitchKey} aria-label="Lineup symbols">
-    <span><b>ATG</b> Best recorded UK anytime goalscorer odds. No price badge means no recorded price.</span>
+    <span>Anytime goalscorer · bookmaker odds above our fair odds. <b>+EV</b> shows estimated value. ⚠ marks an EV of +{reviewEvPercent}% or more for a second look. A ~ marks limited history. Tap an odds card for the probability gap.</span>
     <span><i>P</i> Penalty taker in this XI</span>
   </div>;
 }
@@ -69,33 +69,12 @@ function PlayerToken({player:p,short}: {player:PitchPlayer;short:boolean}) {
     <span className={styles.name}>{short ? shortName(p.name) : p.name}</span></>;
 }
 
-const priceDate = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit", timeZone:"Europe/London" });
-
-function PitchBadges({ player }: { player: PitchPlayer }) {
-  const quoteId = useId();
-  const quote = player.atg;
-  const observed = quote && Number.isFinite(Date.parse(quote.capturedAt)) ? priceDate.format(new Date(quote.capturedAt)) : null;
-  const price = quote && Number.isFinite(quote.decimal) && quote.decimal > 1 ? quote.decimal.toFixed(2) : null;
+function PenaltyBadge({ player }: { player: PitchPlayer }) {
   const rank = player.penaltyGuideRank;
-  const bookLogo = quote ? ukFootballBookLogo(quote.bookmaker) : null;
   const penalty = rank === 1 ? "First choice in the club penalty guide" :
     rank === 2 || rank === 3 ? `Deputy leading this XI · choice ${rank} in the club penalty guide` : null;
-  return <>
-    {quote && observed && price && <>
-      <button type="button" className={styles.atg} popoverTarget={quoteId}
-        title={`Anytime goalscorer · ${quote.bookmaker} ${price} · recorded ${observed} UK`}
-        aria-label={`${player.name}, anytime goalscorer odds ${price}. Show bookmaker and capture time`}>
-        <span>ATG</span> {price}
-      </button>
-      <div className={styles.quoteCard} popover="auto" id={quoteId} role="dialog" aria-label={`${player.name} anytime goalscorer price`}>
-        <header><strong>{player.name}</strong><button type="button" popoverTarget={quoteId} popoverTargetAction="hide" aria-label="Close price details">×</button></header>
-        <p>Anytime goalscorer</p><div><b>{price}</b>{bookLogo && <Image unoptimized src={bookLogo} width={32} height={20} alt=""/>}<span>{quote.bookmaker}</span></div>
-        <small>Best recorded UK price · <time dateTime={quote.capturedAt}>{observed} UK</time></small>
-      </div>
-    </>}
-    {penalty && player.penaltyGuideHref && <Link className={styles.penalty} prefetch={false} href={player.penaltyGuideHref}
-      title={penalty} aria-label={`${player.name}, ${penalty}. Open penalty guide`}>P</Link>}
-  </>;
+  return penalty && player.penaltyGuideHref ? <Link className={styles.penalty} prefetch={false} href={player.penaltyGuideHref}
+    title={penalty} aria-label={`${player.name}, ${penalty}. Open penalty guide`}>P</Link> : null;
 }
 
 export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; selected?:string; onPlayer:(s:number,name:string)=>void}) {
@@ -104,7 +83,10 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
   </div>;
   return <div className={styles.pair} aria-label="Tactical line-ups">
     <div className={styles.captions}>{teams.map((team,side)=><TeamCaption key={team.name} {...{team,side}}/>)}</div>
-    <div className={styles.sharedField} data-pitch="shared" style={{"--depth-steps": Math.max(...teams.map(team => team.formation!.split("-").length))} as CSSProperties}>
+    <div className={styles.sharedField} data-pitch="shared" style={{
+      "--depth-steps": Math.max(...teams.map(team => team.formation!.split("-").length)),
+      "--widest-rank": Math.max(...teams.flatMap(team => team.formation!.split("-").map(Number))),
+    } as CSSProperties}>
       <div aria-hidden="true" className={styles.touchlines}><div/><i/><div/></div>
       {teams.map((team,side)=>{
         const counts=[1,...team.formation!.split("-").map(Number)];
@@ -116,9 +98,10 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
           const w=side===0?across:100-across;
           const style={"--depth":(side===0?depth:100-depth)+"%","--width":w+"%","--phone-width":(100-w)+"%"} as CSSProperties;
           return <div key={side+p.name} className={styles.placed} data-side={side} style={style} data-selected={selected===p.name}>
-            <button type="button" className={styles.marker} aria-label={p.name} title={[p.name,p.role].filter(Boolean).join(" · ")}
+            <ScorerPriceBadge player={p}/>
+            <div className={styles.playerActions}><button type="button" className={styles.marker} aria-label={p.name} title={[p.name,p.role].filter(Boolean).join(" · ")}
               aria-pressed={selected===p.name} onClick={()=>onPlayer(side,p.name)}><PlayerToken player={p} short/></button>
-            <PitchBadges player={p}/>
+            <PenaltyBadge player={p}/></div>
           </div>;
         });
       })}
@@ -140,10 +123,11 @@ export function TacticalPitch({team, side, selected, onPlayer, compact = false,u
         {(placed ? team.players.filter(p=>p.row===row).sort((a,b)=>a.slot!-b.slot!) : team.players).map(p=>{
           const content=<><PlayerToken player={p} short={placed}/>
             {placed && p.role && <span className={styles.role}>{p.role}</span>}</>;
-          return <li key={p.name} className={styles.pinSingle}>{onPlayer ? <button type="button" className={styles.marker} data-selected={selected===p.name} aria-pressed={selected===p.name}
+          return <li key={p.name} className={styles.pinSingle}><ScorerPriceBadge player={p}/>
+            <div className={styles.playerActions}>{onPlayer ? <button type="button" className={styles.marker} data-selected={selected===p.name} aria-pressed={selected===p.name}
             aria-label={p.name} title={p.name} onClick={()=>onPlayer(p.name)}>{content}</button> :
             p.href ? <Link className={styles.marker} prefetch={false} href={p.href} aria-label={p.name} title={p.name}>{content}</Link> :
-            <span className={styles.marker} title={p.name}>{content}</span>}<PitchBadges player={p}/></li>;
+            <span className={styles.marker} title={p.name}>{content}</span>}<PenaltyBadge player={p}/></div></li>;
         })}</ul>)}
     </div>}
   </article>;

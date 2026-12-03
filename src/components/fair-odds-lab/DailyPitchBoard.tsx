@@ -16,6 +16,7 @@ import "./editorial-pitch.css";
 
 import { isDailyBoard, type BoardPlayer, type BoardFixture, type DailyBoard } from "./daily-board-data";
 import { refreshedBoardPhotos, savedFootballPhoto } from "./board-portraits";
+import { priceMaxAge, scorerEdge, snapshotMaxAge } from "./scorer-comparison";
 // Reuse identical locale formatters across players, filters and clock ticks.
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
 const dayFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
@@ -59,12 +60,13 @@ function comparison(p: BoardPlayer, f: BoardFixture, now: number, snapshot: stri
   const change = Date.parse(f.lineupChangedAt ?? "");
   const snapshotAge = now - Date.parse(snapshot ?? "");
   const started = now >= Date.parse(f.kickoffUtc);
-  const fresh = Number.isFinite(capture) && now >= capture && now - capture <= 65 * 60_000 &&
-    (!Number.isFinite(change) || capture >= change) && snapshotAge >= -60_000 && snapshotAge <= 90 * 60_000;
+  const fresh = Number.isFinite(capture) && now >= capture && now - capture <= priceMaxAge &&
+    (!Number.isFinite(change) || capture >= change) && snapshotAge >= -60_000 && snapshotAge <= snapshotMaxAge;
   const pModel = finite(p.modelProbability) && p.modelProbability > 0 && p.modelProbability < 1 ? p.modelProbability : null;
   const odds = finite(p.bookmakerOdds) && p.bookmakerOdds > 1 ? p.bookmakerOdds : null;
   const comparable = !!(pModel && odds && fresh && !started && p.pricingStatus !== "limited_data");
-  return { started, fresh, fair: pModel ? 1 / pModel : null, gap: comparable ? 100 * (pModel! - 1 / odds!) : null, ev: comparable ? 100 * (pModel! * odds! - 1) : null };
+  const edge = comparable ? scorerEdge(pModel!, odds!) : null;
+  return { started, fresh, fair: pModel ? 1 / pModel : null, gap: edge?.gap ?? null, ev: edge?.ev ?? null };
 }
 
 type PlayerSelection = { fixtureId: string; side: number; id: string };

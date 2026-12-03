@@ -4,6 +4,10 @@ import type { ResearchQuote } from "./football-research";
 
 export const anytimeMarket = "Anytime goalscorer";
 
+export function ukFootballBookName(book: string) {
+  return book === "Betfair Sportsbook" ? "Betfair" : book;
+}
+
 const bookKey = (name:string) => name.trim().toLowerCase();
 const officialNames = new Map([...Object.keys(panel.bookmakers).map(name => [bookKey(name),name] as const),
   ...Object.entries(panel.aliases).map(([alias,name]) => [bookKey(alias),name] as const)]);
@@ -29,7 +33,11 @@ export function latestUkPrices(rows: ResearchQuote[]) {
     .sort((a,b) => b.decimal - a.decimal || a.bookmaker.localeCompare(b.bookmaker));
 }
 
+export function anytimePrices(rows: ResearchQuote[]) {
+  return latestUkPrices(rows.filter(q => q.market === anytimeMarket && q.side === "To score" && q.line === null))
+    .map(({ decimal, bookmaker, capturedAt }) => ({ decimal, bookmaker, capturedAt }));
+}
+
 export function bestAnytimePrice(rows: ResearchQuote[]) {
-  const q = latestUkPrices(rows.filter(q => q.market === anytimeMarket && q.side === "To score" && q.line === null))[0];
-  return q ? {decimal:q.decimal,bookmaker:q.bookmaker,capturedAt:q.capturedAt} : null;
+  return anytimePrices(rows)[0] ?? null;
 }
