@@ -1,21 +1,21 @@
 # Team-Shots CLV Monitor: `team_shots_v4`
 
-Generated: 2026-12-02T05:53:40Z
+Generated: 2026-12-03T10:21:17Z
 Picks input: `data/football-form/team-shots-v4-shadow-signals.csv`
 Odds input: `data/team-shots/team-shots-odds-history.csv`
 
 ## Summary
 
-- Picks: 77
-- Active published picks: 77
+- Picks: 78
+- Active published picks: 78
 - Settled: 74
-- Open/pending: 3
+- Open/pending: 4
 - Settled PnL: -10.86u
-- Picks with close: 77
-- True-close coverage (<=120m): 21/74 (28.4%)
+- Picks with close: 78
+- True-close coverage (<=120m): 21/77 (27.3%)
 - Average true-close CLV: +0.52% (n=21)
 - Running mean bias (actual - model): +2.396 shots (n=74)
-- Active side mix: Over 24 / Under 53
+- Active side mix: Over 24 / Under 54
 - Registered Over vig allocation: 85.6% (descriptive refits must not alter the lock)
 - Hard-guard blocked: 0
 - Average published-to-close CLV: +0.16%
@@ -28,7 +28,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Over | 24 | 22 | 2 | 12-10-0 | +2.77u | +12.58% | +0.00% (n=22) |
-| Under | 53 | 52 | 1 | 21-31-0 | -13.63u | -26.21% | +0.24% (n=52) |
+| Under | 54 | 52 | 2 | 21-31-0 | -13.63u | -26.21% | +0.24% (n=52) |
 
 ## Active League Breakdown
 
@@ -36,7 +36,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 |---|---:|---:|---:|---:|---:|---:|---:|
 | bundesliga | 5 | 5 | 0 | 3-2-0 | +0.64u | +12.84% | +0.23% (n=5) |
 | epl | 17 | 15 | 2 | 7-8-0 | -1.05u | -6.98% | +0.08% (n=15) |
-| la-liga | 26 | 25 | 1 | 9-16-0 | -7.76u | -31.06% | -0.16% (n=25) |
+| la-liga | 27 | 25 | 2 | 9-16-0 | -7.76u | -31.06% | -0.16% (n=25) |
 | ligue-1 | 10 | 10 | 0 | 5-5-0 | -0.19u | -1.90% | -0.39% (n=10) |
 | serie-a | 19 | 19 | 0 | 9-10-0 | -2.50u | -13.17% | +0.94% (n=19) |
 
@@ -51,7 +51,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 | Over / serie-a | 4 | 4 | 0 | 2-2-0 | -0.30u | -7.58% | +2.76% (n=4) |
 | Under / bundesliga | 2 | 2 | 0 | 2-0-0 | +1.74u | +87.10% | +3.03% (n=2) |
 | Under / epl | 10 | 9 | 1 | 3-6-0 | -3.57u | -39.63% | +0.20% (n=9) |
-| Under / la-liga | 21 | 21 | 0 | 7-14-0 | -8.16u | -38.88% | +0.07% (n=21) |
+| Under / la-liga | 22 | 21 | 1 | 7-14-0 | -8.16u | -38.88% | +0.07% (n=21) |
 | Under / ligue-1 | 5 | 5 | 0 | 2-3-0 | -1.44u | -28.80% | -0.79% (n=5) |
 | Under / serie-a | 15 | 15 | 0 | 7-8-0 | -2.20u | -14.66% | +0.46% (n=15) |
 
