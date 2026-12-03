@@ -1,13 +1,237 @@
 {
   "fixtures": [
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Antonio Sivera",
+        "Ville Koski",
+        "Nahuel Tenaglia",
+        "Nicolás Valentini",
+        "Abde Rebbach",
+        "Ángel Pérez",
+        "Pablo Ibáñez",
+        "Antonio Blanco",
+        "Ander Guevara",
+        "Toni Martínez",
+        "Mariano Díaz"
+      ],
+      "away_players": [
+        "Ángel Fortuño",
+        "Quilindschy Hartman",
+        "Leandro Cabrera",
+        "Clemens Riedel",
+        "Omar El Hilali",
+        "Pol Lozano",
+        "Edu Expósito",
+        "Bryan Zaragoza",
+        "Javier Hernández",
+        "Alejandro Santiago Vargas",
+        "Roberto Fernández"
+      ],
+      "home_starters": [
+        {
+          "name": "Antonio Sivera",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ville Koski",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nahuel Tenaglia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nicolás Valentini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Abde Rebbach",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ángel Pérez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Pablo Ibáñez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Antonio Blanco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ander Guevara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Toni Martínez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mariano Díaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Ángel Fortuño",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Quilindschy Hartman",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Leandro Cabrera",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Clemens Riedel",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Omar El Hilali",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Pol Lozano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Edu Expósito",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Bryan Zaragoza",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Javier Hernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Alejandro Santiago Vargas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Roberto Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-5fb75830e754dc8b8da00211",
@@ -15,8 +239,10 @@
       "kickoff_utc": "2026-12-04T20:00:00+00:00",
       "home_team": "Deportivo Alavés",
       "away_team": "Espanyol",
-      "observed_at": "2026-12-02T11:35:25.566193+00:00",
-      "changed_at": "2026-12-02T11:35:25.566193+00:00"
+      "observed_at": "2026-12-03T12:33:32.997620+00:00",
+      "changed_at": "2026-12-03T12:33:32.997620+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",

@@ -1,13 +1,237 @@
 {
   "fixtures": [
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Sven Ulreich",
+        "Nathaniel Brown",
+        "Jonathan Tah",
+        "Kim Min-jae",
+        "Josip Stanišić",
+        "Aleksandar Pavlović",
+        "Tom Bischof",
+        "Luis Díaz",
+        "Michael Olise",
+        "Lennart Karl",
+        "Noah Codjo-Evora"
+      ],
+      "away_players": [
+        "Nahuel Noll",
+        "Jonah Sticker",
+        "Tjark Lasse Scheller",
+        "Mattes Hansen",
+        "Jano Ter-Horst",
+        "Santiago Castañeda",
+        "Raphael Obermair",
+        "Tom Baack",
+        "Gabriel Vidović",
+        "Stefano Marino",
+        "Laurin Curda"
+      ],
+      "home_starters": [
+        {
+          "name": "Sven Ulreich",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nathaniel Brown",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jonathan Tah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Kim Min-jae",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Josip Stanišić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Aleksandar Pavlović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tom Bischof",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Luis Díaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Michael Olise",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Lennart Karl",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Noah Codjo-Evora",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Nahuel Noll",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jonah Sticker",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tjark Lasse Scheller",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mattes Hansen",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jano Ter-Horst",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Santiago Castañeda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Raphael Obermair",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tom Baack",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Gabriel Vidović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Stefano Marino",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Laurin Curda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-db3840e54556b7320dd16af8",
@@ -15,8 +239,10 @@
       "kickoff_utc": "2026-12-04T19:30:00+00:00",
       "home_team": "FC Bayern München",
       "away_team": "SC Paderborn 07",
-      "observed_at": "2026-12-02T11:35:27.213349+00:00",
-      "changed_at": "2026-12-02T11:35:27.213349+00:00"
+      "observed_at": "2026-12-03T12:33:44.655662+00:00",
+      "changed_at": "2026-12-03T12:33:44.655662+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
