@@ -5,7 +5,9 @@ import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import type { ResearchClubMatch, ResearchMetric, ResearchPlayer, ResearchPlayerMatch } from "@/lib/football-research";
 import PlayerEvidence from "./PlayerEvidence";
+import AppearanceRole from "@/components/fair-odds-lab/AppearanceRole";
 import StatCatalog from "./StatCatalog";
+import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import styles from "./club.module.css";
 
 type ClubMatch = ResearchClubMatch & { competition: string };
@@ -78,11 +80,11 @@ function PlayerForm({ players, venue, fixtureCount, catalog, competitionLabel, s
         <p className={styles.tableHint}>Scroll sideways for more stats →</p>
         <div className={styles.tableWrap} tabIndex={0} role="region" aria-label="Player appearance log">
           <table><caption className={styles.srOnly}>Recorded player appearances, latest first</caption><thead><tr>
-            <th>Opponent</th><th>Min</th><th>Shots</th><th>On target</th><th>Assists</th><th>Goals</th><th>xG</th><th>Role</th>
+            <th>Opponent</th><th>Min / role</th><th>Shots</th><th>On target</th><th>Assists</th><th>Goals</th><th>xG</th>
           </tr></thead><tbody>{chosen.rows.map(m => <tr key={m.date + m.opponent}>
-            <th scope="row">{m.opponent}<small>{dateLabel(m.date)} · {labels[m.venue]} · {m.competition}</small></th><td>{m.minutes}</td>
+            <th scope="row">{m.opponent}<small>{dateLabel(m.date)} · {labels[m.venue]} · {m.competition}</small></th><td>{m.minutes}<AppearanceRole started={m.started}/></td>
             <td>{m.shots ?? "—"}</td><td>{m.onTarget ?? "—"}</td><td>{m.assists ?? "—"}</td><td>{m.goals ?? "—"}</td>
-            <td>{m.xg?.toFixed(2) ?? "—"}</td><td>{m.started === null ? "—" : m.started ? "Start" : "Sub"}</td></tr>)}</tbody></table>
+            <td>{m.xg?.toFixed(2) ?? "—"}</td></tr>)}</tbody></table>
         </div>
         {chosen.rows.some(m => [m.tackles, m.fouls, m.foulsWon, m.saves].some(value => value !== null)) &&
           <details className={styles.more}><summary>Defending, fouls and saves</summary>
@@ -175,11 +177,8 @@ function ClubBody({ clubName, league, matches, cupMatches, players, clubMetrics,
       <div className={styles.sectionHead}>
         <div><h2>Club form</h2><p aria-live="polite">{rows.length} recorded {rows.length === 1 ? "match" : "matches"}
           {rows.length > 0 && <> · {dateLabel(rows[rows.length - 1].date)} – {dateLabel(rows[0].date)}</>}</p></div>
-        {cupNames.length > 0 && <label className={styles.competition}>Competition<select value={competition}
-          onChange={e => changeCompetition(e.target.value)}>
-          <option value={league}>{league}</option><option value="all">All covered competitions</option>
-          {cupNames.map(name => <option key={name} value={name}>{name}</option>)}
-        </select></label>}
+        {cupNames.length > 0 && <CompetitionPicker label="Competition" league={league}
+          leagueValue={league} cups={cupNames} value={competition} onChange={changeCompetition} />}
         <div className={styles.switcher} role="group" aria-label="Filter club and player records by venue">
           {(Object.keys(labels) as Venue[]).map(v => <button key={v} type="button" aria-pressed={venue === v} onClick={() => setVenue(v)}>{labels[v]}</button>)}
         </div>

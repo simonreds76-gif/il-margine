@@ -11,6 +11,9 @@ import archive from "@/data/football-lab-replay.json";
 import { tacticalLineups } from "./football-tactical-lineups";
 import { researchCupClub } from "./football-research-cups";
 import confirmedLeagueXIs from "@/data/football-confirmed-league-lineups.json";
+import { bestAnytimePrice, ukFootballBookLogo } from "./football-uk-prices";
+import { fixtureScorerPrices } from "./fixture-scorer-prices";
+import { lineupPenalty, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
 
 const savedBoard: DailyBoard | null = isDailyBoard(archive) ? archive : null;
 
@@ -51,9 +54,11 @@ function identity(club: ResearchClub | null, name: string) {
   return (club && researchPlayer(club, name)?.slug) || researchNameKey(name);
 }
 
-function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard, archived: boolean) {
+async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard, archived: boolean) {
   const kickoff = Date.parse(fixture.kickoffUtc);
   const tactics = tacticalLineups(fixture);
+  const scorerPrices = fixtureScorerPrices(fixture);
+  const guides = await readPitchPenaltyGuides();
   const squads = fixture.teams.map((team, side) => {
       const clubSlug = researchClubSlug(fixture.league, team.name);
       const club = clubSlug ? researchClub(clubSlug) : null;
@@ -65,12 +70,13 @@ function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard, archi
   });
   // Playing-time, scorer and penalty estimates were made for the board's original pair of XIs.
   const canUseModel = squads.every(s => s.same);
-  const teams = squads.map(({team,club,sheet}) => {
+  const teams = squads.map(({team,club,sheet},side) => {
       const cups = club ? researchCupClub(club.slug) : null;
       const status = sheet?.status ?? (team.players.length ? fixture.lineupStatus : "pending");
       const players = sheet?.players ?? team.players.map(p => ({
         name:p.name, profileName:undefined, role:p.role, number:p.number, row:null, slot:null,
       }));
+      const guide = lineupPenalty(guides,club,players,kickoff);
       return {
         name: team.name, clubHref: club ? `/football-atlas/clubs/${club.slug}` : null,
         crest: team.logoPath?.startsWith("/team-logos/") ? team.logoPath : null,
@@ -93,7 +99,8 @@ function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard, archi
           const matches = team.players.filter(p => identity(club, p.name) === key);
           const boardPlayer = matches.length === 1 && !identityUnconfirmed ? matches[0] : null;
           const model = canUseModel ? boardPlayer : null;
-          const offers = profile?.quotes.filter(q => exactFixture(q, fixture)) ?? [];
+          const offers = (profile?.quotes ?? []).filter(q => exactFixture(q, fixture) && ukFootballBookLogo(q.bookmaker));
+          offers.push(...scorerPrices(side, member?.slug));
           if (boardPlayer?.bookmakerOdds && boardPlayer.bookmakerOdds > 1 && boardPlayer.priceCapturedAt && Date.parse(boardPlayer.priceCapturedAt) < kickoff) {
             offers.push({ fixture: fixture.teams.map(t => t.name).join(" v "), kickoff: fixture.kickoffUtc,
               market: "Anytime goalscorer", line: null, side: "To score", bookmaker: "Bet365",
@@ -103,13 +110,15 @@ function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard, archi
             name: player.name, role: player.role || profile?.position || null, row: player.row, slot: player.slot,
             number: player.number ?? boardPlayer?.number ?? null, image: identityUnconfirmed ? null : localFootballPortrait(lookupName, [team.name])?.src ?? null,
             expectedMinutes: model?.expectedMinutes ?? null, penalty: model?.penaltyActive ?? null,
+            penaltyGuideHref: guide?.name === player.name ? guide.href : null,
+            penaltyGuideRank: guide?.name === player.name ? guide.rank : null,
             fair: model?.modelProbability && model.modelProbability > 0 && model.modelProbability < 1 ? 1 / model.modelProbability : null,
             fairAt: model?.modelGeneratedAt ?? null, limited: model?.pricingStatus === "limited_data",
             href: member && club ? `/football-atlas/clubs/${club.slug}?player=${encodeURIComponent(member.slug)}#players` : null,
             identityUnconfirmed, rosterHref: identityUnconfirmed && club ? `/football-atlas/clubs/${club.slug}#players` : null,
             matches: profile?.matches.filter(m => Date.parse(m.date) < kickoff) ?? [],
             cupMatches: member && cups ? (cups.players[member.slug] ?? []).filter(m => Date.parse(m.date) < kickoff) : [],
-            offers,
+            offers, atg: bestAnytimePrice(offers),
           };
         }),
       };
@@ -143,7 +152,7 @@ export async function getClubFixtureResearch(clubSlug: string) {
   if (!selected) return null;
   const {fixture,snapshot,archived} = selected;
   const side = fixture.teams.findIndex(t => researchClubSlug(fixture.league,t.name) === clubSlug);
-  return {data:buildFixtureResearch(fixture,snapshot,archived), side, upcoming:Date.parse(fixture.kickoffUtc)>now,
+  return {data:await buildFixtureResearch(fixture,snapshot,archived), side, upcoming:Date.parse(fixture.kickoffUtc)>now,
     href:labFixtureHref(fixture) + (side ? "?side=1" : "")};
 }
 

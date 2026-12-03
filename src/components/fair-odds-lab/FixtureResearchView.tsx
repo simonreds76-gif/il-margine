@@ -6,8 +6,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FixtureResearch, FixturePlayer } from "@/lib/fixture-research";
 import type { ResearchMetric,ResearchPlayerMatch } from "@/lib/football-research";
 import StatCatalog from "@/app/football-atlas/clubs/[club]/StatCatalog";
+import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import { RecordedPlayerMarkets } from "./RecordedPlayerMarkets";
-import { FixturePitch } from "./TacticalPitch";
+import { FixturePitch, PitchKey } from "./TacticalPitch";
+import AppearanceRole from "./AppearanceRole";
 import { researchDate } from "./research-market";
 import "./FixtureResearchView.css";
 
@@ -91,9 +93,9 @@ function Stats({ player, peer, data, competition, catalog,venue }: { player: Fix
             <td>{a.n} apps<small>{a.mins} min</small></td></>}</tr>;
       })}</tbody></table> : <p className="hint">No verified appearance data in this view.</p>}
     {matches.length > 0 && <details><summary>Match log <span>{matches.length}</span></summary>
-      <table className="stats"><thead><tr><th scope="col">Opponent</th><th scope="col">Min</th><th scope="col">{keys[0] === "saves" ? "Saves" : "Shots"}</th>{keys[0] !== "saves" && <th scope="col"><abbr title="Shots on target">SOT</abbr></th>}<th scope="col">xG</th></tr></thead>
+      <table className="stats"><thead><tr><th scope="col">Opponent</th><th scope="col">Min / role</th><th scope="col">{keys[0] === "saves" ? "Saves" : "Shots"}</th>{keys[0] !== "saves" && <th scope="col"><abbr title="Shots on target">SOT</abbr></th>}<th scope="col">xG</th></tr></thead>
         <tbody>{matches.map(m => <tr key={m.date + m.opponent}><th scope="row">{m.opponent}<small>{researchDate(m.date)} · {m.venue}{competition!=="league" && " · "+(m.competition??data.competition)}</small></th>
-          <td>{m.minutes}</td><td>{(keys[0] === "saves" ? m.saves : m.shots) ?? "—"}</td>{keys[0] !== "saves" && <td className="sot">{m.onTarget ?? "—"}</td>}<td>{m.xg?.toFixed(2) ?? "—"}</td></tr>)}</tbody></table>
+          <td>{m.minutes}<AppearanceRole started={m.started}/></td><td>{(keys[0] === "saves" ? m.saves : m.shots) ?? "—"}</td>{keys[0] !== "saves" && <td className="sot">{m.onTarget ?? "—"}</td>}<td>{m.xg?.toFixed(2) ?? "—"}</td></tr>)}</tbody></table>
     </details>}
     {!peer && <StatCatalog kind="player" catalog={catalog} rows={matches} keeper={keys[0]==="saves"}/>}
   </div>;
@@ -146,7 +148,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
       {data.archived && <p className="hint">Archived pre-match edition · {data.boardAt && researchDate(data.boardAt,true)} UK</p>}
     </header>
     <section className="card matchday__lineup" id="tactical-lineup" aria-labelledby="frv-lineup-heading">
-      <header className="stat-heading"><h2 id="frv-lineup-heading">Line-ups</h2><span className="hint">Choose a player to explore their season</span></header>
+      <header className="stat-heading"><h2 id="frv-lineup-heading">Line-ups</h2><PitchKey/></header>
       <FixturePitch teams={data.teams} selected={player?.name} onPlayer={(s,name)=>show(s,data.teams[s].players.findIndex(p=>p.name===name),true)}/>
     </section>
     <PlayerFrame sheet={sheet} close={() => {setSheet(false); requestAnimationFrame(() => opener.current?.focus({preventScroll:true}));}}>{player ? <>
@@ -154,9 +156,8 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
         <p className="eyebrow">{team.name}{player.role ? " · "+player.role : ""}</p><h2 id="frv-profile-heading" ref={panel} tabIndex={-1}>{player.name}</h2></div></div>
       {player.identityUnconfirmed ? <div className="identity-check"><p>Multiple records match this player at {team.name}. The individual history is awaiting identity confirmation.</p>
         {player.rosterHref && <Link className="to-club" href={player.rosterHref} prefetch={false}>View the club squad ↗</Link>}</div> : <>
-      <div className="stat-scope">{cups.length>0 && <label>Competition <select aria-label="Player competition" value={competition} onChange={e=>setCompetition(e.target.value)}>
-        <option value="league">{data.competition}</option><option value="all">All covered competitions</option>
-        {cups.map(c=><option key={c} value={c}>{c}</option>)}</select></label>}
+      <div className="stat-scope">{cups.length>0 && <CompetitionPicker label="Player competition" league={data.competition}
+        leagueValue="league" cups={cups} value={competition} onChange={setCompetition} />}
         <label>Venue <select value={venue} onChange={e => setVenue(e.target.value)} aria-label="Venue for player statistics">
           <option value="all">All venues</option><option value="home">Home</option><option value="away">Away</option></select></label></div>
       <div className="season-strip">{(player.role?.toLowerCase().match(/goalkeep|^gk$|^g$/) ? ["saves","fouls"] as const : ["shots","onTarget"] as const).map(key=>{
@@ -165,7 +166,9 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
       })}</div>
       <dl className="figures">{player.expectedMinutes != null && <div><dt>Expected minutes</dt><dd>{Math.round(player.expectedMinutes)}</dd></div>}
         {player.fair != null && <div><dt>Anytime fair odds{player.limited ? "*" : ""}</dt><dd>{player.fair.toFixed(2)}</dd></div>}
-        {player.penalty && <div><dt>Penalty duty</dt><dd>First choice</dd></div>}</dl>
+        {player.penaltyGuideHref && player.penaltyGuideRank && <div><dt>Penalty duty</dt><dd>
+          <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Deputy in this XI · rank ${player.penaltyGuideRank}`} ↗</Link>
+        </dd></div>}</dl>
       {player.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}{player.limited ? " · Limited player history" : ""}.</p>}
       <nav className="profile-nav" aria-label="Player research sections" onClick={e => { const link=e.target instanceof Element ? e.target.closest("a") : null;
         if (link && sheet) { e.preventDefault(); document.getElementById(link.hash.slice(1))?.scrollIntoView({block:"start"}); } }}>

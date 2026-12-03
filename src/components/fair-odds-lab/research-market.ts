@@ -1,24 +1,24 @@
 import type { ResearchPlayerMatch, ResearchQuote } from "@/lib/football-research";
+import { latestUkPrices } from "@/lib/football-uk-prices";
 
 export const researchDate = (s: string, time = false) => new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/London", day: "numeric", month: "short", ...(time ? { hour: "2-digit", minute: "2-digit" } : {}),
 }).format(new Date(s));
 
 export function marketGroups(offers: ResearchQuote[]) {
-  const groups = new Map<string, Map<string, ResearchQuote>>();
+  const groups = new Map<string, ResearchQuote[]>();
   for (const item of offers) {
     const market = [item.market, item.side, item.line ?? ""].join("|");
-    const byBook = groups.get(market) ?? new Map<string, ResearchQuote>();
-    const bookKey = item.bookmaker.trim().toLowerCase();
-    const old = byBook.get(bookKey);
-    if (!old || Date.parse(old.capturedAt) < Date.parse(item.capturedAt)) byBook.set(bookKey, item);
+    const byBook = groups.get(market) ?? [];
+    byBook.push(item);
     groups.set(market, byBook);
   }
-  return [...groups].map(([key, byBook]) => {
-    const rows = [...byBook.values()].sort((a, b) => b.decimal - a.decimal || a.bookmaker.localeCompare(b.bookmaker));
+  return [...groups].flatMap(([key, byBook]) => {
+    const rows = latestUkPrices(byBook);
     const head = rows[0];
+    if (!head) return [];
     const label = head.line === null ? head.market : `${head.side} ${head.line} ${head.market.toLowerCase()}`;
-    return { key, label, rows };
+    return [{ key, label, rows }];
   }).sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
 }
 

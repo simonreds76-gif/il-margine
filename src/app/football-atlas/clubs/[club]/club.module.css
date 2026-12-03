@@ -86,8 +86,6 @@
 .clubBoard .stat:nth-child(2) { border-left: 0; }
 .clubBoard .stat strong { font-size: clamp(1.3rem,1.6vw,1.65rem); }
 .clubBoard .switcher button { min-height: 38px; padding-inline: 11px; }
-.competition { width: 100%; color: var(--muted); font-size: .8125rem; display: grid; gap: 4px; }
-.competition select { width: 100%; min-height: 40px; padding-inline: 8px; background: #15222a; color: #f2f4f7; border: 1px solid #42535f; border-radius: 6px; }
 .clubBoard .empty { padding: 8px 0; }
 @media (max-width: 850px) {
   .clubBoard { display: block; margin-top: 16px; }

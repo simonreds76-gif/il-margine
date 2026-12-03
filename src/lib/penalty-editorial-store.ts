@@ -1,4 +1,6 @@
 import "server-only";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server";
 import type { PenaltyState, PenaltyEditorial, EditorialOverride } from "@/lib/penalty-editorial";
@@ -14,8 +16,19 @@ export async function savePenaltyEditorial(revision: number, payload: PenaltyEdi
   if (!data) throw new Error("CONFLICT: The review changed in another tab. Reload before saving.");
   return data.revision as number;
 }
+export async function readPenaltyOverrides(): Promise<Record<string, EditorialOverride>> {
+  if (process.env.NODE_ENV === "development" && !process.env.VERCEL && !hasSupabaseAdminConfig()) {
+    const preview = path.join(process.cwd(), "data", "football-research-preview", "published-penalty-reviews.json");
+    try {
+      return JSON.parse(await readFile(preview, "utf8")) as Record<string, EditorialOverride>;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  return readStoredOverrides();
+}
 // Shared server cache, invalidated only after an editorial save. Never fetch per visitor.
-export const readPenaltyOverrides = unstable_cache(async (): Promise<Record<string, EditorialOverride>> => {
+const readStoredOverrides = unstable_cache(async (): Promise<Record<string, EditorialOverride>> => {
   if (!hasSupabaseAdminConfig()) {
     if (process.env.VERCEL) throw new Error("Hosted editorial storage is not configured");
     return {};
