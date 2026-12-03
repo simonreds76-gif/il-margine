@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import re
+from zoneinfo import ZoneInfo
 
 from hosted_match_consumers import BAD, COMPETITIONS, Reader, SIDES, clubs
 from hosted_match_store import PREFIX, current_path, load_payload, packed
@@ -232,6 +233,18 @@ def build_row(market,r,f,venue,stage,x,now,alpha,w,sot_mu=None,lineup_seen=None)
              contract=contract,key=digest([contract,stage,"fresh" if fresh else "calibration"]))
 
 
+def period_reports(scored, now):
+    uk=ZoneInfo("Europe/London")
+    today=now.astimezone(uk).date()
+    this_month=today.replace(day=1)
+    previous_month=(this_month-timedelta(days=1)).replace(day=1)
+    ranges={"last_week":(today-timedelta(days=7),today),"previous_month":(previous_month,this_month)}
+    dated=[(dt(row["kick"]).astimezone(uk).date(),row) for row in scored]
+    return {name:dict(start=start.isoformat(),end_exclusive=end.isoformat(),
+                      metrics=report([row for day,row in dated if start<=day<end],stages=("first",)))
+            for name,(start,end) in ranges.items()}
+
+
 def run(store, data, revision):
     now=datetime.now(timezone.utc)
     queue=store.get(PREFIX+"queue.json") or {}
@@ -371,10 +384,10 @@ def run(store, data, revision):
         scored.append(row)
     result=dict(at=now.isoformat(),code=code,data_revision=revision,checks=dict(counts),
                 history=len(cache),forecasts=len(ledger),metrics=report(scored),ledger_sha=digest(ledger),
-                exclusions=exclusions)
+                exclusions=exclusions,periods=period_reports(scored,now))
     store.put(ROOT+"runs/"+now.strftime("%Y-%m-%d/%H%M%S%f")+".json",result,replace=False)
     store.put(ROOT+"current.json",result)
-    print(json.dumps({k:v for k,v in result.items() if k not in ("metrics","exclusions")}))
+    print(json.dumps({k:v for k,v in result.items() if k not in ("metrics","periods","exclusions")}))
     return result
 
 
