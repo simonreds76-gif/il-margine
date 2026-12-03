@@ -1,0 +1,18 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Footer from "@/components/Footer";
+import FixtureResearchView from "@/components/fair-odds-lab/FixtureResearchView";
+import { getFixtureResearch } from "@/lib/fixture-research";
+
+export const metadata: Metadata = { title: "Football fixture research", robots: { index: false, follow: false } };
+export const revalidate = 300;
+
+export default async function FixtureResearchPage({params, searchParams}: {
+  params: Promise<{fixture: string}>;
+  searchParams: Promise<{side?: string; player?: string}>;
+}) {
+  const [{fixture}, query] = await Promise.all([params, searchParams]);
+  const data = await getFixtureResearch(fixture);
+  if (!data) notFound();
+  return <><FixtureResearchView data={data} initialSide={query.side === "1" ? 1 : 0} initialPlayer={query.player}/><Footer/></>;
+}

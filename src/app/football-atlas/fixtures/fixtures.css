@@ -368,3 +368,6 @@
   .fm-brief-head { flex: none; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
 }
 .fm-method a { white-space: nowrap; }
+.fm-row .fm-club-profile { color: inherit; text-decoration: underline; text-decoration-color: #58736d; text-underline-offset: .21em; }
+.fm-row .fm-club-profile > span { color: #82d4b4; font-size: .72em; }
+.fm-row .fm-club-profile:hover, .fm-row .fm-club-profile:focus-visible { color: #a3edce; outline-offset: 3px; }

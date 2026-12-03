@@ -1,0 +1,14 @@
+.rp-markets { background: #111a21; color: #e8f0f4; border: 1px solid #31414b; border-radius: 12px; padding: clamp(14px, 2vw, 24px); font-variant-numeric: tabular-nums; }
+.rp-markets header,.rp-line { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.rp-markets header small,.rp-line span,.rp-markets label,.rp-markets p { color:#afc0ca; font-size:.8rem; }
+.rp-markets h3 { font-size:1.3rem; font-weight:750; letter-spacing:-.03em; margin:0; color:#f1f6f8; }
+.rp-markets header small { text-transform:uppercase; font-weight:650; letter-spacing:.1em; }
+.rp-markets select { border:1px solid #435964; color:#f0f4f4; background:#17242c; border-radius:5px; padding:6px 5px; max-width:100%; }
+.rp-line { margin:16px 0 9px; }
+.rp-markets table { width:100%; border-collapse:collapse; font-size:.89rem; }
+.rp-markets th,.rp-markets td { text-align:left; padding:9px 3px; border-bottom:1px solid #2a3944; }
+.rp-markets thead th { font-size:.7rem; font-weight:550; color:#b6c5cd; }
+.rp-markets th:nth-child(n+2),.rp-markets td { text-align:right; }
+.rp-markets td:last-child { color:#bac6cb; font-size:.78rem; }
+.rp-markets p { margin:.85rem 0 0; }
+.rp-markets .rp-best,.rp-markets .rp-history strong { color:#a1e7c5; font-weight:750; }

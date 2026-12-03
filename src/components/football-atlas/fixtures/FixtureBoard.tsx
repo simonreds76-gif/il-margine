@@ -6,6 +6,7 @@ import H2HRecord from '@/components/H2HRecord';
 import FixturePhoto from '@/components/FixturePhoto';
 import { priceBasisLabel } from '../football-core';
 import Link from 'next/link';
+import { researchClubSlug } from '@/lib/football-research-links';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Club, EvidencePayload, EvidenceRow, FixtureBoard as Board, FixtureCard, RecordSummary, FixtureEvidence } from './types';
 import { bothPositiveOutcomes, matchesHistoryFilter, type HistoryFilter, type OutcomeFilter } from './history-filter';
@@ -45,11 +46,12 @@ function Photo({ src, manager = false }: { src: string | null; manager?: boolean
 }
 
 // Crest, club and manager names, and the manager's portrait. Same order on every row.
-function Team({ club, side }: { club: Club; side: 'home' | 'away' }) {
+function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; league: string }) {
+  const clubSlug = researchClubSlug(league, club.name);
   return <span className={`fm-team fm-${side}`}>
     <Photo src={club.crest} />
     <span className="fm-names">
-      <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{club.name}</strong>
+      <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{clubSlug ? <Link className="fm-club-profile" prefetch={false} href={'/football-atlas/clubs/' + clubSlug} aria-label={'Explore ' + club.name + ' season profile'}>{club.name}<span aria-hidden="true"> ↗</span></Link> : club.name}</strong>
       <span><span className="sr-only">Manager: </span>{club.manager?.name ?? 'Manager to be confirmed'}{club.manager?.status === 'unmatched' && <small>Archive identity pending</small>}</span>
     </span>
     <Photo src={club.manager?.portrait ?? null} manager />
@@ -159,7 +161,7 @@ function Meetings({ kind, fixture: f, rows, loading, error, retry, unavailable, 
   </details>;
 }
 
-function MatchRow({ fixture: f, stale, load, initialKind, covered, additional, onExpand }: { fixture: FixtureCard; stale: boolean; load: () => Promise<EvidencePayload>; initialKind?: 'managers' | 'clubs'; covered: boolean; additional: number; onExpand: () => void }) {
+function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered, additional, onExpand }: { fixture: FixtureCard; researchHref?: string; stale: boolean; load: () => Promise<EvidencePayload>; initialKind?: 'managers' | 'clubs'; covered: boolean; additional: number; onExpand: () => void }) {
   const [evidence, setEvidence] = useState<FixtureEvidence | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -189,8 +191,8 @@ function MatchRow({ fixture: f, stale, load, initialKind, covered, additional, o
             <time dateTime={f.kickoff}>{timeText(f.kickoff)}</time>
             <span className="fm-comp" title={`${leagues[f.league]} · Round ${f.round}`}><Image src={leagueLogo(f.league)} alt="" width={16} height={16} unoptimized /><span aria-hidden="true">R{f.round}</span><span className="sr-only">{leagues[f.league]}, round {f.round}. </span></span>
           </span>
-          <Team club={f.home} side="home" />
-          <Team club={f.away} side="away" />
+          <Team club={f.home} side="home" league={f.league} />
+          <Team club={f.away} side="away" league={f.league} />
           <Brief label="Clubs" record={f.clubs} unavailable={false} stale={stale} names={clubNames} />
           <Brief label="Managers" record={f.managers} unavailable={unavailable} stale={stale} names={managerNames} manager />
           <span className="fm-chev"><Icon name="chevron" /></span>
@@ -199,6 +201,7 @@ function MatchRow({ fixture: f, stale, load, initialKind, covered, additional, o
       </summary>
 
       <div className="fm-panel">
+        {researchHref && <div className="fm-links"><Link href={researchHref} prefetch={false}>Explore the starting XIs, player form and odds ↗</Link></div>}
         <div className="fm-records">
           <RecordBlock covered={covered && additional > 0} kind="Clubs" record={f.clubs} unavailable={false} stale={stale} paired={paired} names={clubNames} />
           <RecordBlock covered={covered} kind="Managers" record={f.managers} unavailable={unavailable} stale={stale} paired={paired} names={managerNames} />
@@ -222,7 +225,7 @@ function MatchRow({ fixture: f, stale, load, initialKind, covered, additional, o
   </article>;
 }
 
-export default function FixtureBoard({ board, renderedAt, historyControls, covered = false, additions = {}, onExpand = () => {} }: { board: Board; renderedAt: number; historyControls?: ReactNode; covered?: boolean; additions?: Record<string, number>; onExpand?: () => void }) {
+export default function FixtureBoard({ board, renderedAt, researchLinks, historyControls, covered = false, additions = {}, onExpand = () => {} }: { board: Board; renderedAt: number; researchLinks?: Record<string,string>; historyControls?: ReactNode; covered?: boolean; additions?: Record<string, number>; onExpand?: () => void }) {
   const activeLeagues = Object.entries(leagues).filter(([key]) => key !== 'championship');
   const allLeaguesLabel = 'All leagues';
   const [league, setLeague] = useState('all'), [period, setPeriod] = useState('next'), [query, setQuery] = useState('');
@@ -319,7 +322,7 @@ export default function FixtureBoard({ board, renderedAt, historyControls, cover
         <h2><span>{new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))}</span>{dateText(date)}<small>{fixtures.length} shown</small></h2>
         <div className="fm-group">
           <div className="fm-colhead" aria-hidden="true"><span>Kick-off</span><span className="fm-col-home">Home<span className="fm-col-then">, then away</span></span><span className="fm-col-away">Away</span><span>Club past ROI<small>these two clubs · both venues</small></span><span>Manager past ROI<small>these two managers · across clubs</small></span><span /></div>
-          {fixtures.map(f => <MatchRow key={`${board.version}-${f.id}-${focus?.kind ?? 'default'}`} fixture={f} stale={stale} load={load} covered={covered} additional={additions[f.id] ?? 0} onExpand={onExpand} initialKind={focus?.id === f.id ? focus.kind : undefined} />)}
+          {fixtures.map(f => <MatchRow key={`${board.version}-${f.id}-${focus?.kind ?? 'default'}`} fixture={f} researchHref={researchLinks?.[f.id]} stale={stale} load={load} covered={covered} additional={additions[f.id] ?? 0} onExpand={onExpand} initialKind={focus?.id === f.id ? focus.kind : undefined} />)}
         </div>
       </section>)}
     {visible.length > limit && <button type="button" className="fm-load-more" onClick={() => setLimit(limit + 16)}>Show next {Math.min(16, visible.length - limit)} fixtures <span>{visible.length - limit} remaining</span></button>}

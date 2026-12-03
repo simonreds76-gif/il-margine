@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import Footer from '@/components/Footer';
+import { matchdayResearchLinks } from "@/lib/fixture-research";
 import FixtureHistoryBoard from '@/components/football-atlas/fixtures/FixtureHistoryBoard';
 import MatchdayIcon from '@/components/football-atlas/fixtures/MatchdayIcon';
 import type { FixtureBoard as Board } from '@/components/football-atlas/fixtures/types';
@@ -44,7 +45,7 @@ export default function FixturesPage() {
         </div>
         <p className="fm-lede">Upcoming fixtures with the past returns behind them: club against club at both venues, and manager against manager across clubs.</p>
       </header>
-      <FixtureHistoryBoard board={snapshot as Board} renderedAt={renderedAt} />
+      <FixtureHistoryBoard board={snapshot as Board} renderedAt={renderedAt} researchLinks={matchdayResearchLinks((snapshot as Board).fixtures)} />
     </div>
     <ResearchToolNav current="matchday" />
     <div className="fm-shell">

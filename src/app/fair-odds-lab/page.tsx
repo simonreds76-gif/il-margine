@@ -6,6 +6,7 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { DailyPitchBoard } from "@/components/fair-odds-lab/DailyPitchBoard";
 import { emptyBoard, isDailyBoard } from "@/components/fair-odds-lab/daily-board-data";
 import { LabHitsSection } from "@/components/fair-odds-lab/LabHitsSection";
+import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-artifact";
 import { BASE_URL } from "@/lib/config";
 import playerPortraits from "../../../data/goalscorer/lab-player-portraits.json";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
@@ -18,18 +19,6 @@ export const metadata: Metadata = {
 };
 // Preserve the existing refresh budget: one shared board and one highlights fetch.
 export const revalidate = 300;
-const FALLBACK_BASE = "https://jsuu8rjgs8aaukun.public.blob.vercel-storage.com/fair-odds-lab/";
-function artifactUrl(filename: string) {
-  const configured = process.env.FAIR_ODDS_LAB_ARTIFACT_URL?.trim();
-  try { return new URL(filename, configured || FALLBACK_BASE).toString(); }
-  catch { return new URL(filename, FALLBACK_BASE).toString(); }
-}
-async function remote(url: string) {
-  try {
-    const response = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
-    return response.ok ? await response.json() : null;
-  } catch { return null; }
-}
 type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; best_odds: number; fair_odds: number;
   league?: string; competition?: string; team?: string; best_bookmaker?: string; goals_scored: number; super_sub_win?: boolean; super_sub_replacement?: string; super_sub_replacement_goals?: number };
 
@@ -49,16 +38,16 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
   const params = searchParams ? await searchParams : {};
   const asOf = await readClock();
   const preview = process.env.NODE_ENV === "development" && params.preview === "1";
-  const boardUrl = process.env.FAIR_ODDS_LAB_BOARD_URL?.trim() || artifactUrl("daily-board.json");
+  const boardUrl = labBoardUrl();
   const [raw, highlightsRaw] = await Promise.all([
-    preview ? fs.readFile(path.join(process.cwd(), "tests/fixtures/lab-daily-board.json"), "utf8").then(JSON.parse).catch(() => null) : remote(boardUrl),
-    remote(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || artifactUrl("highlights.json")),
+    preview ? fs.readFile(path.join(process.cwd(), "tests/fixtures/lab-daily-board.json"), "utf8").then(JSON.parse).catch(() => null) : readLabArtifact(boardUrl),
+    readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
   ]);
   const source = isDailyBoard(raw) ? raw : emptyBoard;
   const board = { ...source, fixtures: source.fixtures.map(f => ({ ...f, teams: f.teams.map(team => ({
     ...team, players: team.players.map(p => ({ ...p, photoUrl: localFootballPortrait(p.name, [team.name])?.src ?? p.photoUrl })),
   })) })) };
-  const highlights: Highlight[] = Array.isArray(highlightsRaw?.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
+  const highlights: Highlight[] = highlightsRaw && typeof highlightsRaw === "object" && "highlights" in highlightsRaw && Array.isArray(highlightsRaw.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
     h && typeof h.player === "string" && typeof h.match === "string" && Number.isFinite(h.best_odds) && h.best_odds > 1 &&
     Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&
     (h.super_sub_win ? h.best_bookmaker?.toLowerCase().replace(/[^a-z0-9]/g, "") === "bet365" && !!h.super_sub_replacement?.trim() && (h.super_sub_replacement_goals ?? 0) > 0 : h.goals_scored > 0)).slice(0, 6) : [];
