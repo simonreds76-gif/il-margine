@@ -20,7 +20,7 @@ export type PitchSide = {
 
 export function PitchKey() {
   return <div className={styles.pitchKey} aria-label="Lineup symbols">
-    <span>Anytime goalscorer · bookmaker odds above our fair odds. <b>+EV</b> shows estimated value. ⚠ marks an EV of +{reviewEvPercent}% or more for a second look. A ~ marks limited history. Tap an odds card for the probability gap.</span>
+    <span>Anytime goalscorer · <strong className={styles.bookKey}>Bookmaker odds</strong> / <strong className={styles.fairKey}>Our fair odds</strong>. Tap for the scoring chances. ⚠ marks estimated EV of +{reviewEvPercent}% or more.</span>
     <span><i>P</i> Penalty taker in this XI</span>
   </div>;
 }

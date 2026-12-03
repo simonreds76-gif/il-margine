@@ -9,7 +9,7 @@ import StatCatalog from "@/app/football-atlas/clubs/[club]/StatCatalog";
 import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import { RecordedPlayerMarkets } from "./RecordedPlayerMarkets";
 import { useScorerClock } from "./ScorerPricingClock";
-import { reviewEvPercent, scorerComparison, signedMetric } from "./scorer-comparison";
+import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, signedMetric } from "./scorer-comparison";
 import { ukFootballBookName } from "@/lib/football-uk-prices";
 import { FixturePitch, PitchKey } from "./TacticalPitch";
 import AppearanceRole from "./AppearanceRole";
@@ -115,7 +115,8 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
   const panel = useRef<HTMLHeadingElement>(null);
   const team = data.teams[side], player = team.players[index];
   const pricingTime = useScorerClock();
-  const pricing = player && pricingTime ? scorerComparison(player, pricingTime) : null;
+  const pricing = player && pricingTime && !isScorerKeeper(player.role) ? scorerComparison(player, pricingTime) : null;
+  const showMarkets = player && (!isScorerKeeper(player.role) || player.offers.length > 0);
   const all = data.teams.flatMap((t,s) => t.players.map((p,i) => ({ key: formKey(s,i), p, club: t.name })));
   const peer = all.find(option => option.key === compare && option.key !== formKey(side,index));
   const cups = [...new Set([...(player?.cupMatches ?? []),...(peer?.p.cupMatches ?? [])].map(match=>match.competition))].sort();
@@ -170,23 +171,26 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
         return <div key={key}><span>{labels[key]}</span><strong>{sample.n ? sample.total : "—"}</strong><small>{sample.n} {sample.n===1?"appearance":"appearances"} · {sample.mins} min</small></div>;
       })}</div>
       <dl className="figures">{player.expectedMinutes != null && <div><dt>Expected minutes</dt><dd>{Math.round(player.expectedMinutes)}</dd></div>}
-        {pricing?.quote && <div><dt>{ukFootballBookName(pricing.quote.bookmaker)} · anytime</dt><dd>{pricing.quote.decimal.toFixed(2)}</dd></div>}
-        <div><dt>Our fair odds</dt><dd>{player.fair == null ? "—" : (player.limited ? "~" : "") + player.fair.toFixed(2)}</dd></div>
-        {pricing?.edge && <div className={pricing.edge.ev >= reviewEvPercent ? "model-review" : pricing.edge.ev > 1e-9 ? "model-value" : undefined}><dt>Estimated EV</dt><dd>{pricing.edge.ev >= reviewEvPercent && "⚠ "}{signedMetric(pricing.edge.ev,"%")}</dd></div>}
+        {pricing?.quote && <div className="market-odds"><dt>{ukFootballBookName(pricing.quote.bookmaker)} · anytime</dt><dd>{pricing.quote.decimal.toFixed(2)}</dd></div>}
+        {pricing && <div className="our-fair"><dt>Our fair odds</dt><dd>{pricing.historyBehind || pricing.historyUnverified ? "Under review" : pricing.fair?.toFixed(2) ?? "—"}</dd></div>}
+        {pricing?.edge && <div data-tone={evTone(pricing.edge.ev)}><dt>Estimated EV</dt><dd>{pricing.edge.ev >= reviewEvPercent && "⚠ "}{signedMetric(pricing.edge.ev,"%")}</dd></div>}
         {player.penaltyGuideHref && player.penaltyGuideRank && <div><dt>Penalty duty</dt><dd>
           <Link href={player.penaltyGuideHref} prefetch={false}>{player.penaltyGuideRank === 1 ? "Guide first choice" : `Deputy in this XI · rank ${player.penaltyGuideRank}`} ↗</Link>
         </dd></div>}</dl>
-      {player.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}{player.limited ? " · Limited player history" : ""}.
-        {player.inputThrough && <> Latest appearance used by the model {researchDate(player.inputThrough)}.</>}</p>}
-      {pricing?.reason && !(player.limited && pricing.reason === "Limited player history") && <p className="hint">{pricing.reason}.</p>}
+      {pricing?.fair != null && <p className="hint">Scorer estimate if starting{player.fairAt ? " · "+researchDate(player.fairAt,true)+" UK" : ""}.</p>}
+      {pricing?.reason && <p className="hint">{pricing.reason}.</p>}
+      {pricing && (player.inputThrough || player.latestLeagueAppearance) && <p className="hint">
+        {player.latestLeagueAppearance && <>Latest league appearance {researchDate(player.latestLeagueAppearance)}. </>}
+        {player.inputThrough && <>Model history through {researchDate(player.inputThrough)}.</>}
+      </p>}
       <nav className="profile-nav" aria-label="Player research sections" onClick={e => { const link=e.target instanceof Element ? e.target.closest("a") : null;
         if (link && sheet) { e.preventDefault(); document.getElementById(link.hash.slice(1))?.scrollIntoView({block:"start"}); } }}>
-        <a href="#player-form">Season stats</a><a href="#compare-players">Compare players</a><a href="#player-prices">Recorded odds</a>
+        <a href="#player-form">Season stats</a><a href="#compare-players">Compare players</a>{showMarkets && <a href="#player-prices">Recorded odds</a>}
       </nav>
       <label className="compare" id="compare-players">Compare with <select aria-label="Compare with another player" value={peer?.key ?? ""} onChange={e => setCompare(e.target.value)}><option value="">Choose a player</option>
         {all.filter(o => o.key !== formKey(side,index)).map(o => <option key={o.key} value={o.key}>{o.p.name} · {o.club}</option>)}</select></label>
       <div id="player-form"><Stats player={player} peer={peer?.p} data={data} competition={competition} catalog={catalog} venue={venue}/></div>
-      <div id="player-prices"><RecordedPlayerMarkets key={formKey(side,index)} player={player}/></div>
+      {showMarkets && <div id="player-prices"><RecordedPlayerMarkets key={formKey(side,index)} player={player}/></div>}
       {player.href && <Link className="to-club" href={player.href} prefetch={false}>Open {player.name} in the club squad ↗</Link>}
       <p className="hint">Player stats recorded through {researchDate(data.statsAt)}. Per-90 rates use the minutes with each stat recorded.</p></>}
     </> : <h2 id="frv-profile-heading">{team.players.length ? "That player is no longer listed in this XI. Choose a starter." : "Player profiles will appear with the lineup"}</h2>}</PlayerFrame></div>

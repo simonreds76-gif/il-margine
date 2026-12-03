@@ -2,7 +2,8 @@ export type BoardPlayer = {
   id: string; name: string; number?: string | number | null; role: string; lineIndex?: number | null;
   photoUrl?: string | null; modelProbability: number | null; fairOdds: number | null;
   bookmakerOdds: number | null; priceCapturedAt: string | null; expectedMinutes: number | null;
-  modelGeneratedAt: string | null; modelVersion: string | null; pricingStatus: string;
+  modelGeneratedAt: string | null; modelVersion: string | null; pricingStatus: string; inputThrough?: string | null;
+  latestLeagueAppearance?: string | null;
   pricingReason?: string | null; bookmakerReason?: string | null; bookmakerStatus?: string; historyMatches?: number | null; rateBasis?: string | null;
   penaltyActive: boolean; penaltyInheritedFrom: string | null;
 };

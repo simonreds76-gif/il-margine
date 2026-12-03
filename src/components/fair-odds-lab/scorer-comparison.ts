@@ -6,9 +6,19 @@ export const reviewEvPercent = 50;
 export type ScorerOdds = { decimal: number; bookmaker: string; capturedAt: string };
 export type ScorerProfile = {
   fair?: number | null; fairAt?: string | null; fairSnapshotAt?: string | null;
-  limited?: boolean; inputThrough?: string | null; fairStatus?: string; atg?: ScorerOdds | null; atgPrices?: ScorerOdds[];
+  limited?: boolean; inputThrough?: string | null; latestLeagueAppearance?: string | null;
+  fairStatus?: string; atg?: ScorerOdds | null; atgPrices?: ScorerOdds[];
 };
 export type ComparisonTime = { now: number; kickoff: number; changed: number };
+
+export function isScorerKeeper(role?: string | null) {
+  return /^(?:g|gk|goalkeeper|keeper)$/i.test(role?.trim() ?? "");
+}
+
+export function evTone(ev?: number): "positive" | "negative" | undefined {
+  if (ev == null || Math.abs(ev) < 1e-9) return undefined;
+  return ev > 0 ? "positive" : "negative";
+}
 
 export function scorerEdge(probability: number, decimal: number) {
   const implied = 1 / decimal;
@@ -30,20 +40,30 @@ export function scorerComparison(player: ScorerProfile, time: ComparisonTime, si
   // The server has already kept the latest observation per book and sorted by decimal odds.
   const fresh = candidates.find(q => usablePrice(q, time));
   const quote = fresh ?? candidates[0] ?? null;
-  const fair = player.fair != null && Number.isFinite(player.fair) && player.fair > 1 ? player.fair : null;
+  const recordedFair = player.fair != null && Number.isFinite(player.fair) && player.fair > 1 ? player.fair : null;
+  const latest = Date.parse(player.latestLeagueAppearance ?? "");
+  const lastUsed = Date.parse(player.inputThrough ?? "");
   const forecastAt = Date.parse(player.fairAt ?? "");
+  const hasAppearances = Number.isFinite(latest) && latest < time.kickoff && latest <= time.now;
+  const verifiedCutoff = Number.isFinite(lastUsed) && lastUsed <= forecastAt && lastUsed < time.kickoff;
+  const historyBehind = recordedFair !== null && !player.limited && hasAppearances &&
+    verifiedCutoff && Math.floor(latest / 86_400_000) > Math.floor(lastUsed / 86_400_000);
+  const historyUnverified = recordedFair !== null && !player.limited && hasAppearances && !verifiedCutoff;
+  const fair = historyBehind || historyUnverified || player.limited ? null : recordedFair;
   const snapshotAt = Date.parse(player.fairSnapshotAt ?? "");
   let reason = "";
   if (time.now >= time.kickoff) reason = "Match started";
+  else if (historyBehind) reason = "A newer league appearance is missing from this forecast";
+  else if (historyUnverified) reason = "The forecast does not identify its latest player appearance";
+  else if (player.limited) reason = "Limited player history";
   else if (fair === null) reason = player.fairStatus || "No model price for this XI";
   else if (!quote) reason = "No recorded UK odds";
-  else if (player.limited) reason = "Limited player history";
   else if (!fresh) reason = "Bookmaker odds need rechecking";
   else if (!Number.isFinite(forecastAt) || forecastAt > time.now || forecastAt >= time.kickoff ||
     (Number.isFinite(time.changed) && forecastAt < time.changed) || !Number.isFinite(snapshotAt) ||
     snapshotAt < forecastAt || snapshotAt > time.now + 60_000 || time.now - snapshotAt > snapshotMaxAge) reason = "Model needs updating";
   const edge = !reason && quote && fair !== null ? scorerEdge(1 / fair, quote.decimal) : null;
-  return { quote, fair, edge, reason, priceFresh: Boolean(fresh) };
+  return { quote, fair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh) };
 }
 
 export function signedMetric(value: number, unit: "%" | " pp") {

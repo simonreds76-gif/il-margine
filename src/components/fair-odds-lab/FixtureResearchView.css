@@ -53,8 +53,10 @@
 .frv .figures:empty { display:none; }
 .frv .figures dt,.frv .compare { font-size:.8rem; color:var(--muted); }
 .frv .figures dd { font-size:1.18rem; font-weight:700; }
-.frv .model-value dd {color:var(--accent);}
-.frv .model-review dd {color:#f2c77e;}
+.frv .market-odds dd {color:#fff;}
+.frv .our-fair dd {color:#7dd3fc;}
+.frv .figures [data-tone=positive] dd {color:#34d399;}
+.frv .figures [data-tone=negative] dd {color:#f87171;}
 .frv .rp-markets { margin:1rem 0; }
 .frv .compare { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
 .frv select { color:var(--ink); border:1px solid #465361; border-radius:6px; background:#1b232d; padding:.5rem; max-width:100%; font-size:.82rem; }

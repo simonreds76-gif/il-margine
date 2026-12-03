@@ -10,6 +10,8 @@ import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-ar
 import { BASE_URL } from "@/lib/config";
 import playerPortraits from "../../../data/goalscorer/lab-player-portraits.json";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
+import { latestPlayedLeagueDate, researchClub, researchPlayer } from "@/lib/football-research";
+import { researchClubSlug } from "@/lib/football-research-links";
 
 export const metadata: Metadata = {
   title: "Goalscorer Fair Odds Lab: Lineups & Prices",
@@ -44,9 +46,15 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
   ]);
   const source = isDailyBoard(raw) ? raw : emptyBoard;
-  const board = { ...source, fixtures: source.fixtures.map(f => ({ ...f, teams: f.teams.map(team => ({
-    ...team, players: team.players.map(p => ({ ...p, photoUrl: localFootballPortrait(p.name, [team.name])?.src ?? p.photoUrl })),
-  })) })) };
+  const board = { ...source, fixtures: source.fixtures.map(f => ({ ...f, teams: f.teams.map(team => {
+    const slug = researchClubSlug(f.league,team.name);
+    const club = slug ? researchClub(slug) : null;
+    return {...team,players:team.players.map(p => {
+      const profile = club ? researchPlayer(club,p.name) : null;
+      const date = latestPlayedLeagueDate(profile?.matches ?? [],Math.min(asOf,Date.parse(f.kickoffUtc)));
+      return {...p,latestLeagueAppearance:date ?? p.latestLeagueAppearance,photoUrl:localFootballPortrait(p.name,[team.name])?.src ?? p.photoUrl};
+    })};
+  }) })) };
   const highlights: Highlight[] = highlightsRaw && typeof highlightsRaw === "object" && "highlights" in highlightsRaw && Array.isArray(highlightsRaw.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
     h && typeof h.player === "string" && typeof h.match === "string" && Number.isFinite(h.best_odds) && h.best_odds > 1 &&
     Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&

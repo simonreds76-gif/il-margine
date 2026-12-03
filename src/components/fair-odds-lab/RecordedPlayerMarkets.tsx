@@ -5,7 +5,7 @@ import type { FixturePlayer } from "@/lib/fixture-research";
 import { lineHistory, marketGroups, researchDate } from "./research-market";
 import { anytimeMarket, ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { useScorerClock } from "./ScorerPricingClock";
-import { reviewEvPercent, scorerComparison, signedMetric } from "./scorer-comparison";
+import { evTone, reviewEvPercent, scorerComparison, signedMetric } from "./scorer-comparison";
 import "./recorded-player-markets.css";
 
 export function RecordedPlayerMarkets({ player }: { player: FixturePlayer }) {
@@ -33,7 +33,7 @@ export function RecordedPlayerMarkets({ player }: { player: FixturePlayer }) {
         <img src={ukFootballBookLogo(q.bookmaker)!} alt="" width={48} height={24} loading="lazy" />
         <span>{ukFootballBookName(q.bookmaker)}</span></span></th>
         <td className={isBest ? "rp-best" : undefined}>{q.decimal.toFixed(2)}{isBest && <small> Best</small>}</td>
-        {scorer && <td title={result?.reason || undefined} className={result?.edge && result.edge.ev >= reviewEvPercent ? "rp-review" : result?.edge && result.edge.ev > 1e-9 ? "rp-positive" : undefined}>{result?.edge && result.edge.ev >= reviewEvPercent && "⚠ "}{result?.edge ? signedMetric(result.edge.ev,"%") : "—"}</td>}
+        {scorer && <td title={result?.reason || undefined} data-tone={evTone(result?.edge?.ev)}>{result?.edge && result.edge.ev >= reviewEvPercent && "⚠ "}{result?.edge ? signedMetric(result.edge.ev,"%") : "—"}</td>}
         <td><time dateTime={q.capturedAt}>{researchDate(q.capturedAt, true)}</time></td></tr>;
       })}</tbody></table>
     {history && <p className="rp-history">Cleared in <strong>{history.hit} of {history.count}</strong> covered league appearances · {player.matches.length} appearances logged.</p>}

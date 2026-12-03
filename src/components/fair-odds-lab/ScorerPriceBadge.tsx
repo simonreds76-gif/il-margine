@@ -4,27 +4,25 @@ import Image from "next/image";
 import { useId } from "react";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { useScorerClock } from "./ScorerPricingClock";
-import { reviewEvPercent, scorerComparison, signedMetric, type ScorerProfile } from "./scorer-comparison";
+import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, signedMetric, type ScorerProfile } from "./scorer-comparison";
 import styles from "./tactical-pitch.module.css";
 
-const shortBook: Record<string, string> = {
-  "BetMGM UK": "BetMGM", "Grosvenor Sport": "Grosvenor",
-};
 const clock = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/London" });
 const historyDay = new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"short", year:"numeric", timeZone:"UTC" });
 function checked(stamp?: string | null) {
   return stamp && Number.isFinite(Date.parse(stamp)) ? clock.format(new Date(stamp)) + " UK" : "Unavailable";
 }
 
-export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: string } }) {
+export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: string; role?: string | null } }) {
   const id = useId();
   const time = useScorerClock();
-  if (!time) return null;
-  const { fair, quote, edge, reason, priceFresh } = scorerComparison(player, time);
+  if (!time || isScorerKeeper(player.role)) return null;
+  const { fair, quote, edge, reason, priceFresh, historyBehind, historyUnverified } = scorerComparison(player, time);
   const odds = quote?.decimal.toFixed(2);
   const logo = quote && ukFootballBookLogo(quote.bookmaker);
   const bookName = quote ? ukFootballBookName(quote.bookmaker) : null;
-  const fairText = fair == null ? "—" : (player.limited ? "~" : "") + fair.toFixed(2);
+  const fairText = fair == null ? "—" : fair.toFixed(2);
+  const held = historyBehind || historyUnverified;
   const ev = edge && signedMetric(edge.ev, "%");
   const positive = edge != null && edge.ev > 1e-9;
   const review = edge != null && edge.ev >= reviewEvPercent;
@@ -36,24 +34,26 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
     ev ? "estimated EV " + ev + (review ? ", check this large edge" : "") : reason].join(", ");
   return <>
     <button type="button" className={styles.atg} popoverTarget={id} title={label} aria-label={label + ". Show scorer comparison"}
-      data-value={positive || undefined} data-review={review || undefined} data-unpriced={!quote && !fair || undefined} data-stale={old || undefined}>
-      <span className={styles.bookLine}>{quote ? <><span>{shortBook[quote.bookmaker] ?? bookName}</span><b>{odds}</b></> : "No UK odds"}</span>
-      <span className={styles.fairLine}>Fair <b>{fairText}</b></span>
+      data-value={positive || undefined} data-tone={evTone(edge?.ev)} data-review={review || undefined} data-unpriced={!quote && !fair || undefined} data-stale={old || undefined}>
+      <span className={styles.bookLine}>{quote ? <>{logo && <span className={styles.bookMark} data-brand={bookName}>
+        <Image unoptimized src={logo} width={30} height={16} alt="" />
+      </span>}<b>{odds}</b></> : "No UK odds"}</span>
+      {held || player.limited ? <span className={styles.savedLine}>{held ? "Under review" : "Limited data"}</span> : <span className={styles.fairLine}>Fair <b>{fairText}</b></span>}
       {ev && <span className={styles.evLine}>{review && <span className={styles.reviewMark}>⚠ </span>}<span className={styles.evLabel}>EV </span>{ev}</span>}
-      {!ev && fair !== null && player.limited && <span className={styles.savedLine}>EV n/a</span>}
       {old && <span className={styles.savedLine}>Recheck odds</span>}
     </button>
     <div popover="auto" className={styles.quoteCard} id={id} role="dialog" aria-label={player.name + " scorer comparison"}>
       <header><strong>{player.name}</strong><button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Close price details">×</button></header>
       <p>Anytime goalscorer</p>
       <dl className={styles.priceFigures}>
-        <div><dt>{logo && <Image unoptimized width={32} height={20} src={logo} alt="" />}{bookName ?? "UK bookmaker odds"}</dt><dd>{odds ?? "—"}</dd></div>
-        <div><dt>Our fair odds</dt><dd>{fairText}</dd></div>
+        <div className={styles.marketOdds}><dt>{logo && <Image unoptimized width={32} height={20} src={logo} alt="" />}{bookName ?? "UK bookmaker odds"}</dt><dd>{odds ?? "—"}</dd></div>
+        <div className={styles.modelOdds}><dt>Our fair odds</dt><dd>{held ? "Under review" : fairText}</dd></div>
         {fair !== null && <div><dt>Model scoring chance</dt><dd>{(100 / fair).toFixed(1)}%</dd></div>}
         {quote && <div><dt>Bookmaker implied chance</dt><dd>{(100 / quote.decimal).toFixed(1)}%</dd></div>}
         {edge && <><div><dt>Probability edge</dt><dd>{signedMetric(edge.gap, " pp")}</dd></div>
-          <div data-value={positive || undefined} data-review={review || undefined}><dt>Estimated EV</dt><dd>{ev}</dd></div></>}
-        {fair !== null && Number.isFinite(historyAt) && <div data-review={oldHistory || undefined}><dt>Latest player match used</dt><dd><time dateTime={player.inputThrough ?? undefined}>{historyDay.format(historyAt)}</time>{oldHistory && <small>{historyDays} days ago</small>}</dd></div>}
+          <div data-tone={evTone(edge.ev)}><dt>Estimated EV</dt><dd>{ev}</dd></div></>}
+        {Number.isFinite(historyAt) && <div data-review={oldHistory || undefined}><dt>Latest league match in model</dt><dd><time dateTime={player.inputThrough ?? undefined}>{historyDay.format(historyAt)}</time></dd></div>}
+        {held && player.latestLeagueAppearance && <div><dt>Latest league appearance</dt><dd><time dateTime={player.latestLeagueAppearance}>{historyDay.format(Date.parse(player.latestLeagueAppearance))}</time></dd></div>}
       </dl>
       {reason && <p className={styles.priceReason}>{reason}</p>}
       {review && <p className={styles.largeEdge}>Large model edge. Recheck the odds and expected start.</p>}

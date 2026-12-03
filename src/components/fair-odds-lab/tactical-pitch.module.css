@@ -79,19 +79,28 @@
 .atg { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:1px; min-width:0; max-width:100%; box-sizing:border-box; padding:3px 4px;
   border-radius:5px; border:1px solid #65796e; background:#111e1a; color:#dce6e0; font:600 10px/1.12 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer; }
 .bookLine,.fairLine {display:flex;align-items:baseline;justify-content:center;gap:3px;max-width:100%;white-space:nowrap;}
-.bookLine {flex-direction:column;align-items:center;gap:1px;}
-.bookLine span {max-width:100%;overflow:hidden;text-overflow:ellipsis;color:#c9d6cf;}
-.bookLine b {color:#fff;font-size:12px;}
-.fairLine {color:#bccbc2;font-weight:500;}
-.fairLine b {color:#e4ebe6;font-weight:650;}
+.bookLine {align-items:center;gap:4px;}
+.bookMark {display:grid;place-items:center;width:24px;height:16px;border-radius:3px;overflow:hidden;flex:none;}
+.bookMark img {display:block;object-fit:contain;width:100%;height:100%;}
+.bookMark[data-brand=BetVictor] {background:#262d35;box-shadow:0 0 0 1px #79899a;}
+.bookMark[data-brand=BetVictor] img {object-fit:cover;transform:scale(1.45);}
+.bookMark[data-brand=Unibet] {background:#14351c;box-shadow:0 0 0 1px #4e7556;}
+.bookLine b,.marketOdds dd,.bookKey {color:#fff;}
+.bookLine b {font-size:12px;}
+.fairLine,.modelOdds dd,.fairKey {color:#7dd3fc;}
+.fairLine {font-weight:500;}
+.fairLine b {font-weight:700;}
 .evLine {width:100%;padding-top:2px;border-top:1px solid #415149;font-size:10px;color:#c7cfca;white-space:nowrap;}
 .atg[data-value] {border-color:#7ae1af;}
-.atg[data-value] .evLine {border:0;border-radius:2px;background:#91e8b8;color:#10251a;font-weight:750;padding:2px;}
+.atg[data-tone] .evLine {border:0;border-radius:2px;font-weight:750;padding:2px;}
+.atg[data-tone=positive] .evLine {color:#34d399;background:#112e23;}
+.atg[data-tone=negative] .evLine {color:#fca5a5;background:#362121;}
 .atg[data-review] {border-color:#f2c77e;}
-.atg[data-review] .evLine {background:#f2c77e;color:#30200b;}
+.reviewMark {color:#f2c77e;}
 .atg {container-type:inline-size;width:100%;max-width:78px;}
 .list .atg {width:min(78px,42%);}
 @container (max-width:56px) {
+ .bookLine {flex-direction:column;gap:1px;}
  .evLabel {display:none;}
  .reviewMark {position:absolute;right:0;top:0;font-size:8px;line-height:1;color:#f2c77e;}
 }
@@ -119,7 +128,8 @@
 .priceFigures dt {display:flex;align-items:center;gap:5px;color:#c5d2ca;}
 .priceFigures dt img {display:block;object-fit:contain;}
 .priceFigures dd {margin:0;font-weight:700;}
-.priceFigures [data-value] dd {color:#93f3bf;}
+.priceFigures [data-tone=positive] dd {color:#34d399;}
+.priceFigures [data-tone=negative] dd {color:#fca5a5;}
 .priceFigures [data-review] dd,.quoteCard .largeEdge {color:#f2c77e;}
 .priceFigures dd small {color:inherit;text-align:right;font-weight:500;}
 .pair .token,.board .token {border-color:#b8c8d1;}
@@ -132,7 +142,6 @@
  .sharedField:has(.atg) {min-height:calc(var(--depth-steps) * 334px);}
  .atg {padding:2px 3px;}
  .bookLine {align-items:center;gap:2px;}
- .bookLine span {font-size:10px;color:#e5ede8;}
  .atg[data-review] .evLabel {display:none;}
  .placed .name {font-size:.64rem;padding-inline:1px;overflow-wrap:normal;text-overflow:ellipsis;text-wrap:wrap;}
  .bookLine b {font-size:11px;}

@@ -78,7 +78,8 @@ export function liveScorerForecast(fixture:BoardFixture, publishedAt:string|null
         out.probability=probability;
         out.limited=source.pricingStatus==="limited_data";
         out.minutes=source.expectedMinutes ?? undefined;
-        out.inputThrough=null; // Original board editions do not carry individual history cutoff dates.
+        const through=Date.parse(source.inputThrough ?? "");
+        out.inputThrough=Number.isFinite(through) && through<=generated ? source.inputThrough : null;
       }
       players.push(out);
     }

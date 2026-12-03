@@ -3,7 +3,7 @@ import { readLabBoard } from "./lab-board-artifact";
 import { labFixtureSlug, labFixtureHref } from "./lab-fixture-route";
 import type { FixtureCard } from "@/components/football-atlas/fixtures/types";
 import { researchClubSlug, researchNameKey } from "./football-research-links";
-import { researchClub, researchPlayer, researchSnapshot } from "./football-research";
+import { latestPlayedLeagueDate, researchClub, researchPlayer, researchSnapshot } from "./football-research";
 import type { ResearchClub, ResearchQuote } from "./football-research";
 import { isDailyBoard, type BoardFixture, type DailyBoard } from "@/components/fair-odds-lab/daily-board-data";
 import { localFootballPortrait } from "./local-football-portrait";
@@ -124,18 +124,20 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
               decimal: boardPlayer.bookmakerOdds, capturedAt: boardPlayer.priceCapturedAt });
           }
           const atgPrices = anytimePrices(offers);
+          const leagueMatches = profile?.matches.filter(m => Date.parse(m.date) < kickoff) ?? [];
+          const latestLeagueAppearance = latestPlayedLeagueDate(leagueMatches, Math.min(now, kickoff));
           return {
             name: player.name, role: player.role || profile?.position || null, row: player.row, slot: player.slot,
             number: player.number ?? boardPlayer?.number ?? null, image: identityUnconfirmed ? null : localFootballPortrait(lookupName, [team.name])?.src ?? null,
             expectedMinutes: model?.minutes ?? null, penalty: guide ? guide.name === player.name : null,
             penaltyGuideHref: guide?.name === player.name ? guide.href : null,
             penaltyGuideRank: guide?.name === player.name ? guide.rank : null,
-            fair, fairStatus, inputThrough: model?.inputThrough ?? null,
+            fair, fairStatus, latestLeagueAppearance, inputThrough: model?.inputThrough ?? null,
             fairAt: fair ? forecast?.generatedAt ?? null : null, fairSnapshotAt: fair ? forecast?.publishedAt ?? null : null,
             limited: model?.limited ?? false,
             href: member && club ? `/football-atlas/clubs/${club.slug}?player=${encodeURIComponent(member.slug)}#players` : null,
             identityUnconfirmed, rosterHref: identityUnconfirmed && club ? `/football-atlas/clubs/${club.slug}#players` : null,
-            matches: profile?.matches.filter(m => Date.parse(m.date) < kickoff) ?? [],
+            matches: leagueMatches,
             cupMatches: member && cups ? (cups.players[member.slug] ?? []).filter(m => Date.parse(m.date) < kickoff) : [],
             offers, atgPrices, atg: atgPrices[0] ?? null,
           };

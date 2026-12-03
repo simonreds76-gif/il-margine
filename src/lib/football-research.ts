@@ -63,3 +63,10 @@ export function researchPlayer(club: ResearchClub, name: string): ResearchPlayer
   const found = club.players.filter(p => [p.name, p.slug, ...p.aliases].some(alias => researchNameKey(alias) === key));
   return found.length === 1 ? found[0] : null;
 }
+
+export function latestPlayedLeagueDate(matches: ResearchPlayerMatch[], before: number) {
+  return matches.reduce<string | null>((latest, match) => {
+    const date = Date.parse(match.date);
+    return match.minutes > 0 && date < before && (!latest || date > Date.parse(latest)) ? match.date : latest;
+  }, null);
+}
