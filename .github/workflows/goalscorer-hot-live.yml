@@ -17,16 +17,41 @@ on:
         description: "Recover penalty reviews without refreshing any model prices"
         type: boolean
         default: false
+      evidence_only:
+        description: Collect private match evidence without publishing or settling
+        type: boolean
+        default: false
+      from_date:
+        description: Optional recent matchday start (UTC)
+        type: string
+      to_date:
+        description: Optional recent matchday end (UTC)
+        type: string
+      league:
+        description: Optional competition for a bounded matchday replay
+        type: string
 
 permissions:
   contents: write
 
-concurrency:
-  group: golden-with-speed-insights-branch-writes
-  cancel-in-progress: false
-
 jobs:
+  match-evidence:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/private-football-match-evidence.yml
+    with:
+      from_date: ${{ inputs.from_date || '' }}
+      to_date: ${{ inputs.to_date || '' }}
+      league: ${{ inputs.league || '' }}
+    secrets:
+      FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   live-poll:
+    if: github.event_name != 'workflow_dispatch' || !inputs.evidence_only
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner

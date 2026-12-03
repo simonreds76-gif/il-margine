@@ -1,0 +1,56 @@
+name: Private football match evidence
+on:
+  workflow_call:
+    inputs:
+      from_date:
+        type: string
+        default: ''
+      to_date:
+        type: string
+        default: ''
+      league:
+        type: string
+        default: ''
+    secrets:
+      FOOTBALL_CONTEXT_KEY:
+        required: true
+      NEXT_PUBLIC_SUPABASE_URL:
+        required: true
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: true
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: private-football-match-evidence-writer
+      cancel-in-progress: false
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Verify private archive contracts
+        run: python -m unittest discover -s scripts/tests -p 'test_hosted_match_*.py'
+      - name: Collect and verify the private match records
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
+          FROM_DATE: ${{ inputs.from_date }}
+          TO_DATE: ${{ inputs.to_date }}
+          LEAGUE: ${{ inputs.league }}
+        run: |
+          args=()
+          if [[ -n "$FROM_DATE$TO_DATE$LEAGUE" ]]; then
+            args+=(--replay-from "$FROM_DATE" --replay-to "$TO_DATE" --league "$LEAGUE")
+          fi
+          python scripts/hosted_match_collect.py "${args[@]}"
