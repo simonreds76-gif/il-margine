@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import SkylineModelCards from "@/components/model-monitor/SkylineModelCards";
 import { redirect } from "next/navigation";
 import ShotsCalibrationPanel from "@/components/model-monitor/ShotsCalibrationPanel";
+import LineupPaperPanel from "./LineupPaperPanel";
 import MatchShapePanel from "@/components/model-monitor/MatchShapePanel";
 import BreakPointPaperPanel from "@/components/model-monitor/BreakPointPaperPanel";
 import Sisal5050Panel from "@/components/model-monitor/Sisal5050Panel";
@@ -52,6 +53,7 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
     sisal: data.sisal5050 ? <Sisal5050Panel value={data.sisal5050} page={Number(params.sisalPage) || 1} /> : <p>Awaiting a Sisal report.</p>,
     shots: <ShotsCalibrationPanel />,
+    "lineup-paper": <Suspense fallback={<p>Loading the private lineup comparison…</p>}><LineupPaperPanel /></Suspense>,
     skyline: <><a href="/model-monitor/skyline" className="inline-flex min-h-11 items-center text-sm text-cyan-200">Open Skyline paper monitor →</a><Suspense fallback={<p>Loading Skyline records…</p>}><SkylineModelCards /></Suspense></>,
     goals: <Suspense fallback={<p>Loading goalscorer records…</p>}><GoalscorerModelCards /></Suspense>,
   };
