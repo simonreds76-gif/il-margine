@@ -284,6 +284,7 @@
     "5749762": "2026-12-02",
     "5881235": "2026-12-02",
     "5881237": "2026-12-03",
+    "5881233": "2026-12-03",
     "5803001": "2026-12-02",
     "5803008": "2026-12-02",
     "5803005": "2026-12-02",
@@ -300,19 +301,19 @@
     "7680441354479108243": "2026-12-02",
     "8345964598603762884": "2026-12-02"
   },
-  "updated_at": "2026-12-03T10:24:24.043805+00:00",
-  "checked_this_run": 16,
+  "updated_at": "2026-12-03T10:43:55.156153+00:00",
+  "checked_this_run": 4,
   "errors": [
     {
-      "match_id": "5749756",
-      "reason": "Awaiting matching final fixture and score on the shared calendar"
+      "match_id": "17991868012568183536",
+      "reason": "unresolved_player_timeline"
     },
     {
-      "match_id": "5881236",
-      "reason": "Fixture missing or ambiguous on its scheduled date"
+      "match_id": "5482587565270905406",
+      "reason": "Unverified substitution order"
     },
     {
-      "match_id": "5881238",
+      "match_id": "5803003",
       "reason": "Fixture missing or ambiguous on its scheduled date"
     }
   ],
@@ -12069,7 +12070,7 @@
       "league": "epl",
       "league_id": 47,
       "match": {
-        "id": 5795533,
+        "id": "5795533",
         "home": {
           "id": 10203,
           "score": 3,
@@ -12082,23 +12083,10 @@
           "name": "Chelsea"
         },
         "status": {
-          "utcTime": "2026-11-27T20:00:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "27.11.2026 21:00:44",
-            "secondHalfStarted": "27.11.2026 22:03:54"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-27T20:00Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "3 - 2",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-27",
@@ -12120,13 +12108,14 @@
           0,
           "scored"
         ]
-      ]
+      ],
+      "report_key": "2951905995367399635"
     },
     "5868146": {
       "league": "la-liga",
       "league_id": 87,
       "match": {
-        "id": 5868146,
+        "id": "5868146",
         "home": {
           "id": 8581,
           "score": 1,
@@ -12138,23 +12127,10 @@
           "name": "Racing Santander"
         },
         "status": {
-          "utcTime": "2026-11-27T20:00:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "27.11.2026 21:01:55",
-            "secondHalfStarted": "27.11.2026 22:04:00"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-27T20:00Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "1 - 3",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-27",
@@ -12168,13 +12144,14 @@
       "penalty_count": 0,
       "next_attempt": "",
       "proof_version": 3,
-      "observed_penalties": []
+      "observed_penalties": [],
+      "report_key": "8301902868794983259"
     },
     "5749769": {
       "league": "serie-a",
       "league_id": 55,
       "match": {
-        "id": 5749769,
+        "id": "5749769",
         "home": {
           "id": 7881,
           "score": 0,
@@ -12186,23 +12163,10 @@
           "name": "Bologna"
         },
         "status": {
-          "utcTime": "2026-11-27T19:45:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "27.11.2026 20:46:11",
-            "secondHalfStarted": "27.11.2026 21:50:46"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-27T19:45Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "0 - 0",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-27",
@@ -12216,13 +12180,14 @@
       "penalty_count": 0,
       "next_attempt": "",
       "proof_version": 3,
-      "observed_penalties": []
+      "observed_penalties": [],
+      "report_key": "2986337966311639749"
     },
     "5881241": {
       "league": "bundesliga",
       "league_id": 54,
       "match": {
-        "id": 5881241,
+        "id": "5881241",
         "home": {
           "id": 8697,
           "score": 3,
@@ -12236,23 +12201,10 @@
           "shortName": "M'gladbach"
         },
         "status": {
-          "utcTime": "2026-11-27T19:30:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "27.11.2026 20:30:53",
-            "secondHalfStarted": "27.11.2026 21:36:20"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-27T19:30Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "3 - 3",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-27",
@@ -12274,13 +12226,14 @@
           0,
           "scored"
         ]
-      ]
+      ],
+      "report_key": "16183083151251632470"
     },
     "5803002": {
       "league": "ligue-1",
       "league_id": 53,
       "match": {
-        "id": 5803002,
+        "id": "5803002",
         "home": {
           "id": 8521,
           "score": 1,
@@ -12292,23 +12245,10 @@
           "name": "Paris FC"
         },
         "status": {
-          "utcTime": "2026-11-27T19:45:00.000Z",
-          "halfs": {
-            "firstHalfStarted": "27.11.2026 20:45:11",
-            "secondHalfStarted": "27.11.2026 21:48:06"
-          },
-          "periodLength": 45,
-          "finished": true,
+          "utcTime": "2026-11-27T19:45Z",
           "started": true,
-          "cancelled": false,
-          "awarded": false,
-          "scoreStr": "1 - 0",
-          "reason": {
-            "short": "FT",
-            "shortKey": "fulltime_short",
-            "long": "Full-Time",
-            "longKey": "finished"
-          }
+          "finished": true,
+          "cancelled": false
         }
       },
       "date": "2026-11-27",
@@ -12322,7 +12262,8 @@
       "penalty_count": 0,
       "next_attempt": "",
       "proof_version": 3,
-      "observed_penalties": []
+      "observed_penalties": [],
+      "report_key": "14930160339713924244"
     },
     "5795531": {
       "league": "epl",
@@ -13169,12 +13110,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-02T22:53:56.506297+00:00",
-      "attempts": 16,
+      "last_attempt": "2026-12-03T10:43:55.156153+00:00",
+      "attempts": 17,
       "reason": "Fixture missing or ambiguous on its scheduled date",
       "verified_at": "2026-11-30T22:23:38.563261+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T23:53:56.506297+00:00",
+      "next_attempt": "2026-12-03T11:43:55.156153+00:00",
       "proof_version": 3
     },
     "5803004": {
@@ -14193,16 +14134,17 @@
         }
       },
       "date": "2026-11-29",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T21:23:40.302084+00:00",
-      "last_attempt": "2026-12-02T22:24:07.816692+00:00",
-      "attempts": 15,
-      "reason": "Could not find __NEXT_DATA__ payload on FotMob page",
-      "verified_at": "2026-11-30T21:08:32.927418+00:00",
+      "last_attempt": "2026-12-03T10:43:55.156153+00:00",
+      "attempts": 16,
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-03T10:43:55.156153+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-02T23:24:07.816692+00:00",
-      "proof_version": 3
+      "next_attempt": "",
+      "proof_version": 3,
+      "observed_penalties": []
     },
     "5803001": {
       "league": "ligue-1",
@@ -14582,8 +14524,8 @@
       "state": "pending",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-03T10:43:55.156153+00:00",
+      "attempts": 2,
       "proof_version": 3,
       "observed_penalties": [
         [
@@ -14594,8 +14536,14 @@
           "scored"
         ]
       ],
-      "reason": "Daily free allowance reserved; retained for next UTC day",
-      "next_attempt": "2026-12-02T23:38:51.668347+00:00"
+      "reason": "unresolved_player_timeline",
+      "next_attempt": "2026-12-03T11:43:55.156153+00:00",
+      "evidence_case": {
+        "reason": "unresolved_player_timeline",
+        "first_observed": "2026-12-03T10:43:55.156153+00:00",
+        "attempts": 1,
+        "last_observed": "2026-12-03T10:43:55.156153+00:00"
+      }
     },
     "12658165264233034162": {
       "league": "epl",
@@ -14860,8 +14808,8 @@
       "state": "pending",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-02T22:38:51.668347+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-03T10:43:55.156153+00:00",
+      "attempts": 2,
       "proof_version": 3,
       "observed_penalties": [
         [
@@ -14872,8 +14820,8 @@
           "scored"
         ]
       ],
-      "reason": "Daily free allowance reserved; retained for next UTC day",
-      "next_attempt": "2026-12-02T23:38:51.668347+00:00"
+      "reason": "Unverified substitution order",
+      "next_attempt": "2026-12-03T11:43:55.156153+00:00"
     },
     "14727416392349377086": {
       "league": "epl",
@@ -15462,7 +15410,7 @@
     },
     "20261127": {
       "ok": true,
-      "checked_at": "2026-11-30T23:39:27.107731+00:00",
+      "checked_at": "2026-12-03T10:43:55.156153+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -15551,7 +15499,7 @@
     },
     "20261202": {
       "ok": true,
-      "checked_at": "2026-12-03T10:24:24.043805+00:00",
+      "checked_at": "2026-12-03T10:43:55.156153+00:00",
       "expected": 10,
       "match_ids": [
         "11036877530993895873",
@@ -15569,7 +15517,7 @@
     },
     "20261203": {
       "ok": true,
-      "checked_at": "2026-12-03T10:24:24.043805+00:00",
+      "checked_at": "2026-12-03T10:43:55.156153+00:00",
       "expected": 1,
       "match_ids": [
         "14727416392349377086"
@@ -15579,14 +15527,14 @@
   },
   "coverage": {
     "expected": 307,
-    "verified": 299,
-    "pending": 8,
+    "verified": 300,
+    "pending": 7,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 5,
-    "stalled": 5,
-    "evidence_review": 0,
-    "operational_stalled": 5,
+    "overdue": 4,
+    "stalled": 4,
+    "evidence_review": 1,
+    "operational_stalled": 4,
     "shared_evidence_errors": [],
     "excluded": 0,
     "failed_discovery_days": []
