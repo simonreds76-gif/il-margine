@@ -313,6 +313,8 @@ jobs:
     permissions:
       contents: read
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.context_runtime_ref }}
@@ -358,6 +360,8 @@ jobs:
       group: private-football-team-context-writer
       cancel-in-progress: false
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
