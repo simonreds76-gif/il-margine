@@ -31,16 +31,19 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
   const oldHistory = historyDays >= 30;
   const old = quote && !priceFresh && time.now < time.kickoff;
   const label = [player.name, quote ? bookName + " " + odds : "No UK odds", "our fair odds " + fairText,
-    ev ? "estimated EV " + ev + (review ? ", check this large edge" : "") : reason].join(", ");
+    ev ? "estimated EV " + ev + (review ? ", check this large edge" : "") : reason,
+    old ? "Recorded bookmaker odds need rechecking" : null].filter(Boolean).join(", ");
   return <>
     <button type="button" className={styles.atg} popoverTarget={id} title={label} aria-label={label + ". Show scorer comparison"}
-      data-value={positive || undefined} data-tone={evTone(edge?.ev)} data-review={review || undefined} data-unpriced={!quote && !fair || undefined} data-stale={old || undefined}>
+      data-value={positive || undefined} data-tone={evTone(edge?.ev)} data-review={review || undefined} data-unpriced={!quote && !fair || undefined}
+      data-attention={held || player.limited || old || undefined} data-stale={old || undefined}>
       <span className={styles.bookLine}>{quote ? <>{logo && <span className={styles.bookMark} data-brand={bookName}>
-        <Image unoptimized src={logo} width={30} height={16} alt="" />
+        {bookName === "Betfair" ? <svg viewBox="409 55 317 251" aria-hidden="true" focusable="false">
+          <image href="/bookmakers/betfair-official.png" width="2000" height="359"/>
+        </svg> : <Image unoptimized src={logo} width={30} height={18} alt="" />}
       </span>}<b>{odds}</b></> : "No UK odds"}</span>
-      {held || player.limited ? <span className={styles.savedLine}>{held ? "Under review" : "Limited data"}</span> : <span className={styles.fairLine}>Fair <b>{fairText}</b></span>}
+      {!held && !player.limited && fair !== null && <span className={styles.fairLine}>Fair <b>{fairText}</b></span>}
       {ev && <span className={styles.evLine}>{review && <span className={styles.reviewMark}>⚠ </span>}<span className={styles.evLabel}>EV </span>{ev}</span>}
-      {old && <span className={styles.savedLine}>Recheck odds</span>}
     </button>
     <div popover="auto" className={styles.quoteCard} id={id} role="dialog" aria-label={player.name + " scorer comparison"}>
       <header><strong>{player.name}</strong><button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Close price details">×</button></header>
@@ -56,6 +59,7 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
         {held && player.latestLeagueAppearance && <div><dt>Latest league appearance</dt><dd><time dateTime={player.latestLeagueAppearance}>{historyDay.format(Date.parse(player.latestLeagueAppearance))}</time></dd></div>}
       </dl>
       {reason && <p className={styles.priceReason}>{reason}</p>}
+      {old && reason !== "Bookmaker odds need rechecking" && <p className={styles.priceReason}>Bookmaker odds need rechecking.</p>}
       {review && <p className={styles.largeEdge}>Large model edge. Recheck the odds and expected start.</p>}
       {quote && <small>Bookmaker odds checked <time dateTime={quote.capturedAt}>{checked(quote.capturedAt)}</time></small>}
       {fair !== null && <small>Model priced <time dateTime={player.fairAt ?? undefined}>{checked(player.fairAt)}</time> · assumes a start</small>}
