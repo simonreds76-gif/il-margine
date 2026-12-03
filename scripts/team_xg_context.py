@@ -1,8 +1,12 @@
 """Join verified published team xG to prospective model inputs, never to settlements."""
+import csv
 import hashlib
 import json
 import math
 import os
+import subprocess
+import sys
+import tempfile
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -122,3 +126,47 @@ def scorer_summary(summary, past, context, league, name, day, decay, window=20):
         pairs=[(r[idx],decay**(len(recent)-j-1)) for j,(_,r) in enumerate(recent) if numeric(r[idx])]
         if pairs:result[field]=sum(v*w for v,w in pairs)/sum(w for _,w in pairs)
     return result
+
+
+def write_count_view(base, output, now):
+    """Write a disposable publisher input without touching the registered input or source CSV."""
+    base, output = Path(base), Path(output)
+    if base.resolve() == output.resolve():
+        raise ValueError("The forecast view must have a separate path")
+    context, _ = load_context(now)
+    if not context:
+        return 0
+    with base.open(encoding="utf-8-sig", newline="") as source:
+        reader = csv.DictReader(source)
+        fields = reader.fieldnames
+        if not fields or not {"xg_for","xg_against","xg_source"}.issubset(fields):
+            raise ValueError("Unexpected team history columns")
+        rows, matched = count_view(list(reader), context)
+    if matched:
+        with output.open("x", encoding="utf-8", newline="") as target:
+            writer = csv.DictWriter(target, fieldnames=fields)
+            writer.writeheader()
+            writer.writerows(rows)
+    return matched
+
+
+def publish_vnext():
+    root = Path(__file__).resolve().parents[1]
+    command = [sys.executable, str(root/"scripts"/"publish-football-vnext-shadow.py")]
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as temp:
+        view = Path(temp)/"team-match-base.csv"
+        try:
+            matched = write_count_view(root/"data"/"football-form"/"team-match-base.csv", view, datetime.now(timezone.utc))
+        except (KeyError, TypeError, ValueError, OSError, csv.Error) as error:
+            print(f"::warning::Team xG view unavailable ({type(error).__name__}); using the existing team history.", flush=True)
+            matched = 0
+        if matched:
+            command.extend(["--team-base", str(view)])
+        print(f"Published team xG applied to {matched} matched fixtures in the forecast input.", flush=True)
+        subprocess.run(command, cwd=root, check=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] != ["--publish-vnext"]:
+        raise SystemExit("Expected --publish-vnext")
+    publish_vnext()

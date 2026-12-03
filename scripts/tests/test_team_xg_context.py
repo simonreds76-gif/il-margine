@@ -1,3 +1,4 @@
+import csv
 import json
 import os
 import sys
@@ -7,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from team_xg_context import POLICY, count_view, load_context, scorer_summary
+from team_xg_context import POLICY, count_view, load_context, scorer_summary, write_count_view
 
 
 class TeamContext(unittest.TestCase):
@@ -37,6 +38,26 @@ class TeamContext(unittest.TestCase):
         self.assertFalse(self.load([self.fact,dict(self.fact,away="Inter")],"2026-12-04T00:00:00"))
         self.assertFalse(self.load([self.fact,self.fact],"2026-12-04T00:00:00"))
         self.assertEqual(count_view(self.rows[:1],self.load([self.fact],"2026-12-04T00:00:00"))[1],0)
+
+    def test_disposable_publisher_copy_preserves_the_registered_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp)/"source.csv"
+            out=Path(tmp)/"forecast.csv"
+            facts=Path(tmp)/"facts.json"
+            with base.open("w", newline="") as target:
+                writer=csv.DictWriter(target,fieldnames=[*self.rows[0],"xg_source"])
+                writer.writeheader()
+                writer.writerows(self.rows)
+            original=base.read_bytes()
+            facts.write_text(json.dumps(dict(policy=POLICY,records=[self.fact])))
+            with patch.dict(os.environ,FOOTBALL_TEAM_XG_FILE=str(facts)):
+                self.assertEqual(write_count_view(base,out,datetime(2026,12,3,9,tzinfo=timezone.utc)),0)
+                self.assertFalse(out.exists())
+                self.assertEqual(write_count_view(base,out,datetime(2026,12,4,tzinfo=timezone.utc)),1)
+            with out.open() as source:
+                result=list(csv.DictReader(source))
+            self.assertEqual([r["xg_for"] for r in result],["1.1","2.43"])
+            self.assertEqual(base.read_bytes(),original)
     def test_scorer_only_changes_team_xg_with_or_without_current_player_log(self):
         x=self.load([self.fact],"2026-12-03T10:00:00")
         old=dict(npxg_per_match=0.7,penalties_per_match=0.12,xga_per_match=0.3,xg_per_match=0.4)
