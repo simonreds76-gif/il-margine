@@ -220,7 +220,7 @@ jobs:
             # Re-score from the just-captured near-kickoff prices. Settlement
             # and promotion gates remain on the daily full run.
             python scripts/refresh-football-count-inputs.py
-            python scripts/publish-football-vnext-shadow.py
+            python scripts/team_xg_context.py --publish-vnext
             python scripts/team-shots-opponent-shadow.py
             # Refresh reason-coded scan telemetry even when the heavier daily
             # settlement stack is intentionally skipped.
