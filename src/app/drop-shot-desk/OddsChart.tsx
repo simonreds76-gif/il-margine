@@ -55,6 +55,14 @@ type Geo = { L: number; R: number; T: number; B: number; s: number; G?: number; 
 type MarkRole = "earlier" | "detected" | "latest";
 type KeyKind = MarkRole | "sample" | "break" | "limit" | "rise" | "fall";
 
+function readingKey(points: Pt[]) {
+  return [
+    "Flat = same recorded odds",
+    points.some(p => p.gap) ? "Hatching = missing scans" : "",
+    points.some(p => p.omitted) ? "Unhatched break = omitted changes" : "",
+  ].filter(Boolean).join(" · ");
+}
+
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pct = (n: number) => r2(n * 100) + "%";
 const clipText = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1).trimEnd() + "…" : s);
@@ -556,8 +564,7 @@ function ExportCard({ svgRef, model, move, view, mode, archive, uid }: {
     archive && pl !== null ? "Historical replay: 1u at the odds of the observed move" : "",
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
-  const method = model.axes[mode].unit + " on a linear scale · " + model.axes[mode].interval + " per division. Times in UTC. Gaps stay open."
-    + (model.pts.some(p => p.omitted) ? " Unjoined points omit intervening price changes." : "");
+  const method = model.axes[mode].unit + " on a linear scale · " + model.axes[mode].interval + " per division · UTC · " + readingKey(model.pts);
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
     <rect width={W} height={H} fill={C.bg} />
@@ -965,6 +972,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
             <span className={styles.hint}>{lim ? "Point, tap or use ← → on the line or the limit strip to read it" : "Point, tap or use ← → to read time, odds and role"}</span>
           </>}
     </div>
+    <p className={styles.status}>{readingKey(pts)}</p>
     {note && <p className={styles.status} role="status">{note}</p>}
 
     <details className={styles.fold}>
