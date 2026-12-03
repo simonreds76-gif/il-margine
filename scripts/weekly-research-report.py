@@ -13,6 +13,7 @@ from goalkeeper_keeper_watch import weekly_text as keeper_watch_weekly_text
 from tennis_match_shape_integrity import report_with_health
 from frozen_paper_common import read_report as frozen_paper_report
 from football_shots_inputs import cohort_performance_text
+from lineup_paper_digest import read_weekly_text
 
 import argparse
 import base64
@@ -2481,7 +2482,10 @@ def main() -> int:
     print(f"Wrote {display_path(TENNIS_PROPS_DECISION_REPORT)}")
 
     if not args.no_telegram:
-        message = tennis_weekly_scorecard(payload) if args.tennis_only_telegram else telegram_text(payload)
+        if args.tennis_only_telegram:
+            message = tennis_weekly_scorecard(payload)
+        else:
+            message = telegram_text(payload) + "\n\n" + read_weekly_text()
         if not post_telegram(message):
             return 1
 
