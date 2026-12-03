@@ -304,9 +304,22 @@
     "15551638985651898206": "2026-12-03",
     "13993721679955809348": "2026-12-03"
   },
-  "updated_at": "2026-12-03T20:24:04.945507+00:00",
-  "checked_this_run": 1,
-  "errors": [],
+  "updated_at": "2026-12-03T20:39:25.844370+00:00",
+  "checked_this_run": 3,
+  "errors": [
+    {
+      "match_id": "5749756",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
+    },
+    {
+      "match_id": "5881236",
+      "reason": "Fixture missing or ambiguous on its scheduled date"
+    },
+    {
+      "match_id": "5881238",
+      "reason": "Fixture missing or ambiguous on its scheduled date"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -12038,12 +12051,12 @@
       "state": "pending",
       "first_seen": "2026-11-23T22:01:18.678797+00:00",
       "pending_since": "2026-12-01T11:08:42.495843+00:00",
-      "last_attempt": "2026-12-03T19:39:01.128464+00:00",
-      "attempts": 38,
+      "last_attempt": "2026-12-03T20:39:25.844370+00:00",
+      "attempts": 39,
       "reason": "Awaiting matching final fixture and score on the shared calendar",
       "verified_at": "2026-11-30T11:00:45.969537+00:00",
       "penalty_count": 1,
-      "next_attempt": "2026-12-03T20:39:01.128464+00:00",
+      "next_attempt": "2026-12-03T21:39:25.844370+00:00",
       "proof_version": 3,
       "report_key": "1803657579628089673",
       "observed_penalties": [
@@ -12716,12 +12729,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-03T19:39:01.128464+00:00",
-      "attempts": 28,
+      "last_attempt": "2026-12-03T20:39:25.844370+00:00",
+      "attempts": 29,
       "reason": "Fixture missing or ambiguous on its scheduled date",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-03T20:39:01.128464+00:00",
+      "next_attempt": "2026-12-03T21:39:25.844370+00:00",
       "proof_version": 3
     },
     "5881238": {
@@ -12765,12 +12778,12 @@
       "state": "pending",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T18:23:53.299380+00:00",
-      "last_attempt": "2026-12-03T19:39:01.128464+00:00",
-      "attempts": 28,
+      "last_attempt": "2026-12-03T20:39:25.844370+00:00",
+      "attempts": 29,
       "reason": "Fixture missing or ambiguous on its scheduled date",
       "verified_at": "2026-11-30T18:23:31.855453+00:00",
       "penalty_count": 0,
-      "next_attempt": "2026-12-03T20:39:01.128464+00:00",
+      "next_attempt": "2026-12-03T21:39:25.844370+00:00",
       "proof_version": 3
     },
     "5881239": {
@@ -15055,7 +15068,7 @@
     },
     "20261127": {
       "ok": true,
-      "checked_at": "2026-12-03T18:53:40.156634+00:00",
+      "checked_at": "2026-12-03T20:39:25.844370+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -15151,7 +15164,7 @@
     },
     "20261202": {
       "ok": true,
-      "checked_at": "2026-12-03T20:24:04.945507+00:00",
+      "checked_at": "2026-12-03T20:39:25.844370+00:00",
       "expected": 10,
       "match_ids": [
         "11036877530993895873",
@@ -15169,7 +15182,7 @@
     },
     "20261203": {
       "ok": true,
-      "checked_at": "2026-12-03T20:24:04.945507+00:00",
+      "checked_at": "2026-12-03T20:39:25.844370+00:00",
       "expected": 1,
       "match_ids": [
         "14727416392349377086"
@@ -15183,7 +15196,7 @@
     "pending": 7,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 5,
+    "overdue": 6,
     "stalled": 4,
     "evidence_review": 1,
     "operational_stalled": 4,
