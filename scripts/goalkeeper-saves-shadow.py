@@ -522,7 +522,11 @@ def main() -> None:
     now = datetime.now(UTC).replace(microsecond=0)
     generated_at = now.isoformat().replace("+00:00", "Z")
     lineups = lineup_paths()
-    input_hashes = source_hashes([args.params, args.form, args.history, *lineups,
+    from team_xg_context import load_context
+    import os
+    context, _ = load_context(now)
+    context_paths = [Path(os.environ["FOOTBALL_TEAM_XG_FILE"])] if os.environ.get("FOOTBALL_TEAM_XG_FILE") else []
+    input_hashes = source_hashes([args.params, args.form, *context_paths, args.history, *lineups,
         args.history.parent / 'moviodds-direct-latest.json.gz',
         args.history.parent.parent / 'aerial/calendar.json.gz', args.history.parent.parent / 'aerial/heights.json.gz',
         ROOT / 'scripts/goalkeeper_alert_prices.py',
@@ -534,7 +538,7 @@ def main() -> None:
     listed_sides = listed_keeper_sides(prices,load_sources(args.history.parent),now)
     candidates = apply_starter_tracking_policy(build_candidates(
         prices,
-        load_team_histories(args.form),
+        load_team_histories(args.form, context=context),
         params,
         load_lineup_index(lineups),
         generated_at,

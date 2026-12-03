@@ -137,13 +137,16 @@ def load(root, now=None, base_path=None, write_status=False, data_root=None):
     if policy.get('minimum_paired_xg_r10')!=MIN_PAIRED_XG_R10 or utc(policy.get('registered_at'))!=utc(REPAIR_REGISTERED_AT):
         raise ValueError('registered_paper_input_policy_mismatch')
     view,audit=prepare(rows,amendments,now)
+    from team_xg_context import count_view, load_context
+    context,context_hash=load_context(now)
+    view,context_matches=count_view(view,context)
     check_path=data_root/'data/football-form/count-input-completed-check.json'
     check=json.loads(check_path.read_text(encoding='utf8')) if check_path.exists() else {}
     # Presence and fitness for prediction are different checks. A quarantined
     # source fixture must not masquerade as an unrecovered whole-league gap.
     health=freshness(rows,check,now)
     missing_xg=[r for r in view if r['date']>=(now-timedelta(days=30)).date().isoformat() and (number(r.get('xg_for')) is None or number(r.get('xg_against')) is None)]
-    status=dict(policy=POLICY,generated_at=now.isoformat(),base_sha256=base_hash,
+    status=dict(policy=POLICY,generated_at=now.isoformat(),team_context_sha256=context_hash,team_context_matches=context_matches,base_sha256=base_hash,
         amendment_sha256=hashlib.sha256(raw).hexdigest(),source_rows=len(rows),prediction_rows=len(view),
         latest_result_date=max((r['date'] for r in view),default=None),
         recent_missing_xg_team_rows=len(missing_xg),**audit,**health,
