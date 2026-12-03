@@ -33,8 +33,18 @@ export function lineupPenalty(guides: Guides, club: ResearchClub | null, namedXI
   const ids = namedXI.map(p => identity(p.profileName ?? p.name));
   if (ids.some(id => !id) || new Set(ids).size !== namedXI.length) return null;
   for (const [index, name] of guide.ordered.slice(0,3).entries()) {
-    const id = identity(name);
-    if (!id) return null;
+    // Some published names explicitly include a short name, e.g. Antonio "Toni" Martínez.
+    const quoted = name.match(/^(.+?)\s+["“]([^"”]+)["”]\s+(.+)$/);
+    const spellings = quoted ? [name, quoted[1] + " " + quoted[3], quoted[2] + " " + quoted[3]] : [name];
+    const resolved = new Set(spellings.flatMap(spelling => {
+      const player = researchPlayer(club, spelling);
+      if (player) return [player.slug];
+      const exact = identity(spelling);
+      return exact && ids.includes(exact) ? [exact] : [];
+    }));
+    // An unresolved senior name cannot establish that the next taker is the leading deputy.
+    if (resolved.size !== 1) return null;
+    const [id] = resolved;
     const named = ids.indexOf(id);
     if (named !== -1) return { name: namedXI[named].name, href: guide.href, rank: (index + 1) as 1 | 2 | 3 };
   }
