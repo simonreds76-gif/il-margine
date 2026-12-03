@@ -556,7 +556,7 @@ function ExportCard({ svgRef, model, move, view, mode, archive, uid }: {
     archive && pl !== null ? "Historical replay: 1u at the odds of the observed move" : "",
   ].filter(Boolean).join(" · ");
   // With a limit strip the same line also names its currency and says that a limit is a quote, not a stake.
-  const method = model.axes[mode].unit + " on a linear scale. Times in UTC. Gaps stay open."
+  const method = model.axes[mode].unit + " on a linear scale · " + model.axes[mode].interval + " per division. Times in UTC. Gaps stay open."
     + (lim ? ` Limits in ${lim.currency} show the reported maximum.` : "");
 
   return <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`} fontFamily={FONT}>
@@ -678,7 +678,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
   // The limit strip, when there is one, is added under the plot: the odds keep the height they always had.
   const plotH = Math.round(W < 480 ? 330 : Math.min(460, Math.max(390, W * 0.46)));
   const H = plotH + (lim ? STRIP_H : 0);
-  const g: Geo = { L: W < 480 ? 44 : 50, R: W - 10, T: 12, B: plotH - 42, s: 1, G: 2,
+  const g: Geo = { L: W < 480 ? 54 : 58, R: W - 10, T: 12, B: plotH - 42, s: 1, G: 2,
     strip: lim ? { cap: plotH - 42 + 16, T: plotH - 42 + 22, B: H - 42 } : undefined };
   const view: [number, number] = win ? [win.from, win.to] : full;
   const lay = layout(model, view, g, axisMode);
@@ -882,7 +882,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       + `latest ${money(lim.latest)}. Every limit and every gap is listed in the recorded limits table.` : "");
 
   return <figure className={styles.figure}>
-    <figcaption className={styles.scaleCaption}><strong>{model.axes[axisMode].unit}</strong> · {axisMode === "odds" ? "shorter odds move down" : "higher implied chance moves down"}</figcaption>
+    <figcaption className={styles.scaleCaption}><strong>{model.axes[axisMode].unit}</strong> · {model.axes[axisMode].interval} per division</figcaption>
     {/* Tool row at first glance: the window segments and the export. Pan and zoom steps join only once the view is zoomed. */}
     <div className={styles.chartBar}>
       <div className={styles.ranges} role="group" aria-label="Vertical scale">
@@ -905,8 +905,8 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
       aria-label="Odds chart explorer. Left and right arrows step through recorded observations, plus and minus zoom, zero shows the full series.">
       <div className={styles.canvas}>
         <svg ref={svgRef} className={styles.chart} xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${W} ${H}`} width={W} height={H} fontFamily={FONT}
-          role="img" aria-label={move.player + " decimal odds, earlier " + price(move.old) + ", " + price(move.new) + " when the move was observed"} aria-describedby={uid + "-desc"}
-          data-chart="odds" data-y-unit={axisMode} data-y-direction="higher-price-higher" data-point-count={pts.length}
+          role="img" aria-label={move.player + " · " + model.axes[axisMode].unit + " · earlier odds " + price(move.old) + ", " + price(move.new) + " at detection"} aria-describedby={uid + "-desc"}
+          data-chart="odds" data-y-unit={axisMode} data-y-direction={axisMode === "odds" ? "higher-price-higher" : "higher-chance-higher"} data-point-count={pts.length}
           data-view-from={new Date(view[0]).toISOString()} data-view-to={new Date(view[1]).toISOString()} data-view={current}
           data-earlier-time={move.before} data-earlier-price={move.old} data-detected-time={move.after} data-detected-price={move.new}
           data-latest-time={latest.time} data-latest-price={latest.price}
@@ -978,7 +978,7 @@ export default function OddsChart({ move, archive }: { move: DeskMove; archive: 
         {limitGaps && !broken && <li><KeyGlyph kind="break" />No limit recorded</li>}
       </ul>
       <p className={styles.caption}>
-        In Odds view each vertical interval represents the same change in decimal odds. Chance % compares implied moves on a 40-point scale, expanding to 100 points when needed. Shortening odds fall and drifting odds rise in every view. Zoom changes only the time range.
+        The vertical axis shows the unit and spacing above the chart. Lower decimal odds move down. Higher implied chance moves up. The scale covers this selection’s recorded history. Full 0–100% gives every match the same probability scale. Zoom changes only the time range.
         {move.chartSummary ? " Dots mark selected recorded odds, including turns before and after detection. Hatched breaks mark missing scans." : " The line connects consecutive scans. Each reading shows the odds at that scan. Gaps in recording stay open."}
         {canZoom ? " Drag across the chart with a mouse to zoom in, double-click to return to the full series; plus, minus and zero do the same from the keyboard." : ""}
       </p>

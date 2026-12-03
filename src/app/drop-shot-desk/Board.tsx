@@ -81,7 +81,7 @@ function Spark({ move }: { move: DeskMove }) {
   const ta = Date.parse(move.after);
   const hit = pts.find(q => q.t === ta);
   return <svg className={styles.spark} width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" focusable="false">
-    <path d={`M${pad} ${h / 2}H${w - pad}`} stroke="#74838d" strokeOpacity="0.26" strokeDasharray="2 3" />
+    <path d={`M${pad} ${y(pts[0].p)}H${w - pad}`} stroke="#74838d" strokeOpacity="0.26" strokeDasharray="2 3" />
     <path d={d} fill="none" stroke="#b7c6d0" strokeOpacity="0.75" strokeWidth="1.4" strokeLinejoin="round" strokeLinecap="round" />
     {pts.length === 1 && <circle cx={x(pts[0].t)} cy={y(pts[0].p)} r="2" fill="#b7c6d0" />}
     {hit && <circle cx={x(hit.t)} cy={y(hit.p)} r="2.8" fill="#8ce5bd" />}

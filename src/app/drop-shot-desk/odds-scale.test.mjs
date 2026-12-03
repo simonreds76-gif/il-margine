@@ -13,7 +13,10 @@ test("every tour and market uses a linear decimal scale with room for small chan
       assert.equal(new Set(axis.ticks.map(t => t.label)).size, axis.ticks.length);
       for (const tick of axis.ticks) {
         if (mode === "odds") assert.ok(Math.abs(axis.fraction(Number(tick.label)) - tick.position) < 1e-9);
+        else if (parseFloat(tick.label) > 0)
+          assert.ok(Math.abs(axis.fraction(100 / parseFloat(tick.label)) - tick.position) < 1e-9);
       }
+      assert.deepEqual(axis.ticks.map(tick => parseFloat(tick.label)), axis.ticks.map(tick => parseFloat(tick.label)).sort((a,b) => b-a));
       if (mode === "odds") {
         const mid = (odds[0] + odds[1]) / 2;
         assert.ok(Math.abs(axis.fraction(mid) - (axis.fraction(odds[0]) + axis.fraction(odds[1])) / 2) < 1e-9);
@@ -21,9 +24,14 @@ test("every tour and market uses a linear decimal scale with room for small chan
     }
   }
   const height = (a,b) => { const axis = priceAxis([a,b]); return 240 * (axis.fraction(b) - axis.fraction(a)); };
-  assert.ok(height(2.06,1.781) > 40 && height(2.06,1.781) < 70);
-  assert.ok(height(1.581,1.555) > 0 && height(1.581,1.555) < 12);
-  assert.ok(height(2.51,2.36) > 9 && height(2.51,2.36) < 25);
+  assert.ok(height(2.06,1.781) > 70 && height(2.06,1.781) < 140);
+  assert.ok(height(1.581,1.555) > 7 && height(1.581,1.555) < 25);
+  assert.ok(height(2.51,2.36) > 24 && height(2.51,2.36) < 65);
+  assert.ok(height(8,7) > 30 && height(8,7) < 85);
+  for (const mode of ["chance", "full"]) {
+    const axis = priceAxis([2.06, 1.781], mode);
+    assert.ok(axis.fraction(1.781) < axis.fraction(2.06));
+  }
   for (const first of [1.02, 1.58, 2.51, 15, 51]) {
     assert.deepEqual(priceAxis([first]).ticks, priceAxis([first, first * 1.015, first * 1.025]).ticks);
   }
@@ -41,6 +49,21 @@ test("public chart preserves a long plateau, successive drops, a missing hour an
   for (const i of [0,17,18,19,20,21,22]) assert.ok(times.includes(quotes[i].time));
   assert.deepEqual(published.quotes.filter(q => q.gap).map(q => q.time), [quotes[20].time]);
   assert.ok(published.quotes.every(q => !("other" in q)));
+});
+
+test("all axis tiers contain favourites, extreme prices, reversals and flat markets", () => {
+  for (let base = 1; base < 1001; base *= 1.093) {
+    for (const change of [0, 0.001, 0.03, 0.12, 0.45, 0.98, 4]) {
+      const prices = [base, Math.max(1, base * (1 - change)), base * (1 + change)];
+      for (const mode of ["odds", "chance", "full"]) {
+        const axis = priceAxis(prices, mode);
+        assert.ok(axis.ticks.length >= 3 && axis.ticks.length <= 10);
+        for (const price of prices) assert.ok(axis.fraction(price) >= -1e-9 && axis.fraction(price) <= 1 + 1e-9);
+        const top = prices.at(-1), bottom = prices[1];
+        if (top > bottom) assert.equal(axis.fraction(top) < axis.fraction(bottom), mode === "odds");
+      }
+    }
+  }
 });
 
 test("the full-scale odds chart gives the same height per point at every price", () => {

@@ -5,43 +5,52 @@ export function oddsHeightFraction(decimalOdds: number) {
 
 export type AxisMode = "odds" | "chance" | "full";
 
-/** Fit once to the complete odds history. A time zoom never rescales a move. */
+/** Use full-history coordinates across the row preview, plot, navigator and export. */
 export function priceAxis(prices: number[], mode: AxisMode = "odds") {
-  let min = Infinity, max = -Infinity;
-  for (const p of prices) if (Number.isFinite(p) && p >= 1) {
-    min = Math.min(min, p);
-    max = Math.max(max, p);
+  const valid = prices.filter(p => Number.isFinite(p) && p >= 1);
+  let min = valid[0] ?? 2, max = min;
+  for (const price of valid) {
+    min = Math.min(min, price);
+    max = Math.max(max, price);
   }
-  if (!Number.isFinite(min)) min = max = 2;
   if (mode !== "odds") {
-    const pMin = 1 / max, pMax = 1 / min;
-    const span = mode === "full" || pMax - pMin > 0.4 ? 1 : 0.4;
-    const lower = Math.max(0, pMax - span), upper = Math.min(1 - span, pMin);
-    const centre = Math.round(((pMax + pMin - span) / 2) * 10) / 10;
-    const low = Math.min(upper, Math.max(lower, centre));
-    const fraction = (price: number) => (1 / price - low) / span;
-    const ticks = Array.from({length: 5}, (_, i) => ({
-      position: i / 4, label: Number(((low + span * i / 4) * 100).toFixed(1)) + "%",
+    const least = 100 / max, most = 100 / min;
+    const span = mode === "full" ? 100 : [10, 20, 40, 100].find(width => most - least <= 0.6 * width) ?? 100;
+    const step = span === 10 ? 2 : span === 20 ? 5 : span === 40 ? 10 : 25;
+    const low = Math.max(0, Math.min(100 - span, step * Math.round(((least + most - span) / 2) / step)));
+    const high = low + span;
+    const fraction = (price: number) => (high - 100 / price) / span;
+    const ticks = Array.from({length: span / step + 1}, (_, i) => ({
+      position: i * step / span, label: (high - i * step) + "%",
     }));
-    return { fraction, ticks, unit: "Implied chance", full: span === 1 };
+    return { fraction, ticks, unit: "Implied chance", interval: step + " pp", full: span === 100 };
   }
 
-  // Five ordinary decimal intervals. Give a quiet market enough headroom so
-  // two adjacent prices cannot fill the plot; widen for the actual history.
-  const first = prices.find(p => Number.isFinite(p) && p >= 1) ?? 2;
-  const target = Math.max(max - min, Math.min(first, 0.4 * first ** 2)) / 5;
-  const power = 10 ** Math.floor(Math.log10(target));
-  const step = [1, 2, 2.5, 5, 10].map(n => n * power).reduce((a,b) =>
-    Math.abs(Math.log(a / target)) <= Math.abs(Math.log(b / target)) ? a : b);
-  const bottom = Math.max(1, Math.min(Math.floor(min / step), Math.round(first / step - 2.5)) * step);
-  const top = Math.max(bottom + 5 * step, Math.ceil(max / step) * step);
-  const fraction = (price: number) => (top - price) / (top - bottom);
-  const ticks = [];
-  for (let i = Math.ceil(bottom / step - 1e-9); i * step <= top + step * 1e-9; i++) {
-    const value = i * step;
-    ticks.push({position: fraction(value), label: value.toFixed(Number.isInteger(step) ? 0 : (step >= 1 ? 1 : 2))});
-  }
-  return { fraction, ticks, unit: "Decimal odds", full: false };
+  // At even money the minimum window is about 0.48 decimal odds (~12 pp).
+  // The cap keeps longshot charts useful, where reciprocal odds become steep.
+  const first = valid[0] ?? 2;
+  const minimumSpan = first * Math.min(0.12 * first, 0.45);
+  const targetSpan = Math.max(minimumSpan, (max - min) * 1.5);
+  const rough = targetSpan / 5;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map(n => n * power).reduce((a, b) =>
+    Math.abs(Math.log(a / rough)) <= Math.abs(Math.log(b / rough)) ? a : b);
+  const headroom = targetSpan * 0.10;
+  const desiredLow = Math.max(1, Math.min(min - headroom,
+    Math.max(max + headroom - targetSpan, first - targetSpan / 2)));
+  const desiredHigh = desiredLow + targetSpan;
+  const firstTick = Math.ceil(Math.max(1, Math.floor(desiredLow / step + 1e-9) * step) / step - 1e-9);
+  const lastTick = Math.ceil(desiredHigh / step - 1e-9);
+  // Decimal odds have a physical lower bound of 1. A coarse step need not divide 1.
+  const low = Math.max(1, Math.floor(desiredLow / step + 1e-9) * step);
+  const high = lastTick * step;
+  const fraction = (price: number) => (high - price) / (high - low);
+  const decimals = Number.isInteger(step) ? 0 : Math.max(2, step.toFixed(6).replace(/0+$/, "").split(".")[1].length);
+  const ticks = Array.from({length: lastTick - firstTick + 1}, (_, i) => {
+    const value = (lastTick - i) * step;
+    return {position: fraction(value), label: value.toFixed(decimals)};
+  });
+  return { fraction, ticks, unit: "Decimal odds", interval: step.toFixed(decimals), full: false };
 }
 
 /** Limit readings can start hours before the first pair of odds. Keep those
