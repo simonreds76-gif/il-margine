@@ -288,8 +288,17 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
   const xS = startOn ? x(tS) : NaN;
   // Start gets one tick at its true time and a short caption below. Its clock
   // replaces only a tick that would physically overlap it, never a whole hour band.
-  const nearStart = (px: number) => startOn && Math.abs(px - xS) < (dayStep ? 53 : 43) * s;
   const startAnchor = xS > R - 26 * s ? "end" : xS < L + 26 * s ? "start" : "middle";
+  const startCaption = small ? "Start" : "Scheduled start";
+  // Test actual x edges, including the end/start alignment close to the plot boundary.
+  // Bound the text advance conservatively across system fonts and the PNG renderer.
+  const collidesWithStart = (px: number, tick: string, startText: string, font: number) => {
+    if (!startOn) return false;
+    const width = textW(startText, font) * 1.25;
+    const left = startAnchor === "end" ? xS - width : startAnchor === "start" ? xS : xS - width / 2;
+    const halfTick = textW(tick, font) * 0.625;
+    return px + halfTick + 5 * s > left && px - halfTick - 5 * s < left + width;
+  };
 
   return <g>
     <defs>
@@ -307,12 +316,13 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
       <path d={`M${L} ${B}H${R}`} stroke={C.grid} strokeWidth={s} />
       {lay.xTicks.map((t, i) => {
         const px = r2(x(t));
-        if (nearStart(px)) return null;
         const withDate = !dayStep && (i === 0 || utcDate(t) !== utcDate(lay.xTicks[i - 1]));
+        if (collidesWithStart(px, timeLabel(t), utcClock(tS), fs)) return null;
+        const showDate = withDate && !collidesWithStart(px, utcDate(t), startCaption, fs * 0.92);
         return <g key={t} data-role="time-tick" data-time={new Date(t).toISOString()}>
           <path d={`M${px} ${T}V${AX + 5 * s}`} stroke={C.grid} strokeWidth={s} strokeDasharray={`${s} ${4 * s}`} />
           <text x={px} y={AX + 19 * s} textAnchor="middle" fill={C.ink}>{timeLabel(t)}</text>
-          {withDate && <text x={px} y={AX + 33 * s} textAnchor="middle" fill={C.mute} fontSize={fs * 0.92}>{utcDate(t)}</text>}
+          {showDate && <text x={px} y={AX + 33 * s} textAnchor="middle" fill={C.mute} fontSize={fs * 0.92}>{utcDate(t)}</text>}
         </g>;
       })}
       <text x={L - 8 * s} y={AX + 19 * s} textAnchor="end" fill={C.mute} fontSize={fs * 0.92}>UTC</text>
@@ -321,7 +331,7 @@ function PlotLayer({ model, move, lay, g, uid, annotate, active = null, brush = 
     {startOn && <g {...(annotate ? { "data-role": "scheduled-start", "data-time": move.start } : {})}>
       <path d={`M${r2(xS)} ${T}V${AX + 5 * s}`} stroke={C.mute} strokeWidth={s} />
       <text x={r2(xS)} y={AX + 19 * s} textAnchor={startAnchor} fontSize={fs} fill={C.ink}>{utcClock(tS)}</text>
-      <text x={r2(xS)} y={AX + 33 * s} textAnchor={startAnchor} fontSize={fs * 0.92} fill={C.mute}>{small ? "Start" : "Scheduled start"}</text>
+      <text x={r2(xS)} y={AX + 33 * s} textAnchor={startAnchor} fontSize={fs * 0.92} fill={C.mute}>{startCaption}</text>
     </g>}
 
     <g clipPath={`url(#${clipId})`}>
