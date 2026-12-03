@@ -82,6 +82,8 @@ jobs:
             /scripts/football_settlement_job.py
             /scripts/football_settlement_evidence.py
             /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
             /scripts/published_team_context_job.py
             /scripts/football_feed_consumers.py
             /scripts/tests/test_football_settlement_evidence.py
@@ -89,6 +91,7 @@ jobs:
       - name: Settle verified keeper tickets and flag overdue cases
         if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}

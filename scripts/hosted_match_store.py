@@ -38,7 +38,9 @@ def save_observation(store, state, family, doc, seen, phase, status):
     event = state["fixture"]["id"]
     raw = packed(doc)
     sha = checksum(raw)
-    previous = state["resources"].get(family) or {}
+    verified = state["resources"].get(family) or {}
+    last_attempt = state.get("unverified_rechecks", {}).get(family) or {}
+    previous = last_attempt if last_attempt.get("revision") else verified
     path = PREFIX + "bodies/" + sha + ".json"
     unchanged = (path, phase, status) == tuple(previous.get(k) for k in ("path", "phase", "status"))
     if unchanged:
@@ -56,9 +58,9 @@ def save_observation(store, state, family, doc, seen, phase, status):
     if family == "lineups" and status in ("predicted", "confirmed"):
         stage = state["lineup_stages"].get(status)
         state["lineup_stages"][status] = dict(ref, stage_first_seen=stage["stage_first_seen"] if stage else seen)
-    if status in ("incomplete", "unavailable") and previous.get("status") in ("available","confirmed","predicted"):
+    if status in ("incomplete", "unavailable") and verified.get("status") in ("available","confirmed","predicted"):
         state.setdefault("unverified_rechecks", {})[family] = ref
-        state["resources"][family] = previous
+        state["resources"][family] = verified
     elif family in state.get("unverified_rechecks", {}):
         del state["unverified_rechecks"][family]
     store.put(current_path(event), state)

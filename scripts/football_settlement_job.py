@@ -16,6 +16,7 @@ import requests
 from football_settlement_evidence import (CacheOnlyFeed, Evidence, SettlementFeed, archived_keeper,
                                          club, keeper, lineup_scorer, require, reviewed_scorer, scorer)
 from soccer_data_feed import LEAGUES, Pending, dt, opaque
+from hosted_match_consumers import verify_selected
 
 ROOT=Path.cwd()
 SCRIPTS=ROOT/"scripts"
@@ -97,7 +98,7 @@ def pending(mode,r):
         return r["status"].lower()=="pending"
     return r["settled"].lower() not in {"1","yes","true","settled"}
 
-def grade(mode,row,league,fixture,details,old,now):
+def grade(mode,row,league,fixture,details,old,now,feed=None):
     by_id,events=details
     sides=[s for s in ("home","away") if club(row["team"])==club(fixture[s+"_team"]["name"])]
     require(len(sides)==1,"selected team needs identification")
@@ -107,10 +108,15 @@ def grade(mode,row,league,fixture,details,old,now):
     if mode=="keeper":
         require(side==row["venue"] and row["side"] in {"over","under"},"keeper market side unverified")
         actual=keeper(row,roster,events,tid)
+        if feed is not None:
+            verify_selected(feed,league,fixture,mode,row,actual)
         apply_keeper(row,actual,old,now)
         return
     names=scorer_names(row,old)
-    apply_scorer(row,scorer(row,roster,names),old,now)
+    result=scorer(row,roster,names)
+    if feed is not None:
+        verify_selected(feed,league,fixture,mode,row,result,names)
+    apply_scorer(row,result,old,now)
 
 def scorer_names(row,old):
     return [row["player"],row.get("market_player_name"),old["_canonical_player_name"](row,old["aliases"])]
@@ -195,6 +201,7 @@ def inspect(mode,feed,old,previous,now):
                     pass
                 else:
                     candidate=dict(row)
+                    verify_selected(feed,league,None,mode,row,actual,kickoff=start)
                     apply_keeper(candidate,actual,old,stamp)
                     changed.add(path)
                     row.update(candidate)
@@ -207,6 +214,7 @@ def inspect(mode,feed,old,previous,now):
                     pass
                 else:
                     candidate=dict(row)
+                    verify_selected(feed,league,None,mode,row,result,scorer_names(row,old),start)
                     apply_scorer(candidate,result,old,stamp)
                     row.update(candidate)
                     changed.add(path)
@@ -219,7 +227,7 @@ def inspect(mode,feed,old,previous,now):
             try:
                 if f["id"] not in reads:
                     reads[f["id"]]=evidence.details(f)
-                grade(mode,candidate,league,f,reads[f["id"]],old,stamp)
+                grade(mode,candidate,league,f,reads[f["id"]],old,stamp,feed)
             except Pending as exc:
                 if mode!="goalscorer" or not any(w in str(exc).lower() for w in ("unavailable","allowance","reserved","incomplete","missing data")):
                     raise
@@ -232,6 +240,7 @@ def inspect(mode,feed,old,previous,now):
                         alternates[mid]=None
                 if alternates[mid] is None: raise
                 result=lineup_scorer(f,row,scorer_names(row,old),*alternates[mid])
+                verify_selected(feed,league,f,mode,row,result,scorer_names(row,old))
                 apply_scorer(candidate,result,old,stamp)
         except (ValueError,KeyError,TypeError,InvalidOperation,Pending,requests.RequestException) as exc:
             if isinstance(exc,Pending):

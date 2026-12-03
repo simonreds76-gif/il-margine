@@ -107,6 +107,11 @@ def atlas_rows(aliases, clubs, registry, portraits, now, days, feed=None):
 
 
 def verified_penalties(f, feed):
+    from hosted_match_consumers import checked_penalties
+    return checked_penalties(f, feed, _primary_penalties)
+
+
+def _primary_penalties(f, feed):
     if f.get("status") != "finished" or f.get("shotmap_available") is not True:
         raise Pending("Final shot coverage unavailable")
     score = f.get("score") or {}

@@ -1,0 +1,143 @@
+import os
+import unittest
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import hosted_match_consumers as bridge
+from soccer_data_feed import Pending, LEAGUES
+
+UTC = timezone.utc
+KICK = datetime(2026,11,29,14,5,tzinfo=UTC)
+
+
+class Match:
+    def __init__(self):
+        self.now = KICK + timedelta(days=1)
+        self.native = dict(id=99, league_id=1, season_id=121, event_date=KICK.isoformat(),
+            home_team="Fulham",away_team="Bournemouth",home_team_id=6,away_team_id=2,
+            status="finished",home_score=1,away_score=0)
+        self.external = dict(id="old",competition_id=LEAGUES["epl"][0],utc_date=KICK.isoformat(),status="finished",
+            home_team={"id":"h","name":"Fulham FC"},away_team={"id":"a","name":"AFC Bournemouth"},
+            score=dict(home=1,away=0,regulation={"home":1,"away":0},went_to_extra_time=False,went_to_penalties=False))
+        sides,people = {},[]
+        for side,offset in (("home",0),("away",20)):
+            players = [dict(id=offset+i,name=f"Player {offset+i}",position="G" if i==1 else "D") for i in range(1,12)]
+            sides[side]=dict(team_id=self.native[side+"_team_id"],team_name=self.native[side+"_team"],
+                             players=players,substitutes=[])
+            people.extend(dict(player_id=p["id"],event_id=99,team_id=sides[side]["team_id"],
+                          goals=int(p["id"]==2),minutes_played=90,saves=0) for p in players)
+        self.payloads={
+            "lineups":dict(event_id=99,lineup_status="confirmed",lineups=sides),
+            "incidents":dict(event_id=99,incidents=[
+                dict(type="period",text="FT",minute=90,is_live=False,home_score=1,away_score=0),
+                dict(type="goal",goal_type="penalty",is_home=True,minute=28,player_id=2)]),
+            "player-stats":dict(event_id=99,count=22,player_stats=people),
+            "stats":dict(event_id=99,stats={s:dict(total_shots=int(s=="home"),goalkeeper_saves=0) for s in bridge.SIDES},
+                         shotmap=[dict(min=28,sit="penalty",gtype="penalty",type="goal",home=True,player_id=2)])}
+        self.refs={k:dict(first_seen=self.now.isoformat(),last_checked=self.now.isoformat(),path=k,
+                          status="confirmed" if k=="lineups" else "available") for k in self.payloads}
+        self.doc=dict(fixture=self.native,resources=self.refs,lineup_stages={"confirmed":self.refs["lineups"]})
+        self.store={"p/calendar/2026-11-29.json":{"fixtures":[self.native]}, "p/fixtures/99/current.json":self.doc}
+        self.reader=bridge.Reader(self.store,lambda:self.now,"p/",lambda store,ref:self.payloads[ref["path"]])
+        self.feed=SimpleNamespace(clock=lambda:self.now, _hosted_match_reader=self.reader)
+
+
+class TestConsumer(unittest.TestCase):
+    def setUp(self):
+        self.env=patch.dict(os.environ,FOOTBALL_HOSTED_MATCH_EVIDENCE="1")
+        self.env.start()
+        self.addCleanup(self.env.stop)
+        self.m=Match()
+
+    @staticmethod
+    def missing(*_):
+        raise Pending("Final shot coverage unavailable")
+
+    def test_verified_fallback_matches_existing_incident_shape(self):
+        b=bridge.checked_penalties(self.m.external,self.m.feed,self.missing)
+        self.assertEqual([(p["team_id"],p["player_name"],p["label"],p["outcome"]) for p in b],
+                         [("h","Player 2","28","scored")])
+        self.assertIs(bridge.checked_penalties(self.m.external,self.m.feed,lambda *_: b),b)
+        with self.assertRaisesRegex(Pending,"disagree"):
+            bridge.checked_penalties(self.m.external,self.m.feed,lambda *_:[])
+
+    def test_other_fixture_or_score_or_duplicate_is_not_used(self):
+        m=self.m
+        m.external["score"].update(home=2,regulation={"home":2,"away":0})
+        self.assertFalse(bridge.atlas_agrees(m.feed,"epl",m.external))
+        with self.assertRaisesRegex(Pending,"disagree"):
+            bridge.checked_penalties(m.external,m.feed,self.missing)
+        m.external["utc_date"]=(KICK+timedelta(minutes=1)).isoformat()
+        self.assertTrue(bridge.atlas_agrees(m.feed,"epl",m.external))
+        with self.assertRaisesRegex(Pending,"unavailable"):
+            bridge.checked_penalties(m.external,m.feed,self.missing)
+
+    def test_incomplete_or_stoppage_or_extra_time_penalties_held(self):
+        for mutate in (lambda m:m.payloads["stats"]["stats"]["home"].update(total_shots=2),
+                       lambda m:m.payloads["stats"]["shotmap"][0].update(min=90,added=None),
+                       lambda m:m.native.update(extra_time_score=[1,0]),
+                       lambda m:m.payloads["stats"].update(event_id=23)):
+            m=Match()
+            mutate(m)
+            with self.assertRaisesRegex(Pending,"unavailable"):
+                bridge.checked_penalties(m.external,m.feed,self.missing)
+
+    def test_lineup_chronology_and_identity(self):
+        m=self.m
+        m.native["status"]="notstarted"
+        m.now=KICK-timedelta(minutes=15)
+        m.external["status"]="scheduled"
+        self.assertIsNone(bridge.archived_lineup(m.feed,"epl",m.external))
+        m.refs["lineups"].update(first_seen=m.now.isoformat(),last_checked=m.now.isoformat())
+        self.assertEqual(bridge.archived_lineup(m.feed,"epl",m.external)["home"]["id"],"h")
+        m.payloads["lineups"]["lineup_status"]="predicted"
+        self.assertIsNone(bridge.archived_lineup(m.feed,"epl",m.external))
+        m.payloads["lineups"]["lineup_status"]="confirmed"
+        m.now=KICK
+        self.assertIsNone(bridge.archived_lineup(m.feed,"epl",m.external))
+
+    def test_named_saves_and_goals_veto_only_proven_disagreement(self):
+        m=self.m
+        row=dict(team="Fulham",goalkeeper="Player 1",contract_scope="named_player")
+        bridge.verify_selected(m.feed,"epl",m.external,"keeper",row,0)
+        with self.assertRaisesRegex(Pending,"disagree"):
+            bridge.verify_selected(m.feed,"epl",m.external,"keeper",row,1)
+        bridge.verify_selected(m.feed,"epl",m.external,"goalscorer",row,("won",1,""),["Player 2"])
+        with self.assertRaisesRegex(Pending,"disagree"):
+            bridge.verify_selected(m.feed,"epl",m.external,"goalscorer",row,("lost",0,""),["Player 2"])
+        m.payloads["player-stats"]["player_stats"][0]["saves"]=None
+        bridge.verify_selected(m.feed,"epl",m.external,"keeper",row,1)
+
+    def test_projected_lineup_available_before_the_existing_paid_window(self):
+        m=self.m
+        m.native["status"]="scheduled"
+        m.now=KICK-timedelta(days=1)
+        m.doc["lineup_stages"]={"predicted":m.refs["lineups"]}
+        m.refs["lineups"].update(first_seen=m.now.isoformat(),last_checked=m.now.isoformat(),status="predicted")
+        m.payloads["lineups"]["lineup_status"]="predicted"
+        packet=bridge.fixture_lineup(m.feed,"epl",m.external)
+        self.assertFalse(packet["confirmed"])
+        self.assertEqual(packet["type"],"predicted")
+        m.now+=timedelta(hours=7)
+        with self.assertRaisesRegex(Pending,"Awaiting"):
+            bridge.fixture_lineup(m.feed,"epl",m.external)
+
+    def test_disputed_keeper_is_held_for_archive_and_normal_paths(self):
+        m=self.m
+        m.payloads["player-stats"]["player_stats"][0]["saves"]=1
+        m.payloads["stats"]["stats"]["home"]["goalkeeper_saves"]=2
+        row=dict(team="Fulham",home_team="Fulham",away_team="Bournemouth",
+                 goalkeeper="Player 1",contract_scope="named_player")
+        for primary in (m.external,None):
+            for alleged_count in (1,2):
+                with self.assertRaisesRegex(Pending,"disagree"):
+                    bridge.verify_selected(m.feed,"epl",primary,"keeper",row,alleged_count,kickoff=KICK)
+
+    def test_invalid_primary_is_never_overridden(self):
+        def bad(*_):raise Pending("Inconsistent penalty classification")
+        with self.assertRaisesRegex(Pending,"classification"):
+            bridge.checked_penalties(self.m.external,self.m.feed,bad)
+
+if __name__ == "__main__":
+    unittest.main()

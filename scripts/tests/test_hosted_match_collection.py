@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from hosted_match_collect import FINAL, Reader, StopBudget, collect, tasks_for, validate
+from hosted_match_collect import FINAL, Reader, StopBudget, collect, tasks_for, validate, verify_replay
 from hosted_match_store import PREFIX, current_path, load_payload, save_observation
 
 
@@ -59,6 +59,10 @@ class TestHosted(unittest.TestCase):
         self.assertEqual(self.state["resources"]["player-stats"],ref)
         self.assertEqual(load_payload(self.store,ref)["player_stats"][0]["saves"],0)
         self.assertIn("player-stats",self.state["unverified_rechecks"])
+        attempt=self.state["unverified_rechecks"]["player-stats"]["revision"]
+        save_observation(self.store,self.state,"player-stats",{"event_id":100,"player_stats":[]},
+                         (self.now+timedelta(days=2)).isoformat(),"final","incomplete")
+        self.assertEqual(attempt,self.state["unverified_rechecks"]["player-stats"]["revision"])
         self.store.objects[ref["path"]]["sha256"]="bad"
         with self.assertRaises(ValueError):load_payload(self.store,ref)
 
@@ -90,8 +94,15 @@ class TestHosted(unittest.TestCase):
         fake.used,fake.cap=0,50
         self.assertEqual(collect(self.store,fake,day,day,[1],True)["provider_reads"],3)
         fake.used=0
-        self.assertEqual(collect(self.store,fake,day,day,[1],True)["provider_reads"],1)
+        replay=collect(self.store,fake,day,day,[1],True)
+        self.assertEqual(replay["provider_reads"],1)
+        self.assertEqual(replay["readback"]["complete"],1)
+        self.assertEqual(replay["readback"]["player_rows"],2)
         self.assertEqual(set(self.store.get(current_path(100))["resources"]),set(FINAL))
+        state=self.store.get(current_path(100))
+        state["unverified_rechecks"]={"lineups":{"status":"unavailable"}}
+        self.store.put(current_path(100),state)
+        self.assertEqual(verify_replay(self.store,{100:f},self.now)["incomplete"],1)
 
     def test_predicted_xi_rechecked_before_kickoff(self):
         self.f.update(status="notstarted",event_date=(self.now+timedelta(minutes=40)).isoformat())
@@ -99,6 +110,8 @@ class TestHosted(unittest.TestCase):
                            (self.now-timedelta(minutes=30)).isoformat()}}
         self.assertEqual(tasks_for(self.f,checks,self.now)[0][-1],"lineups")
         checks["lineups"]["status"]="confirmed"
+        self.assertEqual(tasks_for(self.f,checks,self.now)[0][-1],"lineups")
+        checks["lineups"]["last_checked"]=self.now.isoformat()
         self.assertFalse(tasks_for(self.f,checks,self.now))
         self.f.update(status="live")
         self.assertEqual([t[-1] for t in tasks_for(self.f,checks,self.now)],["incidents"])

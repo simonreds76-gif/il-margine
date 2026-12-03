@@ -8,7 +8,7 @@ import time
 
 import requests
 
-from hosted_match_store import PREFIX, checksum, current_path, save_observation
+from hosted_match_store import PREFIX, checksum, current_path, load_payload, save_observation
 from published_team_context_job import ORIGIN_HASH, dated
 from soccer_data_feed import PrivateStore
 
@@ -179,7 +179,7 @@ def tasks_for(f, checks, now, replay=False):
                 continue
             priority = 1
         else:
-            if status == "confirmed" or age < (18 if minutes <= 100 else 90 if minutes <= 360 else 720):
+            if age < (18 if minutes <= 100 else 90 if minutes <= 360 else 360):
                 continue
             priority = 0 if minutes <= 100 else 2 if not old else 5
         tasks.append((priority,old.get("last_checked",""),abs(minutes),f["id"],family))
@@ -204,13 +204,49 @@ def fetch_calendars(store, reader, leagues, start, end):
     return rows
 
 
+def unresolved_final(item):
+    checks = item["checks"]
+    return [family for family in FINAL if checks.get(family,{}).get("phase") != "final"
+            or checks[family].get("status") != ("confirmed" if family == "lineups" else "available")]
+
+
+def verify_replay(store, listed, now):
+    totals = Counter()
+    missing = 0
+    for f in listed.values():
+        if fixture_phase(f, now) != "final":
+            continue
+        totals["finals"] += 1
+        state = store.get(current_path(f["id"])) or {}
+        good = state.get("fixture") == f
+        for family in FINAL:
+            ref = state.get("resources",{}).get(family) or {}
+            expect = "confirmed" if family == "lineups" else "available"
+            if (ref.get("phase") != "final" or ref.get("status") != expect
+                    or family in state.get("unverified_rechecks",{})):
+                good = False
+                continue
+            body = load_payload(store, ref)
+            if validate(family, body, f) != expect:
+                good = False
+                continue
+            totals[family] += 1
+            if family == "player-stats":
+                totals["player_rows"] += len(body["player_stats"])
+        if good:
+            totals["complete"] += 1
+        else:
+            missing += 1
+    return {**totals, "incomplete": missing}
+
+
 def collect(store, reader, start, end, leagues, replay=False):
     now = datetime.now(UTC)
     path = PREFIX + "queue.json"
     queue = store.get(path) or {}
     try:
         listed = fetch_calendars(store,reader,leagues,start,end)
-    except StopBudget as exc:
+    except (StopBudget, SourceFailure) as exc:
         return dict(window=[str(start),str(end)],listed=None,requested_families=None,
                     counts={},deferred=None,invalid=0,provider_reads=reader.used,stop=str(exc))
     for key,f in listed.items():
@@ -219,6 +255,7 @@ def collect(store, reader, start, end, leagues, replay=False):
         if old and any(old[k]!=f[k] for k in ("event_date","home_team_id","away_team_id")):
             item["checks"] = {}
         item["fixture"] = f
+        item.pop("missing_from_calendar",None)
     if not replay:
         for item in queue.values():
             f = item["fixture"]
@@ -251,6 +288,11 @@ def collect(store, reader, start, end, leagues, replay=False):
             except (ValueError,KeyError,TypeError):
                 errors += 1
                 counts["invalid_"+family] += 1
+                seen = datetime.now(UTC).isoformat()
+                rejected = dict(status="invalid",phase=fixture_phase(f,dated(seen)),last_checked=seen)
+                state.setdefault("unverified_rechecks",{})[family] = rejected
+                queue[str(key)]["checks"][family] = rejected
+                store.put(current_path(key),state)
                 continue
             seen = datetime.now(UTC).isoformat()
             phase = fixture_phase(f,dated(seen))
@@ -262,17 +304,26 @@ def collect(store, reader, start, end, leagues, replay=False):
                 store.put(current_path(key),state)
             queue[str(key)]["checks"][family] = dict(status=status,phase=phase,last_checked=seen)
             counts[family+"_"+status] += 1
-    except StopBudget as e:
+    except (StopBudget, SourceFailure) as e:
         stop = str(e)
     finally:
         # Bodies and per-match pointers were already committed even if this run is interrupted.
         for key in list(queue):
-            if dated(queue[key]["fixture"]["event_date"]) < now - timedelta(days=18):
-                del queue[key]
+            item = queue[key]
+            f = item["fixture"]
+            if dated(f["event_date"]) >= now - timedelta(days=18):
+                continue
+            pending = unresolved_final(item)
+            if item.get("missing_from_calendar") or (pending and fixture_phase(f, now) != "inactive"):
+                store.put(PREFIX+"review/"+key+".json",dict(fixture=f, outstanding=pending,
+                          missing_from_calendar=bool(item.get("missing_from_calendar")), flagged_at=now.isoformat()))
+            del queue[key]
         store.put(path,queue)
     result = dict(window=[str(start),str(end)],listed=len(listed),requested_families=len(tasks),
                   counts=dict(counts),deferred=len(tasks)-sum(counts.values()), invalid=errors,
                   provider_reads=reader.used,stop=stop)
+    if replay:
+        result["readback"] = verify_replay(store, listed, now)
     return result
 
 
@@ -299,8 +350,10 @@ def main():
     store.put(PREFIX+"receipts/"+key+".json",result)
     print(json.dumps(result))
     if result["stop"]:
-        print("::warning::Football evidence allowance reached. See the private receipt for outstanding work.")
-    if result["invalid"] or (replay and (result["stop"] or result["deferred"] or not result["listed"])):
+        print("::warning::Football collection stopped early. Outstanding coverage is recorded in the private receipt.")
+    if (result["invalid"] or (result["stop"] and str(result["stop"]).startswith("football service"))
+            or (replay and (result["stop"] or result["deferred"] or not result.get("readback",{}).get("finals")
+                            or result["readback"]["incomplete"]))):
         raise SystemExit("Match evidence requires coverage review")
 
 
