@@ -29,6 +29,11 @@
 .jump { gap: 22px; border-block: 1px solid var(--edge); }
 .jump a { display: inline-flex; align-items: center; min-height: 46px; color: #d6e4ec; font-weight: 650; font-size: .87rem; }
 .jump a:hover, .breadcrumb a:hover { color: var(--mint); text-decoration: underline; }
+.page:not(:has(:target)) .jump [href="#club-lineup"],
+.page:has([id="club-lineup"]:target) .jump [href="#club-lineup"],
+.page:has([id="players"]:target) .jump [href="#players"],
+.page:has([id="club-form"]:target) .jump [href="#club-form"],
+.page:has([id="results"]:target) .jump [href="#results"] { color: var(--mint); box-shadow: inset 0 -2px var(--mint); }
 .form { margin: 29px 0 22px; }
 .sectionHead { justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .sectionHead p, .playerTitle p { margin-top: 5px; font-size: .86rem; }
@@ -66,7 +71,64 @@
 .empty { padding: 16px 0 4px; font-size: .9rem; }
 .picker { display: flex; flex-direction: column; gap: 5px; width: min(100%, 330px); margin: 18px 0; font-size: .83rem; color: var(--muted); }
 .picker select { min-height: 44px; width: 100%; padding: 7px 10px; border-radius: 6px; border: 1px solid #516271; background: #15242c; color: #f1f5f9; }
-.playerTitle { margin-top: 18px; }
+.tactics { margin: 20px 0; }
+.tactics > h2 { margin-bottom: 6px; }
+.tactics > div > p, .noLineup { font-size: .87rem; color: var(--muted); margin: 4px 0 12px; }
+.tactics > div > a { display: inline-flex; align-items: center; min-height: 44px; color: var(--mint); font-size: .87rem; font-weight: 650; }
+.tactics .noLineup { display: block; }
+.tactics > div ~ .noLineup { display: none; }
+.clubBoard { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, .54fr); gap: 22px; align-items: start; margin-top: 22px; }
+.clubBoard > :is(.tactics,.form) { min-width: 0; margin: 0; }
+.clubBoard .form { padding: 15px; border: 1px solid var(--edge); background: var(--panel); border-radius: 10px; }
+.clubBoard .overview { grid-template-columns: 1fr 1fr; }
+.clubBoard .mainStat { grid-column: 1 / -1; padding: 13px 14px; }
+.clubBoard .stat { padding: 12px; border-top: 1px solid var(--edge); }
+.clubBoard .stat:nth-child(2) { border-left: 0; }
+.clubBoard .stat strong { font-size: clamp(1.3rem,1.6vw,1.65rem); }
+.clubBoard .switcher button { min-height: 38px; padding-inline: 11px; }
+.competition { width: 100%; color: var(--muted); font-size: .8125rem; display: grid; gap: 4px; }
+.competition select { width: 100%; min-height: 40px; padding-inline: 8px; background: #15222a; color: #f2f4f7; border: 1px solid #42535f; border-radius: 6px; }
+.clubBoard .empty { padding: 8px 0; }
+@media (max-width: 850px) {
+  .clubBoard { display: block; margin-top: 16px; }
+  .clubBoard .form { margin-top: 16px; }
+}
+.playerIdentity { display: flex; gap: 13px; align-items: center; margin: 13px 0; min-height: 52px; }
+.playerIdentity img { width: 52px; height: 52px; border-radius: 50%; object-fit: contain; background: #e1e4e3; }
+.playerIdentity h3 { font-size: clamp(1.22rem, 2.4vw, 1.6rem); font-weight: 720; letter-spacing: -.025em; }
+.playerIdentity p { color: var(--muted); margin-top: 3px; font-size: .84rem; line-height: 1.45; }
+.metricGrid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--edge); border-radius: 10px; overflow: hidden; margin-top: 13px; }
+.metric { min-width: 0; padding: 14px 16px; background: #101b20; }
+.metric + .metric { border-left: 1px solid var(--edge); }
+.metric > div { display: flex; gap: 7px; align-items: center; font-size: .87rem; color: #e1e8ea; font-weight: 630; }
+.metric svg { flex: none; color: #72dfb1; }
+.metric strong { display: block; font-size: clamp(1.55rem, 2.9vw, 2.05rem); line-height: 1.15; letter-spacing: -.045em; margin: 8px 0 3px; }
+.metric small { font-size: .8125rem; color: var(--muted); }
+.metric > .metricValue { align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.metricValue > span { color: #a4c5b9; font-size: .77rem; font-weight: 520; }
+.shotFrequency { margin-top: 9px; color: var(--muted); font-size: .8125rem; }
+.shotFrequency b { color: #e1e8ea; font-weight: 620; }
+.breakdown { margin-top: 8px; border-bottom: 1px solid var(--edge); padding-bottom: 5px; }
+.breakdown summary { cursor: pointer; color: var(--mint); padding: 12px 0; font-weight: 620; font-size: .87rem; }
+.breakdown summary span { float: right; color: var(--muted); font-size: .8125rem; font-weight: normal; }
+.breakdown > p { font-size: .85rem; color: var(--muted); }
+.statBreakdown { overflow-x: auto; margin: 8px 0; }
+.statBreakdown table { width: 100%; font-variant-numeric: tabular-nums; border-collapse: collapse; }
+.statBreakdown :is(td,th) { text-align: right; padding: 7px 5px; border-bottom: 1px solid var(--edge); font-size: .87rem; }
+.statBreakdown :is(td,th):first-child { text-align: left; }
+.statBreakdown thead th { font-size: .8125rem; color: var(--muted); }
+.statBreakdown tbody th { font-weight: 500; }
+.statBreakdown :is(td,th) small { display: block; color: var(--muted); font-size: .75rem; font-weight: 430; }
+.catalog { padding: 5px 0; border-bottom: 1px solid var(--edge); }
+.catalog summary { cursor: pointer; color: var(--mint); font-size: .87rem; padding: 9px 0; font-weight: 650; }
+.catalog summary span { color: var(--muted); padding-left: 8px; font-size: .8125rem; font-weight: 430; }
+.catalog .statBreakdown { max-height: 27rem; overflow: auto; }
+.catalog .statBreakdown thead { position: sticky; top: 0; background: var(--panel); }
+.metricTools { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin: 5px 0 14px; }
+.metricTools label { display: grid; gap: 4px; font-size: .8125rem; color: var(--muted); }
+.metricTools :is(select,input) { min-height: 40px; border: 1px solid #42535f; border-radius: 6px; padding: 5px 10px; color: #f2f4f7; background: #142027; max-width: 100%; }
+.metricTools input { width: min(100%, 220px); }
+.logTitle { margin-top: 20px; font-weight: 650; font-size: 1rem; }
 .leaders { margin: 21px 0; }
 .leaders h3 { font-size: .85rem; }
 .leaders > div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
@@ -98,6 +160,12 @@
   .stat:nth-child(2) { border-left: 0; }
   .panel { padding: 15px 12px; }
   .switcher button { min-height: 42px; }
+  .metricGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .metric { padding: 10px 12px; }
+  .metric:nth-child(3) { border-left: 0; }
+  .metric:nth-child(n + 3) { border-top: 1px solid var(--edge); }
+  .metric strong { margin-top: 4px; }
+  .tactics { margin: 12px 0; }
   .tableWrap :is(th,td) { padding-right: 10px; }
   .tableHint { display: block; margin-top: 11px; color: var(--muted); font-size: .8125rem; }
   .tableHint + .tableWrap { margin-top: 5px; }

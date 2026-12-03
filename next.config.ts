@@ -69,6 +69,8 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
+    "/football-atlas/clubs/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
+    "/fair-odds-lab/match/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
     "/api/fair-odds": [
       "./data/backtest/calibration-params-2022-2026-review.json",
       "./data/backtest/strict-signals-spreadv1-live.csv",

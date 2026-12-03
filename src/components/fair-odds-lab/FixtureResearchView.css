@@ -1,12 +1,22 @@
 .frv {
   --bg:#0f1117; --surface:#171a22; --ink:#f2f4f7; --muted:#aab2be; --line:#303641; --accent:#78e5ba;
+  --edge:var(--line); --mint:var(--accent);
   background:var(--bg); color:var(--ink); min-height:80vh; font-variant-numeric:tabular-nums;
 }
 .frv__main { max-width:72rem; margin:0 auto; padding:1rem clamp(.75rem, 3vw, 2rem) 3rem; }
 .frv .crumb,.frv .club-links,.frv .stat-heading,.frv .xi-meta,.frv .profile__head { display:flex; align-items:center; gap:.65rem; }
 .frv .crumb { font-size:.8rem; color:var(--muted); margin:.3rem 0 1rem; }
 .frv .crumb a,.frv .club-links a,.frv .to-club { color:var(--accent); text-underline-offset:.2em; }
-.frv .matchday { display:grid; align-items:start; grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr); gap:1rem; }
+.frv .matchday { display:grid; align-items:start; grid-template-columns:minmax(0,1fr); gap:1rem; }
+.frv .matchday__lineup>.stat-heading {margin-bottom:.8rem;}
+.frv .season-strip {display:flex; flex-wrap:wrap; gap:1.5rem; padding:.7rem 0; margin:.55rem 0; border-block:1px solid var(--line);}
+.frv .season-strip>div {display:grid; grid-template-columns:auto 1fr; gap:0 .65rem; align-items:baseline;}
+.frv .season-strip span {font-size:.84rem; font-weight:600;}
+.frv .season-strip strong {font-variant-numeric:tabular-nums;font-size:1.5rem;grid-column:2;grid-row:1/3;align-self:center;}
+.frv .season-strip small {font-size:.7rem;color:var(--muted);}
+.frv .season-strip>div:last-child strong,.frv td.sot {color:var(--accent);}
+.frv .stat-scope {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.7rem;color:var(--muted);font-size:.86rem;}
+.frv .stat-scope label {display:flex;align-items:center;gap:.4rem;}
 .frv .card { min-width:0; padding:clamp(1rem,2vw,1.5rem); border-radius:12px; background:var(--surface); border:1px solid var(--line); }
 .frv .matchday__fixture { grid-column:1/-1; background:linear-gradient(105deg,#16272a 0%,#171d25 55%,var(--surface)); border-top:2px solid #59cba1; }
 .frv .eyebrow,.frv .xi-meta,.frv .hint { font-size:.8rem; line-height:1.4; color:var(--muted); }
@@ -33,29 +43,10 @@
 .frv .profile-nav a { display:inline-flex; align-items:center; min-height:40px; color:var(--accent); font-size:.8rem; font-weight:650; }
 .frv [id^=player-],.frv #compare-players { scroll-margin-top:5rem; }
 .frv .stat-heading,.frv .xi-meta { justify-content:space-between; flex-wrap:wrap; }
-.frv .status { font-size:.77rem; color:#d5e0e4; border:1px dashed #687e87; border-radius:5px; padding:.15rem .5rem; }
-.frv .status[data-confirmed=true] { border-style:solid; color:var(--accent); }
-.frv .segmented { display:flex; margin:.85rem 0 .6rem; border-bottom:1px solid var(--line); }
-.frv .segmented button { flex:1 1 0; min-height:44px; padding:.4rem; color:#b3bdc7; font-weight:650; font-size:.9rem; border-bottom:2px solid transparent; }
-.frv .segmented [aria-pressed=true] { color:var(--accent); border-color:#00d492; }
-.frv .xi-meta { margin-bottom:.7rem; font-size:.73rem; }
 .frv ul { padding:0; list-style:none; }
-.frv .xi-grid { display:grid; gap:1px; border-top:1px solid var(--line); }
-.frv .xi-grid .player { display:flex; align-items:center; width:100%; text-align:left; min-height:56px; gap:.75rem; padding:.35rem .6rem; border-bottom:1px solid var(--line); border-left:3px solid transparent; }
-.frv .player:hover { background:#202b31; }
-.frv .player[aria-pressed=true] { background:#1e302c; border-left-color:#00d492; }
-.frv .player__shirt,.frv .profile__shirt { display:grid; place-items:center; overflow:hidden; width:36px; height:36px; flex-shrink:0; background:#2c3941; color:#b8cfcc; border-radius:50%; font-size:.75rem; font-weight:650; }
-.frv .player__shirt img,.frv .profile__shirt img { width:100%; height:100%; object-fit:cover; }
-.frv .player__copy { min-width:0; }
-.frv .player__name { display:block; font-size:.93rem; font-weight:620; text-wrap:balance; }
-.frv .player__copy small,.frv .stats small { display:block; font-size:.72rem; color:var(--muted); font-weight:450; }
-.frv .pitch { background:repeating-linear-gradient(0deg,#18332b 0 47px,#1b392f 47px 94px); border:1px solid #435e4f; border-radius:8px; padding:9px 4px; }
-.frv .pitch__line { display:flex; justify-content:space-evenly; gap:3px; margin:.4rem 0; }
-.frv .pitch__line li { flex:1 1 0; min-width:0; }
-.frv .pitch .player { display:grid; justify-items:center; width:100%; min-height:52px; padding:3px; border-radius:6px; }
-.frv .pitch .player[aria-pressed=true] { outline:2px solid var(--accent); }
-.frv .pitch .player__name { font-size:.72rem; overflow-wrap:anywhere; }
-.frv .profile__shirt { width:52px; height:52px; font-size:1rem; }
+.frv .profile__shirt { display:grid;place-items:center;overflow:hidden;width:52px;height:52px;flex-shrink:0;background:#2c3941;color:#b8cfcc;border-radius:50%;font-size:1rem;font-weight:650; }
+.frv .profile__shirt img {width:100%;height:100%;object-fit:cover;}
+.frv .stats small {display:block;font-size:.72rem;color:var(--muted);font-weight:450;}
 .frv .profile__head h2 { margin:.15rem 0; }
 .frv .profile__head h2:focus { outline:none; }
 .frv .figures { display:flex; flex-wrap:wrap; gap:1.25rem; margin:.9rem 0 .25rem; }
@@ -86,10 +77,6 @@
   .frv__main { padding:.65rem .7rem 2rem; }
   .frv .matchday { grid-template-columns:minmax(0,1fr); gap:.7rem; }
   .frv .card { padding:.88rem; }
-  .frv .xi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .frv .xi-grid .player { padding:.35rem; gap:.35rem; }
-  .frv .player__shirt { width:28px;height:28px; }
-  .frv .player__name { font-size:.8rem; }
   .frv .club-links { gap:.35rem .85rem; }
   .frv .club-links a { font-size:.76rem; }
   .frv .matchday__profile { scroll-margin-top:70px; }

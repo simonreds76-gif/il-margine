@@ -3,8 +3,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
-import { researchClub, researchSnapshot } from "@/lib/football-research";
+import ClubFixturePitch from "@/components/fair-odds-lab/ClubFixturePitch";
+import { researchClub, researchSnapshot, researchMetricCatalog, researchClubMetricCatalog } from "@/lib/football-research";
+import { researchCupClub } from "@/lib/football-research-cups";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
+import { localFootballPortrait } from "@/lib/local-football-portrait";
 import ClubForm from "./ClubForm";
 import styles from "./club.module.css";
 
@@ -21,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!club) return {};
   return {
     title: `${club.name} club form and player stats`,
-    description: `Explore ${club.name} league results, expected goals, home and away form and player appearances.`,
+    description: `Explore ${club.name} lineups, home and away results, shots, expected goals and player appearances by competition.`,
     alternates: { canonical: `/football-atlas/clubs/${club.slug}` },
   };
 }
@@ -34,7 +37,19 @@ export default async function ClubPage({ params }: Props) {
   const updated = new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London",
   }).format(new Date(researchSnapshot.asOf));
-  const players = club.players.map(({ slug, name, position, matches }) => ({ slug, name, position, matches }));
+  const cup = researchCupClub(club.slug);
+  const team = new Map(club.players.map(p => [p.slug, p]));
+  const members = new Map([...club.players, ...(cup?.members ?? [])].map(p => [p.slug, p]));
+  const players = [...members.values()].map(member => {
+    const domestic = team.get(member.slug);
+    const name = domestic?.name ?? member.name;
+    return {
+      slug: member.slug, name, position: domestic?.position || member.position,
+      matches: (domestic?.matches ?? []).map(m => ({...m, competition: club.league})),
+      cupMatches: cup?.players[member.slug] ?? [], domestic: Boolean(domestic),
+      image: localFootballPortrait(name, [club.name])?.src ?? null,
+    };
+  }).sort((a,b) => a.name.localeCompare(b.name,"en-GB"));
 
   return <>
     <main className={styles.page}>
@@ -50,9 +65,12 @@ export default async function ClubPage({ params }: Props) {
         <div className={styles.updated}><span>Season record</span><time dateTime={researchSnapshot.asOf}>Updated {updated}</time></div>
       </header>
       <nav className={styles.jump} aria-label="Club profile sections">
-        <a href="#club-form">Club form</a><a href="#results">Match log</a><a href="#players">Player form</a>
+        <a href="#club-lineup">Lineup</a><a href="#players">Player stats</a><a href="#club-form">Club form</a><a href="#results">Results</a>
       </nav>
-      <ClubForm clubName={club.name} matches={club.matches} players={players} />
+      <ClubForm clubName={club.name} league={club.league} matches={club.matches.map(m => ({...m, competition: club.league}))}
+        cupMatches={cup?.matches ?? []} players={players}
+        playerMetrics={researchMetricCatalog} clubMetrics={researchClubMetricCatalog}
+        pitch={<ClubFixturePitch clubSlug={club.slug}/>} />
     </main>
     <Footer />
   </>;
