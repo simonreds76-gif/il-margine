@@ -50,7 +50,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "deferred": [],
@@ -69,16 +69,17 @@
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221454": "2026-12-03T10:20:27Z"
+    "72221454": "2026-12-03T12:02:29Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 1,
   "events_supported": 1,
   "events_with_lines": 1,
-  "generated_at": "2026-12-03T10:20:27Z",
+  "generated_at": "2026-12-03T12:02:29Z",
   "keeper_display_coverage": {
-    "browser_status": "ReadTimeout",
-    "fixtures": {},
+    "fixtures": {
+      "72221454": "public_card_unavailable"
+    },
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -144,8 +145,8 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 887,
-      "unmatched_or_unsupported_fixture": 447
+      "fixture_not_eligible": 904,
+      "unmatched_or_unsupported_fixture": 486
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
@@ -153,7 +154,7 @@
         "away": "Fulham FC",
         "event_id": "72221454",
         "home": "Tottenham Hotspur",
-        "market_polled_at": "2026-12-03T10:20:17.695332047Z",
+        "market_polled_at": "2026-12-03T12:01:17.183423947Z",
         "quote_count": 0,
         "source_event_id": "204331189",
         "source_site": "com",
@@ -182,7 +183,7 @@
     },
     "market_count": 1,
     "quote_count": 63,
-    "received_at": "2026-12-03T10:20:29.564622+00:00",
+    "received_at": "2026-12-03T12:02:32.705060+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
