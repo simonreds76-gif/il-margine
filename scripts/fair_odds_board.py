@@ -218,6 +218,7 @@ def build_board(root=ROOT, now=None):
                         expectedMinutes=number(model.get('expected_minutes')),penaltyActive=active,
                         penaltyInheritedFrom=duty.get('inherited_from') if active and duty.get('penalty_transfer') else None,
                         modelVersion=model.get('model_version'),modelGeneratedAt=model_time.isoformat() if model_time else None,
+                        inputThrough=model.get('input_through') if p else None,
                         pricingStatus=('limited_data' if limited else 'available') if p else 'goalkeeper_unpriced' if e.get('role_group')=='GK' else 'awaiting_model',
                         pricingReason=('Estimate uses limited player history or a positional baseline; no value gap is published.' if limited and p else reason),
                         bookmakerStatus='quoted' if odds else 'not_in_feed',

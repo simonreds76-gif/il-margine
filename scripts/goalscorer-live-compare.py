@@ -569,6 +569,7 @@ def _coerce_starter_entries(values) -> List[dict]:
                 "formation": str(item.get("formation") or "").strip(),
                 "position_id": item.get("position_id", ""),
                 "player_id": item.get("player_id"),
+                "lineup_player_key": item.get("lineup_player_key"),
             }
         )
     return entries
@@ -1508,14 +1509,16 @@ def _prediction_roster(quoted, lineup, fixture, resolve, team_key, historical_go
                 candidate = resolve(context_input, lineup)
                 entry = (starter_entries if name in starters else substitute_entries).get(_norm_text(name), {})
                 position_priors = {"DEF": "DC", "DMC": "DMC", "MID": "MC", "AM": "AMC", "FW": "FW"}
-                if candidate is None and entry.get("player_id") and entry.get("role_group") in position_priors:
+                prior_id = ("lineup:" + entry["lineup_player_key"] if entry.get("lineup_player_key") else
+                            "fotmob:" + str(entry["player_id"]) if entry.get("player_id") else "")
+                if candidate is None and prior_id and entry.get("role_group") in position_priors:
                     # An identified player with no Understat appearances receives the
                     # model's existing position prior, never invented history.
                     candidate = dict(originals[0], odds_row=context_input,
                         player_meta={"player_name": name, "source": "lineup_position_prior"},
-                        player_id="fotmob:" + str(entry["player_id"]),
-                        position=position_priors[entry["role_group"]],
-                        player_recent=None, player_long=None, history_minutes=0.0,
+                        player_id=prior_id, position=position_priors[entry["role_group"]],
+                        player_recent=None, player_long=None, history_minutes=0.0, roster_avg_minutes=None,
+                        expected_minutes=EXPECTED_STARTER_MINUTES if name in starters else EXPECTED_BENCH_MINUTES,
                         history_gap_days=None, history_stale=False, stacked_features={},
                         context_only_prior=True, outside_prediction_roster=False)
                 identity = (candidate["player_id"], candidate["player_team_key"]) if candidate else None
@@ -2262,6 +2265,9 @@ def main() -> None:
             board_forecasts.append(dict(match_date=fixture_sample["match_date"], home_team=fixture_sample["home_team"],
                 away_team=fixture_sample["away_team"], player_team=candidate["player_team"], player_name=name,
                 **daily, expected_minutes=candidate["expected_minutes"],
+                input_through=(player_latest_history_date[candidate["player_id"]].isoformat()
+                               if daily["rate_basis"] == "shrunk_player_history"
+                               and candidate["player_id"] in player_latest_history_date else None),
                 allocation_status=status, trust_tier=fixture_health["trust_tier"], context_only_prior=bool(candidate.get("context_only_prior")),
                 lineup_fingerprint=fingerprint(fixture_lineup or {}), generated_at=compared_at,
                 model_version=DAILY_VERSION))
