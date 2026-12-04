@@ -93,5 +93,6 @@ jobs:
             /scripts/football_shots_completed.py
             /scripts/football_shots_inputs.py
             /scripts/football_team_names.py
+            /scripts/settlement_utils.py
       - name: Verify completed-result recovery against the model contract
         run: PYTHONPATH=scripts:count-runtime/scripts python3 -B -m unittest discover -s scripts/tests -p test_completed_count_inputs.py
