@@ -15,8 +15,9 @@
 .frv .season-strip strong {font-variant-numeric:tabular-nums;font-size:1.5rem;grid-column:2;grid-row:1/3;align-self:center;}
 .frv .season-strip small {font-size:.7rem;color:var(--muted);}
 .frv .season-strip>div:last-child strong,.frv td.sot {color:var(--accent);}
-.frv .stat-scope {display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.7rem;color:var(--muted);font-size:.86rem;}
-.frv .stat-scope label {display:flex;align-items:center;gap:.4rem;}
+.frv .stat-scope {display:flex;align-items:flex-start;flex-wrap:wrap;gap:.65rem 1rem;margin-top:.7rem;color:var(--muted);font-size:.86rem;}
+.frv .stat-scope label {display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;color:#acbac2;font-size:.76rem;font-weight:600;}
+.frv .stat-scope select {height:44px;margin:0;font-size:.875rem;}
 .frv .card { min-width:0; padding:clamp(1rem,2vw,1.5rem); border-radius:12px; background:var(--surface); border:1px solid var(--line); }
 .frv .matchday__fixture { grid-column:1/-1; background:linear-gradient(105deg,#16272a 0%,#171d25 55%,var(--surface)); border-top:2px solid #59cba1; }
 .frv .eyebrow,.frv .xi-meta,.frv .hint { font-size:.8rem; line-height:1.4; color:var(--muted); }

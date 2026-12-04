@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FixtureResearch, FixturePlayer } from "@/lib/fixture-research";
 import type { ResearchMetric,ResearchPlayerMatch } from "@/lib/football-research";
 import StatCatalog from "@/app/football-atlas/clubs/[club]/StatCatalog";
+import { PlayerPicker } from "@/components/football-atlas/PlayerPicker";
 import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import { RecordedPlayerMarkets } from "./RecordedPlayerMarkets";
 import { useScorerClock } from "./ScorerPricingClock";
@@ -108,7 +109,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
   const [side, setSide] = useState<number>(initialSide);
   const [index,setIndex] = useState(() => initialIndex(data.teams[initialSide], initialPlayer));
   const [compare,setCompare] = useState("");
-  const [requestedCompetition,setCompetition] = useState("league");
+  const [requestedCompetition,setCompetition] = useState("all");
   const [venue,setVenue]=useState("all");
   const [sheet,setSheet] = useState(false);
   const opener = useRef<HTMLElement|null>(null);
@@ -187,8 +188,8 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
         if (link && sheet) { e.preventDefault(); document.getElementById(link.hash.slice(1))?.scrollIntoView({block:"start"}); } }}>
         <a href="#player-form">Season stats</a><a href="#compare-players">Compare players</a>{showMarkets && <a href="#player-prices">Recorded odds</a>}
       </nav>
-      <label className="compare" id="compare-players">Compare with <select aria-label="Compare with another player" value={peer?.key ?? ""} onChange={e => setCompare(e.target.value)}><option value="">Choose a player</option>
-        {all.filter(o => o.key !== formKey(side,index)).map(o => <option key={o.key} value={o.key}>{o.p.name} · {o.club}</option>)}</select></label>
+      <div id="compare-players"><PlayerPicker caption="Compare with" label="Compare with another player" value={peer?.key ?? ""} onChange={setCompare}
+        options={[{value:"",name:"Choose a player"},...all.filter(o => o.key !== formKey(side,index)).map(o => ({value:o.key,name:o.p.name,image:o.p.image,detail:o.club}))]}/></div>
       <div id="player-form"><Stats player={player} peer={peer?.p} data={data} competition={competition} catalog={catalog} venue={venue}/></div>
       {showMarkets && <div id="player-prices"><RecordedPlayerMarkets key={formKey(side,index)} player={player}/></div>}
       {player.href && <Link className="to-club" href={player.href} prefetch={false}>Open {player.name} in the club squad ↗</Link>}

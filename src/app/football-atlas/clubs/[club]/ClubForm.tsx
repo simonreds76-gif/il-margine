@@ -7,6 +7,7 @@ import type { ResearchClubMatch, ResearchMetric, ResearchPlayer, ResearchPlayerM
 import PlayerEvidence from "./PlayerEvidence";
 import AppearanceRole from "@/components/fair-odds-lab/AppearanceRole";
 import StatCatalog from "./StatCatalog";
+import { PlayerPicker } from "@/components/football-atlas/PlayerPicker";
 import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
 import styles from "./club.module.css";
 
@@ -60,13 +61,8 @@ function PlayerForm({ players, venue, fixtureCount, catalog, competitionLabel, s
     <div className={styles.sectionHead}><div><h2>Player stats</h2>
       <p>{competitionLabel} · {labels[venue]} · Player logs for {matchesWithPlayerLogs} of {fixtureCount} recorded club fixtures</p></div></div>
     {chosen ? <>
-      <label className={styles.picker}>Choose a player
-        <select value={chosen.player.slug} onChange={e => selectPlayer(e.target.value)}>
-          {options.map(({ player, rows }) => <option key={player.slug} value={player.slug}>
-            {player.name}{rows.length === 0 ? " · no match log" : ""}
-          </option>)}
-        </select>
-      </label>
+      <div className={styles.picker}><PlayerPicker caption="Choose a player" label="Choose a player" value={chosen.player.slug} onChange={selectPlayer}
+        options={options.map(({player,rows}) => ({value:player.slug,name:player.name,image:player.image,detail:rows.length ? undefined : "No match log"}))}/></div>
       <div aria-live="polite" className={styles.playerIdentity}>
         {chosen.player.image && <Image unoptimized src={chosen.player.image} width={52} height={52} alt="" />}
         <div><h3>{chosen.player.name}</h3>
@@ -141,14 +137,15 @@ function ClubBody({ clubName, league, matches, cupMatches, players, clubMetrics,
   const [venue, setVenue] = useState<Venue>("all");
   const [showAll, setShowAll] = useState(false);
   const cupNames = [...new Set(cupMatches.map(m => m.competition))].sort();
-  const competition = competitionQuery === "all" || cupNames.includes(competitionQuery) ? competitionQuery : league;
+  const defaultCompetition = cupNames.length ? "all" : league;
+  const competition = competitionQuery === league || competitionQuery === "all" || cupNames.includes(competitionQuery) ? competitionQuery : defaultCompetition;
   const competitionLabel = competition === "all" ? "All covered competitions" : competition;
   const rows = newestFirst(competitionRows(matches,cupMatches,competition,league).filter(m => venue === "all" || m.venue === venue));
   const roster = players.map(p => ({...p, matches: competitionRows(p.matches,p.cupMatches,competition,league)}))
     .filter(p => competition === league ? p.domestic : (competition === "all" || p.matches.length > 0));
   function changeCompetition(next: string) {
     const url = new URL(window.location.href);
-    if (next === league) url.searchParams.delete("competition");
+    if (next === defaultCompetition) url.searchParams.delete("competition");
     else url.searchParams.set("competition", next);
     const selected = players.find(p => p.slug === playerSlug);
     if (selected && (next === league ? !selected.domestic : next !== "all" && !selected.cupMatches.some(m => m.competition === next))) {
@@ -177,11 +174,11 @@ function ClubBody({ clubName, league, matches, cupMatches, players, clubMetrics,
       <div className={styles.sectionHead}>
         <div><h2>Club form</h2><p aria-live="polite">{rows.length} recorded {rows.length === 1 ? "match" : "matches"}
           {rows.length > 0 && <> · {dateLabel(rows[rows.length - 1].date)} – {dateLabel(rows[0].date)}</>}</p></div>
-        {cupNames.length > 0 && <CompetitionPicker label="Competition" league={league}
+        <div className={styles.scopeControls}>{cupNames.length > 0 && <CompetitionPicker label="Competition" league={league}
           leagueValue={league} cups={cupNames} value={competition} onChange={changeCompetition} />}
-        <div className={styles.switcher} role="group" aria-label="Filter club and player records by venue">
+        <div><span className={styles.venueCaption}>Venue</span><div className={styles.switcher} role="group" aria-label="Filter club and player records by venue">
           {(Object.keys(labels) as Venue[]).map(v => <button key={v} type="button" aria-pressed={venue === v} onClick={() => setVenue(v)}>{labels[v]}</button>)}
-        </div>
+        </div></div></div>
       </div>
       {rows.length ? <div className={styles.overview}>
         <div className={styles.mainStat}><p>Win · Draw · Loss</p><strong>{wins}<i>/</i>{draws}<i>/</i>{rows.length - wins - draws}</strong>

@@ -168,3 +168,7 @@
   .tableHint { display: block; margin-top: 11px; color: var(--muted); font-size: .8125rem; }
   .tableHint + .tableWrap { margin-top: 5px; }
 }
+
+.scopeControls {display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 16px;max-width:100%;}
+.venueCaption {display:block;margin-bottom:.3rem;color:#acbac2;font-size:.76rem;font-weight:600;}
+.scopeControls .switcher {min-height:44px;}
