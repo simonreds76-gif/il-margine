@@ -1,17 +1,51 @@
 import copy
+import json
 from datetime import datetime, timedelta, timezone
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from lab_public_offers import available, player_prices
 from lab_public_profiles import club_registry, exact_sides, stamp, update_club
-from lab_daily_publish import content_artifact, verify_manifest
+from lab_daily_publish import content_artifact, run, verify_manifest
 
 
 class PublicationChecks(unittest.TestCase):
+    def test_prices_captured_during_collection_are_visible_to_the_public_reader(self):
+        started = datetime(2026, 12, 4, 10, 47, 24, tzinfo=timezone.utc)
+        captured = started + timedelta(seconds=33)
+        finished = captured + timedelta(seconds=2)
+        seed = dict(asOf=stamp(started), season="2026/2027", clubs=[])
+        observation = dict(kickoff="2026-12-04T20:00:00Z", sides=[dict(capturedAt=stamp(captured))])
+        files = {"football-research.json": seed, "football-research-clubs.json": [],
+                 "football-research-scorer-quotes.json": [], "football-uk-bookmakers.json": {}}
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for name, value in files.items():
+                (folder / name).write_text(json.dumps(value), encoding="utf-8")
+            with (patch("lab_daily_publish.PrivateStore") as storage,
+                  patch("lab_daily_publish.Store"), patch("lab_daily_publish.Provider"),
+                  patch("lab_daily_publish.read_public"), patch("lab_daily_publish.datetime") as clock,
+                  patch("lab_daily_publish.run_profiles") as profiles,
+                  patch("lab_daily_publish.get_offers", return_value=([observation], 1, 8)) as offers,
+                  patch("lab_daily_publish.load_state") as load):
+                previous = dict(clubs={"bologna": dict(complete=True)})
+                load.return_value = dict(through=stamp(started), manifest=previous)
+                storage.return_value.get.return_value = dict(at=stamp(started-timedelta(hours=1)), mode="daily")
+                self.assertEqual(run(folder, "123-1", now=started), previous)
+                offers.assert_not_called()
+                clock.now.return_value = finished
+                manifest = run(folder, "123-1", prices=True, now=started)
+                profiles.assert_not_called()
+                self.assertEqual(manifest["scorerPrices"]["asOf"], stamp(captured))
+                self.assertEqual(manifest["asOf"], stamp(finished))
+                clock.now.return_value = started
+                with self.assertRaisesRegex(ValueError, "after publication time"):
+                    run(folder, prices=True, now=started)
+
     def test_booking_budget_is_reserved_until_final_recovery(self):
         day="2026-12-04"
         done=dict(day=day,preview=False,providerStop=None,lookupRecovery=dict(done=True),
