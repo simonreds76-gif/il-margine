@@ -2,6 +2,7 @@ import "server-only";
 import { publishedClub } from "./published-football-research";
 import { readLabBoard } from "./lab-board-artifact";
 import { labFixtureSlug, labFixtureHref } from "./lab-fixture-route";
+import { labCrest } from "./lab-crest";
 import type { FixtureCard } from "@/components/football-atlas/fixtures/types";
 import { researchClubSlug, researchNameKey } from "./football-research-links";
 import { latestPlayedLeagueDate, researchClub, researchPlayer, researchSnapshot } from "./football-research";
@@ -104,7 +105,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
       const forecastTeam = forecast?.teams[side];
       return {
         name: team.name, clubHref: club ? `/football-atlas/clubs/${club.slug}` : null,
-        crest: team.logoPath?.startsWith("/team-logos/") ? team.logoPath : null,
+        crest: labCrest(fixture.league, [team.name, club?.name], team.logoPath),
         formation, complete: sheet ? true : team.lineupComplete,
         layout: sheet?.layout ?? (team.formation ? "shape" : "unknown"),
         statsAt:records[side]?.asOf ?? researchSnapshot.asOf,

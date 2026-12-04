@@ -5,10 +5,9 @@
 .pitchKey i { font-size:10px; width:14px; border-radius:50%; background:#84edb0; color:#10251a; }
 .board { --kit:#78dfb7; background:#11171d; color:#f1f5f7; border:1px solid #354149; min-width:0; overflow:hidden; }
 .board[data-side="1"],.pair [data-side="1"] { --kit:#dfd4b9; }
-.cap { display:flex; gap:10px; align-items:center; padding:10px 13px; border-bottom:1px solid #36444c; background:linear-gradient(105deg,#242c33,#161d23); }
-.cap img { width:32px; height:32px; object-fit:contain; }
+.cap { --crest-size:40px; display:flex; gap:12px; align-items:center; padding:10px 13px; border-bottom:1px solid #36444c; background:linear-gradient(105deg,#242c33,#161d23); }
 .cap > div:first-of-type { flex:1;min-width:0; }
-.cap span,.scheme small { display:block; font-weight:650;line-height:1.35; font-size:10px; text-transform:uppercase; letter-spacing:.11em; color:#b8c6ca; }
+.cap .xiLabel,.scheme small { display:block; font-weight:650;line-height:1.35; font-size:10px; text-transform:uppercase; letter-spacing:.11em; color:#b8c6ca; }
 .cap h3 {font-size:clamp(.95rem,1.7vw,1.26rem);line-height:1.15;letter-spacing:-.025em;font-weight:750;}
 .scheme { display:grid;justify-items:end; }
 .scheme strong { color:var(--kit);font-size:17px;letter-spacing:.035em;line-height:1.15;font-variant-numeric:tabular-nums; }
@@ -31,9 +30,8 @@
 .placed[data-selected=true] .token,.placed:hover .token {outline:2px solid #bdd8ff;outline-offset:3px;}
 .placed[data-selected=true] .name {background:#bdd8ff;color:#172435;}
 @media(max-width:760px) {
- .captions .cap {display:grid;grid-template-columns:23px minmax(0,1fr);align-content:start;gap:5px;padding:9px 8px;}
+ .captions .cap {--crest-size:34px;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;align-content:start;gap:6px 8px;padding:9px 8px;}
  .captions .cap time {grid-column:1/-1;max-width:none;text-align:left;line-height:1.4;}
- .captions .cap img {width:23px;height:23px;}
  .captions .cap h3 {font-size:.85rem;line-height:1.18;overflow-wrap:anywhere;}
  .captions .scheme {grid-column:1/-1;display:flex;align-items:baseline;gap:5px;}
  .captions .scheme strong {font-size:14px;}
@@ -52,6 +50,12 @@
 }
 .placed .name {white-space:normal;overflow-wrap:anywhere;text-overflow:clip;hyphens:manual;max-height:2.5em;line-height:1.1;text-wrap:balance;}
 .cap .xiLabel {font:700 11px/15px system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;text-size-adjust:100%;-webkit-text-size-adjust:100%;}
+/* Shared pitch, wide screens: the away label mirrors the home one, so each crest sits on its own team's side of the pitch. */
+@media(min-width:761px) {
+ .captions .cap[data-side="1"] {flex-direction:row-reverse;text-align:right;}
+ .captions .cap[data-side="1"] .scheme {justify-items:start;text-align:left;}
+ .captions .cap[data-side="1"] time {text-align:left;}
+}
 .field { position:relative;isolation:isolate; display:flex; flex-direction:column; justify-content:space-around; gap:3px; padding:12px 5px; min-height:405px; aspect-ratio:1.12; background:repeating-linear-gradient(0deg,#17332d 0 10%,#1b3a32 10% 20%); }
 .lines { position:absolute;inset:0;width:100%;height:100%;color:#73978b;opacity:.59;z-index:-1; }
 .row,.list { list-style:none; margin:0; padding:0; }

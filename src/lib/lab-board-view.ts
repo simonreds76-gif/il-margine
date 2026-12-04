@@ -8,6 +8,7 @@ import { latestPlayedLeagueDate, researchPlayer, type ResearchPlayerMatch } from
 import { researchCupClub } from "./football-research-cups";
 import { researchClubSlug, researchNameKey } from "./football-research-links";
 import { tacticalLineups } from "./football-tactical-lineups";
+import { labCrest } from "./lab-crest";
 import { labFixtureHref } from "./lab-fixture-route";
 import { publishedSignals, signalFor } from "./lab-published-signals";
 import { localFootballPortrait } from "./local-football-portrait";
@@ -81,7 +82,7 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
       });
       return {
         name: team.name, formation: (positioned ? sheet!.formation : team.formation) || null,
-        crest: team.logoPath?.startsWith("/team-logos/") ? team.logoPath : null,
+        crest: labCrest(f.league, [team.name, club?.name], team.logoPath),
         status: team.players.length ? f.lineupStatus : "pending", observedAt: f.lineupObservedAt,
         players, substitutes: team.substitutes ?? [], complete: team.lineupComplete,
         clubHref: club ? `/football-atlas/clubs/${club.slug}` : null,

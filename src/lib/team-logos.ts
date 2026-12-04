@@ -203,6 +203,32 @@ function resolveManifestLogoPath(team: string, category: string): string | null 
   return anyLoose?.logoPath ?? null;
 }
 
+/**
+ * A crest we can stand behind: an exact name match in the licensed local registries.
+ * No partial-name matching and no constructed file path, so a club we cannot identify
+ * gets no badge rather than a neighbour's badge or a missing file.
+ * `league` may be a manifest league ("serie-a") or a category ("seriea"); it only sets the search order.
+ */
+export function resolveVerifiedTeamLogoPath(team: string | null | undefined, league?: string | null): string | null {
+  if (!team) return null;
+  const normalized = normalizeText(team);
+  if (!normalized) return null;
+  const teamKey = normalizeTeamKey(team);
+  const national = NATIONAL_TEAM_LOGOS[teamKey];
+  if (national) return national;
+  const names = [normalized, teamKey.replace(/-/g, " ")];
+  const named = (row: LogoRow) => names.some((name) => row.aliases.includes(name));
+  const leagueKey = league ? CATEGORY_TO_MANIFEST_LEAGUE[league] ?? league : null;
+  const inLeague = leagueKey ? MANIFEST_LOGOS.find((row) => row.leagueKey === leagueKey && named(row)) : null;
+  if (inLeague) return inLeague.logoPath;
+  const european = europeanLogos.teams.find((club) => [club.name, ...club.aliases].some((alias) => normalizeText(alias) === normalized));
+  if (european) return european.logo_path;
+  const squadKey = foldNameText(correctFootballClubNames(team)).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const saved = (squadCrests as Record<string, string>)[squadKey];
+  if (typeof saved === "string") return saved;
+  return MANIFEST_LOGOS.find(named)?.logoPath ?? null;
+}
+
 export function resolveTeamLogoPath(team: string | null, category: string): string | null {
   if (!team) return null;
   const national = NATIONAL_TEAM_LOGOS[normalizeTeamKey(team)];

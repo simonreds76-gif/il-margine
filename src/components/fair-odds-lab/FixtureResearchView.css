@@ -34,7 +34,7 @@
 .frv .fixture-title > span + span { margin-left:.22em; }
 .frv .fixture-title i { margin-right:.25em; }
 .frv .club-links { gap:.65rem clamp(1.3rem,4vw,3.2rem); }
-.frv .club-form-link { display:flex; gap:.55rem; align-items:center; }
+.frv .club-form-link { display:flex; gap:.7rem; align-items:center; }
 .frv .club-form-link a { min-height:24px; }
 .frv .club-form-link ol { display:flex; gap:3px; list-style:none; padding:0; }
 .frv .club-form-link li { display:grid; place-items:center; width:19px; height:18px; background:#313944; border:1px solid #4c5561; border-radius:3px; color:#dce3e8; font-size:10px; font-weight:750; }
@@ -90,6 +90,7 @@
   .frv .card { padding:.88rem; }
   .frv .club-links { gap:.35rem .85rem; }
   .frv .club-links a { font-size:.76rem; }
+  .frv .club-form-link { --crest-size:38px; gap:.55rem; }
   .frv .matchday__profile { scroll-margin-top:70px; }
   .frv .stats {font-size:.79rem}
 }

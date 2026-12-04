@@ -8,6 +8,7 @@ import type { ResearchMetric,ResearchPlayerMatch } from "@/lib/football-research
 import StatCatalog from "@/app/football-atlas/clubs/[club]/StatCatalog";
 import { PlayerPicker } from "@/components/football-atlas/PlayerPicker";
 import { CompetitionPicker } from "@/components/football-atlas/CompetitionPicker";
+import { ClubCrest } from "./ClubCrest";
 import { RecordedPlayerMarkets } from "./RecordedPlayerMarkets";
 import { useScorerClock } from "./ScorerPricingClock";
 import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, scorerVerdict, signedMetric } from "./scorer-comparison";
@@ -170,7 +171,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
       <p className="eyebrow">{data.competition} <span>·</span> {researchDate(data.kickoff,true)} UK</p>
       <h1 className="fixture-title">{data.teams.map((t,s) => <span key={t.name}>{s === 1 && <i>v </i>}{t.name}</span>)}</h1>
       <div className="club-links">{data.teams.map(t => <div className="club-form-link" key={t.name}>
-        {t.crest && <Image unoptimized src={t.crest} alt="" width={36} height={36}/>}
+        <ClubCrest src={t.crest} name={t.name} size={44} eager/>
         <div>{t.clubHref ? <Link prefetch={false} href={t.clubHref} aria-label={t.name+" club profile"}>{t.name} <span aria-hidden="true">↗</span></Link> : <strong>{t.name}</strong>}
           {t.form.length > 0 && <ol aria-label={t.name + " last " + t.form.length + " league results, oldest first"}>{t.form.map(m => <li key={m.date}
             title={researchDate(m.date)+" · "+m.opponent+" · "+m.score} aria-label={m.result+" against "+m.opponent+", "+m.score} data-result={m.result}>{m.result}</li>)}</ol>}

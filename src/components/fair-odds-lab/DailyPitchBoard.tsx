@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import PageHeading from "@/components/PageHeading";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
-import { resolveTeamLogoPath } from "@/lib/team-logos";
+import { ClubCrest } from "./ClubCrest";
 import { isDailyBoard, type LabBoardView, type LabFixture, type LabPlayer, type LabTeam } from "./daily-board-data";
 import { BookMark } from "./PitchOdds";
 import { PenaltyPanel } from "./PenaltyPanel";
@@ -35,15 +35,6 @@ type Choice = { side: number; name: string };
 function assess(p: LabPlayer, f: LabFixture, now: number) {
   const result = scorerComparison(p, { now, kickoff: Date.parse(f.kickoffUtc), changed: Date.parse(f.lineupChangedAt ?? "") });
   return { ...result, verdict: scorerVerdict(result) };
-}
-
-function Crest({ team, league, size = 28 }: { team: LabTeam; league: string; size?: number }) {
-  const [failed, setFailed] = useState(false);
-  const category = ({ epl: "pl", "serie-a": "seriea", "la-liga": "laliga", "ligue-1": "ligue1" } as Record<string, string>)[league] ?? league;
-  const src = team.crest ?? resolveTeamLogoPath(team.name, category);
-  return <span className="lb-crest" style={{ width: size, height: size }}>{src && !failed
-    ? <Image unoptimized src={src} alt="" width={size} height={size} onError={() => setFailed(true)} />
-    : <span aria-hidden="true">{team.name.split(/\s+/).map(w => w[0]).slice(0, 3).join("")}</span>}</span>;
 }
 
 function LineupChip({ fixture, started }: { fixture: LabFixture; started: boolean }) {
@@ -106,7 +97,9 @@ function FixturePanel({ fixture: f, now, view, setView, choice, choose }: {
   return <article className="lb-fixture" aria-labelledby="lab-fixture-title">
     <header className="lb-fixture-head">
       <p className="lb-kicker">{f.competition} · {dayLabel.format(new Date(f.kickoffUtc))} · {clock(f.kickoffUtc)} UK</p>
-      <h2 id="lab-fixture-title">{f.teams.map((t, i) => <span key={t.name}><Crest team={t} league={f.league} size={34} />{t.name}{i === 0 && <i> v </i>}</span>)}</h2>
+      <h2 id="lab-fixture-title">{f.teams.flatMap((t, i) => [
+        <span key={t.name} data-side={i}><ClubCrest src={t.crest} name={t.name} size={48} eager /><b>{t.name}</b></span>,
+        i === 0 && <i key="v"> v </i>])}</h2>
       <div className="lb-fixture-meta"><LineupChip fixture={f} started={started} />
         {named && <span>Line-ups checked {stamp(f.lineupObservedAt)}</span>}
         <Link prefetch={false} href={f.href}>Full fixture research ↗</Link></div>
@@ -117,7 +110,7 @@ function FixturePanel({ fixture: f, now, view, setView, choice, choose }: {
         <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>)}</div></div>
       {view === "pitch" ? <FixturePitch teams={f.teams} selected={choice} onPlayer={(side, name) => choose({ side, name })} /> :
         <div className="lb-lists">{f.teams.map((t, side) => <table key={t.name} className="lb-list">
-          <caption><Crest team={t} league={f.league} size={22} />{t.name} <small>{side === 0 ? "Home" : "Away"}{t.formation ? ` · ${t.formation}` : ""}</small></caption>
+          <caption><ClubCrest src={t.crest} name={t.name} size={26} className="lb-list-crest" />{t.name} <small>{side === 0 ? "Home" : "Away"}{t.formation ? ` · ${t.formation}` : ""}</small></caption>
           <thead><tr><th scope="col">Player</th><th scope="col">UK price</th><th scope="col">Our fair</th><th scope="col">EV</th></tr></thead>
           <tbody>{t.players.map(p => {
             const a = assess(p, f, now), keeper = isScorerKeeper(p.role);
@@ -285,7 +278,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
             return <li key={f.id}><a href={`?fixture=${slugOf(f)}`} aria-current={current?.id === f.id ? "true" : undefined} data-pending={!named || undefined}
               onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(f, null); }}>
               <time dateTime={f.kickoffUtc}>{clock(f.kickoffUtc)}</time>
-              <span className="lb-rail-teams">{f.teams.map(t => <span key={t.name}><Crest team={t} league={f.league} size={18} />{t.name}</span>)}</span>
+              <span className="lb-rail-teams">{f.teams.map(t => <span key={t.name}><ClubCrest src={t.crest} name={t.name} size={24} /><b>{t.name}</b></span>)}</span>
               <span className="lb-rail-state" data-state={now >= Date.parse(f.kickoffUtc) ? "started" : f.lineupStatus === "confirmed" ? "confirmed" : named ? "expected" : "pending"}>
                 {now >= Date.parse(f.kickoffUtc) ? "Kicked off" : f.lineupStatus === "confirmed" ? "Confirmed" : named ? "Expected" : "XI pending"}
                 {named && <small>{mine.filter(r => r.a.quote).length}/{mine.length} priced</small>}</span>
