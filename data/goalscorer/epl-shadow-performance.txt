@@ -1,32 +1,32 @@
 Goalscorer Shadow Performance
 =============================
 
-As of:                 2026-12-04T17:30:20Z
+As of:                 2026-12-04T18:25:20Z
 Signals file:          /home/runner/work/il-margine/il-margine/data/goalscorer/epl-shadow-signals.csv
 Clean evaluation start:2026-03-15
 
 All time
-  signals:    775
+  signals:    776
   settled:    714
-  unsettled:  61
+  unsettled:  62
   ROI:        -27.66%
   win rate:   12.46%
   P/L units:  -197.89
   Staked:     715.50
 
 Clean sample
-  signals:    775
+  signals:    776
   settled:    714
-  unsettled:  61
+  unsettled:  62
   ROI:        -27.66%
   win rate:   12.46%
   P/L units:  -197.89
   Staked:     715.50
 
 Last 7 days
-  signals:    48
+  signals:    49
   settled:    4
-  unsettled:  44
+  unsettled:  45
   ROI:        -75.00%
   win rate:   0.00%
   P/L units:  -3.00
@@ -35,5 +35,5 @@ Last 7 days
 By signal type (clean sample)
   both             signals=  4 settled=  4 roi=-50.00% win_rate=0.00% pnl=-2.00u
   penalty_transfer signals= 41 settled= 38 roi=-40.79% win_rate=13.16% pnl=-15.50u
-  shadow_track     signals=719 settled=661 roi=-27.33% win_rate=12.10% pnl=-180.99u
+  shadow_track     signals=720 settled=661 roi=-27.33% win_rate=12.10% pnl=-180.99u
   stacked          signals= 11 settled= 11 roi=+5.33% win_rate=36.36% pnl=+0.60u

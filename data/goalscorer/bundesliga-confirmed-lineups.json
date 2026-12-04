@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Sven Ulreich",
-        "Nathaniel Brown",
-        "Jonathan Tah",
-        "Kim Min-jae",
         "Josip Stanišić",
-        "Aleksandar Pavlović",
+        "Kim Min-jae",
+        "Jonathan Tah",
+        "Nathaniel Brown",
         "Tom Bischof",
-        "Luis Díaz",
+        "Aleksandar Pavlović",
         "Michael Olise",
         "Lennart Karl",
+        "Luis Díaz",
         "Noah Codjo-Evora"
       ],
       "away_players": [
         "Nahuel Noll",
-        "Jonah Sticker",
+        "Jano Ter-Horst",
         "Tjark Lasse Scheller",
         "Mattes Hansen",
-        "Jano Ter-Horst",
+        "Laurin Curda",
+        "Tom Baack",
         "Santiago Castañeda",
         "Raphael Obermair",
-        "Tom Baack",
-        "Gabriel Vidović",
+        "Ruben Müller",
         "Stefano Marino",
-        "Laurin Curda"
+        "Steffen Tigges"
       ],
       "home_starters": [
         {
@@ -41,24 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Nathaniel Brown",
+          "name": "Josip Stanišić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7579354fcd8a81afe58aced3"
-        },
-        {
-          "name": "Jonathan Tah",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "dd29c000553eb1f8c2cf3e80"
+          "lineup_player_key": "82d6cc5664556a415c724b4d"
         },
         {
           "name": "Kim Min-jae",
@@ -71,24 +61,24 @@
           "lineup_player_key": "7b705ab0e2151d0fe0e2e503"
         },
         {
-          "name": "Josip Stanišić",
+          "name": "Jonathan Tah",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "82d6cc5664556a415c724b4d"
+          "lineup_player_key": "dd29c000553eb1f8c2cf3e80"
         },
         {
-          "name": "Aleksandar Pavlović",
+          "name": "Nathaniel Brown",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ecc101d99492aee8c44736c0"
+          "lineup_player_key": "7579354fcd8a81afe58aced3"
         },
         {
           "name": "Tom Bischof",
@@ -101,14 +91,14 @@
           "lineup_player_key": "6e4cb7436060bcbcf2088e8f"
         },
         {
-          "name": "Luis Díaz",
+          "name": "Aleksandar Pavlović",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "89153af83d05b65d3322ee9e"
+          "lineup_player_key": "ecc101d99492aee8c44736c0"
         },
         {
           "name": "Michael Olise",
@@ -129,6 +119,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "964cb285cdf22440b891515b"
+        },
+        {
+          "name": "Luis Díaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "89153af83d05b65d3322ee9e"
         },
         {
           "name": "Noah Codjo-Evora",
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Jonah Sticker",
+          "name": "Jano Ter-Horst",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3e0f05de13eef8f03eb53668"
+          "lineup_player_key": "2591f43714bbe5bae546fbed"
         },
         {
           "name": "Tjark Lasse Scheller",
@@ -182,14 +182,24 @@
           "lineup_player_key": "bf03e9fe24c02361f805a2be"
         },
         {
-          "name": "Jano Ter-Horst",
+          "name": "Laurin Curda",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2591f43714bbe5bae546fbed"
+          "lineup_player_key": "560a37ede0f05a1b92b95fd3"
+        },
+        {
+          "name": "Tom Baack",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "798c7cb981988d88d3408c5d"
         },
         {
           "name": "Santiago Castañeda",
@@ -212,24 +222,14 @@
           "lineup_player_key": "fc5b4d0fc706e2dccbb72423"
         },
         {
-          "name": "Tom Baack",
+          "name": "Ruben Müller",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "798c7cb981988d88d3408c5d"
-        },
-        {
-          "name": "Gabriel Vidović",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "afd82b07854619fb834b080f"
+          "lineup_player_key": "0792b85c8613760c9be425c6"
         },
         {
           "name": "Stefano Marino",
@@ -242,14 +242,14 @@
           "lineup_player_key": "944be285263d86fde42ecebf"
         },
         {
-          "name": "Laurin Curda",
+          "name": "Steffen Tigges",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "560a37ede0f05a1b92b95fd3"
+          "lineup_player_key": "c0e6707a05970bdd9b3926e3"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-04T19:30:00+00:00",
       "home_team": "FC Bayern München",
       "away_team": "SC Paderborn 07",
-      "observed_at": "2026-12-04T01:25:11.467659+00:00",
-      "changed_at": "2026-12-03T12:33:44.655662+00:00",
+      "observed_at": "2026-12-04T18:25:40.003076+00:00",
+      "changed_at": "2026-12-04T18:25:40.003076+00:00",
       "home_formation": "",
       "away_formation": ""
     },

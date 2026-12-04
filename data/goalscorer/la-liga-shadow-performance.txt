@@ -1,32 +1,32 @@
 Goalscorer Shadow Performance
 =============================
 
-As of:                 2026-12-04T17:30:20Z
+As of:                 2026-12-04T18:25:33Z
 Signals file:          /home/runner/work/il-margine/il-margine/data/goalscorer/la-liga-shadow-signals.csv
 Clean evaluation start:2026-03-15
 
 All time
-  signals:    564
+  signals:    573
   settled:    505
-  unsettled:  59
+  unsettled:  68
   ROI:        -42.05%
   win rate:   10.69%
   P/L units:  -213.19
   Staked:     507.00
 
 Clean sample
-  signals:    564
+  signals:    573
   settled:    505
-  unsettled:  59
+  unsettled:  68
   ROI:        -42.05%
   win rate:   10.69%
   P/L units:  -213.19
   Staked:     507.00
 
 Last 7 days
-  signals:    28
+  signals:    37
   settled:    0
-  unsettled:  28
+  unsettled:  37
   ROI:        +0.00%
   win rate:   0.00%
   P/L units:  +0.00
@@ -34,5 +34,5 @@ Last 7 days
 
 By signal type (clean sample)
   penalty_transfer signals= 54 settled= 47 roi=-30.72% win_rate=14.89% pnl=-14.59u
-  shadow_track     signals=497 settled=445 roi=-42.81% win_rate=10.11% pnl=-191.05u
+  shadow_track     signals=506 settled=445 roi=-42.81% win_rate=10.11% pnl=-191.05u
   stacked          signals= 13 settled= 13 roi=-56.98% win_rate=15.38% pnl=-7.55u

@@ -1357,13 +1357,257 @@
       "changed_at": "2026-12-03T08:15:38.787128+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "David Soria",
+        "Johan Mojica",
+        "Djené",
+        "Nemanja Gudelj",
+        "Andrés García",
+        "Francho Serrano",
+        "Orel Mangala",
+        "Ramón Terrats",
+        "Kiko Femenía",
+        "Martín Satriano",
+        "Ivan Azón"
+      ],
+      "away_players": [
+        "Stole Dimitrievski",
+        "José Luis Gayà",
+        "César Tárrega",
+        "José Copete",
+        "Pablo Maffeo",
+        "Pepelu",
+        "Javier Guerra",
+        "Luis Rioja",
+        "Aaron Mayol",
+        "Arnaut Danjuma",
+        "Dani Raba"
+      ],
+      "home_starters": [
+        {
+          "name": "David Soria",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Johan Mojica",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d4199ec867ee5d611c2c821c"
+        },
+        {
+          "name": "Djené",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c6c9462d816f00db90078a86"
+        },
+        {
+          "name": "Nemanja Gudelj",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
+        },
+        {
+          "name": "Andrés García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62d189d8eeaf53ec6037502a"
+        },
+        {
+          "name": "Francho Serrano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f41abc045796d4af69550393"
+        },
+        {
+          "name": "Orel Mangala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f2273e1a60be1ad50a8723da"
+        },
+        {
+          "name": "Ramón Terrats",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf6878760d10e768074176b9"
+        },
+        {
+          "name": "Kiko Femenía",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac660164bdc302722417128a"
+        },
+        {
+          "name": "Martín Satriano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6dcdded4596175d9ca314d74"
+        },
+        {
+          "name": "Ivan Azón",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "235194220dfaa5fc205100f7"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Stole Dimitrievski",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "José Luis Gayà",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cac121eadfb10aaa908c954b"
+        },
+        {
+          "name": "César Tárrega",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "598c10d0d46af34b2f841e8b"
+        },
+        {
+          "name": "José Copete",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d6fffec058fe185c0b9218d8"
+        },
+        {
+          "name": "Pablo Maffeo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b284a1ebcfe287fac94c47cc"
+        },
+        {
+          "name": "Pepelu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "97a5923e2e08bf591489bf42"
+        },
+        {
+          "name": "Javier Guerra",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3c661304c73f61d0610b38b9"
+        },
+        {
+          "name": "Luis Rioja",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f38dc3c1e3e49bbfa04ce1"
+        },
+        {
+          "name": "Aaron Mayol",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c435b9e373f5ca313b6a2f20"
+        },
+        {
+          "name": "Arnaut Danjuma",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e45b77720f2ce4f879dd34c7"
+        },
+        {
+          "name": "Dani Raba",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4657fb8782c0dd1305e74b12"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-8c75587f5b6db04f88365e38",
@@ -1371,8 +1615,10 @@
       "kickoff_utc": "2026-12-06T17:30:00+00:00",
       "home_team": "Getafe",
       "away_team": "Valencia",
-      "observed_at": "2026-12-03T08:15:38.787128+00:00",
-      "changed_at": "2026-12-03T08:15:38.787128+00:00"
+      "observed_at": "2026-12-04T18:25:24.257852+00:00",
+      "changed_at": "2026-12-04T18:25:24.257852+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
