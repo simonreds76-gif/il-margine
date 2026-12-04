@@ -1,6 +1,6 @@
 {
   "policy": "shots-input-integrity-20261113-v1",
-  "generated_at": "2026-12-03T12:03:54.614838+00:00",
+  "generated_at": "2026-12-04T08:11:14.424930+00:00",
   "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
   "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
   "source_rows": 44372,
@@ -49,11 +49,17 @@
     }
   ],
   "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
-  "blocked_leagues": {},
+  "blocked_leagues": {
+    "epl": "completed_fixture_check_unverified",
+    "serie-a": "completed_fixture_check_unverified",
+    "la-liga": "completed_fixture_check_unverified",
+    "bundesliga": "completed_fixture_check_unverified",
+    "ligue-1": "completed_fixture_check_unverified"
+  },
   "missing_completed": [],
   "historical_records_changed": false,
   "formulas_changed": false,
   "paper_input_transform_changed": true,
   "minimum_paired_xg_r10": 5,
-  "status": "READY_WITH_PARTIAL_XG"
+  "status": "INPUTS_HELD"
 }

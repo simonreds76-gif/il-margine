@@ -613,7 +613,7 @@
     }
   },
   "real_stake_units": 0,
-  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-03T12:03:54.614838+00:00. Completed-fixture coverage checked at 2026-12-02T05:51:09.240929+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 290). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T08:11:14.424930+00:00. New captures held for bundesliga, epl, la-liga, ligue-1, serie-a. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 290). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
   "statshub_status": "NOT_CONNECTED",
   "clv_status": "NOT_YET_MEASURED",
   "review_milestones_fixtures": [
@@ -623,7 +623,7 @@
   "automatic_promotion": false,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-03T12:03:54.614838+00:00",
+    "generated_at": "2026-12-04T08:11:14.424930+00:00",
     "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44372,
@@ -672,27 +672,37 @@
       }
     ],
     "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
-    "blocked_leagues": {},
+    "blocked_leagues": {
+      "epl": "completed_fixture_check_unverified",
+      "serie-a": "completed_fixture_check_unverified",
+      "la-liga": "completed_fixture_check_unverified",
+      "bundesliga": "completed_fixture_check_unverified",
+      "ligue-1": "completed_fixture_check_unverified"
+    },
     "missing_completed": [],
     "historical_records_changed": false,
     "formulas_changed": false,
     "paper_input_transform_changed": true,
     "minimum_paired_xg_r10": 5,
-    "status": "READY_WITH_PARTIAL_XG"
+    "status": "INPUTS_HELD"
   },
   "version": "paired-market-offset-20261113-input-v6",
   "model_fingerprint": "de9c6c8250e8ac5456d72bcf3075020c734fe7b67e63dd37ea9a0c0fcea8e446",
   "calibration_sha256": "f71d594b44547143d84646514ef32e688cf1160bff8f9072fc41e0bae13391bd",
   "preserved_prior_cohort_contracts": 569,
-  "generated_at": "2026-12-03T12:03:58Z",
+  "generated_at": "2026-12-04T08:11:18Z",
   "new_contracts": 0,
   "scan_exclusions": {
-    "stale_price": 4,
-    "outside_capture_window": 96
+    "stale_price": 100,
+    "input_freshness_epl": 0,
+    "input_freshness_serie-a": 2,
+    "input_freshness_la-liga": 26,
+    "input_freshness_bundesliga": 20,
+    "input_freshness_ligue-1": 20
   },
-  "latest_archived_capture": "2026-12-03T12:02:25.469060+00:00",
+  "latest_archived_capture": "2026-12-04T08:09:27.263779+00:00",
   "latest_result_date": "2026-12-01",
-  "raw_upcoming_rows": 229,
+  "raw_upcoming_rows": 351,
   "status": "COLLECTING",
   "cohorts": {
     "paired-market-offset-20260930-v2": {
@@ -1698,7 +1708,7 @@
     }
   },
   "record_scope": "All retained prospective cohorts; original predictions and prices unchanged.",
-  "capture_status": "ACTIVE",
+  "capture_status": "INPUT_COVERAGE_INCOMPLETE",
   "capture_error": null,
   "settlement_source": "exact_fixture_base_and_verified_snapshots",
   "snapshot_settlement_contracts": 814,
@@ -2629,7 +2639,7 @@
   "strength_comparison": {
     "name": "Team Shots strength correction",
     "registered_at": "2026-11-10T17:20:47.882372+00:00",
-    "updated_at": "2026-12-03T12:03:58.533335+00:00",
+    "updated_at": "2026-12-04T08:11:18.405043+00:00",
     "protocol": {
       "actual_stake": 0,
       "alerts": false,
@@ -2663,7 +2673,7 @@
     "historical_replay_included": false,
     "capture": {
       "captured": 0,
-      "checked_at": "2026-12-03T12:03:58.533335+00:00",
+      "checked_at": "2026-12-04T08:11:18.405043+00:00",
       "counts": {},
       "state": "NO_NEW_ELIGIBLE_CONTRACTS"
     },
