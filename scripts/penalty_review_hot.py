@@ -33,7 +33,9 @@ def merge_rows(old, fresh, replaced, earliest, retain=()):
     return sorted(kept + fresh, key=lambda r:(r.get('date',''),r.get('match',''),r.get('actual_taker','')), reverse=True)
 
 
-MATCH_PROOF_VERSION = 3
+MATCH_PROOF_VERSION = 4
+# Match report team/player IDs, kept separate from the legacy formatter's IDs.
+REPORT_PLAYER_IDS = {('306', 'oli mcburnie'): '193010', ('306', 'oliver mcburnie'): '193010'}
 
 # These are disagreements in one completed fixture. Missing calendars, failed
 # reads, unrecognised schemas and publishing errors retain their own failure path.
@@ -184,7 +186,13 @@ def run(root, now=None, reports=None):
             cursor+=timedelta(days=1)
     outstanding=sorted((d for d,v in discovery.items() if not v.get('ok') and d not in dates),key=lambda d:(discovery[d].get('checked_at',''),d))
     older=[(now-timedelta(days=i)).strftime('%Y%m%d') for i in range(8,1,-1)]
-    extra=(outstanding or [d for d in older if d not in discovery] or sorted(older,key=lambda d:discovery[d].get('checked_at','')))[:1]
+    # Give an unresolved legacy identity one calendar replay per day while
+    # retaining the same three-date read budget and priority for discovery gaps.
+    unresolved_dates = sorted({f['date'].replace('-','') for f in fixtures.values()
+        if f.get('state') == 'pending' and f.get('reason') == 'Fixture missing or ambiguous on its scheduled date'
+        and not f.get('report_key')})
+    identity_dates = [d for d in unresolved_dates if d not in dates and discovery.get(d,{}).get('identity_review_day') != now.date().isoformat()]
+    extra=(outstanding or identity_dates or [d for d in older if d not in discovery] or sorted(older,key=lambda d:discovery[d].get('checked_at','')))[:1]
     dates+=extra
     if reports is None:
         from penalty_match_reports import MatchReports
@@ -194,7 +202,7 @@ def run(root, now=None, reports=None):
         raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
     review._fetch_json = review._fetch_text = review._fetch_match_payload = offline
     review.PENALTY_PLAYER_IDENTITIES = {}
-    review.PENALTY_TEAM_PLAYER_IDENTITIES = {}
+    review.PENALTY_TEAM_PLAYER_IDENTITIES = REPORT_PLAYER_IDS
     by_id={v['league_id']:k for k,v in review.LEAGUE_CONFIGS.items()}
     for date in dates:
         try:
@@ -227,6 +235,8 @@ def run(root, now=None, reports=None):
                         elif status.get('awarded'):entry.update(state='pending',reason='awarded_match_requires_review')
                         elif status.get('cancelled') and entry['state']!='deferred':entry.update(state='deferred',reason='awaiting_rearranged_fixture',next_attempt=(now+timedelta(hours=24)).isoformat())
                         fixtures[mid]=entry;discovered+=1;seen.add(mid)
+                        for old_id in m.get('verified_duplicate_ids', []):
+                            fixtures[old_id].update(state='excluded',reason='duplicate_fixture',duplicate_of=mid)
                     except Exception as exc:
                         listing_errors.append(str(exc) if isinstance(exc,ValueError) else type(exc).__name__)
             if listing_errors:raise ValueError('incomplete_listing:'+','.join(sorted(set(listing_errors))))
@@ -238,6 +248,8 @@ def run(root, now=None, reports=None):
             # Missing IDs remain individually tracked and fetched by ID. A moved
             # fixture must not leave a calendar date permanently failing.
             discovery[date]={'ok':True,'checked_at':now.isoformat(),'expected':discovered,'match_ids':sorted(known|seen),'missing_known_ids':sorted(missing)}
+            if date in unresolved_dates:
+                discovery[date]['identity_review_day'] = now.date().isoformat()
         except Exception as exc:
             discovery[date]={**discovery.get(date,{}),'ok':False,'checked_at':now.isoformat(),'reason':str(exc) if isinstance(exc,ValueError) else type(exc).__name__}
     for f in fixtures.values():
@@ -302,8 +314,8 @@ def run(root, now=None, reports=None):
     cases=[f for f in pending if f.get('reason') in EVIDENCE_REASONS]
     shared=[reason for reason,count in Counter(f['reason'] for f in cases).items() if count>=3]
     state.update(updated_at=now.isoformat(),checked={mid:f['verified_at'][:10] for mid,f in fixtures.items() if f['state']=='verified'},
-        checked_this_run=len(chosen),errors=failures,coverage={'expected':len(fixtures),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'evidence_review':len(cases),
-        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'excluded':sum(f['state']=='excluded' for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
+        checked_this_run=len(chosen),errors=failures,coverage={'expected':sum(not f.get('duplicate_of') for f in fixtures.values()),'linked_duplicate_ids':sum(bool(f.get('duplicate_of')) for f in fixtures.values()),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'evidence_review':len(cases),
+        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'excluded':sum(f['state']=='excluded' and not f.get('duplicate_of') for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(path)
     print('Penalty coverage: '+json.dumps(state['coverage'])+'; processed '+str(len(chosen)))
     if os.environ.get('GITHUB_STEP_SUMMARY'):

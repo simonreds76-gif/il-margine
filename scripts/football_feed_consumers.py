@@ -18,7 +18,9 @@ ALIASES = {"scfreiburg":"freiburg","fcunionberlin":"unionberlin","1fcunionberlin
            "fcschalke04":"schalke04","sv07elversberg":"elversberg","borussiamgladbach":"borussiamonchengladbach",
            "tsghoffenheim":"hoffenheim","bayer04leverkusen":"bayerleverkusen","scpaderborn07":"paderborn",
            "rcstrasbourg":"strasbourg","asmonaco":"monaco","rclens":"lens","levanteud":"levante",
-           "racingdesantander":"racingsantander","olympiquelyonnais":"lyon"}
+           "racingdesantander":"racingsantander","olympiquelyonnais":"lyon",
+           "hamburgsv":"hamburgersv","mainz":"mainz05","lehavreac":"lehavre",
+           "acmonza":"monza","acffiorentina":"fiorentina"}
 
 
 def team(name):

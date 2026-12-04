@@ -1,5 +1,6 @@
 """Match reports and shared shot evidence for the scheduled penalty review."""
 from collections import Counter
+from datetime import timedelta
 from hashlib import sha256
 
 import requests
@@ -59,8 +60,15 @@ def squad_and_changes(report, sides):
         players = [p['athlete'] for p in event['participants']]
         if kind == 'substitution':
             incoming, outgoing = players
-            require(normalized(incoming['displayName'] + ' replaces ' + outgoing['displayName']) in normalized(event['text']),
-                    'Unverified substitution order')
+            direct = (side, incoming['id'], 'subbedIn') in flags and (side, outgoing['id'], 'subbedOut') in flags
+            reverse = (side, outgoing['id'], 'subbedIn') in flags and (side, incoming['id'], 'subbedOut') in flags
+            require(incoming['id'] != outgoing['id'] and direct, 'Unverified substitution order')
+            description = normalized(event['text'])
+            backward = normalized(outgoing['displayName'] + ' replaces ' + incoming['displayName'])
+            require(backward not in description, 'Unverified substitution order')
+            if reverse:
+                require(normalized(incoming['displayName'] + ' replaces ' + outgoing['displayName']) in description,
+                        'Unverified substitution order')
             seen[side, incoming['id'], 'subbedIn'] += 1
             seen[side, outgoing['id'], 'subbedOut'] += 1
             change.update(type='Substitution', swap=[{'id': p['id']} for p in players])
@@ -91,8 +99,23 @@ class MatchReports:
             for _, _, _, event in board:
                 sides = participants(event['competitions'][0])
                 report_key = internal_number('match', event['id'])
-                known = [(mid, f) for mid, f in fixtures.items() if f.get('report_key') == report_key
-                         or same_fixture(league, event, f)]
+                known = [(mid, f) for mid, f in fixtures.items() if not f.get('duplicate_of')
+                         and (f.get('report_key') == report_key or same_fixture(league, event, f))]
+                duplicates = []
+                if len(known) == 2 and report_key in dict(known):
+                    canonical = dict(known)[report_key]
+                    old_id, old = next((mid, f) for mid, f in known if mid != report_key)
+                    # Keep both original ledger records. Link only two previously
+                    # checked no-penalty records with the same final score and kickoff.
+                    if (event['status']['type'].get('completed') is True and canonical.get('state') in ('verified','reverify')
+                            and canonical.get('report_key') == report_key and canonical.get('verified_at')
+                            and old.get('verified_at') and canonical.get('penalty_count') == old.get('penalty_count') == 0
+                            and not old.get('observed_penalties') and not canonical.get('observed_penalties')
+                            and old.get('report_key') in (None, report_key)
+                            and all(same_fixture(league, event, f) for _, f in known)
+                            and all(str(old['match'][side].get('score')) == str(sides[side].get('score')) for side in sides)):
+                        duplicates = [old_id]
+                        known = [(report_key, canonical)]
                 require(len(known) <= 1, 'Ambiguous saved match identity')
                 mid, prior = known[0] if known else (report_key, {})
                 require((mid not in fixtures or prior) and prior.get('league', league) == league,
@@ -108,6 +131,8 @@ class MatchReports:
                     'cancelled': status.get('name') in ('STATUS_POSTPONED', 'STATUS_CANCELED')}}
                 for s in sides:
                     m[s] = prior['match'][s] if prior else {'id': int(sides[s]['team']['id']), 'name': sides[s]['team']['displayName']}
+                if duplicates:
+                    m['verified_duplicate_ids'] = duplicates
                 matches.append(m)
             leagues.append({'id': self.config[league]['league_id'], 'matches': matches})
         return {'leagues': leagues, 'errors': errors}
@@ -163,7 +188,11 @@ class MatchReports:
                     and all(matches_team(row[s+'_team']['name'], sides[s]['team'])
                             and row['score'][s] == int(sides[s]['score']) for s in sides))
         if not exact(f):
-            calendar, _ = feed.calendar(league)
+            match_day = dt(event['date']).date()
+            if match_day < dt(fixture.get('last_attempt') or event['date']).date() - timedelta(days=8):
+                calendar, _ = feed.calendar(league, match_day=match_day)
+            else:
+                calendar, _ = feed.calendar(league)
             hits = [row for row in calendar if exact(row)]
             if len(hits) != 1:
                 raise Pending('Awaiting matching final fixture and score on the shared calendar')

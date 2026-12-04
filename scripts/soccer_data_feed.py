@@ -153,12 +153,14 @@ class Feed:
         self.memo[key] = entry
         return entry
 
-    def calendar(self, league):
+    def calendar(self, league, *, match_day=None):
         now = self.clock()
         day = now.date()
         comp = LEAGUES[league][0]
         params = dict(competition_id=comp, date_from=str(day - timedelta(days=8)),
                       date_to=str(day + timedelta(days=21)), per_page=100)
+        if match_day is not None:
+            params.update(date_from=match_day.isoformat(), date_to=match_day.isoformat())
         # Overnight scan plus refresh when a previously scheduled game should have finished.
         page = self.read("matches", params, ttl=timedelta(hours=24))
         def overdue(f):
