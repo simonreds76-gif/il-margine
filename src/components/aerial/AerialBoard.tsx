@@ -2,9 +2,33 @@
 import {useEffect,useState} from 'react';
 import Image from 'next/image';
 import ResearchIcon from '@/components/ResearchIcon';
-import type {Board,Fixture,Player,Team,WindowKey} from './types';
+import Link from 'next/link';
+import type {Board,Fixture,LabLink,Player,Team,WindowKey} from './types';
 import {isBoard} from './types';
 import {summarizeKnownHeights} from '@/lib/aerial-height-display';
+import {foldNameText} from '@/lib/player-name-matching';
+
+// Same key as the research registry uses for club names.
+const nameKey=(text:string)=>foldNameText(text).toLowerCase().replace(/[^a-z0-9]/g,'');
+/** An aerial comparison is shown only for a current expected or confirmed XI inside every existing freshness limit. */
+function isActive(f:Fixture,board:Board,now:number) {
+ return (f.state==='confirmed'||f.state==='expected')&&now<Date.parse(f.valid_until)&&now-Date.parse(board.generated_at)>=-300_000&&now-Date.parse(board.generated_at)<36*3600_000&&now-Date.parse(board.calendar_observed_at)<36*3600_000;
+}
+/**
+ * Join one calendar fixture to the Lab's line-up board: both clubs in the same home/away order and the same
+ * kick-off. A moved kick-off is accepted only when exactly one Lab fixture within 36 hours has the same two clubs.
+ */
+function labFixture(f:Fixture,lab:LabLink[]) {
+ const exact=(l:LabLink)=>f.teams.every((t,i)=>l.keys[i]?.includes(nameKey(t.name)));
+ const loose=(l:LabLink)=>f.teams.every((t,i)=>{const key=nameKey(t.name);return key.length>=5&&l.keys[i]?.some(k=>k.length>=5&&(k.includes(key)||key.includes(k)));});
+ const kickoff=Date.parse(f.kickoff);
+ const same=lab.filter(l=>Date.parse(l.kickoff)===kickoff&&(exact(l)||loose(l)));
+ if(same.length===1)return same[0];
+ const moved=lab.filter(l=>Math.abs(Date.parse(l.kickoff)-kickoff)<=36*3600_000&&exact(l));
+ return same.length===0&&moved.length===1?moved[0]:undefined;
+}
+type Coverage='ready'|'lineup'|'awaiting';
+const coverageLabel:Record<Coverage,string>={ready:'aerial ready',lineup:'line-up in, aerial pending',awaiting:'awaiting line-up'};
 
 const value=(n:number|null|undefined,dp=0)=>typeof n==='number'&&Number.isFinite(n)?n.toFixed(dp):'Not available';
 const shortDate=(s:string)=>new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',day:'numeric',month:'short',year:'numeric'}).format(new Date(s));
@@ -92,15 +116,20 @@ function Overall({f,w}:{f:Fixture;w:WindowKey}) {
  text=(Math.abs(gap)<1?`The average heights are ${Math.abs(gap).toFixed(1)} cm apart. `:`${f.teams[gap>0?0:1].name} are ${Math.abs(gap).toFixed(1)} cm taller on average. `)+(c*x>0?`${f.teams[c>0?0:1].name} recorded more corners and attempted crosses in the covered matches. `:'The corners and crosses records do not both favour the same side. ')+'Read that alongside the players’ aerial contests and headed shots. These figures describe size and involvement, not the chance of scoring.';}
  return <section className={`aerial-verdict${enough?'':' aerial-verdict-pending'}`}><span className="aerial-kicker">THE OVERALL READ</span><h2>{enough?'How the pieces fit together':'More evidence needed'}</h2><p>{text}</p></section>;
 }
-function Match({f,board,now}:{f:Fixture;board:Board;now:number}) {
+function Match({f,board,now,link}:{f:Fixture;board:Board;now:number;link?:LabLink}) {
  const [w,setW]=useState<WindowKey>('recent');
- const active=(f.state==='confirmed'||f.state==='expected')&&now<Date.parse(f.valid_until)&&now-Date.parse(board.generated_at)>=-300_000&&now-Date.parse(board.generated_at)<36*3600_000&&now-Date.parse(board.calendar_observed_at)<36*3600_000;
+ const active=isActive(f,board,now);
+ // The Lab holds a named XI for this fixture although no aerial comparison exists for it.
+ const lineupOnly=!active&&!!link?.named;
  // Styling hook only. It follows the same branches as the label below: active confirmed or expected, pending, otherwise stale.
  const state:LineupState=active?(f.state==='confirmed'?'confirmed':'expected'):f.state==='pending'?'pending':'stale';
  const windowLabel=w==='recent'?'Both seasons':w==='current'?board.seasons[0]:board.seasons[1];
- return <><section className={`aerial-match aerial-match-${state}`}><div className="aerial-status"><span>{f.competition} · {date(f.kickoff)}</span><strong className={`aerial-state aerial-state-${state}${active?' aerial-badge':''}`}><StateIcon kind={state}/>{active?(f.state==='confirmed'?'Confirmed XI':'Expected XI'):f.state==='pending'?'Awaiting lineups':'Lineup no longer current'}</strong></div><div className="aerial-teams">{f.teams.map((t,i)=><div key={t.id}><span className="aerial-kicker">{i?'AWAY':'HOME'}</span><TeamName team={t}/><p>{active?t.formation:'Lineup not available'}</p></div>)}</div>{active&&<p className="aerial-note">Lineup seen {date(f.observed_at!)}. {f.state==='expected'?'These players may change before kickoff.':''}</p>}</section>
- {!active?<div className={`aerial-empty aerial-empty-${state}`}><span className="aerial-empty-icon">{state==='pending'?<AerialIcon kind="players"/>:<StateIcon kind="stale"/>}</span><div><h2>{f.state==='pending'?'The fixture is scheduled. Lineups are still pending.':'This lineup needs a fresh check.'}</h2><p>The height and player comparison appears when a current expected or confirmed XI is available for both teams.</p><p>Expected XIs come first. Confirmed teams replace them when available. We look for lineups for today and the next three days; fixtures further away can appear here before their teams.</p>
-  {state==='pending'&&<><p className="aerial-upcoming-label">With the lineup you will see</p><ul className="aerial-upcoming"><li><ResearchIcon name="height"/>Height</li><li><ResearchIcon name="duel"/>Players</li><li><ResearchIcon name="delivery"/>Delivery</li></ul></>}</div></div>:<>
+ return <><section className={`aerial-match aerial-match-${state}`}><div className="aerial-status"><span>{f.competition} · {date(f.kickoff)}</span><strong className={`aerial-state aerial-state-${state}${active?' aerial-badge':''}`}><StateIcon kind={state}/>{active?(f.state==='confirmed'?'Confirmed XI':'Expected XI'):lineupOnly?'Line-up in · aerial data pending':f.state==='pending'?'Awaiting lineups':'Lineup no longer current'}</strong></div><div className="aerial-teams">{f.teams.map((t,i)=><div key={t.id}><span className="aerial-kicker">{i?'AWAY':'HOME'}</span><TeamName team={t}/><p>{active?t.formation:lineupOnly?'Line-up recorded, no aerial data yet':'Lineup not available'}</p></div>)}</div>{active&&<p className="aerial-note">Lineup seen {date(f.observed_at!)}. {f.state==='expected'?'These players may change before kickoff.':''}</p>}</section>
+ {!active?<div className={`aerial-empty aerial-empty-${state}`}><span className="aerial-empty-icon">{state==='pending'?<AerialIcon kind="players"/>:<StateIcon kind="stale"/>}</span><div>
+  {lineupOnly?<><h2>The line-up is in. Its aerial comparison is not ready.</h2><p>{link!.status==='confirmed'?'A confirmed':'An expected'} XI for both teams{link!.observedAt?` was recorded ${date(link!.observedAt)}`:' has been recorded'}. Heights, aerial duels and headed shots are shown only once they have been compiled for that exact XI, so nothing is estimated here in the meantime.</p></>
+  :<><h2>{f.state==='pending'?'The fixture is scheduled. Lineups are still pending.':'This lineup needs a fresh check.'}</h2><p>The height and player comparison appears when a current expected or confirmed XI is available for both teams.</p><p>Expected XIs come first. Confirmed teams replace them when available. We look for lineups for today and the next three days; fixtures further away can appear here before their teams.</p></>}
+  <p className="aerial-routes">{link&&<Link prefetch={false} href={link.href}>{lineupOnly?'Open the line-ups, prices and player research':'Club form and penalty order for this fixture'} ↗</Link>}{link&&' · '}<Link prefetch={false} href="/football-atlas/fixtures">Football Matchday ↗</Link></p>
+  {state==='pending'&&!lineupOnly&&<><p className="aerial-upcoming-label">With the lineup you will see</p><ul className="aerial-upcoming"><li><ResearchIcon name="height"/>Height</li><li><ResearchIcon name="duel"/>Players</li><li><ResearchIcon name="delivery"/>Delivery</li></ul></>}</div></div>:<>
  <nav className="aerial-jumps" aria-label="On this page"><a href="#height"><ResearchIcon name="height"/>Height</a><a href="#players"><ResearchIcon name="duel"/>Players</a><a href="#delivery"><ResearchIcon name="delivery"/>Delivery</a></nav>
  <Section id="height" kind="height" title="Size across the starting XI" text="Reported heights of the ten outfield starters. Goalkeepers are kept separate."/>
  <div className="aerial-height-grid">{f.teams.map((t,i)=><HeightPanel key={t.id} team={t} index={i}/>)}</div>
@@ -112,7 +141,7 @@ function Match({f,board,now}:{f:Fixture;board:Board;now:number}) {
  <div className="aerial-height-grid aerial-delivery-grid">{f.teams.map((t,i)=><section className={`aerial-panel aerial-side-${i}`} key={t.id}><div className="aerial-panel-head"><TeamName team={t}/><span className="aerial-kicker">{i?'AWAY':'HOME'}</span></div><div className="aerial-delivery">{(['corners','crosses'] as const).map(k=><div key={k}><strong className={t.histories[w][k].average===null?'aerial-na':undefined}>{value(t.histories[w][k].average,1)}</strong><span>{k==='corners'?'Corners':'Crosses attempted'} per match</span><small>{t.histories[w][k].matches} covered matches</small></div>)}</div></section>)}</div><Overall f={f} w={w}/></>}
  </>;
 }
-export default function AerialBoard({url,example=false}:{url:string;example?:boolean}) {
+export default function AerialBoard({url,example=false,lab=[]}:{url:string;example?:boolean;lab?:LabLink[]}) {
  const [board,setBoard]=useState<Board|null>(null);const [error,setError]=useState(false);const [id,setId]=useState('');const [now,setNow]=useState(0);
  const [retry,setRetry]=useState(0);const [loading,setLoading]=useState(true);
  useEffect(()=>{let active=true;let controller:AbortController|null=null;let inFlight=false;
@@ -132,13 +161,21 @@ export default function AerialBoard({url,example=false}:{url:string;example?:boo
  },[url,retry]);
  const clock=example&&board?Date.parse(board.generated_at):now;
  const fixtures=board?.fixtures.filter(f=>Date.parse(f.kickoff)>clock)||[];
- const selected=fixtures.find(f=>f.id===id)||fixtures[0];
+ // Every fixture on every date is classified, not just the first: aerial ready, line-up in without aerial data, or awaiting a line-up.
+ const joined=new Map(fixtures.map(f=>[f.id,labFixture(f,lab)]));
+ const coverage=(f:Fixture):Coverage=>board&&now&&isActive(f,board,clock)?'ready':joined.get(f.id)?.named?'lineup':'awaiting';
+ const tally=(kind:Coverage)=>fixtures.filter(f=>coverage(f)===kind).length;
+ // Open on a fixture that has something to show, rather than on the earliest kick-off whatever its state.
+ const selected=fixtures.find(f=>f.id===id)||fixtures.find(f=>coverage(f)==='ready')||fixtures.find(f=>coverage(f)==='lineup')||fixtures[0];
+ const listed=new Set([...joined.values()].filter(Boolean));
+ const unlisted=lab.filter(l=>l.named&&Date.parse(l.kickoff)>clock&&!listed.has(l));
  const scheduleCurrent=!!board&&clock-Date.parse(board.calendar_observed_at)>=-300_000&&clock-Date.parse(board.calendar_observed_at)<=36*3600_000;
  // Presentation only: the same fixtures in the same order, with a day heading wherever the London date changes.
  const days=fixtures.reduce<{label:string;items:Fixture[]}[]>((groups,f)=>{const label=day(f.kickoff);const last=groups.at(-1);if(last&&last.label===label)last.items.push(f);else groups.push({label,items:[f]});return groups;},[]);
  return <div className="aerial-board" aria-live="polite">{example&&<p className="aerial-warning">Historical verification example. This is not a current fixture or a saved prediction.</p>}
  {error&&<div className="aerial-warning"><p>The latest update could not be loaded.{board?' The last loaded snapshot is shown with its original dates.':' Fixture availability could not be checked.'}</p><button type="button" className="aerial-retry" disabled={loading} onClick={()=>setRetry(n=>n+1)}>{loading?'Checking…':'Try again'}</button></div>}
  {!board&&!error&&<p className="aerial-empty aerial-loading">Loading upcoming fixtures…</p>}
- {board&&<>{!scheduleCurrent&&<p className="aerial-warning">The fixture schedule needs a fresh check. Comparisons are paused.</p>}<div className="aerial-fixture-control"><label>Explore a match<select value={selected?.id||''} disabled={!fixtures.length} onChange={e=>setId(e.target.value)}>{days.map((group,index)=><optgroup key={`${group.label}-${index}`} label={group.label}>{group.items.map(f=><option key={f.id} value={f.id}>{f.teams[0].name} v {f.teams[1].name} · {date(f.kickoff)}</option>)}</optgroup>)}{!fixtures.length&&<option>{scheduleCurrent?'No covered fixtures in this window':'Schedule awaiting refresh'}</option>}</select></label>{fixtures.length>0&&<p className="aerial-fixture-count">{fixtures.length} upcoming {fixtures.length===1?'fixture':'fixtures'} in the list, grouped by day</p>}<p className="aerial-freshness"><span>Updated {date(board.generated_at)}</span><span>Schedule checked {date(board.calendar_observed_at)}</span><span>Match statistics through {shortDate(board.history_through)}</span></p></div>{now&&selected?<Match key={selected.id} f={selected} board={board} now={clock}/>:!fixtures.length?<div className="aerial-empty"><div><h2>{!scheduleCurrent?'Waiting for a fresh fixture schedule.':error?'No fixtures in the last loaded snapshot.':'No covered league fixtures in the next eight days.'}</h2><p>{scheduleCurrent&&!error?'There are no matches to compare in this schedule window. Comparisons will appear when covered fixtures enter the window.':'The current fixture list could not be confirmed. This does not mean there are no matches.'}</p><p>Premier League, Serie A, La Liga, Bundesliga and Ligue 1 only. Cups and international matches are not included.</p></div></div>:null}</>}
+ {board&&<>{!scheduleCurrent&&<p className="aerial-warning">The fixture schedule needs a fresh check. Comparisons are paused.</p>}<div className="aerial-fixture-control"><label>Explore a match<select value={selected?.id||''} disabled={!fixtures.length} onChange={e=>setId(e.target.value)}>{days.map((group,index)=><optgroup key={`${group.label}-${index}`} label={group.label}>{group.items.map(f=><option key={f.id} value={f.id}>{f.teams[0].name} v {f.teams[1].name} · {date(f.kickoff)} · {coverageLabel[coverage(f)]}</option>)}</optgroup>)}{!fixtures.length&&<option>{scheduleCurrent?'No covered fixtures in this window':'Schedule awaiting refresh'}</option>}</select></label>{fixtures.length>0&&<p className="aerial-fixture-count">{fixtures.length} upcoming {fixtures.length===1?'fixture':'fixtures'}, grouped by day: {tally('ready')} with an aerial comparison, {tally('lineup')} with a line-up but no aerial data yet, {tally('awaiting')} awaiting a line-up.</p>}
+ {unlisted.length>0&&<p className="aerial-fixture-count">Line-ups are in for {unlisted.length===1?'a fixture':`${unlisted.length} fixtures`} this schedule does not list: {unlisted.map((l,i)=><span key={l.href}>{i>0&&', '}<Link prefetch={false} href={l.href}>{l.names.join(' v ')} ↗</Link></span>)}</p>}<p className="aerial-freshness"><span>Updated {date(board.generated_at)}</span><span>Schedule checked {date(board.calendar_observed_at)}</span><span>Match statistics through {shortDate(board.history_through)}</span></p></div>{now&&selected?<Match key={selected.id} f={selected} board={board} now={clock} link={joined.get(selected.id)}/>:!fixtures.length?<div className="aerial-empty"><div><h2>{!scheduleCurrent?'Waiting for a fresh fixture schedule.':error?'No fixtures in the last loaded snapshot.':'No covered league fixtures in the next eight days.'}</h2><p>{scheduleCurrent&&!error?'There are no matches to compare in this schedule window. Comparisons will appear when covered fixtures enter the window.':'The current fixture list could not be confirmed. This does not mean there are no matches.'}</p><p>Premier League, Serie A, La Liga, Bundesliga and Ligue 1 only. Cups and international matches are not included.</p></div></div>:null}</>}
  </div>;
 }

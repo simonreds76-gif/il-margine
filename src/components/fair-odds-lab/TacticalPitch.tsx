@@ -5,11 +5,14 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ScorerPriceBadge } from "./ScorerPriceBadge";
 import type { ScorerProfile } from "./scorer-comparison";
+import { pitchRows } from "./pitch-layout";
 import styles from "./tactical-pitch.module.css";
 
 export type PitchPlayer = ScorerProfile & {
   name: string; image: string | null; number: string | number | null; role: string | null;
   row: number | null; slot: number | null; href?: string | null;
+  /** Reported formation line when no row/slot pair exists. Display only. */
+  line?: number | null;
   penaltyGuideHref?: string | null;
   penaltyGuideRank?: number | null;
 };
@@ -19,11 +22,12 @@ export type PitchSide = {
 };
 
 export function PitchKey() {
-  return <div className={styles.pitchKey} aria-label="Lineup symbols">
-    <span>Anytime goalscorer · <strong className={styles.bookKey}>Bookmaker odds</strong> / <strong className={styles.fairKey}>Our fair odds</strong>.</span>
-    <span>Tap the odds for the time checked and player comparison.</span>
-    <span><i>P</i> Penalty taker in this XI</span>
-  </div>;
+  return <ul className={styles.pitchKey} aria-label="How to read the line-ups">
+    <li><strong className={styles.bookKey}>UK bookmaker price</strong> above each player</li>
+    <li><strong className={styles.fairKey}>Our fair</strong> below the name</li>
+    <li><span className={styles.evKey}>+/−%</span> EV, shown only for a current comparison</li>
+    <li><i>P</i> first-choice penalty taker · <i>P2</i> highest listed taker starting</li>
+  </ul>;
 }
 
 function shortName(name: string) {
@@ -70,17 +74,32 @@ function PlayerToken({player:p,short}: {player:PitchPlayer;short:boolean}) {
     <span className={styles.name}>{short ? shortName(p.name) : p.name}</span></>;
 }
 
+/** Only an exact identity match against the published guide earns a mark. P = first choice; P2/P3 = highest listed taker starting. */
 function PenaltyBadge({ player }: { player: PitchPlayer }) {
   const rank = player.penaltyGuideRank;
   const penalty = rank === 1 ? "First choice in the club penalty guide" :
-    rank === 2 || rank === 3 ? `Deputy leading this XI · choice ${rank} in the club penalty guide` : null;
+    rank === 2 || rank === 3 ? `Highest listed taker in this XI · choice ${rank} in the club penalty guide` : null;
   return penalty && player.penaltyGuideHref ? <Link className={styles.penalty} prefetch={false} href={player.penaltyGuideHref}
-    title={penalty} aria-label={`${player.name}, ${penalty}. Open penalty guide`}>P</Link> : null;
+    title={penalty} aria-label={`${player.name}, ${penalty}. Open penalty guide`}>P{rank !== 1 && <small>{rank}</small>}</Link> : null;
 }
 
-export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; selected?:string; onPlayer:(s:number,name:string)=>void}) {
+type Choose = { selected?: string; onPlayer?: (name: string) => void };
+
+function PitchPlayerCell({ player: p, short, selected, onPlayer }: { player: PitchPlayer; short: boolean } & Choose) {
+  const content = <PlayerToken player={p} short={short}/>;
+  const label = [p.name, p.role].filter(Boolean).join(" · ");
+  return <ScorerPriceBadge player={p}>
+    <div className={styles.playerActions}>{onPlayer ? <button type="button" className={styles.marker} data-selected={selected===p.name} aria-pressed={selected===p.name}
+      aria-label={p.name} title={label} onClick={()=>onPlayer(p.name)}>{content}</button> :
+      p.href ? <Link className={styles.marker} prefetch={false} href={p.href} aria-label={p.name} title={label}>{content}</Link> :
+      <span className={styles.marker} title={label}>{content}</span>}<PenaltyBadge player={p}/></div>
+  </ScorerPriceBadge>;
+}
+
+/** Home on the left (top on a phone), away on the right. A shared pitch needs reported positions for both XIs. */
+export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; selected?: {side:number; name:string} | null; onPlayer:(s:number,name:string)=>void}) {
   if (teams.length !== 2 || !teams.every(hasPitchPositions)) return <div className={styles.separate}>
-    {teams.map((team,side)=><TacticalPitch key={team.name} {...{team,side,selected}} onPlayer={name=>onPlayer(side,name)}/>)}
+    {teams.map((team,side)=><TacticalPitch key={team.name} {...{team,side}} selected={selected?.side===side ? selected.name : undefined} onPlayer={name=>onPlayer(side,name)}/>)}
   </div>;
   return <div className={styles.pair} aria-label="Tactical line-ups">
     <div className={styles.captions}>{teams.map((team,side)=><TeamCaption key={team.name} {...{team,side}}/>)}</div>
@@ -98,11 +117,9 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
           // The left flank is near the top when attacking right, and near the bottom when attacking left.
           const w=side===0?across:100-across;
           const style={"--depth":(side===0?depth:100-depth)+"%","--width":w+"%","--phone-width":(100-w)+"%"} as CSSProperties;
-          return <div key={side+p.name} className={styles.placed} data-side={side} style={style} data-selected={selected===p.name}>
-            <ScorerPriceBadge player={p}/>
-            <div className={styles.playerActions}><button type="button" className={styles.marker} aria-label={p.name} title={[p.name,p.role].filter(Boolean).join(" · ")}
-              aria-pressed={selected===p.name} onClick={()=>onPlayer(side,p.name)}><PlayerToken player={p} short/></button>
-            <PenaltyBadge player={p}/></div>
+          const chosen=selected?.side===side && selected.name===p.name;
+          return <div key={side+p.name} className={styles.placed} data-side={side} style={style} data-selected={chosen}>
+            <PitchPlayerCell player={p} short selected={chosen ? p.name : undefined} onPlayer={name=>onPlayer(side,name)}/>
           </div>;
         });
       })}
@@ -111,25 +128,27 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
 }
 
 export function TacticalPitch({team, side, selected, onPlayer, compact = false,unplacedLabel}: {
-  team:PitchSide; side:number; selected?:string; onPlayer?:(name:string)=>void; compact?:boolean; unplacedLabel?:string;
-}) {
-  const placed = hasPitchPositions(team);
-  const rows = placed ? [...new Set(team.players.map(p => p.row!))].sort((a,b)=>b-a) : [0];
+  team:PitchSide; side:number; compact?:boolean; unplacedLabel?:string;
+} & Choose) {
+  const { layout, rows, unknown } = pitchRows(team.formation, team.players);
+  const note = layout === "positioned" ? null : layout === "lines" ? "Formation lines as reported. Side-to-side order is not positional." :
+    unplacedLabel ?? "Formation not reported. Players are grouped by their listed position.";
   return <article data-side={side} className={styles.board} data-compact={compact} aria-label={team.name+" lineup"}>
     <TeamCaption {...{team,side}}/>
-    {team.players.length === 0 ? <p className={styles.missing}>Starting lineup pending.</p> : <div className={placed ? styles.field : styles.unplaced} data-pitch={placed ? "tactical" : "unplaced"} style={{"--pitch-rows":rows.length} as CSSProperties}>
-      {placed && <FieldLines/>}
-      {!placed && <p className={styles.missing}>{unplacedLabel ?? (team.formation ? "Formation reported. Individual positions pending." : "Player positions pending.")}</p>}
-      {rows.map(row => <ul key={row} className={placed ? styles.row : styles.list}>
-        {(placed ? team.players.filter(p=>p.row===row).sort((a,b)=>a.slot!-b.slot!) : team.players).map(p=>{
-          const content=<><PlayerToken player={p} short={placed}/>
-            {placed && p.role && <span className={styles.role}>{p.role}</span>}</>;
-          return <li key={p.name} className={styles.pinSingle}><ScorerPriceBadge player={p}/>
-            <div className={styles.playerActions}>{onPlayer ? <button type="button" className={styles.marker} data-selected={selected===p.name} aria-pressed={selected===p.name}
-            aria-label={p.name} title={p.name} onClick={()=>onPlayer(p.name)}>{content}</button> :
-            p.href ? <Link className={styles.marker} prefetch={false} href={p.href} aria-label={p.name} title={p.name}>{content}</Link> :
-            <span className={styles.marker} title={p.name}>{content}</span>}<PenaltyBadge player={p}/></div></li>;
-        })}</ul>)}
-    </div>}
+    {team.players.length === 0 ? <p className={styles.missing}>Starting line-up pending.</p> : <>
+      {note && <p className={styles.missing}>{note}</p>}
+      {rows.length > 0 && <div className={styles.field} data-pitch={layout} style={{"--pitch-rows":rows.length} as CSSProperties}>
+        <FieldLines/>
+        {rows.map((row,i) => <ul key={i} className={styles.row} aria-label={row.label || undefined}>
+          {row.players.map(p => <li key={p.name} className={styles.pinSingle}>
+            <PitchPlayerCell player={p} short={row.players.length > 3} selected={selected} onPlayer={onPlayer}/>
+          </li>)}</ul>)}
+      </div>}
+      {unknown.length > 0 && <div className={styles.unplaced} data-pitch="unplaced">
+        <p className={styles.missing}>Position not reported</p>
+        <ul className={styles.list}>{unknown.map(p => <li key={p.name} className={styles.pinSingle}>
+          <PitchPlayerCell player={p} short={false} selected={selected} onPlayer={onPlayer}/></li>)}</ul>
+      </div>}
+    </>}
   </article>;
 }

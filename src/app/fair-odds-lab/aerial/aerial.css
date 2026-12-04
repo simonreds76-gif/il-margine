@@ -56,6 +56,9 @@
 .aerial-fixture-control label { display: grid; gap: 8px; grid-column: 1; font-size: 12px; font-weight: 650; color: #c8d4dc; }
 .aerial-fixture-control select { font-size: 15px; font-weight: 600; }
 .aerial-fixture-count { grid-column: 1; margin: 0; font-size: 12px; }
+.aerial-fixture-count a, .aerial-routes a { color: #78e5ba; font-weight: 650; text-underline-offset: .2em; }
+.aerial-routes { margin: 12px 0 0; font-size: 13px; }
+.aerial-fixture-count a:focus-visible, .aerial-routes a:focus-visible { outline: 2px solid #ade7cc; outline-offset: 2px; border-radius: 4px; }
 .aerial-freshness { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; font-size: 12px; line-height: 1.7; }
 .aerial-freshness span { display: block; }
 

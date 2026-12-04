@@ -58,6 +58,12 @@
 .frv .our-fair dd {color:#7dd3fc;}
 .frv .figures [data-tone=positive] dd {color:#34d399;}
 .frv .figures [data-tone=negative] dd {color:#f87171;}
+.frv .figures .descriptive dd { color:#c4ccd6; font-weight:600; }
+.frv .figures dd a { color:var(--accent); font-size:.9rem; text-underline-offset:.2em; }
+.frv .penalty-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; margin-top:.8rem; }
+.frv .scope-empty { padding:.7rem .8rem; border-left:3px solid #f4d59c; background:#2a261866; border-radius:0 6px 6px 0; color:#e3e7ec; }
+.frv .stat-scope { align-items:flex-end; }
+@media(max-width:760px) { .frv .penalty-pair { grid-template-columns:minmax(0,1fr); } }
 .frv .rp-markets { margin:1rem 0; }
 .frv .compare { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
 .frv select { color:var(--ink); border:1px solid #465361; border-radius:6px; background:#1b232d; padding:.5rem; max-width:100%; font-size:.82rem; }

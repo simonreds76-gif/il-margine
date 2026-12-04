@@ -35,7 +35,7 @@ function ResultMark({ match }: { match: ResearchClubMatch }) {
 }
 function selectPlayer(slug: string) {
   const url = new URL(window.location.href);
-  url.searchParams.set("player", slug);
+  if (slug) url.searchParams.set("player", slug); else url.searchParams.delete("player");
   url.hash = "players";
   window.history.pushState(null, "", url);
 }
@@ -55,22 +55,24 @@ function PlayerForm({ players, venue, fixtureCount, catalog, competitionLabel, s
   }).filter(p => p.goals + p.assists > 0)
     .sort((a, b) => (b.goals + b.assists) - (a.goals + a.assists) || b.goals - a.goals || a.player.name.localeCompare(b.player.name))
     .slice(0, 3);
-  const chosen = options.find(({ player }) => player.slug === slug) ??
-    withForm[0] ?? options[0];
+  // Only a player named in the address is opened. Nobody is chosen on the reader's behalf.
+  const chosen = options.find(({ player }) => player.slug === slug);
   return <section id="players" className={styles.panel}>
     <div className={styles.sectionHead}><div><h2>Player stats</h2>
       <p>{competitionLabel} · {labels[venue]} · Player logs for {matchesWithPlayerLogs} of {fixtureCount} recorded club fixtures</p></div></div>
+    {options.length > 0 && <div className={styles.picker}><PlayerPicker caption="Choose a player" label="Choose a player" value={chosen?.player.slug ?? ""} onChange={selectPlayer}
+      options={[{value:"",name:"Choose a player"},...options.map(({player,rows}) => ({value:player.slug,name:player.name,image:player.image,detail:rows.length ? undefined : "No match log in "+competitionLabel}))]}/></div>}
+    {!chosen && options.length > 0 && <p className={styles.empty} aria-live="polite">Choose a player to open their {competitionLabel} record.</p>}
     {chosen ? <>
-      <div className={styles.picker}><PlayerPicker caption="Choose a player" label="Choose a player" value={chosen.player.slug} onChange={selectPlayer}
-        options={options.map(({player,rows}) => ({value:player.slug,name:player.name,image:player.image,detail:rows.length ? undefined : "No match log"}))}/></div>
       <div aria-live="polite" className={styles.playerIdentity}>
         {chosen.player.image && <Image unoptimized src={chosen.player.image} width={52} height={52} alt="" />}
         <div><h3>{chosen.player.name}</h3>
         <p>{[chosen.player.position, `${chosen.rows.length} recorded appearance${chosen.rows.length === 1 ? "" : "s"}`,
           `${chosen.rows.reduce((n, m) => n + m.minutes, 0)} min`].filter(Boolean).join(" · ")}</p></div>
       </div>
-      <PlayerEvidence matches={chosen.rows} position={chosen.player.position} />
-      <StatCatalog catalog={catalog} rows={chosen.rows} kind="player" keeper={chosen.player.position === "Goalkeeper"} />
+      {/* With no rows in this scope there is nothing to total; an empty record must not read as zeros. */}
+      {chosen.rows.length > 0 && <PlayerEvidence matches={chosen.rows} position={chosen.player.position} />}
+      {chosen.rows.length > 0 && <StatCatalog catalog={catalog} rows={chosen.rows} kind="player" keeper={chosen.player.position === "Goalkeeper"} />}
       {chosen.rows.length ? <>
         <h4 className={styles.logTitle}>Appearance log</h4>
         <p className={styles.tableHint}>Scroll sideways for more stats →</p>
@@ -92,15 +94,15 @@ function PlayerForm({ players, venue, fixtureCount, catalog, competitionLabel, s
             </div>
           </details>}
         <p className={styles.note}>Appearances shown are the available player logs. A dash marks an unavailable statistic.</p>
-      </> : <p className={styles.empty}>No player match log is available for {chosen.player.name} in this venue selection.</p>}
-      {contributors.length > 0 && <div className={styles.leaders}>
-        <h3>Goal contributors in recorded appearances</h3>
-        <div>{contributors.map(({ player, appearances, goals, assists }) => <button key={player.slug} type="button"
-          aria-pressed={chosen.player.slug === player.slug} onClick={() => {selectPlayer(player.slug); document.getElementById("players")?.scrollIntoView();}}>
-          <b>{player.name}</b><span>{goals}G · {assists}A · {appearances} {appearances === 1 ? "appearance" : "appearances"}</span>
-        </button>)}</div>
-      </div>}
-    </> : <p className={styles.empty}>A roster is unavailable for this club.</p>}
+      </> : <p className={styles.empty}>No recorded {competitionLabel} appearances for {chosen.player.name}{venue === "all" ? "" : " at this venue"}. Nothing from another competition is shown in its place.</p>}
+    </> : options.length === 0 && <p className={styles.empty}>A roster is unavailable for this club.</p>}
+    {contributors.length > 0 && <div className={styles.leaders}>
+      <h3>Goal contributors in recorded appearances</h3>
+      <div>{contributors.map(({ player, appearances, goals, assists }) => <button key={player.slug} type="button"
+        aria-pressed={chosen?.player.slug === player.slug} onClick={() => {selectPlayer(player.slug); document.getElementById("players")?.scrollIntoView();}}>
+        <b>{player.name}</b><span>{goals}G · {assists}A · {appearances} {appearances === 1 ? "appearance" : "appearances"}</span>
+      </button>)}</div>
+    </div>}
   </section>;
 }
 
@@ -137,20 +139,21 @@ function ClubBody({ clubName, league, matches, cupMatches, players, clubMetrics,
   const [venue, setVenue] = useState<Venue>("all");
   const [showAll, setShowAll] = useState(false);
   const cupNames = [...new Set(cupMatches.map(m => m.competition))].sort();
-  const defaultCompetition = cupNames.length ? "all" : league;
-  const competition = competitionQuery === league || competitionQuery === "all" || cupNames.includes(competitionQuery) ? competitionQuery : defaultCompetition;
+  // A club on its own opens on its domestic league. All covered competitions is an opt-in, and a cup named
+  // in the address is honoured even when we hold no cup rows, so it is never answered with league data.
+  const defaultCompetition = league;
+  const competition = competitionQuery === "all" || cupNames.includes(competitionQuery) ? competitionQuery
+    : competitionQuery && competitionQuery !== league ? competitionQuery : defaultCompetition;
   const competitionLabel = competition === "all" ? "All covered competitions" : competition;
+  const pickerCups = cupNames.includes(competition) || competition === league || competition === "all" ? cupNames : [...cupNames, competition].sort();
   const rows = newestFirst(competitionRows(matches,cupMatches,competition,league).filter(m => venue === "all" || m.venue === venue));
+  // The player named in the address stays selected in every scope; an empty scope says so instead of switching player.
   const roster = players.map(p => ({...p, matches: competitionRows(p.matches,p.cupMatches,competition,league)}))
-    .filter(p => competition === league ? p.domestic : (competition === "all" || p.matches.length > 0));
+    .filter(p => p.slug === playerSlug || (competition === league ? p.domestic : (competition === "all" || p.matches.length > 0)));
   function changeCompetition(next: string) {
     const url = new URL(window.location.href);
     if (next === defaultCompetition) url.searchParams.delete("competition");
     else url.searchParams.set("competition", next);
-    const selected = players.find(p => p.slug === playerSlug);
-    if (selected && (next === league ? !selected.domestic : next !== "all" && !selected.cupMatches.some(m => m.competition === next))) {
-      url.searchParams.delete("player");
-    }
     window.history.pushState(null, "", url);
     setShowAll(false);
   }
@@ -174,8 +177,8 @@ function ClubBody({ clubName, league, matches, cupMatches, players, clubMetrics,
       <div className={styles.sectionHead}>
         <div><h2>Club form</h2><p aria-live="polite">{rows.length} recorded {rows.length === 1 ? "match" : "matches"}
           {rows.length > 0 && <> · {dateLabel(rows[rows.length - 1].date)} – {dateLabel(rows[0].date)}</>}</p></div>
-        <div className={styles.scopeControls}>{cupNames.length > 0 && <CompetitionPicker label="Competition" league={league}
-          leagueValue={league} cups={cupNames} value={competition} onChange={changeCompetition} />}
+        <div className={styles.scopeControls}>{pickerCups.length > 0 && <CompetitionPicker label="Competition" league={league}
+          leagueValue={league} cups={pickerCups} value={competition} onChange={changeCompetition} />}
         <div><span className={styles.venueCaption}>Venue</span><div className={styles.switcher} role="group" aria-label="Filter club and player records by venue">
           {(Object.keys(labels) as Venue[]).map(v => <button key={v} type="button" aria-pressed={venue === v} onClick={() => setVenue(v)}>{labels[v]}</button>)}
         </div></div></div>

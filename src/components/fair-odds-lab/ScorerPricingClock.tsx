@@ -8,14 +8,16 @@ import type { ComparisonTime } from "./scorer-comparison";
 const Clock = createContext<ComparisonTime | null>(null);
 export const useScorerClock = () => useContext(Clock);
 
-export function ScorerPricingClock({ kickoff, changed, asOf, boardAt, boardUrl, children }: {
+export function ScorerPricingClock({ kickoff, changed, asOf, boardAt, boardUrl, refresh: polls = true, children }: {
   kickoff: string; changed: string | null; asOf: number; boardAt: string | null; boardUrl: string; children: ReactNode;
+  /** The daily board already polls the same public snapshot; it turns this second poll off. */
+  refresh?: boolean;
 }) {
   const [now, setNow] = useState(asOf);
   const router = useRouter();
   useEffect(() => {
     const start = Date.parse(kickoff);
-    if (!Number.isFinite(start) || start + 15 * 60_000 <= Date.now()) return;
+    if (!polls || !Number.isFinite(start) || start + 15 * 60_000 <= Date.now()) return;
     const controller = new AbortController();
     let busy = false, checked = 0;
     const refresh = async () => {
@@ -42,7 +44,7 @@ export function ScorerPricingClock({ kickoff, changed, asOf, boardAt, boardUrl, 
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("pageshow", refresh);
     };
-  }, [boardAt, boardUrl, kickoff, router]);
+  }, [boardAt, boardUrl, kickoff, router, polls]);
   useEffect(() => {
     const tick = () => setNow(Date.now());
     const first = window.setTimeout(tick, 0);

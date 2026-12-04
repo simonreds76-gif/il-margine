@@ -12,12 +12,12 @@ export const revalidate = 300;
 
 export default async function FixtureResearchPage({params, searchParams}: {
   params: Promise<{fixture: string}>;
-  searchParams: Promise<{side?: string; player?: string}>;
+  searchParams: Promise<{side?: string; player?: string; competition?: string}>;
 }) {
   const [{fixture}, query] = await Promise.all([params, searchParams]);
   const data = await getFixtureResearch(fixture);
   if (!data) notFound();
   return <><ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt} boardAt={data.boardAt} boardUrl={labBoardUrl()}>
-    <FixtureResearchView key={JSON.stringify(data.teams.map(team=>team.players.map(player=>player.name)))} data={data} catalog={researchMetricCatalog} initialSide={query.side === "1" ? 1 : 0} initialPlayer={query.player}/>
+    <FixtureResearchView key={JSON.stringify(data.teams.map(team=>team.players.map(player=>player.name)))} data={data} catalog={researchMetricCatalog} initialSide={query.side === "1" ? 1 : 0} initialPlayer={query.player} initialCompetition={query.competition}/>
   </ScorerPricingClock><Footer/></>;
 }

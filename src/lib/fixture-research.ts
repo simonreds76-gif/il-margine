@@ -15,7 +15,8 @@ import confirmedLeagueXIs from "@/data/football-confirmed-league-lineups.json";
 import { anytimePrices, ukFootballBookLogo } from "./football-uk-prices";
 import { fixtureScorerPrices } from "./fixture-scorer-prices";
 import { exactScorerForecast, liveScorerForecast, newestScorerForecast } from "./fixture-scorer-model";
-import { lineupPenalty, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
+import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
+import { publishedSignals, signalFor } from "./lab-published-signals";
 
 const savedBoard: DailyBoard | null = isDailyBoard(archive) ? archive : null;
 
@@ -61,12 +62,18 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
   const kickoff = Date.parse(fixture.kickoffUtc);
   const tactics = tacticalLineups(fixture);
   const lineupChangedAt = tacticalChangeTime(fixture,tactics);
-  const [scorerPrices,guides,records] = await Promise.all([
-    fixtureScorerPrices(fixture), readPitchPenaltyGuides(), Promise.all(fixture.teams.map(team => {
+  const [scorerPrices,guides,records,directory,signals] = await Promise.all([
+    // An unreadable guide yields no taker, which withholds the forecast below rather than failing the page.
+    fixtureScorerPrices(fixture), readPitchPenaltyGuides().catch(() => []), Promise.all(fixture.teams.map(team => {
       const slug = researchClubSlug(fixture.league,team.name);
       return slug ? publishedClub(slug) : null;
-    })),
+    })), readPenaltyDirectory(), publishedSignals(),
   ]);
+  const nameKeys = fixture.teams.flatMap(t => t.players.map(p => researchNameKey(p.name)));
+  // Statistics open on the competition being played. A cup tie is never answered with league data.
+  const domestic = records.map(r => r?.club?.league).find(Boolean) ?? null;
+  const scope = !domestic || researchNameKey(domestic) === researchNameKey(fixture.competition) ||
+    researchClubSlug(fixture.competition, fixture.teams[0].name) ? "league" : fixture.competition;
   const squads = fixture.teams.map((team, side) => {
       const club = records[side]?.club ?? null;
       const clubSlug = club?.slug;
@@ -102,6 +109,8 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
         layout: sheet?.layout ?? (team.formation ? "shape" : "unknown"),
         statsAt:records[side]?.asOf ?? researchSnapshot.asOf,
         status, observedAt: sheet?.observedAt ?? fixture.lineupObservedAt,
+        league: club?.league ?? fixture.competition, substitutes: team.substitutes ?? [],
+        penalty: penaltyContext(directory, club, status === "pending" ? [] : players, kickoff, guide),
         form: club?.matches.filter(m => Date.parse(m.date) < kickoff).slice(0,5).reverse().map(m => ({
           result: m.gf === m.ga ? "D" : m.gf > m.ga ? "W" : "L", opponent: m.opponent,
           score: m.gf + "–" + m.ga, date: m.date,
@@ -135,6 +144,10 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
           const latestLeagueAppearance = latestPlayedLeagueDate(leagueMatches, Math.min(now, kickoff));
           return {
             name: player.name, role: player.role || profile?.position || null, row: player.row, slot: player.slot,
+            // Display only: the reported formation line when no row/slot pair exists. Never part of the forecast match.
+            line: boardPlayer && Number.isInteger(boardPlayer.lineIndex) ? boardPlayer.lineIndex! : null,
+            signal: boardPlayer && nameKeys.filter(k => k === researchNameKey(boardPlayer.name)).length === 1
+              ? signalFor(signals.rows, fixture.league, fixture.kickoffUtc, boardPlayer.name) : null,
             number: player.number ?? boardPlayer?.number ?? null, image: identityUnconfirmed ? null : localFootballPortrait(lookupName, [team.name])?.src ?? null,
             expectedMinutes: model?.minutes ?? null, penalty: guide ? guide.name === player.name : null,
             penaltyGuideHref: guide?.name === player.name ? guide.href : null,
@@ -156,7 +169,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
   const status: BoardFixture["lineupStatus"] = teams.every(t => t.status === "confirmed") ? "confirmed"
     : teams.some(t => t.status === "pending") ? "pending" : "expected";
   return {
-    competition: fixture.competition, kickoff: fixture.kickoffUtc, season: researchSnapshot.season,
+    competition: fixture.competition, kickoff: fixture.kickoffUtc, season: researchSnapshot.season, scope,
     assessedAt: Date.now(), lineupChangedAt,
     status, lineupAt, boardAt: snapshot.generatedAt, statsAt: researchSnapshot.asOf,
     archived: archived || Date.now() >= kickoff, teams,

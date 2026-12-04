@@ -5,16 +5,12 @@ import type { Metadata } from "next";
 import RelatedLinks from "@/components/RelatedLinks";
 import { DailyPitchBoard } from "@/components/fair-odds-lab/DailyPitchBoard";
 import { emptyBoard, isDailyBoard } from "@/components/fair-odds-lab/daily-board-data";
-import { LabHitsSection } from "@/components/fair-odds-lab/LabHitsSection";
+import { LabHitsSection, type HitsRecord } from "@/components/fair-odds-lab/LabHitsSection";
 import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-artifact";
+import { buildLabBoardView } from "@/lib/lab-board-view";
 import { BASE_URL } from "@/lib/config";
-import { anytimeMarket, anytimePrices } from "@/lib/football-uk-prices";
-import { fixtureScorerPrices } from "@/lib/fixture-scorer-prices";
-import { publishedClub } from "@/lib/published-football-research";
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
-import { latestPlayedLeagueDate, researchPlayer } from "@/lib/football-research";
-import { researchClubSlug } from "@/lib/football-research-links";
 
 export const metadata: Metadata = {
   title: "Goalscorer Fair Odds Lab: Lineups & Prices",
@@ -23,7 +19,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Goalscorer Fair Odds Lab | Il Margine", url: `${BASE_URL}/fair-odds-lab`, type: "website" },
 };
 export const revalidate = 300;
-type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; best_odds: number; fair_odds: number;
+type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; kickoff?: string; settled_at?: string; best_odds: number; fair_odds: number;
   league?: string; competition?: string; team?: string; best_bookmaker?: string; goals_scored: number; super_sub_win?: boolean; super_sub_replacement?: string; super_sub_replacement_goals?: number };
 
 async function readClock() { return Date.now(); }
@@ -31,6 +27,18 @@ async function readClock() { return Date.now(); }
 function highlightPortrait(h: Highlight) {
   const saved = localFootballPortrait(h.player, h.team ? [h.team] : h.match.split(/\s+v(?:s)?\.?\s+/i));
   return saved?.src ?? (savedFootballPhoto(h.player_photo_url) ? h.player_photo_url : undefined);
+}
+
+const count = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;
+const text = (value: unknown) => typeof value === "string" && value ? value : null;
+
+/** Reconciliation counts are shown only when the publisher supplied a complete, self-consistent set. */
+function hitsRecord(raw: unknown): HitsRecord | null {
+  const r = raw && typeof raw === "object" ? raw as Record<string, unknown> : null;
+  if (!r || !count(r.settled) || !count(r.positive_ev_settled) || !count(r.positive_ev_won) || !count(r.super_sub_wins) ||
+      r.positive_ev_won > r.positive_ev_settled || r.positive_ev_settled > r.settled || r.super_sub_wins > r.positive_ev_won) return null;
+  return { settled: r.settled, positiveEvSettled: r.positive_ev_settled, positiveEvWon: r.positive_ev_won, superSubWins: r.super_sub_wins,
+    firstDate: text(r.first_settled_date), lastDate: text(r.last_settled_date), lastSettledAt: text(r.last_settled_at) };
 }
 
 export default async function FairOddsLabPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -42,39 +50,22 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     preview ? fs.readFile(path.join(process.cwd(), "tests/fixtures/lab-daily-board.json"), "utf8").then(JSON.parse).catch(() => null) : readLabArtifact(boardUrl),
     readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
   ]);
-  const source = isDailyBoard(raw) ? raw : emptyBoard;
-  const roster = new Set(source.fixtures.flatMap(f => f.teams.map(team => researchClubSlug(f.league,team.name))).filter((s):s is string => !!s));
-  const clubs = new Map(await Promise.all([...roster].map(async slug => [slug,await publishedClub(slug)] as const)));
-  const board = { ...source, fixtures: await Promise.all(source.fixtures.map(async f => {
-    const readOdds = await fixtureScorerPrices(f);
-    return { ...f, teams: f.teams.map((team,side) => {
-    const slug = researchClubSlug(f.league,team.name);
-    const record = slug ? clubs.get(slug) : null;
-    const club = record?.club;
-    return {...team,players:team.players.map(p => {
-      const profile = club ? researchPlayer(club,p.name) : null;
-      const offers = readOdds(side,profile?.slug);
-      if (p.bookmakerOdds && p.priceCapturedAt) offers.push({
-        market:anytimeMarket, side:"To score", line:null, bookmaker:"Bet365", decimal:p.bookmakerOdds,
-        capturedAt:p.priceCapturedAt,kickoff:f.kickoffUtc,fixture:f.teams.map(t=>t.name).join(" v "),
-      });
-      const date = latestPlayedLeagueDate(profile?.matches ?? [],Math.min(asOf,Date.parse(f.kickoffUtc)));
-      const savedPhoto = localFootballPortrait(p.name,[team.name])?.src;
-      return {...p,atgPrices:anytimePrices(offers),latestLeagueAppearance:date ?? p.latestLeagueAppearance,historyVerifiedAt:record?.verifiedThrough ?? null,
-        photoUrl:savedPhoto ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl : null)};
-    })};
-    })};
-  })) };
-  const highlights: Highlight[] = highlightsRaw && typeof highlightsRaw === "object" && "highlights" in highlightsRaw && Array.isArray(highlightsRaw.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
-    h && typeof h.player === "string" && typeof h.match === "string" && Number.isFinite(h.best_odds) && h.best_odds > 1 &&
-    Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&
-    (h.super_sub_win ? h.best_bookmaker?.toLowerCase().replace(/[^a-z0-9]/g, "") === "bet365" && !!h.super_sub_replacement?.trim() && (h.super_sub_replacement_goals ?? 0) > 0 : h.goals_scored > 0)).slice(0, 6) : [];
+  const board = await buildLabBoardView(isDailyBoard(raw) ? raw : emptyBoard, asOf);
+  const payload = highlightsRaw && typeof highlightsRaw === "object" ? highlightsRaw as Record<string, unknown> : {};
+  // A winner is a settled call whose recorded price was above our fair at the time. Super Sub wins need the
+  // Bet365 price and a named replacement who scored; the original player is still the call.
+  const order = (h: Highlight) => `${h.kickoff || h.date}|${h.settled_at ?? ""}`;
+  const highlights: Highlight[] = Array.isArray(payload.highlights) ? payload.highlights.filter((h: Highlight) =>
+    h && typeof h.id === "string" && typeof h.player === "string" && typeof h.match === "string" && typeof h.date === "string" &&
+    Number.isFinite(h.best_odds) && h.best_odds > 1 && Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&
+    (h.super_sub_win ? h.best_bookmaker?.toLowerCase().replace(/[^a-z0-9]/g, "") === "bet365" && !!h.super_sub_replacement?.trim() && (h.super_sub_replacement_goals ?? 0) > 0 : h.goals_scored > 0))
+    .sort((a: Highlight, b: Highlight) => order(b).localeCompare(order(a))).slice(0, 6) : [];
   const structured = { "@context": "https://schema.org", "@type": "WebPage", name: "Goalscorer Fair Odds Lab", url: `${BASE_URL}/fair-odds-lab` };
   return <><main className="min-h-screen bg-[#0f1117] text-slate-100">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
-    <DailyPitchBoard initial={board} boardUrl={boardUrl} asOf={asOf} preview={preview} highlights={
-      <LabHitsSection highlights={highlights.map(h => ({
-        id: h.id, player: h.player, playerPhotoUrl: highlightPortrait(h), match: h.match, date: h.date, team: h.team, league: h.league,
+    <DailyPitchBoard board={board} boardUrl={boardUrl} asOf={asOf} preview={preview} hits={
+      <LabHitsSection record={hitsRecord(payload.reconciliation)} publishedAt={text(payload.generated_at)} highlights={highlights.map(h => ({
+        id: h.id, player: h.player, playerPhotoUrl: highlightPortrait(h), match: h.match, date: h.date, kickoff: h.kickoff, team: h.team, league: h.league,
         competition: h.competition || "Goalscorer", bestBookmaker: h.best_bookmaker || "Bet365",
         bestOdds: h.best_odds, fairOdds: h.fair_odds, goalsScored: h.goals_scored,
         superSubWin: h.super_sub_win, superSubReplacement: h.super_sub_replacement, superSubReplacementGoals: h.super_sub_replacement_goals,
@@ -83,11 +74,11 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
       }))} />
     } />
     <div className="site-container pb-10">
-      <RelatedLinks title="Put the price in context." links={[
-        { href: "/resources/fair-odds-lab-explained", title: "How fair odds work", description: "Understand the estimate and compare the same market.", icon: "price" },
-        { href: "/fair-odds-lab/aerial", title: "Air Control", description: "Explore height, aerial profiles and delivery." },
-        { href: "/penalty-takers", title: "Penalty taker intelligence", description: "Check first choices, deputies and the evidence." },
-        { href: "/tools", title: "All betting tools", description: "Explore research, pricing and staking tools." },
+      <RelatedLinks title="More football research" links={[
+        { href: "/penalty-takers", title: "Penalty takers", description: "First choices, deputies and the evidence for every club." },
+        { href: "/football-atlas/fixtures", title: "Football Matchday", description: "Club and manager head-to-heads for the coming fixtures." },
+        { href: "/fair-odds-lab/aerial", title: "Air Control", description: "Line-up height, aerial duels and delivery." },
+        { href: "/resources/fair-odds-lab-explained", title: "How fair odds work", description: "What the estimate is, and what it is not.", icon: "price" },
       ]} />
     </div>
   </main><Footer /></>;

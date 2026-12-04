@@ -6,10 +6,15 @@ export const snapshotMaxAge = 90 * 60_000;
 export const reviewEvPercent = 50;
 
 export type ScorerOdds = { decimal: number; bookmaker: string; capturedAt: string };
+/** A row of the signal publication, matched to this exact fixture and player. Never derived from a price gap. */
+export type PublishedSignal = { bookmaker: string; decimal: number; fair: number; issuedAt: string };
 export type ScorerProfile = {
   fair?: number | null; fairAt?: string | null; fairSnapshotAt?: string | null;
   limited?: boolean; inputThrough?: string | null; latestLeagueAppearance?: string | null;
   historyVerifiedAt?: string | null; fairStatus?: string; atg?: ScorerOdds | null; atgPrices?: ScorerOdds[];
+  /** A reason the forecast cannot support a comparison, e.g. a penalty assumption the published guide contradicts. */
+  heldReason?: string | null;
+  signal?: PublishedSignal | null;
 };
 export type ComparisonTime = { now: number; kickoff: number; changed: number };
 
@@ -71,11 +76,32 @@ export function scorerComparison(player: ScorerProfile, time: ComparisonTime, si
   else if (player.limited) reason = "Limited player history";
   else if (recordedFair !== null && !matchesLineup) reason = "Awaiting a forecast for this XI";
   else if (fair === null) reason = player.fairStatus || "No model price for this XI";
+  else if (player.heldReason) reason = player.heldReason;
   else if (!quote) reason = "No recorded UK odds";
   else if (!fresh) reason = "Bookmaker odds need rechecking";
   else if (!snapshotCurrent) reason = "Model needs updating";
   const edge = !reason && quote && fair !== null ? scorerEdge(1 / fair, quote.decimal) : null;
-  return { quote, fair, displayFair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh) };
+  // Arithmetic only: the two displayed numbers, whether or not they are a valid current comparison.
+  const priceGap = quote && displayFair !== null ? priceGapPercent(quote.decimal, displayFair) : null;
+  return { quote, fair, displayFair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh), priceGap };
+}
+
+/** (decimal bookmaker odds / our fair odds - 1) × 100. Identical to scorerEdge(1 / fair, decimal).ev. */
+export function priceGapPercent(decimal: number, fair: number) {
+  return 100 * (decimal / fair - 1);
+}
+
+/**
+ * Three different things, never merged:
+ *  - "comparison": every timing and coverage check passed, so the EV is a valid current comparison;
+ *  - "descriptive": both numbers exist but a check is held, so only the arithmetic gap can be described;
+ *  - "none": one of the two numbers is missing.
+ * A published signal is separate evidence carried on the profile; it is never inferred here.
+ */
+export function scorerVerdict(result: ReturnType<typeof scorerComparison>) {
+  if (result.edge) return { tier: "comparison" as const, ev: result.edge.ev, gap: result.priceGap, reason: "" };
+  if (result.priceGap !== null) return { tier: "descriptive" as const, ev: null, gap: result.priceGap, reason: result.reason };
+  return { tier: "none" as const, ev: null, gap: null, reason: result.reason };
 }
 
 export function signedMetric(value: number, unit: "%" | " pp") {

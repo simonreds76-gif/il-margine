@@ -4,7 +4,9 @@ export type Player = { id:string;name:string;role:string;height_cm:number|null;h
 export type Delivery = {corners:{average:number|null;matches:number};crosses:{average:number|null;matches:number}};
 export type Team = {id:string;name:string;formation:string;players:Player[];height:{known:number;total:number;mean_cm:number|null;tallest_three_mean_cm:number|null;at_least_185:number|null};histories:Record<WindowKey,Delivery>};
 export type Fixture = {id:string;competition:string;kickoff:string;source_url:string;state:'pending'|'stale'|'expected'|'confirmed';observed_at:string|null;valid_until:string;teams:Team[]};
-export type Board = {schema_version:1;version:string;generated_at:string;calendar_observed_at:string;history_through:string;history_matches:number;seasons:string[];fixtures:Fixture[]};
+/** A Fair Odds Lab fixture, reduced to what Air Control needs to join it: kick-off, both clubs' name keys and the line-up state. */
+export type LabLink = {kickoff:string;href:string;status:'pending'|'expected'|'confirmed';named:boolean;observedAt:string|null;names:string[];keys:string[][]};
+export type Board ={schema_version:1;version:string;generated_at:string;calendar_observed_at:string;history_through:string;history_matches:number;seasons:string[];fixtures:Fixture[]};
 export function isBoard(value:unknown): value is Board {
   if (!value || typeof value !== 'object') return false;
   const b=value as Board;

@@ -134,6 +134,55 @@
  .pitchOdds {font-size:10px;}
  .bookLine b {font-size:13px;}
 }
+/* Stacked player token, shared by every pitch: bookmaker price / portrait / name / our fair / signed EV.
+   No boxes or dashed borders around a price; the focus ring is the only outline. */
+.pitchKey {list-style:none;margin:4px 0;padding:0;}
+.pitchKey li {display:inline;}
+.pitchKey i {width:auto;min-width:14px;padding:0 3px;border-radius:8px;font-style:normal;}
+.evKey {color:#34d399;font-weight:700;}
+.atg {min-height:24px;border-radius:4px;color:inherit;font:inherit;}
+.bookLine {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:20px;max-width:100%;white-space:nowrap;font:700 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.bookLine b {font-size:14px;line-height:1;color:#fff;}
+.bookText {font-size:10px;font-weight:600;color:#d7e2de;}
+.noPrice {font:500 10px/1.2 system-ui,sans-serif;color:#a9bab3;}
+.below {display:grid;justify-items:center;gap:1px;max-width:100%;min-height:27px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.fairLine {display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 3px;max-width:100%;font:500 11px/1.15 system-ui,sans-serif;color:#7dd3fc;white-space:normal;}
+.fairLine span {white-space:nowrap;}
+.fairLine b {font-weight:700;font-size:12px;}
+.evLine {font:700 11px/1.15 system-ui,sans-serif;color:#d5dfdb;}
+.evLine[data-tone=positive] {color:#34d399;}
+.evLine[data-tone=negative] {color:#fca5a5;}
+.placed {gap:3px;}
+.pinSingle {gap:3px;}
+.playerActions .penalty {width:auto;min-width:18px;padding:0 3px;border-radius:9px;}
+.penalty small {font-size:9px;font-weight:800;margin-left:1px;}
+.priceFigures .descriptive dt,.priceFigures .descriptive dd {color:#b9c6c1;font-weight:500;}
+.unplaced {padding:0 0 8px;border-top:1px solid #36444c;}
+.pen {padding:10px 12px;border:1px solid #303641;border-radius:10px;background:#1d222c;color:#f2f4f7;font-size:12px;line-height:1.5;}
+.pen h4 {margin:0 0 6px;font-size:12px;font-weight:700;}
+.pen ol {list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px;}
+.pen li {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
+.pen li span {min-width:84px;color:#aab2be;font-size:11px;}
+.pen li em {font-style:normal;font-size:11px;font-weight:650;color:#aab2be;}
+.pen li[data-in=true] em {color:#78e5ba;}
+.pen p {margin:0 0 6px;color:#cbd3dc;}
+.pen a {color:#78e5ba;font-weight:650;text-underline-offset:.2em;}
+.pen a:focus-visible {outline:2px solid #ade7cc;outline-offset:2px;border-radius:4px;}
+.list .pinSingle {padding:8px 2px;}
+.field:has(.atg),.board[data-compact=true] .field:has(.atg) {min-height:calc(var(--pitch-rows) * 156px);aspect-ratio:auto;}
+.field:not(:has(.atg)) {min-height:calc(var(--pitch-rows) * 96px);aspect-ratio:auto;}
+.sharedField:has(.atg) {min-height:max(600px,calc(var(--widest-rank) * 166px));}
+@media(max-width:760px) {
+ .sharedField:has(.atg) {min-height:calc(var(--depth-steps) * 348px);}
+ .bookLine {font-size:12px;gap:3px;}
+ .bookLine b {font-size:13px;}
+ .bookMark {width:20px;height:15px;}
+ .bookMark[data-brand=Bet365] {width:24px;}
+ .fairLine {font-size:10px;}
+ .fairLine b {font-size:11px;}
+ .evLine {font-size:10px;}
+ .row li {max-width:25%;}
+}
 @media(max-width:700px) {
  .field {aspect-ratio:auto; min-height:350px;}
  .board[data-compact=true] .field {width:100%;min-height:calc(var(--pitch-rows) * 82px);aspect-ratio:auto;}

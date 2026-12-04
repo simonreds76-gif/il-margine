@@ -13,7 +13,20 @@ export type BoardTeam = { name: string; formation: string; players: BoardPlayer[
 export type BoardFixture = { id: string; league: string; competition: string; date: string; kickoffUtc: string;
   lineupStatus: "expected" | "confirmed" | "pending"; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: BoardTeam[] };
 export type DailyBoard = { schemaVersion: number; generatedAt: string | null; fixtures: BoardFixture[]; leaguesCovered: string[] };
-export const emptyBoard: DailyBoard = { schemaVersion: 1, generatedAt: null, fixtures: [], leaguesCovered: [] };
+
+/** The reader's view of the board: the same player shape, pricing contract and penalty context as the fixture page. */
+export type LabPlayerForm = { appearances: number; goals: number | null; shots: number | null; onTarget: number | null };
+export type LabPlayer = import("./TacticalPitch").PitchPlayer & { id: string; expectedMinutes: number | null; form: LabPlayerForm | null };
+export type LabTeam = Omit<import("./TacticalPitch").PitchSide, "players"> & {
+  players: LabPlayer[]; substitutes: string[]; complete: boolean; clubHref: string | null;
+  penalty: import("./penalty-context").PenaltyContext;
+};
+export type LabFixture = {
+  id: string; href: string; league: string; competition: string; date: string; kickoffUtc: string;
+  lineupStatus: BoardFixture["lineupStatus"]; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: LabTeam[];
+};
+export type LabBoardView = { generatedAt: string | null; signalsIssuedAt: string | null; fixtures: LabFixture[] };
+export const emptyBoard: DailyBoard ={ schemaVersion: 1, generatedAt: null, fixtures: [], leaguesCovered: [] };
 export function isDailyBoard(value: unknown): value is DailyBoard {
   if (!value || typeof value !== "object") return false;
   const b = value as DailyBoard;
