@@ -1,9 +1,82 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T10:39:09.992842+00:00",
+  "generated_at": "2026-12-04T10:57:25.904884+00:00",
   "league": "epl",
-  "row_count": 3,
+  "row_count": 4,
   "rows": [
+    {
+      "date": "2026-12-02",
+      "league": "epl",
+      "review_source": "verified_match_report",
+      "match": "Hull City vs Nottingham Forest",
+      "team": "Hull City",
+      "opponent": "Nottingham Forest",
+      "actual_taker": "Oliver McBurnie",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "45",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Matt Crooks",
+      "secondary_pre_match": "Oli McBurnie",
+      "tertiary_pre_match": "David Akintola",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "ranked_taker_bypassed_on_pitch",
+      "review_priority": "high",
+      "editorial_note": "Oliver McBurnie took 1 penalty attempt and scored for Hull City vs Nottingham Forest. Primary pre-match: Matt Crooks (unknown). Secondary pre-match: Oli McBurnie (unknown). A ranked backup took the penalty with a higher-ranked taker confirmed on the pitch.",
+      "context_generated_at": "2026-10-18T09:33:08.668Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "Yes - started, off 70'",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|epl|17991868012568183536|400102213475253809",
+          "source_event_id": "400102213475253809",
+          "match_id": "17991868012568183536",
+          "source_url": "",
+          "observed_at": "2026-12-04T10:57:28+00:00",
+          "event_date": "2026-12-02",
+          "season": "2026/27",
+          "team": "Hull City",
+          "taker": "Oliver McBurnie",
+          "primary": "Matt Crooks",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Matt Crooks",
+            "minute": 45,
+            "added_time": 10,
+            "method": "completed_lineup_timeline",
+            "player_id": "153613",
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 70,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 45,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Hull City vs Nottingham Forest",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-11-29",
       "league": "epl",
@@ -240,6 +313,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261202"
+    ]
   }
 }
