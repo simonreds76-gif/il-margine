@@ -17,6 +17,7 @@ logic in the pricing pipeline.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import sys
 import os
 import csv
@@ -220,6 +221,19 @@ def _build_starter_entries(players: List[dict], team_name: str, roster_by_team: 
         }
     )
 
+    def reported_roles(rows):
+        # Keep a private, scoped identity and only the position supplied by a verified XI.
+        for row, player in zip(rows, players):
+            group = {"D": "DEF", "M": "MID", "F": "FW"}.get(player.get("position"), "")
+            if not group or type(player.get("id")) is not int or player["id"] <= 0:
+                continue
+            if not row["role_group"]:
+                row["role_group"] = group
+            material = json.dumps([team_key_func(team_name), player["id"], player["name"]],
+                                  ensure_ascii=False).encode("utf-8")
+            row["lineup_player_key"] = hashlib.sha256(material).hexdigest()[:24]
+        return rows
+
     outfield_players = players[1:]
     outfield_names = resolved_names[1:]
     line_sizes = _parse_formation_lines(formation, len(players))
@@ -236,7 +250,7 @@ def _build_starter_entries(players: List[dict], team_name: str, roster_by_team: 
                     "position_id": raw_player.get("positionId", ""),
                 }
             )
-        return entries
+        return reported_roles(entries)
 
     cursor = 0
     for line_index, line_size in enumerate(line_sizes):
@@ -260,7 +274,7 @@ def _build_starter_entries(players: List[dict], team_name: str, roster_by_team: 
             )
             cursor += 1
 
-    return entries
+    return reported_roles(entries)
 
 
 def fetch_confirmed_lineups(date_str: str, league_id: int, roster_by_team: Dict[str, List[str]], team_key_func) -> tuple[List[dict], dict]:

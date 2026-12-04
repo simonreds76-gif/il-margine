@@ -1,11 +1,17 @@
 name: Goalscorer calendar regression
 on:
+  workflow_dispatch:
   pull_request:
     branches: [golden-with-speed-insights]
     paths:
       - scripts/goalscorer-live-hosted.py
       - scripts/goalscorer-live-schedule.py
       - scripts/tests/test_goalscorer_lineup_resilience.py
+      - scripts/goalscorer-live-compare.py
+      - scripts/fair_odds_board.py
+      - scripts/fotmob-fetch-lineups.py
+      - scripts/tests/test_goalscorer_roster_population.py
+      - scripts/tests/test_goalscorer_lineup_contract.py
       - .github/workflows/goalscorer-calendar-regression.yml
 permissions:
   contents: read
@@ -17,14 +23,12 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            scripts/goalscorer-live-hosted.py
-            scripts/goalscorer-live-schedule.py
-            scripts/settlement_utils.py
-            scripts/tests/test_goalscorer_lineup_resilience.py
+          sparse-checkout: scripts
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
       - run: python -m pip install requests
-      - run: python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_resilience.py
+      - run: |
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_resilience.py
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_contract.py
+          python -B -m unittest discover -s scripts/tests -p test_goalscorer_roster_population.py

@@ -24,6 +24,23 @@ class LineupContractTests(unittest.TestCase):
                     lineup_type=kind, home_status="FotMob Expected XI", away_status="FotMob Expected XI",
                     home_players=[f"Home {i}" for i in range(11)], away_players=[f"Away {i}" for i in range(11)])
 
+    def test_verified_roles_survive_an_unknown_formation(self):
+        raw = [dict(name="Keeper", id=10, position="G"),
+               dict(name="Defender", id=11, position="D"),
+               dict(name="Midfielder", id=12, position="M"),
+               dict(name="Forward", id=13, position="F"),
+               dict(name="Unknown", id=14, position="?")]
+        rows = FETCH["_build_starter_entries"](raw, "Club", {}, str.lower, "")
+        self.assertEqual([r["role_group"] for r in rows], ["GK", "DEF", "MID", "FW", ""])
+        self.assertEqual([r["line_index"] for r in rows], [-1] * 5)
+        self.assertTrue(all(r["formation"] == "" for r in rows))
+        keys = {r["lineup_player_key"] for r in rows[1:4]}
+        self.assertEqual(len(keys), 3)
+        self.assertTrue(all(len(key) == 24 for key in keys))
+        self.assertNotIn("lineup_player_key", rows[-1])
+        with_shape = FETCH["_build_starter_entries"](raw, "Club", {}, str.lower, "1-2-1")
+        self.assertEqual(with_shape[1]["lineup_player_key"], rows[1]["lineup_player_key"])
+
     def test_fetcher_pending_fixture_passes_real_validator(self):
         fetch = FETCH["fetch_confirmed_lineups"]
         match = dict(id=123, home={"name": "Arsenal"}, away={"name": "Chelsea"},

@@ -45,7 +45,7 @@ class RosterIntegrationTests(unittest.TestCase):
         if duplicate: fixture['home_players'][-1]=fixture['home_players'][1]
         if new_starter:
             fixture['home_players'][-1]='Unresolved New Signing'
-            fixture['home_starters'].append(dict(name='Unresolved New Signing',player_id='999998',role_group=starter_role))
+            fixture['home_starters'].append(dict(name='Unresolved New Signing',lineup_player_key='a2a9cf6502c04b66ae34eb45',role_group=starter_role))
         odds=[dict(captured_at='2026-08-10T12:00:00Z',match_date='2026-08-10',
                    bookmaker='Bet365',competition='Premier League',home_team='Arsenal',away_team='Chelsea',
                    player_name=players['Home'][i],player_team='Arsenal',odds_decimal=4,implied_prob=.25)
@@ -77,6 +77,7 @@ class RosterIntegrationTests(unittest.TestCase):
         for field in ('model_p_atgs','model_lambda','non_pen_lambda','team_share','model_version'):
             self.assertEqual(target[field],sparse[0][field],field)
         self.assertEqual(sparse[0]['allocation_status'],'confirmed_roster')
+        self.assertEqual({r['input_through'] for r in self.last_forecasts}, {'2026-08-08'})
         self.assertGreater(sparse[0]['model_p_atgs'],0)
         self.assertLessEqual(sum(r['team_share'] for r in full),1)
 
@@ -128,6 +129,7 @@ class RosterIntegrationTests(unittest.TestCase):
                 self.assertTrue(all(r['allocation_status']=='estimated_roster' for r in team))
                 newcomer = next(r for r in team if r['player_name']=='Unresolved New Signing')
                 self.assertTrue(newcomer['limited_data'])
+                self.assertIsNone(newcomer['input_through'])
                 self.assertGreater(newcomer['probability'], 0)
 
     def test_lineup_without_any_market_still_gets_forecasts_but_no_bets(self):
