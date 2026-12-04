@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T08:10:41Z",
+  "generated_at": "2026-12-04T11:01:37Z",
   "team_shots_v4": {
     "count_gate": "PASS",
     "prospective_status": "AUTHORIZED_SHADOW",
@@ -136,20 +136,24 @@
       "dominant_side_share": 0.928571
     },
     "latest_scan": {
-      "state": "INPUT_COVERAGE_INCOMPLETE",
-      "explanation": "The peer football-count lane reached matchday 4+, but this lane produced no scored candidates. Check current price capture and fixture joins. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T08:10:31.152878+00:00. New captures held for bundesliga, epl, la-liga, ligue-1, serie-a. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 290). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
-      "scored_rows": 0,
-      "scored_fixtures": 0,
+      "state": "NO_EDGE_AFTER_UNLOCK",
+      "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 31 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T11:01:19.596417+00:00. Completed-fixture coverage checked at 2026-12-04T10:58:35.451870+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 312). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+      "scored_rows": 222,
+      "scored_fixtures": 24,
       "eligible_rows": 0,
       "eligible_fixtures": 0,
-      "blocked_rows": 0,
-      "blocker_rows": {},
+      "blocked_rows": 222,
+      "blocker_rows": {
+        "edge_below_3pct": 221,
+        "price_not_fresh_10m": 222,
+        "price_older_than_3h": 86
+      },
       "edge_pass_but_warmup_blocked_fixtures": 0,
-      "matchday_min": null,
-      "matchday_max": null,
+      "matchday_min": 12,
+      "matchday_max": 15,
       "next_unlock": null,
-      "operational_alert_required": true,
-      "operational_alert_code": "POST_UNLOCK_NO_SCORED_CANDIDATES",
+      "operational_alert_required": false,
+      "operational_alert_code": null,
       "rule_feasibility": {
         "affected_rows": 0,
         "rows_capable_of_minimum_edge": 0,
@@ -161,597 +165,20 @@
     },
     "promotion_gate": "BLOCKED",
     "input_health": {
-      "generated_at": "2026-12-04T08:10:23Z",
-      "status": "INPUT_GAPS",
-      "missing_history": [
-        {
-          "date": "2026-12-04",
-          "league": "bundesliga",
-          "home": "Bayern Munich",
-          "away": "SC Paderborn 07",
-          "team": "Bayern Munich",
-          "reason": "missing_team_history",
-          "missing": [
-            "Bayern Munich",
-            "SC Paderborn 07"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "bundesliga",
-          "home": "Bayern Munich",
-          "away": "SC Paderborn 07",
-          "team": "SC Paderborn 07",
-          "reason": "missing_team_history",
-          "missing": [
-            "SC Paderborn 07",
-            "Bayern Munich"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "ligue-1",
-          "home": "Toulouse FC",
-          "away": "Paris Saint-Germain",
-          "team": "Toulouse FC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Toulouse FC",
-            "Paris Saint-Germain"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "ligue-1",
-          "home": "Toulouse FC",
-          "away": "Paris Saint-Germain",
-          "team": "Paris Saint-Germain",
-          "reason": "missing_team_history",
-          "missing": [
-            "Paris Saint-Germain",
-            "Toulouse FC"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "serie-a",
-          "home": "Bologna FC",
-          "away": "AS Roma",
-          "team": "Bologna FC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Bologna FC",
-            "AS Roma"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "serie-a",
-          "home": "Bologna FC",
-          "away": "AS Roma",
-          "team": "AS Roma",
-          "reason": "missing_team_history",
-          "missing": [
-            "AS Roma",
-            "Bologna FC"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "la-liga",
-          "home": "Deportivo Alaves",
-          "away": "Espanyol Barcelona",
-          "team": "Deportivo Alaves",
-          "reason": "missing_team_history",
-          "missing": [
-            "Deportivo Alaves",
-            "Espanyol Barcelona"
-          ]
-        },
-        {
-          "date": "2026-12-04",
-          "league": "la-liga",
-          "home": "Deportivo Alaves",
-          "away": "Espanyol Barcelona",
-          "team": "Espanyol Barcelona",
-          "reason": "missing_team_history",
-          "missing": [
-            "Espanyol Barcelona",
-            "Deportivo Alaves"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Chelsea FC",
-          "away": "Liverpool FC",
-          "team": "Chelsea FC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Chelsea FC",
-            "Liverpool FC"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Chelsea FC",
-          "away": "Liverpool FC",
-          "team": "Liverpool FC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Liverpool FC",
-            "Chelsea FC"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Aston Villa",
-          "away": "Crystal Palace",
-          "team": "Aston Villa",
-          "reason": "missing_team_history",
-          "missing": [
-            "Aston Villa",
-            "Crystal Palace"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Aston Villa",
-          "away": "Crystal Palace",
-          "team": "Crystal Palace",
-          "reason": "missing_team_history",
-          "missing": [
-            "Crystal Palace",
-            "Aston Villa"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "AFC Bournemouth",
-          "away": "Hull City",
-          "team": "AFC Bournemouth",
-          "reason": "missing_team_history",
-          "missing": [
-            "AFC Bournemouth",
-            "Hull City"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "AFC Bournemouth",
-          "away": "Hull City",
-          "team": "Hull City",
-          "reason": "missing_team_history",
-          "missing": [
-            "Hull City",
-            "AFC Bournemouth"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Leeds United",
-          "away": "Ipswich Town",
-          "team": "Leeds United",
-          "reason": "missing_team_history",
-          "missing": [
-            "Leeds United",
-            "Ipswich Town"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Leeds United",
-          "away": "Ipswich Town",
-          "team": "Ipswich Town",
-          "reason": "missing_team_history",
-          "missing": [
-            "Ipswich Town",
-            "Leeds United"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Manchester United",
-          "away": "Coventry City",
-          "team": "Manchester United",
-          "reason": "missing_team_history",
-          "missing": [
-            "Manchester United",
-            "Coventry City"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Manchester United",
-          "away": "Coventry City",
-          "team": "Coventry City",
-          "reason": "missing_team_history",
-          "missing": [
-            "Coventry City",
-            "Manchester United"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Nottingham Forest",
-          "away": "Brighton & Hove Albion",
-          "team": "Nottingham Forest",
-          "reason": "missing_team_history",
-          "missing": [
-            "Nottingham Forest",
-            "Brighton & Hove Albion"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "epl",
-          "home": "Nottingham Forest",
-          "away": "Brighton & Hove Albion",
-          "team": "Brighton & Hove Albion",
-          "reason": "missing_team_history",
-          "missing": [
-            "Brighton & Hove Albion",
-            "Nottingham Forest"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Lille OSC",
-          "away": "AJ Auxerre",
-          "team": "Lille OSC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Lille OSC",
-            "AJ Auxerre"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Lille OSC",
-          "away": "AJ Auxerre",
-          "team": "AJ Auxerre",
-          "reason": "missing_team_history",
-          "missing": [
-            "AJ Auxerre",
-            "Lille OSC"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Racing Club De Lens",
-          "away": "Le Havre AC",
-          "team": "Racing Club De Lens",
-          "reason": "missing_team_history",
-          "missing": [
-            "Racing Club De Lens",
-            "Le Havre AC"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Racing Club De Lens",
-          "away": "Le Havre AC",
-          "team": "Le Havre AC",
-          "reason": "missing_team_history",
-          "missing": [
-            "Le Havre AC",
-            "Racing Club De Lens"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Strasbourg Alsace",
-          "away": "FC Lorient",
-          "team": "Strasbourg Alsace",
-          "reason": "missing_team_history",
-          "missing": [
-            "Strasbourg Alsace",
-            "FC Lorient"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "ligue-1",
-          "home": "Strasbourg Alsace",
-          "away": "FC Lorient",
-          "team": "FC Lorient",
-          "reason": "missing_team_history",
-          "missing": [
-            "FC Lorient",
-            "Strasbourg Alsace"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "FC Augsburg",
-          "away": "1. FC Cologne",
-          "team": "FC Augsburg",
-          "reason": "missing_team_history",
-          "missing": [
-            "FC Augsburg",
-            "1. FC Cologne"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "FC Augsburg",
-          "away": "1. FC Cologne",
-          "team": "1. FC Cologne",
-          "reason": "missing_team_history",
-          "missing": [
-            "1. FC Cologne",
-            "FC Augsburg"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "SC Freiburg",
-          "away": "TSG Hoffenheim",
-          "team": "SC Freiburg",
-          "reason": "missing_team_history",
-          "missing": [
-            "SC Freiburg",
-            "TSG Hoffenheim"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "SC Freiburg",
-          "away": "TSG Hoffenheim",
-          "team": "TSG Hoffenheim",
-          "reason": "missing_team_history",
-          "missing": [
-            "TSG Hoffenheim",
-            "SC Freiburg"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Bayer Leverkusen",
-          "away": "Borussia Monchengladbach",
-          "team": "Bayer Leverkusen",
-          "reason": "missing_team_history",
-          "missing": [
-            "Bayer Leverkusen",
-            "Borussia Monchengladbach"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Bayer Leverkusen",
-          "away": "Borussia Monchengladbach",
-          "team": "Borussia Monchengladbach",
-          "reason": "missing_team_history",
-          "missing": [
-            "Borussia Monchengladbach",
-            "Bayer Leverkusen"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "RB Leipzig",
-          "away": "FSV Mainz",
-          "team": "RB Leipzig",
-          "reason": "missing_team_history",
-          "missing": [
-            "RB Leipzig",
-            "FSV Mainz"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "RB Leipzig",
-          "away": "FSV Mainz",
-          "team": "FSV Mainz",
-          "reason": "missing_team_history",
-          "missing": [
-            "FSV Mainz",
-            "RB Leipzig"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Eintracht Frankfurt",
-          "away": "Werder Bremen",
-          "team": "Eintracht Frankfurt",
-          "reason": "missing_team_history",
-          "missing": [
-            "Eintracht Frankfurt",
-            "Werder Bremen"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Eintracht Frankfurt",
-          "away": "Werder Bremen",
-          "team": "Werder Bremen",
-          "reason": "missing_team_history",
-          "missing": [
-            "Werder Bremen",
-            "Eintracht Frankfurt"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Union Berlin",
-          "away": "Hamburger SV",
-          "team": "Union Berlin",
-          "reason": "missing_team_history",
-          "missing": [
-            "Union Berlin",
-            "Hamburger SV"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "bundesliga",
-          "home": "Union Berlin",
-          "away": "Hamburger SV",
-          "team": "Hamburger SV",
-          "reason": "missing_team_history",
-          "missing": [
-            "Hamburger SV",
-            "Union Berlin"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "serie-a",
-          "home": "Frosinone Calcio",
-          "away": "Inter Milano",
-          "team": "Frosinone Calcio",
-          "reason": "missing_team_history",
-          "missing": [
-            "Frosinone Calcio",
-            "Inter Milano"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "serie-a",
-          "home": "Frosinone Calcio",
-          "away": "Inter Milano",
-          "team": "Inter Milano",
-          "reason": "missing_team_history",
-          "missing": [
-            "Inter Milano",
-            "Frosinone Calcio"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "FC Barcelona",
-          "away": "RC Celta de Vigo",
-          "team": "FC Barcelona",
-          "reason": "missing_team_history",
-          "missing": [
-            "FC Barcelona",
-            "RC Celta de Vigo"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "FC Barcelona",
-          "away": "RC Celta de Vigo",
-          "team": "RC Celta de Vigo",
-          "reason": "missing_team_history",
-          "missing": [
-            "RC Celta de Vigo",
-            "FC Barcelona"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Racing Santander",
-          "away": "RC Deportivo de A Coruna",
-          "team": "Racing Santander",
-          "reason": "missing_team_history",
-          "missing": [
-            "Racing Santander",
-            "RC Deportivo de A Coruna"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Racing Santander",
-          "away": "RC Deportivo de A Coruna",
-          "team": "RC Deportivo de A Coruna",
-          "reason": "missing_team_history",
-          "missing": [
-            "RC Deportivo de A Coruna",
-            "Racing Santander"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Rayo Vallecano",
-          "away": "Levante UD",
-          "team": "Rayo Vallecano",
-          "reason": "missing_team_history",
-          "missing": [
-            "Rayo Vallecano",
-            "Levante UD"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Rayo Vallecano",
-          "away": "Levante UD",
-          "team": "Levante UD",
-          "reason": "missing_team_history",
-          "missing": [
-            "Levante UD",
-            "Rayo Vallecano"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Villarreal CF",
-          "away": "Real Sociedad San Sebastian",
-          "team": "Villarreal CF",
-          "reason": "missing_team_history",
-          "missing": [
-            "Villarreal CF",
-            "Real Sociedad San Sebastian"
-          ]
-        },
-        {
-          "date": "2026-12-05",
-          "league": "la-liga",
-          "home": "Villarreal CF",
-          "away": "Real Sociedad San Sebastian",
-          "team": "Real Sociedad San Sebastian",
-          "reason": "missing_team_history",
-          "missing": [
-            "Real Sociedad San Sebastian",
-            "Villarreal CF"
-          ]
-        }
-      ],
-      "scored_fixtures": 0
+      "generated_at": "2026-12-04T11:01:11Z",
+      "status": "OK",
+      "missing_history": [],
+      "scored_fixtures": 24
     },
     "input_integrity": {
       "policy": "shots-input-integrity-20261113-v1",
-      "generated_at": "2026-12-04T08:10:31.152878+00:00",
-      "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
+      "generated_at": "2026-12-04T11:01:19.596417+00:00",
+      "base_sha256": "e2df66ee594cc42d471905d4318c0a72439841e037541660412683f0137ddf0b",
       "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-      "source_rows": 44372,
-      "prediction_rows": 44366,
-      "latest_result_date": "2026-12-01",
-      "recent_missing_xg_team_rows": 290,
+      "source_rows": 44394,
+      "prediction_rows": 44388,
+      "latest_result_date": "2026-12-03",
+      "recent_missing_xg_team_rows": 312,
       "applied_corrections": [
         {
           "fixture": [
@@ -793,20 +220,14 @@
           "reason": "awarded_match_missing_counts_not_zero"
         }
       ],
-      "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
-      "blocked_leagues": {
-        "epl": "completed_fixture_check_unverified",
-        "serie-a": "completed_fixture_check_unverified",
-        "la-liga": "completed_fixture_check_unverified",
-        "bundesliga": "completed_fixture_check_unverified",
-        "ligue-1": "completed_fixture_check_unverified"
-      },
+      "check_observed_at": "2026-12-04T10:58:35.451870+00:00",
+      "blocked_leagues": {},
       "missing_completed": [],
       "historical_records_changed": false,
       "formulas_changed": false,
       "paper_input_transform_changed": true,
       "minimum_paired_xg_r10": 5,
-      "status": "INPUTS_HELD"
+      "status": "READY_WITH_PARTIAL_XG"
     }
   },
   "corners_v3": {
@@ -927,17 +348,16 @@
       "dominant_side_share": 0.777778
     },
     "latest_scan": {
-      "state": "ELIGIBLE_CANDIDATES_PRESENT",
-      "explanation": "At least one candidate passed every locked shadow gate.",
+      "state": "NO_EDGE_AFTER_UNLOCK",
+      "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate.",
       "scored_rows": 782,
       "scored_fixtures": 42,
-      "eligible_rows": 8,
-      "eligible_fixtures": 2,
-      "blocked_rows": 774,
+      "eligible_rows": 0,
+      "eligible_fixtures": 0,
+      "blocked_rows": 782,
       "blocker_rows": {
-        "better_fresh_price_available": 40,
-        "edge_below_3pct": 660,
-        "price_not_fresh_10m": 672,
+        "edge_below_3pct": 663,
+        "price_not_fresh_10m": 782,
         "price_older_than_3h": 672
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,

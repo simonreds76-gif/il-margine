@@ -1,15 +1,15 @@
 {
-  "run_at": "2026-12-03T10:21:22Z",
+  "run_at": "2026-12-04T11:01:36Z",
   "model": "corners-v3-shadow",
   "total_bets": 328,
   "settled_this_run": 0,
   "total_settled": 291,
   "total_pending": 37,
   "pending_breakdown": {
-    "future": 29,
+    "future": 28,
     "live": 0,
     "stale": 7,
-    "old_stale": 1,
+    "old_stale": 2,
     "unknown": 0
   },
   "source_freshness": {
@@ -91,20 +91,12 @@
   },
   "stale_rows": [
     {
-      "match": "Coventry City vs Ipswich Town",
-      "league": "epl",
-      "line": "11.5",
-      "side": "over",
-      "kickoff": "2026-12-01T20:00:00Z",
-      "hours_elapsed": 38.36
-    },
-    {
       "match": "Real Sociedad San Sebastian vs Real Madrid",
       "league": "la-liga",
       "line": "8.5",
       "side": "under",
       "kickoff": "2026-12-02T18:00:00Z",
-      "hours_elapsed": 16.36
+      "hours_elapsed": 41.03
     },
     {
       "match": "Liverpool FC vs Sunderland AFC",
@@ -112,7 +104,7 @@
       "line": "10.5",
       "side": "under",
       "kickoff": "2026-12-02T19:30:00Z",
-      "hours_elapsed": 14.86
+      "hours_elapsed": 39.53
     },
     {
       "match": "Manchester City vs Leeds United",
@@ -120,7 +112,7 @@
       "line": "7.5",
       "side": "under",
       "kickoff": "2026-12-02T19:30:00Z",
-      "hours_elapsed": 14.86
+      "hours_elapsed": 39.53
     },
     {
       "match": "AFC Bournemouth vs Brighton & Hove Albion",
@@ -128,7 +120,7 @@
       "line": "12.5",
       "side": "over",
       "kickoff": "2026-12-02T20:15:00Z",
-      "hours_elapsed": 14.11
+      "hours_elapsed": 38.78
     },
     {
       "match": "Newcastle United vs Manchester United",
@@ -136,7 +128,7 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-12-02T20:15:00Z",
-      "hours_elapsed": 14.11
+      "hours_elapsed": 38.78
     },
     {
       "match": "FC Barcelona vs Atletico Madrid",
@@ -144,7 +136,15 @@
       "line": "8.5",
       "side": "under",
       "kickoff": "2026-12-02T20:30:00Z",
-      "hours_elapsed": 13.86
+      "hours_elapsed": 38.53
+    },
+    {
+      "match": "Tottenham Hotspur vs Fulham FC",
+      "league": "epl",
+      "line": "8.5",
+      "side": "under",
+      "kickoff": "2026-12-03T20:00:00Z",
+      "hours_elapsed": 15.03
     }
   ],
   "old_stale_rows": [
@@ -154,7 +154,15 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-10-31T19:45:00Z",
-      "hours_elapsed": 782.61
+      "hours_elapsed": 807.28
+    },
+    {
+      "match": "Coventry City vs Ipswich Town",
+      "league": "epl",
+      "line": "11.5",
+      "side": "over",
+      "kickoff": "2026-12-01T20:00:00Z",
+      "hours_elapsed": 63.03
     }
   ],
   "unknown_rows": [],
@@ -163,7 +171,7 @@
     "7 stale pending row(s) across 7 fixture(s) (3-48h elapsed)"
   ],
   "errors": [
-    "1 old stale pending row(s) (>=48h elapsed)",
+    "2 old stale pending row(s) (>=48h elapsed)",
     "epl: 5 stale fixture(s) across 5 pending row(s)"
   ],
   "exit_code_recommendation": 1
