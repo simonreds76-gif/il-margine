@@ -128,7 +128,7 @@ jobs:
           fi
 
       - uses: actions/checkout@v5
-        if: always() && !cancelled()
+        if: always() && !cancelled() && !inputs.lineups_only
         with:
           ref: ${{ github.sha }}
           path: .penalty-hot-tools
@@ -143,7 +143,7 @@ jobs:
       - name: Check completed matches for penalty reviews independently
         id: penalty_capture
         continue-on-error: true
-        if: always() && !cancelled()
+        if: always() && !cancelled() && !inputs.lineups_only
         env:
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
@@ -256,7 +256,7 @@ jobs:
           python scripts/upload-fair-odds-lab-blob.py --require-token
 
       - name: Private Air Control player watchlist
-        if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
+        if: "!inputs.lineups_only && !inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         continue-on-error: true
         env:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
@@ -310,7 +310,7 @@ jobs:
           bash scripts/ci-safe-push.sh golden-with-speed-insights
 
       - name: Surface penalty failures after independent pricing work
-        if: always() && !cancelled()
+        if: always() && !cancelled() && !inputs.lineups_only
         env:
           CAPTURE: ${{ steps.penalty_capture.outcome }}
           CAPTURE_SAVE: ${{ steps.penalty_capture_save.outcome }}
