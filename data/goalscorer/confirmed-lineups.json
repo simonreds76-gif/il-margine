@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Łukasz Skorupski",
-        "Juan Miranda",
-        "Arthur Theate",
+        "Matteo Darmian",
         "Nicolò Casale",
+        "Arthur Theate",
         "Nadir Zortea",
-        "Mikel Amondarain",
-        "Lewis Ferguson",
         "Tommaso Pobega",
+        "Lewis Ferguson",
+        "Juan Miranda",
+        "Riccardo Orsolini",
         "Nicolò Cambiaghi",
-        "Roberto Piccoli",
-        "Federico Bernardeschi"
+        "Roberto Piccoli"
       ],
       "away_players": [
         "Mile Svilar",
-        "Leonardo Balerdi",
-        "Mario Hermoso",
+        "Gianluca Mancini",
         "Evan Ndicka",
-        "Wesley",
-        "Niccolò Pisilli",
+        "Leonardo Balerdi",
+        "Nahuel Molina",
         "Bryan Cristante",
         "Marten de Roon",
+        "Wesley",
+        "Paulo Dybala",
         "Matías Soulé",
-        "Santiago Castro",
-        "Rodrigo Mora"
+        "Donyell Malen"
       ],
       "home_starters": [
         {
@@ -41,24 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Juan Miranda",
+          "name": "Matteo Darmian",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fecf9b81206da523b1666e12"
-        },
-        {
-          "name": "Arthur Theate",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e61383434acefabdf1cf4319"
+          "lineup_player_key": "ebbbd5bc365886783ad58b85"
         },
         {
           "name": "Nicolò Casale",
@@ -71,6 +61,16 @@
           "lineup_player_key": "fa7db7a12cdb730edeb39ec4"
         },
         {
+          "name": "Arthur Theate",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e61383434acefabdf1cf4319"
+        },
+        {
           "name": "Nadir Zortea",
           "line_index": -1,
           "line_size": 0,
@@ -81,14 +81,14 @@
           "lineup_player_key": "f6b4d6358aae3213ec6db4c6"
         },
         {
-          "name": "Mikel Amondarain",
+          "name": "Tommaso Pobega",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b447e3baf3b214aabbc4e880"
+          "lineup_player_key": "9c1c29acc23ac06c5df58df6"
         },
         {
           "name": "Lewis Ferguson",
@@ -101,14 +101,24 @@
           "lineup_player_key": "ec8acb005d7f432a70a59bcb"
         },
         {
-          "name": "Tommaso Pobega",
+          "name": "Juan Miranda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fecf9b81206da523b1666e12"
+        },
+        {
+          "name": "Riccardo Orsolini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9c1c29acc23ac06c5df58df6"
+          "lineup_player_key": "59eba2c017c69e5182c80b95"
         },
         {
           "name": "Nicolò Cambiaghi",
@@ -129,16 +139,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "cb8c581c33196c4a28a186fc"
-        },
-        {
-          "name": "Federico Bernardeschi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20670838cf9aa3c9df454779"
         }
       ],
       "away_starters": [
@@ -152,24 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Leonardo Balerdi",
+          "name": "Gianluca Mancini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2208ba2729cce5aed93d0ea1"
-        },
-        {
-          "name": "Mario Hermoso",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b166548264a27c5da3ee317e"
+          "lineup_player_key": "cefd9743196b2f92e0534358"
         },
         {
           "name": "Evan Ndicka",
@@ -182,24 +172,24 @@
           "lineup_player_key": "46994cc90367d6a153b602de"
         },
         {
-          "name": "Wesley",
+          "name": "Leonardo Balerdi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "13f28cafcd1bcfd1ea8bc561"
+          "lineup_player_key": "2208ba2729cce5aed93d0ea1"
         },
         {
-          "name": "Niccolò Pisilli",
+          "name": "Nahuel Molina",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a254923b69ef60d0325ea4b6"
+          "lineup_player_key": "99958ad549ab86b4be089822"
         },
         {
           "name": "Bryan Cristante",
@@ -222,6 +212,26 @@
           "lineup_player_key": "cac1dfa1d6ff1bb17c7870bb"
         },
         {
+          "name": "Wesley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "13f28cafcd1bcfd1ea8bc561"
+        },
+        {
+          "name": "Paulo Dybala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d5ab25edd9f6bce5e78443c5"
+        },
+        {
           "name": "Matías Soulé",
           "line_index": -1,
           "line_size": 0,
@@ -232,24 +242,14 @@
           "lineup_player_key": "e1ee3ef56420adf0c705fbd0"
         },
         {
-          "name": "Santiago Castro",
+          "name": "Donyell Malen",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "168bfb15f17d7803cdb54f79"
-        },
-        {
-          "name": "Rodrigo Mora",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7910e6a126d2ca6daeb542d6"
+          "lineup_player_key": "6553a2dbe4603a3843f71c85"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-04T19:45:00+00:00",
       "home_team": "Bologna",
       "away_team": "Roma",
-      "observed_at": "2026-12-04T01:24:48.437073+00:00",
-      "changed_at": "2026-12-04T01:05:24.815799+00:00",
+      "observed_at": "2026-12-04T18:52:14.087583+00:00",
+      "changed_at": "2026-12-04T18:52:14.087583+00:00",
       "home_formation": "",
       "away_formation": ""
     },
