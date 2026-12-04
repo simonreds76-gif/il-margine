@@ -1,20 +1,20 @@
 {
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 28,
+      "events_with_observed_save_markets": 19,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "status": "SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 24,
+      "events_with_save_markets": 19,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 135
+      "unnamed_or_team_lines": 137
     },
     "Paddy Power": {
-      "events_with_any_market": 29,
+      "events_with_any_market": 19,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -56,113 +56,93 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 273,
+      "current_quotes": 548,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 145,
+      "price_or_status_changes": 45,
       "rules": "unverified"
     },
-    "matched": 29,
+    "matched": 19,
     "missing": [],
-    "requests": 34,
-    "rows": 2201
+    "requests": 24,
+    "rows": 1622
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945446": "2026-12-04T08:09:30Z",
-    "71945450": "2026-12-04T08:09:30Z",
-    "71945460": "2026-12-04T08:09:30Z",
-    "71945462": "2026-12-04T08:09:30Z",
-    "72036328": "2026-12-04T08:09:30Z",
-    "72036330": "2026-12-04T08:09:30Z",
-    "72036334": "2026-12-04T08:09:30Z",
-    "72036336": "2026-12-04T08:09:30Z",
-    "72036340": "2026-12-04T08:09:30Z",
-    "72036342": "2026-12-04T08:09:30Z",
-    "72221456": "2026-12-04T08:09:30Z",
-    "72221458": "2026-12-04T08:09:30Z",
-    "72221460": "2026-12-04T08:09:30Z",
-    "72221462": "2026-12-04T08:09:30Z",
-    "72221466": "2026-12-04T08:09:30Z",
-    "72221468": "2026-12-04T08:09:30Z",
-    "72221472": "2026-12-04T08:09:30Z",
-    "72478746": "2026-12-04T08:09:30Z",
-    "72478752": "2026-12-04T08:09:30Z",
-    "72478758": "2026-12-04T08:09:30Z",
-    "72478760": "2026-12-04T08:09:30Z",
-    "72478764": "2026-12-04T08:09:30Z",
-    "72513346": "2026-12-04T08:09:30Z",
-    "72513348": "2026-12-04T08:09:30Z",
-    "72513350": "2026-12-04T08:09:30Z",
-    "72513352": "2026-12-04T08:09:30Z",
-    "72513354": "2026-12-04T08:09:30Z",
-    "72513356": "2026-12-04T08:09:30Z",
-    "72513358": "2026-12-04T08:09:30Z"
+    "71945446": "2026-12-04T17:05:13Z",
+    "71945450": "2026-12-04T17:05:13Z",
+    "71945460": "2026-12-04T17:05:13Z",
+    "72036330": "2026-12-04T17:05:13Z",
+    "72036342": "2026-12-04T17:05:13Z",
+    "72221456": "2026-12-04T17:05:13Z",
+    "72221458": "2026-12-04T17:05:13Z",
+    "72221462": "2026-12-04T17:05:13Z",
+    "72221466": "2026-12-04T17:05:13Z",
+    "72221468": "2026-12-04T17:05:13Z",
+    "72478746": "2026-12-04T17:05:13Z",
+    "72478758": "2026-12-04T17:05:13Z",
+    "72478760": "2026-12-04T17:05:13Z",
+    "72513346": "2026-12-04T17:05:13Z",
+    "72513348": "2026-12-04T17:05:13Z",
+    "72513350": "2026-12-04T17:05:13Z",
+    "72513352": "2026-12-04T17:05:13Z",
+    "72513356": "2026-12-04T17:05:13Z",
+    "72513358": "2026-12-04T17:05:13Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 29,
-  "events_supported": 29,
-  "events_with_lines": 24,
-  "generated_at": "2026-12-04T08:09:30Z",
+  "events_selected": 19,
+  "events_supported": 19,
+  "events_with_lines": 19,
+  "generated_at": "2026-12-04T17:05:13Z",
   "keeper_display_coverage": {
     "fixtures": {
       "71945446": "public_card_unavailable",
       "71945450": "browser_unavailable_after_three_pages",
       "71945460": "browser_unavailable_after_three_pages",
-      "71945462": "browser_unavailable_after_three_pages",
-      "72036328": "browser_unavailable_after_three_pages",
       "72036330": "browser_unavailable_after_three_pages",
-      "72036334": "browser_unavailable_after_three_pages",
-      "72036336": "browser_unavailable_after_three_pages",
-      "72036340": "browser_unavailable_after_three_pages",
       "72036342": "public_card_unavailable",
       "72221456": "browser_unavailable_after_three_pages",
       "72221458": "browser_unavailable_after_three_pages",
-      "72221460": "browser_unavailable_after_three_pages",
       "72221462": "browser_unavailable_after_three_pages",
       "72221466": "browser_unavailable_after_three_pages",
       "72221468": "browser_unavailable_after_three_pages",
-      "72221472": "browser_unavailable_after_three_pages",
       "72478746": "browser_unavailable_after_three_pages",
-      "72478752": "browser_unavailable_after_three_pages",
       "72478758": "browser_unavailable_after_three_pages",
       "72478760": "browser_unavailable_after_three_pages",
-      "72478764": "browser_unavailable_after_three_pages",
       "72513346": "public_card_unavailable",
       "72513348": "browser_unavailable_after_three_pages",
       "72513350": "browser_unavailable_after_three_pages",
       "72513352": "browser_unavailable_after_three_pages",
-      "72513354": "browser_unavailable_after_three_pages",
       "72513356": "browser_unavailable_after_three_pages",
       "72513358": "browser_unavailable_after_three_pages"
     },
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-04T08:09:30Z",
+  "last_publication_at": "2026-12-04T17:05:13Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 7,
-      "with_prices": 7
-    },
-    "epl": {
-      "selected": 7,
-      "with_prices": 7
-    },
-    "la-liga": {
-      "selected": 5,
-      "with_prices": 1
-    },
-    "ligue-1": {
       "selected": 6,
       "with_prices": 6
     },
+    "epl": {
+      "selected": 5,
+      "with_prices": 5
+    },
+    "la-liga": {
+      "selected": 3,
+      "with_prices": 3
+    },
+    "ligue-1": {
+      "selected": 2,
+      "with_prices": 2
+    },
     "serie-a": {
-      "selected": 4,
+      "selected": 3,
       "with_prices": 3
     }
   },
-  "market_inventory_rows_added": 849,
+  "market_inventory_rows_added": 596,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -201,10 +181,9 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 601,
-      "invalid_or_suspended_quote": 16,
-      "stale_or_missing_market_poll": 10,
-      "unmatched_or_unsupported_fixture": 979
+      "fixture_not_eligible": 406,
+      "stale_or_missing_market_poll": 2,
+      "unmatched_or_unsupported_fixture": 1345
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
@@ -212,7 +191,7 @@
         "away": "SC Paderborn 07",
         "event_id": "72513346",
         "home": "Bayern Munich",
-        "market_polled_at": "2026-12-04T08:09:24.330008902Z",
+        "market_polled_at": "2026-12-04T17:04:18.535215732Z",
         "quote_count": 0,
         "source_event_id": "204331269",
         "source_site": "com",
@@ -225,7 +204,7 @@
         "away": "Paris Saint-Germain",
         "event_id": "72036342",
         "home": "Toulouse FC",
-        "market_polled_at": "2026-12-04T08:09:24.19164319Z",
+        "market_polled_at": "2026-12-04T17:04:18.647876184Z",
         "quote_count": 0,
         "source_event_id": "204331233",
         "source_site": "com",
@@ -238,7 +217,7 @@
         "away": "AS Roma",
         "event_id": "71945446",
         "home": "Bologna FC",
-        "market_polled_at": "2026-12-04T08:09:24.424654123Z",
+        "market_polled_at": "2026-12-04T17:04:20.857253473Z",
         "quote_count": 0,
         "source_event_id": "204331354",
         "source_site": "com",
@@ -251,7 +230,7 @@
         "away": "Espanyol Barcelona",
         "event_id": "72478746",
         "home": "Deportivo Alaves",
-        "market_polled_at": "2026-12-04T08:09:25.137739696Z",
+        "market_polled_at": "2026-12-04T17:04:25.069614537Z",
         "quote_count": 0,
         "source_event_id": "204333889",
         "source_site": "com",
@@ -264,7 +243,7 @@
         "away": "Liverpool FC",
         "event_id": "72221462",
         "home": "Chelsea FC",
-        "market_polled_at": "2026-12-04T08:07:14.871173811Z",
+        "market_polled_at": "2026-12-04T17:04:52.905328144Z",
         "quote_count": 0,
         "source_event_id": "204331195",
         "source_site": "com",
@@ -277,7 +256,7 @@
         "away": "RC Deportivo de A Coruna",
         "event_id": "72478758",
         "home": "Racing Santander",
-        "market_polled_at": "2026-12-04T08:07:22.779016761Z",
+        "market_polled_at": "2026-12-04T17:04:58.117170176Z",
         "quote_count": 0,
         "source_event_id": "204333932",
         "source_site": "com",
@@ -290,17 +269,20 @@
         "away": "Como 1907",
         "event_id": "71945460",
         "home": "AC Monza",
-        "market_polled_at": null,
+        "market_polled_at": "2026-12-04T17:04:57.499528847Z",
         "quote_count": 0,
         "source_event_id": "204331358",
         "source_site": "com",
-        "status": "NO_GK_MARKET_IN_FEED"
+        "status": "NO_VERIFIED_GK_QUOTES",
+        "verification_exclusions": {
+          "bet365_keeper_threshold_disputed_20261128": 1
+        }
       },
       {
         "away": "FSV Mainz",
         "event_id": "72513348",
         "home": "RB Leipzig",
-        "market_polled_at": "2026-12-04T08:07:17.30524764Z",
+        "market_polled_at": "2026-12-04T17:04:54.084950106Z",
         "quote_count": 0,
         "source_event_id": "204331296",
         "source_site": "com",
@@ -313,7 +295,7 @@
         "away": "Borussia Monchengladbach",
         "event_id": "72513350",
         "home": "Bayer Leverkusen",
-        "market_polled_at": "2026-12-04T08:07:17.169684987Z",
+        "market_polled_at": "2026-12-04T17:04:53.906169833Z",
         "quote_count": 0,
         "source_event_id": "204331294",
         "source_site": "com",
@@ -326,7 +308,7 @@
         "away": "TSG Hoffenheim",
         "event_id": "72513352",
         "home": "SC Freiburg",
-        "market_polled_at": "2026-12-04T08:07:17.119123157Z",
+        "market_polled_at": "2026-12-04T17:04:53.95107865Z",
         "quote_count": 0,
         "source_event_id": "204331288",
         "source_site": "com",
@@ -339,7 +321,7 @@
         "away": "1. FC Cologne",
         "event_id": "72513356",
         "home": "FC Augsburg",
-        "market_polled_at": "2026-12-04T08:07:16.960933026Z",
+        "market_polled_at": "2026-12-04T17:04:53.75487389Z",
         "quote_count": 0,
         "source_event_id": "204331276",
         "source_site": "com",
@@ -352,7 +334,7 @@
         "away": "Hamburger SV",
         "event_id": "72513358",
         "home": "Union Berlin",
-        "market_polled_at": "2026-12-04T08:07:17.433343779Z",
+        "market_polled_at": "2026-12-04T17:04:53.609066276Z",
         "quote_count": 0,
         "source_event_id": "204331298",
         "source_site": "com",
@@ -365,7 +347,7 @@
         "away": "Crystal Palace",
         "event_id": "72221456",
         "home": "Aston Villa",
-        "market_polled_at": "2026-12-04T08:07:15.052630184Z",
+        "market_polled_at": "2026-12-04T17:04:53.500049206Z",
         "quote_count": 0,
         "source_event_id": "204331197",
         "source_site": "com",
@@ -378,7 +360,7 @@
         "away": "Hull City",
         "event_id": "72221458",
         "home": "AFC Bournemouth",
-        "market_polled_at": "2026-12-04T08:07:15.170201385Z",
+        "market_polled_at": "2026-12-04T17:04:53.518203653Z",
         "quote_count": 0,
         "source_event_id": "204331199",
         "source_site": "com",
@@ -391,7 +373,7 @@
         "away": "Ipswich Town",
         "event_id": "72221466",
         "home": "Leeds United",
-        "market_polled_at": "2026-12-04T08:07:15.226402932Z",
+        "market_polled_at": "2026-12-04T17:04:53.435191559Z",
         "quote_count": 0,
         "source_event_id": "204331202",
         "source_site": "com",
@@ -404,7 +386,7 @@
         "away": "Coventry City",
         "event_id": "72221468",
         "home": "Manchester United",
-        "market_polled_at": "2026-12-04T08:07:15.39162347Z",
+        "market_polled_at": "2026-12-04T17:04:53.513792259Z",
         "quote_count": 0,
         "source_event_id": "204331204",
         "source_site": "com",
@@ -417,7 +399,7 @@
         "away": "Levante UD",
         "event_id": "72478760",
         "home": "Rayo Vallecano",
-        "market_polled_at": "2026-12-04T08:07:22.272266881Z",
+        "market_polled_at": "2026-12-04T17:05:03.613345486Z",
         "quote_count": 0,
         "source_event_id": "204333937",
         "source_site": "com",
@@ -430,7 +412,7 @@
         "away": "AJ Auxerre",
         "event_id": "72036330",
         "home": "Lille OSC",
-        "market_polled_at": "2026-12-04T08:07:16.279669908Z",
+        "market_polled_at": "2026-12-04T17:04:57.283725037Z",
         "quote_count": 0,
         "source_event_id": "204331235",
         "source_site": "com",
@@ -443,139 +425,9 @@
         "away": "Inter Milano",
         "event_id": "71945450",
         "home": "Frosinone Calcio",
-        "market_polled_at": "2026-12-04T08:07:18.95417219Z",
+        "market_polled_at": "2026-12-04T17:04:53.743013059Z",
         "quote_count": 0,
         "source_event_id": "204331361",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Brighton & Hove Albion",
-        "event_id": "72221472",
-        "home": "Nottingham Forest",
-        "market_polled_at": "2026-12-04T08:01:21.851258553Z",
-        "quote_count": 0,
-        "source_event_id": "204331213",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Real Sociedad San Sebastian",
-        "event_id": "72478764",
-        "home": "Villarreal CF",
-        "market_polled_at": "2026-12-04T08:07:22.617513766Z",
-        "quote_count": 0,
-        "source_event_id": "204333941",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Werder Bremen",
-        "event_id": "72513354",
-        "home": "Eintracht Frankfurt",
-        "market_polled_at": "2026-12-04T08:07:17.507737331Z",
-        "quote_count": 0,
-        "source_event_id": "204331300",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Le Havre AC",
-        "event_id": "72036328",
-        "home": "Racing Club De Lens",
-        "market_polled_at": "2026-12-04T08:07:16.187015014Z",
-        "quote_count": 0,
-        "source_event_id": "204331237",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Angers SCO",
-        "event_id": "72036334",
-        "home": "AS Monaco",
-        "market_polled_at": "2026-12-04T08:07:16.260594382Z",
-        "quote_count": 0,
-        "source_event_id": "204331239",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Le Mans FC",
-        "event_id": "72036336",
-        "home": "Paris FC",
-        "market_polled_at": "2026-12-04T08:07:16.454550562Z",
-        "quote_count": 0,
-        "source_event_id": "204331241",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "FC Lorient",
-        "event_id": "72036340",
-        "home": "Strasbourg Alsace",
-        "market_polled_at": "2026-12-04T08:07:16.553945593Z",
-        "quote_count": 0,
-        "source_event_id": "204331252",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "US Lecce",
-        "event_id": "71945462",
-        "home": "SSC Napoli",
-        "market_polled_at": "2026-12-04T08:07:19.109637078Z",
-        "quote_count": 0,
-        "source_event_id": "204331364",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "Manchester City",
-        "event_id": "72221460",
-        "home": "Brentford FC",
-        "market_polled_at": "2026-12-04T08:07:15.576065863Z",
-        "quote_count": 0,
-        "source_event_id": "204331220",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
-        "away": "RC Celta de Vigo",
-        "event_id": "72478752",
-        "home": "FC Barcelona",
-        "market_polled_at": "2026-12-04T08:07:21.778721859Z",
-        "quote_count": 0,
-        "source_event_id": "204333903",
         "source_site": "com",
         "status": "NO_VERIFIED_GK_QUOTES",
         "verification_exclusions": {
@@ -634,6 +486,14 @@
             "bet365_keeper_threshold_disputed_20261128": 1
           },
           "fixture_id": "204333932"
+        },
+        {
+          "accepted": 0,
+          "event_id": "71945460",
+          "excluded": {
+            "bet365_keeper_threshold_disputed_20261128": 1
+          },
+          "fixture_id": "204331358"
         },
         {
           "accepted": 0,
@@ -730,106 +590,26 @@
             "bet365_keeper_threshold_disputed_20261128": 1
           },
           "fixture_id": "204331361"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72221472",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331213"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72513354",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331300"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72478764",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204333941"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72036328",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331237"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72036334",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331239"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72036336",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331241"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72036340",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331252"
-        },
-        {
-          "accepted": 0,
-          "event_id": "71945462",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331364"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72221460",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331220"
-        },
-        {
-          "accepted": 0,
-          "event_id": "72478752",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204333903"
         }
       ],
       "requests": 0,
       "verified_quotes": 0,
       "version": "moviodds_gk_atomic_v1"
     },
-    "market_count": 20,
-    "quote_count": 1427,
-    "received_at": "2026-12-04T08:09:40.393005+00:00",
+    "market_count": 17,
+    "quote_count": 1219,
+    "received_at": "2026-12-04T17:05:26.018446+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "OK"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": true,
+  "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 4,
-  "rows_added": 135,
-  "rows_observed": 135,
+  "requests_used": 3,
+  "rows_added": 137,
+  "rows_observed": 137,
   "selected_events": [
     {
       "away": "SC Paderborn 07",
@@ -963,78 +743,8 @@
       "home": "Frosinone Calcio",
       "id": 71945450,
       "kickoff_at": "2026-12-05T17:00:00Z"
-    },
-    {
-      "away": "Brighton & Hove Albion",
-      "competition": "England - Premier League",
-      "home": "Nottingham Forest",
-      "id": 72221472,
-      "kickoff_at": "2026-12-05T17:30:00Z"
-    },
-    {
-      "away": "Real Sociedad San Sebastian",
-      "competition": "Spain - LaLiga",
-      "home": "Villarreal CF",
-      "id": 72478764,
-      "kickoff_at": "2026-12-05T17:30:00Z"
-    },
-    {
-      "away": "Werder Bremen",
-      "competition": "Germany - Bundesliga",
-      "home": "Eintracht Frankfurt",
-      "id": 72513354,
-      "kickoff_at": "2026-12-05T17:30:00Z"
-    },
-    {
-      "away": "Le Havre AC",
-      "competition": "France - Ligue 1",
-      "home": "Racing Club De Lens",
-      "id": 72036328,
-      "kickoff_at": "2026-12-05T19:45:00Z"
-    },
-    {
-      "away": "Angers SCO",
-      "competition": "France - Ligue 1",
-      "home": "AS Monaco",
-      "id": 72036334,
-      "kickoff_at": "2026-12-05T19:45:00Z"
-    },
-    {
-      "away": "Le Mans FC",
-      "competition": "France - Ligue 1",
-      "home": "Paris FC",
-      "id": 72036336,
-      "kickoff_at": "2026-12-05T19:45:00Z"
-    },
-    {
-      "away": "FC Lorient",
-      "competition": "France - Ligue 1",
-      "home": "Strasbourg Alsace",
-      "id": 72036340,
-      "kickoff_at": "2026-12-05T19:45:00Z"
-    },
-    {
-      "away": "US Lecce",
-      "competition": "Italy - Serie A",
-      "home": "SSC Napoli",
-      "id": 71945462,
-      "kickoff_at": "2026-12-05T19:45:00Z"
-    },
-    {
-      "away": "Manchester City",
-      "competition": "England - Premier League",
-      "home": "Brentford FC",
-      "id": 72221460,
-      "kickoff_at": "2026-12-05T20:00:00Z"
-    },
-    {
-      "away": "RC Celta de Vigo",
-      "competition": "Spain - LaLiga",
-      "home": "FC Barcelona",
-      "id": 72478752,
-      "kickoff_at": "2026-12-05T20:00:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 24
+  "three_way_events": 19
 }

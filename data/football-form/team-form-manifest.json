@@ -186,7 +186,7 @@
       "ema20_opponent_market_strength_avg"
     ]
   },
-  "generated_at": "2026-12-04T11:00:46.803967+00:00",
+  "generated_at": "2026-12-04T17:04:18.771376+00:00",
   "notes": [
     "Versioned CSVs are date-tagged generated artifacts.",
     "Models should record the version value when training or producing research reports.",
@@ -195,9 +195,9 @@
   "outputs": {
     "report": "data/football-form/team-form-report.md",
     "team_match_base": "data/football-form/team-match-base.csv",
-    "team_match_base_versioned": "data/football-form/team-match-base-2026-12-03.csv",
+    "team_match_base_versioned": "data/football-form/team-match-base-2026-12-04.csv",
     "team_rolling_form": "data/football-form/team-rolling-form.csv",
-    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2026-12-03.csv",
+    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2026-12-04.csv",
     "validation_json": "data/football-form/team-form-validation.json",
     "validation_report": "data/football-form/team-form-validation.md"
   },
@@ -205,10 +205,10 @@
     "team_match_base": 44394,
     "team_rolling_form": 44394
   },
-  "version": "2026-12-03",
+  "version": "2026-12-04",
   "xg_overlay": {
-    "matched": 22185,
-    "rows": 22185,
+    "matched": 22197,
+    "rows": 22197,
     "unmatched": 0,
     "with_xg": 20170
   },

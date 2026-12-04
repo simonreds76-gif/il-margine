@@ -7,16 +7,18 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Premier League",
+        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 16,
-      "paired_price_events": 9,
+      "events": 29,
+      "paired_price_events": 22,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals"
       ],
-      "rows": 16,
+      "rows": 29,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "match_fouls_total": {
@@ -51,13 +53,13 @@
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 20,
+      "events": 38,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player To Be Fouled"
       ],
-      "rows": 20,
+      "rows": 38,
       "status": "MARKET_NAME_ONLY"
     },
     "player_fouls_committed": {
@@ -72,13 +74,13 @@
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 19,
+      "events": 39,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player Fouls"
       ],
-      "rows": 19,
+      "rows": 39,
       "status": "MARKET_NAME_ONLY"
     },
     "team_cards_total": {
@@ -88,17 +90,19 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Premier League",
+        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 16,
-      "paired_price_events": 9,
+      "events": 29,
+      "paired_price_events": 22,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals Away",
         "Bookings Totals Home"
       ],
-      "rows": 32,
+      "rows": 58,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "team_fouls_total": {
@@ -112,7 +116,7 @@
       "status": "NOT_OBSERVED"
     }
   },
-  "generated_at": "2026-12-03T10:20:42Z",
+  "generated_at": "2026-12-04T17:05:58Z",
   "policy": {
     "definition_gate": "Bookmaker settlement definitions must be reconciled against the result source before ROI is scored.",
     "live_staking": "BLOCKED",

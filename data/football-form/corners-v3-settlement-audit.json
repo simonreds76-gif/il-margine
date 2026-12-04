@@ -1,81 +1,81 @@
 {
-  "run_at": "2026-12-04T11:01:36Z",
+  "run_at": "2026-12-04T17:06:51Z",
   "model": "corners-v3-shadow",
-  "total_bets": 328,
-  "settled_this_run": 0,
-  "total_settled": 291,
-  "total_pending": 37,
+  "total_bets": 333,
+  "settled_this_run": 8,
+  "total_settled": 299,
+  "total_pending": 34,
   "pending_breakdown": {
-    "future": 28,
+    "future": 33,
     "live": 0,
-    "stale": 7,
-    "old_stale": 2,
+    "stale": 0,
+    "old_stale": 1,
     "unknown": 0
   },
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 4,
+      "lag_days": 5,
       "football_data_count": 99,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 1,
-      "api_football_requests_remaining_after_league": 9,
+      "api_football_requests_used": 2,
+      "api_football_requests_remaining_after_league": 8,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-03",
-      "snapshot_path": "data/results-snapshot/2026-12-03.json"
+      "snapshot_date": "2026-12-04",
+      "snapshot_path": "data/results-snapshot/2026-12-04.json"
     },
     "epl": {
-      "football_data_latest": "2026-11-29",
-      "lag_days": 4,
-      "football_data_count": 120,
+      "football_data_latest": "2026-12-03",
+      "lag_days": 1,
+      "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 5,
-      "api_football_requests_remaining_after_league": 4,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 5,
       "api_football_error": null,
-      "api_football_max_requests": 9,
-      "snapshot_date": "2026-12-03",
-      "snapshot_path": "data/results-snapshot/2026-12-03.json"
+      "api_football_max_requests": 8,
+      "snapshot_date": "2026-12-04",
+      "snapshot_path": "data/results-snapshot/2026-12-04.json"
     },
     "la-liga": {
-      "football_data_latest": "2026-11-30",
-      "lag_days": 3,
-      "football_data_count": 139,
+      "football_data_latest": "2026-12-02",
+      "lag_days": 2,
+      "football_data_count": 141,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
       "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 2,
+      "api_football_requests_remaining_after_league": 3,
       "api_football_error": null,
-      "api_football_max_requests": 4,
-      "snapshot_date": "2026-12-03",
-      "snapshot_path": "data/results-snapshot/2026-12-03.json"
+      "api_football_max_requests": 5,
+      "snapshot_date": "2026-12-04",
+      "snapshot_path": "data/results-snapshot/2026-12-04.json"
     },
     "ligue-1": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 4,
+      "lag_days": 5,
       "football_data_count": 108,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 0,
+      "api_football_requests_used": 1,
       "api_football_requests_remaining_after_league": 2,
       "api_football_error": null,
-      "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-03",
-      "snapshot_path": "data/results-snapshot/2026-12-03.json"
+      "api_football_max_requests": 3,
+      "snapshot_date": "2026-12-04",
+      "snapshot_path": "data/results-snapshot/2026-12-04.json"
     },
     "serie-a": {
       "football_data_latest": "2026-11-30",
-      "lag_days": 3,
+      "lag_days": 4,
       "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -85,68 +85,11 @@
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
       "api_football_max_requests": 2,
-      "snapshot_date": "2026-12-03",
-      "snapshot_path": "data/results-snapshot/2026-12-03.json"
+      "snapshot_date": "2026-12-04",
+      "snapshot_path": "data/results-snapshot/2026-12-04.json"
     }
   },
-  "stale_rows": [
-    {
-      "match": "Real Sociedad San Sebastian vs Real Madrid",
-      "league": "la-liga",
-      "line": "8.5",
-      "side": "under",
-      "kickoff": "2026-12-02T18:00:00Z",
-      "hours_elapsed": 41.03
-    },
-    {
-      "match": "Liverpool FC vs Sunderland AFC",
-      "league": "epl",
-      "line": "10.5",
-      "side": "under",
-      "kickoff": "2026-12-02T19:30:00Z",
-      "hours_elapsed": 39.53
-    },
-    {
-      "match": "Manchester City vs Leeds United",
-      "league": "epl",
-      "line": "7.5",
-      "side": "under",
-      "kickoff": "2026-12-02T19:30:00Z",
-      "hours_elapsed": 39.53
-    },
-    {
-      "match": "AFC Bournemouth vs Brighton & Hove Albion",
-      "league": "epl",
-      "line": "12.5",
-      "side": "over",
-      "kickoff": "2026-12-02T20:15:00Z",
-      "hours_elapsed": 38.78
-    },
-    {
-      "match": "Newcastle United vs Manchester United",
-      "league": "epl",
-      "line": "9.5",
-      "side": "under",
-      "kickoff": "2026-12-02T20:15:00Z",
-      "hours_elapsed": 38.78
-    },
-    {
-      "match": "FC Barcelona vs Atletico Madrid",
-      "league": "la-liga",
-      "line": "8.5",
-      "side": "under",
-      "kickoff": "2026-12-02T20:30:00Z",
-      "hours_elapsed": 38.53
-    },
-    {
-      "match": "Tottenham Hotspur vs Fulham FC",
-      "league": "epl",
-      "line": "8.5",
-      "side": "under",
-      "kickoff": "2026-12-03T20:00:00Z",
-      "hours_elapsed": 15.03
-    }
-  ],
+  "stale_rows": [],
   "old_stale_rows": [
     {
       "match": "Lyon vs Angers",
@@ -154,25 +97,14 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-10-31T19:45:00Z",
-      "hours_elapsed": 807.28
-    },
-    {
-      "match": "Coventry City vs Ipswich Town",
-      "league": "epl",
-      "line": "11.5",
-      "side": "over",
-      "kickoff": "2026-12-01T20:00:00Z",
-      "hours_elapsed": 63.03
+      "hours_elapsed": 813.36
     }
   ],
   "unknown_rows": [],
   "overridden_rows": [],
-  "warnings": [
-    "7 stale pending row(s) across 7 fixture(s) (3-48h elapsed)"
-  ],
+  "warnings": [],
   "errors": [
-    "2 old stale pending row(s) (>=48h elapsed)",
-    "epl: 5 stale fixture(s) across 5 pending row(s)"
+    "1 old stale pending row(s) (>=48h elapsed)"
   ],
   "exit_code_recommendation": 1
 }
