@@ -1,43 +1,38 @@
 {
   "fixtures": [
     {
-      "fotmob_match_id": 5795544,
-      "match_date": "2026-12-03",
-      "kickoff_utc": "2026-12-03T20:00:00+00:00",
-      "home_team": "Tottenham Hotspur",
-      "away_team": "Fulham",
+      "lineup_type": "predicted",
       "home_status": "Expected XI",
       "away_status": "Expected XI",
-      "lineup_type": "predicted",
       "home_players": [
-        "Antonín Kinský",
-        "Andy Robertson",
-        "Jan Paul van Hecke",
-        "Micky van de Ven",
-        "Pedro Porro",
-        "Sandro Tonali",
-        "Archie Gray",
-        "Dominic Solanke",
-        "Luca Williams-Barnett",
-        "Mohammed Kudus",
-        "Omar Marmoush"
+        "Zion Suzuki",
+        "Ian Maatsen",
+        "Victor Lindelöf",
+        "João Gomes",
+        "Matty Cash",
+        "Johan Manzambi",
+        "Boubacar Kamara",
+        "Pau Torres",
+        "Alysson",
+        "John McGinn",
+        "Nicolas Jackson"
       ],
       "away_players": [
-        "Bernd Leno",
-        "Antonee Robinson",
-        "Calvin Bassey",
-        "David Affengruber",
-        "Timothy Castagne",
-        "Alex Iwobi",
-        "Sander Berge",
-        "Shea Charles",
-        "Josh King",
-        "Rodrigo Muniz",
-        "Gonzalo García"
+        "Dean Henderson",
+        "Jaydee Canvot",
+        "Chris Richards",
+        "Axel Disasi",
+        "Yéremy Pino",
+        "Adam Wharton",
+        "Daichi Kamada",
+        "Quinten Timber",
+        "Jean-Philippe Mateta",
+        "Jørgen Strand Larsen",
+        "Darío Osorio"
       ],
       "home_starters": [
         {
-          "name": "Antonín Kinský",
+          "name": "Zion Suzuki",
           "line_index": -1,
           "line_size": 1,
           "role_score": 0,
@@ -46,7 +41,7 @@
           "position_id": ""
         },
         {
-          "name": "Andy Robertson",
+          "name": "Ian Maatsen",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -55,7 +50,7 @@
           "position_id": ""
         },
         {
-          "name": "Jan Paul van Hecke",
+          "name": "Victor Lindelöf",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -64,7 +59,7 @@
           "position_id": ""
         },
         {
-          "name": "Micky van de Ven",
+          "name": "João Gomes",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -73,7 +68,7 @@
           "position_id": ""
         },
         {
-          "name": "Pedro Porro",
+          "name": "Matty Cash",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -82,7 +77,7 @@
           "position_id": ""
         },
         {
-          "name": "Sandro Tonali",
+          "name": "Johan Manzambi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -91,7 +86,7 @@
           "position_id": ""
         },
         {
-          "name": "Archie Gray",
+          "name": "Boubacar Kamara",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -100,7 +95,7 @@
           "position_id": ""
         },
         {
-          "name": "Dominic Solanke",
+          "name": "Pau Torres",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -109,7 +104,7 @@
           "position_id": ""
         },
         {
-          "name": "Luca Williams-Barnett",
+          "name": "Alysson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -118,7 +113,7 @@
           "position_id": ""
         },
         {
-          "name": "Mohammed Kudus",
+          "name": "John McGinn",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -127,7 +122,7 @@
           "position_id": ""
         },
         {
-          "name": "Omar Marmoush",
+          "name": "Nicolas Jackson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -138,7 +133,7 @@
       ],
       "away_starters": [
         {
-          "name": "Bernd Leno",
+          "name": "Dean Henderson",
           "line_index": -1,
           "line_size": 1,
           "role_score": 0,
@@ -147,7 +142,7 @@
           "position_id": ""
         },
         {
-          "name": "Antonee Robinson",
+          "name": "Jaydee Canvot",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -156,7 +151,7 @@
           "position_id": ""
         },
         {
-          "name": "Calvin Bassey",
+          "name": "Chris Richards",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -165,7 +160,7 @@
           "position_id": ""
         },
         {
-          "name": "David Affengruber",
+          "name": "Axel Disasi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -174,7 +169,7 @@
           "position_id": ""
         },
         {
-          "name": "Timothy Castagne",
+          "name": "Yéremy Pino",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -183,7 +178,7 @@
           "position_id": ""
         },
         {
-          "name": "Alex Iwobi",
+          "name": "Adam Wharton",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -192,7 +187,7 @@
           "position_id": ""
         },
         {
-          "name": "Sander Berge",
+          "name": "Daichi Kamada",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -201,7 +196,7 @@
           "position_id": ""
         },
         {
-          "name": "Shea Charles",
+          "name": "Quinten Timber",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -210,7 +205,7 @@
           "position_id": ""
         },
         {
-          "name": "Josh King",
+          "name": "Jean-Philippe Mateta",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -219,7 +214,7 @@
           "position_id": ""
         },
         {
-          "name": "Rodrigo Muniz",
+          "name": "Jørgen Strand Larsen",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -228,7 +223,7 @@
           "position_id": ""
         },
         {
-          "name": "Gonzalo García",
+          "name": "Darío Osorio",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
@@ -239,38 +234,248 @@
       ],
       "home_subs": [],
       "away_subs": [],
-      "observed_at": "2026-12-03T12:33:21.318505+00:00",
-      "changed_at": "2026-12-03T12:33:21.318505+00:00",
-      "fixture_id": "m-b9fd70bd57355b6bdac9927b",
-      "home_formation": "",
-      "away_formation": ""
-    },
-    {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
-      "home_subs": [],
-      "away_subs": [],
       "fixture_id": "m-4ed8983ba99ae9de5786eafa",
       "match_date": "2026-12-05",
       "kickoff_utc": "2026-12-05T15:00:00+00:00",
       "home_team": "Aston Villa",
       "away_team": "Crystal Palace",
-      "observed_at": "2026-12-02T11:35:23.721861+00:00",
-      "changed_at": "2026-12-02T11:35:23.721861+00:00"
+      "observed_at": "2026-12-04T00:48:52.492090+00:00",
+      "changed_at": "2026-12-04T00:48:52.492090+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Đorđe Petrović",
+        "Adrien Truffert",
+        "António Silva",
+        "James Hill",
+        "Adam Smith",
+        "Tyler Adams",
+        "Ryan Christie",
+        "Marcus Tavernier",
+        "Justin Kluivert",
+        "Rayan",
+        "Evanilson"
+      ],
+      "away_players": [
+        "Konstantinos Tzolakis",
+        "Semi Ajayi",
+        "John Egan",
+        "Nobel Mendy",
+        "Lewie Coyle",
+        "Mohamed Belloumi",
+        "Elliot Stroud",
+        "Christos Mouzakitis",
+        "Jens Hjertø-Dahl",
+        "Regan Slater",
+        "Robinio Vaz"
+      ],
+      "home_starters": [
+        {
+          "name": "Đorđe Petrović",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adrien Truffert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "António Silva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "James Hill",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adam Smith",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tyler Adams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ryan Christie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Marcus Tavernier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Justin Kluivert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Rayan",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Evanilson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Konstantinos Tzolakis",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Semi Ajayi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "John Egan",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nobel Mendy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Lewie Coyle",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mohamed Belloumi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Elliot Stroud",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Christos Mouzakitis",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jens Hjertø-Dahl",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Regan Slater",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Robinio Vaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-8024e1177dede943c069f8f4",
@@ -278,17 +483,243 @@
       "kickoff_utc": "2026-12-05T15:00:00+00:00",
       "home_team": "Bournemouth",
       "away_team": "Hull City",
-      "observed_at": "2026-12-02T11:35:23.721861+00:00",
-      "changed_at": "2026-12-02T11:35:23.721861+00:00"
+      "observed_at": "2026-12-04T00:48:52.492090+00:00",
+      "changed_at": "2026-12-04T00:48:52.492090+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Caoimhin Kelleher",
+        "Keane Lewis-Potter",
+        "Kristoffer Ajer",
+        "Sepp van den Berg",
+        "Michael Kayode",
+        "Vitaly Janelt",
+        "Mamadou Sangare",
+        "Jaidon Anthony",
+        "Mikkel Damsgaard",
+        "Dango Ouattara",
+        "Igor Thiago"
+      ],
+      "away_players": [
+        "Gianluigi Donnarumma",
+        "Joško Gvardiol",
+        "Abdukodir Khusanov",
+        "Rúben Dias",
+        "Rico Lewis",
+        "Enzo Fernández",
+        "Ayyoub Bouaddi",
+        "Jérémy Doku",
+        "Rayan Cherki",
+        "Iliman Ndiaye",
+        "Erling Haaland"
+      ],
+      "home_starters": [
+        {
+          "name": "Caoimhin Kelleher",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Keane Lewis-Potter",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Kristoffer Ajer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Sepp van den Berg",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Michael Kayode",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Vitaly Janelt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mamadou Sangare",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jaidon Anthony",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mikkel Damsgaard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Dango Ouattara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Igor Thiago",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Gianluigi Donnarumma",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Joško Gvardiol",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Abdukodir Khusanov",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Rúben Dias",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Rico Lewis",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Enzo Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ayyoub Bouaddi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jérémy Doku",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Rayan Cherki",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Iliman Ndiaye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Erling Haaland",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-81ed1b1b4195ed8247de7359",
@@ -296,8 +727,10 @@
       "kickoff_utc": "2026-12-05T20:00:00+00:00",
       "home_team": "Brentford",
       "away_team": "Manchester City",
-      "observed_at": "2026-12-02T11:35:23.721861+00:00",
-      "changed_at": "2026-12-02T11:35:23.721861+00:00"
+      "observed_at": "2026-12-04T00:48:52.492090+00:00",
+      "changed_at": "2026-12-04T00:48:52.492090+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
@@ -544,13 +977,237 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "James Trafford",
+        "Gabriel Gudmundsson",
+        "Tarik Muharemović",
+        "Nico Elvedi",
+        "James Justin",
+        "Jayden Bogle",
+        "Ethan Ampadu",
+        "Ao Tanaka",
+        "Noah Okafor",
+        "Dominic Calvert-Lewin",
+        "Harry Wilson"
+      ],
+      "away_players": [
+        "Christian Walton",
+        "Leif Davis",
+        "Dara O'Shea",
+        "Issa Diop",
+        "Darnell Furlong",
+        "Abdoul Ouattara",
+        "Exequiel Palacios",
+        "Daizen Maeda",
+        "Julio Enciso",
+        "Abdul Fatawu Issahaku",
+        "Emersonn"
+      ],
+      "home_starters": [
+        {
+          "name": "James Trafford",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Gabriel Gudmundsson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tarik Muharemović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nico Elvedi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "James Justin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jayden Bogle",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ethan Ampadu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ao Tanaka",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Noah Okafor",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Dominic Calvert-Lewin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Harry Wilson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Christian Walton",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Leif Davis",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Dara O'Shea",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Issa Diop",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Darnell Furlong",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Abdoul Ouattara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Exequiel Palacios",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Daizen Maeda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Julio Enciso",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Abdul Fatawu Issahaku",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Emersonn",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-7df5c5e72febf787e30f6242",
@@ -558,17 +1215,243 @@
       "kickoff_utc": "2026-12-05T15:00:00+00:00",
       "home_team": "Leeds United",
       "away_team": "Ipswich Town",
-      "observed_at": "2026-12-02T11:35:23.721861+00:00",
-      "changed_at": "2026-12-02T11:35:23.721861+00:00"
+      "observed_at": "2026-12-04T00:48:52.492090+00:00",
+      "changed_at": "2026-12-04T00:48:52.492090+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Senne Lammens",
+        "Luke Shaw",
+        "Harry Maguire",
+        "Leny Yoro",
+        "Diogo Dalot",
+        "Youri Tielemans",
+        "Kobbie Mainoo",
+        "Bryan Mbeumo",
+        "Bruno Fernandes",
+        "Amad Diallo",
+        "Joshua Zirkzee"
+      ],
+      "away_players": [
+        "Carl Rushworth",
+        "Jay DaSilva",
+        "Ethan Pinnock",
+        "Bobby Thomas",
+        "Milan van Ewijk",
+        "Jack Rudoni",
+        "Matt Grimes",
+        "Ephron Mason-Clark",
+        "Yann Gboho",
+        "Tatsuhiro Sakamoto",
+        "Brandon Thomas-Asante"
+      ],
+      "home_starters": [
+        {
+          "name": "Senne Lammens",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Luke Shaw",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Harry Maguire",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Leny Yoro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Diogo Dalot",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Youri Tielemans",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Kobbie Mainoo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Bryan Mbeumo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Bruno Fernandes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Amad Diallo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Joshua Zirkzee",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Carl Rushworth",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jay DaSilva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ethan Pinnock",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Bobby Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Milan van Ewijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jack Rudoni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Matt Grimes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ephron Mason-Clark",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Yann Gboho",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tatsuhiro Sakamoto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Brandon Thomas-Asante",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "",
+          "formation": "",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-3e96231749787d66b312c5bf",
@@ -576,8 +1459,10 @@
       "kickoff_utc": "2026-12-05T15:00:00+00:00",
       "home_team": "Manchester United",
       "away_team": "Coventry City",
-      "observed_at": "2026-12-02T11:35:23.721861+00:00",
-      "changed_at": "2026-12-02T11:35:23.721861+00:00"
+      "observed_at": "2026-12-04T00:48:52.492090+00:00",
+      "changed_at": "2026-12-04T00:48:52.492090+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
