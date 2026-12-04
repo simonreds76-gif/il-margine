@@ -1,7 +1,7 @@
 import unittest
 from datetime import timedelta
 
-from penalty_scan_clock import decision, due_slot, reason, timestamp
+from penalty_scan_clock import board_slot, decision, due_slot, lineup_covered, lineup_reason, recovery_mode, reason, timestamp
 
 
 class PenaltyClockTests(unittest.TestCase):
@@ -47,6 +47,41 @@ class PenaltyClockTests(unittest.TestCase):
         failed = self.run_record("17:15", "17:18", title=reason(slot), conclusion="failure")
         self.assertEqual(self.result("17:22", "10:30", [failed]), "recover")
         self.assertEqual(self.result("17:22", "10:30", [failed, failed]), "recovery already attempted")
+
+    def test_penalty_only_cannot_cover_lineups_and_later_penalty_failure_does_not_repeat_pricing(self):
+        slot = self.at("20:10")
+        now = self.at("20:23")
+        ledger = {"updated_at":self.at("20:18").isoformat(), "coverage":{"stalled":0,"failed_discovery_days":[]}}
+        penalty = self.run_record("20:16","20:19",title=reason(slot))
+        self.assertEqual(recovery_mode(slot, now, ledger, [penalty], lambda _: self.fail()), "lineups")
+        partial = dict(self.run_record("20:14","20:20",conclusion="failure"), id=12)
+        steps = [{"name":n, "conclusion":"success", "started_at":self.at("20:17").isoformat()} for n in
+                 ["Run hosted hot live poll", "Upload Fair Odds Lab artifacts to Vercel Blob"]]
+        jobs = [{"name":"live-poll","steps":steps}]
+        self.assertIsNone(recovery_mode(slot, now, ledger, [penalty,partial], lambda _: jobs))
+        self.assertEqual(recovery_mode(slot, now, ledger, [partial], lambda _: jobs), "penalties")
+        steps[1]["conclusion"] = "skipped"
+        self.assertFalse(lineup_covered(slot,[partial],lambda _: jobs))
+
+    def test_archive_alone_is_insufficient_and_lineup_retries_are_bounded(self):
+        slot, now = self.at("20:10"), self.at("20:23")
+        ledger = {"updated_at":self.at("20:18").isoformat(), "coverage":{"stalled":0,"failed_discovery_days":[]}}
+        run = dict(self.run_record("20:12","20:18",title=lineup_reason(slot)),id=12)
+        archive = lambda _: [{"name":"match-evidence / archive","steps":[]}]
+        self.assertEqual(recovery_mode(slot,now,ledger,[run],archive),"lineups")
+        self.assertIsNone(recovery_mode(slot,now,ledger,[run,run],archive))
+        self.assertIsNone(recovery_mode(slot,now,ledger,[dict(run,status="queued")],archive))
+
+    def test_morning_refresh_uses_its_own_publication_and_never_dispatches_penalties(self):
+        slot = self.at("06:45")
+        self.assertIsNone(board_slot(self.at("07:04")))
+        self.assertEqual(board_slot(self.at("07:05")), slot)
+        self.assertEqual(board_slot(self.at("10:15")), self.at("10:10"))
+        run = dict(self.run_record("06:54","07:01"),id=103)
+        steps = [{"name":name, "conclusion":"success", "started_at":self.at("06:57").isoformat()}
+                 for name in ["Refresh expected lineups + public/shadow board", "Upload Fair Odds Lab artifacts to Vercel Blob"]]
+        self.assertIsNone(recovery_mode(slot,self.at("07:22"),{},[run],lambda _: [{"name":"refresh","steps":steps}]))
+        self.assertEqual(recovery_mode(slot,self.at("07:22"),{},[],lambda _: []),"lineups")
 
     def test_window_boundaries(self):
         self.assertIsNone(due_slot(self.at("10:14")))

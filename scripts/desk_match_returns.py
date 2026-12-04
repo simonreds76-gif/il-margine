@@ -26,8 +26,8 @@ class ReportingStore(Store):
 
     def request(self,verb,path,headers=None,**kwargs):
         # Repeating a replace writes the identical report under the scheduled single writer.
-        safe = verb=="GET" or (verb=="POST" and (path.startswith("/object/list/")
-               or (path.startswith("/object/") and (headers or {}).get("x-upsert")=="true")))
+        safe = verb=="POST" and (path.startswith("/object/list/")
+               or (path.startswith("/object/") and (headers or {}).get("x-upsert")=="true"))
         if safe:
             return retry_report_request(super().request, verb, path, headers=headers, **kwargs)
         return super().request(verb, path, headers=headers, **kwargs)
