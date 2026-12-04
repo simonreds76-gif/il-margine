@@ -8,7 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from lab_public_offers import available, player_prices
 from lab_public_profiles import club_registry, exact_sides, stamp, update_club
-from lab_daily_publish import content_artifact
+from lab_daily_publish import content_artifact, verify_manifest
 
 
 class PublicationChecks(unittest.TestCase):
@@ -51,6 +51,14 @@ class PublicationChecks(unittest.TestCase):
         f=dict(league_id=4,home_team="Bologna",away_team="Roma")
         self.assertEqual(exact_sides(f,idx),["bologna","as-roma"])
         with self.assertRaises(ValueError):exact_sides(dict(f,league_id=3),idx)
+
+    def test_manifest_readback_waits_out_cached_previous_version(self):
+        expected={"schema":1}
+        with patch("lab_daily_publish.public_manifest",side_effect=[{},{"old":True},expected]) as read:
+            with patch("lab_daily_publish.time.sleep") as sleep:
+                verify_manifest(expected)
+        self.assertEqual(read.call_count,3)
+        self.assertEqual(sleep.call_count,2)
 
     def test_immutable_artifact_uploads_only_on_content_change(self):
         with patch("lab_daily_publish.put_public") as put:

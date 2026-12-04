@@ -7,6 +7,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 import re
+import time
 
 import requests
 from hosted_match_store import PREFIX
@@ -28,6 +29,22 @@ def read_public(path):
     response=requests.get(BASE+path,params={"version":datetime.now(timezone.utc).timestamp()},timeout=(5,20),allow_redirects=False)
     response.raise_for_status()
     return response.json()
+
+
+def public_manifest():
+    try:
+        return read_public(MANIFEST)
+    except requests.HTTPError as error:
+        if error.response.status_code==404:return {}
+        raise
+
+
+def verify_manifest(expected):
+    # The edge may keep a previous object (including a cached 404) until its TTL expires.
+    for pause in (0, 2, 4, 8, 16, 32, 18):
+        if pause:time.sleep(pause)
+        if public_manifest()==expected:return
+    raise ValueError("Public manifest propagation not verified")
 
 
 def put_public(path,body):
@@ -66,7 +83,7 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
     seed=read("football-research.json")
     registry=read("football-research-clubs.json")
     store=PrivateStore();state=load_state(store)
-    previous=state.get("manifest") or {}
+    previous=state.get("manifest") or (public_manifest() if write else {})
     manifest=dict(previous)
     manifest.update(schema=1,season=seed["season"],asOf=stamp(now))
     old_clubs=previous.get("clubs",{})
@@ -115,10 +132,10 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
     content=content_artifact("scorers/",saved,(previous.get("scorerPrices") or {}).get("path"),write)
     manifest["scorerPrices"]=dict(path=content,asOf=as_of)
     if write:
-        put_public(MANIFEST,encode(manifest))
-        if read_public(MANIFEST)!=manifest:raise ValueError("Published manifest readback mismatch")
+        if previous!=manifest:put_public(MANIFEST,encode(manifest))
         state["manifest"]=manifest
         save_state(store,state)
+        verify_manifest(manifest)
     print("Verified",sum(r["complete"] for r in manifest["clubs"].values()),"of",len(manifest["clubs"]),"clubs.",
           "New season finals",len(state.get("matches",{})),"outstanding",len(state.get("gaps",{})),
           "captured fixture observations",len(saved),"additional market reads",used,"of",limit)
