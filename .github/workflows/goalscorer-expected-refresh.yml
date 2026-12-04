@@ -46,7 +46,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   fixtures:
-    if: github.event_name != 'workflow_dispatch' || (!inputs.team_context_rehearsal && !inputs.team_context_cache_only)
+    needs: match-evidence
+    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || (!inputs.team_context_rehearsal && !inputs.team_context_cache_only))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -271,7 +272,8 @@ jobs:
           if [ -n "${BLOB_READ_WRITE_TOKEN:-}" ]; then
             python -m pip install -r scripts/requirements-blob.txt
           fi
-          python scripts/upload-fair-odds-lab-blob.py
+          test -s public/fair-odds-lab/daily-board.json
+          python scripts/upload-fair-odds-lab-blob.py --require-token
 
       - name: Private Air Control player watchlist
         continue-on-error: true

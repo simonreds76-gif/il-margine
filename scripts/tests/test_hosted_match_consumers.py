@@ -109,6 +109,15 @@ class TestConsumer(unittest.TestCase):
         m.payloads["player-stats"]["player_stats"][0]["saves"]=None
         bridge.verify_selected(m.feed,"epl",m.external,"keeper",row,1)
 
+    def test_roma_alias_requires_the_exact_opponent_league_and_kickoff(self):
+        m = self.m
+        m.native.update(league_id=4, home_team="Bologna", away_team="AS Roma")
+        self.assertIs(m.reader.find("serie-a", KICK, "Bologna", "Roma"), m.doc)
+        for league, kickoff, away in [("epl", KICK, "Roma"), ("serie-a", KICK+timedelta(minutes=1), "Roma"),
+                                     ("serie-a", KICK, "Roma Primavera")]:
+            with self.assertRaises(ValueError):
+                m.reader.find(league, kickoff, "Bologna", away)
+
     def test_projected_lineup_available_before_the_existing_paid_window(self):
         m=self.m
         m.native["status"]="scheduled"

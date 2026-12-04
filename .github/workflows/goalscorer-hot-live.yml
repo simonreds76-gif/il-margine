@@ -13,6 +13,10 @@ on:
         description: "Why this hosted hot-live poll was triggered"
         type: string
         required: false
+      lineups_only:
+        description: Refresh expected and confirmed XIs across the slate using saved odds
+        type: boolean
+        default: false
       clock_slot:
         description: Half-hour UTC slot to recover using the normal schedule and quotas
         type: string
@@ -207,7 +211,7 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ASSIST_VALUE_SHADOW_ENABLED: ${{ vars.ASSIST_VALUE_SHADOW_ENABLED }}
-          GOALSCORER_LINEUP_ONLY: ${{ (github.event.schedule == '40 10-22 * * *' || endsWith(inputs.clock_slot, ':40:00+00:00') || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
+          GOALSCORER_LINEUP_ONLY: ${{ (inputs.lineups_only || github.event.schedule == '40 10-22 * * *' || endsWith(inputs.clock_slot, ':40:00+00:00') || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
           GOALSCORER_FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && (inputs.clock_slot == '' || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
         run: python scripts/goalscorer-live-hosted.py
 
