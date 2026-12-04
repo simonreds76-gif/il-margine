@@ -180,7 +180,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /scripts/penalty_scan_clock.py
-      - name: Recheck the slot and dispatch only the missing penalty scan
+      - name: Recheck the slot and recover missing football coverage
         env:
           GH_TOKEN: ${{ github.token }}
           SLOT: ${{ needs.expire-alerts.outputs.missing_penalty_slot }}

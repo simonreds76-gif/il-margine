@@ -19,6 +19,27 @@ def event(event_id=100, **kw):
 def snap(events,minutes):
     return pilot.board_rows({"sport_id":2,"events":events},START-timedelta(minutes=minutes))
 
+class StorageReadTests(unittest.TestCase):
+    def test_timeout_on_latest_then_identical_successful_read(self):
+        store = object.__new__(pilot.Store)
+        store.base, store.headers = "https://example.invalid", {}
+        ok = Mock(status_code=200)
+        ok.json.return_value = {"observed": START.isoformat()}
+        with patch("pinnradar_tennis.time.sleep"), patch("pinnradar_tennis.requests.request",
+                side_effect=[pilot.requests.ReadTimeout(), ok]) as request:
+            self.assertEqual(store.get("latest.json"), ok.json.return_value)
+            self.assertEqual(request.call_count, 2)
+            self.assertEqual(*request.call_args_list)
+
+    def test_uncertain_write_is_attempted_only_once(self):
+        store = object.__new__(pilot.Store)
+        store.base, store.headers = "https://example.invalid", {}
+        with patch("pinnradar_tennis.requests.request", side_effect=pilot.requests.ReadTimeout()) as request:
+            with self.assertRaises(pilot.requests.ReadTimeout):
+                store.put("attempts/slot", {"run":1})
+            request.assert_called_once()
+
+
 class ClockTest(unittest.TestCase):
     def test_only_the_requested_utc_quarter_can_run(self):
         now = pilot.utc("2026-11-19T15:29:59Z")

@@ -400,8 +400,10 @@ class Store:
             raise ValueError("Unverified private bucket")
 
     def request(self,verb,path,headers=None,**args):
-        return requests.request(verb,self.base+path,headers={**self.headers,**(headers or {})},
-                                timeout=20,allow_redirects=False,**args)
+        options = dict(headers={**self.headers, **(headers or {})}, timeout=20, allow_redirects=False, **args)
+        if verb == "GET":
+            return retry_report_request(requests.request, verb, self.base + path, **options)
+        return requests.request(verb, self.base + path, **options)
 
     @staticmethod
     def require(r):
@@ -508,6 +510,9 @@ def run():
     last=store.get("latest.json") or {}
     snap=store.get("snapshots/"+path)
     if snap is None:
+        if requested_quarter(datetime.now(timezone.utc), slot.strftime("%Y-%m-%dT%H:%M:00Z")) is None:
+            print("Storage check finished after this quarter. Deferring capture to the current slot.")
+            return
         attempt = {
             "utc": now.isoformat(), "slot": slot.isoformat(),
             "trigger": "hosted_clock" if requested else os.getenv("GITHUB_EVENT_NAME", "local"),

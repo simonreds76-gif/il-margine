@@ -13,6 +13,13 @@ on:
         description: "Why this hosted hot-live poll was triggered"
         type: string
         required: false
+      lineups_only:
+        description: Refresh expected and confirmed XIs across the slate using saved odds
+        type: boolean
+        default: false
+      clock_slot:
+        description: Half-hour UTC slot to recover using the normal schedule and quotas
+        type: string
       penalty_only:
         description: "Recover penalty reviews without refreshing any model prices"
         type: boolean
@@ -48,7 +55,11 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
   live-poll:
-    if: github.event_name != 'workflow_dispatch' || !inputs.evidence_only
+    needs: match-evidence
+    if: always() && !cancelled() && (github.event_name != 'workflow_dispatch' || !inputs.evidence_only)
+    permissions:
+      contents: write
+      actions: read
     concurrency:
       group: golden-with-speed-insights-branch-writes
       cancel-in-progress: false
@@ -70,6 +81,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/penalty_scan_clock.py
             /scripts/soccer_data_feed.py
             /scripts/hosted_match_store.py
             /scripts/hosted_match_consumers.py
@@ -82,6 +94,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+
+      - name: Check whether this lineup recovery is still due
+        id: clock
+        if: inputs.clock_slot != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLOT: ${{ inputs.clock_slot }}
+        run: python .football-feed/scripts/penalty_scan_clock.py --permit-lineups "$SLOT"
 
       - name: Install Python deps
         run: pip install requests
@@ -172,7 +192,7 @@ jobs:
           fi
 
       - name: Load verified published team xG for upcoming forecasts
-        if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
+        if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         continue-on-error: true
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -182,7 +202,7 @@ jobs:
           echo "FOOTBALL_TEAM_XG_FILE=$RUNNER_TEMP/football-team-xg.json" >> "$GITHUB_ENV"
 
       - name: Run hosted hot live poll
-        if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
+        if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         env:
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
@@ -191,8 +211,8 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ASSIST_VALUE_SHADOW_ENABLED: ${{ vars.ASSIST_VALUE_SHADOW_ENABLED }}
-          GOALSCORER_LINEUP_ONLY: ${{ github.event.schedule == '40 10-22 * * *' && '1' || '0' }}
-          GOALSCORER_FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+          GOALSCORER_LINEUP_ONLY: ${{ (inputs.lineups_only || github.event.schedule == '40 10-22 * * *' || endsWith(inputs.clock_slot, ':40:00+00:00') || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
+          GOALSCORER_FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && (inputs.clock_slot == '' || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
         run: python scripts/goalscorer-live-hosted.py
 
       - name: Load the site's saved player portrait indexes
@@ -210,7 +230,7 @@ jobs:
       - name: Build goalscorer monitor snapshot
         run: |
           python scripts/build-goalscorer-monitor-snapshot.py
-          if [ "${{ inputs.penalty_only }}" = "true" ]; then exit 0; fi
+          if [ "${{ inputs.penalty_only || (inputs.clock_slot != '' && steps.clock.outputs.enabled != 'true') }}" = "true" ]; then exit 0; fi
           python scripts/build-football-form-layer.py --output-dir "${RUNNER_TEMP}/football-form" --skip-validation
           python scripts/generate-fair-odds-lab.py --team-match-base "${RUNNER_TEMP}/football-form/team-match-base.csv"
           python scripts/generate-fair-odds-lab-highlights.py
@@ -224,7 +244,7 @@ jobs:
         run: python .football-feed/scripts/export_aerial_calendar.py
 
       - name: Upload Fair Odds Lab artifacts to Vercel Blob
-        if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
+        if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         env:
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
@@ -232,10 +252,11 @@ jobs:
           if [ -n "${BLOB_READ_WRITE_TOKEN:-}" ]; then
             python -m pip install -r scripts/requirements-blob.txt
           fi
-          python scripts/upload-fair-odds-lab-blob.py
+          test -s public/fair-odds-lab/daily-board.json
+          python scripts/upload-fair-odds-lab-blob.py --require-token
 
       - name: Private Air Control player watchlist
-        if: github.event_name != 'workflow_dispatch' || !inputs.penalty_only
+        if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         continue-on-error: true
         env:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}

@@ -37,7 +37,7 @@ def clubs(name):
     key = team(name)
     aliases = {"newcastleunited": "newcastle", "hullcity": "hull", "liverpoolfc": "liverpool",
                "arsenalfc": "arsenal", "fulhamfc": "fulham", "evertonfc": "everton",
-               "chelseafc": "chelsea", "brightonhovealbion": "brighton", "tottenhamhotspur": "tottenham",
+               "asroma": "roma", "chelseafc": "chelsea", "brightonhovealbion": "brighton", "tottenhamhotspur": "tottenham",
                "wolverhamptonwanderers": "wolverhampton", "manchesterutd": "manchesterunited"}
     return aliases.get(key, key)
 
