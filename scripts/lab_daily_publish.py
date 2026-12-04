@@ -85,13 +85,20 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
     store=PrivateStore();state=load_state(store)
     previous=state.get("manifest") or (public_manifest() if write else {})
     manifest=dict(previous)
-    manifest.update(schema=1,season=seed["season"],asOf=stamp(now))
+    manifest.update(schema=1,season=seed["season"])
     old_clubs=previous.get("clubs",{})
     if archive_receipt:
         if not re.fullmatch(r"[0-9]+-[0-9]+",archive_receipt):raise ValueError("Invalid archive receipt")
         receipt=store.get(PREFIX+"receipts/"+archive_receipt+".json")
         if not receipt:raise ValueError("Missing archive receipt")
-        if dt(receipt["at"])<dt(state.get("through",seed["asOf"])):raise ValueError("Out-of-order archive receipt")
+        if dt(receipt["at"]) < dt(state.get("through", seed["asOf"])):
+            if not old_clubs or receipt.get("mode") != "daily":
+                raise ValueError("Out-of-order archive receipt")
+            print("A later daily archive is already published.")
+            if not prices:
+                return previous
+            archive_receipt = None
+    if archive_receipt:
         clubs,dates,held=run_profiles(store,seed,registry,read("football-research-metrics.json"),
                                       read("football-research-club-metrics.json"),state,receipt,now)
         manifest["clubs"]={}
@@ -128,9 +135,15 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
         keep[identity]=line
     saved=list(keep.values())
     state["prices"]=saved
-    as_of=stamp(max((dt(s["capturedAt"]) for row in saved for s in row["sides"] if s.get("capturedAt")),default=dt(seed["asOf"])))
+    latest_capture = max((dt(s["capturedAt"]) for row in saved for s in row["sides"] if s.get("capturedAt")),
+                         default=dt(seed["asOf"]))
+    # A scan can take several minutes. The public reader checks captures against publication time.
+    finished = datetime.now(timezone.utc)
+    if latest_capture > finished:
+        raise ValueError("Scorer odds captured after publication time")
+    manifest["asOf"] = stamp(finished)
     content=content_artifact("scorers/",saved,(previous.get("scorerPrices") or {}).get("path"),write)
-    manifest["scorerPrices"]=dict(path=content,asOf=as_of)
+    manifest["scorerPrices"]=dict(path=content,asOf=stamp(latest_capture))
     if write:
         if previous!=manifest:put_public(MANIFEST,encode(manifest))
         state["manifest"]=manifest

@@ -1,7 +1,24 @@
 name: Fair Odds Lab daily research
 on:
+  workflow_call:
+    inputs:
+      archive_receipt:
+        type: string
+        default: ''
+      prices:
+        type: boolean
+        default: false
+    secrets:
+      NEXT_PUBLIC_SUPABASE_URL:
+        required: true
+      SUPABASE_SERVICE_ROLE_KEY:
+        required: true
+      STATSHUB_DAILY_AUTH:
+        required: true
+      BLOB_READ_WRITE_TOKEN:
+        required: true
   workflow_run:
-    workflows: [Goalscorer Expected Refresh, Private daily referee booking watch, Goalscorer Hot Live Poll]
+    workflows: [Goalscorer Expected Refresh]
     branches: [main]
     types: [completed]
   pull_request:
@@ -39,11 +56,9 @@ jobs:
       - run: python -m unittest discover -s tests -p test_lab_daily_publication.py
   publish:
     if: >-
-      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || inputs.prices || inputs.archive_receipt != '' ||
       (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository &&
-      ((github.event.workflow_run.name == 'Goalscorer Expected Refresh' && github.event.workflow_run.event == 'schedule') ||
-      (github.event.workflow_run.name == 'Private daily referee booking watch' && github.event.workflow_run.conclusion == 'success') ||
-      (github.event.workflow_run.name == 'Goalscorer Hot Live Poll' && contains(github.event.workflow_run.display_title,'06:45')))))
+      github.event.workflow_run.name == 'Goalscorer Expected Refresh' && github.event.workflow_run.event == 'schedule'))
     runs-on: ubuntu-latest
     timeout-minutes: 14
     concurrency:
@@ -78,11 +93,10 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STATSHUB_DAILY_AUTH: ${{ secrets.STATSHUB_DAILY_AUTH }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-          TRIGGER: ${{ github.event.workflow_run.name }}
-          RECEIPT: ${{ inputs.archive_receipt || format('{0}-{1}', github.event.workflow_run.id,github.event.workflow_run.run_attempt) }}
-          PRICES: ${{ inputs.prices || github.event.workflow_run.name == 'Private daily referee booking watch' }}
+          RECEIPT: ${{ inputs.archive_receipt || (github.event_name == 'workflow_run' && format('{0}-{1}', github.event.workflow_run.id,github.event.workflow_run.run_attempt)) || '' }}
+          PRICES: ${{ inputs.prices }}
         run: |
           args=(--seed published-baseline/src/data --publish)
           if [[ "$PRICES" == true ]]; then args+=(--prices); fi
-          if [[ "$TRIGGER" != 'Private daily referee booking watch' && "$RECEIPT" != '-' ]]; then args+=(--archive-receipt "$RECEIPT"); fi
+          if [[ -n "$RECEIPT" ]]; then args+=(--archive-receipt "$RECEIPT"); fi
           python scripts/lab_daily_publish.py "${args[@]}"

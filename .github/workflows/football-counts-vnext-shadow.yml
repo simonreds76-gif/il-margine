@@ -86,6 +86,7 @@ jobs:
             /scripts/hosted_match_consumers.py
             /scripts/published_team_context_job.py
             /scripts/football_feed_consumers.py
+            /scripts/check_completed_count_inputs.py
             /scripts/tests/test_football_settlement_evidence.py
 
       - name: Settle verified keeper tickets and flag overdue cases
@@ -140,6 +141,7 @@ jobs:
           # Understat supplements. Individual lanes fail closed on missing
           # registered inputs; generic offseason league staleness is reported.
           python scripts/build-football-form-layer.py
+          PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py
           python scripts/refresh-football-count-inputs.py
           if [ -n "${API_FOOTBALL_KEY:-}" ]; then
             # Free access is date-limited. Accumulate recent results prospectively;
@@ -222,6 +224,7 @@ jobs:
           else
             # Re-score from the just-captured near-kickoff prices. Settlement
             # and promotion gates remain on the daily full run.
+            PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py --if-due
             python scripts/refresh-football-count-inputs.py
             python scripts/team_xg_context.py --publish-vnext
             python scripts/team-shots-opponent-shadow.py

@@ -4,7 +4,9 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from penalty_match_reports import MatchReports
+from copy import deepcopy
+from datetime import date
+from penalty_match_reports import MatchReports, internal_number, squad_and_changes
 from penalty_weekly import LEAGUES
 from soccer_data_feed import Pending
 
@@ -62,6 +64,43 @@ class PenaltyMatchReports(unittest.TestCase):
         self.feed.calendar.side_effect=Pending('Daily allowance reserved')
         with self.assertRaisesRegex(ValueError,'Daily allowance'):self.source.evidence(self.fixture)
         self.assertEqual(self.fixture['observed_penalties'],[['home','a player',45,10,'scored']])
+
+    def test_old_fixture_uses_its_own_day_inside_the_shared_budget(self):
+        self.fixture['last_attempt'] = '2026-12-15T12:00Z'
+        self.source.evidence(self.fixture)
+        self.feed.calendar.assert_called_once_with('epl',match_day=date(2026,12,2))
+
+    def test_proven_zero_penalty_duplicate_keeps_the_canonical_identity(self):
+        report_id = internal_number('match','789')
+        old = deepcopy(self.fixture)
+        old.update(penalty_count=0,verified_at=self.kick,state='pending')
+        for side, score in [('home',1),('away',0)]:
+            old['match'][side]['score']=score
+        current = deepcopy(old)
+        current.update(state='verified',report_key=report_id)
+        current['match']['id']=report_id
+        saved={'761':old,report_id:current}
+        found = self.source.calendar('20261202',saved)
+        listed, = [m for league in found['leagues'] for m in league['matches']]
+        self.assertEqual((listed['id'],listed['verified_duplicate_ids']),(report_id,['761']))
+        old['match']['home']['score']=3
+        with self.assertRaisesRegex(ValueError,'Ambiguous saved match identity'):
+            self.source.calendar('20261202',saved)
+
+    def test_substitution_direction_with_nickname_and_conflicting_ids(self):
+        rows=self.summary['rosters'][0]['roster']
+        rows[11]['subbedIn']=True
+        rows[2]['subbedOut']=True
+        event=dict(type={'text':'Substitution'},team={'id':'1'},period={'number':2},clock={'displayValue':"60'"},
+                   participants=[{'athlete':r['athlete']} for r in (rows[11],rows[2])],
+                   text='The substitute replaces the starter.')
+        self.summary['keyEvents'].append(event)
+        sides={t['homeAway']:t for t in self.teams}
+        _, moves=squad_and_changes(self.summary,sides)
+        self.assertEqual(moves[0]['swap'],[{'id':'11'},{'id':'2'}])
+        event['participants'].reverse()
+        with self.assertRaisesRegex(ValueError,'Unverified substitution order'):
+            squad_and_changes(self.summary,sides)
 
     def test_unmatched_player_and_disagreement_cannot_create_ticket(self):
         self.shot['player_name']='Different Player'

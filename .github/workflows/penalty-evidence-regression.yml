@@ -9,6 +9,8 @@ on:
       - 'scripts/penalty_scan_clock.py'
       - 'scripts/penalty_weekly.py'
       - 'scripts/penalty_match_reports.py'
+      - 'scripts/check_completed_count_inputs.py'
+      - 'scripts/tests/test_completed_count_inputs.py'
       - 'scripts/football_feed_consumers.py'
       - 'scripts/soccer_data_feed.py'
       - 'scripts/hosted_match_collect.py'
@@ -41,6 +43,8 @@ jobs:
             scripts/penalty_scan_clock.py
             scripts/penalty_weekly.py
             scripts/penalty_match_reports.py
+            scripts/check_completed_count_inputs.py
+            scripts/tests/test_completed_count_inputs.py
             scripts/football_feed_consumers.py
             scripts/soccer_data_feed.py
             scripts/hosted_match_store.py
@@ -78,3 +82,17 @@ jobs:
 
       - name: Verify archive-only Air Control calendars
         run: PYTHONPATH=scripts python3 -B -m unittest discover -s scripts/tests -p test_cached_aerial_calendar.py
+      - name: Load the count model's active fixture contract
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: count-runtime
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_shots_completed.py
+            /scripts/football_shots_inputs.py
+            /scripts/football_team_names.py
+            /scripts/settlement_utils.py
+      - name: Verify completed-result recovery against the model contract
+        run: PYTHONPATH=scripts:count-runtime/scripts python3 -B -m unittest discover -s scripts/tests -p test_completed_count_inputs.py
