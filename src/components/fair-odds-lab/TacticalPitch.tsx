@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ScorerPriceBadge } from "./ScorerPriceBadge";
-import { reviewEvPercent, type ScorerProfile } from "./scorer-comparison";
+import type { ScorerProfile } from "./scorer-comparison";
 import styles from "./tactical-pitch.module.css";
 
 export type PitchPlayer = ScorerProfile & {
@@ -20,8 +20,8 @@ export type PitchSide = {
 
 export function PitchKey() {
   return <div className={styles.pitchKey} aria-label="Lineup symbols">
-    <span>Anytime goalscorer · <strong className={styles.bookKey}>Bookmaker odds</strong> / <strong className={styles.fairKey}>Our fair odds</strong>. ⚠ marks estimated EV of +{reviewEvPercent}% or more.</span>
-    <span className={styles.flagKey}>Check the odds or player history. Tap the price for details.</span>
+    <span>Anytime goalscorer · <strong className={styles.bookKey}>Bookmaker odds</strong> / <strong className={styles.fairKey}>Our fair odds</strong>.</span>
+    <span>Tap the odds for the time checked and player comparison.</span>
     <span><i>P</i> Penalty taker in this XI</span>
   </div>;
 }

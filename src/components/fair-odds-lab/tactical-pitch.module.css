@@ -76,10 +76,10 @@
 .pinSingle { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
 .playerActions {position:relative;display:flex;justify-content:center;width:100%;min-width:0;}
 .penalty { position:absolute; z-index:2; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; cursor:pointer; }
-.atg { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:1px; min-width:0; max-width:100%; box-sizing:border-box; padding:3px 4px;
-  border-radius:5px; border:1px solid #65796e; background:#111e1a; color:#dce6e0; font:600 10px/1.12 system-ui,sans-serif; font-variant-numeric:tabular-nums; cursor:pointer; }
-.bookLine,.fairLine {display:flex;align-items:baseline;justify-content:center;gap:3px;max-width:100%;white-space:nowrap;}
-.bookLine {align-items:center;gap:3px;flex-wrap:wrap;}
+.atg {position:relative;z-index:1;display:inline-flex;justify-content:center;align-items:center;max-width:100%;min-height:32px;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer;}
+.pitchOdds {display:inline-grid;justify-items:center;align-content:center;gap:1px;max-width:100%;font:600 11px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.bookLine,.fairLine {display:inline-flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap;}
+.bookLine {align-items:center;}
 .bookMark {display:block;width:24px;height:18px;border-radius:3px;overflow:hidden;flex:none;}
 .bookMark img,.bookMark svg {display:block;object-fit:contain;width:100%;height:100%;}
 .bookMark[data-brand=Betfair] {background:#ffb80c;}
@@ -90,29 +90,10 @@
 .bookMark[data-brand=Bet365] {width:28px;background:#164f38;}
 .bookMark[data-brand=Bet365] img {filter:brightness(1.8);}
 .bookLine b,.marketOdds dd,.bookKey {color:#fff;}
-.bookLine b {font-size:12px;}
+.bookLine b {font-size:14px;line-height:1.05;}
 .fairLine,.modelOdds dd,.fairKey {color:#7dd3fc;}
-.fairLine {font-weight:500;flex-wrap:wrap;column-gap:3px;row-gap:0;}
+.fairLine {font-weight:500;}
 .fairLine b {font-weight:700;}
-.evLine {width:100%;padding-top:2px;border-top:1px solid #415149;font-size:10px;color:#c7cfca;white-space:nowrap;}
-.atg[data-value] {border-color:#7ae1af;}
-.atg[data-tone] .evLine {border:0;border-radius:2px;font-weight:750;padding:2px;}
-.atg[data-tone=positive] .evLine {color:#34d399;background:#112e23;}
-.atg[data-tone=negative] .evLine {color:#fca5a5;background:#362121;}
-.atg[data-review] {border-color:#f2c77e;}
-.reviewMark {color:#f2c77e;}
-.atg {container-type:inline-size;width:100%;max-width:70px;min-height:26px;align-content:center;}
-.atg[data-attention]::before,.flagKey::before {content:"";width:7px;height:7px;border-radius:50%;background:#f2c77e;border:1px solid #322818;}
-.atg[data-attention]::before {position:absolute;top:-3px;right:0;}
-.flagKey::before {display:inline-block;vertical-align:middle;margin-right:4px;}
-.list .atg {width:min(78px,42%);}
-@container (max-width:56px) {
- .bookLine {gap:1px;}
- .evLabel {display:none;}
- .reviewMark {position:absolute;right:0;top:0;font-size:8px;line-height:1;color:#f2c77e;}
-}
-.atg[data-stale] {border-style:dashed;}
-.atg[data-unpriced] {background:#1b2923;border-color:#44574b;color:#b7c5bd;}
 .penalty { top:-3px; left:calc(50% + 9px); width:18px; height:18px; border-radius:50%; border:1px solid #123b27;
   background:#84edb0; color:#10251a; font:800 11px/1 system-ui,sans-serif; text-decoration:none; box-shadow:0 1px 4px #0009; }
 .atg:focus-visible,.penalty:focus-visible,.quoteCard button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -120,9 +101,11 @@
 .atg::after {inset-block-start:min(-3px,calc(100% - 41px));}
 .placed { cursor:default; }
 .placed .marker { min-height:44px; }
-.list .pinSingle { padding:5px 2px; flex-direction:row-reverse; justify-content:space-between; }
+.list .pinSingle { padding:6px 2px; justify-content:flex-end; }
+.list .marker {flex-direction:column;align-items:center;padding:0;}
+.list .name {text-align:center;}
 .list .atg { flex:none; }
-.list .penalty { top:3px; left:26px; }
+.list .penalty {top:0;left:calc(50% + 8px);}
 .quoteCard { position:fixed; inset:0; width:min(278px,calc(100vw - 32px)); height:fit-content; margin:auto; padding:16px;
   border:1px solid #476157; border-radius:12px; background:#16231e; color:#edf5ef; box-shadow:0 10px 45px #000a; text-align:left; }
 .quoteCard::backdrop { background:#080c0b70; }
@@ -147,16 +130,9 @@
 .field:has(.atg),.board[data-compact=true] .field:has(.atg) {min-height:calc(var(--pitch-rows) * 135px);}
 @media(max-width:760px) {
  .sharedField:has(.atg) {min-height:calc(var(--depth-steps) * 334px);}
- .atg {padding:2px 3px;}
- .bookLine {align-items:center;gap:1px;}
- .atg {padding-inline:1px;}
- .atg[data-review] .evLabel {display:none;}
  .placed .name {font-size:.64rem;padding-inline:1px;overflow-wrap:normal;text-overflow:ellipsis;text-wrap:wrap;}
- .bookLine b {font-size:11px;}
- .evLine {font-size:9px;}
-}
-@media(max-width:370px) {
- .atg {padding-inline:2px;font-size:9px;}
+ .pitchOdds {font-size:10px;}
+ .bookLine b {font-size:13px;}
 }
 @media(max-width:700px) {
  .field {aspect-ratio:auto; min-height:350px;}

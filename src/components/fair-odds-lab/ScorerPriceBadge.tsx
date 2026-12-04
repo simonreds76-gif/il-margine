@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { PitchOdds } from "./PitchOdds";
 import { useId } from "react";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { useScorerClock } from "./ScorerPricingClock";
@@ -24,7 +25,7 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
   const fairText = displayFair == null ? "—" : displayFair.toFixed(2);
   const held = historyBehind || historyUnverified;
   const ev = edge && signedMetric(edge.ev, "%");
-  const positive = edge != null && edge.ev > 1e-9;
+  if (!quote && displayFair === null) return null;
   const review = edge != null && edge.ev >= reviewEvPercent;
   const historyAt = Date.parse(player.inputThrough ?? "");
   const historyDays = Math.floor((time.now - historyAt) / 86_400_000);
@@ -34,17 +35,8 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
     ev ? "estimated EV " + ev + (review ? ", check this large edge" : "") : reason,
     old ? "Recorded bookmaker odds need rechecking" : null].filter(Boolean).join(", ");
   return <>
-    <button type="button" className={styles.atg} popoverTarget={id} title={label} aria-label={label + ". Show scorer comparison"}
-      data-value={positive || undefined} data-tone={evTone(edge?.ev)} data-review={review || undefined} data-unpriced={!quote && !displayFair || undefined}
-      data-attention={held || player.limited || old || undefined} data-stale={old || undefined}>
-      <span className={styles.bookLine}>{quote ? <>{logo && <span className={styles.bookMark} data-brand={bookName}>
-        {bookName === "Betfair" ? <svg viewBox="409 55 317 251" aria-hidden="true" focusable="false">
-          <image href="/bookmakers/betfair-official.png" width="2000" height="359"/>
-        </svg> : <Image unoptimized src={logo} width={30} height={18} alt="" />}
-      </span>}<b>{odds}</b></> : "No UK odds"}</span>
-      {old && <span className={styles.evLine}>Recorded</span>}
-      {displayFair !== null && <span className={styles.fairLine}>Our fair <b>{fairText}</b></span>}
-      {ev && <span className={styles.evLine}>{review && <span className={styles.reviewMark}>⚠ </span>}<span className={styles.evLabel}>EV </span>{ev}</span>}
+    <button type="button" className={styles.atg} popoverTarget={id} title={label} aria-label={label + ". Show scorer comparison"}>
+      <PitchOdds bookName={bookName} logo={logo} odds={quote?.decimal ?? null} fair={displayFair}/>
     </button>
     <div popover="auto" className={styles.quoteCard} id={id} role="dialog" aria-label={player.name + " scorer comparison"}>
       <header><strong>{player.name}</strong><button type="button" popoverTarget={id} popoverTargetAction="hide" aria-label="Close price details">×</button></header>
