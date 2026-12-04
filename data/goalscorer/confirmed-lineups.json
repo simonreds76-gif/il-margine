@@ -1093,13 +1093,257 @@
       "changed_at": "2026-12-03T08:15:29.750103+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Christos Mandas",
+        "Alfonso Pedraza",
+        "Oliver Provstgaard",
+        "Danilho Doekhi",
+        "Romano Floriani Mussolini",
+        "Diogo Leite",
+        "Reda Belahyane",
+        "Davide Frattesi",
+        "Mattia Zaccagni",
+        "Tijjani Noslin",
+        "Gustav Isaksen"
+      ],
+      "away_players": [
+        "Marco Sportiello",
+        "Sead Kolašinac",
+        "Giorgio Scalvini",
+        "Relja Obrić",
+        "Davide Zappacosta",
+        "Éderson",
+        "Mario Pašalić",
+        "Jonathan Rowe",
+        "Charles De Ketelaere",
+        "Nicola Zalewski",
+        "Gianluca Scamacca"
+      ],
+      "home_starters": [
+        {
+          "name": "Christos Mandas",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Alfonso Pedraza",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a4dd46521414b63014479992"
+        },
+        {
+          "name": "Oliver Provstgaard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6c43d5e09808096d07c1c411"
+        },
+        {
+          "name": "Danilho Doekhi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4684b0b2e7b7c2d5df55be52"
+        },
+        {
+          "name": "Romano Floriani Mussolini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "00c13521d6fb994727d95ab8"
+        },
+        {
+          "name": "Diogo Leite",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec8fd4e510aed17c3842ffd6"
+        },
+        {
+          "name": "Reda Belahyane",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c3d60f78d92752fb32a1964b"
+        },
+        {
+          "name": "Davide Frattesi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0604df169b72f22c1157a314"
+        },
+        {
+          "name": "Mattia Zaccagni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3e227ac13d0f0a273e901d81"
+        },
+        {
+          "name": "Tijjani Noslin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ad8d400874b434a084631608"
+        },
+        {
+          "name": "Gustav Isaksen",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0558129172172f7066b716af"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Marco Sportiello",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Sead Kolašinac",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b78ee6843b5b699f0c729932"
+        },
+        {
+          "name": "Giorgio Scalvini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fd24d49c1434f5cce6e1782f"
+        },
+        {
+          "name": "Relja Obrić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "213b53be09748363d3a7e865"
+        },
+        {
+          "name": "Davide Zappacosta",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5dc603f570c99e562811c084"
+        },
+        {
+          "name": "Éderson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fa666db773af5ec14b7ce1fc"
+        },
+        {
+          "name": "Mario Pašalić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d27cfb89e2d870523925fe45"
+        },
+        {
+          "name": "Jonathan Rowe",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3851ee76781dbaf1fa02d1fb"
+        },
+        {
+          "name": "Charles De Ketelaere",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3362dbcd282def7693396c6b"
+        },
+        {
+          "name": "Nicola Zalewski",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d68644016a9ba7f6c6fe368d"
+        },
+        {
+          "name": "Gianluca Scamacca",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8778dafd1b4d475b9087ddd6"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-6e8fbdf9b091c8088e265b63",
@@ -1107,8 +1351,10 @@
       "kickoff_utc": "2026-12-06T14:00:00+00:00",
       "home_team": "Lazio",
       "away_team": "Atalanta",
-      "observed_at": "2026-12-03T08:15:29.750103+00:00",
-      "changed_at": "2026-12-03T08:15:29.750103+00:00"
+      "observed_at": "2026-12-04T14:24:30.132558+00:00",
+      "changed_at": "2026-12-04T14:24:30.132558+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
