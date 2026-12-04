@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T17:06:34Z",
+  "generated_at": "2026-12-04T18:22:33Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -7,9 +7,9 @@
   "promotion_gate": "BLOCKED",
   "live_routing": false,
   "prospective": {
-    "signals": 173,
+    "signals": 176,
     "settled": 161,
-    "pending": 11,
+    "pending": 14,
     "pnl_units": -18.851,
     "roi": -0.11708695652173913,
     "void": 1,
@@ -19,11 +19,11 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 766,
-    "scored_fixtures": 18,
-    "explanation": "383 fresh paired contracts; 766 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=973, stale_price=351. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 968,
+    "scored_fixtures": 22,
+    "explanation": "484 fresh paired contracts; 968 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=819, stale_price=351. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
-  "settled_this_run": 2,
+  "settled_this_run": 0,
   "result_source": {
     "bundesliga": {
       "football_data_latest": "2026-11-29",
@@ -124,10 +124,10 @@
       "roi": -0.20823076923076922
     },
     "repaired_inputs": {
-      "signals": 48,
+      "signals": 51,
       "settled": 37,
       "void": 0,
-      "pending": 11,
+      "pending": 14,
       "wins": 20,
       "losses": 17,
       "pnl_units": -0.06099999999999972,
@@ -139,8 +139,8 @@
   "age_days": 82,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-04T17:06:34.233235+00:00",
-    "base_sha256": "65050805b439d649ca5915e1d4309e621bc0f748f3c104a8068107d629ad14d2",
+    "generated_at": "2026-12-04T18:22:33.869028+00:00",
+    "base_sha256": "581e2d223fa6e6aa3e8124482df8689b94633cf846fb8eba7d8aa05bb48941d9",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44394,
     "prediction_rows": 44388,
