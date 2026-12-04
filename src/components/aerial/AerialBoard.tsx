@@ -7,6 +7,8 @@ import type {Board,Fixture,LabLink,Player,Team,WindowKey} from './types';
 import {isBoard} from './types';
 import {summarizeKnownHeights} from '@/lib/aerial-height-display';
 import {foldNameText} from '@/lib/player-name-matching';
+import {resolveTeamLogoPath} from '@/lib/team-logos';
+import {savedFootballPhoto} from '@/components/fair-odds-lab/board-portraits';
 
 // Same key as the research registry uses for club names.
 const nameKey=(text:string)=>foldNameText(text).toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -55,13 +57,14 @@ function Chevron() {
 }
 function Portrait({player}:{player:Player}) {
  const [failed,setFailed]=useState<string|null>(null);
- return /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(player.photo_url)&&failed!==player.id?
+ return savedFootballPhoto(player.photo_url)&&failed!==player.id?
  <Image unoptimized src={player.photo_url} alt="" width={44} height={48} onError={()=>setFailed(player.id)} className="aerial-photo" loading="lazy"/>:
  <span className="aerial-photo aerial-avatar" aria-label={`Photo unavailable for ${player.name}`}><AerialIcon kind="players"/></span>;
 }
 function TeamName({team}:{team:Team}) {
  const [failed,setFailed]=useState(false);
- return <span className="aerial-team-name">{!failed&&<Image unoptimized src={`https://images.fotmob.com/image_resources/logo/teamlogo/${team.id}.png`} alt="" width={32} height={32} onError={()=>setFailed(true)}/>}<strong>{team.name}</strong></span>;
+ const logo=resolveTeamLogoPath(team.name,"all");
+ return <span className="aerial-team-name">{logo&&!failed&&<Image unoptimized src={logo} alt="" width={32} height={32} onError={()=>setFailed(true)}/>}<strong>{team.name}</strong></span>;
 }
 function HeightPanel({team,index}:{team:Team;index:number}) {
  const h=summarizeKnownHeights(team.players);
@@ -97,7 +100,7 @@ function Players({team,windowKey}:{team:Team;windowKey:WindowKey}) {
  });
  return <section className="aerial-panel aerial-players"><div className="aerial-table-controls"><TeamName team={team}/><label>Role<select value={role} onChange={e=>setRole(e.target.value)}><option value="all">All outfield players</option><option value="DEF">Defenders</option><option value="MID">Midfielders</option><option value="ATT">Attacking players</option></select></label><label>Sort by<select value={sort} onChange={e=>setSort(e.target.value)}><option value="height">Reported height</option><option value="headers">Headed shots per 90</option><option value="duels">Aerial success</option></select></label></div>
  <div className="aerial-table-head" aria-hidden="true"><span>Player</span><span>Height</span><span>Duels won</span><span>Headed shots</span><span>Minutes</span><span>Matches</span></div>
- {players.map(p=>{const h=p.histories[windowKey];return <details className="aerial-player" key={p.id}><summary><span className="aerial-person"><Portrait player={p}/><span><strong>{p.name}</strong><small>{p.role==='UNK'?'Role unavailable':p.role} · {h.matches} matches{h.small_sample?<b className="aerial-limited">Limited data</b>:null}</small></span></span><span><small>Reported height</small>{value(p.height_cm)}{p.height_cm!==null?' cm':''}</span><span><small>Aerial duels won</small>{value(h.aerial_win_pct,0)}{h.aerial_win_pct!==null?'%':''}<em>{h.aerial_won} of {h.aerial_attempts} contests</em></span><span><small>Headed shots</small>{h.head_matches?h.headed_shots:'Not available'}<em>{value(h.headers_per90,2)} per 90</em></span><span><small>Playing time</small>{h.minutes.toLocaleString()}<em>minutes</em></span><span className="aerial-row-toggle"><span className="aerial-row-toggle-open">Show matches</span><span className="aerial-row-toggle-close">Hide matches</span><Chevron/></span></summary><div className="aerial-player-detail"><p>{p.height_source?'Reported height verified':'Height has not been verified.'}{p.height_observed_at?` · Checked ${p.height_observed_at.slice(0,10)}`:''}</p>
+ {players.map(p=>{const h=p.histories[windowKey];return <details className="aerial-player" key={p.id}><summary><span className="aerial-person"><Portrait player={p}/><span><strong>{p.name}</strong><small>{p.role==='UNK'?'Role unavailable':p.role} · {h.matches} matches{h.small_sample?<b className="aerial-limited">Limited data</b>:null}</small></span></span><span><small>Reported height</small>{value(p.height_cm)}{p.height_cm!==null?' cm':''}</span><span><small>Aerial duels won</small>{value(h.aerial_win_pct,0)}{h.aerial_win_pct!==null?'%':''}<em>{h.aerial_won} of {h.aerial_attempts} contests</em></span><span><small>Headed shots</small>{h.head_matches?h.headed_shots:'Not available'}<em>{value(h.headers_per90,2)} per 90</em></span><span><small>Playing time</small>{h.minutes.toLocaleString()}<em>minutes</em></span><span className="aerial-row-toggle"><span className="aerial-row-toggle-open">Show matches</span><span className="aerial-row-toggle-close">Hide matches</span><Chevron/></span></summary><div className="aerial-player-detail"><p>{p.height_cm != null && p.height_observed_at?'Reported height verified':'Height has not been verified.'}{p.height_observed_at?` · Checked ${p.height_observed_at.slice(0,10)}`:''}</p>
  <div className="aerial-scroll" role="region" aria-label={`${p.name} earlier matches`} tabIndex={0}><table><thead><tr><th>Date / match</th><th>Minutes</th><th>Duels won / attempted</th><th>Headed shots</th></tr></thead><tbody>{h.appearances.map(a=><tr key={a.fixture_id}><td>{a.date}<strong>{a.match}</strong></td><td>{a.minutes}</td><td>{value(a.won)} / {value(a.attempts)}</td><td>{value(a.headed_shots)}</td></tr>)}</tbody></table></div>{!h.matches&&<p>No earlier appearances in this archive.</p>}</div></details>})}
  {!players.length&&<p>No starters in this role.</p>}<p className="aerial-note">Roles describe usual positions. They do not assign attacking targets or marking duties. Aerial success needs at least 20 contests to enter the sort order.</p></section>;
 }

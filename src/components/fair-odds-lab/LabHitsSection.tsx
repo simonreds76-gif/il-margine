@@ -19,13 +19,13 @@ const date = (value?: string | null) => value && Number.isFinite(Date.parse(valu
 export function LabHitsSection({ highlights, record, publishedAt }: { highlights: LabHighlight[]; record: HitsRecord | null; publishedAt: string | null }) {
   const latest = date(highlights[0]?.kickoff ?? highlights[0]?.date);
   return <section id="lab-hits" aria-labelledby="lab-hits-title">
-    <header><h2 id="lab-hits-title">Recent winning calls</h2>
-      <p>Settled calls where the recorded UK price was above our fair at the time. Winners only, not the full record.</p></header>
+    <header><h2 id="lab-hits-title">Latest settled winners</h2>
+      <p>Winning goalscorer prices recorded above our fair. A signal label identifies a published pick.</p></header>
     {highlights.length > 0 ? <ol>{highlights.map(h => <li key={h.id}>
       <span className="lh-face">{h.playerPhotoUrl && <Image unoptimized src={h.playerPhotoUrl} width={36} height={36} alt="" />}</span>
       <b>{h.player}</b>
       <span className="lh-price"><span>{signedMetric(priceGapPercent(h.bestOdds, h.fairOdds), "%")}</span>{ukFootballBookName(h.bestBookmaker)} {h.bestOdds.toFixed(2)} · fair {h.fairOdds.toFixed(2)}</span>
-      <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}</small>
+      <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? " · Published signal" : h.kind === "price_comparison" ? " · Tracked price comparison" : ""}</small>
       {h.superSubWin && <small className="lh-sub">Bet365 Super Sub: {h.superSubReplacement} scored after replacing {h.player}, who did not score.</small>}
     </li>)}</ol> : <p className="lh-rec">No settled winning call is in the current settlement publication.</p>}
     <p className="lh-rec">{record

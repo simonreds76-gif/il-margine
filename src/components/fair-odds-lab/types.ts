@@ -65,6 +65,7 @@ export type LabArtifact = {
 };
 
 export type LabHighlight = {
+  kind?: "issued_call" | "price_comparison";
   playerPhotoUrl?: string;
   id: string;
   date: string;

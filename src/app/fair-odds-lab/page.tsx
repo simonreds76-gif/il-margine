@@ -9,6 +9,7 @@ import { LabHitsSection, type HitsRecord } from "@/components/fair-odds-lab/LabH
 import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-artifact";
 import { buildLabBoardView } from "@/lib/lab-board-view";
 import { BASE_URL } from "@/lib/config";
+import previewHighlights from "../../../public/fair-odds-lab/highlights.json";
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Goalscorer Fair Odds Lab | Il Margine", url: `${BASE_URL}/fair-odds-lab`, type: "website" },
 };
 export const revalidate = 300;
-type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; kickoff?: string; settled_at?: string; best_odds: number; fair_odds: number;
+type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; kickoff?: string; settled_at?: string; call_type?: string; best_odds: number; fair_odds: number;
   league?: string; competition?: string; team?: string; best_bookmaker?: string; goals_scored: number; super_sub_win?: boolean; super_sub_replacement?: string; super_sub_replacement_goals?: number };
 
 async function readClock() { return Date.now(); }
@@ -48,7 +49,8 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
   const boardUrl = labBoardUrl();
   const [raw, highlightsRaw] = await Promise.all([
     preview ? fs.readFile(path.join(process.cwd(), "tests/fixtures/lab-daily-board.json"), "utf8").then(JSON.parse).catch(() => null) : readLabArtifact(boardUrl),
-    readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
+    process.env.VERCEL_ENV === "preview" && process.env.FAIR_ODDS_LAB_REVIEW_DATA === "1"
+      ? previewHighlights : readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
   ]);
   const board = await buildLabBoardView(isDailyBoard(raw) ? raw : emptyBoard, asOf);
   const payload = highlightsRaw && typeof highlightsRaw === "object" ? highlightsRaw as Record<string, unknown> : {};
@@ -66,6 +68,7 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     <DailyPitchBoard board={board} boardUrl={boardUrl} asOf={asOf} preview={preview} hits={
       <LabHitsSection record={hitsRecord(payload.reconciliation)} publishedAt={text(payload.generated_at)} highlights={highlights.map(h => ({
         id: h.id, player: h.player, playerPhotoUrl: highlightPortrait(h), match: h.match, date: h.date, kickoff: h.kickoff, team: h.team, league: h.league,
+        kind: h.call_type === "issued_call" || h.call_type === "price_comparison" ? h.call_type : undefined,
         competition: h.competition || "Goalscorer", bestBookmaker: h.best_bookmaker || "Bet365",
         bestOdds: h.best_odds, fairOdds: h.fair_odds, goalsScored: h.goals_scored,
         superSubWin: h.super_sub_win, superSubReplacement: h.super_sub_replacement, superSubReplacementGoals: h.super_sub_replacement_goals,
