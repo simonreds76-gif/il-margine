@@ -1,4 +1,6 @@
 export const priceMaxAge = 65 * 60_000;
+// Allow the daily match archive to finish its morning run.
+export const historyMaxAge = 30 * 60 * 60_000;
 export const snapshotMaxAge = 90 * 60_000;
 // Presentation guidance only. All eligible odds still use the same EV calculation.
 export const reviewEvPercent = 50;
@@ -7,7 +9,7 @@ export type ScorerOdds = { decimal: number; bookmaker: string; capturedAt: strin
 export type ScorerProfile = {
   fair?: number | null; fairAt?: string | null; fairSnapshotAt?: string | null;
   limited?: boolean; inputThrough?: string | null; latestLeagueAppearance?: string | null;
-  fairStatus?: string; atg?: ScorerOdds | null; atgPrices?: ScorerOdds[];
+  historyVerifiedAt?: string | null; fairStatus?: string; atg?: ScorerOdds | null; atgPrices?: ScorerOdds[];
 };
 export type ComparisonTime = { now: number; kickoff: number; changed: number };
 
@@ -48,18 +50,24 @@ export function scorerComparison(player: ScorerProfile, time: ComparisonTime, si
   const verifiedCutoff = Number.isFinite(lastUsed) && lastUsed <= forecastAt && lastUsed < time.kickoff;
   const historyBehind = recordedFair !== null && !player.limited && hasAppearances &&
     verifiedCutoff && Math.floor(latest / 86_400_000) > Math.floor(lastUsed / 86_400_000);
-  const historyUnverified = recordedFair !== null && !player.limited && hasAppearances && !verifiedCutoff;
+  const historyChecked = Date.parse(player.historyVerifiedAt ?? "");
+  const coverageCurrent = Number.isFinite(historyChecked) && historyChecked <= time.now &&
+    time.now - historyChecked <= historyMaxAge;
+  const historyUnverified = recordedFair !== null && !player.limited &&
+    (!verifiedCutoff || !hasAppearances || !coverageCurrent);
   const snapshotAt = Date.parse(player.fairSnapshotAt ?? "");
   const matchesLineup = Number.isFinite(forecastAt) && forecastAt <= time.now && forecastAt < time.kickoff &&
     (!Number.isFinite(time.changed) || forecastAt >= time.changed);
   const displayFair = matchesLineup ? recordedFair : null;
   const fair = historyBehind || historyUnverified || player.limited ? null : displayFair;
   const snapshotCurrent = Number.isFinite(snapshotAt) && snapshotAt >= forecastAt &&
+    time.now - forecastAt <= snapshotMaxAge &&
     snapshotAt <= time.now + 60_000 && time.now - snapshotAt <= snapshotMaxAge;
   let reason = "";
   if (time.now >= time.kickoff) reason = "Match started";
   else if (historyBehind) reason = "A newer league appearance is missing from this forecast";
-  else if (historyUnverified) reason = "The forecast does not identify its latest player appearance";
+  else if (historyUnverified) reason = !coverageCurrent ? "Player history is due for verification" :
+    "The latest appearance used by the model is unverified";
   else if (player.limited) reason = "Limited player history";
   else if (recordedFair !== null && !matchesLineup) reason = "Awaiting a forecast for this XI";
   else if (fair === null) reason = player.fairStatus || "No model price for this XI";

@@ -27,7 +27,7 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
     <TacticalPitch compact side={side} team={{name:team.name, crest:team.crest, formation:team.formation, status:team.status, observedAt:team.observedAt,
       players:team.players.map(p=>({name:p.name,image:p.image,number:p.number,role:p.role,row:p.row,slot:p.slot,
         href:p.href ?? p.rosterHref, atgPrices:p.atgPrices, fair:p.fair, fairAt:p.fairAt, limited:p.limited, fairSnapshotAt:p.fairSnapshotAt,
-        inputThrough:p.inputThrough, latestLeagueAppearance:p.latestLeagueAppearance, fairStatus:p.fairStatus,
+        historyVerifiedAt:p.historyVerifiedAt, inputThrough:p.inputThrough, latestLeagueAppearance:p.latestLeagueAppearance, fairStatus:p.fairStatus,
         penaltyGuideHref:p.penaltyGuideHref,penaltyGuideRank:p.penaltyGuideRank}))}}/></ScorerPricingClock>
     <Link prefetch={false} href={href+"#tactical-lineup"}>View both line-ups and player stats ↗</Link>
   </div>;

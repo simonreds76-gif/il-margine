@@ -5,7 +5,7 @@ const { scorerComparison, signedMetric, evTone, isScorerKeeper } = require("../.
 const at = hhmm => "2026-12-03T" + hhmm + ":00Z";
 const time = { now:Date.parse(at("15:00")), kickoff:Date.parse(at("19:30")), changed:Date.parse(at("13:00")) };
 const price = (decimal, stamp, bookmaker="Bet365") => ({ bookmaker, decimal, capturedAt:at(stamp) });
-const model = { fair:4, fairAt:at("14:25"), fairSnapshotAt:at("14:30"), limited:false, atgPrices:[price(5,"14:48")] };
+const model = { inputThrough:"2026-11-29", latestLeagueAppearance:"2026-11-29", historyVerifiedAt:at("13:00"), fair:4, fairAt:at("14:25"), fairSnapshotAt:at("14:30"), limited:false, atgPrices:[price(5,"14:48")] };
 
 test("ATG value compares unrounded model probability with the same bookmaker price", () => {
   const { edge } = scorerComparison(model,time);
@@ -47,14 +47,14 @@ test("show both recorded odds when a newer appearance is missing, without a valu
 });
 
 test("retain estimates with unverified or limited history, without using them for EV", () => {
-  const unverified = scorerComparison({...model,latestLeagueAppearance:"2026-11-29"},time);
+  const unverified = scorerComparison({...model,inputThrough:null,latestLeagueAppearance:"2026-11-29"},time);
   assert.equal(unverified.historyUnverified,true);
   assert.equal(unverified.fair,null);
   assert.equal(unverified.displayFair,4);
   assert.equal(scorerComparison({...model,limited:true},time).displayFair,4);
   assert.equal(scorerComparison({...model,inputThrough:"2027-01-01",latestLeagueAppearance:"2026-11-29"},time).fair,null);
   assert.equal(scorerComparison({...model,limited:true},time).fair,null);
-  assert.equal(scorerComparison({...model,latestLeagueAppearance:"2026-12-04"},time).fair,4);
+  assert.equal(scorerComparison({...model,latestLeagueAppearance:"2026-12-04"},time).fair,null);
 });
 
 test("a missing, future or superseded forecast cannot supply displayed odds for the new XI", () => {
@@ -62,6 +62,15 @@ test("a missing, future or superseded forecast cannot supply displayed odds for 
     assert.equal(scorerComparison({...model,...change},time).displayFair,null);
   }
   assert.equal(scorerComparison(model,time).displayFair,4);
+});
+
+test("fresh offers and republished boards cannot revive an unverified record or an old forecast", () => {
+  for (const since of [null,"2026-12-01T00:00:00Z",at("15:01")]) {
+    const result=scorerComparison({...model,historyVerifiedAt:since},time);
+    assert.equal(result.edge,null);
+    assert.equal(result.displayFair,4);
+  }
+  assert.equal(scorerComparison({...model,fairAt:at("13:00"),fairSnapshotAt:at("14:59")},time).edge,null);
 });
 
 test("keeper positions and EV signs have consistent presentation", () => {

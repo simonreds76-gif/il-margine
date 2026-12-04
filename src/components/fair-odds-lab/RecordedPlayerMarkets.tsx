@@ -32,7 +32,7 @@ export function RecordedPlayerMarkets({ player }: { player: FixturePlayer }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={ukFootballBookLogo(q.bookmaker)!} alt="" width={48} height={24} loading="lazy" />
         <span>{ukFootballBookName(q.bookmaker)}</span></span></th>
-        <td className={isBest ? "rp-best" : undefined}>{q.decimal.toFixed(2)}{isBest && <small> Best</small>}</td>
+        <td className={isBest ? "rp-best" : undefined}>{q.decimal.toFixed(2)}{isBest && <small>{result?.priceFresh === false ? " Best recorded" : " Best"}</small>}</td>
         {scorer && <td title={result?.reason || undefined} data-tone={evTone(result?.edge?.ev)}>{result?.edge && result.edge.ev >= reviewEvPercent && "⚠ "}{result?.edge ? signedMetric(result.edge.ev,"%") : "—"}</td>}
         <td><time dateTime={q.capturedAt}>{researchDate(q.capturedAt, true)}</time></td></tr>;
       })}</tbody></table>

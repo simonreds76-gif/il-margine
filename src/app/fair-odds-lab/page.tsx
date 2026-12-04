@@ -8,18 +8,20 @@ import { emptyBoard, isDailyBoard } from "@/components/fair-odds-lab/daily-board
 import { LabHitsSection } from "@/components/fair-odds-lab/LabHitsSection";
 import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-artifact";
 import { BASE_URL } from "@/lib/config";
-import playerPortraits from "../../../data/goalscorer/lab-player-portraits.json";
+import { anytimeMarket, anytimePrices } from "@/lib/football-uk-prices";
+import { fixtureScorerPrices } from "@/lib/fixture-scorer-prices";
+import { publishedClub } from "@/lib/published-football-research";
+import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
-import { latestPlayedLeagueDate, researchClub, researchPlayer } from "@/lib/football-research";
+import { latestPlayedLeagueDate, researchPlayer } from "@/lib/football-research";
 import { researchClubSlug } from "@/lib/football-research-links";
 
 export const metadata: Metadata = {
   title: "Goalscorer Fair Odds Lab: Lineups & Prices",
-  description: "Compare model fair odds and Bet365 anytime goalscorer prices across expected and confirmed starting lineups, with penalty duties and price timestamps.",
+  description: "Compare model fair odds and UK bookmaker anytime goalscorer prices across expected and confirmed starting lineups, with penalty duties and price timestamps.",
   alternates: { canonical: "/fair-odds-lab" },
   openGraph: { title: "Goalscorer Fair Odds Lab | Il Margine", url: `${BASE_URL}/fair-odds-lab`, type: "website" },
 };
-// Preserve the existing refresh budget: one shared board and one highlights fetch.
 export const revalidate = 300;
 type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; best_odds: number; fair_odds: number;
   league?: string; competition?: string; team?: string; best_bookmaker?: string; goals_scored: number; super_sub_win?: boolean; super_sub_replacement?: string; super_sub_replacement_goals?: number };
@@ -28,12 +30,7 @@ async function readClock() { return Date.now(); }
 
 function highlightPortrait(h: Highlight) {
   const saved = localFootballPortrait(h.player, h.team ? [h.team] : h.match.split(/\s+v(?:s)?\.?\s+/i));
-  if (saved) return saved.src;
-  if (/^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(h.player_photo_url ?? "")) return h.player_photo_url;
-  // Legacy player_id values belong to Understat, not FotMob. Use verified identities only.
-  const name = h.player.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const id = (playerPortraits as Record<string, string>)[`${h.league}|${name}`];
-  return id ? `https://images.fotmob.com/image_resources/playerimages/${id}.png` : undefined;
+  return saved?.src ?? (savedFootballPhoto(h.player_photo_url) ? h.player_photo_url : undefined);
 }
 
 export default async function FairOddsLabPage({ searchParams }: { searchParams?: Promise<Record<string, string | string[] | undefined>> }) {
@@ -46,15 +43,28 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     readLabArtifact(process.env.FAIR_ODDS_LAB_HIGHLIGHTS_URL?.trim() || labArtifactUrl("highlights.json")),
   ]);
   const source = isDailyBoard(raw) ? raw : emptyBoard;
-  const board = { ...source, fixtures: source.fixtures.map(f => ({ ...f, teams: f.teams.map(team => {
+  const roster = new Set(source.fixtures.flatMap(f => f.teams.map(team => researchClubSlug(f.league,team.name))).filter((s):s is string => !!s));
+  const clubs = new Map(await Promise.all([...roster].map(async slug => [slug,await publishedClub(slug)] as const)));
+  const board = { ...source, fixtures: await Promise.all(source.fixtures.map(async f => {
+    const readOdds = await fixtureScorerPrices(f);
+    return { ...f, teams: f.teams.map((team,side) => {
     const slug = researchClubSlug(f.league,team.name);
-    const club = slug ? researchClub(slug) : null;
+    const record = slug ? clubs.get(slug) : null;
+    const club = record?.club;
     return {...team,players:team.players.map(p => {
       const profile = club ? researchPlayer(club,p.name) : null;
+      const offers = readOdds(side,profile?.slug);
+      if (p.bookmakerOdds && p.priceCapturedAt) offers.push({
+        market:anytimeMarket, side:"To score", line:null, bookmaker:"Bet365", decimal:p.bookmakerOdds,
+        capturedAt:p.priceCapturedAt,kickoff:f.kickoffUtc,fixture:f.teams.map(t=>t.name).join(" v "),
+      });
       const date = latestPlayedLeagueDate(profile?.matches ?? [],Math.min(asOf,Date.parse(f.kickoffUtc)));
-      return {...p,latestLeagueAppearance:date ?? p.latestLeagueAppearance,photoUrl:localFootballPortrait(p.name,[team.name])?.src ?? p.photoUrl};
+      const savedPhoto = localFootballPortrait(p.name,[team.name])?.src;
+      return {...p,atgPrices:anytimePrices(offers),latestLeagueAppearance:date ?? p.latestLeagueAppearance,historyVerifiedAt:record?.verifiedThrough ?? null,
+        photoUrl:savedPhoto ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl : null)};
     })};
-  }) })) };
+    })};
+  })) };
   const highlights: Highlight[] = highlightsRaw && typeof highlightsRaw === "object" && "highlights" in highlightsRaw && Array.isArray(highlightsRaw.highlights) ? highlightsRaw.highlights.filter((h: Highlight) =>
     h && typeof h.player === "string" && typeof h.match === "string" && Number.isFinite(h.best_odds) && h.best_odds > 1 &&
     Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&

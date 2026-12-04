@@ -16,7 +16,7 @@ import portraitCredits from '../../../../public/manager-atlas/portraits.json';
 import './fixtures.css';
 
 export const dynamic = 'force-static';
-export const revalidate = false;
+export const revalidate = 300;
 // Stable build timestamp for the static HTML and its first hydrated render.
 const renderedAt = Date.now();
 const url = 'https://ilmargine.bet/football-atlas/fixtures';
@@ -24,7 +24,7 @@ const title = 'Return Atlas Matchday | Upcoming Fixtures & H2H Returns';
 const description = 'Find upcoming matches across Europe’s top five leagues. Compare club head to head at both venues, manager meetings across clubs, and historical betting returns.';
 export const metadata: Metadata = { title, description, alternates: { canonical: url }, robots: { index: true, follow: true }, openGraph: { title, description, url, type: 'website', images: [{ url: 'https://ilmargine.bet/football-atlas/matchday/share-v1.png', width: 1200, height: 630, alt: 'Return Atlas Matchday: upcoming football fixtures, manager H2H and club returns' }] }, twitter: { card: 'summary_large_image', title, description, images: ['https://ilmargine.bet/football-atlas/matchday/share-v1.png'] } };
 
-export default function FixturesPage() {
+export default async function FixturesPage() {
   const used = new Set(snapshot.fixtures.flatMap(f => [f.home.manager?.id, f.away.manager?.id]));
   const credits = Object.entries(portraitCredits).filter(([id]) => used.has(id));
   // Same tool record the shared header reads: its label and existing mark.
@@ -45,7 +45,7 @@ export default function FixturesPage() {
         </div>
         <p className="fm-lede">Upcoming fixtures with the past returns behind them: club against club at both venues, and manager against manager across clubs.</p>
       </header>
-      <FixtureHistoryBoard board={snapshot as Board} renderedAt={renderedAt} researchLinks={matchdayResearchLinks((snapshot as Board).fixtures)} />
+      <FixtureHistoryBoard board={snapshot as Board} renderedAt={renderedAt} researchLinks={await matchdayResearchLinks((snapshot as Board).fixtures)} />
     </div>
     <ResearchToolNav current="matchday" />
     <div className="fm-shell">

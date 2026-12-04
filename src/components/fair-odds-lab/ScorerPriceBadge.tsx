@@ -42,6 +42,7 @@ export function ScorerPriceBadge({ player }: { player: ScorerProfile & { name: s
           <image href="/bookmakers/betfair-official.png" width="2000" height="359"/>
         </svg> : <Image unoptimized src={logo} width={30} height={18} alt="" />}
       </span>}<b>{odds}</b></> : "No UK odds"}</span>
+      {old && <span className={styles.evLine}>Recorded</span>}
       {displayFair !== null && <span className={styles.fairLine}>Our fair <b>{fairText}</b></span>}
       {ev && <span className={styles.evLine}>{review && <span className={styles.reviewMark}>⚠ </span>}<span className={styles.evLabel}>EV </span>{ev}</span>}
     </button>

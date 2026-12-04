@@ -192,7 +192,7 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer,c
       <div id="player-form"><Stats player={player} peer={peer?.p} data={data} competition={competition} catalog={catalog} venue={venue}/></div>
       {showMarkets && <div id="player-prices"><RecordedPlayerMarkets key={formKey(side,index)} player={player}/></div>}
       {player.href && <Link className="to-club" href={player.href} prefetch={false}>Open {player.name} in the club squad ↗</Link>}
-      <p className="hint">Player stats recorded through {researchDate(data.statsAt)}. Per-90 rates use the minutes with each stat recorded.</p></>}
+      <p className="hint">Player stats recorded through {researchDate(team.statsAt)}. Per-90 rates use the minutes with each stat recorded.</p></>}
     </> : <h2 id="frv-profile-heading">{team.players.length ? "That player is no longer listed in this XI. Choose a starter." : "Player profiles will appear with the lineup"}</h2>}</PlayerFrame></div>
   </div></main>;
 }

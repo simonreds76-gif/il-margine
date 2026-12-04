@@ -1,4 +1,5 @@
 import "server-only";
+import { publishedClub } from "./published-football-research";
 import { readLabBoard } from "./lab-board-artifact";
 import { labFixtureSlug, labFixtureHref } from "./lab-fixture-route";
 import type { FixtureCard } from "@/components/football-atlas/fixtures/types";
@@ -22,13 +23,14 @@ function clubKey(league: string, name: string) {
   return researchClubSlug(league, name) ?? researchNameKey(name);
 }
 
-export function matchdayResearchLinks(fixtures: FixtureCard[]): Record<string,string> {
-  if (!savedBoard) return {};
+export async function matchdayResearchLinks(fixtures: FixtureCard[]): Promise<Record<string,string>> {
+  const live = await readLabBoard();
+  const records = new Map([...(savedBoard?.fixtures ?? []), ...live.fixtures].map(f => [labFixtureSlug(f),f]));
   const result: Record<string,string> = {};
   for (const f of fixtures) {
     const lookup = [f.home, f.away].map(c => researchClubSlug(f.league,c.name));
     if (lookup.some(slug => !slug)) continue;
-    const matches = savedBoard.fixtures.filter(b => Date.parse(b.kickoffUtc) === Date.parse(f.kickoff) &&
+    const matches = [...records.values()].filter(b => Date.parse(b.kickoffUtc) === Date.parse(f.kickoff) &&
       b.teams.every((t,i) => researchClubSlug(b.league,t.name) === lookup[i]));
     if (matches.length === 1) result[f.id] = labFixtureHref(matches[0]);
   }
@@ -59,11 +61,15 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
   const kickoff = Date.parse(fixture.kickoffUtc);
   const tactics = tacticalLineups(fixture);
   const lineupChangedAt = tacticalChangeTime(fixture,tactics);
-  const scorerPrices = fixtureScorerPrices(fixture);
-  const guides = await readPitchPenaltyGuides();
+  const [scorerPrices,guides,records] = await Promise.all([
+    fixtureScorerPrices(fixture), readPitchPenaltyGuides(), Promise.all(fixture.teams.map(team => {
+      const slug = researchClubSlug(fixture.league,team.name);
+      return slug ? publishedClub(slug) : null;
+    })),
+  ]);
   const squads = fixture.teams.map((team, side) => {
-      const clubSlug = researchClubSlug(fixture.league, team.name);
-      const club = clubSlug ? researchClub(clubSlug) : null;
+      const club = records[side]?.club ?? null;
+      const clubSlug = club?.slug;
       const sheet = tactics[side];
       const status = sheet?.status ?? (team.players.length ? fixture.lineupStatus : "pending");
       const players = sheet?.players ?? team.players.map(p => ({
@@ -94,6 +100,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
         crest: team.logoPath?.startsWith("/team-logos/") ? team.logoPath : null,
         formation, complete: sheet ? true : team.lineupComplete,
         layout: sheet?.layout ?? (team.formation ? "shape" : "unknown"),
+        statsAt:records[side]?.asOf ?? researchSnapshot.asOf,
         status, observedAt: sheet?.observedAt ?? fixture.lineupObservedAt,
         form: club?.matches.filter(m => Date.parse(m.date) < kickoff).slice(0,5).reverse().map(m => ({
           result: m.gf === m.ga ? "D" : m.gf > m.ga ? "W" : "L", opponent: m.opponent,
@@ -132,7 +139,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
             expectedMinutes: model?.minutes ?? null, penalty: guide ? guide.name === player.name : null,
             penaltyGuideHref: guide?.name === player.name ? guide.href : null,
             penaltyGuideRank: guide?.name === player.name ? guide.rank : null,
-            fair, fairStatus, latestLeagueAppearance, inputThrough: model?.inputThrough ?? null,
+            fair, fairStatus, latestLeagueAppearance, historyVerifiedAt:records[side]?.verifiedThrough ?? null, inputThrough: model?.inputThrough ?? null,
             fairAt: fair ? forecast?.generatedAt ?? null : null, fairSnapshotAt: fair ? forecast?.publishedAt ?? null : null,
             limited: model?.limited ?? false,
             href: member && club ? `/football-atlas/clubs/${club.slug}?player=${encodeURIComponent(member.slug)}#players` : null,

@@ -3,13 +3,13 @@ import { DisclosureCue } from "./DisclosureCue";
 
 const groups = [
   { title: "Is the price worth a look?", number: "01", items: [
-    ["Better price", "positive", "Bet365 offers higher odds than our fair price. Potential value according to the model, not a guaranteed win."],
-    ["Below fair", "neutral", "Bet365 offers lower odds than our fair price."],
+    ["Better price", "positive", "The bookmaker offers higher odds than our model’s fair price."],
+    ["Below fair", "neutral", "The bookmaker offers lower odds than our model’s fair price."],
     ["Matches fair", "neutral", "The bookmaker price matches our estimate."],
   ] },
   { title: "Are the numbers ready?", number: "02", items: [
     ["Odds need rechecking", "pending", "These odds need a fresh check. They may be old or from before a lineup change. Open the player to see the last check."],
-    ["No odds", "pending", "Our feed has not supplied this player’s Bet365 odds yet. The bookmaker may still offer a market."],
+    ["No odds", "pending", "We have no recorded UK bookmaker odds for this player in this fixture."],
     ["Estimate*", "pending", "Limited player history. We show an estimate but leave this player out of value comparisons."],
     ["Not compared", "neutral", "We need usable fair odds, recent bookmaker odds and a match that has not started to compare prices."],
     ["Unpriced / Data pending", "neutral", "A fair price is not available yet. Goalkeepers are currently unpriced."],

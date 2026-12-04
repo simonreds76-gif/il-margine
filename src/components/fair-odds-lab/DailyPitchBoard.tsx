@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ukFootballBookName, ukFootballBookLogo } from "@/lib/football-uk-prices";
 import { labFixtureHref } from "@/lib/lab-fixture-route";
 import "./fixture-research-entry.css";
 import PerformanceFilterIcon from "@/components/PerformanceFilterIcon";
@@ -15,7 +17,7 @@ import "./daily-pitch.css";
 import "./editorial-pitch.css";
 
 import { isDailyBoard, type BoardPlayer, type BoardFixture, type DailyBoard } from "./daily-board-data";
-import { refreshedBoardPhotos, savedFootballPhoto } from "./board-portraits";
+import { savedFootballPhoto } from "./board-portraits";
 import { isScorerKeeper, scorerComparison, signedMetric } from "./scorer-comparison";
 // Reuse identical locale formatters across players, filters and clock ticks.
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit" });
@@ -42,7 +44,7 @@ function openSection(id: string) {
 function Portrait({ player }: { player: BoardPlayer }) {
   const [failed, setFailed] = useState<string | null>(null);
   const photo = player.photoUrl;
-  const valid = savedFootballPhoto(photo) || /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(photo ?? "");
+  const valid = savedFootballPhoto(photo);
   return photo && valid && failed !== photo ? <Image unoptimized src={photo} alt="" width={42} height={42} className="ip-photo" onError={() => setFailed(photo)} /> : <span className="ip-shirt" aria-hidden="true">{player.number ?? ""}</span>;
 }
 
@@ -60,28 +62,14 @@ function comparison(p: BoardPlayer, f: BoardFixture, now: number, snapshot: stri
   const pModel = finite(p.modelProbability) && p.modelProbability > 0 && p.modelProbability < 1 ? p.modelProbability : null;
   const result = scorerComparison({
     fair:pModel ? 1 / pModel : null, fairAt:p.modelGeneratedAt, fairSnapshotAt:snapshot,
-    limited:p.pricingStatus === "limited_data", latestLeagueAppearance:p.latestLeagueAppearance,
-    inputThrough:p.inputThrough, atg:finite(p.bookmakerOdds) && p.priceCapturedAt
+    limited:p.pricingStatus === "limited_data", latestLeagueAppearance:p.latestLeagueAppearance, historyVerifiedAt:p.historyVerifiedAt,
+    inputThrough:p.inputThrough, atgPrices:p.atgPrices, atg:finite(p.bookmakerOdds) && p.priceCapturedAt
       ? {bookmaker:"Bet365",decimal:p.bookmakerOdds,capturedAt:p.priceCapturedAt} : null,
   }, {now,kickoff,changed:Date.parse(f.lineupChangedAt ?? "")});
   return {started:now >= kickoff,fresh:result.priceFresh,fair:result.displayFair,held:result.historyBehind || result.historyUnverified,
+    quote:result.quote, book:result.quote ? ukFootballBookName(result.quote.bookmaker) : "UK bookmaker",
+    logo:result.quote ? ukFootballBookLogo(result.quote.bookmaker) : null,
     gap:result.edge?.gap ?? null,ev:result.edge?.ev ?? null};
-}
-
-function restoreAppearanceDates(next: DailyBoard, previous: DailyBoard): DailyBoard {
-  const known = new Map(previous.fixtures.map(f => [f.id,f]));
-  return {...next,fixtures:next.fixtures.map(f => {
-    const prior = known.get(f.id);
-    if (!prior || prior.kickoffUtc !== f.kickoffUtc) return f;
-    return {...f,teams:f.teams.map(team => {
-      const saved = prior.teams.find(t => t.name === team.name);
-      if (!saved) return team;
-      return {...team,players:team.players.map(p => {
-        const last = saved.players.find(old => old.id === p.id && old.name === p.name)?.latestLeagueAppearance;
-        return last && !(Date.parse(p.latestLeagueAppearance ?? "") >= Date.parse(last)) ? {...p,latestLeagueAppearance:last} : p;
-      })};
-    })};
-  })};
 }
 
 type PlayerSelection = { fixtureId: string; side: number; id: string };
@@ -98,7 +86,7 @@ function MatchPitch({ fixture: f, now, snapshot, view, selected, setSelected }: 
       <div className="ip-match-meta"><span>{f.competition} · {matchDateFormatter.format(new Date(f.kickoffUtc))} · {stamp(f.kickoffUtc)} UK</span><span className={`ip-status-chip ${f.lineupStatus === "confirmed" ? "positive" : "pending"}`}>{started ? "Pre-match snapshot" : f.lineupStatus === "confirmed" ? "Confirmed lineups" : f.lineupStatus === "pending" ? "Lineups pending" : "Expected lineups"}</span></div>
       <div className="ip-fixture-preview">{f.teams.map((team, i) => {
         const outfield = team.players.filter(p => p.role !== "GK");
-        return <div className="ip-preview-team" key={team.name}><ClubBadge name={team.name} path={team.logoPath} league={f.league} /><div><span className="ip-preview-side">{i === 0 ? "Home" : "Away"}{team.formation ? ` · ${team.formation}` : ""}</span><h3>{team.name}</h3><span className="ip-preview-coverage">Our fair odds <strong>{outfield.filter(p => comparison(p, f, now, snapshot).fair !== null).length}/{outfield.length}</strong> · Bet365 odds <strong>{outfield.filter(p => p.bookmakerOdds !== null).length}/{outfield.length}</strong></span></div></div>;
+        return <div className="ip-preview-team" key={team.name}><ClubBadge name={team.name} path={team.logoPath} league={f.league} /><div><span className="ip-preview-side">{i === 0 ? "Home" : "Away"}{team.formation ? ` · ${team.formation}` : ""}</span><h3>{team.name}</h3><span className="ip-preview-coverage">Our fair odds <strong>{outfield.filter(p => comparison(p, f, now, snapshot).fair !== null).length}/{outfield.length}</strong> · UK odds <strong>{outfield.filter(p => comparison(p,f,now,snapshot).quote !== null).length}/{outfield.length}</strong></span></div></div>;
       })}</div>
       <span className="ip-expand-hint"><span><strong>Lineups &amp; player odds</strong><small>Lineup checked {stamp(f.lineupObservedAt)} UK</small></span><DisclosureCue /></span>
     </summary>
@@ -112,13 +100,13 @@ function MatchPitch({ fixture: f, now, snapshot, view, selected, setSelected }: 
       return <section key={team.name} className={`ip-club ${side === teamIndex ? "ip-active" : ""}`} style={{ "--ip-kit": team.primaryColor?.match(/^#[0-9a-f]{6}$/i) ? team.primaryColor : teamIndex ? "#efc2d1" : "#c6e7ff", "--ip-kit-ink": "#ffffff" } as CSSProperties}>
         <div className="ip-clubhead"><span className="ip-clubname"><ClubBadge name={team.name} path={team.logoPath} league={f.league} />{team.name}</span><span className="ip-sub">{validLines ? team.formation : "Positions pending"}</span></div>
         {!team.lineupComplete && <p className="ip-bench">Lineup incomplete · {team.players.length}/11 players supplied</p>}
-        <div className="ip-pitch-key"><span>↑ Attacking direction</span><span><i /> Our fair odds <b /> Bet365</span></div><div className={`ip-field ${validLines ? "" : "ip-ungrouped"}`}><div className="ip-lines" aria-hidden="true"><div className="ip-center" /><div className="ip-area top" /><div className="ip-area bottom" /></div>
+        <div className="ip-pitch-key"><span>↑ Attacking direction</span><span><i /> Our fair odds <b /> UK bookmaker</span></div><div className={`ip-field ${validLines ? "" : "ip-ungrouped"}`}><div className="ip-lines" aria-hidden="true"><div className="ip-center" /><div className="ip-area top" /><div className="ip-area bottom" /></div>
           {lines.map((line, i) => <div key={i} className="ip-row">{line.map(p => {
             const c = comparison(p,f,now,snapshot);
             const keeper = isScorerKeeper(p.role);
             const state = c.held ? "Under review" : p.pricingStatus === "limited_data" ? "Limited data" : "Unpriced";
             return <button key={p.id} type="button" className="ip-player"
-              aria-label={keeper ? p.name : [p.name, "Our fair " + (c.fair === null ? state : decimal(c.fair)), "Bet365 " + decimal(p.bookmakerOdds)].join(", ")}
+              aria-label={keeper ? p.name : [p.name, "Our fair " + (c.fair === null ? state : decimal(c.fair)), c.book + " " + decimal(c.quote?.decimal)].join(", ")}
               aria-pressed={selected?.side === teamIndex && selected.id === p.id} aria-controls={detailId}
               onClick={() => setSelected({side:teamIndex,id:p.id})}>
               <Portrait player={p}/>{p.penaltyActive && <span className="ip-pen">PEN</span>}
@@ -126,23 +114,24 @@ function MatchPitch({ fixture: f, now, snapshot, view, selected, setSelected }: 
               {!keeper && <>
                 <span className={`ip-price ${!c.fresh ? "ip-aged" : ""}`}>
                   <span className="ip-fair"><span className="ip-price-label">Our fair</span><strong>{c.fair === null ? state : decimal(c.fair)}</strong></span>
-                  <span className="ip-book"><Image unoptimized src="/bookmakers/bet365.svg" width={28} height={16} alt="Bet365"/>
-                    <strong>{p.bookmakerOdds === null ? "No odds" : decimal(p.bookmakerOdds)}</strong></span>
+                  <span className="ip-book">{c.logo && <Image unoptimized src={c.logo} width={28} height={16} alt={c.book}/>}
+                    <strong>{c.quote ? decimal(c.quote.decimal) : "No odds"}</strong></span>
                 </span>
                 {c.ev !== null && <span className="ip-gap" data-tone={c.ev > 0 ? "positive" : c.ev < 0 ? "negative" : undefined}>EV {signedMetric(c.ev,"%")}</span>}
-                {c.ev === null && (started || (p.bookmakerOdds && !c.fresh)) ? <span className="ip-gap">{started ? "Match started" : "Recheck odds"}</span> : null}
+                {c.ev === null && (started || (c.quote && !c.fresh)) ? <span className="ip-gap">{started ? "Match started" : "Recheck odds"}</span> : null}
               </>}
             </button>;
           })}</div>)}
         </div><details className="ip-bench"><summary>Bench · {team.substitutes.length} players <DisclosureCue /></summary><p>{team.substitutes.join(" · ") || "Substitutes not supplied"}</p></details>
       </section>;
-    })}</div> : <div className="ip-list"><table><thead><tr><th>Player</th><th>Our fair odds</th><th>Bet365 odds</th><th>Price check</th></tr></thead><tbody>{f.teams.flatMap((team, teamIndex) => team.players.map(p => { const c = comparison(p, f, now, snapshot); return <tr key={`${teamIndex}-${p.id}`}><td><button type="button" aria-controls={detailId} onClick={() => setSelected({ side: teamIndex, id: p.id })}>{p.name}{p.penaltyActive ? " · PEN" : ""}<span className="ip-sub ip-block">{team.name} · {p.role || "Role pending"}</span></button></td><td>{c.fair === null ? <span className="ip-sub">{isScorerKeeper(p.role) ? "—" : c.held ? "Under review" : "Data pending"}</span> : decimal(c.fair)}</td><td>{p.bookmakerOdds === null ? <span className="ip-sub">{isScorerKeeper(p.role) ? "—" : "No odds"}</span> : decimal(p.bookmakerOdds)}{p.bookmakerOdds && !c.fresh ? <span className="ip-sub ip-block">Odds need rechecking</span> : null}</td><td><span className={`ip-verdict ${c.gap !== null && c.gap > 0 ? "ip-positive" : ""}`}>{isScorerKeeper(p.role) ? "—" : priceVerdict(c.gap)}</span></td></tr>; }))}</tbody></table></div>}
-    {player && metrics && <section id={detailId} className="ip-detail" role="region" aria-label={`${player.name} pricing detail`} aria-live="polite"><div><div className="ip-detail-head"><span className="ip-avatar"><Portrait player={player} /></span><div><h3>{player.name}</h3><span className="ip-sub">{player.role} · {f.lineupStatus === "confirmed" ? "Confirmed" : "Expected"} starter</span></div><button className="ip-close" type="button" aria-label="Close player details" onClick={() => setSelected(null)}>×</button></div><Link prefetch={false} className="ip-profile-link" href={labFixtureHref(f, selected!.side, player.name)}>Explore {player.name}’s form &amp; odds ↗</Link><div className="ip-duty">{player.penaltyActive ? player.penaltyInheritedFrom ? `Expected to inherit penalties: ${player.penaltyInheritedFrom} is not starting.` : "Expected first-choice penalty taker in this XI." : "No first-choice penalty duty assigned."}</div></div>{!isScorerKeeper(player.role) && <div><div className="ip-metrics">{[["Our fair", decimal(metrics.fair)], ["Bet365 odds", decimal(player.bookmakerOdds)]].map(([label, value]) => <div key={label}><div className="ip-label">{label}</div><div className="ip-number">{value}</div></div>)}</div><p className="ip-sub">{!metrics.held && player.pricingStatus !== "limited_data" && metrics.fair !== null && finite(player.modelProbability) ? `Our estimated chance of scoring: ${(100 * player.modelProbability).toFixed(1)}%` : metrics.held ? "Scoring probability under review" : "Awaiting a complete model forecast"}{finite(player.expectedMinutes) ? ` · Expected minutes ${player.expectedMinutes.toFixed(0)}` : ""}</p>{metrics.gap !== null && <p className="ip-comparison-note"><strong>{priceVerdict(metrics.gap)}.</strong> {metrics.gap > 0 ? "Bet365 offers higher odds than our fair price — better value according to our model, not a guaranteed winner." : metrics.gap < 0 ? "Bet365 offers lower odds than our fair price." : "Bet365 matches our estimated fair price."} The bookmaker odds imply a {(100 / player.bookmakerOdds!).toFixed(1)}% chance of scoring.</p>}{player.pricingStatus === "limited_data" && <p className="ip-estimate">Limited player history.</p>}{player.bookmakerOdds === null && <p className="ip-sub">We haven’t received Bet365 odds for this player yet.</p>}<p className="ip-sub">Bet365 odds last checked: {stamp(player.priceCapturedAt)} UK<br />Model priced {stamp(player.modelGeneratedAt)} UK{metrics.fair !== null && <><br />Player history through {player.inputThrough ?? "unverified date"}{player.latestLeagueAppearance ? " · latest league appearance " + player.latestLeagueAppearance.slice(0,10) : ""}</>}</p>{!metrics.fresh && player.bookmakerOdds !== null && !metrics.started && <p className="ip-estimate">These bookmaker odds need checking again. We’ll show a value comparison once updated odds arrive.</p>}{f.lineupStatus !== "confirmed" && <p className="ip-sub">The starting lineup is not confirmed. These fair odds assume {player.name} starts and may change when the team is announced.</p>}</div>}</section>}
+    })}</div> : <div className="ip-list"><table><thead><tr><th>Player</th><th>Our fair odds</th><th>Bookmaker odds</th><th>Price check</th></tr></thead><tbody>{f.teams.flatMap((team, teamIndex) => team.players.map(p => { const c = comparison(p, f, now, snapshot); return <tr key={`${teamIndex}-${p.id}`}><td><button type="button" aria-controls={detailId} onClick={() => setSelected({ side: teamIndex, id: p.id })}>{p.name}{p.penaltyActive ? " · PEN" : ""}<span className="ip-sub ip-block">{team.name} · {p.role || "Role pending"}</span></button></td><td>{c.fair === null ? <span className="ip-sub">{isScorerKeeper(p.role) ? "—" : c.held ? "Under review" : "Data pending"}</span> : decimal(c.fair)}</td><td>{!c.quote ? <span className="ip-sub">{isScorerKeeper(p.role) ? "—" : "No odds"}</span> : <>{decimal(c.quote.decimal)} <small>{c.book}</small></>}{c.quote && !c.fresh ? <span className="ip-sub ip-block">Odds need rechecking</span> : null}</td><td><span className={`ip-verdict ${c.gap !== null && c.gap > 0 ? "ip-positive" : ""}`}>{isScorerKeeper(p.role) ? "—" : priceVerdict(c.gap)}</span></td></tr>; }))}</tbody></table></div>}
+    {player && metrics && <section id={detailId} className="ip-detail" role="region" aria-label={`${player.name} pricing detail`} aria-live="polite"><div><div className="ip-detail-head"><span className="ip-avatar"><Portrait player={player} /></span><div><h3>{player.name}</h3><span className="ip-sub">{player.role} · {f.lineupStatus === "confirmed" ? "Confirmed" : "Expected"} starter</span></div><button className="ip-close" type="button" aria-label="Close player details" onClick={() => setSelected(null)}>×</button></div><Link prefetch={false} className="ip-profile-link" href={labFixtureHref(f, selected!.side, player.name)}>Explore {player.name}’s form &amp; odds ↗</Link><div className="ip-duty">{player.penaltyActive ? player.penaltyInheritedFrom ? `Expected to inherit penalties: ${player.penaltyInheritedFrom} is not starting.` : "Expected first-choice penalty taker in this XI." : "No first-choice penalty duty assigned."}</div></div>{!isScorerKeeper(player.role) && <div><div className="ip-metrics">{[["Our fair", decimal(metrics.fair)], [metrics.book, decimal(metrics.quote?.decimal)]].map(([label, value]) => <div key={label}><div className="ip-label">{label}</div><div className="ip-number">{value}</div></div>)}</div><p className="ip-sub">{!metrics.held && player.pricingStatus !== "limited_data" && metrics.fair !== null && finite(player.modelProbability) ? `Our estimated chance of scoring: ${(100 * player.modelProbability).toFixed(1)}%` : metrics.held ? "Scoring probability under review" : "Awaiting a complete model forecast"}{finite(player.expectedMinutes) ? ` · Expected minutes ${player.expectedMinutes.toFixed(0)}` : ""}</p>{metrics.gap !== null && <p className="ip-comparison-note"><strong>{priceVerdict(metrics.gap)}.</strong> {metrics.book} {metrics.gap > 0 ? "offers higher odds than our fair price." : metrics.gap < 0 ? "offers lower odds than our fair price." : "matches our estimated fair price."} The bookmaker odds imply a {(100 / metrics.quote!.decimal).toFixed(1)}% chance of scoring.</p>}{player.pricingStatus === "limited_data" && <p className="ip-estimate">Limited player history.</p>}{!metrics.quote && <p className="ip-sub">Awaiting UK bookmaker odds.</p>}<p className="ip-sub">{metrics.quote && <>{metrics.book} checked {matchDateFormatter.format(new Date(metrics.quote.capturedAt))} · {stamp(metrics.quote.capturedAt)} UK</>}<br />Model priced {stamp(player.modelGeneratedAt)} UK{metrics.fair !== null && <><br />Player history through {player.inputThrough ?? "unverified date"}{player.latestLeagueAppearance ? " · latest league appearance " + player.latestLeagueAppearance.slice(0,10) : ""}</>}</p>{!metrics.fresh && metrics.quote !== null && !metrics.started && <p className="ip-estimate">These bookmaker odds need checking again. We’ll show a value comparison once updated odds arrive.</p>}{f.lineupStatus !== "confirmed" && <p className="ip-sub">The starting lineup is not confirmed. These fair odds assume {player.name} starts and may change when the team is announced.</p>}</div>}</section>}
   </details>;
 }
 
 export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, highlights }: { initial: DailyBoard; boardUrl: string; asOf: number; preview?: boolean; highlights?: ReactNode }) {
-  const [board, setBoard] = useState(initial);
+  const router = useRouter();
+  const board = initial;
   const [now, setNow] = useState(asOf);
   const [date, setDate] = useState("upcoming");
   const [league, setLeague] = useState("all");
@@ -170,8 +159,10 @@ export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, high
         if (!response.ok) throw new Error("Snapshot unavailable");
         const data: unknown = await response.json();
         if (!isDailyBoard(data)) throw new Error("Invalid snapshot");
-        const refreshed = await refreshedBoardPhotos(data);
-        if (alive) { setBoard(previous => Date.parse(refreshed.generatedAt ?? "") >= Date.parse(previous.generatedAt ?? "1970-01-01") ? restoreAppearanceDates(refreshed,previous) : previous); setRefreshFailed(false); }
+        if (alive) {
+          if (Date.parse(data.generatedAt ?? "") > Date.parse(board.generatedAt ?? "1970-01-01")) router.refresh();
+          setRefreshFailed(false);
+        }
       } catch { if (alive) setRefreshFailed(true); } finally { busy = false; }
     }
     const tick = setInterval(() => setNow(Date.now()), 30_000);
@@ -179,7 +170,7 @@ export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, high
     document.addEventListener("visibilitychange", refresh);
     void refresh();
     return () => { alive = false; controller.abort(); clearInterval(tick); clearInterval(poll); document.removeEventListener("visibilitychange", refresh); };
-  }, [boardUrl, preview]);
+  }, [boardUrl, board.generatedAt, preview, router]);
   const today = day(now);
   const dates = [...new Set([...Array.from({ length: 4 }, (_, i) => day(now + i * 86400_000)), ...board.fixtures.map(f => f.date)])].sort();
   const leagues = [["epl", "Premier League"], ["serie-a", "Serie A"], ["la-liga", "La Liga"], ["bundesliga", "Bundesliga"], ["ligue-1", "Ligue 1"]];
@@ -204,8 +195,8 @@ export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, high
   const dateLabel = (d: string) => d === today ? "Today" : d === day(now + 86400_000) ? "Tomorrow" : dateLabelFormatter.format(new Date(d + "T12:00:00Z"));
   const old = !board.generatedAt || now - Date.parse(board.generatedAt) > 90 * 60_000;
   const upcoming = comparisons.filter(row => !row.c.started && row.p.role !== "GK");
-  const missingOdds = upcoming.filter(row => row.p.bookmakerOdds === null).length;
-  const staleOdds = upcoming.filter(row => row.p.bookmakerOdds !== null && !row.c.fresh).length;
+  const missingOdds = upcoming.filter(row => row.c.quote === null).length;
+  const staleOdds = upcoming.filter(row => row.c.quote !== null && !row.c.fresh).length;
   const checkedPlayers = upcoming.filter(row => row.c.ev !== null).length;
   const focusFixture = board.fixtures.find(f => Date.parse(f.kickoffUtc) > now && f.teams.every(t => t.players.length >= 11));
   return <div id="im-pitch-lab"><div className="ip-main"><PageHeading eyebrow="Independent goalscorer analysis · free beta" title="Fair Odds Lab" icon="lab" parent={{href:"/tools",label:"Betting tools"}}><p>Explore the starting XIs, player form and the odds behind each match.</p></PageHeading>
@@ -235,16 +226,16 @@ export function DailyPitchBoard({ initial, boardUrl, asOf, preview = false, high
     <PlayerLabelGuide />
     {(old || refreshFailed) && <p className="ip-pennews" role="status">{old && board.fixtures.length === 0 ? "The lineup feed has not supplied a recent update. We cannot confirm current match or price coverage yet." : old ? "The latest update is overdue. You can still browse the last prices, but they won’t appear in the value shortlist until checked again." : "We couldn’t load the latest update. Showing the last available prices."}</p>}
     <details id="lab-signals" className="ip-shortlist" aria-label="Price comparisons">
-      <summary className="ip-shortlist-head"><div className="ip-section-title"><span className="ip-section-mark"><LabIcon kind="comparisons"/></span><div><span className="ip-eyebrow">BET365 · ANYTIME GOALSCORER</span><h2>Price comparisons</h2><p>Bet365 prices above our model estimate. A beta research shortlist, not recommended bets. Filter by league, date or player.</p></div></div><span className="ip-summary-actions"><span className="ip-shortlist-count">{shortlist.length} {shortlist.length === 1 ? "player" : "players"}</span><DisclosureCue /></span></summary>
-      {upcoming.length > 0 && <div className="ip-signal-health" role="status"><span>{checkedPlayers} players with usable comparisons</span><span>{staleOdds} odds awaiting a fresh check</span><span>{missingOdds} players without Bet365 odds</span></div>}
+      <summary className="ip-shortlist-head"><div className="ip-section-title"><span className="ip-section-mark"><LabIcon kind="comparisons"/></span><div><span className="ip-eyebrow">ANYTIME GOALSCORER</span><h2>Price comparisons</h2><p>Recorded UK bookmaker prices above our fair odds. Filter the comparisons by league, date or player.</p></div></div><span className="ip-summary-actions"><span className="ip-shortlist-count">{shortlist.length} {shortlist.length === 1 ? "player" : "players"}</span><DisclosureCue /></span></summary>
+      {upcoming.length > 0 && <div className="ip-signal-health" role="status"><span>{checkedPlayers} players with usable comparisons</span><span>{staleOdds} odds awaiting a fresh check</span><span>{missingOdds} players without UK odds</span></div>}
       {shortlist.length ? <><div className="ip-shortlist-grid">{shortlist.map(({f,team,side,p,c}) => <article className="ip-shortlist-card" key={`${f.id}-${side}-${p.id}`}>
         <span className={`ip-lineup-badge ${f.lineupStatus === "confirmed" ? "confirmed" : ""}`}>{f.lineupStatus === "confirmed" ? "Confirmed starter" : "Expected starter · check lineup"}</span>
         <div className="ip-shortlist-player"><Portrait player={p} /><div><h3>{p.name}</h3><span>{team.name}{p.penaltyActive ? " · Penalty taker" : ""}</span></div></div>
         <p className="ip-shortlist-match">{f.teams[0].name} vs {f.teams[1].name}<br />{f.competition} · {dateLabel(f.date)} · {stamp(f.kickoffUtc)} UK</p>
-        <div className="ip-shortlist-prices"><div><span>Our fair odds</span><strong>{decimal(c.fair)}</strong></div><div><span>Bet365 odds</span><strong>{decimal(p.bookmakerOdds)}</strong></div></div>
-        <p className="ip-shortlist-checked">Bet365 odds checked {stamp(p.priceCapturedAt)} UK</p>
+        <div className="ip-shortlist-prices"><div><span>Our fair odds</span><strong>{decimal(c.fair)}</strong></div><div><span>{c.book}</span><strong>{decimal(c.quote?.decimal)}</strong></div></div>
+        <p className="ip-shortlist-checked">{c.book} odds checked {stamp(c.quote?.capturedAt ?? null)} UK</p>
         <button type="button" aria-controls={detailIdFor(f.id)} onClick={() => choosePlayer(f,side,p)}>Why {p.name}? <span aria-hidden="true">↗</span></button>
-      </article>)}</div><p className="ip-shortlist-note">These are model-based comparisons, not guaranteed winners. Expected starters can change. Eligible comparisons recorded with confirmed lineups are tracked before kickoff; winning results can appear in Latest hits, including Super Sub wins.</p></> : <p className="ip-shortlist-empty">{!upcoming.length ? "No pre-match players in this view. Choose another date to see upcoming opportunities." : staleOdds > 0 || old ? "Waiting for refreshed Bet365 odds. Older prices remain visible in Matches & odds, but are not current comparisons. This does not mean there is no value." : checkedPlayers === 0 ? "We do not yet have enough usable prices and player data to check for value in this view." : "No positive comparisons in this view currently meet the data checks. Browse all player prices below, or change the date or league."}</p>}
+      </article>)}</div><p className="ip-shortlist-note">These are model-based comparisons, not guaranteed winners. Expected starters can change. Eligible comparisons recorded with confirmed lineups are tracked before kickoff; winning results can appear in Latest hits, including Super Sub wins.</p></> : <p className="ip-shortlist-empty">{!upcoming.length ? "No pre-match players in this view. Choose another date to see upcoming opportunities." : staleOdds > 0 || old ? "Waiting for refreshed UK bookmaker odds. Older prices remain visible in Matches & odds, but are not current comparisons. This does not mean there is no value." : checkedPlayers === 0 ? "We do not yet have enough usable prices and player data to check for value in this view." : "No positive comparisons in this view currently meet the data checks. Browse all player prices below, or change the date or league."}</p>}
     </details>
     <details id="lab-matches" className="ip-matches-panel" open={fixtures.length === 0 ? true : undefined}><summary className="ip-panel-summary"><span className="ip-section-title"><span className="ip-section-mark"><LabIcon kind="matches"/></span><span><strong>Matches &amp; odds</strong><small>Open a match to view both teams, lineups and prices</small></span></span><span className="ip-summary-actions"><span>{fixtures.length} matches</span><DisclosureCue /></span></summary>
     <div className="ip-resultshead"><div><span className="ip-eyebrow">{leagueName}</span><h2>{date === "upcoming" ? "Upcoming matches" : dateLabel(date)}</h2></div><span className="ip-sub" aria-live="polite">{fixtures.length} matches · {fixtures.filter(f => f.lineupStatus === "confirmed").length} confirmed XIs</span></div>
