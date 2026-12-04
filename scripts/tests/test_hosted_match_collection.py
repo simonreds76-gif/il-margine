@@ -138,6 +138,7 @@ class TestHosted(unittest.TestCase):
         first = [task[3] for task in ordered[:7]]
         self.assertEqual(first[:3], [41, 42, 42])
         self.assertCountEqual(first[3:], [1, 2, 3, 4])
+        self.assertCountEqual([task[3] for task in ordered[7:17]], range(30, 40))
         self.assertNotIn(43, [task[3] for task in ordered])
         self.assertIn(10, [task[3] for task in ordered[7:56]])
 

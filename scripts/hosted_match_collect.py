@@ -171,7 +171,7 @@ def tasks_for(f, checks, now, replay=False):
             else:
                 if old.get("phase")=="final" and age < 120:
                     continue
-                priority = 3
+                priority = 4
         elif phase == "live":
             if family=="lineups" and status=="confirmed":
                 continue
@@ -186,7 +186,7 @@ def tasks_for(f, checks, now, replay=False):
             elif minutes <= 24 * 60:
                 priority = 2
             else:
-                priority = 4 if not old else 5
+                priority = 3 if not old else 5
         tasks.append((priority,old.get("last_checked",""),abs(minutes),f["id"],family))
     return tasks
 
