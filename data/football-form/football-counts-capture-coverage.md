@@ -1,6 +1,6 @@
 # Football Counts Capture Coverage
 
-Generated: 2026-12-04T11:01:10Z
+Generated: 2026-12-04T17:06:24Z
 Lookback: 14 days
 
 This operational report covers every priced fixture, not only model selections.

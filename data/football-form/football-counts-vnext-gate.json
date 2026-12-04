@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T11:01:37Z",
+  "generated_at": "2026-12-04T17:06:51Z",
   "team_shots_v4": {
     "count_gate": "PASS",
     "prospective_status": "AUTHORIZED_SHADOW",
@@ -12,19 +12,19 @@
         "cases": [],
         "historical_records_unchanged": true
       },
-      "signals": 64,
-      "settled": 60,
-      "pending": 4,
-      "pnl_units": -11.184,
-      "roi": -0.1864,
+      "signals": 68,
+      "settled": 63,
+      "pending": 5,
+      "pnl_units": -14.184,
+      "roi": -0.225143,
       "true_close_n": 13,
-      "true_close_coverage": 0.216667,
+      "true_close_coverage": 0.206349,
       "mean_true_close_clv": 0.011194,
       "side_counts": {
-        "under": 41,
-        "over": 23
+        "under": 42,
+        "over": 26
       },
-      "dominant_side_share": 0.640625
+      "dominant_side_share": 0.617647
     },
     "input_cohorts": {
       "before_xg_gap": {
@@ -75,23 +75,23 @@
           "cases": [],
           "historical_records_unchanged": true
         },
-        "signals": 35,
-        "settled": 31,
-        "pending": 4,
-        "pnl_units": 2.755,
-        "roi": 0.088871,
+        "signals": 39,
+        "settled": 34,
+        "pending": 5,
+        "pnl_units": -0.245,
+        "roi": -0.007206,
         "true_close_n": 6,
-        "true_close_coverage": 0.193548,
+        "true_close_coverage": 0.176471,
         "mean_true_close_clv": -0.001636,
         "side_counts": {
-          "under": 19,
-          "over": 16
+          "under": 20,
+          "over": 19
         },
-        "dominant_side_share": 0.542857
+        "dominant_side_share": 0.512821
       }
     },
     "input_review_deadline": "2026-11-30T23:59:59Z",
-    "after_deadline_rows_excluded_from_promotion": 3,
+    "after_deadline_rows_excluded_from_promotion": 7,
     "promotion_evidence": {
       "reconciliation": {
         "excluded_pick_ids": [],
@@ -100,12 +100,12 @@
         "historical_records_unchanged": true
       },
       "signals": 32,
-      "settled": 31,
-      "pending": 1,
-      "pnl_units": 2.755,
-      "roi": 0.088871,
+      "settled": 32,
+      "pending": 0,
+      "pnl_units": 1.755,
+      "roi": 0.054844,
       "true_close_n": 6,
-      "true_close_coverage": 0.193548,
+      "true_close_coverage": 0.1875,
       "mean_true_close_clv": -0.001636,
       "side_counts": {
         "under": 17,
@@ -136,17 +136,18 @@
       "dominant_side_share": 0.928571
     },
     "latest_scan": {
-      "state": "NO_EDGE_AFTER_UNLOCK",
-      "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 31 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T11:01:19.596417+00:00. Completed-fixture coverage checked at 2026-12-04T10:58:35.451870+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 312). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
-      "scored_rows": 222,
-      "scored_fixtures": 24,
-      "eligible_rows": 0,
-      "eligible_fixtures": 0,
-      "blocked_rows": 222,
+      "state": "ELIGIBLE_CANDIDATES_PRESENT",
+      "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 34 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T17:06:34.233235+00:00. Completed-fixture coverage checked at 2026-12-04T17:04:17.236768+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 312). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+      "scored_rows": 1700,
+      "scored_fixtures": 38,
+      "eligible_rows": 7,
+      "eligible_fixtures": 4,
+      "blocked_rows": 1693,
       "blocker_rows": {
-        "edge_below_3pct": 221,
-        "price_not_fresh_10m": 222,
-        "price_older_than_3h": 86
+        "better_fresh_price_available": 44,
+        "edge_below_3pct": 1671,
+        "price_not_fresh_10m": 890,
+        "price_older_than_3h": 26
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
       "matchday_min": 12,
@@ -165,15 +166,15 @@
     },
     "promotion_gate": "BLOCKED",
     "input_health": {
-      "generated_at": "2026-12-04T11:01:11Z",
+      "generated_at": "2026-12-04T17:06:25Z",
       "status": "OK",
       "missing_history": [],
-      "scored_fixtures": 24
+      "scored_fixtures": 38
     },
     "input_integrity": {
       "policy": "shots-input-integrity-20261113-v1",
-      "generated_at": "2026-12-04T11:01:19.596417+00:00",
-      "base_sha256": "e2df66ee594cc42d471905d4318c0a72439841e037541660412683f0137ddf0b",
+      "generated_at": "2026-12-04T17:06:34.233235+00:00",
+      "base_sha256": "65050805b439d649ca5915e1d4309e621bc0f748f3c104a8068107d629ad14d2",
       "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
       "source_rows": 44394,
       "prediction_rows": 44388,
@@ -220,7 +221,7 @@
           "reason": "awarded_match_missing_counts_not_zero"
         }
       ],
-      "check_observed_at": "2026-12-04T10:58:35.451870+00:00",
+      "check_observed_at": "2026-12-04T17:04:17.236768+00:00",
       "blocked_leagues": {},
       "missing_completed": [],
       "historical_records_changed": false,
@@ -277,19 +278,19 @@
         ],
         "historical_records_unchanged": true
       },
-      "signals": 291,
-      "settled": 254,
-      "pending": 37,
-      "pnl_units": -29.573,
-      "roi": -0.116429,
+      "signals": 296,
+      "settled": 262,
+      "pending": 34,
+      "pnl_units": -31.893,
+      "roi": -0.121729,
       "true_close_n": 73,
-      "true_close_coverage": 0.287402,
+      "true_close_coverage": 0.278626,
       "mean_true_close_clv": 0.008838,
       "side_counts": {
-        "over": 69,
-        "under": 222
+        "over": 72,
+        "under": 224
       },
-      "dominant_side_share": 0.762887
+      "dominant_side_share": 0.756757
     },
     "warmup_tracking": {
       "reconciliation": {
@@ -348,17 +349,18 @@
       "dominant_side_share": 0.777778
     },
     "latest_scan": {
-      "state": "NO_EDGE_AFTER_UNLOCK",
-      "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate.",
-      "scored_rows": 782,
-      "scored_fixtures": 42,
-      "eligible_rows": 0,
-      "eligible_fixtures": 0,
-      "blocked_rows": 782,
+      "state": "ELIGIBLE_CANDIDATES_PRESENT",
+      "explanation": "At least one candidate passed every locked shadow gate.",
+      "scored_rows": 1128,
+      "scored_fixtures": 48,
+      "eligible_rows": 99,
+      "eligible_fixtures": 26,
+      "blocked_rows": 1029,
       "blocker_rows": {
-        "edge_below_3pct": 663,
-        "price_not_fresh_10m": 782,
-        "price_older_than_3h": 672
+        "better_fresh_price_available": 470,
+        "edge_below_3pct": 977,
+        "price_not_fresh_10m": 44,
+        "price_older_than_3h": 44
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
       "matchday_min": 12,

@@ -1,11 +1,11 @@
 {
-  "observed_at": "2026-12-04T10:58:35.451870+00:00",
+  "observed_at": "2026-12-04T17:04:17.236768+00:00",
   "window_start": "2026-11-13T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "33e1e8500bec5ae79b092605adcca3219452e9c56e99e0103a6ed49efd98f845",
+      "sha256": "00172f3465b8881847657d87e95d8378d96c545ea0c61477a1254c6f76e9b286",
       "days": {
         "20261121": {
           "observed_at": "2026-11-23T20:17:57.305420+00:00",
@@ -323,7 +323,7 @@
           ]
         },
         "20261202": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=1000",
           "sha256": "e28002b2ae3207f32d43710853c42856cbf1b8042cad2d1e63268fdfb70ff06a",
           "complete_day": true,
@@ -428,7 +428,7 @@
           ]
         },
         "20261203": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=1000",
           "sha256": "5e2ec89f662061cc9deb90ac313578f290a9a550eadf2d8b6daa394e3c76b394",
           "complete_day": true,
@@ -1175,7 +1175,7 @@
     "serie-a": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
-      "sha256": "526d186177f5cfaf5aef01c51eae35dfe60fec16237f71dcd7c6c4d74397fc74",
+      "sha256": "2832c7a16bd93e7ad59ac4747f2ac5234e12eada0e19510710c02f613a8b998f",
       "days": {
         "20261121": {
           "observed_at": "2026-11-23T20:17:57.305420+00:00",
@@ -1481,9 +1481,9 @@
           ]
         },
         "20261204": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261204&limit=1000",
-          "sha256": "fe249814b1bc0e62671d778f87ae1ee59b606f7f356916ad89f7a75e5e0512de",
+          "sha256": "370755af4252d1f9ae17b1bdef26a90f4ed382617bee7b0686b5578e14615364",
           "complete_day": false,
           "empty_calendar_day": false,
           "completed": []
@@ -2215,7 +2215,7 @@
     "la-liga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
-      "sha256": "ea30345bc11b87203d8f11a69fa4d885ee1310ef7a1c29112bedda99a8fd7a0f",
+      "sha256": "1af237d623644189aa4a9ff82231937cb1bcd2fd8cc164a8129ad284989c7d95",
       "days": {
         "20261120": {
           "observed_at": "2026-11-22T16:19:39.019822+00:00",
@@ -2530,9 +2530,9 @@
           ]
         },
         "20261202": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261202&limit=1000",
-          "sha256": "fc29aaa0b18fd894e3481c0cb2ba05ee2d7bcdc8d46d7fc13b8f0c50dd544fbd",
+          "sha256": "3cda711b3e61a17f40c8154d6c7d6b876e93c41dc78347818bf979724f50e004",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -2563,9 +2563,9 @@
           ]
         },
         "20261204": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261204&limit=1000",
-          "sha256": "0562617e084eb48b81cfcec5c329d7f4862a13f9187bbc5dd13fd5199baedab4",
+          "sha256": "399991de692a528c085f7f622f54746ad6d6561bbb9f189bfc112ec2c7ebd557",
           "complete_day": false,
           "empty_calendar_day": false,
           "completed": []
@@ -3201,7 +3201,7 @@
     "bundesliga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard",
-      "sha256": "b039e139b2d301c9c1dd3d1f689f63714dc9882560519233534f7a0343ad3232",
+      "sha256": "b554c20449b28667dd89e0bdce14ec8fc667b49c4e7d3548eadcd0893cf1dede",
       "days": {
         "20261120": {
           "observed_at": "2026-11-22T16:19:39.019822+00:00",
@@ -3474,9 +3474,9 @@
           ]
         },
         "20261204": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261204&limit=1000",
-          "sha256": "5c0924b0f214e24110ffde4c5285c37bc4bdf52ac6e92c15a99a759b06b9f325",
+          "sha256": "652c1cc07aee43d0f9551f7cb7d2156539444832f13d62de3d90c8044aa7e601",
           "complete_day": false,
           "empty_calendar_day": false,
           "completed": []
@@ -4028,7 +4028,7 @@
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "c3cabf7a7cc56c49351d4595e7275f31d01d8b10e375519301fe500c49d7060d",
+      "sha256": "adf650afc28d70a5dd1c1f414feea85619a136fc6501a3611023655de02047c9",
       "days": {
         "20261120": {
           "observed_at": "2026-11-22T16:19:39.019822+00:00",
@@ -4301,9 +4301,9 @@
           ]
         },
         "20261204": {
-          "observed_at": "2026-12-04T10:58:35.451870+00:00",
+          "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261204&limit=1000",
-          "sha256": "741d2ed80811ae88fd94d3eed922857571e7f3a39dd8bf12e120a5cddcb75ab8",
+          "sha256": "5fa0569ee5f6c2e3c92988cca2ae60ca51fed29e735e00dbd483c4b3ea59fa06",
           "complete_day": false,
           "empty_calendar_day": false,
           "completed": []

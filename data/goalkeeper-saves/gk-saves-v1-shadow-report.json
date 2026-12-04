@@ -6,10 +6,10 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 3,
-    "priced_lines": 135,
+    "priced_lines": 170,
     "provisional_lines": 0,
-    "signals_added": 3,
-    "value_ladder_lines": 6
+    "signals_added": 0,
+    "value_ladder_lines": 7
   },
   "evidence": {
     "clv": 0.045927,
@@ -203,40 +203,36 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "60d47284d2a5214db8c26651c091e1d631a97492e436279067cbc764fe41ad88",
-      "fa6b63cbda450a55500b3458be5c37ef290ea7722f21b8e42ea450c075f41a57",
-      "d2478a033873221a716a7cb5d68727f801bed22e9a6f6ba17eb74883940266a6",
-      "2f41bd7f20826f1e72f08ad5d512d37757885fe9b12495283b918805274a767b",
-      "c4de737ac181b80ec7ac946015352602a6dc5ca6b24bdf193516c851435a1f5e",
-      "1d6f55868d832d735aad3df8686ecf05c57c9edeee7ca5ff281adac17ff0e179",
-      "86b2f35912a76df85711820c4fac3dd7b42c6209332e0c032c3a93c2d49f3647",
-      "b66d9ca7c5ebfdb449c4154e7c1c61e0b7c9572aac227d96e56bdfc134341f83",
-      "86006c917be41fd4c75c1e5eed3832d67beec2140f3133131255f6120687b113",
-      "eb97a80186571eba98aa5800479f3e1e0b882175a8b3062c742f575066cc6c2a",
-      "ee825f93909d4e19aac9c406657c0c798cd3fcbb0772cde2dfec1c4483173d4b",
-      "34db742e895f41125d0aad5d5362c334e35b4860053afb714be2c583f39b83bf",
-      "b27f0f483bc3a93120e716179c45a5e3b2bd74dd20abe334094f9ffba96dfac0",
-      "43cdd4b06d8a42c463f5206cc4c2cf8e99fa9fa7bfb1e8b2f1d7ace389a6fa6f",
-      "81cd8ec863683a4ad35e3b061960902779d336b86db264e0298a86760e52f1ad",
-      "e7941e06c50d04dd5ddc0f6b07c08d9b024d7a70762c5bd595e0b889194a24e3",
-      "8c81d94177b29deb05f077b17518bb5b7f78bd4929a5a735b53b9b127a151622",
-      "5d8f7d9c75a5ec3b83622637a85f5df34732827ba8eb0ebc69211e275bbdd5fc",
-      "1bfdbde4495eb7125a835106692f53f8a5938ec35f0e92d55b1ec9a4d54a9d89",
-      "2215479a355c1f721faf3708fc1b24da50d008dbb38cea234c3168ac155f124d",
-      "8ee2e694263e01a09ce928259f1cfc37979e5133e77b8376991991653aef9913",
-      "02b232e7a278c2ee4ed123b7da4f906fde2e1bdc6438bf4316a9925c5ca2da1a",
-      "83753f44334bdf3f458efbc624fbf156df8556c369e726d18d8b279308ed2759",
-      "0c444a76a8560ee14a21815da840e52b43fe02ee71c94683aba33883c5fb9eaf"
+      "457da648f981c04fd331a2e5ea423b2cee26e01b2b5a437bae95829156441317",
+      "fdfa50610587c64a3d2e8816062c3b3fd9407ea7d5877124279d01a7b7bcecd3",
+      "71f2d1b8e80f3a5eba97aabd1f5c30c9bf47193e8850a4a583295065eb5067a2",
+      "81e654aadcbb633aabad85a96431185f85842c7177593f46707dc7502037a9f2",
+      "354a5259424b29ef76c946f304f7909ed05248e66be1d6aaa4e1b39d667324e5",
+      "c0e4fd73bcbb806217e044dba18bf068d2ab370e6993ebb7afb145609095277a",
+      "107ee59272a086616d461a62fe40cd9061c6d10eb945825efce2972b9eb59592",
+      "f6d8eeaa951e03081caae0cb9efdfe2b605b7fb65c13c1504a4d6f30670878c7",
+      "f7b4c4ab2b9bf02f294725e8c2e6ee04a6b88877c3871bf6545fa4570eba67a2",
+      "8399a4e652c29a8467c4ab299e3c9369f5cbcbd66137908848263a147f7c7c90",
+      "f213b8fefc0e226c079fc984ad173d16b990fed0d5b9bc5b4c9f5da195ec806d",
+      "1aa401683f272950efc1337d2f813978cf2236c790002e42a5284024ed34ce7c",
+      "eb558af4733c99ad682073aca6dc07d89a7bd6b54eb9a1a7fd171eb139c4f6f6",
+      "29006b2f3678a87193c57b5b2ea3106e02b3e806c312223d5c68a44f91fee931",
+      "d086f1d888deaf9ccad1ace0ac19603cb727448e2f2b4be763143667c1d582c6",
+      "3a5d04d78dcdc09858b89aaf3d37f27417601fc92de0ebf6daf7c0397fc7f496",
+      "53fb617bb722f068ff80e8efeacc957b6a64422bba32cf7eb66668e1fa5d8d30",
+      "fd2328388897505d40c122b56744b109b972b20c1546bf267efa03622bd17df5",
+      "63738195c56bcacaebf3b559bf010ed1a96c0d1f72ed116f3e22e1f596b86252"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-04T08:10:16.475164+00:00",
+    "checked_at": "2026-12-04T17:10:31.841985+00:00",
     "counts": {
-      "offers_saved": 135
+      "already_saved": 19,
+      "not_fresh_prematch": 33
     },
-    "saved": 24,
-    "status": "CAPTURED"
+    "saved": 0,
+    "status": "NO_NEW_ELIGIBLE_INPUTS"
   },
-  "generated_at": "2026-12-04T08:10:15Z",
+  "generated_at": "2026-12-04T17:10:30Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -274,11 +270,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-04T08:10:16.717115+00:00",
+    "generated_at": "2026-12-04T17:10:32.019355+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 135
+      "ineligible_contract_or_input": 137
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -288,12 +284,13 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 117,
-      "starter_unavailable": 18
+      "exact_identity_unavailable": 121,
+      "not_new_fresh_prematch": 33,
+      "starter_unavailable": 16
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-04T08:10:16.530615+00:00",
+    "generated_at": "2026-12-04T17:10:31.880164+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
