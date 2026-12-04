@@ -1,0 +1,88 @@
+name: Fair Odds Lab daily research
+on:
+  workflow_run:
+    workflows: [Goalscorer Expected Refresh, Private daily referee booking watch, Goalscorer Hot Live Poll]
+    branches: [main]
+    types: [completed]
+  pull_request:
+    paths:
+      - '.github/workflows/lab-research-publication.yml'
+      - 'scripts/lab_daily_publish.py'
+      - 'scripts/lab_public_*.py'
+      - 'tests/test_lab_daily_publication.py'
+  workflow_dispatch:
+    inputs:
+      archive_receipt:
+        description: Optional saved archive run ID and attempt, separated by a hyphen
+        type: string
+      prices:
+        description: Check remaining daily scorer-odds allowance after booking recovery
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            tests
+      - run: python -m pip install --quiet requests cryptography
+      - run: python -m unittest discover -s tests -p test_lab_daily_publication.py
+  publish:
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository &&
+      ((github.event.workflow_run.name == 'Goalscorer Expected Refresh' && github.event.workflow_run.event == 'schedule') ||
+      (github.event.workflow_run.name == 'Private daily referee booking watch' && github.event.workflow_run.conclusion == 'success') ||
+      (github.event.workflow_run.name == 'Goalscorer Hot Live Poll' && contains(github.event.workflow_run.display_title,'06:45')))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    concurrency:
+      group: lab-public-research-writer
+      cancel-in-progress: false
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Load the verified public season baseline
+        uses: actions/checkout@v5
+        with:
+          ref: 38ce8253a0906f838e8fc7a7896f31ef33b06309
+          path: published-baseline
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/data/football-research.json
+            /src/data/football-research-clubs.json
+            /src/data/football-research-metrics.json
+            /src/data/football-research-club-metrics.json
+            /src/data/football-research-scorer-quotes.json
+            /src/data/football-uk-bookmakers.json
+      - run: python -m pip install --quiet requests cryptography vercel-blob==0.5.0 vercel-internal-core==0.2.2 vercel-oidc==0.10.0 vercel-headers==0.7.2
+      - name: Publish verified match records and available scorer odds
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          STATSHUB_DAILY_AUTH: ${{ secrets.STATSHUB_DAILY_AUTH }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          TRIGGER: ${{ github.event.workflow_run.name }}
+          RECEIPT: ${{ inputs.archive_receipt || format('{0}-{1}', github.event.workflow_run.id,github.event.workflow_run.run_attempt) }}
+          PRICES: ${{ inputs.prices || github.event.workflow_run.name == 'Private daily referee booking watch' }}
+        run: |
+          args=(--seed published-baseline/src/data --publish)
+          if [[ "$PRICES" == true ]]; then args+=(--prices); fi
+          if [[ "$TRIGGER" != 'Private daily referee booking watch' && "$RECEIPT" != '-' ]]; then args+=(--archive-receipt "$RECEIPT"); fi
+          python scripts/lab_daily_publish.py "${args[@]}"
