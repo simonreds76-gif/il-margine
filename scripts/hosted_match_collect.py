@@ -181,7 +181,12 @@ def tasks_for(f, checks, now, replay=False):
         else:
             if age < (18 if minutes <= 100 else 90 if minutes <= 360 else 360):
                 continue
-            priority = 0 if minutes <= 100 else 2 if not old else 5
+            if minutes <= 100:
+                priority = 0
+            elif minutes <= 24 * 60:
+                priority = 2
+            else:
+                priority = 4 if not old else 5
         tasks.append((priority,old.get("last_checked",""),abs(minutes),f["id"],family))
     return tasks
 

@@ -116,6 +116,31 @@ class TestHosted(unittest.TestCase):
         self.f.update(status="live")
         self.assertEqual([t[-1] for t in tasks_for(self.f,checks,self.now)],["incidents"])
 
+    def test_matchday_lineups_get_rechecked_before_historical_backfill(self):
+        def fixture(key, hours, status):
+            return dict(self.f, id=key, status=status,
+                        event_date=(self.now + timedelta(hours=hours)).isoformat())
+
+        def checks(age):
+            return {"lineups": {"status": "predicted", "phase": "prematch",
+                                "last_checked": (self.now - timedelta(hours=age)).isoformat()}}
+
+        due = [fixture(key, 19, "scheduled") for key in range(1, 5)]
+        backlog = [fixture(key, -36, "finished") for key in range(10, 30)]
+        distant = [fixture(key, 40, "scheduled") for key in range(30, 40)]
+        queue = [(match, {}) for match in backlog + distant]
+        queue.extend((match, checks(7)) for match in due)
+        queue.extend([(fixture(41, 0.5, "scheduled"), checks(1)),
+                      (fixture(42, -0.5, "live"), {}),
+                      (fixture(43, 19, "scheduled"), checks(1))])
+        ordered = sorted(task for match, history in queue
+                         for task in tasks_for(match, history, self.now))
+        first = [task[3] for task in ordered[:7]]
+        self.assertEqual(first[:3], [41, 42, 42])
+        self.assertCountEqual(first[3:], [1, 2, 3, 4])
+        self.assertNotIn(43, [task[3] for task in ordered])
+        self.assertIn(10, [task[3] for task in ordered[7:56]])
+
     def test_two_readers_cannot_share_quota_slots(self):
         from unittest.mock import Mock
         def reader():
