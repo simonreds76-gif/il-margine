@@ -1075,13 +1075,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Guglielmo Vicario",
+        "Federico Gatti",
+        "Jhon Lucumí",
+        "Gleison Bremer",
+        "Pierre Kalulu",
+        "Andrea Cambiaso",
+        "Douglas Luiz",
+        "Pape Matar Sarr",
+        "Weston McKennie",
+        "Teun Koopmeiners",
+        "Nick Woltemade"
+      ],
+      "away_players": [
+        "Maduka Okoye",
+        "Hassane Kamara",
+        "James Abankwah",
+        "Christian Kabasele",
+        "Mërgim Vojvoda",
+        "Jesper Karlström",
+        "Sandi Lovrić",
+        "Oier Zarraga",
+        "Giulio Vinciati",
+        "Nicolò Zaniolo",
+        "Jürgen Ekkelenkamp"
+      ],
+      "home_starters": [
+        {
+          "name": "Guglielmo Vicario",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Federico Gatti",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d62e5b7b1cbc01e3ca4a8a11"
+        },
+        {
+          "name": "Jhon Lucumí",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42f2b6f34b1c3a55afb7eeb5"
+        },
+        {
+          "name": "Gleison Bremer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "15878bced80a4ceaf7d69576"
+        },
+        {
+          "name": "Pierre Kalulu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6868eab30e1011ba04296096"
+        },
+        {
+          "name": "Andrea Cambiaso",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "eba77c0a980ddfd7e9129575"
+        },
+        {
+          "name": "Douglas Luiz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "965888ed309f9780f6116db5"
+        },
+        {
+          "name": "Pape Matar Sarr",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d5d221b11e996335a11e1ea0"
+        },
+        {
+          "name": "Weston McKennie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec0a44ca11c09e2e346f3e56"
+        },
+        {
+          "name": "Teun Koopmeiners",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7bc1d359d90e8399c6624af6"
+        },
+        {
+          "name": "Nick Woltemade",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cc2ce6d00ba9267d5b21b153"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Maduka Okoye",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Hassane Kamara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "66d54cdbe0fd77c4f72d00ad"
+        },
+        {
+          "name": "James Abankwah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "84fa25d710d4ba42842727cd"
+        },
+        {
+          "name": "Christian Kabasele",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2793589e6572f882f19cf48e"
+        },
+        {
+          "name": "Mërgim Vojvoda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "159b47e89d4c49697de554c8"
+        },
+        {
+          "name": "Jesper Karlström",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "618b686e3cff806dcbe323c9"
+        },
+        {
+          "name": "Sandi Lovrić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e52c1ac724b987010f816a47"
+        },
+        {
+          "name": "Oier Zarraga",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3dadafbd395927e1533d1783"
+        },
+        {
+          "name": "Giulio Vinciati",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f716ef7830201c705c340f3b"
+        },
+        {
+          "name": "Nicolò Zaniolo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "dae0a9ca6006699f3014c4f2"
+        },
+        {
+          "name": "Jürgen Ekkelenkamp",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf64e85e58ea093524650c19"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-0d4c27c6d732eca8c1766685",
@@ -1089,8 +1333,10 @@
       "kickoff_utc": "2026-12-06T17:00:00+00:00",
       "home_team": "Juventus",
       "away_team": "Udinese",
-      "observed_at": "2026-12-03T08:15:29.750103+00:00",
-      "changed_at": "2026-12-03T08:15:29.750103+00:00"
+      "observed_at": "2026-12-04T17:24:25.941506+00:00",
+      "changed_at": "2026-12-04T17:24:25.941506+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
