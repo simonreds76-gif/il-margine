@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getClubFixtureResearch, lastConfirmedClubXI } from "@/lib/fixture-research";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
 import { PitchKey, TacticalPitch } from "./TacticalPitch";
+import { labBoardUrl } from "@/lib/lab-board-artifact";
 import { ScorerPricingClock } from "./ScorerPricingClock";
 
 export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
@@ -22,7 +23,7 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
   return <div>
     <p>{fixture.upcoming ? "Upcoming fixture" : "Pre-match lineup archive"} · v {data.teams[1-side].name} · {date.format(new Date(data.kickoff))} UK</p>
     <PitchKey/>
-    <ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt}>
+    <ScorerPricingClock kickoff={data.kickoff} changed={data.lineupChangedAt} asOf={data.assessedAt} boardAt={data.boardAt} boardUrl={labBoardUrl()}>
     <TacticalPitch compact side={side} team={{name:team.name, crest:team.crest, formation:team.formation, status:team.status, observedAt:team.observedAt,
       players:team.players.map(p=>({name:p.name,image:p.image,number:p.number,role:p.role,row:p.row,slot:p.slot,
         href:p.href ?? p.rosterHref, atgPrices:p.atgPrices, fair:p.fair, fairAt:p.fairAt, limited:p.limited, fairSnapshotAt:p.fairSnapshotAt,
