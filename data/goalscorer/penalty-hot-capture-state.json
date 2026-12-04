@@ -303,13 +303,16 @@
     "7680441354479108243": "2026-12-03",
     "8345964598603762884": "2026-12-03",
     "5482587565270905406": "2026-12-04",
-    "14727416392349377086": "2026-12-03",
+    "14727416392349377086": "2026-12-04",
     "16528907065064741342": "2026-12-04",
     "15551638985651898206": "2026-12-04",
-    "13993721679955809348": "2026-12-04"
+    "13993721679955809348": "2026-12-04",
+    "16706026333847480638": "2026-12-04",
+    "9693718297918631018": "2026-12-04",
+    "386222588551964097": "2026-12-04"
   },
-  "updated_at": "2026-12-04T21:24:18.498246+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-04T21:54:05.019358+00:00",
+  "checked_this_run": 4,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -14396,12 +14399,12 @@
       "state": "verified",
       "first_seen": "2026-12-03T10:24:24.043805+00:00",
       "pending_since": "2026-12-03T10:24:24.043805+00:00",
-      "last_attempt": "2026-12-03T21:53:59.386658+00:00",
-      "attempts": 1,
-      "proof_version": 3,
+      "last_attempt": "2026-12-04T21:54:05.019358+00:00",
+      "attempts": 2,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T21:53:59.386658+00:00",
+      "verified_at": "2026-12-04T21:54:05.019358+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14523,15 +14526,31 @@
         "status": {
           "utcTime": "2026-12-04T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-04",
       "report_key": "16706026333847480638",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-04T00:47:46.468736+00:00",
-      "pending_since": "2026-12-04T00:47:46.468736+00:00"
+      "pending_since": "2026-12-04T00:47:46.468736+00:00",
+      "last_attempt": "2026-12-04T21:54:05.019358+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "donyell malen",
+          53,
+          0,
+          "missed"
+        ]
+      ],
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-04T21:54:05.019358+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "13470078437937626917": {
       "league": "la-liga",
@@ -14575,15 +14594,23 @@
         "status": {
           "utcTime": "2026-12-04T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-04",
       "report_key": "9693718297918631018",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-04T00:47:46.468736+00:00",
-      "pending_since": "2026-12-04T00:47:46.468736+00:00"
+      "pending_since": "2026-12-04T00:47:46.468736+00:00",
+      "last_attempt": "2026-12-04T21:54:05.019358+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-04T21:54:05.019358+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "386222588551964097": {
       "league": "ligue-1",
@@ -14601,15 +14628,23 @@
         "status": {
           "utcTime": "2026-12-04T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-04",
       "report_key": "386222588551964097",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-04T00:47:46.468736+00:00",
-      "pending_since": "2026-12-04T00:47:46.468736+00:00"
+      "pending_since": "2026-12-04T00:47:46.468736+00:00",
+      "last_attempt": "2026-12-04T21:54:05.019358+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-04T21:54:05.019358+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -15248,7 +15283,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-12-04T19:00:47.938028+00:00",
+      "checked_at": "2026-12-04T21:54:05.019358+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -15286,7 +15321,7 @@
     },
     "20261203": {
       "ok": true,
-      "checked_at": "2026-12-04T21:24:18.498246+00:00",
+      "checked_at": "2026-12-04T21:54:05.019358+00:00",
       "expected": 1,
       "match_ids": [
         "14727416392349377086"
@@ -15295,7 +15330,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-04T21:24:18.498246+00:00",
+      "checked_at": "2026-12-04T21:54:05.019358+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -15309,8 +15344,8 @@
   "coverage": {
     "expected": 311,
     "linked_duplicate_ids": 3,
-    "verified": 307,
-    "pending": 4,
+    "verified": 310,
+    "pending": 1,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,

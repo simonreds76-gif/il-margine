@@ -1,9 +1,82 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T11:03:37.880770+00:00",
+  "generated_at": "2026-12-04T21:54:05.019358+00:00",
   "league": "serie-a",
   "row_count": 3,
   "rows": [
+    {
+      "date": "2026-12-04",
+      "league": "serie-a",
+      "review_source": "verified_match_report",
+      "match": "Bologna vs AS Roma",
+      "team": "AS Roma",
+      "opponent": "Bologna",
+      "actual_taker": "Donyell Malen",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 1,
+      "minute": "53",
+      "event_type": "AttemptSaved",
+      "event_result": "missed",
+      "primary_pre_match": "Donyell Malen",
+      "secondary_pre_match": "Paulo Dybala",
+      "tertiary_pre_match": "Matías Soulé",
+      "primary_lineup_status": "confirmed_starter",
+      "secondary_lineup_status": "confirmed_starter",
+      "tertiary_lineup_status": "confirmed_starter",
+      "active_taker_pre_match": "Donyell Malen",
+      "active_slot_pre_match": "primary",
+      "team_lineup_status": "unknown",
+      "review_type": "primary_held",
+      "review_priority": "low",
+      "editorial_note": "Donyell Malen took 1 penalty attempt and missed for AS Roma vs Bologna. Primary pre-match: Donyell Malen (confirmed_starter). Secondary pre-match: Paulo Dybala (confirmed_starter). Pre-match active slot was primary -> Donyell Malen. No hierarchy change implied from this event.",
+      "context_generated_at": "2026-12-04T21:24:35Z",
+      "context_source_path": "data/goalscorer/penalty-duty-context.json",
+      "actual_taker_match_status": "Yes - bench, on 46'",
+      "primary_on_pitch_at_penalty": "Yes - bench, on 46'",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "Yes - bench, on 46'",
+      "actual_taker_on_pitch_at_penalty": "Yes - bench, on 46'",
+      "event_evidence": [
+        {
+          "id": "review|serie-a|16706026333847480638|18148634261474810929",
+          "source_event_id": "18148634261474810929",
+          "match_id": "16706026333847480638",
+          "source_url": "",
+          "observed_at": "2026-12-04T21:54:23+00:00",
+          "event_date": "2026-12-04",
+          "season": "2026/27",
+          "team": "AS Roma",
+          "taker": "Donyell Malen",
+          "primary": "Donyell Malen",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Donyell Malen",
+            "minute": 53,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "259481",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 46,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 53,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Bologna vs AS Roma",
+          "event_result": "missed"
+        }
+      ]
+    },
     {
       "date": "2026-11-30",
       "league": "serie-a",
@@ -143,73 +216,6 @@
           "event_result": "scored"
         }
       ]
-    },
-    {
-      "date": "2026-11-23",
-      "league": "serie-a",
-      "review_source": "verified_match_report",
-      "match": "Monza vs Fiorentina",
-      "team": "Monza",
-      "opponent": "Fiorentina",
-      "actual_taker": "Gustavo Varela",
-      "actual_role_pre_match": "primary",
-      "penalties_attempted": 1,
-      "penalties_scored": 1,
-      "distinct_takers_in_match": 1,
-      "minute": "45",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Gustavo Varela",
-      "secondary_pre_match": "Matteo Pessina",
-      "tertiary_pre_match": "Patrick Cutrone",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "primary_held",
-      "review_priority": "low",
-      "editorial_note": "Gustavo Varela took 1 penalty attempt and scored for Monza vs Fiorentina. Primary pre-match: Gustavo Varela (unknown). Secondary pre-match: Matteo Pessina (unknown). No hierarchy change implied from this event.",
-      "context_generated_at": "2026-09-19",
-      "context_source_path": "data/goalscorer/serie-a-penalty-takers.json",
-      "actual_taker_match_status": "Yes - started",
-      "primary_on_pitch_at_penalty": "Yes - started",
-      "secondary_on_pitch_at_penalty": "Yes - started, off 85'",
-      "tertiary_on_pitch_at_penalty": "No - bench",
-      "actual_taker_on_pitch_at_penalty": "Yes - started",
-      "event_evidence": [
-        {
-          "id": "review|serie-a|5749756|8900526437565155849",
-          "source_event_id": "8900526437565155849",
-          "match_id": "5749756",
-          "source_url": "",
-          "observed_at": "2026-12-04T11:03:52+00:00",
-          "event_date": "2026-11-23",
-          "season": "2026/27",
-          "team": "Monza",
-          "taker": "Gustavo Varela",
-          "primary": "Gustavo Varela",
-          "primary_on_pitch": true,
-          "on_pitch_proof": {
-            "player": "Gustavo Varela",
-            "minute": 45,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": "384482",
-            "bucket": "starters",
-            "substitutions": [],
-            "events": [],
-            "reason": "on_pitch"
-          },
-          "minute": 45,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Monza vs Fiorentina",
-          "event_result": "scored"
-        }
-      ]
     }
   ],
   "source_health": {
@@ -231,7 +237,7 @@
     "matches_checked": 1,
     "errors": [],
     "dates_requested": [
-      "20261123"
+      "20261204"
     ]
   }
 }
