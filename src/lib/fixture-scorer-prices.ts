@@ -7,7 +7,7 @@ import type { ResearchQuote } from "./football-research";
 import type { BoardFixture } from "@/components/fair-odds-lab/daily-board-data";
 import { researchClubSlug } from "./football-research-links";
 
-type Capture = {league:string; kickoff:string; sides:{club:string;capturedAt:string;players:Record<string,Record<string, number>>}[]};
+type Capture = {league:string; kickoff:string; sides:{club:string;capturedAt:string|null;players:Record<string,Record<string, number>>}[]};
 
 const publishedScorerPrices = cache(async (): Promise<Capture[]> => {
   const manifest = await publishedResearch();
@@ -20,8 +20,8 @@ const publishedScorerPrices = cache(async (): Promise<Capture[]> => {
   return data.filter((c): c is Capture => typeof c?.league==="string" && Number.isFinite(Date.parse(c.kickoff)) &&
     Array.isArray(c.sides) && c.sides.length===2 && c.sides.every((s:Capture["sides"][number]) =>
       s && typeof s.club==="string" && s.players && typeof s.players==="object" &&
-      !Array.isArray(s.players) && Date.parse(s.capturedAt)<=Date.parse(entry.asOf) &&
-      Date.parse(s.capturedAt)<Date.parse(c.kickoff)));
+      !Array.isArray(s.players) && (s.capturedAt===null ? Object.keys(s.players).length===0 :
+        Date.parse(s.capturedAt)<=Date.parse(entry.asOf) && Date.parse(s.capturedAt)<Date.parse(c.kickoff))));
 });
 
 export async function fixtureScorerPrices(fixture: BoardFixture) {
@@ -33,11 +33,13 @@ export async function fixtureScorerPrices(fixture: BoardFixture) {
     if (!player) return [];
     return capturesForFixture.flatMap(c => {
       const s = c.sides[side];
+      const capturedAt=s.capturedAt;
+      if (!capturedAt) return [];
       const prices = Object.hasOwn(s.players,player) ? s.players[player] : {};
       if (!prices || typeof prices !== "object" || Array.isArray(prices)) return [];
       return Object.entries(prices).map(([bookmaker,decimal]) => ({
         fixture:fixture.teams.map(t => t.name).join(" v "),kickoff:fixture.kickoffUtc, market:anytimeMarket,
-        line:null,side:"To score",bookmaker,decimal,capturedAt:s.capturedAt,
+        line:null,side:"To score",bookmaker,decimal,capturedAt,
       }));
     });
   };

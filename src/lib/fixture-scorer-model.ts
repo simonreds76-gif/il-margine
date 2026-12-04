@@ -54,8 +54,10 @@ export function liveScorerForecast(fixture:BoardFixture, publishedAt:string|null
   const teams:ForecastTeam[]=[];
   for (const [i,board] of fixture.teams.entries()) {
     const side=selected[i];
+    // Two unpositioned XIs can still identify a current player forecast. Never
+    // borrow a tactical shape for it from an older set of players.
     if (!side.club || !side.guideVerified || !board.lineupComplete || side.status!==fixture.lineupStatus ||
-        !board.formation || side.formation!==board.formation || board.players.length!==11 || side.players.length!==11) return null;
+        (side.formation || null)!==(board.formation || null) || board.players.length!==11 || side.players.length!==11) return null;
     const names=board.players.map(p=>side.identity(p.name));
     const displayed=side.playerNames.map(side.identity);
     if (names.some(n=>!n) || new Set(names).size!==11 || new Set(displayed).size!==11 ||
