@@ -128,7 +128,7 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
         keep[identity]=line
     saved=list(keep.values())
     state["prices"]=saved
-    as_of=max((side["capturedAt"] for row in saved for side in row["sides"] if side["players"]),default=seed["asOf"])
+    as_of=stamp(max((dt(s["capturedAt"]) for row in saved for s in row["sides"] if s.get("capturedAt")),default=dt(seed["asOf"])))
     content=content_artifact("scorers/",saved,(previous.get("scorerPrices") or {}).get("path"),write)
     manifest["scorerPrices"]=dict(path=content,asOf=as_of)
     if write:

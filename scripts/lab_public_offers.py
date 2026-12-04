@@ -4,6 +4,7 @@ from math import isfinite
 from collections import defaultdict
 import re
 import hashlib
+import requests
 from lab_public_profiles import key, LEAGUE, one, stamp
 from soccer_data_feed import dt
 from statshub_daily_io import RemoteError, ToolUnavailable
@@ -83,6 +84,7 @@ def get_offers(store, api, board, clubs, registry, panel, now):
             path=f"{OFFERS_PREFIX}/{day}/{ident}"
             saved=store.get(path+".json")
             if not saved:
+                if store.get(path+"-claim.json"):break
                 while slot<limit:
                     index=slot;slot+=1
                     if store.put(f"{OFFERS_PREFIX}/{day}/usage-{index}.json",{"key":ident},replace=False):break
@@ -93,7 +95,7 @@ def get_offers(store, api, board, clubs, registry, panel, now):
                 used+=1
                 try:
                     raw=api.read("getPlayerStatsWithOdds",dict(matchId=game["id"],teamId=name,statType="goals",line=0.5))
-                except (RemoteError,ToolUnavailable) as exc:
+                except (RemoteError,ToolUnavailable,requests.RequestException) as exc:
                     if getattr(exc,"limited",False) or getattr(exc,"status_code",None) in (401,403,429):return result,used,limit
                     raw={}
                 if datetime.now(timezone.utc)>=ko:break
@@ -101,6 +103,6 @@ def get_offers(store, api, board, clubs, registry, panel, now):
                 store.put(path+".json",saved)
             captured.append(saved)
         if captured:
-            captured += [dict(club=t,capturedAt=stamp(now),players={}) for t in teams[len(captured):]]
+            captured += [dict(club=t,capturedAt=None,players={}) for t in teams[len(captured):]]
             result.append(dict(league=next(k for k,v in LEAGUE.items() if v==league),kickoff=stamp(ko),sides=captured))
     return result,used,limit
