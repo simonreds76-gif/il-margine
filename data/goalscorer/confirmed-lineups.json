@@ -1603,13 +1603,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Mike Maignan",
+        "Pervis Estupiñán",
+        "Koni De Winter",
+        "Mario Gila",
+        "Filippo Terracciano",
+        "Ardon Jashari",
+        "Adrien Rabiot",
+        "Yunus Musah",
+        "Diego Moreira",
+        "Gonçalo Ramos",
+        "Christian Pulišić"
+      ],
+      "away_players": [
+        "Giovanni Daffara",
+        "Franco Carboni",
+        "Mariano Troilo",
+        "Abdoulaye Ndiaye",
+        "Enrico Delprato",
+        "Hans Nicolussi Caviglia",
+        "Mandela Keita",
+        "Vincent Sierro",
+        "Emanuele Valeri",
+        "El Bilal Touré",
+        "Pontus Almqvist"
+      ],
+      "home_starters": [
+        {
+          "name": "Mike Maignan",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Pervis Estupiñán",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2ffd1830060e5a0e7a89187c"
+        },
+        {
+          "name": "Koni De Winter",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6c7fa6c2abf07d1812f8cc09"
+        },
+        {
+          "name": "Mario Gila",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f8e34c15d1f586118384f849"
+        },
+        {
+          "name": "Filippo Terracciano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a95213014c29887128d92e8b"
+        },
+        {
+          "name": "Ardon Jashari",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8cc4f38b04ab2b454f3f0225"
+        },
+        {
+          "name": "Adrien Rabiot",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cbe7206233b5e8c7ad137b40"
+        },
+        {
+          "name": "Yunus Musah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8d5b5b846b0689f1e124d9d6"
+        },
+        {
+          "name": "Diego Moreira",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ca7e2e218abbae32bd615ea0"
+        },
+        {
+          "name": "Gonçalo Ramos",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8e7cc7e1aed4472a75ab9be9"
+        },
+        {
+          "name": "Christian Pulišić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d9f889faf36f18bf9b599601"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Giovanni Daffara",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Franco Carboni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b00da54aabfe4e43706b5821"
+        },
+        {
+          "name": "Mariano Troilo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "606a5ab8193b575ee2b02c43"
+        },
+        {
+          "name": "Abdoulaye Ndiaye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1d126b30a6ce4677a856ae84"
+        },
+        {
+          "name": "Enrico Delprato",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "00bf5b4709fce077093fbf32"
+        },
+        {
+          "name": "Hans Nicolussi Caviglia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7f424cc7c33bd12ad1bd9eec"
+        },
+        {
+          "name": "Mandela Keita",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "323823fb37c8657056df92be"
+        },
+        {
+          "name": "Vincent Sierro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f72967bd461289c3a3754a"
+        },
+        {
+          "name": "Emanuele Valeri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5d3ec8ccfc63274625c7ea46"
+        },
+        {
+          "name": "El Bilal Touré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5fddd8c545b85779a03ae163"
+        },
+        {
+          "name": "Pontus Almqvist",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d3fbacb71d8b07a65efd3ac6"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-20627b91f357a1c76ed6ac60",
@@ -1617,8 +1861,10 @@
       "kickoff_utc": "2026-12-06T19:45:00+00:00",
       "home_team": "Milan",
       "away_team": "Parma",
-      "observed_at": "2026-12-03T08:15:29.750103+00:00",
-      "changed_at": "2026-12-03T08:15:29.750103+00:00"
+      "observed_at": "2026-12-04T20:24:25.295001+00:00",
+      "changed_at": "2026-12-04T20:24:25.295001+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
