@@ -14,6 +14,7 @@ import { tacticalChangeTime, tacticalLineups } from "./football-tactical-lineups
 import { researchCupClub } from "./football-research-cups";
 import confirmedLeagueXIs from "@/data/football-confirmed-league-lineups.json";
 import { anytimePrices, ukFootballBookLogo } from "./football-uk-prices";
+import { boardOffers } from "./board-prices";
 import { fixtureScorerPrices } from "./fixture-scorer-prices";
 import { exactScorerForecast, liveScorerForecast, newestScorerForecast } from "./fixture-scorer-model";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
@@ -135,11 +136,8 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
             : "No verified forecast for these lineups");
           const offers = (profile?.quotes ?? []).filter(q => exactFixture(q, fixture) && ukFootballBookLogo(q.bookmaker));
           offers.push(...scorerPrices(side, member?.slug));
-          if (boardPlayer?.bookmakerOdds && boardPlayer.bookmakerOdds > 1 && boardPlayer.priceCapturedAt && Date.parse(boardPlayer.priceCapturedAt) < kickoff) {
-            offers.push({ fixture: fixture.teams.map(t => t.name).join(" v "), kickoff: fixture.kickoffUtc,
-              market: "Anytime goalscorer", line: null, side: "To score", bookmaker: "Bet365",
-              decimal: boardPlayer.bookmakerOdds, capturedAt: boardPlayer.priceCapturedAt });
-          }
+          // Every bookmaker's price carried on the board for this starter. Prices at or after kickoff are dropped downstream.
+          if (boardPlayer) offers.push(...boardOffers(boardPlayer, fixture));
           const atgPrices = anytimePrices(offers);
           const leagueMatches = profile?.matches.filter(m => Date.parse(m.date) < kickoff) ?? [];
           const latestLeagueAppearance = latestPlayedLeagueDate(leagueMatches, Math.min(now, kickoff));

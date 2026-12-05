@@ -2,7 +2,8 @@ import "server-only";
 import type { DailyBoard, LabBoardView, LabFixture, LabPlayer, LabTeam } from "@/components/fair-odds-lab/daily-board-data";
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
-import { anytimeMarket, anytimePrices } from "./football-uk-prices";
+import { anytimePrices } from "./football-uk-prices";
+import { boardOffers } from "./board-prices";
 import { fixtureScorerPrices } from "./fixture-scorer-prices";
 import { latestPlayedLeagueDate, researchPlayer, type ResearchPlayerMatch } from "./football-research";
 import { researchCupClub } from "./football-research-cups";
@@ -54,11 +55,8 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
       const guide = guides ? lineupPenalty(guides, club, named, kickoff) : null;
       const players = team.players.map((p, i): LabPlayer => {
         const profile = club ? researchPlayer(club, p.name) : null;
-        const offers = readOdds(side, profile?.slug);
-        if (p.bookmakerOdds && p.priceCapturedAt) offers.push({
-          market: anytimeMarket, side: "To score", line: null, bookmaker: "Bet365", decimal: p.bookmakerOdds,
-          capturedAt: p.priceCapturedAt, kickoff: f.kickoffUtc, fixture: f.teams.map(t => t.name).join(" v "),
-        });
+        // Prices captured with the research publication, plus every bookmaker's live price carried on the board.
+        const offers = [...readOdds(side, profile?.slug), ...boardOffers(p, f)];
         const spot = positioned ? placed.get(ids[i])! : null;
         const probability = p.modelProbability;
         const unique = keys.filter(k => k === researchNameKey(p.name)).length === 1;
