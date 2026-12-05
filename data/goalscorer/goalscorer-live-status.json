@@ -1,9 +1,9 @@
 {
-  "state": "idle",
-  "updated_at": "2026-12-05T14:54:45Z",
-  "last_started_at": "2026-12-05T14:54:30Z",
-  "last_finished_at": "2026-12-05T14:54:45Z",
-  "last_successful_finished_at": "2026-12-05T14:54:45Z",
+  "state": "warning",
+  "updated_at": "2026-12-05T15:26:20Z",
+  "last_started_at": "2026-12-05T15:25:16Z",
+  "last_finished_at": "2026-12-05T15:26:20Z",
+  "last_successful_finished_at": "2026-12-05T15:26:20Z",
   "current_league": "",
   "bookmaker": "Bet365",
   "leagues": [
@@ -13,7 +13,9 @@
     "bundesliga",
     "ligue-1"
   ],
-  "warnings": [],
-  "message": "Goalscorer live poll finished (1 league(s) ran).",
+  "warnings": [
+    "Goalscorer lineup/price pipeline for la-liga failed (exit 1): no diagnostic returned"
+  ],
+  "message": "Goalscorer live poll finished with warnings (4 ran, 1 failed).",
   "last_exit_code": 0
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T14:55:23.635277Z",
+  "generated_at": "2026-12-05T15:26:43.873518Z",
   "source_file": [
     "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
@@ -34,125 +34,18 @@
     "post_kickoff_visibility_minutes": 150,
     "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
   },
-  "fixtures_evaluated": 33,
-  "signals_qualifying": 1,
+  "fixtures_evaluated": 25,
+  "signals_qualifying": 0,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 73,
-    "model_market_gap_gt_10pp": 1
+    "incomplete_prediction_roster": 60
   },
   "extreme_gap_quarantine": {
-    "eligible_rows": 1,
-    "added_by_league": {
-      "bundesliga": 1
-    },
+    "eligible_rows": 0,
+    "added_by_league": {},
     "settlement_policy": "zero_stake_shadow_1u_evaluation",
     "file_pattern": "data/goalscorer/fair-odds-lab-<league>-quarantine.csv"
   },
-  "leagues_covered": [
-    "bundesliga"
-  ],
-  "featured_signal_id": "20261205-andrej-kramaric-21b81f46cd",
-  "signals": [
-    {
-      "id": "20261205-andrej-kramaric-21b81f46cd",
-      "match": {
-        "home_team": "SC Freiburg",
-        "away_team": "TSG Hoffenheim",
-        "league": "bundesliga",
-        "league_display": "Bundesliga",
-        "league_logo_path": "/league-logos/bundesliga.png",
-        "kickoff_utc": "2026-12-05T14:30:00+00:00",
-        "kickoff_display": "Sat 05 Dec 14:30 UK",
-        "fotmob_match_id": "",
-        "fotmob_page_url": "",
-        "lineup_type": "confirmed",
-        "venue": ""
-      },
-      "player": {
-        "name": "Andrej Kramaric",
-        "team": "Hoffenheim",
-        "position": "FW",
-        "jersey_label": "",
-        "team_logo_path": "/team-logos/bundesliga/hoffenheim.png",
-        "team_primary_color": "#1d4ed8",
-        "team_secondary_color": "#f8fafc",
-        "team_shirt_pattern": "solid"
-      },
-      "market": "Anytime goalscorer",
-      "model": {
-        "scoring_chance_pct": 36.7,
-        "fair_odds": 2.72
-      },
-      "market_data": {
-        "best_odds": 3.6,
-        "best_book": "Paddy Power",
-        "implied_chance_pct": 27.8
-      },
-      "edge": {
-        "price_gap_pp": 8.9,
-        "model_advantage": true
-      },
-      "metrics": {
-        "recent_chance_quality": {
-          "tier": "Strong",
-          "percentile": 86
-        },
-        "share_of_team_chances_pct": 20,
-        "share_of_team_chances_percentile": 92,
-        "team_attacking_outlook": {
-          "tier": "Positive",
-          "percentile": 67
-        },
-        "recent_team_form": {
-          "tier": "Strong",
-          "window": 5,
-          "matches": 5,
-          "through_date": "2026-11-29",
-          "xg_for_avg": 3.19,
-          "xg_against_avg": 0.42,
-          "xgd_per90": 2.78,
-          "shots_for_avg": 16.0,
-          "shots_against_avg": 17.8,
-          "sot_for_avg": 4.6,
-          "sot_against_avg": 5.0,
-          "corners_for_avg": 5.6,
-          "corners_against_avg": 6.2
-        },
-        "opponent_defensive_weakness": {
-          "tier": "Low",
-          "percentile": 33
-        },
-        "opponent_recent_defence": {
-          "tier": "High",
-          "window": 5,
-          "matches": 5,
-          "through_date": "2026-11-29",
-          "xg_for_avg": 0.83,
-          "xg_against_avg": 3.1,
-          "xgd_per90": -2.27,
-          "shots_for_avg": 13.6,
-          "shots_against_avg": 12.4,
-          "sot_for_avg": 3.8,
-          "sot_against_avg": 4.4,
-          "corners_for_avg": 3.8,
-          "corners_against_avg": 3.4
-        },
-        "fixture_boost_pct": -10,
-        "projected_minutes": 85,
-        "penalty_role": "Primary",
-        "role_adjustment_factor": 0.9062,
-        "role_adjustment_reason": "confirmed_role_delta=-4;usual=AMR;today=FW;weight=0.62",
-        "lineup_confidence": "Confirmed starter"
-      },
-      "confidence_tier": "High",
-      "reasons": [
-        "The model price is shorter than the bookmaker's best available price",
-        "Recent chance quality grades as strong",
-        "Recent team form supports the attacking case",
-        "Opponent has been allowing chances recently",
-        "Primary penalty role adds a clear scoring route"
-      ],
-      "risk_flags": []
-    }
-  ]
+  "leagues_covered": [],
+  "featured_signal_id": null,
+  "signals": []
 }
