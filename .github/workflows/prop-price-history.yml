@@ -1,0 +1,73 @@
+name: Prop price history
+run-name: Prop price history
+on:
+  workflow_dispatch:
+    inputs:
+      books:
+        description: Bookmakers to read (exact names, comma separated; must be the plan's chosen pair)
+        type: string
+        default: 'Paddy Power,Sisal IT'
+      max_requests:
+        description: Most requests this run may spend
+        type: string
+        default: '60'
+      reserve:
+        description: Stop when the shared hourly allowance falls to this many
+        type: string
+        default: '45'
+      leagues:
+        description: Leagues to read (space separated)
+        type: string
+        default: 'epl serie-a la-liga bundesliga ligue-1'
+permissions:
+  contents: read
+concurrency:
+  group: prop-price-history
+  cancel-in-progress: false
+jobs:
+  download:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Read past prices into the private copy
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+          ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
+          BOOKS: ${{ inputs.books }}
+          MAX_REQUESTS: ${{ inputs.max_requests }}
+          RESERVE: ${{ inputs.reserve }}
+          LEAGUES: ${{ inputs.leagues }}
+        run: |
+          read -r -a leagues <<< "$LEAGUES"
+          python scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
+            --max-requests "$MAX_REQUESTS" --reserve "$RESERVE" --league "${leagues[@]}"
+      - name: Save the private copy
+        working-directory: archive-copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit --quiet -m "Price history $(date -u +%F)"
+          git pull --quiet --rebase
+          git push --quiet
