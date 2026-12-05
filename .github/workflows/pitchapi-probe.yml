@@ -1,0 +1,28 @@
+name: PitchAPI probe
+run-name: PitchAPI read-only probe
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/pitchapi_probe.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Look at what the feed returns
+        env:
+          PITCHAPI_KEY: ${{ secrets.PITCHAPI_KEY }}
+          PITCH_API_KEY: ${{ secrets.PITCH_API_KEY }}
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+          PITCHAPI_TOKEN: ${{ secrets.PITCHAPI_TOKEN }}
+          PITCHAPI: ${{ secrets.PITCHAPI }}
+        run: python scripts/pitchapi_probe.py
