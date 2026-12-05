@@ -58,4 +58,31 @@ class CaptureContract(unittest.TestCase):
         st[PREFIX+"checkpoint-b.json"]={}
         with self.assertRaises(ValueError):get_state(st)
 
+    def test_an_overwritten_checkpoint_may_be_served_stale_for_a_moment(self):
+        # Storage can hand back the replaced object briefly after an overwrite. On 5 Dec 2026 that
+        # failed the daily run the first time a checkpoint slot was reused.
+        class Store(dict):
+            stale=0
+            def put(s,p,value,replace=True):
+                if p in s and "checkpoint-" in p:s.old,s.stale=s[p],max(s.stale,2)
+                s[p]=value;return True
+            def get(s,p,default=None):
+                if "checkpoint-" in p and s.stale:
+                    s.stale-=1;return s.old
+                return dict.get(s,p,default)
+        st=Store();waits=[]
+        first={"10":dict(fixture=self.f,record=parse_detail(self.f,self.doc,self.when),checked=self.when.isoformat(),availability="verified")}
+        save_state(st,{},first,self.when,pause=waits.append)
+        second={"10":dict(first["10"],checked="2026-12-04T15:00:00Z")}
+        save_state(st,first,second,self.when,pause=waits.append)
+        third={"10":dict(first["10"],checked="2026-12-05T15:00:00Z")}
+        save_state(st,second,third,self.when,pause=waits.append)
+        self.assertEqual(get_state(st),third)
+        self.assertEqual(st[PREFIX+"current.json"]["slot"],"a")
+        self.assertTrue(waits)
+        # A write that never shows up still fails, and the pointer is left on the last good checkpoint.
+        st.stale=10**6
+        with self.assertRaises(ValueError):
+            save_state(st,third,{"10":dict(first["10"],checked="2026-12-06T15:00:00Z")},self.when,pause=waits.append)
+
 if __name__=="__main__":unittest.main()
