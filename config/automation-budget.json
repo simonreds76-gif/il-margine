@@ -200,6 +200,17 @@
       "schedules": [
         {"cron": "30 11 * * 2", "request_caps": {}}
       ]
+    },
+    {
+      "file": "match-archive-backup.yml",
+      "models": ["match_archive_copy"],
+      "season_gate": "always; copies only files not yet in the private copy",
+      "database_mode": "private object storage, read only; writes go to a separate private repository",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "41 3 * * *", "request_caps": {}}
+      ]
     }
   ],
   "local_windows_tasks": [
