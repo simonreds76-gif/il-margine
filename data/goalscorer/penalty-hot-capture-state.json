@@ -310,9 +310,10 @@
     "16706026333847480638": "2026-12-04",
     "13470078437937626917": "2026-12-05",
     "9693718297918631018": "2026-12-04",
-    "386222588551964097": "2026-12-04"
+    "386222588551964097": "2026-12-04",
+    "1476602256552003573": "2026-12-05"
   },
-  "updated_at": "2026-12-05T14:24:21.042559+00:00",
+  "updated_at": "2026-12-05T14:54:24.482519+00:00",
   "checked_this_run": 1,
   "errors": [],
   "fixtures": {
@@ -14764,15 +14765,23 @@
         "status": {
           "utcTime": "2026-12-05T12:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-05",
       "report_key": "1476602256552003573",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T14:54:24.482519+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-05T14:54:24.482519+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "872382762760956623": {
       "league": "epl",
@@ -15049,7 +15058,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15075,7 +15084,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15101,7 +15110,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15127,7 +15136,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15153,7 +15162,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15894,7 +15903,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-12-05T11:24:00.107219+00:00",
+      "checked_at": "2026-12-05T14:54:24.482519+00:00",
       "expected": 20,
       "match_ids": [
         "13993721679955809348",
@@ -16004,7 +16013,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T14:24:21.042559+00:00",
+      "checked_at": "2026-12-05T14:54:24.482519+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16016,7 +16025,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T14:24:21.042559+00:00",
+      "checked_at": "2026-12-05T14:54:24.482519+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16051,8 +16060,8 @@
   "coverage": {
     "expected": 336,
     "linked_duplicate_ids": 3,
-    "verified": 311,
-    "pending": 25,
+    "verified": 312,
+    "pending": 24,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
