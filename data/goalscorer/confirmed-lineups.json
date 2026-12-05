@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Vanja Milinković-Savić",
         "Giovanni Di Lorenzo",
         "Sam Beukema",
         "Amir Rrahmani",
-        "Leonardo Spinazzola",
-        "Matteo Politano",
+        "Mathías Olivera",
+        "Frank Anguissa",
         "Billy Gilmour",
         "Scott McTominay",
-        "Noa Lang",
+        "Costantino Favasuli",
         "Rasmus Højlund",
-        "Lorenzo Lucca"
+        "Noa Lang"
       ],
       "away_players": [
         "Wladimiro Falcone",
         "Ali Dembélé",
-        "Jamil Siebert",
         "Kialonda Gaspar",
+        "Jamil Siebert",
         "Antonino Gallo",
-        "Medon Berisha",
         "Lassana Coulibaly",
         "Oumar Ngom",
-        "Joël Monteiro",
+        "Youssef Maleh",
+        "Konan N'Dri",
         "Willem Geubbels",
-        "Konan N'Dri"
+        "Medon Berisha"
       ],
       "home_starters": [
         {
@@ -71,24 +71,24 @@
           "lineup_player_key": "21e5e549d30fd286fd5271c5"
         },
         {
-          "name": "Leonardo Spinazzola",
+          "name": "Mathías Olivera",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "4f474069530fb3b2e83b05ba"
+          "lineup_player_key": "d3c5ae93e1b44c7fd3c98704"
         },
         {
-          "name": "Matteo Politano",
+          "name": "Frank Anguissa",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "38d2582bfec72947b3d7af75"
+          "lineup_player_key": "43209e07ee6c0a6fdb0ca386"
         },
         {
           "name": "Billy Gilmour",
@@ -111,14 +111,14 @@
           "lineup_player_key": "282e2385f51654683a8a6c85"
         },
         {
-          "name": "Noa Lang",
+          "name": "Costantino Favasuli",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f86352353340e5c5decbd13d"
+          "lineup_player_key": "cae0472752cea57f1d6bb756"
         },
         {
           "name": "Rasmus Højlund",
@@ -131,14 +131,14 @@
           "lineup_player_key": "b20388ec8a58dc6daaa98593"
         },
         {
-          "name": "Lorenzo Lucca",
+          "name": "Noa Lang",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2a622c16fa32f12d331ac95d"
+          "lineup_player_key": "f86352353340e5c5decbd13d"
         }
       ],
       "away_starters": [
@@ -162,16 +162,6 @@
           "lineup_player_key": "89be98036af55722799d052b"
         },
         {
-          "name": "Jamil Siebert",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4fd5cb2ca735191ab504e833"
-        },
-        {
           "name": "Kialonda Gaspar",
           "line_index": -1,
           "line_size": 0,
@@ -182,6 +172,16 @@
           "lineup_player_key": "754c4561f27346fdc330d744"
         },
         {
+          "name": "Jamil Siebert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4fd5cb2ca735191ab504e833"
+        },
+        {
           "name": "Antonino Gallo",
           "line_index": -1,
           "line_size": 0,
@@ -190,16 +190,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "6e15025e29c89d0d04b5f2ac"
-        },
-        {
-          "name": "Medon Berisha",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "004f0507c5bb6c6e558f7e6d"
         },
         {
           "name": "Lassana Coulibaly",
@@ -222,14 +212,24 @@
           "lineup_player_key": "53b7e62bbfc89b029a7a304b"
         },
         {
-          "name": "Joël Monteiro",
+          "name": "Youssef Maleh",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "16c38a75b4448fe38692b598"
+          "lineup_player_key": "c3fcc5120d6e71afbf950990"
+        },
+        {
+          "name": "Konan N'Dri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42fa5fff5a0acc1d232d7c3f"
         },
         {
           "name": "Willem Geubbels",
@@ -242,14 +242,14 @@
           "lineup_player_key": "91483842d02ce7402e2d468a"
         },
         {
-          "name": "Konan N'Dri",
+          "name": "Medon Berisha",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "42fa5fff5a0acc1d232d7c3f"
+          "lineup_player_key": "004f0507c5bb6c6e558f7e6d"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-05T19:45:00+00:00",
       "home_team": "Napoli",
       "away_team": "Lecce",
-      "observed_at": "2026-12-05T18:46:40.512155+00:00",
-      "changed_at": "2026-12-05T18:46:40.512155+00:00",
+      "observed_at": "2026-12-05T19:24:33.456373+00:00",
+      "changed_at": "2026-12-05T19:24:33.456373+00:00",
       "home_formation": "",
       "away_formation": ""
     },

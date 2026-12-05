@@ -1,33 +1,33 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Caoimhin Kelleher",
         "Michael Kayode",
         "Kristoffer Ajer",
         "Sepp van den Berg",
         "Keane Lewis-Potter",
-        "Yehor Yarmoliuk",
+        "Mamadou Sangare",
         "Vitaly Janelt",
         "Dango Ouattara",
-        "Mathias Jensen",
-        "Kevin Schade",
+        "Mikkel Damsgaard",
+        "Jaidon Anthony",
         "Igor Thiago"
       ],
       "away_players": [
         "Gianluigi Donnarumma",
         "Matheus Nunes",
         "Marc Guéhi",
-        "Joško Gvardiol",
+        "Rúben Dias",
         "Nico O'Reilly",
-        "Enzo Fernández",
-        "Ayyoub Bouaddi",
+        "Mateo Kovačić",
+        "Elliot Anderson",
         "Iliman Ndiaye",
-        "Phil Foden",
-        "Jérémy Doku",
+        "Enzo Fernández",
+        "Antoine Semenyo",
         "Erling Haaland"
       ],
       "home_starters": [
@@ -81,14 +81,14 @@
           "lineup_player_key": "3698550ae1317dc878a414dc"
         },
         {
-          "name": "Yehor Yarmoliuk",
+          "name": "Mamadou Sangare",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c37af11d403462c2691bc0c4"
+          "lineup_player_key": "765cb7b3c012a062217073cc"
         },
         {
           "name": "Vitaly Janelt",
@@ -111,24 +111,24 @@
           "lineup_player_key": "5c26405649cdb80e5a8f42d9"
         },
         {
-          "name": "Mathias Jensen",
+          "name": "Mikkel Damsgaard",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "49239a1c24b0b0e73a841a50"
+          "lineup_player_key": "d2801e4b51d5c14007ea52e2"
         },
         {
-          "name": "Kevin Schade",
+          "name": "Jaidon Anthony",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "0b5a43edf9342f3ee3f86cd9"
+          "lineup_player_key": "7c0d14701ac73ce7a794c878"
         },
         {
           "name": "Igor Thiago",
@@ -172,14 +172,14 @@
           "lineup_player_key": "6cfdeb3479aa562f506f371f"
         },
         {
-          "name": "Joško Gvardiol",
+          "name": "Rúben Dias",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7e2c0a553917e5f6755986b7"
+          "lineup_player_key": "ac5b0684fef055b9401d0354"
         },
         {
           "name": "Nico O'Reilly",
@@ -192,24 +192,24 @@
           "lineup_player_key": "ffe66c3b326ef2754baf0b30"
         },
         {
-          "name": "Enzo Fernández",
+          "name": "Mateo Kovačić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "30cd576cf74f8c9b88ffd67b"
+          "lineup_player_key": "35b929c3d81514c943d3be2c"
         },
         {
-          "name": "Ayyoub Bouaddi",
+          "name": "Elliot Anderson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "01671896027bad584485b036"
+          "lineup_player_key": "4c4fb3eec9fd0237f84ebe2a"
         },
         {
           "name": "Iliman Ndiaye",
@@ -222,24 +222,24 @@
           "lineup_player_key": "545a27e169112feefd2156ce"
         },
         {
-          "name": "Phil Foden",
+          "name": "Enzo Fernández",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "85b9aafc1fb804ddab7c070a"
+          "lineup_player_key": "30cd576cf74f8c9b88ffd67b"
         },
         {
-          "name": "Jérémy Doku",
+          "name": "Antoine Semenyo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cb851d6300c89f4867977601"
+          "lineup_player_key": "6637469cc082e3e1f842e631"
         },
         {
           "name": "Erling Haaland",
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-05T20:00:00+00:00",
       "home_team": "Brentford",
       "away_team": "Manchester City",
-      "observed_at": "2026-12-05T18:57:12.704628+00:00",
-      "changed_at": "2026-12-05T18:57:12.704628+00:00",
+      "observed_at": "2026-12-05T19:24:47.859611+00:00",
+      "changed_at": "2026-12-05T19:24:47.859611+00:00",
       "home_formation": "",
       "away_formation": ""
     },
