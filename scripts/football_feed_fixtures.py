@@ -5,7 +5,7 @@ from pathlib import Path
 
 from football_feed_consumers import game_id, scheduled
 from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm
-from hosted_match_consumers import atlas_agrees, fixture_lineup, lineup_horizon
+from hosted_match_consumers import archived_lineup, atlas_agrees, fixture_lineup, lineup_horizon
 
 @lru_cache(maxsize=1)
 def shared():
@@ -43,10 +43,18 @@ def fixture_output(legacy, args, roster, team_key):
     for row in fixtures:
         f = by_id[row["fixture_id"]]
         until = dt(f["utc_date"]) - feed.clock()
-        if row["lineup_type"] == "standard" or not -timedelta(minutes=15) < until <= lineup_horizon():
+        # A confirmed row is read again until kickoff: a confirmed flag has carried the wrong XI before.
+        if not -timedelta(minutes=15) < until <= lineup_horizon():
             continue
         try:
-            packet = fixture_lineup(feed, league, f)
+            if row["lineup_type"] == "standard":
+                # Only a later confirmed team sheet replaces a confirmed one. The archive is read
+                # for this, so the daily allowance stays with the fixtures still waiting.
+                packet = archived_lineup(feed, league, f)
+                if not packet or packet.get("confirmed") is not True:
+                    continue
+            else:
+                packet = fixture_lineup(feed, league, f)
             if packet.get("match_id") != f["id"]:
                 raise Pending("Lineup fixture mismatch")
             confirmed = packet.get("confirmed") is True and packet.get("type") in {"confirmed","official","played","starting"}
