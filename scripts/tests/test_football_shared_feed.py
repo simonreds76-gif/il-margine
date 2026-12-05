@@ -46,6 +46,14 @@ class Static:
 
 
 class Coverage(unittest.TestCase):
+    def setUp(self):
+        # These cases cover the shared feed on its own. The job that runs them switches the hosted
+        # archive on for its real work, and the stand-in feeds here have no archive to read.
+        from unittest.mock import patch
+        env=patch.dict(os.environ,FOOTBALL_HOSTED_MATCH_EVIDENCE="0")
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_midnight_lease_never_spends_tomorrows_call_against_yesterday(self):
         from unittest.mock import Mock
         before=datetime(2026,12,3,23,59,59,tzinfo=timezone.utc)
