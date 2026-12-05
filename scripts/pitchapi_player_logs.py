@@ -54,10 +54,31 @@ def near(day):
     return [(base + dt.timedelta(days=offset)).isoformat() for offset in (0, 1, -1)]
 
 
+def minutes_missing(game):
+    return any(p.get("s") and p["s"].get("minutes_played") is None for p in game["players"])
+
+
 def held_matches(export):
-    """Matches whose stat lines arrived without minutes. They are left out until the source fills them in."""
-    return sorted(mid for mid, game in export["matches"].items()
-                  if any(p.get("s") and p["s"].get("minutes_played") is None for p in game["players"]))
+    """Matches whose stat lines arrived without minutes and without saved events to derive them from."""
+    return sorted(mid for mid, game in export["matches"].items() if minutes_missing(game) and "events" not in game)
+
+
+def derived_minutes(game):
+    """Minutes from the starting line-ups and the substitution and red-card events, stoppage time not counted."""
+    start = {p["id"]: 0 for side in ("home", "away") for p in game["lineups"][side]["starters"]}
+    end = {}
+    for event in sorted(game.get("events") or [], key=lambda e: (e.get("min") or 0, e.get("add") or 0)):
+        minute = min(90, int(event.get("min") or 0))
+        kind = str(event.get("t") or "").lower()
+        if kind == "substitution":
+            if event.get("p"):
+                end[event["p"]] = minute
+            if event.get("on"):
+                start[event["on"]] = minute
+        elif "red" in kind or kind in {"secondyellow", "second_yellow"}:
+            if event.get("p"):
+                end[event["p"]] = minute
+    return {pid: max(1, end.get(pid, 90) - began) for pid, began in start.items()}
 
 
 def player_lines(game):
@@ -71,10 +92,11 @@ def player_lines(game):
             continue
         team_xg[entry["team"]] += number(entry.get("xg"))
         shots[entry["p"]].append(entry)
+    derived = derived_minutes(game) if minutes_missing(game) and "events" in game else None
     lines = []
     for player in game["players"]:
         stats = player.get("s") or {}
-        minutes = stats.get("minutes_played")
+        minutes = derived.get(player["id"]) if derived is not None and stats else stats.get("minutes_played")
         if not minutes or minutes <= 0:
             continue
         team = player["team"]
@@ -219,7 +241,7 @@ def history_ids(export, teams, players, seen_in_overlap, history_rows):
     current = {}
     for game in sorted(export["matches"].values(), key=lambda g: g["date"]):
         for player in game["players"]:
-            if (player.get("s") or {}).get("minutes_played") and player["id"] not in players and player["id"] not in seen_in_overlap:
+            if player.get("s") and player["id"] not in players and player["id"] not in seen_in_overlap:
                 current[player["id"]] = (player["name"], teams.get(player["team"]))
     found = {}
     for pitch_id, (name, club) in current.items():
