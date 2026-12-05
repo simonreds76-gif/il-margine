@@ -256,52 +256,30 @@
     "5795532": "2026-12-04",
     "5795530": "2026-12-04",
     "5868141": "2026-12-04",
-    "5868147": "2026-12-03",
-    "5868144": "2026-12-03",
-    "5868148": "2026-12-03",
+    "5868147": "2026-12-05",
+    "5868144": "2026-12-05",
     "5749763": "2026-12-04",
-    "5749767": "2026-12-03",
-    "5749764": "2026-12-03",
+    "5749767": "2026-12-05",
+    "5749764": "2026-12-05",
     "5881234": "2026-12-04",
     "5881239": "2026-12-04",
-    "5881240": "2026-12-03",
-    "5803000": "2026-12-03",
-    "5803004": "2026-12-03",
-    "5803006": "2026-12-03",
-    "5803007": "2026-12-03",
+    "5881240": "2026-12-05",
+    "5803000": "2026-12-05",
+    "5803004": "2026-12-05",
     "5795528": "2026-12-04",
-    "5795526": "2026-12-03",
-    "5795527": "2026-12-03",
-    "5795529": "2026-12-03",
-    "5795534": "2026-12-03",
-    "5795525": "2026-12-04",
-    "5868150": "2026-12-03",
-    "5868143": "2026-12-03",
     "5868142": "2026-12-04",
-    "5868149": "2026-12-04",
-    "5749768": "2026-12-03",
-    "5749766": "2026-12-03",
-    "5749760": "2026-12-03",
-    "5749762": "2026-12-03",
-    "5881235": "2026-12-03",
     "5881237": "2026-12-04",
     "5881233": "2026-12-04",
-    "5803001": "2026-12-03",
-    "5803008": "2026-12-03",
-    "5803005": "2026-12-04",
-    "5868145": "2026-12-04",
-    "5749765": "2026-12-04",
-    "5749761": "2026-12-04",
-    "16407042200922137890": "2026-12-03",
-    "9458707970206061329": "2026-12-03",
+    "16407042200922137890": "2026-12-05",
+    "9458707970206061329": "2026-12-05",
     "17991868012568183536": "2026-12-04",
-    "12658165264233034162": "2026-12-03",
-    "16529346489326587241": "2026-12-03",
-    "16983199594697213020": "2026-12-03",
-    "11036877530993895873": "2026-12-03",
-    "18073158590407004466": "2026-12-03",
-    "7680441354479108243": "2026-12-03",
-    "8345964598603762884": "2026-12-03",
+    "12658165264233034162": "2026-12-05",
+    "16529346489326587241": "2026-12-05",
+    "16983199594697213020": "2026-12-05",
+    "11036877530993895873": "2026-12-05",
+    "18073158590407004466": "2026-12-05",
+    "7680441354479108243": "2026-12-05",
+    "8345964598603762884": "2026-12-05",
     "5482587565270905406": "2026-12-04",
     "14727416392349377086": "2026-12-04",
     "16528907065064741342": "2026-12-04",
@@ -311,8 +289,8 @@
     "9693718297918631018": "2026-12-04",
     "386222588551964097": "2026-12-04"
   },
-  "updated_at": "2026-12-04T22:53:57.108956+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-05T01:48:07.709841+00:00",
+  "checked_this_run": 16,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -12436,13 +12414,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T19:00:49.904132+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 20,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 21,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "report_key": "6421113784835170284"
     },
@@ -12472,13 +12450,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-02T07:56:27.604318+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 18,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 19,
       "reason": "penalties_verified",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 1,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [
         [
           "away",
@@ -12514,12 +12492,12 @@
         }
       },
       "date": "2026-11-28",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T23:08:41.246356+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 16,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -12590,13 +12568,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 17,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 18,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "report_key": "10191351030155259881"
     },
@@ -12626,13 +12604,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 17,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 18,
       "reason": "penalties_verified",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 1,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [
         [
           "home",
@@ -12855,13 +12833,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 17,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 18,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "report_key": "4528375629129934327"
     },
@@ -12891,13 +12869,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 17,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 18,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "report_key": "4244188318205336333"
     },
@@ -12977,13 +12955,13 @@
       "state": "verified",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 17,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 18,
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "proof_version": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "report_key": "110601222639359916"
     },
@@ -13010,12 +12988,12 @@
         }
       },
       "date": "2026-11-28",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 17,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13047,12 +13025,12 @@
         }
       },
       "date": "2026-11-28",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-28T02:09:28.224886+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 17,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 1,
       "next_attempt": "",
@@ -13129,12 +13107,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 1,
       "next_attempt": "",
@@ -13174,12 +13152,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13213,12 +13191,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 1,
       "next_attempt": "",
@@ -13259,12 +13237,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13296,12 +13274,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T19:00:49.904132+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 19,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13332,12 +13310,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:09:06.498989+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13368,12 +13346,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T17:38:35.198225+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 20,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13448,12 +13426,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 16,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13484,12 +13462,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T14:24:07.153806+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 23,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13520,12 +13498,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:24:05.809564+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13556,12 +13534,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T19:39:05.053891+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 18,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13593,12 +13571,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 16,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13631,12 +13609,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:54:07.817254+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 2,
       "next_attempt": "",
@@ -13760,12 +13738,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T16:38:55.333975+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 21,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
       "penalty_count": 1,
       "next_attempt": "",
@@ -13804,12 +13782,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-02T07:56:27.604318+00:00",
       "last_attempt": "2026-12-03T23:08:58.049738+00:00",
       "attempts": 31,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "next_attempt": "",
       "proof_version": 3,
       "verified_at": "2026-12-03T23:08:58.049738+00:00",
@@ -13855,12 +13833,12 @@
         }
       },
       "date": "2026-11-29",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-29T00:33:36.802291+00:00",
       "pending_since": "2026-12-01T22:08:39.435089+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 16,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13891,12 +13869,12 @@
         }
       },
       "date": "2026-11-30",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T22:24:12.049013+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 15,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -13927,12 +13905,12 @@
         }
       },
       "date": "2026-11-30",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T19:39:05.053891+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 17,
-      "reason": "penalties_verified",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 1,
       "next_attempt": "",
@@ -13971,12 +13949,12 @@
         }
       },
       "date": "2026-11-30",
-      "state": "verified",
+      "state": "reverify",
       "first_seen": "2026-11-30T01:17:53.326723+00:00",
       "pending_since": "2026-12-01T21:53:57.872929+00:00",
       "last_attempt": "2026-12-04T00:47:46.468736+00:00",
       "attempts": 15,
-      "reason": "verified_no_penalty",
+      "reason": "daily_reconciliation",
       "verified_at": "2026-12-04T00:47:46.468736+00:00",
       "penalty_count": 0,
       "next_attempt": "",
@@ -14009,12 +13987,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14043,12 +14021,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14119,12 +14097,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14153,12 +14131,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14187,12 +14165,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14221,12 +14199,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14255,12 +14233,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14289,12 +14267,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14323,12 +14301,12 @@
       "state": "verified",
       "first_seen": "2026-12-02T22:38:51.668347+00:00",
       "pending_since": "2026-12-02T22:38:51.668347+00:00",
-      "last_attempt": "2026-12-03T22:54:18.511702+00:00",
-      "attempts": 2,
-      "proof_version": 3,
+      "last_attempt": "2026-12-05T01:48:07.709841+00:00",
+      "attempts": 3,
+      "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-03T22:54:18.511702+00:00",
+      "verified_at": "2026-12-05T01:48:07.709841+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -14666,6 +14644,656 @@
       "verified_at": "2026-12-04T21:54:05.019358+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "9248186593237024011": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "9248186593237024011",
+        "home": {
+          "id": 4007,
+          "name": "Monza"
+        },
+        "away": {
+          "id": 2572,
+          "name": "Como"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "9248186593237024011",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "16234921593969377862": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "16234921593969377862",
+        "home": {
+          "id": 4057,
+          "name": "Frosinone"
+        },
+        "away": {
+          "id": 110,
+          "name": "Internazionale"
+        },
+        "status": {
+          "utcTime": "2026-12-05T17:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "16234921593969377862",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "10854338035302996286": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "10854338035302996286",
+        "home": {
+          "id": 114,
+          "name": "Napoli"
+        },
+        "away": {
+          "id": 113,
+          "name": "Lecce"
+        },
+        "status": {
+          "utcTime": "2026-12-05T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "10854338035302996286",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "1476602256552003573": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "1476602256552003573",
+        "home": {
+          "id": 363,
+          "name": "Chelsea"
+        },
+        "away": {
+          "id": 364,
+          "name": "Liverpool"
+        },
+        "status": {
+          "utcTime": "2026-12-05T12:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "1476602256552003573",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "872382762760956623": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "872382762760956623",
+        "home": {
+          "id": 349,
+          "name": "AFC Bournemouth"
+        },
+        "away": {
+          "id": 306,
+          "name": "Hull City"
+        },
+        "status": {
+          "utcTime": "2026-12-05T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "872382762760956623",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "16827786060224611206": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "16827786060224611206",
+        "home": {
+          "id": 362,
+          "name": "Aston Villa"
+        },
+        "away": {
+          "id": 384,
+          "name": "Crystal Palace"
+        },
+        "status": {
+          "utcTime": "2026-12-05T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "16827786060224611206",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "5967176153216380053": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "5967176153216380053",
+        "home": {
+          "id": 357,
+          "name": "Leeds United"
+        },
+        "away": {
+          "id": 373,
+          "name": "Ipswich Town"
+        },
+        "status": {
+          "utcTime": "2026-12-05T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "5967176153216380053",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "10112913333197061590": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "10112913333197061590",
+        "home": {
+          "id": 360,
+          "name": "Manchester United"
+        },
+        "away": {
+          "id": 388,
+          "name": "Coventry City"
+        },
+        "status": {
+          "utcTime": "2026-12-05T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "10112913333197061590",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "4942240866079889051": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "4942240866079889051",
+        "home": {
+          "id": 393,
+          "name": "Nottingham Forest"
+        },
+        "away": {
+          "id": 331,
+          "name": "Brighton & Hove Albion"
+        },
+        "status": {
+          "utcTime": "2026-12-05T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "4942240866079889051",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "7993799880544036363": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "7993799880544036363",
+        "home": {
+          "id": 337,
+          "name": "Brentford"
+        },
+        "away": {
+          "id": 382,
+          "name": "Manchester City"
+        },
+        "status": {
+          "utcTime": "2026-12-05T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "7993799880544036363",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "8598829522757233436": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "8598829522757233436",
+        "home": {
+          "id": 87,
+          "name": "Racing Santander"
+        },
+        "away": {
+          "id": 90,
+          "name": "Deportivo"
+        },
+        "status": {
+          "utcTime": "2026-12-05T13:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "8598829522757233436",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "5003466109358696070": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "5003466109358696070",
+        "home": {
+          "id": 101,
+          "name": "Rayo Vallecano"
+        },
+        "away": {
+          "id": 1538,
+          "name": "Levante"
+        },
+        "status": {
+          "utcTime": "2026-12-05T15:15Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "5003466109358696070",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "1343736591993950832": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "1343736591993950832",
+        "home": {
+          "id": 102,
+          "name": "Villarreal"
+        },
+        "away": {
+          "id": 89,
+          "name": "Real Sociedad"
+        },
+        "status": {
+          "utcTime": "2026-12-05T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "1343736591993950832",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "7762719010357965389": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "7762719010357965389",
+        "home": {
+          "id": 83,
+          "name": "Barcelona"
+        },
+        "away": {
+          "id": 85,
+          "name": "Celta Vigo"
+        },
+        "status": {
+          "utcTime": "2026-12-05T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "7762719010357965389",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "4298907647161520885": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "4298907647161520885",
+        "home": {
+          "id": 598,
+          "name": "1. FC Union Berlin"
+        },
+        "away": {
+          "id": 127,
+          "name": "Hamburg SV"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "4298907647161520885",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "17054559586989525523": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "17054559586989525523",
+        "home": {
+          "id": 131,
+          "name": "Bayer Leverkusen"
+        },
+        "away": {
+          "id": 268,
+          "name": "Borussia Mönchengladbach"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "17054559586989525523",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "7414053000931576574": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "7414053000931576574",
+        "home": {
+          "id": 3841,
+          "name": "FC Augsburg"
+        },
+        "away": {
+          "id": 122,
+          "name": "FC Cologne"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "7414053000931576574",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "11296913753928422601": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "11296913753928422601",
+        "home": {
+          "id": 11420,
+          "name": "RB Leipzig"
+        },
+        "away": {
+          "id": 2950,
+          "name": "Mainz"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "11296913753928422601",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "6223444193697097088": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "6223444193697097088",
+        "home": {
+          "id": 126,
+          "name": "SC Freiburg"
+        },
+        "away": {
+          "id": 7911,
+          "name": "TSG Hoffenheim"
+        },
+        "status": {
+          "utcTime": "2026-12-05T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "6223444193697097088",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "7486532891652876695": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "7486532891652876695",
+        "home": {
+          "id": 125,
+          "name": "Eintracht Frankfurt"
+        },
+        "away": {
+          "id": 137,
+          "name": "Werder Bremen"
+        },
+        "status": {
+          "utcTime": "2026-12-05T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "7486532891652876695",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "7556298283396391727": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "7556298283396391727",
+        "home": {
+          "id": 166,
+          "name": "Lille"
+        },
+        "away": {
+          "id": 172,
+          "name": "AJ Auxerre"
+        },
+        "status": {
+          "utcTime": "2026-12-05T16:15Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "7556298283396391727",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "873396611329472999": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "873396611329472999",
+        "home": {
+          "id": 174,
+          "name": "AS Monaco"
+        },
+        "away": {
+          "id": 7868,
+          "name": "Angers"
+        },
+        "status": {
+          "utcTime": "2026-12-05T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "873396611329472999",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "10777839973610962212": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "10777839973610962212",
+        "home": {
+          "id": 175,
+          "name": "Lens"
+        },
+        "away": {
+          "id": 3236,
+          "name": "Le Havre AC"
+        },
+        "status": {
+          "utcTime": "2026-12-05T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "10777839973610962212",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "9676330165162535276": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "9676330165162535276",
+        "home": {
+          "id": 6851,
+          "name": "Paris FC"
+        },
+        "away": {
+          "id": 2697,
+          "name": "Le Mans"
+        },
+        "status": {
+          "utcTime": "2026-12-05T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "9676330165162535276",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+    },
+    "2884585483635356295": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "2884585483635356295",
+        "home": {
+          "id": 180,
+          "name": "Strasbourg"
+        },
+        "away": {
+          "id": 273,
+          "name": "Lorient"
+        },
+        "status": {
+          "utcTime": "2026-12-05T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-05",
+      "report_key": "2884585483635356295",
+      "state": "pending",
+      "first_seen": "2026-12-05T01:48:07.709841+00:00",
+      "pending_since": "2026-12-05T01:48:07.709841+00:00"
     }
   },
   "schema_version": 2,
@@ -15315,7 +15943,7 @@
     },
     "20261201": {
       "ok": true,
-      "checked_at": "2026-12-04T20:24:12.438717+00:00",
+      "checked_at": "2026-12-05T01:48:07.709841+00:00",
       "expected": 1,
       "match_ids": [
         "16407042200922137890"
@@ -15351,7 +15979,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-04T22:53:57.108956+00:00",
+      "checked_at": "2026-12-05T01:48:07.709841+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -15360,14 +15988,47 @@
         "9693718297918631018"
       ],
       "missing_known_ids": []
+    },
+    "20261205": {
+      "ok": true,
+      "checked_at": "2026-12-05T01:48:07.709841+00:00",
+      "expected": 25,
+      "match_ids": [
+        "10112913333197061590",
+        "10777839973610962212",
+        "10854338035302996286",
+        "11296913753928422601",
+        "1343736591993950832",
+        "1476602256552003573",
+        "16234921593969377862",
+        "16827786060224611206",
+        "17054559586989525523",
+        "2884585483635356295",
+        "4298907647161520885",
+        "4942240866079889051",
+        "5003466109358696070",
+        "5967176153216380053",
+        "6223444193697097088",
+        "7414053000931576574",
+        "7486532891652876695",
+        "7556298283396391727",
+        "7762719010357965389",
+        "7993799880544036363",
+        "8598829522757233436",
+        "872382762760956623",
+        "873396611329472999",
+        "9248186593237024011",
+        "9676330165162535276"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 311,
+    "expected": 336,
     "linked_duplicate_ids": 3,
-    "verified": 310,
-    "pending": 1,
-    "reverify": 0,
+    "verified": 288,
+    "pending": 26,
+    "reverify": 22,
     "deferred": 0,
     "overdue": 0,
     "stalled": 0,
