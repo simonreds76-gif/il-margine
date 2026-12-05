@@ -9,6 +9,7 @@ import argparse
 import gzip
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -124,11 +125,13 @@ def write(path, value):
         handle.write(data)
 
 
-def export_league(feed, league, folder, now):
-    listing = feed.get(f"/leagues/{LEAGUES[league]}/matches", status="played")
+def export_league(feed, league, folder, now, season=None):
+    """Save one league. With a season such as 2025/2026, that season is saved in its own file."""
+    asked = dict(status="played", season=season) if season else dict(status="played")
+    listing = feed.get(f"/leagues/{LEAGUES[league]}/matches", **asked)
     matches = listing if isinstance(listing, list) else (listing or {}).get("matches") or []
-    season = (listing or {}).get("season") if isinstance(listing, dict) else None
-    path = folder / f"{league}.json.gz"
+    path = folder / (f"{league}-{season.replace('/', '-')}.json.gz" if season else f"{league}.json.gz")
+    season = ((listing or {}).get("season") if isinstance(listing, dict) else None) or season
     saved = read(path)
     store = saved.get("matches", {})
     added = 0
@@ -167,16 +170,20 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-requests", type=int, default=2500)
     parser.add_argument("--league", nargs="+", default=list(LEAGUES))
+    parser.add_argument("--season", default="", help="an earlier season, for example 2025/2026; empty for the current one")
     args = parser.parse_args()
     key = next((os.environ[n].strip() for n in KEY_NAMES if os.environ.get(n, "").strip()), "")
     if not key:
         sys.exit("No PitchAPI key in the environment")
+    season = args.season.strip() or None
+    if season and not re.fullmatch(r"20[0-9]{2}/20[0-9]{2}", season):
+        sys.exit("Season must look like 2025/2026")
     feed = Feed(key, args.max_requests)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     stopped = None
     for league in args.league:
         try:
-            export_league(feed, league, args.out, now)
+            export_league(feed, league, args.out, now, season=season)
         except Stop as exc:
             stopped = str(exc)
             break

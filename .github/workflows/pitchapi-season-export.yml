@@ -7,6 +7,10 @@ on:
         description: Most requests this run may spend
         type: string
         default: '2500'
+      season:
+        description: Earlier season to save, for example 2025/2026 (empty for the current season)
+        type: string
+        default: ''
 permissions:
   contents: write
 concurrency:
@@ -16,7 +20,7 @@ jobs:
   export:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 90
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -42,7 +46,8 @@ jobs:
         env:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
           MAX_REQUESTS: ${{ inputs.max_requests || '2500' }}
-        run: python .football-feed/scripts/pitchapi_season_export.py --out data/goalscorer/pitchapi --max-requests "$MAX_REQUESTS"
+          SEASON: ${{ inputs.season }}
+        run: python .football-feed/scripts/pitchapi_season_export.py --out data/goalscorer/pitchapi --max-requests "$MAX_REQUESTS" --season "$SEASON"
       - name: Commit and push the saved matches
         run: |
           git config user.name "github-actions[bot]"
