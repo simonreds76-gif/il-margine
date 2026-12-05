@@ -127,6 +127,15 @@ class TestConsumer(unittest.TestCase):
         m.feed.read=lambda *_,**__:{"body":{"data":primary}}
         self.assertIs(bridge.fixture_lineup(m.feed,"epl",m.external),primary)
 
+    def test_feed_and_archive_spellings_of_a_club_meet(self):
+        # Fixtures whose two spellings did not meet had no line-up at all on 5 Dec 2026.
+        for feed_name,archive_name in (("Napoli","SSC Napoli"),("Lille","LOSC Lille"),("Auxerre","AJ Auxerre"),
+                ("Nice","OGC Nice"),("Málaga","Málaga CF"),("Racing de Santander","Real Racing Club"),
+                ("Deportivo La Coruña","Deportivo de A Coruña"),("Roma","AS Roma"),("Hull City","Hull")):
+            with self.subTest(feed_name=feed_name):
+                self.assertEqual(bridge.clubs(feed_name),bridge.clubs(archive_name))
+        self.assertNotEqual(bridge.clubs("Nice"),bridge.clubs("Lille"))
+
     def test_named_saves_and_goals_veto_only_proven_disagreement(self):
         m=self.m
         row=dict(team="Fulham",goalkeeper="Player 1",contract_scope="named_player")

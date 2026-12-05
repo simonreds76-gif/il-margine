@@ -38,7 +38,10 @@ def clubs(name):
     aliases = {"newcastleunited": "newcastle", "hullcity": "hull", "liverpoolfc": "liverpool",
                "arsenalfc": "arsenal", "fulhamfc": "fulham", "evertonfc": "everton",
                "asroma": "roma", "chelseafc": "chelsea", "brightonhovealbion": "brighton", "tottenhamhotspur": "tottenham",
-               "wolverhamptonwanderers": "wolverhampton", "manchesterutd": "manchesterunited"}
+               "wolverhamptonwanderers": "wolverhampton", "manchesterutd": "manchesterunited",
+               # Archive spellings that left a fixture with no line-up at all (5 Dec 2026).
+               "sscnapoli": "napoli", "losclille": "lille", "ajauxerre": "auxerre", "ogcnice": "nice",
+               "malagacf": "malaga", "realracingclub": "racingsantander", "deportivodeacoruna": "deportivoacoruna"}
     return aliases.get(key, key)
 
 
