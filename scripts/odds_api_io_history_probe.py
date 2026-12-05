@@ -39,10 +39,49 @@ def summarise(event):
     return report
 
 
+def reselect(put, selected, books):
+    """Replace the plan's chosen bookmakers: clear first, then choose, then confirm what the account now holds."""
+    status, body = put("/bookmakers/selected/clear")
+    if status != 200:
+        raise ValueError(f"Clearing was refused (HTTP {status}); seconds until allowed: {(body or {}).get('timeRemaining')}")
+    status, body = put("/bookmakers/selected/select", bookmakers=books)
+    if status != 200:
+        raise ValueError(f"Choosing {books} was refused (HTTP {status})")
+    now = selected()
+    wanted = sorted(name.strip().lower() for name in books.split(","))
+    if sorted(str(name).lower() for name in now) != wanted:
+        raise ValueError(f"The new choice did not take; the account holds: {', '.join(map(str, now))}")
+    return now
+
+
 def main():
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()
     if not key:
         sys.exit("No Odds-API.io key in the environment")
+    pair = (os.environ.get("BOOKS") or FREE_PAIR).strip()
+
+    def put(path, **params):
+        reply = requests.put(BASE + path, params={**params, "apiKey": key}, timeout=40, allow_redirects=False)
+        print(f"PUT {path}: HTTP {reply.status_code}")
+        try:
+            return reply.status_code, reply.json()
+        except ValueError:
+            return reply.status_code, {}
+
+    def selected():
+        reply = requests.get(BASE + "/bookmakers/selected", params={"apiKey": key}, timeout=40, allow_redirects=False)
+        body = reply.json() if reply.status_code == 200 else []
+        rows = body if isinstance(body, list) else body.get("bookmakers") or body.get("data") or []
+        return [row.get("name") if isinstance(row, dict) else row for row in rows]
+
+    print("bookmakers the plan holds now:", ", ".join(map(str, selected())) or "none")
+    if os.environ.get("RESELECT", "").strip().lower() == "yes":
+        try:
+            print("bookmakers the plan holds after the change:", ", ".join(map(str, reselect(put, selected, pair))))
+        except requests.RequestException as problem:
+            sys.exit(f"The change failed: {type(problem).__name__}")
+        except ValueError as problem:
+            sys.exit(str(problem))
 
     def get(path, **params):
         time.sleep(1.5)
@@ -68,7 +107,8 @@ def main():
     now = datetime.now(timezone.utc)
     windows = (("last week", now - timedelta(days=8), now - timedelta(days=2)),
                ("spring 2026", datetime(2026, 3, 14, tzinfo=timezone.utc), datetime(2026, 3, 23, tzinfo=timezone.utc)),
-               ("December 2025", datetime(2025, 12, 12, tzinfo=timezone.utc), datetime(2025, 12, 22, tzinfo=timezone.utc)))
+               ("February 2026", datetime(2026, 2, 6, tzinfo=timezone.utc), datetime(2026, 2, 16, tzinfo=timezone.utc)),
+               ("January 2026", datetime(2026, 1, 9, tzinfo=timezone.utc), datetime(2026, 1, 19, tzinfo=timezone.utc)))
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
     for label, start, end in windows:
         events = get("/historical/events", sport="football", league=LEAGUE, **{"from": stamp(start), "to": stamp(end)})
@@ -78,7 +118,7 @@ def main():
             continue
         event = rows[0]
         print(label, "match:", event.get("home"), "v", event.get("away"), str(event.get("date"))[:10])
-        odds = get("/historical/odds", eventId=event.get("id"), bookmakers=FREE_PAIR)
+        odds = get("/historical/odds", eventId=event.get("id"), bookmakers=pair)
         if not odds:
             continue
         print(label, "books with prices:", ", ".join(sorted(odds.get("bookmakers") or {})) or "none")
