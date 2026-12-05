@@ -20,12 +20,13 @@ def player(pid, team, minutes=90):
 class Answers:
     """Stands in for the HTTP session: fixed answers, counts every request."""
     def __init__(self, match_status="finished"):
-        self.calls, self.headers, self.status, self.minutes = [], {}, match_status, 90
+        self.calls, self.params, self.headers, self.status, self.minutes = [], [], {}, match_status, 90
         self.match = dict(id="m1", time_utc="2026-12-04T19:30:00Z", date="2026-12-04", status=match_status,
                           home_team=dict(id="tH", name="Home"), away_team=dict(id="tA", name="Away"), score_home=2, score_away=1)
 
     def get(self, url, params=None, timeout=None):
         self.calls.append(url.rsplit("/v1", 1)[1])
+        self.params.append(params)
         path = self.calls[-1]
         if path.endswith("/matches") and "/leagues/" in path:
             data = dict(season="2026/2027", matches=[self.match])
@@ -93,6 +94,17 @@ class SeasonExportTests(unittest.TestCase):
             before = (Path(folder) / "epl.json.gz").read_bytes()
             self.assertEqual(self.run_once(http, folder, now=later).used, 1)
             self.assertEqual((Path(folder) / "epl.json.gz").read_bytes(), before)
+
+    def test_an_earlier_season_is_asked_for_by_name_and_saved_in_its_own_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            feed = export.Feed("secret", 50, http=http, pause=lambda _: None)
+            export.export_league(feed, "epl", Path(folder), "2026-12-05T16:00:00+00:00", season="2025/2026")
+            self.assertEqual(http.params[0], {"status": "played", "season": "2025/2026"})
+            self.assertTrue((Path(folder) / "epl-2025-2026.json.gz").exists())
+            self.assertFalse((Path(folder) / "epl.json.gz").exists())
+            self.run_once(http, folder)
+            self.assertEqual(http.params[-4], {"status": "played"})
 
     def test_a_match_that_is_not_finished_is_left_alone(self):
         with tempfile.TemporaryDirectory() as folder:
