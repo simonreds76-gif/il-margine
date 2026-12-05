@@ -77,3 +77,12 @@ class CalendarTests(unittest.TestCase):
         proc=subprocess.CompletedProcess([],1,'','ValueError: private input details')
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(hosted.child_failure('Lineup',proc),'Lineup failed (exit 1): ValueError')
+
+    def test_a_failed_pipeline_step_names_its_script_and_the_underlying_error_class(self):
+        step="subprocess.CalledProcessError: Command '['/usr/bin/python', '/home/runner/work/x/scripts/goalscorer-fetch-lineups.py', '--league', 'epl']' returned non-zero exit status 1."
+        proc=subprocess.CompletedProcess([],1,'',"requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='private.example')\nTraceback (most recent call last):\n"+step)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(hosted.child_failure('Lineup',proc),'Lineup failed (exit 1): ReadTimeout in goalscorer-fetch-lineups.py')
+        proc=subprocess.CompletedProcess([],1,'','a private message with no error class\n'+step)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(hosted.child_failure('Lineup',proc),'Lineup failed (exit 1): goalscorer-fetch-lineups.py stopped without an error class')
