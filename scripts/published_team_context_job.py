@@ -101,7 +101,7 @@ def get_state(store):
     return state
 
 
-def save_state(store, before, state, now):
+def save_state(store, before, state, now, pause=time.sleep):
     # Retain exact changes once. Two rotating verified snapshots bound the cost of
     # the fast read path while immutable deltas preserve the fixture's full history.
     deltas={k:v for k,v in state.items() if k not in before or
@@ -113,8 +113,17 @@ def save_state(store, before, state, now):
     head=store.get(PREFIX+"current.json") or {}
     slot="b" if head.get("slot")=="a" else "a"
     sha=digest(state)
-    store.put(PREFIX+"checkpoint-"+slot+".json",state)
-    if digest(store.get(PREFIX+"checkpoint-"+slot+".json"))!=sha:raise ValueError("Private state write verification failed")
+    path=PREFIX+"checkpoint-"+slot+".json"
+    store.put(path,state)
+    # Storage can serve the replaced object for a short while after an overwrite, so the read-back
+    # is repeated, also under a fresh address, before the write is called unverified.
+    for wait in (0,2,5,10,20,30):
+        if wait:pause(wait)
+        if digest(store.get(path))==sha:break
+        try:
+            if digest(store.get(path+"?revision="+sha[:16]))==sha:break
+        except requests.RequestException:pass
+    else:raise ValueError("Private state write verification failed")
     store.put(PREFIX+"current.json",{"slot":slot,"hash":sha,"previous":{k:head[k] for k in ("slot","hash") if k in head}})
 
 
