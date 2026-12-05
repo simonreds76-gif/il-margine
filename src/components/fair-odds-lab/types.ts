@@ -66,6 +66,8 @@ export type LabArtifact = {
 
 export type LabHighlight = {
   kind?: "issued_call" | "price_comparison";
+  /** The club's published penalty-takers page, when the club resolves to exactly one. */
+  href?: string;
   playerPhotoUrl?: string;
   id: string;
   date: string;

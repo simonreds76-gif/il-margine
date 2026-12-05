@@ -6,6 +6,8 @@ import RelatedLinks from "@/components/RelatedLinks";
 import { DailyPitchBoard } from "@/components/fair-odds-lab/DailyPitchBoard";
 import { emptyBoard, isDailyBoard } from "@/components/fair-odds-lab/daily-board-data";
 import { LabHitsSection, type HitsRecord } from "@/components/fair-odds-lab/LabHitsSection";
+import { readPenaltyDirectory } from "@/components/fair-odds-lab/lineup-penalty";
+import { researchClubSlug } from "@/lib/football-research-links";
 import { labArtifactUrl, labBoardUrl, readLabArtifact } from "@/lib/lab-board-artifact";
 import { buildLabBoardView } from "@/lib/lab-board-view";
 import { BASE_URL } from "@/lib/config";
@@ -62,12 +64,20 @@ export default async function FairOddsLabPage({ searchParams }: { searchParams?:
     Number.isFinite(h.best_odds) && h.best_odds > 1 && Number.isFinite(h.fair_odds) && h.fair_odds > 1 && h.best_odds > h.fair_odds &&
     (h.super_sub_win ? h.best_bookmaker?.toLowerCase().replace(/[^a-z0-9]/g, "") === "bet365" && !!h.super_sub_replacement?.trim() && (h.super_sub_replacement_goals ?? 0) > 0 : h.goals_scored > 0))
     .sort((a: Highlight, b: Highlight) => order(b).localeCompare(order(a))).slice(0, 6) : [];
+  // A winner links to its club's penalty-takers page only when the club resolves to exactly one published record.
+  const directory = highlights.length > 0 ? await readPenaltyDirectory() : null;
+  const clubGuide = (h: Highlight) => {
+    const slug = h.league && h.team ? researchClubSlug(h.league, h.team) : null;
+    const pages = slug && directory ? directory.filter(g => g.clubSlug === slug) : [];
+    return pages.length === 1 ? pages[0].href : undefined;
+  };
   const structured = { "@context": "https://schema.org", "@type": "WebPage", name: "Goalscorer Fair Odds Lab", url: `${BASE_URL}/fair-odds-lab` };
   return <><main className="min-h-screen bg-[#0f1117] text-slate-100">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <DailyPitchBoard board={board} boardUrl={boardUrl} asOf={asOf} preview={preview} hits={
       <LabHitsSection record={hitsRecord(payload.reconciliation)} publishedAt={text(payload.generated_at)} highlights={highlights.map(h => ({
         id: h.id, player: h.player, playerPhotoUrl: highlightPortrait(h), match: h.match, date: h.date, kickoff: h.kickoff, team: h.team, league: h.league,
+        href: clubGuide(h),
         kind: h.call_type === "issued_call" || h.call_type === "price_comparison" ? h.call_type : undefined,
         competition: h.competition || "Goalscorer", bestBookmaker: h.best_bookmaker || "Bet365",
         bestOdds: h.best_odds, fairOdds: h.fair_odds, goalsScored: h.goals_scored,

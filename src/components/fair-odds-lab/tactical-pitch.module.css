@@ -166,8 +166,8 @@
 .pen h4 {margin:0 0 6px;font-size:12px;font-weight:700;}
 .pen ol {list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px;}
 .pen li {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
-.pen li span {min-width:84px;color:#aab2be;font-size:11px;}
-.pen li em {font-style:normal;font-size:11px;font-weight:650;color:#aab2be;}
+.pen li span {min-width:84px;color:#aab2be;font-size:12px;}
+.pen li em {font-style:normal;font-size:12px;font-weight:650;color:#aab2be;}
 .pen li[data-in=true] em {color:#78e5ba;}
 .pen p {margin:0 0 6px;color:#cbd3dc;}
 .pen a {color:#78e5ba;font-weight:650;text-underline-offset:.2em;}

@@ -1,5 +1,7 @@
 import Image from "next/image";
-import { ukFootballBookName } from "@/lib/football-uk-prices";
+import Link from "next/link";
+import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
+import { BookMark } from "./PitchOdds";
 import { priceGapPercent, signedMetric } from "./scorer-comparison";
 import type { LabHighlight } from "./types";
 
@@ -21,13 +23,21 @@ export function LabHitsSection({ highlights, record, publishedAt }: { highlights
   return <section id="lab-hits" aria-labelledby="lab-hits-title">
     <header><h2 id="lab-hits-title">Latest settled winners</h2>
       <p>Winning goalscorer prices recorded above our fair. A signal label identifies a published pick.</p></header>
-    {highlights.length > 0 ? <ol>{highlights.map(h => <li key={h.id}>
-      <span className="lh-face">{h.playerPhotoUrl && <Image unoptimized src={h.playerPhotoUrl} width={36} height={36} alt="" />}</span>
-      <b>{h.player}</b>
-      <span className="lh-price"><span>{signedMetric(priceGapPercent(h.bestOdds, h.fairOdds), "%")}</span>{ukFootballBookName(h.bestBookmaker)} {h.bestOdds.toFixed(2)} · fair {h.fairOdds.toFixed(2)}</span>
-      <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? " · Published signal" : h.kind === "price_comparison" ? " · Tracked price comparison" : ""}</small>
-      {h.superSubWin && <small className="lh-sub">Bet365 Super Sub: {h.superSubReplacement} scored after replacing {h.player}, who did not score.</small>}
-    </li>)}</ol> : <p className="lh-rec">No settled winning call is in the current settlement publication.</p>}
+    {highlights.length > 0 ? <ol>{highlights.map(h => {
+      const book = ukFootballBookName(h.bestBookmaker), logo = ukFootballBookLogo(h.bestBookmaker);
+      const row = <>
+        <span className="lh-face">{h.playerPhotoUrl && <Image unoptimized src={h.playerPhotoUrl} width={36} height={36} alt="" />}</span>
+        <b>{h.player}</b>
+        <span className="lh-ev">{signedMetric(priceGapPercent(h.bestOdds, h.fairOdds), "%")}</span>
+        <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? " · Published signal" : h.kind === "price_comparison" ? " · Tracked price comparison" : ""}</small>
+        <span className="lh-price" title={book}>{logo ? <><BookMark bookName={book} logo={logo} /><span className="lb-sr">{book}</span></> : book}
+          <b>{h.bestOdds.toFixed(2)}</b><i>fair {h.fairOdds.toFixed(2)}</i></span>
+        {h.superSubWin && <small className="lh-sub">Bet365 Super Sub: {h.superSubReplacement} scored after replacing {h.player}, who did not score.</small>}
+      </>;
+      return <li key={h.id}>{h.href
+        ? <Link prefetch={false} className="lh-row" href={h.href} title={`${h.team ?? "Club"} penalty takers`}>{row}</Link>
+        : <div className="lh-row">{row}</div>}
+    </li>; })}</ol> : <p className="lh-rec">No settled winning call is in the current settlement publication.</p>}
     <p className="lh-rec">{record
       ? <>Settlement record behind this list: {record.positiveEvSettled} settled {record.positiveEvSettled === 1 ? "call" : "calls"} priced above our fair{record.firstDate && record.lastDate ? `, ${date(record.firstDate)} to ${date(record.lastDate)}` : ""}; {record.positiveEvWon} won{record.superSubWins > 0 ? `, ${record.superSubWins} of them through Bet365 Super Sub` : ""} and {record.positiveEvSettled - record.positiveEvWon} lost or were void. {record.settled} calls settled in total{date(record.lastSettledAt) ? `; last settlement ${date(record.lastSettledAt)}` : ""}.</>
       : <>{latest ? `Most recent winner listed: ${latest}. ` : ""}This settlement publication{date(publishedAt) ? `, issued ${date(publishedAt)},` : ""} does not carry reconciliation counts yet, so the size of the full record is not shown.</>}</p>

@@ -195,13 +195,28 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
   const dateName = (d: string) => d === today ? "Today" : d === tomorrow ? "Tomorrow" : dayLabel.format(new Date(d + "T12:00:00Z"));
   const search = fold(query.trim());
   const inScope = (f: LabFixture, d = activeDate, l = league) => (d === "all" || f.date === d) && (l === "all" || f.league === l);
+  const upcoming = (f: LabFixture) => Date.parse(f.kickoffUtc) > now;
+  // Within a day, fixtures that have kicked off drop below those still to come. The sort is stable, so kick-off order holds.
   const visible = board.fixtures.filter(f => inScope(f) && (!xiOnly || hasXI(f)) &&
-    (!search || fold([f.competition, ...f.teams.flatMap(t => [t.name, ...t.players.map(p => p.name)])].join(" ")).includes(search)));
-  const current = visible.find(f => f.id === fixtureId) ?? visible.find(f => hasXI(f) && Date.parse(f.kickoffUtc) > now) ?? visible.find(hasXI) ?? visible[0] ?? null;
-  const activeChoice = current && current.id === fixtureId ? choice : null;
+    (!search || fold([f.competition, ...f.teams.flatMap(t => [t.name, ...t.players.map(p => p.name)])].join(" ")).includes(search)))
+    .sort((a, b) => a.date.localeCompare(b.date) || Number(!upcoming(a)) - Number(!upcoming(b)));
 
   const rows = useMemo(() => board.fixtures.flatMap(f => f.teams.flatMap((team, side) =>
     team.players.filter(p => !isScorerKeeper(p.role)).map(p => ({ f, team, side, p, a: assess(p, f, now) })))), [board.fixtures, now]);
+  const withFair = useMemo(() => new Set(rows.filter(r => r.a.displayFair != null).map(r => r.f.id)), [rows]);
+  // Open on the next fixture that shows our fair odds; fall back to any named XI, then to anything listed.
+  const current = visible.find(f => f.id === fixtureId) ?? visible.find(f => hasXI(f) && upcoming(f) && withFair.has(f.id))
+    ?? visible.find(f => hasXI(f) && upcoming(f)) ?? visible.find(hasXI) ?? visible[0] ?? null;
+  const activeChoice = current && current.id === fixtureId ? choice : null;
+  const currentId = current?.id ?? null;
+  // Keep the open fixture's card in view inside the fixture list, without moving the page itself.
+  useEffect(() => {
+    const rail = document.getElementById("lab-matches"), card = rail?.querySelector<HTMLElement>('a[aria-current="true"]');
+    if (!rail || !card) return;
+    const box = rail.getBoundingClientRect(), item = card.getBoundingClientRect();
+    if (item.left < box.left || item.right > box.right) rail.scrollLeft += item.left - box.left - 8;
+    if (item.top < box.top || item.bottom > box.bottom) rail.scrollTop += item.top - box.top - 8;
+  }, [currentId]);
   const live = rows.filter(r => visible.includes(r.f) && hasXI(r.f) && now < Date.parse(r.f.kickoffUtc));
   const compared = live.filter(r => r.a.edge), above = compared.filter(r => r.a.edge!.ev > 0).sort((x, y) => y.a.edge!.ev - x.a.edge!.ev);
   const held = live.filter(r => !r.a.edge);
