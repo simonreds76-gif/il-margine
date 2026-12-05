@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T18:22:33Z",
+  "generated_at": "2026-12-05T01:23:37Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -7,9 +7,9 @@
   "promotion_gate": "BLOCKED",
   "live_routing": false,
   "prospective": {
-    "signals": 176,
+    "signals": 183,
     "settled": 161,
-    "pending": 14,
+    "pending": 21,
     "pnl_units": -18.851,
     "roi": -0.11708695652173913,
     "void": 1,
@@ -19,9 +19,9 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 968,
-    "scored_fixtures": 22,
-    "explanation": "484 fresh paired contracts; 968 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=819, stale_price=351. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 1048,
+    "scored_fixtures": 25,
+    "explanation": "524 fresh paired contracts; 1048 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=2536. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
   "settled_this_run": 0,
   "result_source": {
@@ -124,10 +124,10 @@
       "roi": -0.20823076923076922
     },
     "repaired_inputs": {
-      "signals": 51,
+      "signals": 58,
       "settled": 37,
       "void": 0,
-      "pending": 14,
+      "pending": 21,
       "wins": 20,
       "losses": 17,
       "pnl_units": -0.06099999999999972,
@@ -136,10 +136,10 @@
   },
   "review_status": "COLLECTING_FIXED_POLICY",
   "promotion_evidence_scope": "repaired_inputs_only; earlier records retained separately",
-  "age_days": 82,
+  "age_days": 83,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-04T18:22:33.869028+00:00",
+    "generated_at": "2026-12-05T01:23:37.941812+00:00",
     "base_sha256": "581e2d223fa6e6aa3e8124482df8689b94633cf846fb8eba7d8aa05bb48941d9",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44394,

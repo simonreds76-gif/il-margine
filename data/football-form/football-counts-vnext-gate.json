@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T18:22:41Z",
+  "generated_at": "2026-12-05T01:23:47Z",
   "team_shots_v4": {
     "count_gate": "PASS",
     "prospective_status": "AUTHORIZED_SHADOW",
@@ -137,17 +137,17 @@
     },
     "latest_scan": {
       "state": "ELIGIBLE_CANDIDATES_PRESENT",
-      "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 34 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-04T18:22:33.869028+00:00. Completed-fixture coverage checked at 2026-12-04T17:04:17.236768+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 312). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
-      "scored_rows": 1784,
-      "scored_fixtures": 38,
-      "eligible_rows": 11,
-      "eligible_fixtures": 7,
-      "blocked_rows": 1773,
+      "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 34 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-05T01:23:37.941812+00:00. Completed-fixture coverage checked at 2026-12-04T17:04:17.236768+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 312). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+      "scored_rows": 1631,
+      "scored_fixtures": 34,
+      "eligible_rows": 26,
+      "eligible_fixtures": 10,
+      "blocked_rows": 1605,
       "blocker_rows": {
-        "better_fresh_price_available": 78,
-        "edge_below_3pct": 1752,
-        "price_not_fresh_10m": 836,
-        "price_older_than_3h": 16
+        "better_fresh_price_available": 85,
+        "edge_below_3pct": 1593,
+        "price_not_fresh_10m": 498,
+        "price_older_than_3h": 498
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
       "matchday_min": 12,
@@ -166,14 +166,14 @@
     },
     "promotion_gate": "BLOCKED",
     "input_health": {
-      "generated_at": "2026-12-04T18:22:27Z",
+      "generated_at": "2026-12-05T01:23:31Z",
       "status": "OK",
       "missing_history": [],
-      "scored_fixtures": 38
+      "scored_fixtures": 34
     },
     "input_integrity": {
       "policy": "shots-input-integrity-20261113-v1",
-      "generated_at": "2026-12-04T18:22:33.869028+00:00",
+      "generated_at": "2026-12-05T01:23:37.941812+00:00",
       "base_sha256": "581e2d223fa6e6aa3e8124482df8689b94633cf846fb8eba7d8aa05bb48941d9",
       "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
       "source_rows": 44394,
@@ -351,16 +351,16 @@
     "latest_scan": {
       "state": "ELIGIBLE_CANDIDATES_PRESENT",
       "explanation": "At least one candidate passed every locked shadow gate.",
-      "scored_rows": 1226,
-      "scored_fixtures": 48,
-      "eligible_rows": 77,
-      "eligible_fixtures": 14,
-      "blocked_rows": 1149,
+      "scored_rows": 1186,
+      "scored_fixtures": 44,
+      "eligible_rows": 85,
+      "eligible_fixtures": 16,
+      "blocked_rows": 1101,
       "blocker_rows": {
-        "better_fresh_price_available": 234,
-        "edge_below_3pct": 1058,
-        "price_not_fresh_10m": 608,
-        "price_older_than_3h": 14
+        "better_fresh_price_available": 278,
+        "edge_below_3pct": 1015,
+        "price_not_fresh_10m": 470,
+        "price_older_than_3h": 470
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
       "matchday_min": 12,
