@@ -334,12 +334,12 @@
     "9676330165162535276": "2026-12-05",
     "2884585483635356295": "2026-12-05"
   },
-  "updated_at": "2026-12-05T22:24:25.741015+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-05T22:54:04.983979+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "7993799880544036363",
-      "reason": "Awaiting matching final fixture and score on the shared calendar"
+      "match_id": "17054559586989525523",
+      "reason": "Ambiguous stoppage-time event"
     }
   ],
   "fixtures": {
@@ -15267,8 +15267,8 @@
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-05T21:24:28.818969+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-05T22:54:04.983979+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15287,7 +15287,7 @@
         ]
       ],
       "reason": "Ambiguous stoppage-time event",
-      "next_attempt": "2026-12-05T22:24:28.818969+00:00"
+      "next_attempt": "2026-12-05T23:54:04.983979+00:00"
     },
     "7414053000931576574": {
       "league": "bundesliga",
@@ -16164,7 +16164,7 @@
     },
     "20261127": {
       "ok": true,
-      "checked_at": "2026-12-05T19:24:22.747773+00:00",
+      "checked_at": "2026-12-05T22:54:04.983979+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -16287,7 +16287,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T22:24:25.741015+00:00",
+      "checked_at": "2026-12-05T22:54:04.983979+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16299,7 +16299,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T22:24:25.741015+00:00",
+      "checked_at": "2026-12-05T22:54:04.983979+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
