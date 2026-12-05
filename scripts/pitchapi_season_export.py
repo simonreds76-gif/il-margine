@@ -1,0 +1,151 @@
+"""Save every played league match of the current season from PitchAPI, once, in a compact form.
+
+One gzip JSON file per league under the given folder. A match already saved with a final score is never
+requested again, so a daily run costs three requests per newly played match. Never prints the key.
+"""
+import argparse
+import gzip
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+
+BASE = "https://api.pitchapi.dev/v1"
+LEAGUES = {"epl": "l_4WFCIZ", "serie-a": "l_0ALvwF", "la-liga": "l_0ErfuF", "bundesliga": "l_1Isor4", "ligue-1": "l_3FJFUl"}
+KEY_NAMES = ("PITCHAPI_API_KEY", "PITCHAPI_KEY")
+
+
+class Stop(RuntimeError):
+    """The feed refused or the request allowance for this run is spent. Keep what is saved."""
+
+
+class Feed:
+    def __init__(self, key, limit, http=None, pause=time.sleep):
+        self.http = http or requests.Session()
+        self.http.headers.update({"X-API-KEY": key, "Accept": "application/json", "User-Agent": "il-margine-export/1"})
+        self.limit, self.used, self.pause = limit, 0, pause
+
+    def get(self, path, **params):
+        for attempt in range(4):
+            if self.used >= self.limit:
+                raise Stop("request allowance for this run is spent")
+            self.used += 1
+            r = self.http.get(BASE + path, params=params or None, timeout=30)
+            if r.status_code in (429, 500, 502, 503, 504):
+                wait = r.headers.get("Retry-After", "")
+                self.pause(min(int(wait), 60) if wait.isdigit() else 2 ** attempt)
+                continue
+            if r.status_code in (401, 403):
+                raise Stop(f"feed refused the request (HTTP {r.status_code})")
+            if r.status_code == 404:
+                return None
+            body = r.json() if r.status_code == 200 else None
+            if not isinstance(body, dict) or "data" not in body:
+                raise Stop(f"unexpected answer for {path} (HTTP {r.status_code})")
+            self.pause(0.12)
+            return body["data"]
+        raise Stop(f"feed kept failing for {path}")
+
+
+def stat_line(row):
+    """A player's grouped stat line as one flat mapping: key -> value, or [value, total] for fractions."""
+    flat = {}
+    for group in row.get("stats") or []:
+        for entry in (group.get("stats") or {}).values():
+            name, stat = entry.get("key"), entry.get("stat") or {}
+            if not name or stat.get("value") is None:
+                continue
+            flat[name] = [stat["value"], stat["total"]] if stat.get("total") is not None else stat["value"]
+    return flat
+
+
+def compact(match, players, shots, lineups):
+    def squad(side):
+        s = (lineups or {}).get(side) or {}
+        people = lambda rows: [dict(id=p.get("player_id"), name=p.get("name"), pos=p.get("position_id"), no=p.get("shirt_number")) for p in rows or []]
+        return dict(formation=s.get("formation"), confirmed=s.get("confirmed"), type=s.get("lineup_type"),
+                    starters=people(s.get("starters")), subs=people(s.get("subs")))
+    rows = players if isinstance(players, list) else (players or {}).get("players") or []
+    return dict(
+        id=match["id"], time_utc=match.get("time_utc"), date=match.get("date"), status=match.get("status"),
+        home=dict(id=match["home_team"]["id"], name=match["home_team"]["name"], score=match.get("score_home")),
+        away=dict(id=match["away_team"]["id"], name=match["away_team"]["name"], score=match.get("score_away")),
+        players=[dict(id=r["player"]["id"], name=r["player"]["name"], team=r["team_id"], s=stat_line(r)) for r in rows],
+        shots=[dict(p=s["player"]["id"], team=s["team_id"], xg=s.get("expected_goals"), xgot=s.get("expected_goals_on_target"),
+                    sit=s.get("situation"), ev=s.get("event_type"), min=s.get("minute"), own=bool(s.get("is_own_goal")))
+               for period in (shots or {}).get("periods") or [] for s in period.get("shots") or []],
+        lineups=dict(home=squad("home"), away=squad("away")))
+
+
+def complete(saved):
+    """A saved match is final once it has a score, both squads and a stat line for at least 22 players."""
+    return bool(saved and isinstance(saved["home"].get("score"), int) and isinstance(saved["away"].get("score"), int)
+                and len(saved.get("players") or []) >= 22 and all(len(saved["lineups"][s]["starters"]) == 11 for s in ("home", "away")))
+
+
+def read(path):
+    if not path.exists():
+        return {}
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as handle:
+        handle.write(data)
+
+
+def export_league(feed, league, folder, now):
+    listing = feed.get(f"/leagues/{LEAGUES[league]}/matches", status="played")
+    matches = listing if isinstance(listing, list) else (listing or {}).get("matches") or []
+    season = (listing or {}).get("season") if isinstance(listing, dict) else None
+    path = folder / f"{league}.json.gz"
+    saved = read(path)
+    store = saved.get("matches", {})
+    added = 0
+    try:
+        for match in sorted(matches, key=lambda m: str(m.get("time_utc") or "")):
+            if match.get("status") != "finished" or complete(store.get(match["id"])):
+                continue
+            entry = compact(match, feed.get(f"/matches/{match['id']}/players"), feed.get(f"/matches/{match['id']}/shots"),
+                            feed.get(f"/matches/{match['id']}/lineups"))
+            store[match["id"]] = entry
+            added += 1
+    finally:
+        if added or not path.exists():
+            write(path, dict(league=league, league_id=LEAGUES[league], season=season, exported_at=now, matches=store))
+    done = sum(complete(m) for m in store.values())
+    last = max((str(m.get("time_utc") or "") for m in store.values()), default="")
+    print(f"{league}: {len(matches)} played in the feed, {len(store)} saved ({done} complete), {added} new, latest {last[:10]}")
+    return added
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--max-requests", type=int, default=2500)
+    parser.add_argument("--league", nargs="+", default=list(LEAGUES))
+    args = parser.parse_args()
+    key = next((os.environ[n].strip() for n in KEY_NAMES if os.environ.get(n, "").strip()), "")
+    if not key:
+        sys.exit("No PitchAPI key in the environment")
+    feed = Feed(key, args.max_requests)
+    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    stopped = None
+    for league in args.league:
+        try:
+            export_league(feed, league, args.out, now)
+        except Stop as exc:
+            stopped = str(exc)
+            break
+    print(f"requests used: {feed.used} of {args.max_requests}" + (f"; stopped early: {stopped}" if stopped else ""))
+
+
+if __name__ == "__main__":
+    main()
