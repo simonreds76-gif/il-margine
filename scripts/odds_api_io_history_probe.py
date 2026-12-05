@@ -54,11 +54,51 @@ def reselect(put, selected, books):
     return now
 
 
+def allowance(headers):
+    """The provider's rate-limit headers as plain values, plus any other header whose name mentions a limit."""
+    found = {}
+    for name, value in headers.items():
+        low = name.lower()
+        if "ratelimit" in low or "rate-limit" in low or "quota" in low or low == "retry-after":
+            found[low] = value
+    return found
+
+
+def limits(key, pair):
+    """What each kind of request does to the allowance: the headers after each of a few calls, in order."""
+    now = datetime.now(timezone.utc)
+    stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    steps = [("selected books", "/bookmakers/selected", {}),
+             ("bookmaker list", "/bookmakers", {}),
+             ("past matches list", "/historical/events", {"sport": "football", "league": LEAGUE,
+                                                          "from": stamp(now - timedelta(days=8)), "to": stamp(now - timedelta(days=2))})]
+    event = None
+    print("clock now:", stamp(now))
+    for label, path, params in steps + [("past prices 1", "/historical/odds", None), ("past prices 2", "/historical/odds", None)]:
+        if params is None:
+            if not event:
+                continue
+            params = {"eventId": event, "bookmakers": pair}
+        time.sleep(1.5)
+        reply = requests.get(BASE + path, params={**params, "apiKey": key}, timeout=40, allow_redirects=False)
+        print(f"{label}: HTTP {reply.status_code}", json.dumps(allowance(reply.headers)))
+        if path == "/historical/events" and reply.status_code == 200:
+            rows = reply.json()
+            rows = rows if isinstance(rows, list) else rows.get("data") or rows.get("events") or []
+            event = rows[0]["id"] if rows else None
+
+
 def main():
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()
     if not key:
         sys.exit("No Odds-API.io key in the environment")
     pair = (os.environ.get("BOOKS") or FREE_PAIR).strip()
+    if os.environ.get("MODE", "").strip().lower() == "limits":
+        try:
+            limits(key, pair)
+        except requests.RequestException as problem:
+            sys.exit(f"The check failed: {type(problem).__name__}")
+        return
 
     def put(path, **params):
         reply = requests.put(BASE + path, params={**params, "apiKey": key}, timeout=40, allow_redirects=False)

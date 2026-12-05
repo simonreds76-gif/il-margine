@@ -11,6 +11,10 @@ on:
         description: Type yes to replace the plan's chosen bookmakers with the two above first
         type: string
         default: 'no'
+      mode:
+        description: Type limits to only show what each kind of request does to the allowance
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -35,4 +39,5 @@ jobs:
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
           BOOKS: ${{ inputs.books }}
           RESELECT: ${{ inputs.reselect }}
+          MODE: ${{ inputs.mode }}
         run: python scripts/odds_api_io_history_probe.py

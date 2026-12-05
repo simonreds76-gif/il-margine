@@ -27,6 +27,14 @@ class Summary(unittest.TestCase):
         self.assertEqual(probe.uk_books(names, paid=False), ["Paddy Power", "William Hill", "Sky Bet", "Kambi"])
 
 
+class Allowance(unittest.TestCase):
+    def test_only_the_limit_headers_are_reported(self):
+        headers = {"X-RateLimit-Limit": "100", "x-ratelimit-remaining": "86", "X-RateLimit-Reset": "2026-12-05T20:00:00Z",
+                   "Content-Type": "application/json", "Set-Cookie": "secret"}
+        self.assertEqual(probe.allowance(headers), {"x-ratelimit-limit": "100", "x-ratelimit-remaining": "86",
+                                                    "x-ratelimit-reset": "2026-12-05T20:00:00Z"})
+
+
 class Reselect(unittest.TestCase):
     def test_the_old_pair_is_cleared_before_the_new_pair_is_chosen(self):
         calls = []
