@@ -265,13 +265,237 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Julen Agirrezabala",
+        "Pablo Ramón",
+        "Jorge Salinas",
+        "Pedro Felipe",
+        "Jeanuël Belocian",
+        "Matteo Prati",
+        "Sergio Canales",
+        "Iván Martín",
+        "Iñigo Vicente",
+        "Iker Luque",
+        "Yassir Zabiri"
+      ],
+      "away_players": [
+        "Leo Román",
+        "Adrià Altimira",
+        "Giacomo Quagliata",
+        "Miguel Loureiro",
+        "José María Giménez",
+        "Marc Casadó",
+        "Yeremay Hernández",
+        "Lorenzo Amatucci",
+        "Mario Soriano",
+        "Pierre-Emerick Aubameyang",
+        "Bil Nsongo"
+      ],
+      "home_starters": [
+        {
+          "name": "Julen Agirrezabala",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Pablo Ramón",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Jorge Salinas",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Pedro Felipe",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Jeanuël Belocian",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Matteo Prati",
+          "line_index": 1,
+          "line_size": 2,
+          "role_score": 2,
+          "role_group": "DMC",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Sergio Canales",
+          "line_index": 1,
+          "line_size": 2,
+          "role_score": 2,
+          "role_group": "DMC",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Iván Martín",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Iñigo Vicente",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Iker Luque",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Yassir Zabiri",
+          "line_index": 3,
+          "line_size": 1,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Leo Román",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Adrià Altimira",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Giacomo Quagliata",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Miguel Loureiro",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "José María Giménez",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Marc Casadó",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Yeremay Hernández",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Lorenzo Amatucci",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Mario Soriano",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Pierre-Emerick Aubameyang",
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "4-4-2",
+          "position_id": ""
+        },
+        {
+          "name": "Bil Nsongo",
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "4-4-2",
+          "position_id": ""
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-3b1a94492bbffb574f9442cc",
@@ -279,8 +503,10 @@
       "kickoff_utc": "2026-12-05T13:00:00+00:00",
       "home_team": "Racing de Santander",
       "away_team": "Deportivo La Coruña",
-      "observed_at": "2026-12-02T11:35:25.566193+00:00",
-      "changed_at": "2026-12-02T11:35:25.566193+00:00"
+      "observed_at": "2026-12-05T11:55:04.822618+00:00",
+      "changed_at": "2026-12-05T11:55:04.822618+00:00",
+      "home_formation": "4-2-3-1",
+      "away_formation": "4-4-2"
     },
     {
       "lineup_type": "predicted",
