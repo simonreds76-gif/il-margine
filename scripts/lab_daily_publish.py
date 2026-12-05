@@ -77,6 +77,21 @@ def save_state(store,state):
     store.put(STATE,dict(sha256=hashlib.sha256(data).hexdigest(),body=base64.b64encode(gzip.compress(data,mtime=0)).decode("ascii")))
 
 
+def archive_receipt_for(store, name):
+    """Return the saved receipt for a refresh run.
+
+    Re-running only the failed jobs of a refresh raises its attempt number
+    without archiving again, so an attempt with no receipt of its own reads
+    the latest earlier attempt of the same run.
+    """
+    if not re.fullmatch(r"[0-9]+-[0-9]+",name):raise ValueError("Invalid archive receipt")
+    run_id,attempt=name.split("-")
+    for number in range(int(attempt),max(0,int(attempt)-10),-1):
+        receipt=store.get(PREFIX+"receipts/"+run_id+"-"+str(number)+".json")
+        if receipt:return receipt
+    raise ValueError("Missing archive receipt")
+
+
 def run(data, archive_receipt=None, write=False, prices=False, now=None):
     now=now or datetime.now(timezone.utc)
     def read(name):return json.loads((data/name).read_text("utf-8"))
@@ -88,9 +103,7 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
     manifest.update(schema=1,season=seed["season"])
     old_clubs=previous.get("clubs",{})
     if archive_receipt:
-        if not re.fullmatch(r"[0-9]+-[0-9]+",archive_receipt):raise ValueError("Invalid archive receipt")
-        receipt=store.get(PREFIX+"receipts/"+archive_receipt+".json")
-        if not receipt:raise ValueError("Missing archive receipt")
+        receipt=archive_receipt_for(store,archive_receipt)
         if dt(receipt["at"]) < dt(state.get("through", seed["asOf"])):
             if not old_clubs or receipt.get("mode") != "daily":
                 raise ValueError("Out-of-order archive receipt")
