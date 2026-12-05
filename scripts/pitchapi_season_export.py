@@ -1,7 +1,9 @@
 """Save every played league match of the current season from PitchAPI, once, in a compact form.
 
 One gzip JSON file per league under the given folder. A match already saved with a final score is never
-requested again, so a daily run costs three requests per newly played match. Never prints the key.
+requested again, so a daily run costs three requests per newly played match. A match whose stat lines came
+without minutes also keeps its substitutions, and is asked for again while it is less than three days old.
+Never prints the key.
 """
 import argparse
 import gzip
@@ -9,7 +11,7 @@ import json
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -87,6 +89,27 @@ def complete(saved):
                 and len(saved.get("players") or []) >= 22 and all(len(saved["lineups"][s]["starters"]) == 11 for s in ("home", "away")))
 
 
+def minutes_missing(saved):
+    """True when a saved match has stat lines that arrived without minutes played."""
+    return any(p.get("s") and p["s"].get("minutes_played") is None for p in (saved or {}).get("players") or [])
+
+
+def recent(saved, now, hours=72):
+    """The feed can post minutes some time after full time, so a match this young is worth asking for again."""
+    try:
+        kickoff = datetime.fromisoformat(str(saved.get("time_utc")).replace("Z", "+00:00"))
+        return datetime.fromisoformat(now) - kickoff < timedelta(hours=hours)
+    except (TypeError, ValueError):
+        return False
+
+
+def match_events(data):
+    """Substitutions, cards and goals in a compact form, kept so minutes can be worked out when the feed has none."""
+    rows = data if isinstance(data, list) else (data or {}).get("events") or []
+    return [dict(t=e.get("event_type"), min=e.get("minute"), add=e.get("minute_added"), per=e.get("period"), team=e.get("team_id"),
+                 p=(e.get("player") or {}).get("id"), on=(e.get("sub_in_player") or {}).get("id")) for e in rows]
+
+
 def read(path):
     if not path.exists():
         return {}
@@ -111,18 +134,31 @@ def export_league(feed, league, folder, now):
     added = 0
     try:
         for match in sorted(matches, key=lambda m: str(m.get("time_utc") or "")):
-            if match.get("status") != "finished" or complete(store.get(match["id"])):
+            before = store.get(match["id"])
+            if match.get("status") != "finished":
                 continue
-            entry = compact(match, feed.get(f"/matches/{match['id']}/players"), feed.get(f"/matches/{match['id']}/shots"),
-                            feed.get(f"/matches/{match['id']}/lineups"))
-            store[match["id"]] = entry
-            added += 1
+            settled = complete(before)
+            if settled and (not minutes_missing(before) or ("events" in before and not recent(before, now))):
+                continue
+            entry = before
+            if not settled or recent(before, now):
+                entry = compact(match, feed.get(f"/matches/{match['id']}/players"), feed.get(f"/matches/{match['id']}/shots"),
+                                feed.get(f"/matches/{match['id']}/lineups"))
+                if before and "events" in before:
+                    entry["events"] = before["events"]
+            if minutes_missing(entry) and "events" not in entry:
+                entry = dict(entry, events=match_events(feed.get(f"/matches/{match['id']}/events")))
+            if entry != before:
+                store[match["id"]] = entry
+                added += 1
     finally:
         if added or not path.exists():
             write(path, dict(league=league, league_id=LEAGUES[league], season=season, exported_at=now, matches=store))
     done = sum(complete(m) for m in store.values())
     last = max((str(m.get("time_utc") or "") for m in store.values()), default="")
-    print(f"{league}: {len(matches)} played in the feed, {len(store)} saved ({done} complete), {added} new, latest {last[:10]}")
+    waiting = sum(minutes_missing(m) for m in store.values())
+    print(f"{league}: {len(matches)} played in the feed, {len(store)} saved ({done} complete, {waiting} without minutes), "
+          f"{added} new or updated, latest {last[:10]}")
     return added
 
 
