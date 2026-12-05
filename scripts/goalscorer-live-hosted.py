@@ -99,9 +99,15 @@ def child_failure(stage: str, result: subprocess.CompletedProcess[str]) -> str:
         if re.fullmatch(r"calendar [0-9]{8} failed \([A-Za-z_0-9]{1,50}, attempt [123]\)", line):
             detail = line
             break
-        exception = re.match(r"^(?:[A-Za-z_][A-Za-z_0-9]{0,40}\.){0,6}([A-Za-z]{1,45}(?:Error|Exception|Timeout)):", line)
+        exception = re.match(r"^(?:[A-Za-z_][A-Za-z_0-9]{0,40}\.){0,6}([A-Za-z]{1,45}(?:Error|Exception|Timeout)|Pending|Conflict):", line)
         if not exception:
             continue
+        if exception.group(1) in ("Pending", "Conflict"):
+            # The shared feed's own holds carry fixed, plain reasons. Anything else stays unreported.
+            reason = line.split(":", 1)[1].strip()
+            plain = f" ({reason})" if re.fullmatch(r"[A-Za-z0-9 ,;.'-]{1,90}", reason) else ""
+            detail = f"{exception.group(1)}{plain} in {step}" if step else f"{exception.group(1)}{plain}"
+            break
         if exception.group(1) == "CalledProcessError" and not step:
             script = re.search(r"[/\\]scripts[/\\]([A-Za-z0-9_-]{1,60}\.py)'", line)
             if script:
