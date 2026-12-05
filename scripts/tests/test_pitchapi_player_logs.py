@@ -66,6 +66,19 @@ class PlayerLines(unittest.TestCase):
         game = match(players=[line("p1", "Ann Striker", "tH", 90), {"id": "p3", "name": "Cy Bench", "team": "tH", "s": {}}])
         self.assertEqual([row["pitch_id"] for row in player_lines(game)], ["p1"])
 
+    def test_minutes_come_from_the_substitutions_when_the_stat_lines_have_none(self):
+        bare = lambda pid, team: {"id": pid, "name": pid, "team": team, "s": {"goals": 0}}
+        game = match(players=[bare("p1", "tH"), bare("p2", "tH"), bare("p3", "tH"), bare("p4", "tH"), bare("p5", "tH"),
+                              {"id": "p6", "name": "p6", "team": "tH", "s": {}}],
+                     home_xi=[("p1", 105), ("p2", 87), ("p5", 34)])
+        game["events"] = [{"t": "substitution", "min": 61, "add": 0, "p": "p2", "on": "p3", "team": "tH"},
+                          {"t": "substitution", "min": 90, "add": 4, "p": "p1", "on": "p4", "team": "tH"},
+                          {"t": "yellowcard", "min": 70, "add": 0, "p": "p5", "on": None, "team": "tH"},
+                          {"t": "redcard", "min": 80, "add": 0, "p": "p5", "on": None, "team": "tH"}]
+        self.assertEqual(held_matches({"matches": {"m1": game}}), [])
+        rows = {row["pitch_id"]: (row["minutes"], row["started"]) for row in player_lines(game)}
+        self.assertEqual(rows, {"p1": (90, True), "p2": (61, True), "p3": (29, False), "p4": (1, False), "p5": (80, True)})
+
     def test_a_match_whose_stat_lines_carry_no_minutes_is_held_not_guessed(self):
         game = match(players=[{"id": "p1", "name": "Ann Striker", "team": "tH", "s": {"goals": 1, "total_shots": 2}}])
         self.assertEqual(held_matches({"matches": {"m1": game}}), ["m1"])
