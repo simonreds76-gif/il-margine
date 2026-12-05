@@ -20,7 +20,7 @@ def player(pid, team, minutes=90):
 class Answers:
     """Stands in for the HTTP session: fixed answers, counts every request."""
     def __init__(self, match_status="finished"):
-        self.calls, self.headers, self.status = [], {}, match_status
+        self.calls, self.headers, self.status, self.minutes = [], {}, match_status, 90
         self.match = dict(id="m1", time_utc="2026-12-04T19:30:00Z", date="2026-12-04", status=match_status,
                           home_team=dict(id="tH", name="Home"), away_team=dict(id="tA", name="Away"), score_home=2, score_away=1)
 
@@ -30,7 +30,11 @@ class Answers:
         if path.endswith("/matches") and "/leagues/" in path:
             data = dict(season="2026/2027", matches=[self.match])
         elif path.endswith("/players"):
-            data = [player(f"h{i}", "tH") for i in range(11)] + [player(f"a{i}", "tA") for i in range(11)]
+            data = [player(f"h{i}", "tH", self.minutes) for i in range(11)] + [player(f"a{i}", "tA", self.minutes) for i in range(11)]
+        elif path.endswith("/events"):
+            data = dict(match_id="m1", events=[dict(event_type="substitution", minute=61, minute_added=0, period="SecondHalf",
+                                                    team_id="tH", player=dict(id="h3", name="Player h3"),
+                                                    sub_in_player=dict(id="h12", name="Player h12"), is_penalty=False)])
         elif path.endswith("/shots"):
             data = dict(match_id="m1", periods=[dict(period="FirstHalf", shots=[dict(
                 id="s1", player=dict(id="h9", name="Player h9"), team_id="tH", expected_goals=0.79, expected_goals_on_target=0.9,
@@ -43,9 +47,9 @@ class Answers:
 
 
 class SeasonExportTests(unittest.TestCase):
-    def run_once(self, http, folder, limit=50):
+    def run_once(self, http, folder, limit=50, now="2026-12-05T16:00:00+00:00"):
         feed = export.Feed("secret", limit, http=http, pause=lambda _: None)
-        export.export_league(feed, "epl", Path(folder), "2026-12-05T16:00:00+00:00")
+        export.export_league(feed, "epl", Path(folder), now)
         return feed
 
     def saved(self, folder):
@@ -63,6 +67,31 @@ class SeasonExportTests(unittest.TestCase):
             self.assertEqual(match["lineups"]["home"]["type"], "standard")
             before = (Path(folder) / "epl.json.gz").read_bytes()
             self.assertEqual(self.run_once(http, folder).used, 1)
+            self.assertEqual((Path(folder) / "epl.json.gz").read_bytes(), before)
+
+    def test_a_match_saved_without_minutes_keeps_its_substitutions_and_is_asked_again_while_recent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.minutes = None
+            self.assertEqual(self.run_once(http, folder).used, 5)
+            match = self.saved(folder)["matches"]["m1"]
+            self.assertNotIn("minutes_played", match["players"][0]["s"])
+            self.assertEqual(match["events"], [dict(t="substitution", min=61, add=0, per="SecondHalf", team="tH", p="h3", on="h12")])
+            http.minutes = 90
+            self.assertEqual(self.run_once(http, folder).used, 4)
+            match = self.saved(folder)["matches"]["m1"]
+            self.assertEqual(match["players"][0]["s"]["minutes_played"], 90)
+            self.assertEqual(len(match["events"]), 1)
+            self.assertEqual(self.run_once(http, folder).used, 1)
+
+    def test_an_old_match_without_minutes_is_not_asked_for_again_once_its_substitutions_are_saved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.minutes = None
+            later = "2026-12-12T16:00:00+00:00"
+            self.assertEqual(self.run_once(http, folder, now=later).used, 5)
+            before = (Path(folder) / "epl.json.gz").read_bytes()
+            self.assertEqual(self.run_once(http, folder, now=later).used, 1)
             self.assertEqual((Path(folder) / "epl.json.gz").read_bytes(), before)
 
     def test_a_match_that_is_not_finished_is_left_alone(self):
