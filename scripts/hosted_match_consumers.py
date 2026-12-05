@@ -51,6 +51,10 @@ def session(feed):
     return feed._hosted_match_reader
 
 
+# Collections run about half an hour apart, so this is a second sighting of the confirmed flag.
+CONFIRMED_SETTLES = timedelta(minutes=20)
+
+
 def lineup_horizon():
     return timedelta(days=3) if os.environ.get("FOOTBALL_HOSTED_MATCH_EVIDENCE") == "1" else timedelta(minutes=75)
 
@@ -302,12 +306,17 @@ def archived_lineup(feed, league, f):
         require(stage in ("confirmed", "predicted"))
         sides = reader.lineups(doc, observed_before=feed.clock(), stage=stage)
         ref = doc["lineup_stages"][stage]
+        settled = False
         if stage == "confirmed":
             require(kickoff - timedelta(hours=6) <= dt(ref["first_seen"])
                     and feed.clock() - dt(ref["last_checked"]) <= timedelta(minutes=60))
+            # The provider has flagged a provisional XI as confirmed before the team sheet was
+            # published. The flag counts once it has stood across two collections; until then
+            # the newest XI is offered as expected and is read again on the next run.
+            settled = feed.clock() - dt(ref.get("stage_first_seen") or ref["first_seen"]) >= CONFIRMED_SETTLES
         else:
             require(feed.clock() - dt(ref["last_checked"]) <= timedelta(hours=6))
-        packet = dict(match_id=f["id"], confirmed=stage=="confirmed", type=stage)
+        packet = dict(match_id=f["id"], confirmed=settled, type="confirmed" if settled else "predicted")
         for side,g in sides.items():
             starters = list(g["players"])
             require(starters[0].get("position") == "G")

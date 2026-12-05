@@ -97,6 +97,36 @@ class TestConsumer(unittest.TestCase):
         m.now=KICK
         self.assertIsNone(bridge.archived_lineup(m.feed,"epl",m.external))
 
+    def test_a_confirmed_flag_is_trusted_only_once_it_has_stood_across_two_collections(self):
+        m=self.m
+        m.native["status"]="notstarted"
+        m.external["status"]="scheduled"
+        flagged=KICK-timedelta(minutes=64)
+        m.now=flagged+timedelta(minutes=2)
+        m.refs["lineups"].update(first_seen=flagged.isoformat(),last_checked=m.now.isoformat(),
+                                 stage_first_seen=flagged.isoformat())
+        held=bridge.archived_lineup(m.feed,"epl",m.external)
+        self.assertFalse(held["confirmed"])
+        self.assertEqual(held["type"],"predicted")
+        self.assertEqual(len(held["home"]["starting_xi"]),11)
+        # Half an hour on the provider has replaced the XI. The flag has stood, so the newest XI is confirmed.
+        m.now=flagged+timedelta(minutes=32)
+        m.refs["lineups"].update(first_seen=m.now.isoformat(),last_checked=m.now.isoformat())
+        settled=bridge.archived_lineup(m.feed,"epl",m.external)
+        self.assertTrue(settled["confirmed"])
+        self.assertEqual(settled["type"],"confirmed")
+
+    def test_a_fresh_confirmed_flag_does_not_displace_the_primary_expected_lineup(self):
+        m=self.m
+        m.native["status"]="notstarted"
+        m.external["status"]="scheduled"
+        m.now=KICK-timedelta(minutes=62)
+        m.refs["lineups"].update(first_seen=m.now.isoformat(),last_checked=m.now.isoformat(),
+                                 stage_first_seen=m.now.isoformat())
+        primary=dict(match_id="old",confirmed=False,type="expected")
+        m.feed.read=lambda *_,**__:{"body":{"data":primary}}
+        self.assertIs(bridge.fixture_lineup(m.feed,"epl",m.external),primary)
+
     def test_named_saves_and_goals_veto_only_proven_disagreement(self):
         m=self.m
         row=dict(team="Fulham",goalkeeper="Player 1",contract_scope="named_player")
