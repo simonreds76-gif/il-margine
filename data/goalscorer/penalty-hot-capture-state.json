@@ -323,9 +323,18 @@
     "11296913753928422601": "2026-12-05",
     "6223444193697097088": "2026-12-05"
   },
-  "updated_at": "2026-12-05T17:54:21.278130+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-05T18:24:39.261488+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "7556298283396391727",
+      "reason": "Final shot coverage unavailable"
+    },
+    {
+      "match_id": "17054559586989525523",
+      "reason": "Ambiguous stoppage-time event"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -15177,8 +15186,8 @@
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-05T16:54:27.513217+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-05T18:24:39.261488+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15197,7 +15206,7 @@
         ]
       ],
       "reason": "Ambiguous stoppage-time event",
-      "next_attempt": "2026-12-05T17:54:27.513217+00:00"
+      "next_attempt": "2026-12-05T19:24:39.261488+00:00"
     },
     "7414053000931576574": {
       "league": "bundesliga",
@@ -15343,7 +15352,7 @@
         "status": {
           "utcTime": "2026-12-05T16:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15351,7 +15360,21 @@
       "report_key": "7556298283396391727",
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T18:24:39.261488+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "ayase ueda",
+          67,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Final shot coverage unavailable",
+      "next_attempt": "2026-12-05T19:24:39.261488+00:00"
     },
     "873396611329472999": {
       "league": "ligue-1",
@@ -16031,7 +16054,7 @@
     },
     "20261128": {
       "ok": true,
-      "checked_at": "2026-12-05T14:54:24.482519+00:00",
+      "checked_at": "2026-12-05T18:24:39.261488+00:00",
       "expected": 20,
       "match_ids": [
         "13993721679955809348",
@@ -16141,7 +16164,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T17:54:21.278130+00:00",
+      "checked_at": "2026-12-05T18:24:39.261488+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16153,7 +16176,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T17:54:21.278130+00:00",
+      "checked_at": "2026-12-05T18:24:39.261488+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
