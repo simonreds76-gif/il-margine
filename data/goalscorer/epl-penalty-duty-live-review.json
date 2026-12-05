@@ -1,9 +1,95 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T19:24:22.747773+00:00",
+  "generated_at": "2026-12-05T19:54:25.136013+00:00",
   "league": "epl",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
+    {
+      "date": "2026-12-05",
+      "league": "epl",
+      "review_source": "verified_match_report",
+      "match": "Manchester United vs Coventry City",
+      "team": "Coventry City",
+      "opponent": "Manchester United",
+      "actual_taker": "Jack Rudoni",
+      "actual_role_pre_match": "tertiary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "53",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Haji Wright",
+      "secondary_pre_match": "Victor Torp",
+      "tertiary_pre_match": "Jack Rudoni",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "ranked_taker_bypassed_on_pitch",
+      "review_priority": "high",
+      "editorial_note": "Jack Rudoni took 1 penalty attempt and scored for Coventry City vs Manchester United. Primary pre-match: Haji Wright (unknown). Secondary pre-match: Victor Torp (unknown). A ranked backup took the penalty with a higher-ranked taker confirmed on the pitch.",
+      "context_generated_at": "2026-10-15T18:16:47.304Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "Yes - started",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|epl|10112913333197061590|6064195739977586143",
+          "source_event_id": "6064195739977586143",
+          "match_id": "10112913333197061590",
+          "source_url": "",
+          "observed_at": "2026-12-05T19:54:33+00:00",
+          "event_date": "2026-12-05",
+          "season": "2026/27",
+          "team": "Coventry City",
+          "taker": "Jack Rudoni",
+          "primary": "Haji Wright",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Haji Wright",
+            "minute": 53,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "reason": "absent_from_matchday_squad",
+            "registered_player_id": null,
+            "squad_player_ids": [
+              "307069",
+              "241093",
+              "303931",
+              "374220",
+              "281139",
+              "286967",
+              "191337",
+              "256015",
+              "240495",
+              "277383",
+              "302002",
+              "258491",
+              "324541",
+              "143007",
+              "366817",
+              "206172",
+              "260168",
+              "236912",
+              "282647",
+              "246954"
+            ]
+          },
+          "minute": 53,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Manchester United vs Coventry City",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-12-02",
       "league": "epl",
@@ -313,6 +399,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261205"
+    ]
   }
 }
