@@ -10,7 +10,7 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from lab_public_offers import available, player_prices
 from lab_public_profiles import club_registry, exact_sides, stamp, update_club
-from lab_daily_publish import content_artifact, run, verify_manifest
+from lab_daily_publish import PREFIX, archive_receipt_for, content_artifact, run, verify_manifest
 
 
 class PublicationChecks(unittest.TestCase):
@@ -100,3 +100,17 @@ class PublicationChecks(unittest.TestCase):
             content_artifact("scorers/",[1,2],path,True)
             self.assertRegex(path,r"^research/scorers/[0-9a-f]{64}\.json$")
             put.assert_called_once()
+
+    def test_a_rerun_of_the_refresh_reads_the_receipt_its_first_attempt_saved(self):
+        class Store:
+            def __init__(self,saved):self.saved=saved
+            def get(self,path):return self.saved.get(path)
+        first={"at":"2026-12-05T15:40:00Z","mode":"daily"}
+        store=Store({PREFIX+"receipts/100-1.json":first})
+        self.assertEqual(archive_receipt_for(store,"100-1"),first)
+        self.assertEqual(archive_receipt_for(store,"100-3"),first)
+        second={"at":"2026-12-05T16:10:00Z","mode":"daily"}
+        store.saved[PREFIX+"receipts/100-2.json"]=second
+        self.assertEqual(archive_receipt_for(store,"100-2"),second)
+        with self.assertRaisesRegex(ValueError,"Missing archive receipt"):archive_receipt_for(store,"101-2")
+        with self.assertRaisesRegex(ValueError,"Invalid archive receipt"):archive_receipt_for(store,"100-1/../x")
