@@ -112,12 +112,26 @@ def prior_claim(row, entries, own_key=None):
     return False
 
 
+def grosvenor_stands_alone(row):
+    """Current-model signals tracked at Grosvenor do not depend on a Bet365 quote.
+
+    Keeper Watch and Bet365-tracked records keep the paired comparison.
+    """
+    return (str(row.get('bookmaker') or '').casefold() == 'grosvenor'
+            and row.get('alert_model') != 'keeper_watch_v1')
+
+
 def checked_alert_prices(row, offers, now, sources):
     reason, comparison = alert_price_check(row, offers, now)
     if sources is None or reason not in (None, 'better_bookmaker_price_available'):
         return reason, comparison, []
     display = paired_prices(row, offers, now, sources)
     if not display:
+        if reason is None and grosvenor_stands_alone(row):
+            # The locked Grosvenor price is still offered and no verified Bet365
+            # quote exists for this contract. Send it alone; the message states
+            # that Bet365 could not be verified.
+            return None, comparison, []
         return reason or 'awaiting_fresh_bet365_grosvenor_pair', comparison, []
     # The locked paper price is still offered. A better current quote leads
     # the comparison without changing that record or issuing a second pick.

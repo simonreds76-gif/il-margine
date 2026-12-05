@@ -7,7 +7,7 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from goalkeeper_alert_prices import paired_prices, format_prices
@@ -189,10 +189,17 @@ class AlertPair(unittest.TestCase):
     def test_prepare_can_retry_a_missing_pair_without_duplicate(self):
         alerts = script('goalkeeper-saves-alerts')
         state = {}
-        self.assertEqual(alerts.claim([self.row],state,'1',self.now,[self.row],({}, {}, {})), 0)
+        # Keeper Watch still requires the pair; current Grosvenor signals no longer do.
+        watch = {**self.row, 'alert_model':'keeper_watch_v1', 'signal_id':'keeper_watch_v1:123',
+                 'selection_policy':'keeper_watch_v1', 'paper_stake':.5, 'actual_stake':0,
+                 'settlement_policy':'grosvenor_full90_scope_agreement_v1', 'lineup_status':'predicted_starter',
+                 'goalkeeper':'Keeper B', 'identity_basis':'same_fixture_lineup_side'}
+        self.assertEqual(alerts.claim([watch],state,'1',self.now,[watch],({}, {}, {})), 0)
         self.assertFalse(state['signals'])
-        self.assertEqual(alerts.claim([self.row],state,'2',self.now,[self.row],self.sources), 1)
-        self.assertEqual(alerts.claim([self.row],state,'3',self.now,[self.row],self.sources), 0)
+        self.assertEqual(state['preparation_checks']['keeper_watch']['suppressed'],
+                         {'awaiting_fresh_bet365_grosvenor_pair':1})
+        self.assertEqual(alerts.claim([watch],state,'2',self.now,[watch],self.sources), 1)
+        self.assertEqual(alerts.claim([watch],state,'3',self.now,[watch],self.sources), 0)
 
     def test_new_verified_higher_price_leads_and_paper_record_stays_locked(self):
         alerts = script('goalkeeper-saves-alerts')
@@ -215,10 +222,8 @@ class AlertPair(unittest.TestCase):
         self.assertIn('fair 2.20',text)
         self.assertNotIn('<b>',text)
 
-    def test_send_time_loss_releases_unattempted_claim_only(self):
-        alerts = script('goalkeeper-saves-alerts')
-        state = {}
-        alerts.claim([self.row],state,'run:1',self.now,[self.row],self.sources)
+    def send(self, alerts, state, offers, post):
+        """Run the real --send entry point against a temporary state and board."""
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             path = folder/'state.json'
@@ -227,15 +232,67 @@ class AlertPair(unittest.TestCase):
             with board.open('w',newline='',encoding='utf8') as f:
                 writer=csv.DictWriter(f,self.row)
                 writer.writeheader()
-                writer.writerow(self.row)
+                writer.writerows(offers)
             env=dict(GITHUB_RUN_ID='run',GITHUB_RUN_ATTEMPT='1',OPS_ALERT_TELEGRAM_BOT_TOKEN='test',
                      OPS_ALERT_TELEGRAM_CHAT_ID='test')
-            with patch.dict(os.environ,env), patch.object(sys,'argv',['alerts','--send','--state',str(path),'--candidates',str(board)]), patch.object(alerts,'datetime') as clock, patch.object(alerts.requests,'post') as post:
+            with patch.dict(os.environ,env), patch.object(sys,'argv',['alerts','--send','--state',str(path),'--candidates',str(board)]), patch.object(alerts,'datetime') as clock, patch.object(alerts.requests,'post',post):
                 clock.now.return_value=self.now
                 clock.fromisoformat=datetime.fromisoformat
                 alerts.main()
-                post.assert_not_called()
-            persisted = json.loads(path.read_text(encoding='utf8'))
-            self.assertFalse(persisted['signals'])
-            self.assertEqual(persisted['last_deferred_before_send']['reason'], 'awaiting_fresh_bet365_grosvenor_pair')
-            self.assertEqual(alerts.claim([self.row],persisted,'new:1',self.now,[self.row],self.sources),1)
+            return json.loads(path.read_text(encoding='utf8'))
+
+    def test_send_time_loss_releases_unattempted_claim_only(self):
+        alerts = script('goalkeeper-saves-alerts')
+        state = {}
+        alerts.claim([self.row],state,'run:1',self.now,[self.row],self.sources)
+        post = Mock()
+        # The recorded Grosvenor quote itself is no longer on the board.
+        persisted = self.send(alerts, state, [], post)
+        post.assert_not_called()
+        self.assertFalse(persisted['signals'])
+        self.assertEqual(persisted['last_deferred_before_send']['reason'], 'current_quote_unavailable')
+        self.assertEqual(alerts.claim([self.row],persisted,'new:1',self.now,[self.row],self.sources),1)
+
+    def test_grosvenor_signal_stands_alone_when_bet365_has_no_verified_price(self):
+        alerts = script('goalkeeper-saves-alerts')
+        reason, comparison, display = alerts.checked_alert_prices(self.row,[self.row],self.now,({}, {}, {}))
+        self.assertIsNone(reason)
+        self.assertEqual(display, [])
+        self.assertEqual([(q['bookmaker'],q['odds']) for q in comparison], [('Grosvenor',2.35)])
+
+    def test_keeper_watch_and_bet365_records_still_wait_for_the_pair(self):
+        alerts = script('goalkeeper-saves-alerts')
+        watch = {**self.row,'alert_model':'keeper_watch_v1','goalkeeper':'Keeper B',
+                 'identity_basis':'same_fixture_lineup_side'}
+        named = {**self.row,'bookmaker':'Bet365','goalkeeper':'Keeper B','contract_scope':'named_player',
+                 'identity_basis':''}
+        with patch('goalkeeper_quote_integrity.MOVIODDS_GK_HOLD',False):
+            for row in (watch, named):
+                reason, _, display = alerts.checked_alert_prices(row,[row],self.now,({}, {}, {}))
+                self.assertEqual(reason, 'awaiting_fresh_bet365_grosvenor_pair', row['bookmaker'])
+                self.assertEqual(display, [])
+
+    def test_claim_without_bet365_is_not_suppressed(self):
+        alerts = script('goalkeeper-saves-alerts')
+        state = {}
+        self.assertEqual(alerts.claim([self.row],state,'run:1',self.now,[self.row],({}, {}, {})),1)
+        self.assertEqual(state['preparation_checks']['current']['suppressed'], {})
+        self.assertNotIn('display_prices', state['signals']['abc']['signal'])
+
+    def test_send_without_bet365_delivers_grosvenor_price_and_says_so(self):
+        alerts = script('goalkeeper-saves-alerts')
+        state = {}
+        alerts.claim([self.row],state,'run:1',self.now,[self.row],({}, {}, {}))
+        post = Mock()
+        post.return_value.ok = True
+        post.return_value.json.return_value = {'ok':True,'result':{'message_id':77}}
+        persisted = self.send(alerts, state, [self.row], post)
+        post.assert_called_once()
+        text = post.call_args.kwargs['json']['text']
+        self.assertIn('Away goalkeeper - Over 2.5 saves', text)
+        self.assertIn('Grosvenor recorded odds: <b>2.35</b>', text)
+        self.assertIn('Only verified price: Grosvenor 2.35', text)
+        self.assertIn('Bet365: no verified price for this keeper and line.', text)
+        self.assertEqual(persisted['signals']['abc']['status'], 'sent')
+        self.assertEqual(persisted['signals']['abc']['message_id'], 77)
+        self.assertNotIn('last_deferred_before_send', persisted)
