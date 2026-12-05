@@ -15,6 +15,10 @@ on:
         description: Stop when the shared hourly allowance falls to this many
         type: string
         default: '45'
+      daily_budget:
+        description: Most requests all of today's runs together may spend
+        type: string
+        default: '250'
       leagues:
         description: Leagues to read (space separated)
         type: string
@@ -54,10 +58,11 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests }}
           RESERVE: ${{ inputs.reserve }}
           LEAGUES: ${{ inputs.leagues }}
+          DAILY_BUDGET: ${{ inputs.daily_budget }}
         run: |
           read -r -a leagues <<< "$LEAGUES"
           python scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
-            --max-requests "$MAX_REQUESTS" --reserve "$RESERVE" --league "${leagues[@]}"
+            --max-requests "$MAX_REQUESTS" --reserve "$RESERVE" --daily-budget "$DAILY_BUDGET" --league "${leagues[@]}"
       - name: Save the private copy
         working-directory: archive-copy
         run: |

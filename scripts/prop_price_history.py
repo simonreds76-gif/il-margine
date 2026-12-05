@@ -55,14 +55,21 @@ def write(path, value):
         handle.write(data)
 
 
-def download(get, out, leagues, books, start, now, max_requests=60, reserve=45):
+def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, daily_budget=250):
+    """The provider shows only its hourly allowance, so the day's total spent here is counted in a small ledger."""
     wanted = [name.strip() for name in books.split(",") if name.strip()]
     report = {"requests": 0, "matches_saved": 0, "matches_listed": 0, "stopped": "finished", "allowance_left": None}
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+    ledger_path = out / "_usage.json"
+    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
+    day = now.strftime("%Y-%m-%d")
+    spent_before = int(ledger["days"].get(day, 0))
 
     def ask(path, **params):
         if report["requests"] >= max_requests:
             raise Stop("cap")
+        if spent_before + report["requests"] >= daily_budget:
+            raise Stop("daily budget")
         report["requests"] += 1
         status, body, remaining = get(path, **params)
         report["allowance_left"] = remaining
@@ -113,6 +120,14 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45):
                         write(path, saved)
     except Stop as reason:
         report["stopped"] = str(reason)
+    finally:
+        if report["requests"]:
+            ledger["days"][day] = spent_before + report["requests"]
+            ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"],
+                                                 "allowance_left": report["allowance_left"], "stopped": report["stopped"]}])[-400:]
+            out.mkdir(parents=True, exist_ok=True)
+            ledger_path.write_text(json.dumps(ledger, sort_keys=True, indent=1) + "\n")
+    report["spent_today"] = spent_before + report["requests"]
     return report
 
 
@@ -136,6 +151,7 @@ def main():
     parser.add_argument("--start", default="2025-12")
     parser.add_argument("--max-requests", type=int, default=60)
     parser.add_argument("--reserve", type=int, default=45)
+    parser.add_argument("--daily-budget", type=int, default=250)
     parser.add_argument("--league", nargs="+", default=list(LEAGUES))
     args = parser.parse_args()
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()
@@ -143,7 +159,7 @@ def main():
         sys.exit("No Odds-API.io key in the environment")
     try:
         report = download(provider(key), args.out, args.league, args.books, args.start, datetime.now(timezone.utc),
-                          args.max_requests, args.reserve)
+                          args.max_requests, args.reserve, args.daily_budget)
     except requests.RequestException as problem:
         sys.exit(f"The download failed: {type(problem).__name__}")
     held = sum(len(read(path)["events"]) for path in args.out.glob("*/*.json.gz"))
