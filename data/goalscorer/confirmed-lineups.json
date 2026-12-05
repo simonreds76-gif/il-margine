@@ -1321,13 +1321,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "David De Gea",
+        "Víctor Valdepeñas",
+        "Radu Drăguşin",
+        "Luca Ranieri",
+        "Álex Jiménez",
+        "Marco Brescianini",
+        "Cher Ndour",
+        "Nicolò Fagioli",
+        "Alieu Njie",
+        "Mateo Pellegrino",
+        "Franco Mastantuono"
+      ],
+      "away_players": [
+        "Elia Caprile",
+        "Adam Obert",
+        "Zé Pedro",
+        "Juan Rodríguez",
+        "Nicola Grandu",
+        "Alessandro Deiola",
+        "Alessandro Romano",
+        "Michel Adopo",
+        "Alieu Fadera",
+        "Paul Mendy",
+        "Daniel Maldini"
+      ],
+      "home_starters": [
+        {
+          "name": "David De Gea",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Víctor Valdepeñas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "40b7b81957995578c6c09fed"
+        },
+        {
+          "name": "Radu Drăguşin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c490625157abee12ec34ab96"
+        },
+        {
+          "name": "Luca Ranieri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1c3e32e852acea088e2a0259"
+        },
+        {
+          "name": "Álex Jiménez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3053663a3ec926b6b9572547"
+        },
+        {
+          "name": "Marco Brescianini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "65838e13ad5ed964e439af32"
+        },
+        {
+          "name": "Cher Ndour",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a42c669f2153907fc00674e"
+        },
+        {
+          "name": "Nicolò Fagioli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ab7e837b43080c869c934133"
+        },
+        {
+          "name": "Alieu Njie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3bd5a33751ad80641f50d2cf"
+        },
+        {
+          "name": "Mateo Pellegrino",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7472f91addd2de500501815e"
+        },
+        {
+          "name": "Franco Mastantuono",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5d5fbe73b6c3fa1ad32db0d9"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Elia Caprile",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adam Obert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "802eb7f96c6894886cb702a4"
+        },
+        {
+          "name": "Zé Pedro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "07381e14e28575bee25bd0d5"
+        },
+        {
+          "name": "Juan Rodríguez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0accba992e6630d9775ac288"
+        },
+        {
+          "name": "Nicola Grandu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "538a50491e96f920f9a00d22"
+        },
+        {
+          "name": "Alessandro Deiola",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42a85ccaa8fe6b2a0bad1d11"
+        },
+        {
+          "name": "Alessandro Romano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3a47924b5bdf4141c404dc38"
+        },
+        {
+          "name": "Michel Adopo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e596d8e0f2ba71f79a3b3540"
+        },
+        {
+          "name": "Alieu Fadera",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec5ac66cc97f2804e48c2ff6"
+        },
+        {
+          "name": "Paul Mendy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c227c1c6a4a9b9ddd743c7c2"
+        },
+        {
+          "name": "Daniel Maldini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1a5f071b6b7a7a06a15c8ab0"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-c7a99b2cfebf9fde3240f533",
@@ -1335,8 +1579,10 @@
       "kickoff_utc": "2026-12-07T19:45:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Cagliari",
-      "observed_at": "2026-12-04T00:48:35.742748+00:00",
-      "changed_at": "2026-12-04T00:48:35.742748+00:00"
+      "observed_at": "2026-12-05T20:24:00.413580+00:00",
+      "changed_at": "2026-12-05T20:24:00.413580+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
