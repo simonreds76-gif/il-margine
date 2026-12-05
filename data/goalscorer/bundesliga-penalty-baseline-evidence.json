@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T07:10:36Z",
+  "generated_at": "2026-12-05T17:32:59Z",
   "league": "bundesliga",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
     {
       "team": "Borussia Mönchengladbach",
@@ -35,6 +35,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-11-29"
+    },
+    {
+      "team": "Hamburg SV",
+      "team_key": "hamburg sv",
+      "player_name": "Fabio Vieira",
+      "player_key": "fabio vieira",
+      "observed_player_penalties": 2,
+      "observed_team_penalties": 2,
+      "observed_share": 1.0,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
     },
     {
       "team": "Paderborn",
