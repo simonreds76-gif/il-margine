@@ -86,3 +86,13 @@ class CalendarTests(unittest.TestCase):
         proc=subprocess.CompletedProcess([],1,'','a private message with no error class\n'+step)
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(hosted.child_failure('Lineup',proc),'Lineup failed (exit 1): goalscorer-fetch-lineups.py stopped without an error class')
+
+    def test_a_feed_hold_is_reported_with_its_own_fixed_reason(self):
+        step="subprocess.CalledProcessError: Command '['/usr/bin/python', '/home/runner/work/x/scripts/fotmob-fetch-lineups.py', '--league-id', '87']' returned non-zero exit status 1."
+        proc=subprocess.CompletedProcess([],1,'',"soccer_data_feed.Pending: Daily free allowance reserved; retained for next UTC day\nTraceback (most recent call last):\n"+step)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(hosted.child_failure('Lineup',proc),
+                             'Lineup failed (exit 1): Pending (Daily free allowance reserved; retained for next UTC day) in fotmob-fetch-lineups.py')
+        proc=subprocess.CompletedProcess([],1,'',"soccer_data_feed.Pending: https://private.example/path?key=abc\n"+step)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(hosted.child_failure('Lineup',proc),'Lineup failed (exit 1): Pending in fotmob-fetch-lineups.py')
