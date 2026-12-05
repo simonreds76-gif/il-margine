@@ -308,11 +308,12 @@
     "15551638985651898206": "2026-12-05",
     "13993721679955809348": "2026-12-05",
     "16706026333847480638": "2026-12-04",
+    "13470078437937626917": "2026-12-05",
     "9693718297918631018": "2026-12-04",
     "386222588551964097": "2026-12-04"
   },
-  "updated_at": "2026-12-05T12:53:59.158101+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-05T13:24:47.244444+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -14574,11 +14575,11 @@
       },
       "date": "2026-12-04",
       "report_key": "13470078437937626917",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-04T00:47:46.468736+00:00",
       "pending_since": "2026-12-04T00:47:46.468736+00:00",
-      "last_attempt": "2026-12-05T11:54:45.344842+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-05T13:24:47.244444+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -14596,8 +14597,10 @@
           "scored"
         ]
       ],
-      "reason": "No verified final shot map",
-      "next_attempt": "2026-12-05T12:54:45.344842+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "verified_at": "2026-12-05T13:24:47.244444+00:00",
+      "penalty_count": 2
     },
     "9693718297918631018": {
       "league": "bundesliga",
@@ -14942,7 +14945,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T13:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15926,7 +15929,7 @@
     },
     "20261129": {
       "ok": true,
-      "checked_at": "2026-12-05T07:09:28.192495+00:00",
+      "checked_at": "2026-12-05T13:24:47.244444+00:00",
       "expected": 20,
       "match_ids": [
         "5749760",
@@ -16001,7 +16004,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T12:53:59.158101+00:00",
+      "checked_at": "2026-12-05T13:24:47.244444+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16013,7 +16016,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T12:53:59.158101+00:00",
+      "checked_at": "2026-12-05T13:24:47.244444+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16048,8 +16051,8 @@
   "coverage": {
     "expected": 336,
     "linked_duplicate_ids": 3,
-    "verified": 310,
-    "pending": 26,
+    "verified": 311,
+    "pending": 25,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
