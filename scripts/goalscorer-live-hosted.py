@@ -90,16 +90,26 @@ def run_cmd(args: list[str]) -> subprocess.CompletedProcess[str]:
 def child_failure(stage: str, result: subprocess.CompletedProcess[str]) -> str:
     # Reports can be visible outside the team. Use only the planner's safe
     # diagnostic or the class of the exception, never arbitrary child output.
+    # A failed pipeline step adds the name of its script (public in this
+    # repository) so an intermittent failure can be traced to one step.
     detail = "no diagnostic returned"
+    step = ""
     for line in reversed((result.stderr or "").splitlines()):
         line = line.strip()
         if re.fullmatch(r"calendar [0-9]{8} failed \([A-Za-z_0-9]{1,50}, attempt [123]\)", line):
             detail = line
             break
-        exception = re.match(r"^([A-Za-z]{1,45}(?:Error|Exception|Timeout)):", line)
-        if exception:
-            detail = exception.group(1)
-            break
+        exception = re.match(r"^(?:[A-Za-z_][A-Za-z_0-9]{0,40}\.){0,6}([A-Za-z]{1,45}(?:Error|Exception|Timeout)):", line)
+        if not exception:
+            continue
+        if exception.group(1) == "CalledProcessError" and not step:
+            script = re.search(r"[/\\]scripts[/\\]([A-Za-z0-9_-]{1,60}\.py)'", line)
+            if script:
+                step = script.group(1)
+                detail = f"{step} stopped without an error class"
+                continue
+        detail = f"{exception.group(1)} in {step}" if step else exception.group(1)
+        break
     message = f"{stage} failed (exit {result.returncode}): {detail}"
     print(message, file=sys.stderr, flush=True)
     return message
