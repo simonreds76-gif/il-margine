@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Joan García",
-        "Anthony Gordon",
-        "Gerard Martín",
+        "Eric García",
         "Pau Cubarsí",
+        "Gerard Martín",
         "João Cancelo",
-        "Rodri",
-        "Fermín López",
         "Pedri",
+        "Fermín López",
+        "Rodri",
+        "Karim Adeyemi",
         "Raphinha",
-        "Gabriel Jesus",
-        "Karim Adeyemi"
+        "Anthony Gordon"
       ],
       "away_players": [
         "Ionuț Radu",
-        "Marcos Alonso",
-        "Yoel Lago",
-        "Sebastián Cáceres",
-        "Javi Galán",
         "Javi Rodríguez",
+        "Yoel Lago",
+        "Marcos Alonso",
+        "Javier Rueda",
+        "Ilaix Moriba",
         "Aleix Febas",
-        "Hugo Burcio",
-        "Williot Swedberg",
-        "Ferrán Jutglà",
-        "Jones El-Abdellaoui"
+        "Sergio Carreira",
+        "Couhaib Driouech",
+        "Pablo Durán",
+        "Hugo Álvarez"
       ],
       "home_starters": [
         {
@@ -41,24 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Anthony Gordon",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "2671e3e47842a85a9b5b99d8"
-        },
-        {
-          "name": "Gerard Martín",
+          "name": "Eric García",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5a2b327ee19c975f2e35ec27"
+          "lineup_player_key": "88eb961beddfc131295f7c37"
         },
         {
           "name": "Pau Cubarsí",
@@ -71,6 +61,16 @@
           "lineup_player_key": "0663bb1a2a44fbe59bc8f255"
         },
         {
+          "name": "Gerard Martín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a2b327ee19c975f2e35ec27"
+        },
+        {
           "name": "João Cancelo",
           "line_index": -1,
           "line_size": 0,
@@ -79,26 +79,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "4e9b8533b8a6a392a129e47f"
-        },
-        {
-          "name": "Rodri",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "2a24715846114a748aecaf2f"
-        },
-        {
-          "name": "Fermín López",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9f3027bea81892d389723b7c"
         },
         {
           "name": "Pedri",
@@ -111,24 +91,24 @@
           "lineup_player_key": "d1a92bc08f261f943409789a"
         },
         {
-          "name": "Raphinha",
+          "name": "Fermín López",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "69f4d47ca1e45e555c921b90"
+          "lineup_player_key": "9f3027bea81892d389723b7c"
         },
         {
-          "name": "Gabriel Jesus",
+          "name": "Rodri",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "be5cbeb845bcd1a83faf88ef"
+          "lineup_player_key": "2a24715846114a748aecaf2f"
         },
         {
           "name": "Karim Adeyemi",
@@ -139,6 +119,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "a76faaa776c4c4431508a0cd"
+        },
+        {
+          "name": "Raphinha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f4d47ca1e45e555c921b90"
+        },
+        {
+          "name": "Anthony Gordon",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2671e3e47842a85a9b5b99d8"
         }
       ],
       "away_starters": [
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Marcos Alonso",
+          "name": "Javi Rodríguez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "316efe0a3cdc030d02a29b32"
+          "lineup_player_key": "ca2f54643d103e742187ac4a"
         },
         {
           "name": "Yoel Lago",
@@ -172,34 +172,34 @@
           "lineup_player_key": "ae12b202b32dcaee71b79f6d"
         },
         {
-          "name": "Sebastián Cáceres",
+          "name": "Marcos Alonso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "da00e2a3bd948dc69ce9c4a0"
+          "lineup_player_key": "316efe0a3cdc030d02a29b32"
         },
         {
-          "name": "Javi Galán",
+          "name": "Javier Rueda",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f50407b534cf4c05e7805c0d"
+          "lineup_player_key": "f00b15a4da47acc3d786a97b"
         },
         {
-          "name": "Javi Rodríguez",
+          "name": "Ilaix Moriba",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ca2f54643d103e742187ac4a"
+          "lineup_player_key": "0d9fc1dd1bfd5ab72c74cd04"
         },
         {
           "name": "Aleix Febas",
@@ -212,44 +212,44 @@
           "lineup_player_key": "0cc1a81f3c06189fa988a0bb"
         },
         {
-          "name": "Hugo Burcio",
+          "name": "Sergio Carreira",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f0776abb8b3de2a95e1ca3f2"
+          "lineup_player_key": "5c4d5532e47c9d6801cc1c79"
         },
         {
-          "name": "Williot Swedberg",
+          "name": "Couhaib Driouech",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fbcb5e4e60d775a081226495"
+          "lineup_player_key": "e51675b08cd0d9f7090d3932"
         },
         {
-          "name": "Ferrán Jutglà",
+          "name": "Pablo Durán",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "775f7241a919bb0d53ec7401"
+          "lineup_player_key": "68ea51908b00addcc53d8475"
         },
         {
-          "name": "Jones El-Abdellaoui",
+          "name": "Hugo Álvarez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "49fcc83b1bae934479bfb399"
+          "lineup_player_key": "55f18f94b3191a78f9906631"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-05T20:00:00+00:00",
       "home_team": "Barcelona",
       "away_team": "Celta Vigo",
-      "observed_at": "2026-12-04T10:24:54.579558+00:00",
-      "changed_at": "2026-12-04T10:24:54.579558+00:00",
+      "observed_at": "2026-12-05T18:57:21.863646+00:00",
+      "changed_at": "2026-12-05T18:57:21.863646+00:00",
       "home_formation": "",
       "away_formation": ""
     },
