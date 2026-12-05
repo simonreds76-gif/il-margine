@@ -22,8 +22,9 @@ class Summary(unittest.TestCase):
         self.assertEqual(probe.summarise({"id": 1}), {})
 
     def test_uk_books_are_chosen_from_the_providers_own_list(self):
-        names = ["Bet365", "Paddy Power", "DraftKings", "William Hill", "Stake", "Sky Bet", "Kambi"]
+        names = ["Bet365", "Bet365 BR", "Paddy Power", "DraftKings", "William Hill", "Stake", "Sky Bet", "Kambi"]
         self.assertEqual(probe.uk_books(names), ["Bet365", "Paddy Power", "William Hill", "Sky Bet", "Kambi"])
+        self.assertEqual(probe.uk_books(names, paid=False), ["Paddy Power", "William Hill", "Sky Bet", "Kambi"])
 
 
 if __name__ == "__main__":

@@ -14,13 +14,17 @@ import requests
 
 BASE = "https://api.odds-api.io/v3"
 LEAGUE = "england-premier-league"
-UK = ("bet365", "paddy power", "william hill", "sky bet", "skybet", "betfair", "ladbrokes", "coral", "unibet",
-      "betvictor", "bet victor", "betway", "888sport", "boylesports", "betfred", "betmgm", "kambi", "pinnacle")
+UK = ("paddy power", "william hill", "sky bet", "skybet", "betfair sportsbook", "betfair exchange", "ladbrokes", "coral",
+      "unibet", "unibet uk", "betvictor", "betway", "888sport", "boylesports", "betfred", "betmgm uk", "kambi", "pinnacle",
+      "bet365")
+FREE_PAIR = "Paddy Power,Kambi"   # the two books our free plan is set to
 PLAYER_WORDS = ("player", "goalscorer", "scorer", "props", "to be booked", "carded", "assist", "saves")
 
 
-def uk_books(names):
-    return [name for name in names if any(word in str(name).lower() for word in UK)]
+def uk_books(names, paid=True):
+    """Exact UK-facing names from the provider's list; Bet365 is left out for a free key."""
+    wanted = [name for name in names if str(name).lower() in UK]
+    return wanted if paid else [name for name in wanted if str(name).lower() != "bet365"]
 
 
 def summarise(event):
@@ -59,7 +63,7 @@ def main():
 
     listed = get("/bookmakers") or []
     names = [row.get("name") if isinstance(row, dict) else row for row in listed]
-    books = uk_books(names)[:30]
+    books = uk_books(names, paid=False)[:30]
     print("bookmakers listed:", len(names), "| UK-facing ones asked for:", ", ".join(map(str, books)))
     now = datetime.now(timezone.utc)
     windows = (("last week", now - timedelta(days=8), now - timedelta(days=2)),
@@ -76,7 +80,11 @@ def main():
         print(label, "match:", event.get("home"), "v", event.get("away"), str(event.get("date"))[:10])
         odds = get("/historical/odds", eventId=event.get("id"), bookmakers=",".join(books))
         if not odds:
+            print(label, "retrying with the plan's own two books")
+            odds = get("/historical/odds", eventId=event.get("id"), bookmakers=FREE_PAIR)
+        if not odds:
             continue
+        print(label, "books with prices:", ", ".join(sorted(odds.get("bookmakers") or {})) or "none")
         for book, row in summarise(odds).items():
             print(label, book, json.dumps(row))
         shown = set()
