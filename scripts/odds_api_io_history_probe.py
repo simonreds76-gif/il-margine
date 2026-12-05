@@ -17,7 +17,7 @@ LEAGUE = "england-premier-league"
 UK = ("paddy power", "william hill", "sky bet", "skybet", "betfair sportsbook", "betfair exchange", "ladbrokes", "coral",
       "unibet", "unibet uk", "betvictor", "betway", "888sport", "boylesports", "betfred", "betmgm uk", "kambi", "pinnacle",
       "bet365")
-FREE_PAIR = "Paddy Power,Kambi"   # the two books our free plan is set to
+FREE_PAIR = "Paddy Power,Sisal IT"   # the two books our free plan is set to (named by the provider's own refusal)
 PLAYER_WORDS = ("player", "goalscorer", "scorer", "props", "to be booked", "carded", "assist", "saves")
 
 
@@ -78,10 +78,7 @@ def main():
             continue
         event = rows[0]
         print(label, "match:", event.get("home"), "v", event.get("away"), str(event.get("date"))[:10])
-        odds = get("/historical/odds", eventId=event.get("id"), bookmakers=",".join(books))
-        if not odds:
-            print(label, "retrying with the plan's own two books")
-            odds = get("/historical/odds", eventId=event.get("id"), bookmakers=FREE_PAIR)
+        odds = get("/historical/odds", eventId=event.get("id"), bookmakers=FREE_PAIR)
         if not odds:
             continue
         print(label, "books with prices:", ", ".join(sorted(odds.get("bookmakers") or {})) or "none")
