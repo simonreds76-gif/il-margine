@@ -53,7 +53,35 @@ class DailyBoardTests(unittest.TestCase):
             (self.base/name).write_text(json.dumps(payload))
         with (self.base/'goalscorer-live-comparison.csv').open('w',newline='') as handle:
             writer=csv.DictWriter(handle,fieldnames=self.quote);writer.writeheader();writer.writerow(self.quote)
+            writer.writerows(getattr(self,'other_quotes',[]))
         return build_board(self.root,self.now)['fixtures'][0]
+    def test_every_bookmaker_price_is_listed_highest_first(self):
+        self.other_quotes=[dict(self.quote,bookmaker='Paddy Power',odds_decimal=4.5,captured_at='2026-09-08T17:57:00Z'),
+                           dict(self.quote,bookmaker='Grosvenor',odds_decimal=4.2,captured_at='2026-09-08T17:56:00Z')]
+        player=self.board()['teams'][0]['players'][1]
+        self.assertEqual(player['atgPrices'],[
+            dict(bookmaker='Paddy Power',decimal=4.5,capturedAt='2026-09-08T17:57:00Z'),
+            dict(bookmaker='Grosvenor',decimal=4.2,capturedAt='2026-09-08T17:56:00Z'),
+            dict(bookmaker='Bet365',decimal=4,capturedAt='2026-09-08T17:55:00Z')])
+        # The single reference price keeps its meaning: it is the Bet365 quote, not the best of the list.
+        self.assertEqual(player['bookmakerOdds'],4)
+    def test_other_bookmakers_are_listed_when_bet365_has_no_quote(self):
+        self.quote.update(bookmaker='Paddy Power',odds_decimal=5)
+        player=self.board()['teams'][0]['players'][1]
+        self.assertEqual(player['atgPrices'],[dict(bookmaker='Paddy Power',decimal=5,capturedAt='2026-09-08T17:55:00Z')])
+        self.assertIsNone(player['bookmakerOdds'])
+        self.assertEqual(self.board()['teams'][1]['players'][2]['atgPrices'],[])
+    def test_only_the_latest_price_of_each_bookmaker_is_listed(self):
+        self.other_quotes=[dict(self.quote,bookmaker='Paddy Power',odds_decimal=6,captured_at='2026-09-08T17:20:00Z'),
+                           dict(self.quote,bookmaker='Paddy Power',odds_decimal=5,captured_at='2026-09-08T17:58:00Z')]
+        prices=self.board()['teams'][0]['players'][1]['atgPrices']
+        self.assertEqual([p for p in prices if p['bookmaker']=='Paddy Power'],
+                         [dict(bookmaker='Paddy Power',decimal=5,capturedAt='2026-09-08T17:58:00Z')])
+    def test_impossible_or_future_prices_are_never_listed(self):
+        self.other_quotes=[dict(self.quote,bookmaker='Paddy Power',odds_decimal=1,captured_at='2026-09-08T17:57:00Z'),
+                           dict(self.quote,bookmaker='Grosvenor',odds_decimal=9,captured_at='2026-09-08T19:30:00Z')]
+        prices=self.board()['teams'][0]['players'][1]['atgPrices']
+        self.assertEqual([p['bookmaker'] for p in prices],['Bet365'])
     def test_full_xi_missing_odds_and_penalty_handover(self):
         f=self.board();self.assertEqual(sum(len(t['players']) for t in f['teams']),22)
         p=f['teams'][0]['players'][1]
@@ -158,10 +186,14 @@ class DailyBoardTests(unittest.TestCase):
         self.assertFalse(p['priceFresh'])
     def test_persisted_quotes_reject_invalid_future_and_expired_rows(self):
         from fair_odds_board import latest_bookmaker_quotes
-        rows=[dict(self.quote,bookmaker='Other'),dict(self.quote,odds_decimal='NaN'),
+        rows=[dict(self.quote,bookmaker=''),dict(self.quote,odds_decimal='NaN'),
               dict(self.quote,captured_at='2026-09-09T17:55:00Z'),dict(self.quote,match_date='2026-09-01')]
         (self.base/'bet365-latest-quotes.json').write_text(json.dumps({'quotes':rows}))
         self.assertEqual(latest_bookmaker_quotes(self.root,self.now),[])
+        # A valid price is kept whichever bookmaker quoted it, one latest row per bookmaker.
+        rows+=[dict(self.quote,bookmaker='Paddy Power'),self.quote]
+        (self.base/'bet365-latest-quotes.json').write_text(json.dumps({'quotes':rows}))
+        self.assertEqual(sorted(r['bookmaker'] for r in latest_bookmaker_quotes(self.root,self.now)),['Bet365','Paddy Power'])
     def test_api_quote_without_team_matches_player_without_model_history(self):
         from fair_odds_board import latest_bookmaker_quotes
         raw=dict(self.quote,player_team='',player_name='away1',odds_decimal=9)

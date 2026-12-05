@@ -111,10 +111,11 @@ def latest_bookmaker_quotes(root, now):
         date=str(row.get('match_date') or '')[:10]
         capture=instant(row.get('captured_at'))
         odds=number(row.get('odds_decimal'))
-        if norm(row.get('bookmaker'))!='bet365' or not capture or capture>now or not odds or odds<=1: continue
+        book=norm(row.get('bookmaker'))
+        if not book or not capture or capture>now or not odds or odds<=1: continue
         if not (now-timedelta(hours=4)).date().isoformat()<=date<=(now+timedelta(days=4)).date().isoformat(): continue
         if not all(row.get(k) for k in ('home_team','away_team','player_name')): continue
-        key=(date,*(norm(row.get(k)) for k in ('home_team','away_team','player_team','player_name')))
+        key=(book,date,*(norm(row.get(k)) for k in ('home_team','away_team','player_team','player_name')))
         if key not in latest or capture>instant(latest[key]['captured_at']):
             latest[key]={k:row.get(k,'') for k in fields}
     return [latest[k] for k in sorted(latest)]
@@ -138,18 +139,20 @@ def build_board(root=ROOT, now=None):
         forecasts={}
         for r in forecast_payload.get('players',[]):
             forecasts[price_key(r)]=r
+        # The latest real quote of every bookmaker, kept apart: {bookmaker: {price key: row}}.
         quotes={}
+        def keep(r):
+            book=norm(r.get('bookmaker'))
+            if not book: return
+            held=quotes.setdefault(book,{})
+            key=price_key(r)
+            if (r.get('captured_at') or '')>(held.get(key,{}).get('captured_at') or ''): held[key]=r
         try:
             with (out/'goalscorer-live-comparison.csv').open(encoding='utf-8-sig',newline='') as handle:
-                for r in csv.DictReader(handle):
-                    if norm(r.get('bookmaker'))!='bet365': continue
-                    key=price_key(r)
-                    if (r.get('captured_at') or '')>(quotes.get(key,{}).get('captured_at') or ''): quotes[key]=r
+                for r in csv.DictReader(handle): keep(r)
         except OSError: pass
         # A real quote is still useful when model identity/history is missing.
-        for r in raw_quotes:
-            key=price_key(r)
-            if (r.get('captured_at') or '')>(quotes.get(key,{}).get('captured_at') or ''): quotes[key]=r
+        for r in raw_quotes: keep(r)
         hierarchy=read_json(root/'data/goalscorer'/f'{league}-penalty-takers.json')
         hierarchy={norm(k):v for k,v in hierarchy.items() if isinstance(v,dict)}
         for f in lineup_payload.get('fixtures',[]):
@@ -160,15 +163,29 @@ def build_board(root=ROOT, now=None):
             fixture_prefix=price_key(f)[:3]
             roster=[(name,f.get(side+'_team','')) for side in ('home','away') for name in f.get(side+'_players',[])]
             names=[name for name,_ in roster]
-            fixture_quotes=dict(quotes)
-            for key,row in quotes.items():
-                if key[:3]!=fixture_prefix or key[3]: continue
-                matched=best_name_match(row.get('canonical_player_name') or row.get('player_name',''),names)
-                owners=[team for name,team in roster if matched and norm(name)==norm(matched)]
-                if len(owners)!=1: continue
-                resolved=(*fixture_prefix,norm(team_key(owners[0])),norm(matched))
-                if (row.get('captured_at') or '')>(fixture_quotes.get(resolved,{}).get('captured_at') or ''):
-                    fixture_quotes[resolved]=row
+            fixture_quotes={}
+            for book,held in quotes.items():
+                # Only this fixture's rows, grouped by club so each starter is matched within one squad.
+                by_team={}
+                for key,row in held.items():
+                    if key[:3]==fixture_prefix and key[3]: by_team.setdefault(key[:-1],{})[key[-1]]=row
+                for key,row in held.items():
+                    if key[:3]!=fixture_prefix or key[3]: continue
+                    matched=best_name_match(row.get('canonical_player_name') or row.get('player_name',''),names)
+                    owners=[team for name,team in roster if matched and norm(name)==norm(matched)]
+                    if len(owners)!=1: continue
+                    squad=by_team.setdefault((*fixture_prefix,norm(team_key(owners[0]))),{})
+                    if (row.get('captured_at') or '')>(squad.get(norm(matched),{}).get('captured_at') or ''):
+                        squad[norm(matched)]=row
+                fixture_quotes[book]=by_team
+            def quoted(book,key,name):
+                same_team=fixture_quotes.get(book,{}).get(key[:-1],{})
+                quote=same_team.get(key[-1],{})
+                if not quote:
+                    # Use the same ambiguity-rejecting name matcher as the model.
+                    match=best_name_match(name,[v.get('canonical_player_name') or v.get('player_name','') for v in same_team.values()])
+                    quote=next((v for v in same_team.values() if match and match==(v.get('canonical_player_name') or v.get('player_name'))),{})
+                return quote
             teams=[]
             for side in ('home','away'):
                 team=f.get(side+'_team','')
@@ -186,12 +203,15 @@ def build_board(root=ROOT, now=None):
                         matched_model=best_name_match(name,[v.get('player_name','') for v in team_models], minimum_score=94)
                         matches=[v for v in team_models if matched_model and v.get('player_name')==matched_model]
                         model=matches[0] if len(matches)==1 else {}
-                    quote=fixture_quotes.get(key,{})
-                    if not quote:
-                        same_team={k[-1]:v for k,v in fixture_quotes.items() if k[:-1]==key[:-1]}
-                        # Use the same ambiguity-rejecting name matcher as the model.
-                        match=best_name_match(name,[v.get('canonical_player_name') or v.get('player_name','') for v in same_team.values()])
-                        quote=next((v for v in same_team.values() if match and match==(v.get('canonical_player_name') or v.get('player_name'))),{})
+                    quote=quoted('bet365',key,name)
+                    # Every bookmaker's latest pre-kickoff price for this starter, highest first.
+                    listed=[]
+                    for book in fixture_quotes:
+                        offer=quoted(book,key,name)
+                        price=number(offer.get('odds_decimal'));seen=instant(offer.get('captured_at'))
+                        if price is not None and price>1 and seen and seen<=now and seen<kickoff:
+                            listed.append(dict(bookmaker=str(offer.get('bookmaker') or '').strip(),decimal=price,capturedAt=offer.get('captured_at')))
+                    listed.sort(key=lambda offer:(-offer['decimal'],offer['bookmaker']))
                     p=number(model.get('probability'))
                     valid=model.get('lineup_fingerprint')==fingerprint(f) and model.get('allocation_status') in {'confirmed_roster','expected_roster','estimated_roster'} and model.get('method') in {'model','fallback'}
                     limited=bool(model.get('limited_data') or model.get('context_only_prior') or model.get('method')=='fallback')
@@ -212,7 +232,7 @@ def build_board(root=ROOT, now=None):
                         role=e.get('role_group') or '',lineIndex=e.get('line_index'),positionId=e.get('position_id'),
                         photoUrl=f"https://images.fotmob.com/image_resources/playerimages/{e['player_id']}.png" if str(e.get('player_id','')).isdigit() else None,
                         modelProbability=p,fairOdds=round(1/p,2) if p else None,bookmakerOdds=odds,
-                        priceCapturedAt=quote.get('captured_at') or None,priceFresh=fresh,
+                        priceCapturedAt=quote.get('captured_at') or None,priceFresh=fresh,atgPrices=listed,
                         gapPp=round(100*(p-1/odds),2) if p and odds and fresh and kickoff>now and not limited else None,
                         modelEvPct=round(100*(p*odds-1),2) if p and odds and fresh and kickoff>now and not limited else None,
                         expectedMinutes=number(model.get('expected_minutes')),penaltyActive=active,
@@ -281,7 +301,8 @@ def record_daily_board(payload, root=ROOT):
 def write_board(output=None, record=True):
     output=output or ROOT/'public/fair-odds-lab/daily-board.json'
     now=datetime.now(timezone.utc)
-    quotes=latest_bookmaker_quotes(ROOT,now)
+    # The persisted file stays what its name says. Other bookmakers are read from the live comparison each run.
+    quotes=[q for q in latest_bookmaker_quotes(ROOT,now) if norm(q.get('bookmaker'))=='bet365']
     (ROOT/'data/goalscorer/bet365-latest-quotes.json').write_text(
         json.dumps(dict(schemaVersion=1,quotes=quotes),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     payload=build_board(now=now)
@@ -292,6 +313,7 @@ def write_board(output=None, record=True):
     for f in payload['fixtures']:
         players=[p for t in f['teams'] for p in t['players']]
         priced=sum(p['bookmakerOdds'] is not None for p in players)
-        print(f"  Bet365 coverage: {f['date']} {f['teams'][0]['name']} vs {f['teams'][1]['name']}: {priced}/{len(players)} players")
+        listed=sum(bool(p['atgPrices']) for p in players)
+        print(f"  Bet365 coverage: {f['date']} {f['teams'][0]['name']} vs {f['teams'][1]['name']}: {priced}/{len(players)} players; any bookmaker: {listed}/{len(players)}")
 
 if __name__=='__main__': write_board()
