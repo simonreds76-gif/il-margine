@@ -329,14 +329,9 @@
     "7486532891652876695": "2026-12-05",
     "7556298283396391727": "2026-12-05"
   },
-  "updated_at": "2026-12-05T19:54:25.136013+00:00",
-  "checked_this_run": 4,
-  "errors": [
-    {
-      "match_id": "17054559586989525523",
-      "reason": "Ambiguous stoppage-time event"
-    }
-  ],
+  "updated_at": "2026-12-05T20:23:41.615404+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -15013,7 +15008,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T20:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15141,7 +15136,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T20:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16167,7 +16162,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-12-05T17:26:13.550220+00:00",
+      "checked_at": "2026-12-05T20:23:41.615404+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -16214,7 +16209,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T19:54:25.136013+00:00",
+      "checked_at": "2026-12-05T20:23:41.615404+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16226,7 +16221,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T19:54:25.136013+00:00",
+      "checked_at": "2026-12-05T20:23:41.615404+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
