@@ -2,6 +2,15 @@ name: Odds-API.io history probe
 run-name: Odds-API.io history probe
 on:
   workflow_dispatch:
+    inputs:
+      books:
+        description: The two bookmakers to read (exact names, comma separated)
+        type: string
+        default: 'Paddy Power,Sisal IT'
+      reselect:
+        description: Type yes to replace the plan's chosen bookmakers with the two above first
+        type: string
+        default: 'no'
 permissions:
   contents: read
 jobs:
@@ -24,4 +33,6 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
+          BOOKS: ${{ inputs.books }}
+          RESELECT: ${{ inputs.reselect }}
         run: python scripts/odds_api_io_history_probe.py

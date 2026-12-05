@@ -27,5 +27,34 @@ class Summary(unittest.TestCase):
         self.assertEqual(probe.uk_books(names, paid=False), ["Paddy Power", "William Hill", "Sky Bet", "Kambi"])
 
 
+class Reselect(unittest.TestCase):
+    def test_the_old_pair_is_cleared_before_the_new_pair_is_chosen(self):
+        calls = []
+
+        def put(path, **params):
+            calls.append((path, params))
+            return 200, {}
+
+        chosen = probe.reselect(put, lambda: ["Paddy Power", "Ladbrokes"], "Paddy Power,Ladbrokes")
+        self.assertEqual(calls, [("/bookmakers/selected/clear", {}),
+                                 ("/bookmakers/selected/select", {"bookmakers": "Paddy Power,Ladbrokes"})])
+        self.assertEqual(chosen, ["Paddy Power", "Ladbrokes"])
+
+    def test_a_refused_clear_stops_before_anything_is_chosen(self):
+        calls = []
+
+        def put(path, **params):
+            calls.append(path)
+            return 429, {"timeRemaining": 3600}
+
+        with self.assertRaisesRegex(ValueError, "3600"):
+            probe.reselect(put, lambda: [], "Paddy Power,Ladbrokes")
+        self.assertEqual(calls, ["/bookmakers/selected/clear"])
+
+    def test_a_selection_that_did_not_take_is_reported_as_a_failure(self):
+        with self.assertRaisesRegex(ValueError, "did not take"):
+            probe.reselect(lambda path, **params: (200, {}), lambda: ["Paddy Power", "Sisal IT"], "Paddy Power,Ladbrokes")
+
+
 if __name__ == "__main__":
     unittest.main()
