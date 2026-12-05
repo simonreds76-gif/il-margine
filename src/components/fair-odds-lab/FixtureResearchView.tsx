@@ -154,6 +154,18 @@ export default function FixtureResearchView({ data, initialSide, initialPlayer, 
     setChosenScope(next === data.scope ? null : next);
     address(url => { if (next === data.scope) url.searchParams.delete("competition"); else url.searchParams.set("competition", next); });
   }
+  // A link that names a player opens on that player's stats, not on the line-up above them:
+  // the sheet on a phone, the profile scrolled into view on a wider screen.
+  const arrivedOnPlayer = useRef(initialIndex(data.teams[initialSide], initialPlayer) >= 0);
+  useEffect(() => {
+    if (!arrivedOnPlayer.current) return;
+    if (window.matchMedia("(max-width: 760px)").matches) { setSheet(true); return; }
+    const frame = requestAnimationFrame(() => {
+      (panel.current?.closest("section") ?? panel.current)?.scrollIntoView({block:"start"});
+      panel.current?.focus({preventScroll:true});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   useEffect(() => {
     const restore = () => { const url = new URL(window.location.href); const s = url.searchParams.get("side") === "1" ? 1 : 0;
       setSide(s); setIndex(initialIndex(data.teams[s],url.searchParams.get("player"))); setCompare(""); setSheet(false);

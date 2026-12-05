@@ -35,7 +35,7 @@ export function LabHitsSection({ highlights, record, publishedAt }: { highlights
         {h.superSubWin && <small className="lh-sub">Bet365 Super Sub: {h.superSubReplacement} scored after replacing {h.player}, who did not score.</small>}
       </>;
       return <li key={h.id}>{h.href
-        ? <Link prefetch={false} className="lh-row" href={h.href} title={`${h.team ?? "Club"} penalty takers`}>{row}</Link>
+        ? <Link prefetch={false} className="lh-row" href={h.href} title={`${h.player}: shots, goals and match log`}>{row}</Link>
         : <div className="lh-row">{row}</div>}
     </li>; })}</ol> : <p className="lh-rec">No settled winning call is in the current settlement publication.</p>}
     <p className="lh-rec">{record

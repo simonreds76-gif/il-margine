@@ -7,6 +7,7 @@ import { ClubCrest } from "./ClubCrest";
 import { ScorerPriceBadge } from "./ScorerPriceBadge";
 import type { ScorerProfile } from "./scorer-comparison";
 import { pitchRows } from "./pitch-layout";
+import { pitchLabels } from "./pitch-names";
 import styles from "./tactical-pitch.module.css";
 
 export type PitchPlayer = ScorerProfile & {
@@ -31,9 +32,10 @@ export function PitchKey() {
   </ul>;
 }
 
-function shortName(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return parts.length < 2 ? name : parts.slice(parts.length > 2 && /^(?:de|van|di|von|da|le|del)$/i.test(parts.at(-2)!) ? -2 : -1).join(" ");
+/** The label drawn under each shirt. One rule for the whole XI; the full name stays on the control and its tooltip. */
+function labelsFor(team: PitchSide) {
+  const labels = pitchLabels(team.players.map(p => p.name));
+  return new Map(team.players.map((p, i) => [p.name, labels[i]]));
 }
 
 function FieldLines() {
@@ -68,11 +70,11 @@ function TeamCaption({team,side}: {team:PitchSide;side:number}) {
   </header>;
 }
 
-function PlayerToken({player:p,short}: {player:PitchPlayer;short:boolean}) {
+function PlayerToken({player:p,label}: {player:PitchPlayer;label:string}) {
   return <><span className={styles.token}>{p.image ? <Image unoptimized src={p.image} width={48} height={48} alt=""/> :
     <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="m13 7 4-2q3 4 6 0l4 2 8 6-5 7-4-3v17H14V17l-4 3-5-7Z"/></svg>}
     {p.number != null && p.number!=="" && <i>{p.number}</i>}</span>
-    <span className={styles.name}>{short ? shortName(p.name) : p.name}</span></>;
+    <span className={styles.name}>{label}</span></>;
 }
 
 /** Only an exact identity match against the published guide earns a mark. P = first choice; P2/P3 = highest listed taker starting. */
@@ -86,8 +88,8 @@ function PenaltyBadge({ player }: { player: PitchPlayer }) {
 
 type Choose = { selected?: string; onPlayer?: (name: string) => void };
 
-function PitchPlayerCell({ player: p, short, selected, onPlayer }: { player: PitchPlayer; short: boolean } & Choose) {
-  const content = <PlayerToken player={p} short={short}/>;
+function PitchPlayerCell({ player: p, label: shown, selected, onPlayer }: { player: PitchPlayer; label: string } & Choose) {
+  const content = <PlayerToken player={p} label={shown}/>;
   const label = [p.name, p.role].filter(Boolean).join(" · ");
   return <ScorerPriceBadge player={p}>
     <div className={styles.playerActions}>{onPlayer ? <button type="button" className={styles.marker} data-selected={selected===p.name} aria-pressed={selected===p.name}
@@ -111,6 +113,7 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
       <div aria-hidden="true" className={styles.touchlines}><div/><i/><div/></div>
       {teams.map((team,side)=>{
         const counts=[1,...team.formation!.split("-").map(Number)];
+        const labels=labelsFor(team);
         return team.players.map(p=>{
           const line=p.row!+1;
           const depth=5.5 + 38.5*line/(counts.length-1);
@@ -120,7 +123,7 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
           const style={"--depth":(side===0?depth:100-depth)+"%","--width":w+"%","--phone-width":(100-w)+"%"} as CSSProperties;
           const chosen=selected?.side===side && selected.name===p.name;
           return <div key={side+p.name} className={styles.placed} data-side={side} style={style} data-selected={chosen}>
-            <PitchPlayerCell player={p} short selected={chosen ? p.name : undefined} onPlayer={name=>onPlayer(side,name)}/>
+            <PitchPlayerCell player={p} label={labels.get(p.name) ?? p.name} selected={chosen ? p.name : undefined} onPlayer={name=>onPlayer(side,name)}/>
           </div>;
         });
       })}
@@ -132,6 +135,7 @@ export function TacticalPitch({team, side, selected, onPlayer, compact = false,u
   team:PitchSide; side:number; compact?:boolean; unplacedLabel?:string;
 } & Choose) {
   const { layout, rows, unknown } = pitchRows(team.formation, team.players);
+  const labels = labelsFor(team);
   const note = layout === "positioned" ? null : layout === "lines" ? "Formation lines as reported. Side-to-side order is not positional." :
     unplacedLabel ?? "Formation not reported. Players are grouped by their listed position.";
   return <article data-side={side} className={styles.board} data-compact={compact} aria-label={team.name+" lineup"}>
@@ -142,13 +146,13 @@ export function TacticalPitch({team, side, selected, onPlayer, compact = false,u
         <FieldLines/>
         {rows.map((row,i) => <ul key={i} className={styles.row} aria-label={row.label || undefined}>
           {row.players.map(p => <li key={p.name} className={styles.pinSingle}>
-            <PitchPlayerCell player={p} short={row.players.length > 3} selected={selected} onPlayer={onPlayer}/>
+            <PitchPlayerCell player={p} label={labels.get(p.name) ?? p.name} selected={selected} onPlayer={onPlayer}/>
           </li>)}</ul>)}
       </div>}
       {unknown.length > 0 && <div className={styles.unplaced} data-pitch="unplaced">
         <p className={styles.missing}>Position not reported</p>
         <ul className={styles.list}>{unknown.map(p => <li key={p.name} className={styles.pinSingle}>
-          <PitchPlayerCell player={p} short={false} selected={selected} onPlayer={onPlayer}/></li>)}</ul>
+          <PitchPlayerCell player={p} label={labels.get(p.name) ?? p.name} selected={selected} onPlayer={onPlayer}/></li>)}</ul>
       </div>}
     </>}
   </article>;
