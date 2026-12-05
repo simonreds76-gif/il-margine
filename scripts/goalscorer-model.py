@@ -322,6 +322,17 @@ TEAM_ALIASES = {
     "stade brest 29": "brest",
     "paris saint germain": "paris saint germain",
     "paris saint-germain": "paris saint germain",
+    # Club names as spelled by the hosted line-up feed (wired in December 2026).
+    "bayer 04 leverkusen": "bayer leverkusen",
+    "1 fc union berlin": "union berlin",
+    "1 fsv mainz 05": "mainz 05",
+    "fc schalke 04": "schalke 04",
+    "sv werder bremen": "werder bremen",
+    "rc lens": "lens",
+    "stade brestois": "brest",
+    "hull city": "hull",
+    "coventry city": "coventry",
+    "racing de santander": "racing santander",
 }
 
 
