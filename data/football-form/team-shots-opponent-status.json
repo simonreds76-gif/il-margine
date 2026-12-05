@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T01:23:37Z",
+  "generated_at": "2026-12-05T17:19:34Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -7,9 +7,9 @@
   "promotion_gate": "BLOCKED",
   "live_routing": false,
   "prospective": {
-    "signals": 183,
+    "signals": 192,
     "settled": 161,
-    "pending": 21,
+    "pending": 30,
     "pnl_units": -18.851,
     "roi": -0.11708695652173913,
     "void": 1,
@@ -19,76 +19,61 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 1048,
-    "scored_fixtures": 25,
-    "explanation": "524 fresh paired contracts; 1048 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=2536. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 990,
+    "scored_fixtures": 22,
+    "explanation": "495 fresh paired contracts; 990 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: outside_capture_window=168, stale_price=1620. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
   "settled_this_run": 0,
   "result_source": {
     "bundesliga": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 99,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 7,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-04",
-      "snapshot_path": "data/results-snapshot/2026-12-04.json"
+      "snapshot_date": "2026-12-05",
+      "snapshot_path": "data/results-snapshot/2026-12-05.json"
     },
     "epl": {
       "football_data_latest": "2026-12-03",
-      "lag_days": 1,
+      "lag_days": 2,
       "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 3,
+      "api_football_requests_used": 2,
       "api_football_requests_remaining_after_league": 5,
       "api_football_error": null,
-      "api_football_max_requests": 8,
-      "snapshot_date": "2026-12-04",
-      "snapshot_path": "data/results-snapshot/2026-12-04.json"
+      "api_football_max_requests": 7,
+      "snapshot_date": "2026-12-05",
+      "snapshot_path": "data/results-snapshot/2026-12-05.json"
     },
     "la-liga": {
       "football_data_latest": "2026-12-02",
-      "lag_days": 2,
+      "lag_days": 3,
       "football_data_count": 141,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 3,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 2,
       "api_football_error": null,
       "api_football_max_requests": 5,
-      "snapshot_date": "2026-12-04",
-      "snapshot_path": "data/results-snapshot/2026-12-04.json"
+      "snapshot_date": "2026-12-05",
+      "snapshot_path": "data/results-snapshot/2026-12-05.json"
     },
     "ligue-1": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 108,
-      "fotmob_count": 0,
-      "fotmob_latest": null,
-      "api_football_count": 0,
-      "api_football_latest": null,
-      "api_football_requests_used": 1,
-      "api_football_requests_remaining_after_league": 2,
-      "api_football_error": null,
-      "api_football_max_requests": 3,
-      "snapshot_date": "2026-12-04",
-      "snapshot_path": "data/results-snapshot/2026-12-04.json"
-    },
-    "serie-a": {
-      "football_data_latest": "2026-11-30",
-      "lag_days": 4,
-      "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
@@ -97,8 +82,23 @@
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
       "api_football_max_requests": 2,
-      "snapshot_date": "2026-12-04",
-      "snapshot_path": "data/results-snapshot/2026-12-04.json"
+      "snapshot_date": "2026-12-05",
+      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+    },
+    "serie-a": {
+      "football_data_latest": "2026-11-30",
+      "lag_days": 5,
+      "football_data_count": 130,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "api_football_count": 0,
+      "api_football_latest": null,
+      "api_football_requests_used": 0,
+      "api_football_requests_remaining_after_league": 0,
+      "api_football_error": null,
+      "api_football_max_requests": 10,
+      "snapshot_date": "2026-12-05",
+      "snapshot_path": "data/results-snapshot/2026-12-05.json"
     }
   },
   "review_policy": "Review after 150 settled fixtures and at least 8 weeks; require positive ROI, at least 70% true closing coverage, positive mean CLV and calibration review. Manual promotion only.",
@@ -124,10 +124,10 @@
       "roi": -0.20823076923076922
     },
     "repaired_inputs": {
-      "signals": 58,
+      "signals": 67,
       "settled": 37,
       "void": 0,
-      "pending": 21,
+      "pending": 30,
       "wins": 20,
       "losses": 17,
       "pnl_units": -0.06099999999999972,
@@ -139,13 +139,13 @@
   "age_days": 83,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-05T01:23:37.941812+00:00",
-    "base_sha256": "581e2d223fa6e6aa3e8124482df8689b94633cf846fb8eba7d8aa05bb48941d9",
+    "generated_at": "2026-12-05T17:19:34.815837+00:00",
+    "base_sha256": "44e92b364273612045e7afd738d393cb9bbbaa68609b401a08be22aecd36384d",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-    "source_rows": 44394,
-    "prediction_rows": 44388,
-    "latest_result_date": "2026-12-03",
-    "recent_missing_xg_team_rows": 312,
+    "source_rows": 44408,
+    "prediction_rows": 44402,
+    "latest_result_date": "2026-12-05",
+    "recent_missing_xg_team_rows": 326,
     "applied_corrections": [
       {
         "fixture": [
@@ -187,7 +187,7 @@
         "reason": "awarded_match_missing_counts_not_zero"
       }
     ],
-    "check_observed_at": "2026-12-04T17:04:17.236768+00:00",
+    "check_observed_at": "2026-12-05T17:17:10.129657+00:00",
     "blocked_leagues": {},
     "missing_completed": [],
     "historical_records_changed": false,
