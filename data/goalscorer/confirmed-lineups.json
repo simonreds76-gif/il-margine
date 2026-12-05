@@ -6,27 +6,27 @@
       "away_status": "Expected XI",
       "home_players": [
         "Vanja Milinković-Savić",
-        "Mathías Olivera",
-        "Amir Rrahmani",
-        "Sam Beukema",
         "Giovanni Di Lorenzo",
+        "Sam Beukema",
+        "Amir Rrahmani",
+        "Leonardo Spinazzola",
+        "Matteo Politano",
         "Billy Gilmour",
         "Scott McTominay",
-        "Frank Anguissa",
         "Noa Lang",
         "Rasmus Højlund",
-        "Matteo Politano"
+        "Lorenzo Lucca"
       ],
       "away_players": [
         "Wladimiro Falcone",
-        "Antonino Gallo",
+        "Ali Dembélé",
         "Jamil Siebert",
         "Kialonda Gaspar",
-        "Ali Dembélé",
+        "Antonino Gallo",
+        "Medon Berisha",
         "Lassana Coulibaly",
-        "Youssef Maleh",
         "Oumar Ngom",
-        "Amar Fatah",
+        "Joël Monteiro",
         "Willem Geubbels",
         "Konan N'Dri"
       ],
@@ -41,24 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Mathías Olivera",
+          "name": "Giovanni Di Lorenzo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d3c5ae93e1b44c7fd3c98704"
-        },
-        {
-          "name": "Amir Rrahmani",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "21e5e549d30fd286fd5271c5"
+          "lineup_player_key": "4074c188802d83253356989b"
         },
         {
           "name": "Sam Beukema",
@@ -71,14 +61,34 @@
           "lineup_player_key": "54c7b8b1a2964229a3b5f258"
         },
         {
-          "name": "Giovanni Di Lorenzo",
+          "name": "Amir Rrahmani",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "4074c188802d83253356989b"
+          "lineup_player_key": "21e5e549d30fd286fd5271c5"
+        },
+        {
+          "name": "Leonardo Spinazzola",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4f474069530fb3b2e83b05ba"
+        },
+        {
+          "name": "Matteo Politano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "38d2582bfec72947b3d7af75"
         },
         {
           "name": "Billy Gilmour",
@@ -101,16 +111,6 @@
           "lineup_player_key": "282e2385f51654683a8a6c85"
         },
         {
-          "name": "Frank Anguissa",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "43209e07ee6c0a6fdb0ca386"
-        },
-        {
           "name": "Noa Lang",
           "line_index": -1,
           "line_size": 0,
@@ -131,14 +131,14 @@
           "lineup_player_key": "b20388ec8a58dc6daaa98593"
         },
         {
-          "name": "Matteo Politano",
+          "name": "Lorenzo Lucca",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "38d2582bfec72947b3d7af75"
+          "lineup_player_key": "2a622c16fa32f12d331ac95d"
         }
       ],
       "away_starters": [
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Antonino Gallo",
+          "name": "Ali Dembélé",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6e15025e29c89d0d04b5f2ac"
+          "lineup_player_key": "89be98036af55722799d052b"
         },
         {
           "name": "Jamil Siebert",
@@ -182,14 +182,24 @@
           "lineup_player_key": "754c4561f27346fdc330d744"
         },
         {
-          "name": "Ali Dembélé",
+          "name": "Antonino Gallo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "89be98036af55722799d052b"
+          "lineup_player_key": "6e15025e29c89d0d04b5f2ac"
+        },
+        {
+          "name": "Medon Berisha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "004f0507c5bb6c6e558f7e6d"
         },
         {
           "name": "Lassana Coulibaly",
@@ -202,16 +212,6 @@
           "lineup_player_key": "7dcab352abab543f729726e1"
         },
         {
-          "name": "Youssef Maleh",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c3fcc5120d6e71afbf950990"
-        },
-        {
           "name": "Oumar Ngom",
           "line_index": -1,
           "line_size": 0,
@@ -222,14 +222,14 @@
           "lineup_player_key": "53b7e62bbfc89b029a7a304b"
         },
         {
-          "name": "Amar Fatah",
+          "name": "Joël Monteiro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "26b76a3131f1fcf50d384524"
+          "lineup_player_key": "16c38a75b4448fe38692b598"
         },
         {
           "name": "Willem Geubbels",
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-05T19:45:00+00:00",
       "home_team": "Napoli",
       "away_team": "Lecce",
-      "observed_at": "2026-12-05T15:54:28.808285+00:00",
-      "changed_at": "2026-12-05T15:54:28.808285+00:00",
+      "observed_at": "2026-12-05T18:46:40.512155+00:00",
+      "changed_at": "2026-12-05T18:46:40.512155+00:00",
       "home_formation": "",
       "away_formation": ""
     },
