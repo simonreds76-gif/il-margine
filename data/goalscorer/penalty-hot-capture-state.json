@@ -311,11 +311,13 @@
     "13470078437937626917": "2026-12-05",
     "9693718297918631018": "2026-12-04",
     "386222588551964097": "2026-12-04",
+    "9248186593237024011": "2026-12-05",
     "1476602256552003573": "2026-12-05",
-    "8598829522757233436": "2026-12-05"
+    "8598829522757233436": "2026-12-05",
+    "7414053000931576574": "2026-12-05"
   },
-  "updated_at": "2026-12-05T15:54:14.628295+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-05T16:23:58.493909+00:00",
+  "checked_this_run": 2,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -14688,15 +14690,23 @@
         "status": {
           "utcTime": "2026-12-05T14:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-05",
       "report_key": "9248186593237024011",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T16:23:58.493909+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-05T16:23:58.493909+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "16234921593969377862": {
       "league": "serie-a",
@@ -14876,8 +14886,8 @@
           "name": "Coventry City"
         },
         "status": {
-          "utcTime": "2026-12-05T15:00Z",
-          "started": true,
+          "utcTime": "2026-12-05T16:35Z",
+          "started": false,
           "finished": false,
           "cancelled": false
         }
@@ -14886,7 +14896,9 @@
       "report_key": "10112913333197061590",
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T16:23:58.493909+00:00",
+      "reason": "fixture_changed",
+      "next_attempt": ""
     },
     "4942240866079889051": {
       "league": "epl",
@@ -15120,15 +15132,23 @@
         "status": {
           "utcTime": "2026-12-05T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-05",
       "report_key": "7414053000931576574",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T16:23:58.493909+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-05T16:23:58.493909+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "11296913753928422601": {
       "league": "bundesliga",
@@ -15223,7 +15243,7 @@
         },
         "status": {
           "utcTime": "2026-12-05T16:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -15899,7 +15919,7 @@
     },
     "20261127": {
       "ok": true,
-      "checked_at": "2026-12-05T12:53:59.158101+00:00",
+      "checked_at": "2026-12-05T16:23:58.493909+00:00",
       "expected": 5,
       "match_ids": [
         "5749769",
@@ -16022,7 +16042,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T15:54:14.628295+00:00",
+      "checked_at": "2026-12-05T16:23:58.493909+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16034,7 +16054,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T15:54:14.628295+00:00",
+      "checked_at": "2026-12-05T16:23:58.493909+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16069,8 +16089,8 @@
   "coverage": {
     "expected": 336,
     "linked_duplicate_ids": 3,
-    "verified": 313,
-    "pending": 23,
+    "verified": 315,
+    "pending": 21,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
