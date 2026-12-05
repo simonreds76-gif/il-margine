@@ -323,16 +323,12 @@
     "11296913753928422601": "2026-12-05",
     "6223444193697097088": "2026-12-05"
   },
-  "updated_at": "2026-12-05T18:24:39.261488+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-05T18:46:27.588937+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "7556298283396391727",
-      "reason": "Final shot coverage unavailable"
-    },
-    {
-      "match_id": "17054559586989525523",
-      "reason": "Ambiguous stoppage-time event"
+      "match_id": "10112913333197061590",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
     }
   ],
   "fixtures": {
@@ -14928,7 +14924,7 @@
         "status": {
           "utcTime": "2026-12-05T16:35Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -14937,8 +14933,20 @@
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T16:23:58.493909+00:00",
-      "reason": "fixture_changed",
-      "next_attempt": ""
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-05T19:46:27.588937+00:00",
+      "last_attempt": "2026-12-05T18:46:27.588937+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "jack rudoni",
+          53,
+          0,
+          "scored"
+        ]
+      ]
     },
     "4942240866079889051": {
       "league": "epl",
@@ -16155,7 +16163,7 @@
     },
     "20261203": {
       "ok": true,
-      "checked_at": "2026-12-05T15:25:10.728818+00:00",
+      "checked_at": "2026-12-05T18:46:27.588937+00:00",
       "expected": 1,
       "match_ids": [
         "14727416392349377086"
@@ -16164,7 +16172,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T18:24:39.261488+00:00",
+      "checked_at": "2026-12-05T18:46:27.588937+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16176,7 +16184,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T18:24:39.261488+00:00",
+      "checked_at": "2026-12-05T18:46:27.588937+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
