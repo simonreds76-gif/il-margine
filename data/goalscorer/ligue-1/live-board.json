@@ -1,24 +1,24 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T16:15:51Z",
+  "generated_at": "2026-12-05T16:25:07Z",
   "league": "ligue-1",
-  "row_count": 367,
+  "row_count": 375,
   "stats": {
     "team_context_sha256": "c7395732bb19a4163d82aaf4608e7e814724be69daa14e3c0b09969906dd5ca2",
     "historical_rows": 26834,
-    "odds_rows": 453,
-    "matched_rows": 367,
+    "odds_rows": 461,
+    "matched_rows": 375,
     "missing_player_history": 125,
     "missing_team_mapping": 0,
     "fallback_rows": 2,
-    "qualified_rows": 50,
+    "qualified_rows": 52,
     "roster_resolved_rows": 0,
     "high_confidence_rows": 0,
-    "medium_confidence_rows": 191,
-    "low_confidence_rows": 176,
+    "medium_confidence_rows": 198,
+    "low_confidence_rows": 177,
     "public_high_signals": 0,
-    "public_caveat_signals": 45,
-    "shadow_track_rows": 45,
+    "public_caveat_signals": 47,
+    "shadow_track_rows": 47,
     "penalty_transfer_rows": 8,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
@@ -29,11 +29,11 @@
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
-    "expected_starter_rows": 232,
+    "expected_starter_rows": 240,
     "expected_bench_rows": 0,
     "expected_out_rows": 0,
     "not_in_squad_rows": 135,
-    "avg_ev": -0.5421872997275201
+    "avg_ev": -0.5358263626666663
   },
   "fixtures": [
     {
@@ -3143,8 +3143,8 @@
   ],
   "rows": [
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3245,8 +3245,110 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 0,
+      "player_id": "10342",
+      "player_name": "Louis Mafouta",
+      "canonical_player_name": "Louis Mafouta",
+      "player_team": "Le Mans",
+      "opponent": "Paris FC",
+      "position": "FW",
+      "position_group": "FW",
+      "odds_decimal": 3.1,
+      "implied_prob": 0.322581,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.546117,
+      "model_fair_odds_atgs": 1.8311,
+      "model_lambda": 0.7899,
+      "team_expected_npxg": 1.1441,
+      "team_share": 0.6213,
+      "non_pen_lambda": 0.7109,
+      "base_non_pen_lambda": 0.7109,
+      "penalty_lambda": 0.079,
+      "base_model_lambda": 0.7899,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.1,
+      "penalty_dependent": 0,
+      "penalty_share": 0.7668,
+      "baseline_penalty_share": 1.0,
+      "baseline_penalty_sample": 0.69,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 1.0,
+      "career_team_penalties": 1.0,
+      "career_penalty_share": 1.0,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 1,
+      "penalty_role": "primary",
+      "penalty_share_prior": 0.74,
+      "penalty_share_prior_weight": 6.0,
+      "penalty_hierarchy_boost_xg": 0.0466,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Louis Mafouta",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 85.7,
+      "usual_position": "FW",
+      "usual_position_score": 5,
+      "usual_position_share_10": 1.0,
+      "usual_position_matches_10": 8,
+      "today_position_group": "FW",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -5,
+      "position_upgrade": 0,
+      "expected_minutes": 85.7,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 5.456,
+      "recent_np_goals_8": 3.0,
+      "recent_npxg_per90_8": 0.72,
+      "finishing_luck_8": -2.456,
+      "last_fixture_avg_xga_3": 1.4579,
+      "next_opponent_xga": 1.191,
+      "fixture_swing_3": 0.8169,
+      "attack_factor": 1.0862,
+      "opp_factor": 0.9401,
+      "ev": 0.692961,
+      "edge_pct": 69.296,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 682.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "surface_with_caveat",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "shadow_track",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3347,8 +3449,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3449,8 +3551,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3551,8 +3653,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3653,8 +3755,110 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "3772",
+      "player_name": "Maxime Lopez",
+      "canonical_player_name": "Maxime Lopez",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "DMC",
+      "position_group": "DMC",
+      "odds_decimal": 7.5,
+      "implied_prob": 0.133333,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.181258,
+      "model_fair_odds_atgs": 5.517,
+      "model_lambda": 0.2,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.0998,
+      "non_pen_lambda": 0.2,
+      "base_non_pen_lambda": 0.2,
+      "penalty_lambda": 0.0,
+      "base_model_lambda": 0.2,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.0,
+      "penalty_dependent": 0,
+      "penalty_share": 0.0,
+      "baseline_penalty_share": 0.0,
+      "baseline_penalty_sample": 3.87,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 0.0,
+      "career_team_penalties": 8.0,
+      "career_penalty_share": 0.0,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 0,
+      "penalty_role": "none",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Maxime López",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 78.0,
+      "usual_position": "DMC",
+      "usual_position_score": 2,
+      "usual_position_share_10": 0.8571,
+      "usual_position_matches_10": 7,
+      "today_position_group": "MID",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -2,
+      "position_upgrade": 0,
+      "expected_minutes": 78.0,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 1.2009,
+      "recent_np_goals_8": 2.0,
+      "recent_npxg_per90_8": 0.1648,
+      "finishing_luck_8": 0.7991,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": 0.359438,
+      "edge_pct": 35.944,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 2628.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "surface_with_caveat",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "shadow_track",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3755,8 +3959,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3857,8 +4061,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3959,8 +4163,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4061,8 +4265,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4163,8 +4367,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4265,8 +4469,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4367,8 +4571,110 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "10815",
+      "player_name": "Lassine Sinayoko",
+      "canonical_player_name": "Lassine Sinayoko",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "FW",
+      "position_group": "FW",
+      "odds_decimal": 1.78,
+      "implied_prob": 0.561798,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.561028,
+      "model_fair_odds_atgs": 1.7824,
+      "model_lambda": 0.8233,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.3409,
+      "non_pen_lambda": 0.6834,
+      "base_non_pen_lambda": 0.6834,
+      "penalty_lambda": 0.1399,
+      "base_model_lambda": 0.8233,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.1699,
+      "penalty_dependent": 0,
+      "penalty_share": 0.8279,
+      "baseline_penalty_share": 0.9917,
+      "baseline_penalty_sample": 3.22,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 8.0,
+      "career_team_penalties": 13.0,
+      "career_penalty_share": 0.6154,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 1,
+      "penalty_role": "primary",
+      "penalty_share_prior": 0.74,
+      "penalty_share_prior_weight": 6.0,
+      "penalty_hierarchy_boost_xg": 0.0256,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Lassine Sinayoko",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 88.4,
+      "usual_position": "FW",
+      "usual_position_score": 5,
+      "usual_position_share_10": 0.8,
+      "usual_position_matches_10": 10,
+      "today_position_group": "FW",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -5,
+      "position_upgrade": 0,
+      "expected_minutes": 88.4,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 3.1216,
+      "recent_np_goals_8": 3.0,
+      "recent_npxg_per90_8": 0.3985,
+      "finishing_luck_8": -0.1216,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": -0.00137,
+      "edge_pct": -0.137,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 5821.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "monitor",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4469,8 +4775,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4571,8 +4877,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4673,8 +4979,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4775,8 +5081,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4877,8 +5183,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -4979,8 +5285,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5081,8 +5387,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5183,8 +5489,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5285,8 +5591,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5387,8 +5693,212 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "10620",
+      "player_name": "Luca Koleosho",
+      "canonical_player_name": "Luca Koleosho",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "AML",
+      "position_group": "AML",
+      "odds_decimal": 2.9,
+      "implied_prob": 0.344828,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.217497,
+      "model_fair_odds_atgs": 4.5978,
+      "model_lambda": 0.2453,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.1223,
+      "non_pen_lambda": 0.2453,
+      "base_non_pen_lambda": 0.2453,
+      "penalty_lambda": 0.0,
+      "base_model_lambda": 0.2453,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.0,
+      "penalty_dependent": 0,
+      "penalty_share": 0.0,
+      "baseline_penalty_share": 0.0,
+      "baseline_penalty_sample": 2.5,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 0.0,
+      "career_team_penalties": 4.0,
+      "career_penalty_share": 0.0,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 0,
+      "penalty_role": "none",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Luca Koleosho",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 78.0,
+      "usual_position": "AML",
+      "usual_position_score": 4,
+      "usual_position_share_10": 0.875,
+      "usual_position_matches_10": 8,
+      "today_position_group": "FW",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -4,
+      "position_upgrade": 0,
+      "expected_minutes": 78.0,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 1.3797,
+      "recent_np_goals_8": 1.0,
+      "recent_npxg_per90_8": 0.227,
+      "finishing_luck_8": -0.3797,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": -0.369259,
+      "edge_pct": -36.926,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 1043.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "monitor",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "9656",
+      "player_name": "Ilan Kebbal",
+      "canonical_player_name": "Ilan Kebbal",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "AMR",
+      "position_group": "AMR",
+      "odds_decimal": 3.05,
+      "implied_prob": 0.327869,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.206695,
+      "model_fair_odds_atgs": 4.838,
+      "model_lambda": 0.2315,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.0991,
+      "non_pen_lambda": 0.1987,
+      "base_non_pen_lambda": 0.1987,
+      "penalty_lambda": 0.0328,
+      "base_model_lambda": 0.2315,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.1418,
+      "penalty_dependent": 0,
+      "penalty_share": 0.2204,
+      "baseline_penalty_share": 0.2204,
+      "baseline_penalty_sample": 3.71,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 4.0,
+      "career_team_penalties": 8.0,
+      "career_penalty_share": 0.5,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 1,
+      "penalty_role": "secondary",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0095,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Ilan Kebbal",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 78.0,
+      "usual_position": "AMR",
+      "usual_position_score": 4,
+      "usual_position_share_10": 0.7778,
+      "usual_position_matches_10": 9,
+      "today_position_group": "MID",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -4,
+      "position_upgrade": 0,
+      "expected_minutes": 78.0,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 1.8134,
+      "recent_np_goals_8": 1.0,
+      "recent_npxg_per90_8": 0.2538,
+      "finishing_luck_8": -0.8134,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": -0.36958,
+      "edge_pct": -36.958,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 2890.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "monitor",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5489,8 +5999,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5591,8 +6101,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5693,8 +6203,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5795,8 +6305,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5897,8 +6407,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -5999,8 +6509,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6101,8 +6611,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6203,8 +6713,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6305,8 +6815,110 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "10347",
+      "player_name": "Pablo Pagis",
+      "canonical_player_name": "Pablo Pagis",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "AMC",
+      "position_group": "AMC",
+      "odds_decimal": 2.6,
+      "implied_prob": 0.384615,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.180518,
+      "model_fair_odds_atgs": 5.5396,
+      "model_lambda": 0.1991,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.0882,
+      "non_pen_lambda": 0.1768,
+      "base_non_pen_lambda": 0.1768,
+      "penalty_lambda": 0.0223,
+      "base_model_lambda": 0.1991,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.1119,
+      "penalty_dependent": 0,
+      "penalty_share": 0.1495,
+      "baseline_penalty_share": 0.1495,
+      "baseline_penalty_sample": 4.37,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 2.0,
+      "career_team_penalties": 9.0,
+      "career_penalty_share": 0.2222,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 1,
+      "penalty_role": "tertiary",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0057,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Pablo Pagis",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 78.0,
+      "usual_position": "AMC",
+      "usual_position_score": 4,
+      "usual_position_share_10": 1.0,
+      "usual_position_matches_10": 9,
+      "today_position_group": "FW",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -4,
+      "position_upgrade": 0,
+      "expected_minutes": 78.0,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 0.9528,
+      "recent_np_goals_8": 1.0,
+      "recent_npxg_per90_8": 0.1408,
+      "finishing_luck_8": 0.0472,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": -0.530652,
+      "edge_pct": -53.065,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 2583.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "monitor",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6407,8 +7019,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6509,8 +7121,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6611,8 +7223,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6713,8 +7325,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6815,8 +7427,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -6917,8 +7529,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7019,8 +7631,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7121,8 +7733,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7223,8 +7835,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7325,8 +7937,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7427,8 +8039,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7529,8 +8141,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7631,8 +8243,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7733,8 +8345,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7835,8 +8447,110 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 1,
+      "player_id": "5619",
+      "player_name": "Pierre Lees Melou",
+      "canonical_player_name": "Pierre Lees Melou",
+      "player_team": "Paris FC",
+      "opponent": "Le Mans FC",
+      "position": "DMC",
+      "position_group": "DMC",
+      "odds_decimal": 4.1,
+      "implied_prob": 0.243902,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.060548,
+      "model_fair_odds_atgs": 16.5159,
+      "model_lambda": 0.0625,
+      "team_expected_npxg": 2.0046,
+      "team_share": 0.0312,
+      "non_pen_lambda": 0.0625,
+      "base_non_pen_lambda": 0.0625,
+      "penalty_lambda": 0.0,
+      "base_model_lambda": 0.0625,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.0,
+      "penalty_dependent": 0,
+      "penalty_share": 0.0,
+      "baseline_penalty_share": 0.0,
+      "baseline_penalty_sample": 3.24,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 0.0,
+      "career_team_penalties": 10.0,
+      "career_penalty_share": 0.0,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 0,
+      "penalty_role": "none",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Pierre Lees Melou",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 88.6,
+      "usual_position": "DMC",
+      "usual_position_score": 2,
+      "usual_position_share_10": 0.8,
+      "usual_position_matches_10": 10,
+      "today_position_group": "MID",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -2,
+      "position_upgrade": 0,
+      "expected_minutes": 88.6,
+      "recent_matches_8": 8,
+      "recent_npxg_8": 0.228,
+      "recent_np_goals_8": 0.0,
+      "recent_npxg_per90_8": 0.029,
+      "finishing_luck_8": -0.228,
+      "last_fixture_avg_xga_3": 1.6223,
+      "next_opponent_xga": 1.968,
+      "fixture_swing_3": 1.2131,
+      "attack_factor": 1.2272,
+      "opp_factor": 1.25,
+      "ev": -0.751754,
+      "edge_pct": -75.175,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 4754.0,
+      "signal_confidence": "medium",
+      "legacy_public_action": "monitor",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_resolver,expected_xi,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -7937,8 +8651,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8039,8 +8753,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8141,8 +8855,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8243,8 +8957,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8345,8 +9059,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8447,8 +9161,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8549,8 +9263,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8651,8 +9365,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8753,8 +9467,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8769,8 +9483,8 @@
       "opponent": "Paris FC",
       "position": "DC",
       "position_group": "DC",
-      "odds_decimal": 14.0,
-      "implied_prob": 0.071429,
+      "odds_decimal": 15.0,
+      "implied_prob": 0.066667,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "expected_roster",
@@ -8836,8 +9550,8 @@
       "fixture_swing_3": 0.8479,
       "attack_factor": 1.0862,
       "opp_factor": 0.9401,
-      "ev": -0.889104,
-      "edge_pct": -88.91,
+      "ev": -0.881183,
+      "edge_pct": -88.118,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 528.0,
@@ -8855,8 +9569,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -8957,8 +9671,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9059,8 +9773,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9075,8 +9789,8 @@
       "opponent": "Paris FC",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 15.0,
-      "implied_prob": 0.066667,
+      "odds_decimal": 14.0,
+      "implied_prob": 0.071429,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "expected_roster",
@@ -9142,8 +9856,8 @@
       "fixture_swing_3": 0.8169,
       "attack_factor": 1.0862,
       "opp_factor": 0.9401,
-      "ev": -0.9247,
-      "edge_pct": -92.47,
+      "ev": -0.92972,
+      "edge_pct": -92.972,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 473.0,
@@ -9161,8 +9875,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9263,8 +9977,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9365,8 +10079,110 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
+      "match_date": "2026-12-05",
+      "kickoff": "",
+      "bookmaker": "Grosvenor",
+      "competition": "France - Ligue 1",
+      "home_team": "Paris FC",
+      "away_team": "Le Mans FC",
+      "is_home": 0,
+      "player_id": "14820",
+      "player_name": "Lucas Bretelle",
+      "canonical_player_name": "Lucas Bretelle",
+      "player_team": "Le Mans",
+      "opponent": "Paris FC",
+      "position": "MC",
+      "position_group": "MC",
+      "odds_decimal": 8.0,
+      "implied_prob": 0.125,
+      "model_version": "goalscorer_v1_incomplete_roster",
+      "calibration_version": "raw",
+      "allocation_status": "expected_roster",
+      "roster_prior_players": 0,
+      "model_p_atgs": 0.001896,
+      "model_fair_odds_atgs": 99.0,
+      "model_lambda": 0.0019,
+      "team_expected_npxg": 1.1441,
+      "team_share": 0.0017,
+      "non_pen_lambda": 0.0019,
+      "base_non_pen_lambda": 0.0019,
+      "penalty_lambda": 0.0,
+      "base_model_lambda": 0.0019,
+      "role_adjustment_factor": 1.0,
+      "role_adjustment_reason": "",
+      "penalty_dependency_share": 0.0,
+      "penalty_dependent": 0,
+      "penalty_share": 0.0,
+      "baseline_penalty_share": 0.0,
+      "baseline_penalty_sample": 0.73,
+      "baseline_penalty_source": "recent_long",
+      "career_player_penalties": 0.0,
+      "career_team_penalties": 1.0,
+      "career_penalty_share": 0.0,
+      "penalty_evidence_share": 0.0,
+      "penalty_evidence_sample": 0.0,
+      "penalty_evidence_source": "",
+      "penalty_evidence_note": "",
+      "is_penalty_taker": 0,
+      "penalty_role": "none",
+      "penalty_share_prior": 0.0,
+      "penalty_share_prior_weight": 0.0,
+      "penalty_hierarchy_boost_xg": 0.0,
+      "penalty_transfer": 0,
+      "penalty_transfer_from": "",
+      "penalty_transfer_level": "",
+      "lineup_state": "expected_starter",
+      "lineup_status": "expected_starter",
+      "lineup_source": "fotmob_expected",
+      "lineup_input": "expected_xi",
+      "lineup_match_name": "Lucas Bretelle",
+      "trust_tier": "T2",
+      "fixture_corruption_score": 0.0,
+      "fixture_corruption_flags": "",
+      "minutes_estimate": 78.0,
+      "usual_position": "MC",
+      "usual_position_score": 3,
+      "usual_position_share_10": 0.5,
+      "usual_position_matches_10": 6,
+      "today_position_group": "MID",
+      "today_position_score": 0,
+      "today_formation": "",
+      "position_change_score": -3,
+      "position_upgrade": 0,
+      "expected_minutes": 78.0,
+      "recent_matches_8": 7,
+      "recent_npxg_8": 0.0139,
+      "recent_np_goals_8": 0.0,
+      "recent_npxg_per90_8": 0.0025,
+      "finishing_luck_8": -0.0139,
+      "last_fixture_avg_xga_3": 1.4579,
+      "next_opponent_xga": 1.191,
+      "fixture_swing_3": 0.8169,
+      "attack_factor": 1.0862,
+      "opp_factor": 0.9401,
+      "ev": -0.984832,
+      "edge_pct": -98.483,
+      "method": "model",
+      "resolver_source": "history",
+      "historical_minutes": 497.0,
+      "signal_confidence": "low",
+      "legacy_public_action": "suppress",
+      "public_action": "no_action",
+      "public_policy_reason": "incomplete_prediction_roster",
+      "recommended_stake_units": 0.0,
+      "recommended_stake_band": "",
+      "recommended_stake_label": "",
+      "shadow_action": "no_action",
+      "confidence_reason": "history_lt_500,incomplete_prediction_roster,fixture_t2",
+      "team_lineup_status": "Expected XI",
+      "source": "grosvenor_direct",
+      "notes": "event_id=72036336;market=Anytime Goalscorer"
+    },
+    {
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9467,8 +10283,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9569,8 +10385,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9585,8 +10401,8 @@
       "opponent": "Paris FC",
       "position": "MC",
       "position_group": "MC",
-      "odds_decimal": 4.9,
-      "implied_prob": 0.204082,
+      "odds_decimal": 5.0,
+      "implied_prob": 0.2,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "expected_roster",
@@ -9671,8 +10487,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9773,8 +10589,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9875,8 +10691,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -9977,8 +10793,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10079,8 +10895,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10181,8 +10997,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10283,8 +11099,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10299,8 +11115,8 @@
       "opponent": "Paris FC",
       "position": "FW",
       "position_group": "FW",
-      "odds_decimal": 4.2,
-      "implied_prob": 0.238095,
+      "odds_decimal": 4.3,
+      "implied_prob": 0.232558,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "expected_roster",
@@ -10385,8 +11201,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10487,8 +11303,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10589,8 +11405,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10691,8 +11507,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10793,8 +11609,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10895,8 +11711,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -10997,8 +11813,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11099,8 +11915,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11201,8 +12017,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11303,8 +12119,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11405,8 +12221,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11421,8 +12237,8 @@
       "opponent": "Le Mans FC",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 3.3,
-      "implied_prob": 0.30303,
+      "odds_decimal": 3.4,
+      "implied_prob": 0.294118,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "expected_roster",
@@ -11507,8 +12323,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11609,8 +12425,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11711,8 +12527,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11813,8 +12629,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -11915,8 +12731,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12017,8 +12833,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12119,8 +12935,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12221,8 +13037,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12323,8 +13139,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12425,8 +13241,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -12527,8 +13343,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -12629,8 +13445,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -12731,8 +13547,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -12833,8 +13649,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -12935,8 +13751,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13037,8 +13853,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13139,8 +13955,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13241,8 +14057,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13343,8 +14159,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13445,8 +14261,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13547,8 +14363,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13649,8 +14465,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13751,8 +14567,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13853,8 +14669,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -13955,8 +14771,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14057,8 +14873,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14159,8 +14975,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14261,8 +15077,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14363,8 +15179,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14465,8 +15281,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14567,8 +15383,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14669,8 +15485,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14771,8 +15587,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14873,8 +15689,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -14975,8 +15791,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15077,8 +15893,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15179,8 +15995,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15281,8 +16097,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15383,8 +16199,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15485,8 +16301,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15587,8 +16403,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15689,8 +16505,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15791,8 +16607,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15893,8 +16709,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -15995,8 +16811,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16097,8 +16913,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16199,8 +17015,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16301,8 +17117,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16403,8 +17219,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16505,8 +17321,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16607,8 +17423,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16709,8 +17525,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16811,8 +17627,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -16913,8 +17729,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17015,8 +17831,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17117,8 +17933,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17219,8 +18035,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17321,8 +18137,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17423,8 +18239,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17525,8 +18341,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17627,8 +18443,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17729,8 +18545,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17831,8 +18647,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -17933,8 +18749,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18035,8 +18851,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18137,8 +18953,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18239,8 +19055,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18341,8 +19157,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18443,8 +19259,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18545,8 +19361,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18647,8 +19463,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18749,8 +19565,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18851,8 +19667,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -18953,8 +19769,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19055,8 +19871,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19157,8 +19973,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19259,8 +20075,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19361,8 +20177,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19463,8 +20279,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19565,8 +20381,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19667,8 +20483,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19769,8 +20585,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19871,8 +20687,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -19973,8 +20789,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20075,8 +20891,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20177,8 +20993,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20279,8 +21095,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20381,8 +21197,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20483,8 +21299,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20585,8 +21401,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20687,8 +21503,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20789,8 +21605,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20891,8 +21707,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -20993,8 +21809,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21095,8 +21911,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21197,8 +22013,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21299,8 +22115,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21401,8 +22217,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21503,8 +22319,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21605,8 +22421,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21707,8 +22523,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21809,8 +22625,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -21911,8 +22727,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22013,8 +22829,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22115,8 +22931,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22217,8 +23033,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22319,8 +23135,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22421,8 +23237,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22523,8 +23339,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22625,8 +23441,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22727,8 +23543,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22829,8 +23645,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -22931,8 +23747,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23033,8 +23849,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23135,8 +23951,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23237,8 +24053,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23339,8 +24155,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23441,8 +24257,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23543,8 +24359,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23645,8 +24461,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23747,8 +24563,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23849,8 +24665,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -23951,8 +24767,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24053,8 +24869,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24155,8 +24971,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24257,8 +25073,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24359,8 +25175,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24461,8 +25277,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24563,8 +25379,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24665,8 +25481,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24767,8 +25583,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24869,8 +25685,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -24971,8 +25787,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25073,8 +25889,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25175,8 +25991,8 @@
       "notes": "event_id=72036334;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25277,8 +26093,8 @@
       "notes": "event_id=72036340;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25379,8 +26195,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25481,8 +26297,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25583,8 +26399,8 @@
       "notes": "event_id=72036336;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25685,8 +26501,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-05",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -25787,8 +26603,8 @@
       "notes": "event_id=72036328;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -25889,8 +26705,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -25991,8 +26807,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26093,8 +26909,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26195,8 +27011,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26297,8 +27113,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26399,8 +27215,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26501,8 +27317,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26603,8 +27419,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26705,8 +27521,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26807,8 +27623,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -26909,8 +27725,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27011,8 +27827,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27113,8 +27929,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27215,8 +28031,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27317,8 +28133,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27419,8 +28235,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27521,8 +28337,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27623,8 +28439,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27725,8 +28541,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27827,8 +28643,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -27929,8 +28745,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28031,8 +28847,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28133,8 +28949,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28235,8 +29051,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28337,8 +29153,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28439,8 +29255,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28541,8 +29357,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28643,8 +29459,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28745,8 +29561,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28847,8 +29663,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -28949,8 +29765,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29051,8 +29867,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29153,8 +29969,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29255,8 +30071,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29357,8 +30173,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29459,8 +30275,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29561,8 +30377,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29663,8 +30479,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29765,8 +30581,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29867,8 +30683,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -29969,8 +30785,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30071,8 +30887,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30173,8 +30989,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30275,8 +31091,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30377,8 +31193,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30479,8 +31295,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30581,8 +31397,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30683,8 +31499,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30785,8 +31601,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30887,8 +31703,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -30989,8 +31805,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31091,8 +31907,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31193,8 +32009,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31295,8 +32111,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31397,8 +32213,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31499,8 +32315,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31601,8 +32417,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31703,8 +32519,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31805,8 +32621,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -31907,8 +32723,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:46.769451Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:02.462928Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -32009,8 +32825,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32111,8 +32927,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32213,8 +33029,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32315,8 +33131,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32417,8 +33233,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32519,8 +33335,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32621,8 +33437,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32723,8 +33539,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32825,8 +33641,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -32927,8 +33743,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33029,8 +33845,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33131,8 +33947,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33233,8 +34049,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33335,8 +34151,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33437,8 +34253,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33539,8 +34355,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33641,8 +34457,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33743,8 +34559,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33845,8 +34661,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -33947,8 +34763,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34049,8 +34865,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34151,8 +34967,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34253,8 +35069,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34355,8 +35171,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34457,8 +35273,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34559,8 +35375,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34661,8 +35477,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34763,8 +35579,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34865,8 +35681,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -34967,8 +35783,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35069,8 +35885,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35171,8 +35987,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35273,8 +36089,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35375,8 +36191,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35477,8 +36293,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35579,8 +36395,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35681,8 +36497,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35783,8 +36599,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35885,8 +36701,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -35987,8 +36803,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36089,8 +36905,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36191,8 +37007,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36293,8 +37109,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36395,8 +37211,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36497,8 +37313,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36599,8 +37415,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36701,8 +37517,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36803,8 +37619,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -36905,8 +37721,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37007,8 +37823,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37109,8 +37925,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37211,8 +38027,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37313,8 +38129,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37415,8 +38231,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37517,8 +38333,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37619,8 +38435,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37721,8 +38537,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37823,8 +38639,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -37925,8 +38741,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38027,8 +38843,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38129,8 +38945,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38231,8 +39047,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38333,8 +39149,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38435,8 +39251,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38537,8 +39353,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38639,8 +39455,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38741,8 +39557,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38843,8 +39659,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -38945,8 +39761,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39047,8 +39863,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39149,8 +39965,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39251,8 +40067,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39353,8 +40169,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39455,8 +40271,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39557,8 +40373,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39659,8 +40475,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39761,8 +40577,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39863,8 +40679,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -39965,8 +40781,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -40067,8 +40883,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -40169,8 +40985,8 @@
       "notes": "event_id=72036332;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -40271,8 +41087,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -40373,8 +41189,8 @@
       "notes": "event_id=72036338;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -40475,8 +41291,8 @@
       "notes": "event_id=72036344;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-05T16:15:51Z",
-      "captured_at": "2026-12-05T16:15:50Z",
+      "compared_at": "2026-12-05T16:25:07Z",
+      "captured_at": "2026-12-05T16:25:05Z",
       "match_date": "2026-12-06",
       "kickoff": "",
       "bookmaker": "Paddy Power",

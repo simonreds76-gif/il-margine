@@ -1326,29 +1326,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Matz Sels",
-        "Neco Williams",
-        "Murillo",
         "Jair",
-        "Ola Aina",
-        "Morgan Gibbs-White",
-        "Xaver Schlager",
+        "Ousmane Diomande",
+        "Murillo",
+        "Daniel Muñoz",
         "Ryan Yates",
+        "Xaver Schlager",
+        "Neco Williams",
         "Dan Ndoye",
-        "Igor Jesus",
-        "Daniel Muñoz"
+        "Morgan Gibbs-White",
+        "Igor Jesus"
       ],
       "away_players": [
         "Bart Verbruggen",
-        "Maxim De Cuyper",
-        "Olivier Boscagli",
-        "Luka Vušković",
         "Costinha",
+        "Luka Vušković",
+        "Pascal Struijk",
+        "Ferdi Kadıoğlu",
         "Pascal Groß",
+        "Chema Andrés",
+        "Diego Gómez",
         "Yasin Ayari",
-        "Ibrahim Osman",
-        "Georginio Rutter",
-        "Yankuba Minteh",
-        "Charalampos Kostoulas"
+        "Maxim De Cuyper",
+        "Georginio Rutter"
       ],
       "home_starters": [
         {
@@ -1361,14 +1361,24 @@
           "position_id": ""
         },
         {
-          "name": "Neco Williams",
+          "name": "Jair",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c45fa188a7fbfe43ee14c82f"
+          "lineup_player_key": "746d1b2d6541b8ef365bf2d0"
+        },
+        {
+          "name": "Ousmane Diomande",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d2a25df55c56a713070b4510"
         },
         {
           "name": "Murillo",
@@ -1381,44 +1391,14 @@
           "lineup_player_key": "023299f669c22d3925d32877"
         },
         {
-          "name": "Jair",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "746d1b2d6541b8ef365bf2d0"
-        },
-        {
-          "name": "Ola Aina",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "60d0d06ef355c687c6215d7b"
-        },
-        {
-          "name": "Morgan Gibbs-White",
+          "name": "Daniel Muñoz",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "34499f7cfe22f46a7cf25dd6"
-        },
-        {
-          "name": "Xaver Schlager",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "544b323395c28f457e392e66"
+          "lineup_player_key": "d94dc45af4e42d2b254135fd"
         },
         {
           "name": "Ryan Yates",
@@ -1431,6 +1411,26 @@
           "lineup_player_key": "0f636acda6761bc15d1d55ac"
         },
         {
+          "name": "Xaver Schlager",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "544b323395c28f457e392e66"
+        },
+        {
+          "name": "Neco Williams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c45fa188a7fbfe43ee14c82f"
+        },
+        {
           "name": "Dan Ndoye",
           "line_index": -1,
           "line_size": 0,
@@ -1441,6 +1441,16 @@
           "lineup_player_key": "a0cbbc15360584d6f95593a1"
         },
         {
+          "name": "Morgan Gibbs-White",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "34499f7cfe22f46a7cf25dd6"
+        },
+        {
           "name": "Igor Jesus",
           "line_index": -1,
           "line_size": 0,
@@ -1449,16 +1459,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "2fda19f868fbad4b22a08bfc"
-        },
-        {
-          "name": "Daniel Muñoz",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d94dc45af4e42d2b254135fd"
         }
       ],
       "away_starters": [
@@ -1472,24 +1472,14 @@
           "position_id": ""
         },
         {
-          "name": "Maxim De Cuyper",
+          "name": "Costinha",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a6f036d3502ca141caa19008"
-        },
-        {
-          "name": "Olivier Boscagli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9ffa1296a70fb4dd083dbb75"
+          "lineup_player_key": "7fa974ba1afeecdd18bc915e"
         },
         {
           "name": "Luka Vušković",
@@ -1502,14 +1492,24 @@
           "lineup_player_key": "4ceeace2a7e56c6576c9e5ff"
         },
         {
-          "name": "Costinha",
+          "name": "Pascal Struijk",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7fa974ba1afeecdd18bc915e"
+          "lineup_player_key": "45544c351541b202468e28e0"
+        },
+        {
+          "name": "Ferdi Kadıoğlu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d835a638c07226ffd73193bc"
         },
         {
           "name": "Pascal Groß",
@@ -1522,6 +1522,26 @@
           "lineup_player_key": "409aaac5ab811a641aa7bd9b"
         },
         {
+          "name": "Chema Andrés",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "942f24ad7b6fec05f8418c1a"
+        },
+        {
+          "name": "Diego Gómez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0299bac34c5e93516282660f"
+        },
+        {
           "name": "Yasin Ayari",
           "line_index": -1,
           "line_size": 0,
@@ -1532,14 +1552,14 @@
           "lineup_player_key": "3f18df56f62c756e6eff69b8"
         },
         {
-          "name": "Ibrahim Osman",
+          "name": "Maxim De Cuyper",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b9166e8918d1589978ba3262"
+          "lineup_player_key": "a6f036d3502ca141caa19008"
         },
         {
           "name": "Georginio Rutter",
@@ -1550,26 +1570,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "224ab3726e906befdc3585ac"
-        },
-        {
-          "name": "Yankuba Minteh",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c9dd28fd2a10a80f27e443fe"
-        },
-        {
-          "name": "Charalampos Kostoulas",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "cf1f8e2c7b24477a477de934"
         }
       ],
       "home_subs": [],
@@ -1579,8 +1579,8 @@
       "kickoff_utc": "2026-12-05T17:30:00+00:00",
       "home_team": "Nottingham Forest",
       "away_team": "Brighton & Hove Albion",
-      "observed_at": "2026-12-04T10:24:40.076633+00:00",
-      "changed_at": "2026-12-04T10:24:40.076633+00:00",
+      "observed_at": "2026-12-05T16:24:24.169936+00:00",
+      "changed_at": "2026-12-05T16:24:24.169936+00:00",
       "home_formation": "",
       "away_formation": ""
     },
