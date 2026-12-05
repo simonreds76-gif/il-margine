@@ -1,9 +1,41 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T07:10:24Z",
+  "generated_at": "2026-12-05T12:53:29Z",
   "league": "la-liga",
-  "row_count": 3,
+  "row_count": 5,
   "rows": [
+    {
+      "team": "Alavés",
+      "team_key": "alaves",
+      "player_name": "Lucas Boyé",
+      "player_key": "lucas boy",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-04"
+    },
+    {
+      "team": "Alavés",
+      "team_key": "alaves",
+      "player_name": "Toni Martínez",
+      "player_key": "toni mart nez",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-04"
+    },
     {
       "team": "Atlético Madrid",
       "team_key": "atletico madrid",
