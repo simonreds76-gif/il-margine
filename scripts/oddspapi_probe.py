@@ -1,0 +1,120 @@
+"""One-off, read-only look at what our OddsPapi account returns for player prop prices.
+
+Asks for the account allowance first and stops if the weekly Atlas job's reserve would be touched. Then reads
+one played and one upcoming Premier League fixture and prints counts only: which bookmakers carry player
+markets, how many, and the first and last price time. Never prints the key.
+"""
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+
+import requests
+
+BASE = "https://api.oddspapi.io/v4"
+PREMIER_LEAGUE = 17
+KEEP = 45          # the Atlas job protects 35; leave a margin above it
+STAMPS = ("changedAt", "bookmakerChangedAt", "createdAt")
+
+
+def remaining(account, keep):
+    subs = [s for s in account.get("subscriptions", []) if s.get("is_active") and 10 in (s.get("sport_ids") or [])]
+    if len(subs) != 1:
+        raise ValueError("Football entitlement not found on the account")
+    left = int(subs[0]["request_limit"]) - int(subs[0]["request_count"])
+    if left <= keep:
+        raise ValueError("Too close to the protected request allowance")
+    return left
+
+
+def summarise(raw):
+    """Per bookmaker: markets, markets priced per player, their ids with player counts, price points and time span."""
+    books = raw.get("bookmakers") or raw.get("bookmakerOdds") or {}
+    report = {}
+    for slug, book in books.items():
+        markets = (book or {}).get("markets") or {}
+        player_ids, prices, stamps = {}, 0, []
+        for market_id, market in markets.items():
+            people = set()
+            for outcome in ((market or {}).get("outcomes") or {}).values():
+                for player, quotes in ((outcome or {}).get("players") or {}).items():
+                    if str(player) != "0":
+                        people.add(str(player))
+                    for quote in quotes if isinstance(quotes, list) else [quotes]:
+                        if isinstance(quote, dict) and "price" in quote:
+                            prices += 1
+                            stamps += [str(quote[k]) for k in STAMPS if quote.get(k)]
+            if people:
+                player_ids[str(market_id)] = len(people)
+        report[slug] = {"markets": len(markets), "player_markets": len(player_ids), "player_market_ids": player_ids,
+                        "prices": prices, "first": min(stamps, default=None), "last": max(stamps, default=None)}
+    return report
+
+
+def skeleton(value, depth=3):
+    """The shape of an answer without its content: keys and types down to a few levels."""
+    if isinstance(value, dict):
+        keys = list(value)[:6]
+        return {str(k): skeleton(value[k], depth - 1) if depth else type(value[k]).__name__ for k in keys}
+    if isinstance(value, list):
+        return [skeleton(value[0], depth - 1)] if value and depth else f"list[{len(value)}]"
+    return type(value).__name__
+
+
+def main():
+    key = os.environ.get("ODDSPAPI_API_KEY", "").strip()
+    if not key:
+        sys.exit("No OddsPapi key in the environment")
+    last = [0.0]
+
+    def get(path, **params):
+        time.sleep(max(0, 5.3 - (time.monotonic() - last[0])))
+        last[0] = time.monotonic()
+        try:
+            reply = requests.get(BASE + path, params={**params, "apiKey": key}, timeout=40, allow_redirects=False)
+        except requests.RequestException as problem:
+            # The request address carries the key, so only the kind of failure is reported.
+            print(f"{path}: {type(problem).__name__}")
+            return None
+        print(f"{path}: HTTP {reply.status_code}, {len(reply.content)} bytes")
+        try:
+            return reply.json() if reply.status_code == 200 else None
+        except ValueError:
+            return None
+
+    account = get("/account")
+    print("requests left this period:", remaining(account or {}, KEEP))
+    now = datetime.now(timezone.utc)
+    for label, start, end in (("played", now - timedelta(days=8), now - timedelta(days=2)),
+                              ("upcoming", now, now + timedelta(days=4))):
+        fixtures = get("/fixtures", tournamentId=PREMIER_LEAGUE, **{"from": start.strftime("%Y-%m-%dT00:00:00Z"),
+                                                                    "to": end.strftime("%Y-%m-%dT23:59:59Z")})
+        rows = fixtures if isinstance(fixtures, list) else (fixtures or {}).get("data") or (fixtures or {}).get("fixtures") or []
+        print(label, "fixtures listed:", len(rows))
+        if not rows:
+            continue
+        fixture = rows[0]
+        print(label, "fixture shape:", json.dumps(skeleton(fixture, 1))[:600])
+        if label == "played":
+            raw = get("/historical-odds", fixtureId=fixture["fixtureId"], bookmakers="pinnacle,bet365")
+        else:
+            raw = get("/odds", fixtureId=fixture["fixtureId"])
+        if raw is None:
+            continue
+        print(label, "answer shape:", json.dumps(skeleton(raw))[:900])
+        for slug, row in sorted(summarise(raw).items(), key=lambda item: -item[1]["player_markets"])[:40]:
+            ids = dict(sorted(row["player_market_ids"].items(), key=lambda item: -item[1])[:25])
+            print(label, slug, json.dumps({**row, "player_market_ids": ids}))
+    catalogue = get("/markets", sportId=10)
+    if catalogue is not None:
+        print("market catalogue shape:", json.dumps(skeleton(catalogue, 2))[:700])
+        rows = catalogue if isinstance(catalogue, list) else catalogue.get("data") or []
+        named = [r for r in rows if isinstance(r, dict) and "player" in json.dumps(r).lower()]
+        print("catalogue rows mentioning players:", len(named))
+        for row in named[:60]:
+            print("  ", json.dumps(row)[:220])
+
+
+if __name__ == "__main__":
+    main()
