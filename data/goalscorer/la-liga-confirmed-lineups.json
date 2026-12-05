@@ -509,34 +509,34 @@
       "away_formation": "4-4-2"
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Emil Audero",
-        "Adrià Pedrosa",
-        "Florian Lejeune",
-        "Mujaid Sadick",
         "Andrei Rațiu",
-        "Unai López",
+        "Florian Lejeune",
         "Pathé Ismaël Ciss",
-        "Álvaro García",
+        "Adrià Pedrosa",
+        "Pedro Díaz",
+        "Gnangoro Bouaré",
+        "Unai López",
         "Isi Palazón",
         "Jorge de Frutos",
-        "Alemão"
+        "Álvaro García"
       ],
       "away_players": [
         "Mathew Ryan",
-        "Thiago Fernández",
-        "Ifeanyi Ndukwe",
-        "Aïssa Mandi",
         "Nacho Pérez",
-        "Paco Cortés",
-        "Jon Ander Olasagasti",
-        "Daniel Requena",
+        "Adrián de la Fuente",
+        "Aïssa Mandi",
+        "Marc Santos",
         "Víctor García",
-        "Roger Brugué",
-        "Etta Eyong"
+        "Daniel Requena",
+        "Jon Ander Olasagasti",
+        "Thiago Fernández",
+        "Iván Romero",
+        "Roger Brugué"
       ],
       "home_starters": [
         {
@@ -549,14 +549,14 @@
           "position_id": ""
         },
         {
-          "name": "Adrià Pedrosa",
+          "name": "Andrei Rațiu",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c2d64c6be03f693c6e144910"
+          "lineup_player_key": "83cc60cd4328001a9bd90e5a"
         },
         {
           "name": "Florian Lejeune",
@@ -569,24 +569,44 @@
           "lineup_player_key": "e30d11a92be1f90bb26854ca"
         },
         {
-          "name": "Mujaid Sadick",
+          "name": "Pathé Ismaël Ciss",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e39ef99557a8e82ed64a4a37"
+          "lineup_player_key": "3439ca77eeab23df0d0658db"
         },
         {
-          "name": "Andrei Rațiu",
+          "name": "Adrià Pedrosa",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "83cc60cd4328001a9bd90e5a"
+          "lineup_player_key": "c2d64c6be03f693c6e144910"
+        },
+        {
+          "name": "Pedro Díaz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1ab735fc2e9be2aacc1c355d"
+        },
+        {
+          "name": "Gnangoro Bouaré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5db7c9bdf7a55d70378c1508"
         },
         {
           "name": "Unai López",
@@ -599,31 +619,11 @@
           "lineup_player_key": "15aa618b4b9bad295f284eb6"
         },
         {
-          "name": "Pathé Ismaël Ciss",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3439ca77eeab23df0d0658db"
-        },
-        {
-          "name": "Álvaro García",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "04f7299cf5c1e0d5beff2d8d"
-        },
-        {
           "name": "Isi Palazón",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "6b3ff44d959c1da881dfe592"
@@ -639,14 +639,14 @@
           "lineup_player_key": "533c5b75b228a16a7bc732f5"
         },
         {
-          "name": "Alemão",
+          "name": "Álvaro García",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fbbe9c9e350a4f710b88ffe9"
+          "lineup_player_key": "04f7299cf5c1e0d5beff2d8d"
         }
       ],
       "away_starters": [
@@ -660,24 +660,24 @@
           "position_id": ""
         },
         {
-          "name": "Thiago Fernández",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fbba8092688680da047dab30"
-        },
-        {
-          "name": "Ifeanyi Ndukwe",
+          "name": "Nacho Pérez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6cc86f7d24837a2606a6897d"
+          "lineup_player_key": "d5e8600757237fc4a55db603"
+        },
+        {
+          "name": "Adrián de la Fuente",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "01c5b7bfac999d79bbf22d2d"
         },
         {
           "name": "Aïssa Mandi",
@@ -690,44 +690,14 @@
           "lineup_player_key": "296cb270ea04d083227328c7"
         },
         {
-          "name": "Nacho Pérez",
+          "name": "Marc Santos",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d5e8600757237fc4a55db603"
-        },
-        {
-          "name": "Paco Cortés",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "279925cf3cf6a45cf881fdae"
-        },
-        {
-          "name": "Jon Ander Olasagasti",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c1db65306a7c0bbfb611b0a7"
-        },
-        {
-          "name": "Daniel Requena",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "2d6a6e7ca9be3ce1e210ffad"
+          "lineup_player_key": "4ca2e7871e22154af9c6a583"
         },
         {
           "name": "Víctor García",
@@ -740,24 +710,54 @@
           "lineup_player_key": "ca580a10804b4af1f4226652"
         },
         {
-          "name": "Roger Brugué",
+          "name": "Daniel Requena",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fd465f17874cde02dbb89503"
+          "lineup_player_key": "2d6a6e7ca9be3ce1e210ffad"
         },
         {
-          "name": "Etta Eyong",
+          "name": "Jon Ander Olasagasti",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c1db65306a7c0bbfb611b0a7"
+        },
+        {
+          "name": "Thiago Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fbba8092688680da047dab30"
+        },
+        {
+          "name": "Iván Romero",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3a4e247b9835869942503fe2"
+          "lineup_player_key": "2ea957c226d6ffc76fa59cf3"
+        },
+        {
+          "name": "Roger Brugué",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fd465f17874cde02dbb89503"
         }
       ],
       "home_subs": [],
@@ -767,8 +767,8 @@
       "kickoff_utc": "2026-12-05T15:15:00+00:00",
       "home_team": "Rayo Vallecano",
       "away_team": "Levante UD",
-      "observed_at": "2026-12-04T10:24:54.579558+00:00",
-      "changed_at": "2026-12-04T10:24:54.579558+00:00",
+      "observed_at": "2026-12-05T14:25:12.705235+00:00",
+      "changed_at": "2026-12-05T14:25:12.705235+00:00",
       "home_formation": "",
       "away_formation": ""
     },
