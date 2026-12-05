@@ -26,6 +26,16 @@ class Summary(unittest.TestCase):
         raw = {"bookmakerOdds": {"bet365": {"markets": {"9001": {"outcomes": {"7": {"players": {"p55": price("2026-12-05T18:00:00Z")}}}}}}}}
         self.assertEqual(probe.summarise(raw)["bet365"]["player_market_ids"], {"9001": 1})
 
+    def test_returned_markets_are_named_from_the_catalogue_and_player_ones_are_picked_out(self):
+        catalogue = [{"marketId": 101, "marketType": "1x2", "playerProp": False},
+                     {"marketId": 1010, "marketType": "totals", "playerProp": False},
+                     {"marketId": 9001, "marketType": "players-shots", "playerProp": True}]
+        raw = {"bookmakers": {"bet365": {"markets": {"101": {}, "1010": {}, "9001": {}, "777": {}}}}}
+        self.assertEqual(probe.named_markets(raw, catalogue),
+                         {"bet365": {"types": {"1x2": 1, "totals": 1, "players-shots": 1, "unknown": 1},
+                                     "player_types": {"players-shots": 1}}})
+        self.assertEqual(probe.player_types(catalogue), {"players-shots": 1})
+
     def test_the_probe_stops_before_it_eats_into_the_protected_allowance(self):
         account = {"subscriptions": [{"is_active": True, "sport_ids": [10], "request_limit": 250, "request_count": 210, "price": 0}]}
         with self.assertRaisesRegex(ValueError, "allowance"):
