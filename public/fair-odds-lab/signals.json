@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-12-05T14:26:28.424869Z",
+  "generated_at": "2026-12-05T14:55:23.635277Z",
   "source_file": [
     "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
     "data/goalscorer/epl/goalscorer-live-comparison.csv",
-    "data/goalscorer/la-liga/goalscorer-live-comparison.csv",
     "data/goalscorer/bundesliga/goalscorer-live-comparison.csv",
     "data/goalscorer/ligue-1/goalscorer-live-comparison.csv"
   ],
@@ -35,11 +34,10 @@
     "post_kickoff_visibility_minutes": 150,
     "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
   },
-  "fixtures_evaluated": 41,
-  "signals_qualifying": 2,
+  "fixtures_evaluated": 33,
+  "signals_qualifying": 1,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 83,
-    "model_probability_below_floor": 1,
+    "incomplete_prediction_roster": 73,
     "model_market_gap_gt_10pp": 1
   },
   "extreme_gap_quarantine": {
@@ -51,8 +49,7 @@
     "file_pattern": "data/goalscorer/fair-odds-lab-<league>-quarantine.csv"
   },
   "leagues_covered": [
-    "bundesliga",
-    "la-liga"
+    "bundesliga"
   ],
   "featured_signal_id": "20261205-andrej-kramaric-21b81f46cd",
   "signals": [
@@ -98,13 +95,13 @@
       "metrics": {
         "recent_chance_quality": {
           "tier": "Strong",
-          "percentile": 87
+          "percentile": 86
         },
         "share_of_team_chances_pct": 20,
         "share_of_team_chances_percentile": 92,
         "team_attacking_outlook": {
           "tier": "Positive",
-          "percentile": 70
+          "percentile": 67
         },
         "recent_team_form": {
           "tier": "Strong",
@@ -122,8 +119,8 @@
           "corners_against_avg": 6.2
         },
         "opponent_defensive_weakness": {
-          "tier": "Average",
-          "percentile": 39
+          "tier": "Low",
+          "percentile": 33
         },
         "opponent_recent_defence": {
           "tier": "High",
@@ -154,94 +151,6 @@
         "Recent team form supports the attacking case",
         "Opponent has been allowing chances recently",
         "Primary penalty role adds a clear scoring route"
-      ],
-      "risk_flags": []
-    },
-    {
-      "id": "20261205-álvaro-garcía-ec2d63f1c9",
-      "match": {
-        "home_team": "Rayo Vallecano",
-        "away_team": "Levante UD",
-        "league": "la-liga",
-        "league_display": "La Liga",
-        "league_logo_path": "/league-logos/la-liga.png",
-        "kickoff_utc": "2026-12-05T15:15:00+00:00",
-        "kickoff_display": "Sat 05 Dec 15:15 UK",
-        "fotmob_match_id": "",
-        "fotmob_page_url": "",
-        "lineup_type": "confirmed",
-        "venue": ""
-      },
-      "player": {
-        "name": "Álvaro García",
-        "team": "Rayo Vallecano",
-        "position": "FW",
-        "jersey_label": "",
-        "team_logo_path": "/team-logos/la-liga/rayo-vallecano.png",
-        "team_primary_color": "#f8fafc",
-        "team_secondary_color": "#dc2626",
-        "team_shirt_pattern": "sash"
-      },
-      "market": "Anytime goalscorer",
-      "model": {
-        "scoring_chance_pct": 36.4,
-        "fair_odds": 2.75
-      },
-      "market_data": {
-        "best_odds": 3.3,
-        "best_book": "Grosvenor",
-        "implied_chance_pct": 30.3
-      },
-      "edge": {
-        "price_gap_pp": 6.1,
-        "model_advantage": true
-      },
-      "metrics": {
-        "recent_chance_quality": {
-          "tier": "Strong",
-          "percentile": 82
-        },
-        "share_of_team_chances_pct": 24,
-        "share_of_team_chances_percentile": 95,
-        "team_attacking_outlook": {
-          "tier": "Strong",
-          "percentile": 76
-        },
-        "recent_team_form": {
-          "tier": "Unknown"
-        },
-        "opponent_defensive_weakness": {
-          "tier": "Positive",
-          "percentile": 63
-        },
-        "opponent_recent_defence": {
-          "tier": "High",
-          "window": 5,
-          "matches": 5,
-          "through_date": "2026-11-27",
-          "xg_for_avg": 0.75,
-          "xg_against_avg": 2.92,
-          "xgd_per90": -2.17,
-          "shots_for_avg": 14.6,
-          "shots_against_avg": 14.0,
-          "sot_for_avg": 2.2,
-          "sot_against_avg": 5.2,
-          "corners_for_avg": 4.6,
-          "corners_against_avg": 3.4
-        },
-        "fixture_boost_pct": 12,
-        "projected_minutes": 85,
-        "penalty_role": "Not on penalties",
-        "role_adjustment_factor": 0.8542,
-        "role_adjustment_reason": "confirmed_role_delta=-4;usual=AML;today=FW;weight=0.97",
-        "lineup_confidence": "Confirmed starter"
-      },
-      "confidence_tier": "High",
-      "reasons": [
-        "The model price is shorter than the bookmaker's best available price",
-        "Recent chance quality grades as strong",
-        "Opponent has been allowing chances recently",
-        "The fixture profile adds to his scoring case"
       ],
       "risk_flags": []
     }
