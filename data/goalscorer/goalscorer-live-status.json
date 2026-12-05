@@ -1,9 +1,9 @@
 {
-  "state": "warning",
-  "updated_at": "2026-12-05T21:25:43Z",
-  "last_started_at": "2026-12-05T21:24:34Z",
-  "last_finished_at": "2026-12-05T21:25:43Z",
-  "last_successful_finished_at": "2026-12-05T21:25:43Z",
+  "state": "skipped",
+  "updated_at": "2026-12-05T21:54:38Z",
+  "last_started_at": "2026-12-05T21:54:29Z",
+  "last_finished_at": "2026-12-05T21:54:38Z",
+  "last_successful_finished_at": "2026-12-05T21:54:38Z",
   "current_league": "",
   "bookmaker": "Bet365",
   "leagues": [
@@ -13,9 +13,7 @@
     "bundesliga",
     "ligue-1"
   ],
-  "warnings": [
-    "Goalscorer lineup/price pipeline for epl failed (exit 1): Pending (Another job is refreshing this resource) in fotmob-fetch-lineups.py"
-  ],
-  "message": "Goalscorer live poll finished with warnings (4 ran, 1 failed).",
+  "warnings": [],
+  "message": "Goalscorer live poll skipped: no leagues due in current cadence window.",
   "last_exit_code": 0
 }
