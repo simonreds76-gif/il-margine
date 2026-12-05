@@ -322,6 +322,7 @@
     "8598829522757233436": "2026-12-05",
     "5003466109358696070": "2026-12-05",
     "1343736591993950832": "2026-12-05",
+    "7762719010357965389": "2026-12-05",
     "4298907647161520885": "2026-12-05",
     "7414053000931576574": "2026-12-05",
     "11296913753928422601": "2026-12-05",
@@ -333,11 +334,11 @@
     "9676330165162535276": "2026-12-05",
     "2884585483635356295": "2026-12-05"
   },
-  "updated_at": "2026-12-05T21:54:22.864191+00:00",
-  "checked_this_run": 9,
+  "updated_at": "2026-12-05T22:24:25.741015+00:00",
+  "checked_this_run": 2,
   "errors": [
     {
-      "match_id": "10854338035302996286",
+      "match_id": "7993799880544036363",
       "reason": "Awaiting matching final fixture and score on the shared calendar"
     }
   ],
@@ -15032,7 +15033,7 @@
         "status": {
           "utcTime": "2026-12-05T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15040,7 +15041,21 @@
       "report_key": "7993799880544036363",
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T22:24:25.741015+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "erling haaland",
+          45,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-05T23:24:25.741015+00:00"
     },
     "8598829522757233436": {
       "league": "la-liga",
@@ -15160,15 +15175,23 @@
         "status": {
           "utcTime": "2026-12-05T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-05",
       "report_key": "7762719010357965389",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00"
+      "pending_since": "2026-12-05T01:48:07.709841+00:00",
+      "last_attempt": "2026-12-05T22:24:25.741015+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-05T22:24:25.741015+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "4298907647161520885": {
       "league": "bundesliga",
@@ -16228,7 +16251,7 @@
     },
     "20261201": {
       "ok": true,
-      "checked_at": "2026-12-05T18:56:42.944010+00:00",
+      "checked_at": "2026-12-05T22:24:25.741015+00:00",
       "expected": 1,
       "match_ids": [
         "16407042200922137890"
@@ -16264,7 +16287,7 @@
     },
     "20261204": {
       "ok": true,
-      "checked_at": "2026-12-05T21:54:22.864191+00:00",
+      "checked_at": "2026-12-05T22:24:25.741015+00:00",
       "expected": 4,
       "match_ids": [
         "13470078437937626917",
@@ -16276,7 +16299,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-05T21:54:22.864191+00:00",
+      "checked_at": "2026-12-05T22:24:25.741015+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16311,8 +16334,8 @@
   "coverage": {
     "expected": 336,
     "linked_duplicate_ids": 3,
-    "verified": 332,
-    "pending": 4,
+    "verified": 333,
+    "pending": 3,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
