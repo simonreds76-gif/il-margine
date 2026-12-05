@@ -52,6 +52,31 @@ def summarise(raw):
     return report
 
 
+def player_types(catalogue):
+    """How many catalogue markets of each type are flagged as player markets."""
+    counts = {}
+    for row in catalogue:
+        if isinstance(row, dict) and row.get("playerProp"):
+            counts[str(row.get("marketType"))] = counts.get(str(row.get("marketType")), 0) + 1
+    return counts
+
+
+def named_markets(raw, catalogue):
+    """Per bookmaker: returned markets counted by catalogue type, and the player-market types among them."""
+    index = {str(row["marketId"]): row for row in catalogue if isinstance(row, dict) and "marketId" in row}
+    report = {}
+    for slug, book in (raw.get("bookmakers") or raw.get("bookmakerOdds") or {}).items():
+        types, players = {}, {}
+        for market_id in ((book or {}).get("markets") or {}):
+            row = index.get(str(market_id))
+            kind = str(row.get("marketType")) if row else "unknown"
+            types[kind] = types.get(kind, 0) + 1
+            if row and row.get("playerProp"):
+                players[kind] = players.get(kind, 0) + 1
+        report[slug] = {"types": types, "player_types": players}
+    return report
+
+
 def skeleton(value, depth=3):
     """The shape of an answer without its content: keys and types down to a few levels."""
     if isinstance(value, dict):
@@ -85,9 +110,14 @@ def main():
 
     account = get("/account")
     print("requests left this period:", remaining(account or {}, KEEP))
+    catalogue = get("/markets", sportId=10) or []
+    catalogue = catalogue if isinstance(catalogue, list) else catalogue.get("data") or []
+    print("catalogue markets:", len(catalogue), "player market types:", json.dumps(player_types(catalogue)))
     now = datetime.now(timezone.utc)
-    for label, start, end in (("played", now - timedelta(days=8), now - timedelta(days=2)),
-                              ("upcoming", now, now + timedelta(days=4))):
+    looks = (("played last week", now - timedelta(days=8), now - timedelta(days=2), "history"),
+             ("played a year ago", now - timedelta(days=372), now - timedelta(days=365), "history"),
+             ("upcoming", now, now + timedelta(days=4), "current"))
+    for label, start, end, kind in looks:
         fixtures = get("/fixtures", tournamentId=PREMIER_LEAGUE, **{"from": start.strftime("%Y-%m-%dT00:00:00Z"),
                                                                     "to": end.strftime("%Y-%m-%dT23:59:59Z")})
         rows = fixtures if isinstance(fixtures, list) else (fixtures or {}).get("data") or (fixtures or {}).get("fixtures") or []
@@ -95,25 +125,21 @@ def main():
         if not rows:
             continue
         fixture = rows[0]
-        print(label, "fixture shape:", json.dumps(skeleton(fixture, 1))[:600])
-        if label == "played":
+        if kind == "history":
             raw = get("/historical-odds", fixtureId=fixture["fixtureId"], bookmakers="pinnacle,bet365")
         else:
-            raw = get("/odds", fixtureId=fixture["fixtureId"])
+            raw = get("/odds", fixtureId=fixture["fixtureId"], bookmakers="bet365,pinnacle")
         if raw is None:
             continue
-        print(label, "answer shape:", json.dumps(skeleton(raw))[:900])
-        for slug, row in sorted(summarise(raw).items(), key=lambda item: -item[1]["player_markets"])[:40]:
-            ids = dict(sorted(row["player_market_ids"].items(), key=lambda item: -item[1])[:25])
-            print(label, slug, json.dumps({**row, "player_market_ids": ids}))
-    catalogue = get("/markets", sportId=10)
-    if catalogue is not None:
-        print("market catalogue shape:", json.dumps(skeleton(catalogue, 2))[:700])
-        rows = catalogue if isinstance(catalogue, list) else catalogue.get("data") or []
-        named = [r for r in rows if isinstance(r, dict) and "player" in json.dumps(r).lower()]
-        print("catalogue rows mentioning players:", len(named))
-        for row in named[:60]:
-            print("  ", json.dumps(row)[:220])
+        print(label, "answer shape:", json.dumps(skeleton(raw, 2))[:500])
+        names = named_markets(raw, catalogue)
+        for slug, row in summarise(raw).items():
+            top = dict(sorted(names[slug]["types"].items(), key=lambda item: -item[1])[:30])
+            print(label, slug, json.dumps({"markets": row["markets"], "prices": row["prices"], "first": row["first"],
+                                           "last": row["last"], "keyed_by_player": row["player_markets"],
+                                           "player_types": names[slug]["player_types"], "types": top}))
+    after = get("/account")
+    print("requests left after the probe:", remaining(after or {}, 0))
 
 
 if __name__ == "__main__":
