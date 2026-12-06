@@ -13,7 +13,7 @@ import requests
 BASE = "https://moviodds.com"
 TOP = ("england premier league", "italy serie a", "spain la liga", "germany bundesliga", "france ligue 1")
 PLAYER_WORDS = ("player", "goalscorer", "scorer", "saves", "shots", "assist", "tackle", "foul", "card", "booked")
-DEFAULT_DATES = "2026-11-29,2026-10-31,2026-09-13,2026-08-22,2026-05-16,2026-02-14"
+DEFAULT_DATES = "2026-12-05,2026-11-29,2026-10-31,2026-10-17,2026-10-03,2026-09-26,2026-09-19"
 
 
 def group_counts(closing):
@@ -22,6 +22,19 @@ def group_counts(closing):
         row = counts.setdefault(str(sel.get("group_id")), {"name": sel.get("group_name"), "selections": 0, "with_closing_price": 0})
         row["selections"] += 1
         row["with_closing_price"] += bool((sel.get("pre_close") or {}).get("odds_dec"))
+    return counts
+
+
+def history_counts(history):
+    counts = {}
+    seen = {}
+    for point in (history or {}).get("points") or []:
+        gid, ts = str(point.get("group_id")), str(point.get("ts"))
+        row = counts.setdefault(gid, {"name": point.get("group_name"), "points": 0, "selections": 0, "first": ts, "last": ts})
+        row["points"] += 1
+        row["first"], row["last"] = min(row["first"], ts), max(row["last"], ts)
+        seen.setdefault(gid, set()).add(point.get("sel_id"))
+        row["selections"] = len(seen[gid])
     return counts
 
 
@@ -63,8 +76,15 @@ def main():
                 print(f"{date}: answer keys {sorted(results)[:12]}")
             continue
         print(f"{date}: {match.get('league')} | {match.get('home')} v {match.get('away')}")
-        closing = get("/closing", fi=match.get("fixture_id"), site="com")
+        closing = get("/closing", fi=match.get("fixture_id")) or get("/closing", fi=match.get("fixture_id"), site="com")
         counts = group_counts(closing)
+        if not counts:
+            history = get("/history", fi=match.get("fixture_id"), limit=50000)
+            points = history_counts(history)
+            print(f"{date}: price history groups={len(points)} points={sum(r['points'] for r in points.values())} "
+                  f"truncated={(history or {}).get('truncated')} match ids={str((history or {}).get('fixture_ids'))[:80]}")
+            print(f"{date}: history player groups {json.dumps(player_groups(points), ensure_ascii=False)[:1800]}")
+            print(f"{date}: history group names {json.dumps(sorted(str(r['name']) for r in points.values()), ensure_ascii=False)[:1500]}")
         priced = sum(row["with_closing_price"] for row in counts.values())
         print(f"{date}: closed={(closing or {}).get('closed')} kickoff={(closing or {}).get('kickoff_utc')} "
               f"groups={len(counts)} selections={sum(r['selections'] for r in counts.values())} with closing price={priced}")
