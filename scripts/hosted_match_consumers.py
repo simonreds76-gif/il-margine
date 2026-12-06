@@ -56,6 +56,24 @@ def session(feed):
 
 # Collections run about half an hour apart, so this is a second sighting of the confirmed flag.
 CONFIRMED_SETTLES = timedelta(minutes=20)
+# Team sheets are published inside the last hour and a quarter. A confirmed flag earlier than this
+# window is the kind that has been wrong, so a second feed is only asked once kickoff is this close.
+SECOND_FEED_WINDOW = timedelta(minutes=90)
+
+
+def second_feed_agrees(feed, league, f, sides):
+    """True when a second feed also flags this team sheet confirmed and names the same eleven on both sides."""
+    kickoff = dt(f["utc_date"])
+    if not timedelta(0) < kickoff - feed.clock() <= SECOND_FEED_WINDOW:
+        return False
+    try:
+        from pitchapi_lineups import confirmed_elevens, same_eleven
+        look = getattr(feed, "second_lineup", None) or confirmed_elevens
+        other = look(league, kickoff, f["home_team"]["name"], f["away_team"]["name"])
+        return bool(other) and all(same_eleven([p["name"] for p in sides[s]["players"]], other[s]) for s in SIDES)
+    except Exception:
+        # The second feed can only bring a confirmation forward. Any fault leaves the wait in charge.
+        return False
 
 
 def lineup_horizon():
@@ -316,7 +334,9 @@ def archived_lineup(feed, league, f):
             # The provider has flagged a provisional XI as confirmed before the team sheet was
             # published. The flag counts once it has stood across two collections; until then
             # the newest XI is offered as expected and is read again on the next run.
-            settled = feed.clock() - dt(ref.get("stage_first_seen") or ref["first_seen"]) >= CONFIRMED_SETTLES
+            # A second feed showing the same confirmed elevens is that second sighting without the wait.
+            settled = (feed.clock() - dt(ref.get("stage_first_seen") or ref["first_seen"]) >= CONFIRMED_SETTLES
+                       or second_feed_agrees(feed, league, f, sides))
         else:
             require(feed.clock() - dt(ref["last_checked"]) <= timedelta(hours=6))
         packet = dict(match_id=f["id"], confirmed=settled, type="confirmed" if settled else "predicted")

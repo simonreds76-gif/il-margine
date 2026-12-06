@@ -116,6 +116,49 @@ class TestConsumer(unittest.TestCase):
         self.assertTrue(settled["confirmed"])
         self.assertEqual(settled["type"],"confirmed")
 
+    def fresh_flag(self, minutes_before=64):
+        m=self.m
+        m.native["status"]="notstarted"
+        m.external["status"]="scheduled"
+        flagged=KICK-timedelta(minutes=minutes_before)
+        m.now=flagged+timedelta(minutes=2)
+        m.refs["lineups"].update(first_seen=flagged.isoformat(),last_checked=m.now.isoformat(),
+                                 stage_first_seen=flagged.isoformat())
+        sheet={side:[p["name"] for p in m.payloads["lineups"]["lineups"][side]["players"]] for side in bridge.SIDES}
+        return m,sheet
+
+    def test_a_fresh_confirmed_flag_counts_at_once_when_a_second_feed_confirms_the_same_elevens(self):
+        m,sheet=self.fresh_flag()
+        asked=[]
+        m.feed.second_lineup=lambda *args:asked.append(args) or sheet
+        packet=bridge.archived_lineup(m.feed,"epl",m.external)
+        self.assertTrue(packet["confirmed"])
+        self.assertEqual(packet["type"],"confirmed")
+        self.assertEqual(asked,[("epl",KICK,"Fulham FC","AFC Bournemouth")])
+
+    def test_a_second_feed_with_a_different_starter_leaves_the_wait_in_place(self):
+        m,sheet=self.fresh_flag()
+        sheet["away"]=sheet["away"][:10]+["Someone Else"]
+        m.feed.second_lineup=lambda *_:sheet
+        self.assertFalse(bridge.archived_lineup(m.feed,"epl",m.external)["confirmed"])
+
+    def test_a_second_feed_with_nothing_or_a_fault_leaves_the_wait_in_place(self):
+        m,_=self.fresh_flag()
+        def broken(*_):
+            raise RuntimeError("feed down")
+        for look in (lambda *_:None,broken):
+            m.feed.second_lineup=look
+            held=bridge.archived_lineup(m.feed,"epl",m.external)
+            self.assertFalse(held["confirmed"])
+            self.assertEqual(held["type"],"predicted")
+
+    def test_a_second_feed_is_not_asked_long_before_team_sheets_are_due(self):
+        m,sheet=self.fresh_flag(minutes_before=200)
+        asked=[]
+        m.feed.second_lineup=lambda *args:asked.append(args) or sheet
+        self.assertFalse(bridge.archived_lineup(m.feed,"epl",m.external)["confirmed"])
+        self.assertEqual(asked,[])
+
     def test_a_fresh_confirmed_flag_does_not_displace_the_primary_expected_lineup(self):
         m=self.m
         m.native["status"]="notstarted"
