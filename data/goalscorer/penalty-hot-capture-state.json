@@ -350,11 +350,11 @@
     "14025811085412197001": "2026-12-06",
     "17751189649515134864": "2026-12-06"
   },
-  "updated_at": "2026-12-06T21:55:03.325396+00:00",
-  "checked_this_run": 11,
+  "updated_at": "2026-12-06T22:24:16.887781+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "743643975407147577",
+      "match_id": "16703228054809442436",
       "reason": "Awaiting matching final fixture and score on the shared calendar"
     }
   ],
@@ -16015,7 +16015,7 @@
         "status": {
           "utcTime": "2026-12-06T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -16023,7 +16023,21 @@
       "report_key": "16703228054809442436",
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T22:24:16.887781+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "alejandro grimaldo",
+          81,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-06T23:24:16.887781+00:00"
     },
     "5517072782154061501": {
       "league": "bundesliga",
@@ -16852,7 +16866,7 @@
     },
     "20261202": {
       "ok": true,
-      "checked_at": "2026-12-06T19:54:07.737207+00:00",
+      "checked_at": "2026-12-06T22:24:16.887781+00:00",
       "expected": 10,
       "match_ids": [
         "11036877530993895873",
@@ -16891,7 +16905,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-06T21:55:03.325396+00:00",
+      "checked_at": "2026-12-06T22:24:16.887781+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16924,7 +16938,7 @@
     },
     "20261206": {
       "ok": true,
-      "checked_at": "2026-12-06T21:55:03.325396+00:00",
+      "checked_at": "2026-12-06T22:24:16.887781+00:00",
       "expected": 16,
       "match_ids": [
         "13315941417922831310",
