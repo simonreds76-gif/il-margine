@@ -1,9 +1,95 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T18:24:09.353427+00:00",
+  "generated_at": "2026-12-06T19:24:06.143369+00:00",
   "league": "epl",
-  "row_count": 5,
+  "row_count": 6,
   "rows": [
+    {
+      "date": "2026-12-06",
+      "league": "epl",
+      "review_source": "verified_match_report",
+      "match": "Newcastle United vs Sunderland",
+      "team": "Sunderland",
+      "opponent": "Newcastle United",
+      "actual_taker": "Trai Hume",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "45",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Enzo Le Fee",
+      "secondary_pre_match": "Habib Diarra",
+      "tertiary_pre_match": "Granit Xhaka",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "unranked_taker",
+      "review_priority": "high",
+      "editorial_note": "Trai Hume took 1 penalty attempt and scored for Sunderland vs Newcastle United. Primary pre-match: Enzo Le Fee (unknown). Secondary pre-match: Habib Diarra (unknown). Strong review flag: the taker was not in the tracked top three.",
+      "context_generated_at": "2026-10-31T20:05:34.867Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "secondary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|epl|3473030959625592683|14003204251400621132",
+          "source_event_id": "14003204251400621132",
+          "match_id": "3473030959625592683",
+          "source_url": "",
+          "observed_at": "2026-12-06T19:24:16+00:00",
+          "event_date": "2026-12-06",
+          "season": "2026/27",
+          "team": "Sunderland",
+          "taker": "Trai Hume",
+          "primary": "Enzo Le Fee",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Enzo Le Fee",
+            "minute": 45,
+            "added_time": 5,
+            "method": "completed_lineup_timeline",
+            "reason": "absent_from_matchday_squad",
+            "registered_player_id": null,
+            "squad_player_ids": [
+              "301449",
+              "191574",
+              "250543",
+              "230081",
+              "214188",
+              "356295",
+              "340240",
+              "410687",
+              "265915",
+              "360062",
+              "290207",
+              "243578",
+              "318090",
+              "388070",
+              "3111010",
+              "48106",
+              "387460",
+              "417825",
+              "340645",
+              "307800"
+            ]
+          },
+          "minute": 45,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Newcastle United vs Sunderland",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-12-05",
       "league": "epl",
@@ -393,6 +479,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261206"
+    ]
   }
 }
