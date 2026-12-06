@@ -1,9 +1,118 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T10:24:28.920014+00:00",
+  "generated_at": "2026-12-06T10:54:28.561074+00:00",
   "league": "bundesliga",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
+    {
+      "date": "2026-12-05",
+      "league": "bundesliga",
+      "review_source": "verified_match_report",
+      "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
+      "team": "Bayer Leverkusen",
+      "opponent": "Borussia Mönchengladbach",
+      "actual_taker": "Patrik Schick",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 2,
+      "penalties_scored": 2,
+      "distinct_takers_in_match": 1,
+      "minute": "80, 90",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Patrik Schick",
+      "secondary_pre_match": "Aleix García",
+      "tertiary_pre_match": "Ibrahim Maza",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "primary_held",
+      "review_priority": "low",
+      "editorial_note": "Patrik Schick took 2 penalty attempts and scored for Bayer Leverkusen vs Borussia Mönchengladbach. Primary pre-match: Patrik Schick (unknown). Secondary pre-match: Aleix García (unknown). No hierarchy change implied from this event.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/bundesliga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - bench, on 56'",
+      "primary_on_pitch_at_penalty": "Yes - bench, on 56'",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "Yes - started",
+      "actual_taker_on_pitch_at_penalty": "Yes - bench, on 56'",
+      "event_evidence": [
+        {
+          "id": "review|bundesliga|17054559586989525523|11306399455568516972",
+          "source_event_id": "11306399455568516972",
+          "match_id": "17054559586989525523",
+          "source_url": "",
+          "observed_at": "2026-12-06T10:54:38+00:00",
+          "event_date": "2026-12-05",
+          "season": "2026/27",
+          "team": "Bayer Leverkusen",
+          "taker": "Patrik Schick",
+          "primary": "Patrik Schick",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Patrik Schick",
+            "minute": 90,
+            "added_time": 6,
+            "method": "completed_lineup_timeline",
+            "player_id": "212330",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 56,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 90,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
+          "event_result": "scored"
+        },
+        {
+          "id": "review|bundesliga|17054559586989525523|16296479707311440654",
+          "source_event_id": "16296479707311440654",
+          "match_id": "17054559586989525523",
+          "source_url": "",
+          "observed_at": "2026-12-06T10:54:38+00:00",
+          "event_date": "2026-12-05",
+          "season": "2026/27",
+          "team": "Bayer Leverkusen",
+          "taker": "Patrik Schick",
+          "primary": "Patrik Schick",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Patrik Schick",
+            "minute": 80,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "212330",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 56,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 80,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-12-05",
       "league": "bundesliga",
@@ -336,6 +445,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261205"
+    ]
   }
 }
