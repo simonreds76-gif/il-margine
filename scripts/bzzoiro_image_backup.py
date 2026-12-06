@@ -16,7 +16,7 @@ from pathlib import Path
 import requests
 
 IMAGES = "https://sports.bzzoiro.com/img/"
-ARCHIVE = Path("football-evidence-v1") / "match-evidence-v1"
+ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
 TYPES = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/svg+xml": "svg"}
 RECHECK_MISSING = timedelta(days=7)
