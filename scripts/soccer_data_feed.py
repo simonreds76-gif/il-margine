@@ -1,4 +1,5 @@
 """Shared, quota-bounded football evidence for hosted batch jobs."""
+import sys
 import hashlib
 import json
 import os
@@ -182,7 +183,8 @@ class Feed:
             except Pending as held:
                 # The saved list above is still inside its day. A refresh that cannot be had now is
                 # asked for again on the next run; it must not stop the league's other fixtures.
-                print(f"Calendar refresh held for {league} ({held}); using the list saved at {page['at']}")
+                # stderr: the schedule planner's stdout is read as JSON.
+                print(f"Calendar refresh held for {league} ({held}); using the list saved at {page['at']}", file=sys.stderr)
         body = page["body"]
         rows = list(body["data"])
         pages = body["meta"]["total_pages"]

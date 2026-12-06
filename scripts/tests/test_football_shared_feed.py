@@ -92,6 +92,12 @@ class Coverage(unittest.TestCase):
         self.assertEqual([f["id"] for f in rows],["match_late"])
         self.assertEqual(at,saved_at)
         feed.http.get.assert_not_called()
+        # The planner's stdout is parsed as JSON, so the note must go to stderr (6 Dec, 19:53 and 20:08 UTC).
+        import io, contextlib
+        out=io.StringIO()
+        with patch("soccer_data_feed.time.sleep"), contextlib.redirect_stdout(out):
+            Feed(store,lambda:now,http=Mock()).calendar("epl")
+        self.assertEqual(out.getvalue(),"")
 
     def test_parallel_clients_share_exact_cap_even_on_restarts(self):
         for day,limit in ((2,7),(3,50)):
