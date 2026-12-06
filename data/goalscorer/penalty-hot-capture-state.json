@@ -311,7 +311,7 @@
     "13470078437937626917": "2026-12-06",
     "9693718297918631018": "2026-12-05",
     "386222588551964097": "2026-12-05",
-    "9248186593237024011": "2026-12-05",
+    "9248186593237024011": "2026-12-06",
     "16234921593969377862": "2026-12-05",
     "10854338035302996286": "2026-12-06",
     "1476602256552003573": "2026-12-06",
@@ -327,7 +327,7 @@
     "7762719010357965389": "2026-12-05",
     "4298907647161520885": "2026-12-05",
     "17054559586989525523": "2026-12-06",
-    "7414053000931576574": "2026-12-05",
+    "7414053000931576574": "2026-12-06",
     "11296913753928422601": "2026-12-05",
     "6223444193697097088": "2026-12-05",
     "7486532891652876695": "2026-12-05",
@@ -337,11 +337,26 @@
     "9676330165162535276": "2026-12-05",
     "2884585483635356295": "2026-12-05",
     "17363507062954563184": "2026-12-06",
-    "17187291393704224779": "2026-12-06"
+    "17187291393704224779": "2026-12-06",
+    "5517072782154061501": "2026-12-06",
+    "2695243199426604841": "2026-12-06"
   },
-  "updated_at": "2026-12-06T15:54:03.671444+00:00",
-  "checked_this_run": 2,
-  "errors": [],
+  "updated_at": "2026-12-06T16:24:51.855987+00:00",
+  "checked_this_run": 7,
+  "errors": [
+    {
+      "match_id": "2863303152410503855",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
+    },
+    {
+      "match_id": "3473030959625592683",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
+    },
+    {
+      "match_id": "9292016072789860428",
+      "reason": "unresolved_player_timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14722,12 +14737,12 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-05T16:23:58.493909+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-05T16:23:58.493909+00:00",
+      "verified_at": "2026-12-06T16:24:51.855987+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -15320,12 +15335,12 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-05T16:23:58.493909+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-05T16:23:58.493909+00:00",
+      "verified_at": "2026-12-06T16:24:51.855987+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -15659,7 +15674,7 @@
         "status": {
           "utcTime": "2026-12-06T14:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15667,7 +15682,21 @@
       "report_key": "2863303152410503855",
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "franck kessie",
+          20,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-06T17:24:51.855987+00:00"
     },
     "210042556803452257": {
       "league": "serie-a",
@@ -15771,7 +15800,7 @@
         "status": {
           "utcTime": "2026-12-06T14:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15779,7 +15808,21 @@
       "report_key": "3473030959625592683",
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "trai hume",
+          45,
+          5,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-06T17:24:51.855987+00:00"
     },
     "3213937549202812656": {
       "league": "epl",
@@ -15832,8 +15875,8 @@
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
       "pending_since": "2026-12-06T00:57:23.454442+00:00",
-      "last_attempt": "2026-12-06T14:54:35.480529+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15844,8 +15887,14 @@
           "scored"
         ]
       ],
-      "reason": "Awaiting matching final fixture and score on the shared calendar",
-      "next_attempt": "2026-12-06T15:54:35.480529+00:00"
+      "reason": "unresolved_player_timeline",
+      "next_attempt": "2026-12-06T17:24:51.855987+00:00",
+      "evidence_case": {
+        "reason": "unresolved_player_timeline",
+        "first_observed": "2026-12-06T16:24:51.855987+00:00",
+        "attempts": 1,
+        "last_observed": "2026-12-06T16:24:51.855987+00:00"
+      }
     },
     "8538738149609245772": {
       "league": "la-liga",
@@ -15941,15 +15990,23 @@
         "status": {
           "utcTime": "2026-12-06T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-06",
       "report_key": "5517072782154061501",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-06T16:24:51.855987+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "13315941417922831310": {
       "league": "bundesliga",
@@ -15993,15 +16050,23 @@
         "status": {
           "utcTime": "2026-12-06T14:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-06",
       "report_key": "2695243199426604841",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T16:24:51.855987+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-06T16:24:51.855987+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "14025811085412197001": {
       "league": "ligue-1",
@@ -16018,7 +16083,7 @@
         },
         "status": {
           "utcTime": "2026-12-06T16:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16692,7 +16757,7 @@
     },
     "20261130": {
       "ok": true,
-      "checked_at": "2026-12-06T12:54:07.345639+00:00",
+      "checked_at": "2026-12-06T16:24:51.855987+00:00",
       "expected": 3,
       "match_ids": [
         "5749761",
@@ -16751,7 +16816,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-06T15:54:03.671444+00:00",
+      "checked_at": "2026-12-06T16:24:51.855987+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16784,7 +16849,7 @@
     },
     "20261206": {
       "ok": true,
-      "checked_at": "2026-12-06T15:54:03.671444+00:00",
+      "checked_at": "2026-12-06T16:24:51.855987+00:00",
       "expected": 16,
       "match_ids": [
         "13315941417922831310",
@@ -16810,13 +16875,13 @@
   "coverage": {
     "expected": 352,
     "linked_duplicate_ids": 3,
-    "verified": 338,
-    "pending": 14,
+    "verified": 340,
+    "pending": 12,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
     "stalled": 0,
-    "evidence_review": 0,
+    "evidence_review": 1,
     "operational_stalled": 0,
     "shared_evidence_errors": [],
     "excluded": 0,
