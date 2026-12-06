@@ -167,7 +167,12 @@ class Feed:
             return (f.get("status") in {"scheduled", "live", "in_play", "halftime"} and
                     dt(f["utc_date"]) + timedelta(minutes=115) <= now)
         if now - dt(page["at"]) >= timedelta(hours=2) and any(overdue(f) for f in page["body"]["data"]):
-            page = self.read("matches", params, refresh=True)
+            try:
+                page = self.read("matches", params, refresh=True)
+            except Pending as held:
+                # The saved list above is still inside its day. A refresh that cannot be had now is
+                # asked for again on the next run; it must not stop the league's other fixtures.
+                print(f"Calendar refresh held for {league} ({held}); using the list saved at {page['at']}")
         body = page["body"]
         rows = list(body["data"])
         pages = body["meta"]["total_pages"]
