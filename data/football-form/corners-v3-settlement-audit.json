@@ -1,21 +1,21 @@
 {
-  "run_at": "2026-12-05T17:19:57Z",
+  "run_at": "2026-12-06T17:16:32Z",
   "model": "corners-v3-shadow",
-  "total_bets": 339,
+  "total_bets": 345,
   "settled_this_run": 0,
   "total_settled": 299,
-  "total_pending": 40,
+  "total_pending": 46,
   "pending_breakdown": {
-    "future": 24,
-    "live": 10,
-    "stale": 5,
+    "future": 14,
+    "live": 4,
+    "stale": 27,
     "old_stale": 1,
     "unknown": 0
   },
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 99,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -25,57 +25,57 @@
       "api_football_requests_remaining_after_league": 7,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-05",
-      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+      "snapshot_date": "2026-12-06",
+      "snapshot_path": "data/results-snapshot/2026-12-06.json"
     },
     "epl": {
       "football_data_latest": "2026-12-03",
-      "lag_days": 2,
+      "lag_days": 3,
       "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 5,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 4,
       "api_football_error": null,
       "api_football_max_requests": 7,
-      "snapshot_date": "2026-12-05",
-      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+      "snapshot_date": "2026-12-06",
+      "snapshot_path": "data/results-snapshot/2026-12-06.json"
     },
     "la-liga": {
       "football_data_latest": "2026-12-02",
-      "lag_days": 3,
+      "lag_days": 4,
       "football_data_count": 141,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 3,
-      "api_football_requests_remaining_after_league": 2,
+      "api_football_requests_used": 4,
+      "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
-      "api_football_max_requests": 5,
-      "snapshot_date": "2026-12-05",
-      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+      "api_football_max_requests": 4,
+      "snapshot_date": "2026-12-06",
+      "snapshot_path": "data/results-snapshot/2026-12-06.json"
     },
     "ligue-1": {
       "football_data_latest": "2026-11-29",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 108,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
+      "api_football_requests_used": 0,
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
-      "api_football_max_requests": 2,
-      "snapshot_date": "2026-12-05",
-      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+      "api_football_max_requests": 10,
+      "snapshot_date": "2026-12-06",
+      "snapshot_path": "data/results-snapshot/2026-12-06.json"
     },
     "serie-a": {
       "football_data_latest": "2026-11-30",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 130,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -85,8 +85,8 @@
       "api_football_requests_remaining_after_league": 0,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-05",
-      "snapshot_path": "data/results-snapshot/2026-12-05.json"
+      "snapshot_date": "2026-12-06",
+      "snapshot_path": "data/results-snapshot/2026-12-06.json"
     }
   },
   "stale_rows": [
@@ -96,7 +96,7 @@
       "line": "10.5",
       "side": "under",
       "kickoff": "2026-12-04T19:30:00Z",
-      "hours_elapsed": 21.83
+      "hours_elapsed": 45.78
     },
     {
       "match": "Bologna FC vs AS Roma",
@@ -104,7 +104,7 @@
       "line": "9.5",
       "side": "over",
       "kickoff": "2026-12-04T19:45:00Z",
-      "hours_elapsed": 21.58
+      "hours_elapsed": 45.53
     },
     {
       "match": "Chelsea FC vs Liverpool FC",
@@ -112,7 +112,7 @@
       "line": "8.5",
       "side": "under",
       "kickoff": "2026-12-05T12:30:00Z",
-      "hours_elapsed": 4.83
+      "hours_elapsed": 28.78
     },
     {
       "match": "Racing Santander vs RC Deportivo de A Coruna",
@@ -120,7 +120,7 @@
       "line": "8.5",
       "side": "under",
       "kickoff": "2026-12-05T13:00:00Z",
-      "hours_elapsed": 4.33
+      "hours_elapsed": 28.28
     },
     {
       "match": "AC Monza vs Como 1907",
@@ -128,7 +128,183 @@
       "line": "12.5",
       "side": "over",
       "kickoff": "2026-12-05T14:00:00Z",
-      "hours_elapsed": 3.33
+      "hours_elapsed": 27.28
+    },
+    {
+      "match": "FC Augsburg vs 1. FC Cologne",
+      "league": "bundesliga",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T14:30:00Z",
+      "hours_elapsed": 26.78
+    },
+    {
+      "match": "Bayer Leverkusen vs Borussia Monchengladbach",
+      "league": "bundesliga",
+      "line": "10.5",
+      "side": "under",
+      "kickoff": "2026-12-05T14:30:00Z",
+      "hours_elapsed": 26.78
+    },
+    {
+      "match": "RB Leipzig vs FSV Mainz",
+      "league": "bundesliga",
+      "line": "10.5",
+      "side": "under",
+      "kickoff": "2026-12-05T14:30:00Z",
+      "hours_elapsed": 26.78
+    },
+    {
+      "match": "Aston Villa vs Crystal Palace",
+      "league": "epl",
+      "line": "12.5",
+      "side": "over",
+      "kickoff": "2026-12-05T15:00:00Z",
+      "hours_elapsed": 26.28
+    },
+    {
+      "match": "AFC Bournemouth vs Hull City",
+      "league": "epl",
+      "line": "8.5",
+      "side": "under",
+      "kickoff": "2026-12-05T15:00:00Z",
+      "hours_elapsed": 26.28
+    },
+    {
+      "match": "Leeds United vs Ipswich Town",
+      "league": "epl",
+      "line": "12.5",
+      "side": "over",
+      "kickoff": "2026-12-05T15:00:00Z",
+      "hours_elapsed": 26.28
+    },
+    {
+      "match": "Manchester United vs Coventry City",
+      "league": "epl",
+      "line": "12.5",
+      "side": "over",
+      "kickoff": "2026-12-05T15:00:00Z",
+      "hours_elapsed": 26.28
+    },
+    {
+      "match": "Rayo Vallecano vs Levante UD",
+      "league": "la-liga",
+      "line": "8.5",
+      "side": "under",
+      "kickoff": "2026-12-05T15:15:00Z",
+      "hours_elapsed": 26.03
+    },
+    {
+      "match": "Lille OSC vs AJ Auxerre",
+      "league": "ligue-1",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T16:15:00Z",
+      "hours_elapsed": 25.03
+    },
+    {
+      "match": "Frosinone Calcio vs Inter Milano",
+      "league": "serie-a",
+      "line": "10.5",
+      "side": "under",
+      "kickoff": "2026-12-05T17:00:00Z",
+      "hours_elapsed": 24.28
+    },
+    {
+      "match": "Nottingham Forest vs Brighton & Hove Albion",
+      "league": "epl",
+      "line": "12.5",
+      "side": "over",
+      "kickoff": "2026-12-05T17:30:00Z",
+      "hours_elapsed": 23.78
+    },
+    {
+      "match": "Villarreal CF vs Real Sociedad San Sebastian",
+      "league": "la-liga",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T17:30:00Z",
+      "hours_elapsed": 23.78
+    },
+    {
+      "match": "AS Monaco vs Angers SCO",
+      "league": "ligue-1",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T19:45:00Z",
+      "hours_elapsed": 21.53
+    },
+    {
+      "match": "Strasbourg Alsace vs FC Lorient",
+      "league": "ligue-1",
+      "line": "8.5",
+      "side": "over",
+      "kickoff": "2026-12-05T19:45:00Z",
+      "hours_elapsed": 21.53
+    },
+    {
+      "match": "SSC Napoli vs US Lecce",
+      "league": "serie-a",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T19:45:00Z",
+      "hours_elapsed": 21.53
+    },
+    {
+      "match": "Brentford FC vs Manchester City",
+      "league": "epl",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-05T20:00:00Z",
+      "hours_elapsed": 21.28
+    },
+    {
+      "match": "FC Barcelona vs RC Celta de Vigo",
+      "league": "la-liga",
+      "line": "11.5",
+      "side": "under",
+      "kickoff": "2026-12-05T20:00:00Z",
+      "hours_elapsed": 21.28
+    },
+    {
+      "match": "Genoa CFC vs Torino FC",
+      "league": "serie-a",
+      "line": "9.5",
+      "side": "over",
+      "kickoff": "2026-12-06T11:30:00Z",
+      "hours_elapsed": 5.78
+    },
+    {
+      "match": "CA Osasuna vs Elche CF",
+      "league": "la-liga",
+      "line": "10.5",
+      "side": "over",
+      "kickoff": "2026-12-06T13:00:00Z",
+      "hours_elapsed": 4.28
+    },
+    {
+      "match": "Everton FC vs Fulham FC",
+      "league": "epl",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-06T14:00:00Z",
+      "hours_elapsed": 3.28
+    },
+    {
+      "match": "Newcastle United vs Sunderland AFC",
+      "league": "epl",
+      "line": "9.5",
+      "side": "under",
+      "kickoff": "2026-12-06T14:00:00Z",
+      "hours_elapsed": 3.28
+    },
+    {
+      "match": "Lazio Rome vs Atalanta BC",
+      "league": "serie-a",
+      "line": "12.5",
+      "side": "over",
+      "kickoff": "2026-12-06T14:00:00Z",
+      "hours_elapsed": 3.28
     }
   ],
   "old_stale_rows": [
@@ -138,16 +314,21 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-10-31T19:45:00Z",
-      "hours_elapsed": 837.58
+      "hours_elapsed": 861.53
     }
   ],
   "unknown_rows": [],
   "overridden_rows": [],
   "warnings": [
-    "5 stale pending row(s) across 5 fixture(s) (3-48h elapsed)"
+    "27 stale pending row(s) across 27 fixture(s) (3-48h elapsed)"
   ],
   "errors": [
-    "1 old stale pending row(s) (>=48h elapsed)"
+    "1 old stale pending row(s) (>=48h elapsed)",
+    "bundesliga: 4 stale fixture(s) across 4 pending row(s)",
+    "serie-a: 6 stale fixture(s) across 6 pending row(s)",
+    "epl: 9 stale fixture(s) across 9 pending row(s)",
+    "la-liga: 5 stale fixture(s) across 5 pending row(s)",
+    "ligue-1: 3 stale fixture(s) across 3 pending row(s)"
   ],
   "exit_code_recommendation": 1
 }

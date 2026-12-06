@@ -1,5 +1,5 @@
 {
-  "contracts": 1890,
+  "contracts": 1893,
   "settled_contracts": 842,
   "paired_contracts": 705,
   "paired_fixtures": 282,
@@ -631,7 +631,7 @@
     }
   },
   "real_stake_units": 0,
-  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-06T00:36:07.022578+00:00. Completed-fixture coverage checked at 2026-12-05T17:17:10.129657+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 326). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-06T17:17:01.895664+00:00. Completed-fixture coverage checked at 2026-12-06T17:13:57.975856+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 382). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
   "statshub_status": "NOT_CONNECTED",
   "clv_status": "NOT_YET_MEASURED",
   "review_milestones_fixtures": [
@@ -641,13 +641,13 @@
   "automatic_promotion": false,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-06T00:36:07.022578+00:00",
-    "base_sha256": "84df46a119ccc721b0113ae0077e7b1f6ef19e107f37140234fe3f6873307e49",
+    "generated_at": "2026-12-06T17:17:01.895664+00:00",
+    "base_sha256": "9449027651f6996ae21a1cfabc131faa909cd39e14e3cbcb83f8c5b5c061fbe1",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-    "source_rows": 44408,
-    "prediction_rows": 44402,
-    "latest_result_date": "2026-12-05",
-    "recent_missing_xg_team_rows": 326,
+    "source_rows": 44464,
+    "prediction_rows": 44458,
+    "latest_result_date": "2026-12-06",
+    "recent_missing_xg_team_rows": 382,
     "applied_corrections": [
       {
         "fixture": [
@@ -689,7 +689,7 @@
         "reason": "awarded_match_missing_counts_not_zero"
       }
     ],
-    "check_observed_at": "2026-12-05T17:17:10.129657+00:00",
+    "check_observed_at": "2026-12-06T17:13:57.975856+00:00",
     "blocked_leagues": {},
     "missing_completed": [],
     "historical_records_changed": false,
@@ -702,14 +702,15 @@
   "model_fingerprint": "de9c6c8250e8ac5456d72bcf3075020c734fe7b67e63dd37ea9a0c0fcea8e446",
   "calibration_sha256": "f71d594b44547143d84646514ef32e688cf1160bff8f9072fc41e0bae13391bd",
   "preserved_prior_cohort_contracts": 569,
-  "generated_at": "2026-12-06T00:36:25Z",
-  "new_contracts": 69,
+  "generated_at": "2026-12-06T17:17:14Z",
+  "new_contracts": 3,
   "scan_exclusions": {
-    "stale_price": 1756
+    "stale_price": 408,
+    "outside_capture_window": 118
   },
-  "latest_archived_capture": "2026-12-06T00:34:27.341278+00:00",
-  "latest_result_date": "2026-12-05",
-  "raw_upcoming_rows": 2838,
+  "latest_archived_capture": "2026-12-06T17:14:47.397281+00:00",
+  "latest_result_date": "2026-12-06",
+  "raw_upcoming_rows": 846,
   "status": "COLLECTING",
   "cohorts": {
     "paired-market-offset-20260930-v2": {
@@ -1420,7 +1421,7 @@
       "automatic_promotion": false
     },
     "paired-market-offset-20261113-input-v6": {
-      "contracts": 1321,
+      "contracts": 1324,
       "settled_contracts": 273,
       "paired_contracts": 273,
       "paired_fixtures": 108,
@@ -2341,7 +2342,7 @@
       "label": "30 October 2026 to input repair"
     },
     "repaired_inputs": {
-      "contracts": 1321,
+      "contracts": 1324,
       "settled_contracts": 273,
       "paired_contracts": 273,
       "paired_fixtures": 108,
@@ -2682,7 +2683,7 @@
   "strength_comparison": {
     "name": "Team Shots strength correction",
     "registered_at": "2026-11-10T17:20:47.882372+00:00",
-    "updated_at": "2026-12-06T00:36:25.460772+00:00",
+    "updated_at": "2026-12-06T17:17:14.298952+00:00",
     "protocol": {
       "actual_stake": 0,
       "alerts": false,
@@ -2716,11 +2717,8 @@
     "historical_replay_included": false,
     "capture": {
       "captured": 0,
-      "checked_at": "2026-12-06T00:36:25.460772+00:00",
-      "counts": {
-        "captured": 0,
-        "missing_exact_archived_shots_contract": 67
-      },
+      "checked_at": "2026-12-06T17:17:14.298952+00:00",
+      "counts": {},
       "state": "NO_NEW_ELIGIBLE_CONTRACTS"
     },
     "conflicts": 0,
