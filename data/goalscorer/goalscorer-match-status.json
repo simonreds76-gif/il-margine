@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T17:18:58+00:00",
+  "generated_at": "2026-12-06T17:54:39+00:00",
   "completed_fixtures": [
     {
       "league": "serie-a",
@@ -8,6 +8,16 @@
       "kickoff_utc": "2026-12-06T11:30:00Z",
       "home_team": "Genoa",
       "away_team": "Torino",
+      "finished": true,
+      "cancelled": false
+    },
+    {
+      "league": "la-liga",
+      "match_id": "m-752dae8e8f94e7534a9f17f2",
+      "match_date": "2026-12-06",
+      "kickoff_utc": "2026-12-06T15:15:00Z",
+      "home_team": "Athletic Club",
+      "away_team": "Real Madrid",
       "finished": true,
       "cancelled": false
     }
