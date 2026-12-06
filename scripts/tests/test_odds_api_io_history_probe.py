@@ -64,5 +64,18 @@ class Reselect(unittest.TestCase):
             probe.reselect(lambda path, **params: (200, {}), lambda: ["Paddy Power", "Sisal IT"], "Paddy Power,Ladbrokes")
 
 
+class Windows(unittest.TestCase):
+    def test_named_dates_become_nine_day_windows_and_replace_the_standard_ones(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 6, tzinfo=timezone.utc)
+        got = probe.windows_for("2025-12-20, 2026-04-10", now)
+        self.assertEqual([(label, start.date().isoformat(), end.date().isoformat()) for label, start, end in got],
+                         [("2025-12-20", "2025-12-20", "2025-12-29"), ("2026-04-10", "2026-04-10", "2026-04-19")])
+        self.assertEqual([label for label, *_ in probe.windows_for("", now)],
+                         ["last week", "spring 2026", "February 2026", "January 2026"])
+        with self.assertRaises(ValueError):
+            probe.windows_for("20 December", now)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -87,6 +87,16 @@ def skeleton(value, depth=3):
     return type(value).__name__
 
 
+def looks_for(days_back, now):
+    """Week-long history looks ending that many days ago (comma separated), else the standard three."""
+    named = [int(d) for d in str(days_back or "").split(",") if d.strip()]
+    if named:
+        return [(f"played {d} days ago", now - timedelta(days=d + 7), now - timedelta(days=d), "history") for d in named]
+    return [("played last week", now - timedelta(days=8), now - timedelta(days=2), "history"),
+            ("played a year ago", now - timedelta(days=372), now - timedelta(days=365), "history"),
+            ("upcoming", now, now + timedelta(days=4), "current")]
+
+
 def main():
     key = os.environ.get("ODDSPAPI_API_KEY", "").strip()
     if not key:
@@ -114,9 +124,7 @@ def main():
     catalogue = catalogue if isinstance(catalogue, list) else catalogue.get("data") or []
     print("catalogue markets:", len(catalogue), "player market types:", json.dumps(player_types(catalogue)))
     now = datetime.now(timezone.utc)
-    looks = (("played last week", now - timedelta(days=8), now - timedelta(days=2), "history"),
-             ("played a year ago", now - timedelta(days=372), now - timedelta(days=365), "history"),
-             ("upcoming", now, now + timedelta(days=4), "current"))
+    looks = looks_for(os.environ.get("DAYS_BACK", ""), now)
     for label, start, end, kind in looks:
         fixtures = get("/fixtures", tournamentId=PREMIER_LEAGUE, **{"from": start.strftime("%Y-%m-%dT00:00:00Z"),
                                                                     "to": end.strftime("%Y-%m-%dT23:59:59Z")})
