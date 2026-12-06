@@ -30,6 +30,18 @@ class Probe(unittest.TestCase):
                   "3": {"name": "Player Shots On Target", "selections": 40, "with_closing_price": 38}}
         self.assertEqual(sorted(probe.player_groups(counts)), ["1", "3"])
 
+    def test_price_history_points_are_counted_by_market_group_with_their_span(self):
+        history = {"points": [
+            {"ts": "2026-11-28T10:00:00Z", "group_id": 50921, "group_name": "Player Shots", "sel_id": 1},
+            {"ts": "2026-11-29T13:55:00Z", "group_id": 50921, "group_name": "Player Shots", "sel_id": 2},
+            {"ts": "2026-11-29T12:00:00Z", "group_id": 40, "group_name": "Full Time Result", "sel_id": 3}]}
+        self.assertEqual(probe.history_counts(history),
+                         {"50921": {"name": "Player Shots", "points": 2, "selections": 2,
+                                    "first": "2026-11-28T10:00:00Z", "last": "2026-11-29T13:55:00Z"},
+                          "40": {"name": "Full Time Result", "points": 1, "selections": 1,
+                                 "first": "2026-11-29T12:00:00Z", "last": "2026-11-29T12:00:00Z"}})
+        self.assertEqual(probe.history_counts({}), {})
+
 
 if __name__ == "__main__":
     unittest.main()
