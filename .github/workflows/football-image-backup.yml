@@ -50,7 +50,7 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests || '3000' }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
         run: python scripts/football_image_backup.py --archive archive-copy --max-requests "$MAX_REQUESTS"
       - name: Save the private copy
         working-directory: archive-copy
