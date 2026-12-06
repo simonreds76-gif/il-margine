@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Jan Oblak",
+        "Marcos Llorente",
         "Marc Pubill",
         "Dávid Hancko",
-        "Robin Le Normand",
-        "Marcos Llorente",
-        "Alejandro Grimaldo",
-        "Pablo Barrios",
-        "Koke",
+        "Dani Martinez",
         "Giuliano Simeone",
-        "Julián Alvarez",
-        "Jonathan David"
+        "Johnny Cardoso",
+        "Pablo Barrios",
+        "Alex Baena",
+        "Jonathan David",
+        "Kang-in Lee"
       ],
       "away_players": [
         "Álvaro Valles",
-        "Fran García",
-        "Natan",
-        "Diego Llorente",
         "Héctor Bellerín",
+        "Marc Bartra",
+        "Natan",
+        "Fran García",
         "Pablo Fornals",
         "Marc Roca",
-        "Rodrigo Riquelme",
+        "Nelson Deossa",
         "Isco",
-        "Antony",
-        "Troy Parrott"
+        "Abdessamad Ezzalzouli",
+        "Cucho Hernández"
       ],
       "home_starters": [
         {
@@ -39,6 +39,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Marcos Llorente",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f68ae7f1aaf0369b77f3d852"
         },
         {
           "name": "Marc Pubill",
@@ -61,54 +71,14 @@
           "lineup_player_key": "8b32504dad5bc6af2470940f"
         },
         {
-          "name": "Robin Le Normand",
+          "name": "Dani Martinez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "48182505edce83cfd80d22e9"
-        },
-        {
-          "name": "Marcos Llorente",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f68ae7f1aaf0369b77f3d852"
-        },
-        {
-          "name": "Alejandro Grimaldo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1fc9414b755e2b24c98cf7d0"
-        },
-        {
-          "name": "Pablo Barrios",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "51e0aaaf77531adc30d82972"
-        },
-        {
-          "name": "Koke",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "eb83b6a51fc83fe4c29f24bc"
+          "lineup_player_key": "3090e7db97a270594fffda7c"
         },
         {
           "name": "Giuliano Simeone",
@@ -121,14 +91,34 @@
           "lineup_player_key": "b0f7b52626801addb78e1678"
         },
         {
-          "name": "Julián Alvarez",
+          "name": "Johnny Cardoso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e69d5da02357c9bfe077bac1"
+          "lineup_player_key": "65f035062bee7563bdecf76d"
+        },
+        {
+          "name": "Pablo Barrios",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51e0aaaf77531adc30d82972"
+        },
+        {
+          "name": "Alex Baena",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c4a011a7a6051cee7e3bfc6a"
         },
         {
           "name": "Jonathan David",
@@ -139,6 +129,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e3abd69ea4605e685fca61bd"
+        },
+        {
+          "name": "Kang-in Lee",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "226c3a3d4a6d5c44f91914d3"
         }
       ],
       "away_starters": [
@@ -152,14 +152,24 @@
           "position_id": ""
         },
         {
-          "name": "Fran García",
+          "name": "Héctor Bellerín",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "edb3c4e9b96db1ee79720de9"
+          "lineup_player_key": "b40f31fe637082241839c921"
+        },
+        {
+          "name": "Marc Bartra",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "429a2e52c5171006ba91f4ce"
         },
         {
           "name": "Natan",
@@ -172,24 +182,14 @@
           "lineup_player_key": "1e3e90f3bc1cff3321e95566"
         },
         {
-          "name": "Diego Llorente",
+          "name": "Fran García",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ac84bfa840484752aa1a90fe"
-        },
-        {
-          "name": "Héctor Bellerín",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b40f31fe637082241839c921"
+          "lineup_player_key": "edb3c4e9b96db1ee79720de9"
         },
         {
           "name": "Pablo Fornals",
@@ -212,14 +212,14 @@
           "lineup_player_key": "bc5458fe36643940befb0192"
         },
         {
-          "name": "Rodrigo Riquelme",
+          "name": "Nelson Deossa",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "464fc95e272baefd37d5b13a"
+          "lineup_player_key": "82b2a57a051d2789a7f08c31"
         },
         {
           "name": "Isco",
@@ -232,24 +232,24 @@
           "lineup_player_key": "1b22bae5ad103d01a6b121cb"
         },
         {
-          "name": "Antony",
+          "name": "Abdessamad Ezzalzouli",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "33a5e5b9723192775aff0618"
+          "lineup_player_key": "aa0afc972038df8bfa27fdac"
         },
         {
-          "name": "Troy Parrott",
+          "name": "Cucho Hernández",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "20bb1c6197cefd1e802ac594"
+          "lineup_player_key": "0f2900b77b16d2712d84c2db"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-06T20:00:00+00:00",
       "home_team": "Atlético Madrid",
       "away_team": "Real Betis",
-      "observed_at": "2026-12-04T20:24:59.723685+00:00",
-      "changed_at": "2026-12-04T20:24:59.723685+00:00",
+      "observed_at": "2026-12-06T19:24:39.410396+00:00",
+      "changed_at": "2026-12-06T19:24:39.410396+00:00",
       "home_formation": "",
       "away_formation": ""
     },
