@@ -57,6 +57,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          echo "image files: $(find images -type f ! -name index.json | wc -l), size on disk: $(du -sk images | cut -f1) KB"
           git add images
           if git diff --cached --quiet; then
             echo "Nothing new to save."
