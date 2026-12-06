@@ -314,7 +314,7 @@
     "9248186593237024011": "2026-12-05",
     "16234921593969377862": "2026-12-05",
     "10854338035302996286": "2026-12-06",
-    "1476602256552003573": "2026-12-05",
+    "1476602256552003573": "2026-12-06",
     "872382762760956623": "2026-12-05",
     "16827786060224611206": "2026-12-05",
     "5967176153216380053": "2026-12-05",
@@ -338,9 +338,14 @@
     "2884585483635356295": "2026-12-05",
     "17363507062954563184": "2026-12-06"
   },
-  "updated_at": "2026-12-06T14:24:35.556387+00:00",
+  "updated_at": "2026-12-06T14:54:35.480529+00:00",
   "checked_this_run": 2,
-  "errors": [],
+  "errors": [
+    {
+      "match_id": "9292016072789860428",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -14831,12 +14836,12 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-05T14:54:24.482519+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-06T14:54:35.480529+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-05T14:54:24.482519+00:00",
+      "verified_at": "2026-12-06T14:54:35.480529+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -15814,7 +15819,7 @@
         "status": {
           "utcTime": "2026-12-06T13:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15822,7 +15827,21 @@
       "report_key": "9292016072789860428",
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T14:54:35.480529+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "ante budimir",
+          50,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-06T15:54:35.480529+00:00"
     },
     "8538738149609245772": {
       "league": "la-liga",
@@ -15917,7 +15936,7 @@
         },
         "status": {
           "utcTime": "2026-12-06T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16680,7 +16699,7 @@
     },
     "20261201": {
       "ok": true,
-      "checked_at": "2026-12-06T11:24:22.336381+00:00",
+      "checked_at": "2026-12-06T14:54:35.480529+00:00",
       "expected": 1,
       "match_ids": [
         "16407042200922137890"
@@ -16728,7 +16747,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-06T14:24:35.556387+00:00",
+      "checked_at": "2026-12-06T14:54:35.480529+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16761,7 +16780,7 @@
     },
     "20261206": {
       "ok": true,
-      "checked_at": "2026-12-06T14:24:35.556387+00:00",
+      "checked_at": "2026-12-06T14:54:35.480529+00:00",
       "expected": 16,
       "match_ids": [
         "13315941417922831310",
