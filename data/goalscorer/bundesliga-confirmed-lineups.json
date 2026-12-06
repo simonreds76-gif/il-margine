@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Loris Karius",
         "Mertcan Ayhan",
         "Nikola Katić",
         "Hasan Kuruçay",
-        "Dejan Ljubičić",
-        "Soufiane El-Faouzi",
-        "Satoshi Tanaka",
         "Vitalie Becker",
+        "Soufiane El-Faouzi",
+        "Robin Gosens",
+        "Dejan Ljubičić",
         "Kenan Karaman",
         "Adil Aouchiche",
         "Moussa Sylla"
       ],
       "away_players": [
         "Gregor Kobel",
-        "Joane Gadou",
         "Waldemar Anton",
         "Nico Schlotterbeck",
-        "Julian Ryerson",
+        "Ramy Bensebaini",
+        "Joane Gadou",
         "Jobe Bellingham",
         "Joey Veerman",
         "Felix Nmecha",
-        "Daniel Svensson",
-        "Serhou Guirassy",
-        "Maximilian Beier"
+        "Maximilian Beier",
+        "Fábio Silva",
+        "Serhou Guirassy"
       ],
       "home_starters": [
         {
@@ -71,14 +71,14 @@
           "lineup_player_key": "de9a77374d70b7bbf72384bb"
         },
         {
-          "name": "Dejan Ljubičić",
+          "name": "Vitalie Becker",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f788665a31842dc2da58c441"
+          "lineup_player_key": "c28b5b29d73253b19569a97e"
         },
         {
           "name": "Soufiane El-Faouzi",
@@ -91,31 +91,31 @@
           "lineup_player_key": "d738701bf16a8327b8164c6f"
         },
         {
-          "name": "Satoshi Tanaka",
+          "name": "Robin Gosens",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "36faae73a22c8aa571eff188"
+          "lineup_player_key": "17f7856fe397e72e3f87f0a3"
         },
         {
-          "name": "Vitalie Becker",
+          "name": "Dejan Ljubičić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c28b5b29d73253b19569a97e"
+          "lineup_player_key": "f788665a31842dc2da58c441"
         },
         {
           "name": "Kenan Karaman",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b3da562184466199749c2100"
@@ -152,16 +152,6 @@
           "position_id": ""
         },
         {
-          "name": "Joane Gadou",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1266e385e11d0bde340d9f05"
-        },
-        {
           "name": "Waldemar Anton",
           "line_index": -1,
           "line_size": 0,
@@ -182,14 +172,24 @@
           "lineup_player_key": "186c2410a172fdf3c3093ec8"
         },
         {
-          "name": "Julian Ryerson",
+          "name": "Ramy Bensebaini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "994abdbbd54765eedbf242e1"
+        },
+        {
+          "name": "Joane Gadou",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d62b1634dab7a77208cbdc41"
+          "lineup_player_key": "1266e385e11d0bde340d9f05"
         },
         {
           "name": "Jobe Bellingham",
@@ -222,14 +222,24 @@
           "lineup_player_key": "2ceeb67430dce517f7746ee1"
         },
         {
-          "name": "Daniel Svensson",
+          "name": "Maximilian Beier",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cebdfb952d8a83cda5542b14"
+          "lineup_player_key": "f606333ca293df3926fdc65c"
+        },
+        {
+          "name": "Fábio Silva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "839078154e8bfb1b3ffda3ae"
         },
         {
           "name": "Serhou Guirassy",
@@ -240,16 +250,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "08f4ee45c8ad1b3a782ab925"
-        },
-        {
-          "name": "Maximilian Beier",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f606333ca293df3926fdc65c"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-06T14:30:00+00:00",
       "home_team": "FC Schalke 04",
       "away_team": "Borussia Dortmund",
-      "observed_at": "2026-12-06T13:25:13.483162+00:00",
-      "changed_at": "2026-12-06T13:25:13.483162+00:00",
+      "observed_at": "2026-12-06T13:55:19.410683+00:00",
+      "changed_at": "2026-12-06T13:55:19.410683+00:00",
       "home_formation": "",
       "away_formation": ""
     },
