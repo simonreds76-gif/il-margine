@@ -16,6 +16,8 @@ from pathlib import Path
 
 import requests
 
+from football_squad_registry import TOP_FIVE
+
 ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
 TYPES = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/svg+xml": "svg"}
@@ -59,9 +61,17 @@ def ids_from_archive(root):
             if type(row.get("team_id")) is int:
                 found["team"].setdefault(row["team_id"], "")
     registry = Path(root) / "registry"
+    # Player photos for the top five leagues and World Cup squads for now (about 21 KB each; every league would be
+    # about 2 GB, too much for a git repo). Every league's badges and logos are kept.
+    leagues = read_json(registry / "state.json", {}).get("leagues") or []
+    top = {l["id"] for l in leagues if type(l.get("id")) is int
+           and (str(l.get("country") or "").lower(), str(l.get("name") or "").lower()) in TOP_FIVE}
+    clubs = read_json(registry / "teams.json", {})
     for ident, entry in read_json(registry / "players.json", {}).items():
-        if str(ident).isdigit():
-            found["player"][int(ident)] = found["player"].get(int(ident)) or (entry or {}).get("name") or ""
+        entry = entry or {}
+        club = clubs.get(str(entry.get("team_id"))) or {}
+        if str(ident).isdigit() and (club.get("league_id") in top or entry.get("national_team_id")):
+            found["player"][int(ident)] = found["player"].get(int(ident)) or entry.get("name") or ""
     for ident, entry in read_json(registry / "teams.json", {}).items():
         if str(ident).isdigit():
             found["team"][int(ident)] = found["team"].get(int(ident)) or (entry or {}).get("name") or ""
