@@ -1,11 +1,14 @@
 {
-  "deferred_not_due": 6,
-  "generated_at": "2026-12-05T17:15:27.481462+00:00",
+  "deferred_not_due": 1,
+  "generated_at": "2026-12-06T17:12:29.468079+00:00",
   "needs_review": 0,
-  "pending_due": 0,
+  "pending_due": 5,
   "pending_total": 6,
-  "reason_counts": {},
-  "requests_used": 3,
-  "settled": 2,
-  "status": "SETTLED"
+  "reason_counts": {
+    "exact fixture or revised kickoff needs verification": 4,
+    "final result unconfirmed": 1
+  },
+  "requests_used": 0,
+  "settled": 0,
+  "status": "PARTIAL"
 }
