@@ -1,9 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T07:09:52Z",
+  "generated_at": "2026-12-06T10:59:22Z",
   "league": "bundesliga",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
+    {
+      "team": "Bayer Leverkusen",
+      "team_key": "bayer leverkusen",
+      "player_name": "Patrik Schick",
+      "player_key": "patrik schick",
+      "observed_player_penalties": 2,
+      "observed_team_penalties": 2,
+      "observed_share": 1.0,
+      "observed_sample": 2.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
+    },
     {
       "team": "Freiburg",
       "team_key": "freiburg",
