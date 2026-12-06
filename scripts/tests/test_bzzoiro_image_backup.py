@@ -1,0 +1,111 @@
+import base64
+import gzip
+import hashlib
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import bzzoiro_image_backup as backup
+
+PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 400
+
+
+def body(doc):
+    raw = json.dumps(doc).encode()
+    return {"encoding": "gzip+base64", "sha256": hashlib.sha256(raw).hexdigest(),
+            "body": base64.b64encode(gzip.compress(raw)).decode()}
+
+
+def archive(root):
+    base = root / "football-evidence-v1" / "match-evidence-v1"
+    lineups = {"event_id": 9, "lineup_status": "confirmed", "lineups": {
+        "home": {"team_id": 10, "players": [{"id": 101, "name": "Home One"}, {"id": 102, "name": "Home Two"}]},
+        "away": {"team_id": 20, "players": [{"id": 201, "name": "Away One"}]}}}
+    stats = {"event_id": 9, "player_stats": [{"event_id": 9, "team_id": 20, "player_id": 202, "player_name": "Away Sub"},
+                                              {"event_id": 9, "team_id": 10, "player_id": 101}]}
+    for doc in (lineups, stats, {"event_id": 9, "incidents": [{"type": "goal"}]}):
+        b = body(doc)
+        path = base / "bodies" / b["sha256"][:2] / (b["sha256"] + ".json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(b))
+    pointer = base / "fixtures" / "9" / "current.json"
+    pointer.parent.mkdir(parents=True)
+    pointer.write_text(json.dumps({"fixture": {"id": 9, "league_id": 1, "home_team_id": 10, "away_team_id": 20}}))
+    return root
+
+
+class Ids(unittest.TestCase):
+    def test_players_clubs_and_leagues_are_read_from_saved_matches(self):
+        with tempfile.TemporaryDirectory() as folder:
+            found = backup.ids_from_archive(archive(Path(folder)))
+        self.assertEqual(found["league"], {1: ""})
+        self.assertEqual(sorted(found["team"]), [10, 20])
+        self.assertEqual(found["player"], {101: "Home One", 102: "Home Two", 201: "Away One", 202: "Away Sub"})
+
+    def test_a_body_that_fails_its_checksum_is_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = archive(Path(folder))
+            bad = next((root / "football-evidence-v1" / "match-evidence-v1" / "bodies").glob("*/*.json"))
+            doc = json.loads(bad.read_text())
+            doc["sha256"] = "0" * 64
+            bad.write_text(json.dumps(doc))
+            found = backup.ids_from_archive(root)
+        self.assertLess(len(found["player"]), 4)
+
+
+class Save(unittest.TestCase):
+    def get(self, missing=()):
+        calls = []
+
+        def fetch(url):
+            calls.append(url)
+            kind, ident = url.split("/img/")[1].split("/")[:2]
+            if int(ident) in missing:
+                return 200, {"X-Image-Missing": "1", "Content-Type": "image/png"}, b"\x89PNG"
+            return 200, {"Content-Type": "image/webp"}, PNG
+        return fetch, calls
+
+    def test_new_images_are_saved_once_with_an_index_and_missing_ones_are_not(self):
+        ids = {"team": {10: "", 20: ""}, "league": {1: ""}, "player": {101: "Home One", 202: "Away Sub"}}
+        fetch, calls = self.get(missing={202})
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            report = backup.save_images(ids, fetch, out, now="2026-12-06T22:00:00Z", pause=0)
+            self.assertEqual(report, dict(requested=5, saved=4, missing=1, kept=0, failed=0, stopped=None))
+            self.assertTrue((out / "images" / "player" / "101.webp").read_bytes() == PNG)
+            self.assertFalse(list((out / "images" / "player").glob("202.*")))
+            index = json.loads((out / "images" / "index.json").read_text())
+            self.assertEqual(index["player"]["101"]["name"], "Home One")
+            self.assertEqual(index["player"]["101"]["sha256"], hashlib.sha256(PNG).hexdigest())
+            self.assertEqual(index["player"]["202"]["missing_checked"], "2026-12-06T22:00:00Z")
+            self.assertTrue(any("sor=true" in url for url in calls if "/player/" in url))
+            calls.clear()
+            again = backup.save_images(ids, fetch, out, now="2026-12-07T22:00:00Z", pause=0)
+            self.assertEqual((again["kept"], calls), (5, []))
+            week = backup.save_images(ids, fetch, out, now="2026-12-14T22:00:00Z", pause=0)
+            self.assertEqual((week["kept"], calls), (4, ["https://sports.bzzoiro.com/img/player/202/?sor=true"]))
+
+    def test_a_run_stops_at_its_request_limit(self):
+        ids = {"team": {i: "" for i in range(1, 9)}, "league": {}, "player": {}}
+        fetch, calls = self.get()
+        with tempfile.TemporaryDirectory() as folder:
+            report = backup.save_images(ids, fetch, Path(folder), now="2026-12-06T22:00:00Z", pause=0, max_requests=3)
+        self.assertEqual((report["requested"], report["stopped"]), (3, "request limit"))
+
+    def test_a_refused_or_non_image_answer_is_counted_not_saved(self):
+        ids = {"team": {10: ""}, "league": {}, "player": {}}
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder)
+            report = backup.save_images(ids, lambda url: (503, {}, b""), out, now="2026-12-06T22:00:00Z", pause=0)
+            self.assertEqual(report["failed"], 1)
+            report = backup.save_images(ids, lambda url: (200, {"Content-Type": "text/html"}, b"<html>"), out,
+                                        now="2026-12-06T22:00:00Z", pause=0)
+            self.assertEqual(report["failed"], 1)
+            self.assertFalse(list((out / "images").glob("team/*")))
+
+
+if __name__ == "__main__":
+    unittest.main()
