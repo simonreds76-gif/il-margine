@@ -337,9 +337,14 @@
     "9676330165162535276": "2026-12-05",
     "2884585483635356295": "2026-12-05"
   },
-  "updated_at": "2026-12-06T12:54:07.345639+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-06T13:24:18.107943+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "17363507062954563184",
+      "reason": "Incomplete match timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -15623,7 +15628,7 @@
         "status": {
           "utcTime": "2026-12-06T11:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -15631,7 +15636,12 @@
       "report_key": "17363507062954563184",
       "state": "pending",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
-      "pending_since": "2026-12-06T00:57:23.454442+00:00"
+      "pending_since": "2026-12-06T00:57:23.454442+00:00",
+      "last_attempt": "2026-12-06T13:24:18.107943+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "reason": "Incomplete match timeline",
+      "next_attempt": "2026-12-06T14:24:18.107943+00:00"
     },
     "2863303152410503855": {
       "league": "serie-a",
@@ -15804,7 +15814,7 @@
         },
         "status": {
           "utcTime": "2026-12-06T13:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16680,7 +16690,7 @@
     },
     "20261202": {
       "ok": true,
-      "checked_at": "2026-12-06T07:09:06.927565+00:00",
+      "checked_at": "2026-12-06T13:24:18.107943+00:00",
       "expected": 10,
       "match_ids": [
         "11036877530993895873",
@@ -16719,7 +16729,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-06T12:54:07.345639+00:00",
+      "checked_at": "2026-12-06T13:24:18.107943+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -16752,7 +16762,7 @@
     },
     "20261206": {
       "ok": true,
-      "checked_at": "2026-12-06T12:54:07.345639+00:00",
+      "checked_at": "2026-12-06T13:24:18.107943+00:00",
       "expected": 16,
       "match_ids": [
         "13315941417922831310",
