@@ -1,6 +1,12 @@
 name: Prop price history
 run-name: Prop price history
 on:
+  # Runs itself once an hour: it follows the :00 tick of the quarter-hourly price clock, which is started
+  # from outside GitHub and runs day and night. The script stops on its own at the hourly reserve and the
+  # daily budget, and asks for nothing once every month is saved.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
     inputs:
       books:
@@ -30,7 +36,11 @@ concurrency:
   cancel-in-progress: false
 jobs:
   download:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        endsWith(github.event.workflow_run.display_title, ':00:00Z')))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -54,11 +64,11 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
-          BOOKS: ${{ inputs.books }}
-          MAX_REQUESTS: ${{ inputs.max_requests }}
-          RESERVE: ${{ inputs.reserve }}
-          LEAGUES: ${{ inputs.leagues }}
-          DAILY_BUDGET: ${{ inputs.daily_budget }}
+          BOOKS: ${{ inputs.books || 'Paddy Power,Sisal IT' }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '50' }}
+          RESERVE: ${{ inputs.reserve || '45' }}
+          LEAGUES: ${{ inputs.leagues || 'epl serie-a la-liga bundesliga ligue-1' }}
+          DAILY_BUDGET: ${{ inputs.daily_budget || '250' }}
         run: |
           read -r -a leagues <<< "$LEAGUES"
           python scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
