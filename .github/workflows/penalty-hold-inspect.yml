@@ -1,0 +1,43 @@
+name: Penalty hold inspect
+run-name: Why is this fixture's penalty review held (${{ inputs.league }} ${{ inputs.date }} ${{ inputs.club }})
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: epl, serie-a, la-liga, bundesliga or ligue-1
+        type: string
+        required: true
+      date:
+        description: Match date, YYYY-MM-DD (UTC)
+        type: string
+        required: true
+      club:
+        description: Part of either club's name
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Read the saved shot map and timeline (no feed request)
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
+          LEAGUE: ${{ inputs.league }}
+          DATE: ${{ inputs.date }}
+          CLUB: ${{ inputs.club }}
+        run: python scripts/penalty_hold_inspect.py --league "$LEAGUE" --date "$DATE" --club "$CLUB"
