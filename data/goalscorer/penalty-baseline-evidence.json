@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T17:32:54Z",
+  "generated_at": "2026-12-06T07:09:31Z",
   "league": "serie-a",
-  "row_count": 3,
+  "row_count": 4,
   "rows": [
     {
       "team": "Atalanta",
@@ -35,6 +35,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-11-28"
+    },
+    {
+      "team": "Napoli",
+      "team_key": "napoli",
+      "player_name": "Scott McTominay",
+      "player_key": "scott mctominay",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
     },
     {
       "team": "AS Roma",

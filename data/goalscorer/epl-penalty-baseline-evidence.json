@@ -1,9 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T17:32:56Z",
+  "generated_at": "2026-12-06T07:09:37Z",
   "league": "epl",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
+    {
+      "team": "Coventry City",
+      "team_key": "coventry",
+      "player_name": "Jack Rudoni",
+      "player_key": "jack rudoni",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
+    },
     {
       "team": "Fulham",
       "team_key": "fulham",
@@ -37,6 +53,22 @@
       "last_event_date": "2026-12-02"
     },
     {
+      "team": "Manchester City",
+      "team_key": "manchester city",
+      "player_name": "Erling Haaland",
+      "player_key": "erling haaland",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
+    },
+    {
       "team": "Newcastle United",
       "team_key": "newcastle united",
       "player_name": "Harvey Barnes",
@@ -51,22 +83,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-11-29"
-    },
-    {
-      "team": "Nottingham Forest",
-      "team_key": "nottingham forest",
-      "player_name": "Morgan Gibbs-White",
-      "player_key": "morgan gibbs white",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-27"
     }
   ]
 }

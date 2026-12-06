@@ -1,9 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T17:33:01Z",
+  "generated_at": "2026-12-06T07:09:57Z",
   "league": "ligue-1",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
+    {
+      "team": "Lille",
+      "team_key": "lille",
+      "player_name": "Ayase Ueda",
+      "player_key": "ayase ueda",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-05"
+    },
     {
       "team": "Lorient",
       "team_key": "lorient",
