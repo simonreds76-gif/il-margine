@@ -16,6 +16,10 @@ on:
         description: Stop when the feed's remaining allowance reaches this
         type: string
         default: '600'
+      shape:
+        description: Type yes to only print how the leagues answer is laid out (types and key names)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -55,7 +59,13 @@ jobs:
           FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
           MAX_REQUESTS: ${{ inputs.max_requests || '300' }}
           RESERVE: ${{ inputs.reserve || '600' }}
-        run: python scripts/football_squad_registry.py --out archive-copy --max-requests "$MAX_REQUESTS" --reserve "$RESERVE"
+          SHAPE: ${{ inputs.shape }}
+        run: |
+          if [ "$SHAPE" = yes ]; then
+            python scripts/football_squad_registry.py --out archive-copy --shape
+          else
+            python scripts/football_squad_registry.py --out archive-copy --max-requests "$MAX_REQUESTS" --reserve "$RESERVE"
+          fi
       - name: Save the private copy
         working-directory: archive-copy
         run: |
