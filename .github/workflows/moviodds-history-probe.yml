@@ -1,0 +1,32 @@
+name: MoviOdds history probe
+run-name: MoviOdds saved closing prices, how far back and which markets
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: Optional match dates to look at (YYYY-MM-DD, comma separated)
+        type: string
+        default: ''
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/moviodds_history_probe.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Count saved closing prices by market
+        env:
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+          DATES: ${{ inputs.dates }}
+        run: python scripts/moviodds_history_probe.py

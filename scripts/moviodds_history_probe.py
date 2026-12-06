@@ -1,0 +1,77 @@
+"""How far back do MoviOdds' saved Bet365 closing prices go, and which market groups do they hold?
+
+Read-only and small: for each chosen date it lists finished soccer matches, takes one from a top league and
+counts that match's closing prices by market group. Prints group names, ids and counts only.
+"""
+import json
+import os
+import sys
+import time
+
+import requests
+
+BASE = "https://moviodds.com"
+TOP = ("england premier league", "italy serie a", "spain la liga", "germany bundesliga", "france ligue 1")
+PLAYER_WORDS = ("player", "goalscorer", "scorer", "saves", "shots", "assist", "tackle", "foul", "card", "booked")
+DEFAULT_DATES = "2026-11-29,2026-10-31,2026-09-13,2026-08-22,2026-05-16,2026-02-14"
+
+
+def group_counts(closing):
+    counts = {}
+    for sel in (closing or {}).get("selections") or []:
+        row = counts.setdefault(str(sel.get("group_id")), {"name": sel.get("group_name"), "selections": 0, "with_closing_price": 0})
+        row["selections"] += 1
+        row["with_closing_price"] += bool((sel.get("pre_close") or {}).get("odds_dec"))
+    return counts
+
+
+def pick(rows):
+    return next((r for r in rows or [] if any(str(r.get("league") or "").lower().startswith(name) for name in TOP)), None)
+
+
+def player_groups(counts):
+    return {gid: row for gid, row in counts.items() if any(word in str(row.get("name") or "").lower() for word in PLAYER_WORDS)}
+
+
+def main():
+    key = (os.environ.get("MOVIODDS_API_KEY") or "").strip()
+    if not key:
+        sys.exit("No MoviOdds key in the environment")
+    http = requests.Session()
+    http.headers.update({"X-API-Key": key, "Accept-Encoding": "gzip", "User-Agent": "IlMargineResearch/1.0"})
+
+    def get(path, **params):
+        time.sleep(1.5)
+        try:
+            reply = http.get(BASE + path, params=params, timeout=30, allow_redirects=False)
+        except requests.RequestException as problem:
+            print(f"{path}: {type(problem).__name__}")
+            return None
+        print(f"{path} {json.dumps({k: v for k, v in params.items()})}: HTTP {reply.status_code}, {len(reply.content)} bytes")
+        try:
+            return reply.json() if reply.status_code == 200 else None
+        except ValueError:
+            return None
+
+    for date in [d.strip() for d in (os.environ.get("DATES") or DEFAULT_DATES).split(",") if d.strip()]:
+        results = get("/results", sport="soccer", date=date)
+        rows = results if isinstance(results, list) else (results or {}).get("results") or (results or {}).get("data") or []
+        match = pick(rows)
+        print(f"{date}: {len(rows)} finished matches listed; top-league match found: {bool(match)}")
+        if not match:
+            if isinstance(results, dict):
+                print(f"{date}: answer keys {sorted(results)[:12]}")
+            continue
+        print(f"{date}: {match.get('league')} | {match.get('home')} v {match.get('away')}")
+        closing = get("/closing", fi=match.get("fixture_id"), site="com")
+        counts = group_counts(closing)
+        priced = sum(row["with_closing_price"] for row in counts.values())
+        print(f"{date}: closed={(closing or {}).get('closed')} kickoff={(closing or {}).get('kickoff_utc')} "
+              f"groups={len(counts)} selections={sum(r['selections'] for r in counts.values())} with closing price={priced}")
+        print(f"{date}: player groups {json.dumps(player_groups(counts), ensure_ascii=False)[:1800]}")
+        main_lines = {gid: row for gid, row in counts.items() if any(w in str(row['name']).lower() for w in ("full time result", "goals over", "match goals", "asian handicap", "goal line", "team goals", "team total"))}
+        print(f"{date}: main groups {json.dumps(main_lines, ensure_ascii=False)[:900]}")
+
+
+if __name__ == "__main__":
+    main()
