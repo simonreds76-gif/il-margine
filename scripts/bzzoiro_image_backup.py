@@ -16,7 +16,7 @@ from pathlib import Path
 import requests
 
 IMAGES = "https://sports.bzzoiro.com/img/"
-ARCHIVE = Path("football-evidence-v1") / "match-evidence-v1"
+ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
 TYPES = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/svg+xml": "svg"}
 RECHECK_MISSING = timedelta(days=7)
@@ -129,6 +129,8 @@ def main():
     parser.add_argument("--max-requests", type=int, default=3000)
     args = parser.parse_args()
     ids = ids_from_archive(args.archive)
+    if not any(ids.values()):
+        raise SystemExit("No ids found in the archive copy: check its folder layout")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     report = save_images(ids, http_fetch(), args.archive, now, max_requests=args.max_requests)
     report.update({f"{kind}_ids": len(ids[kind]) for kind in KINDS})

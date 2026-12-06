@@ -20,7 +20,7 @@ def body(doc):
 
 
 def archive(root):
-    base = root / "football-evidence-v1" / "match-evidence-v1"
+    base = root / "match-evidence-v1"
     lineups = {"event_id": 9, "lineup_status": "confirmed", "lineups": {
         "home": {"team_id": 10, "players": [{"id": 101, "name": "Home One"}, {"id": 102, "name": "Home Two"}]},
         "away": {"team_id": 20, "players": [{"id": 201, "name": "Away One"}]}}}
@@ -48,7 +48,7 @@ class Ids(unittest.TestCase):
     def test_a_body_that_fails_its_checksum_is_skipped(self):
         with tempfile.TemporaryDirectory() as folder:
             root = archive(Path(folder))
-            bad = next((root / "football-evidence-v1" / "match-evidence-v1" / "bodies").glob("*/*.json"))
+            bad = next((root / "match-evidence-v1" / "bodies").glob("*/*.json"))
             doc = json.loads(bad.read_text())
             doc["sha256"] = "0" * 64
             bad.write_text(json.dumps(doc))
