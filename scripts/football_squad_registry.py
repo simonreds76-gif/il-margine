@@ -201,9 +201,24 @@ def private_api():
         if res.status_code == 429:
             raise Stop("provider rate limit")
         if res.status_code != 200:
+            get.last_status = res.status_code
             return None, remaining
+        get.last_status = 200
         return res.json(), remaining
     return get, origin
+
+
+def shape(api):
+    """Types and key names only, never values: to see how an answer is laid out."""
+    report = {}
+    for path, params in (("/api/v2/leagues/", {"limit": 200, "offset": 0}), ("/api/v2/leagues/", None)):
+        body, remaining = api(path, params)
+        first = rows(body)[:1]
+        report[path + ("?limit" if params else "")] = dict(
+            body_type=type(body).__name__, keys=sorted(body)[:20] if isinstance(body, dict) else None,
+            rows=len(rows(body)), first_row={k: type(v).__name__ for k, v in (first[0].items() if first and isinstance(first[0], dict) else [])},
+            remaining_seen=remaining is not None, status=getattr(api, "last_status", None))
+    return report
 
 
 def main():
@@ -211,8 +226,12 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="the private repo copy")
     parser.add_argument("--max-requests", type=int, default=300)
     parser.add_argument("--reserve", type=int, default=600)
+    parser.add_argument("--shape", action="store_true", help="print the shape of one leagues answer and stop")
     args = parser.parse_args()
     api, _ = private_api()
+    if args.shape:
+        print(json.dumps(shape(api)))
+        return
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     report = crawl(api, args.out, now, args.max_requests, args.reserve)
     master = read(args.out / "registry" / "players.json", {})
