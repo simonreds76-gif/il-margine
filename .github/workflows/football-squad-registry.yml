@@ -56,7 +56,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           MAX_REQUESTS: ${{ inputs.max_requests || '300' }}
           RESERVE: ${{ inputs.reserve || '600' }}
           SHAPE: ${{ inputs.shape }}
