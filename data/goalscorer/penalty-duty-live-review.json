@@ -1,9 +1,96 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-05T21:54:22.864191+00:00",
+  "generated_at": "2026-12-06T00:57:23.454442+00:00",
   "league": "serie-a",
-  "row_count": 3,
+  "row_count": 4,
   "rows": [
+    {
+      "date": "2026-12-05",
+      "league": "serie-a",
+      "review_source": "verified_match_report",
+      "match": "Napoli vs Lecce",
+      "team": "Napoli",
+      "opponent": "Lecce",
+      "actual_taker": "Scott McTominay",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 1,
+      "minute": "9",
+      "event_type": "AttemptSaved",
+      "event_result": "missed",
+      "primary_pre_match": "Kevin De Bruyne",
+      "secondary_pre_match": "Rasmus Højlund",
+      "tertiary_pre_match": "Matteo Politano",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "unranked_taker",
+      "review_priority": "high",
+      "editorial_note": "Scott McTominay took 1 penalty attempt and missed for Napoli vs Lecce. Primary pre-match: Kevin De Bruyne (unknown). Secondary pre-match: Rasmus Højlund (unknown). Strong review flag: the taker was not in the tracked top three.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/serie-a-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "secondary_on_pitch_at_penalty": "Yes - started",
+      "tertiary_on_pitch_at_penalty": "No - bench, on 46'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|serie-a|10854338035302996286|2094130736878244214",
+          "source_event_id": "2094130736878244214",
+          "match_id": "10854338035302996286",
+          "source_url": "",
+          "observed_at": "2026-12-06T00:57:31+00:00",
+          "event_date": "2026-12-05",
+          "season": "2026/27",
+          "team": "Napoli",
+          "taker": "Scott McTominay",
+          "primary": "Kevin De Bruyne",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Kevin De Bruyne",
+            "minute": 9,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "reason": "absent_from_matchday_squad",
+            "registered_player_id": null,
+            "squad_player_ids": [
+              "219531",
+              "205576",
+              "261594",
+              "234881",
+              "155904",
+              "274217",
+              "255850",
+              "215721",
+              "309273",
+              "255344",
+              "346622",
+              "3138825",
+              "148974",
+              "282564",
+              "188306",
+              "367690",
+              "339953",
+              "297360",
+              "282585",
+              "198082",
+              "245637"
+            ]
+          },
+          "minute": 9,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Napoli vs Lecce",
+          "event_result": "missed"
+        }
+      ]
+    },
     {
       "date": "2026-12-04",
       "league": "serie-a",
@@ -234,6 +321,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261205"
+    ]
   }
 }
