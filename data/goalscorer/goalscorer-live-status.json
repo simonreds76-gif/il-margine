@@ -1,9 +1,9 @@
 {
-  "state": "warning",
-  "updated_at": "2026-12-06T11:25:29Z",
-  "last_started_at": "2026-12-06T11:24:28Z",
-  "last_finished_at": "2026-12-06T11:25:29Z",
-  "last_successful_finished_at": "2026-12-06T11:25:29Z",
+  "state": "idle",
+  "updated_at": "2026-12-06T11:54:12Z",
+  "last_started_at": "2026-12-06T11:54:02Z",
+  "last_finished_at": "2026-12-06T11:54:12Z",
+  "last_successful_finished_at": "2026-12-06T11:54:12Z",
   "current_league": "",
   "bookmaker": "Bet365",
   "leagues": [
@@ -13,9 +13,7 @@
     "bundesliga",
     "ligue-1"
   ],
-  "warnings": [
-    "Goalscorer lineup/price pipeline for serie-a failed (exit 1): goalscorer-odds-archive.py stopped without an error class"
-  ],
-  "message": "Goalscorer live poll finished with warnings (4 ran, 1 failed).",
+  "warnings": [],
+  "message": "Goalscorer live poll finished (1 league(s) ran).",
   "last_exit_code": 0
 }

@@ -1,10 +1,9 @@
 {
-  "generated_at": "2026-12-06T11:25:55.654873Z",
+  "generated_at": "2026-12-06T11:54:36.846857Z",
   "source_file": [
     "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
     "data/goalscorer/epl/goalscorer-live-comparison.csv",
-    "data/goalscorer/la-liga/goalscorer-live-comparison.csv",
     "data/goalscorer/bundesliga/goalscorer-live-comparison.csv",
     "data/goalscorer/ligue-1/goalscorer-live-comparison.csv"
   ],
@@ -35,10 +34,10 @@
     "post_kickoff_visibility_minutes": 150,
     "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
   },
-  "fixtures_evaluated": 17,
+  "fixtures_evaluated": 12,
   "signals_qualifying": 1,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 43,
+    "incomplete_prediction_roster": 33,
     "model_probability_below_floor": 2
   },
   "extreme_gap_quarantine": {
@@ -97,10 +96,10 @@
           "percentile": 89
         },
         "share_of_team_chances_pct": 21,
-        "share_of_team_chances_percentile": 90,
+        "share_of_team_chances_percentile": 91,
         "team_attacking_outlook": {
           "tier": "Quiet",
-          "percentile": 22
+          "percentile": 17
         },
         "recent_team_form": {
           "tier": "Quiet",
@@ -119,7 +118,7 @@
         },
         "opponent_defensive_weakness": {
           "tier": "Average",
-          "percentile": 51
+          "percentile": 45
         },
         "opponent_recent_defence": {
           "tier": "High",
