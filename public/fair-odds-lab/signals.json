@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T14:25:47.963294Z",
+  "generated_at": "2026-12-06T14:55:24.757390Z",
   "source_file": [
     "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
@@ -35,10 +35,10 @@
     "post_kickoff_visibility_minutes": 150,
     "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
   },
-  "fixtures_evaluated": 13,
-  "signals_qualifying": 0,
+  "fixtures_evaluated": 12,
+  "signals_qualifying": 1,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 32
+    "incomplete_prediction_roster": 28
   },
   "extreme_gap_quarantine": {
     "eligible_rows": 0,
@@ -46,7 +46,97 @@
     "settlement_policy": "zero_stake_shadow_1u_evaluation",
     "file_pattern": "data/goalscorer/fair-odds-lab-<league>-quarantine.csv"
   },
-  "leagues_covered": [],
-  "featured_signal_id": null,
-  "signals": []
+  "leagues_covered": [
+    "la-liga"
+  ],
+  "featured_signal_id": "20261206-oihan-sancet-33e97ae38e",
+  "signals": [
+    {
+      "id": "20261206-oihan-sancet-33e97ae38e",
+      "match": {
+        "home_team": "Athletic Bilbao",
+        "away_team": "Real Madrid",
+        "league": "la-liga",
+        "league_display": "La Liga",
+        "league_logo_path": "/league-logos/la-liga.png",
+        "kickoff_utc": "2026-12-06T15:15:00+00:00",
+        "kickoff_display": "Sun 06 Dec 15:15 UK",
+        "fotmob_match_id": "",
+        "fotmob_page_url": "",
+        "lineup_type": "confirmed",
+        "venue": ""
+      },
+      "player": {
+        "name": "Oihan Sancet",
+        "team": "Athletic Club",
+        "position": "MID",
+        "jersey_label": "",
+        "team_logo_path": "/team-logos/la-liga/athletic-club.png",
+        "team_primary_color": "#f8fafc",
+        "team_secondary_color": "#dc2626",
+        "team_shirt_pattern": "vertical-stripes"
+      },
+      "market": "Anytime goalscorer",
+      "model": {
+        "scoring_chance_pct": 26.6,
+        "fair_odds": 3.76
+      },
+      "market_data": {
+        "best_odds": 5.0,
+        "best_book": "Paddy Power",
+        "implied_chance_pct": 20.0
+      },
+      "edge": {
+        "price_gap_pp": 6.6,
+        "model_advantage": true
+      },
+      "metrics": {
+        "recent_chance_quality": {
+          "tier": "Strong",
+          "percentile": 85
+        },
+        "share_of_team_chances_pct": 17,
+        "share_of_team_chances_percentile": 83,
+        "team_attacking_outlook": {
+          "tier": "Quiet",
+          "percentile": 22
+        },
+        "recent_team_form": {
+          "tier": "Unknown"
+        },
+        "opponent_defensive_weakness": {
+          "tier": "Low",
+          "percentile": 18
+        },
+        "opponent_recent_defence": {
+          "tier": "Unknown",
+          "window": 5,
+          "matches": 5,
+          "through_date": "2026-12-02",
+          "xg_for_avg": null,
+          "xg_against_avg": null,
+          "xgd_per90": null,
+          "shots_for_avg": 21.0,
+          "shots_against_avg": 7.6,
+          "sot_for_avg": 8.2,
+          "sot_against_avg": 2.4,
+          "corners_for_avg": 8.8,
+          "corners_against_avg": 2.8
+        },
+        "fixture_boost_pct": -25,
+        "projected_minutes": 85,
+        "penalty_role": "Primary",
+        "role_adjustment_factor": 0.85,
+        "role_adjustment_reason": "confirmed_role_delta=-4;usual=AMC;today=MID;weight=1.00",
+        "lineup_confidence": "Confirmed starter"
+      },
+      "confidence_tier": "High",
+      "reasons": [
+        "The model price is shorter than the bookmaker's best available price",
+        "Recent chance quality grades as strong",
+        "Primary penalty role adds a clear scoring route"
+      ],
+      "risk_flags": []
+    }
+  ]
 }
