@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Justin Bijlow",
-        "Mario Mitaj",
-        "Johan Vásquez",
         "Alessandro Marcandalli",
-        "Mikael Ellertsson",
+        "Sebastian Otoa",
+        "Johan Vásquez",
+        "Kingsley Ehizibue",
+        "Morten Frendrup",
         "Hamed Junior Traorè",
-        "Samuel Wiafe",
-        "Alexsandro Amorim",
+        "Mikael Ellertsson",
+        "Junior Messias",
         "Stephan El Shaarawy",
-        "Milutin Osmajić",
-        "Junior Messias"
+        "Milutin Osmajić"
       ],
       "away_players": [
         "Lucas Perri",
-        "Saúl Coco",
+        "Rafik Belghali",
         "Pietro Comuzzo",
-        "Eray Cömert",
-        "Niccolò Fortini",
-        "Nathan Patterson",
-        "Emirhan İlkhan",
+        "Saúl Coco",
+        "Gvidas Gineitis",
+        "Cesare Casadei",
         "Rolando Mandragora",
-        "Daniel Bragança",
-        "Giovanni Simeone",
-        "Che Adams"
+        "Nikola Vlašić",
+        "Che Adams",
+        "Niccolò Fortini",
+        "Giovanni Simeone"
       ],
       "home_starters": [
         {
@@ -41,14 +41,24 @@
           "position_id": ""
         },
         {
-          "name": "Mario Mitaj",
+          "name": "Alessandro Marcandalli",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b130379e75ad5c4195686694"
+          "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
+        },
+        {
+          "name": "Sebastian Otoa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ad8395eea3514b824160a82e"
         },
         {
           "name": "Johan Vásquez",
@@ -61,24 +71,24 @@
           "lineup_player_key": "a9684d76a066f48a44b8b7a3"
         },
         {
-          "name": "Alessandro Marcandalli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
-        },
-        {
-          "name": "Mikael Ellertsson",
+          "name": "Kingsley Ehizibue",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "18b686f5a7b216901a77475d"
+          "lineup_player_key": "19712e0d4d32369f72b78d0d"
+        },
+        {
+          "name": "Morten Frendrup",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4b8a14c1283320d295276a72"
         },
         {
           "name": "Hamed Junior Traorè",
@@ -91,24 +101,24 @@
           "lineup_player_key": "402f6865b784c5690a610cf7"
         },
         {
-          "name": "Samuel Wiafe",
+          "name": "Mikael Ellertsson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "947e341f7eac8a0924748e79"
+          "lineup_player_key": "18b686f5a7b216901a77475d"
         },
         {
-          "name": "Alexsandro Amorim",
+          "name": "Junior Messias",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e675267fdac006aed9accbcc"
+          "lineup_player_key": "b29246ae7788807544ec2113"
         },
         {
           "name": "Stephan El Shaarawy",
@@ -129,16 +139,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "42ecd08a2622187819f7a8db"
-        },
-        {
-          "name": "Junior Messias",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b29246ae7788807544ec2113"
         }
       ],
       "away_starters": [
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Saúl Coco",
+          "name": "Rafik Belghali",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ca47415722c2be2232f6218a"
+          "lineup_player_key": "e0caf65b3facce04b8fe3de5"
         },
         {
           "name": "Pietro Comuzzo",
@@ -172,44 +172,34 @@
           "lineup_player_key": "b7b72296a09085976380bce1"
         },
         {
-          "name": "Eray Cömert",
+          "name": "Saúl Coco",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "4bef40701cb6cf3d978ad8f7"
+          "lineup_player_key": "ca47415722c2be2232f6218a"
         },
         {
-          "name": "Niccolò Fortini",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a4a7d65b4ec7ee54d6a253d7"
-        },
-        {
-          "name": "Nathan Patterson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ac905b751f5f8190096423a5"
-        },
-        {
-          "name": "Emirhan İlkhan",
+          "name": "Gvidas Gineitis",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "8c64b79e5cfa9bb1e1e3edef"
+          "lineup_player_key": "1eadba3f27442e3c4b3633a7"
+        },
+        {
+          "name": "Cesare Casadei",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a3ed8f8fa03fe28f4342830c"
         },
         {
           "name": "Rolando Mandragora",
@@ -222,24 +212,14 @@
           "lineup_player_key": "c8eb0f8c7587a05853c71b0a"
         },
         {
-          "name": "Daniel Bragança",
+          "name": "Nikola Vlašić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5b6af528d59be6e400f3742e"
-        },
-        {
-          "name": "Giovanni Simeone",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "96b08b9b13102a5af50189ca"
+          "lineup_player_key": "b98aa4fa547affc59e6d7185"
         },
         {
           "name": "Che Adams",
@@ -250,6 +230,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "046cdd7f61595a024a5e783c"
+        },
+        {
+          "name": "Niccolò Fortini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a4a7d65b4ec7ee54d6a253d7"
+        },
+        {
+          "name": "Giovanni Simeone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "96b08b9b13102a5af50189ca"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-06T11:30:00+00:00",
       "home_team": "Genoa",
       "away_team": "Torino",
-      "observed_at": "2026-12-04T12:24:17.905523+00:00",
-      "changed_at": "2026-12-04T12:24:17.905523+00:00",
+      "observed_at": "2026-12-06T10:24:45.160902+00:00",
+      "changed_at": "2026-12-06T10:24:45.160902+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1331,7 +1331,7 @@
         "Armel Bella-Kotchap",
         "Ridgeciano Haps",
         "Antoine Hainaut",
-        "Þórir Jóhann Helgason",
+        "Toma Bašić",
         "Simon Sohm",
         "Kike Pérez",
         "Akor Adams",
@@ -1411,14 +1411,14 @@
           "lineup_player_key": "c5e1b1024c508ce8484a63ea"
         },
         {
-          "name": "Þórir Jóhann Helgason",
+          "name": "Toma Bašić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "79a76b5171085f3eec939433"
+          "lineup_player_key": "aee77bf0111e56d8334207f8"
         },
         {
           "name": "Simon Sohm",
@@ -1579,8 +1579,8 @@
       "kickoff_utc": "2026-12-07T17:30:00+00:00",
       "home_team": "Venezia",
       "away_team": "Sassuolo",
-      "observed_at": "2026-12-05T18:25:17.041103+00:00",
-      "changed_at": "2026-12-05T18:25:17.041103+00:00",
+      "observed_at": "2026-12-06T10:24:45.160902+00:00",
+      "changed_at": "2026-12-06T10:24:45.160902+00:00",
       "home_formation": "",
       "away_formation": ""
     }
