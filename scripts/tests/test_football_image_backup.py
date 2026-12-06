@@ -115,12 +115,20 @@ class Registry(unittest.TestCase):
             root = archive(Path(folder))
             reg = root / "registry"
             reg.mkdir()
-            (reg / "players.json").write_text(json.dumps({"777": {"name": "Long Injured"}, "101": {"name": "Home One"}}))
-            (reg / "teams.json").write_text(json.dumps({"30": {"name": "Other Club", "league_id": 2}}))
-            (reg / "state.json").write_text(json.dumps({"leagues": [{"id": 2, "name": "Serie B"}]}))
+            (reg / "players.json").write_text(json.dumps({
+                "777": {"name": "Long Injured", "team_id": 30}, "778": {"name": "Serie B Man", "team_id": 40},
+                "779": {"name": "Only National", "national_team_id": 900}, "101": {"name": "Home One"}}))
+            (reg / "teams.json").write_text(json.dumps({"30": {"name": "Top Club", "league_id": 3},
+                                                        "40": {"name": "Other Club", "league_id": 2}}))
+            (reg / "state.json").write_text(json.dumps({"leagues": [{"id": 2, "name": "Serie B", "country": "italy"},
+                                                                    {"id": 3, "name": "Serie A", "country": "italy"}]}))
             found = backup.ids_from_archive(root)
+        # Photos for the top five leagues and World Cup squads; every league's badges and logos.
         self.assertEqual(found["player"][777], "Long Injured")
+        self.assertEqual(found["player"][779], "Only National")
+        self.assertNotIn(778, found["player"])
         self.assertIn(30, found["team"])
+        self.assertIn(40, found["team"])
         self.assertIn(2, found["league"])
 
 
