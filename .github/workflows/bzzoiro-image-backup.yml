@@ -14,12 +14,13 @@ on:
         default: '3000'
 permissions:
   contents: read
-# Shares the private copy with the match archive backup, so the two never push at the same time.
-concurrency:
-  group: match-archive-backup
-  cancel-in-progress: false
 jobs:
   images:
+    # Job level, so the quarter-hourly clock runs that skip this job never queue against the archive backup.
+    # Shares the private copy with the match archive backup, so the two never push at the same time.
+    concurrency:
+      group: match-archive-backup
+      cancel-in-progress: false
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
