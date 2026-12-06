@@ -1,33 +1,33 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Justin Bijlow",
         "Alessandro Marcandalli",
-        "Sebastian Otoa",
+        "Mario Mitaj",
         "Johan Vásquez",
         "Kingsley Ehizibue",
         "Morten Frendrup",
-        "Hamed Junior Traorè",
+        "Djibril Sow",
         "Mikael Ellertsson",
         "Junior Messias",
-        "Stephan El Shaarawy",
+        "Hamed Junior Traorè",
         "Milutin Osmajić"
       ],
       "away_players": [
         "Lucas Perri",
-        "Rafik Belghali",
-        "Pietro Comuzzo",
         "Saúl Coco",
-        "Gvidas Gineitis",
+        "Nathan Patterson",
+        "Pietro Comuzzo",
+        "Nikola Vlašić",
         "Cesare Casadei",
         "Rolando Mandragora",
-        "Nikola Vlašić",
-        "Che Adams",
+        "Gvidas Gineitis",
         "Niccolò Fortini",
+        "Che Adams",
         "Giovanni Simeone"
       ],
       "home_starters": [
@@ -51,14 +51,14 @@
           "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
         },
         {
-          "name": "Sebastian Otoa",
+          "name": "Mario Mitaj",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ad8395eea3514b824160a82e"
+          "lineup_player_key": "b130379e75ad5c4195686694"
         },
         {
           "name": "Johan Vásquez",
@@ -91,14 +91,14 @@
           "lineup_player_key": "4b8a14c1283320d295276a72"
         },
         {
-          "name": "Hamed Junior Traorè",
+          "name": "Djibril Sow",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "402f6865b784c5690a610cf7"
+          "lineup_player_key": "4f4da4420b728630b1cc3178"
         },
         {
           "name": "Mikael Ellertsson",
@@ -121,14 +121,14 @@
           "lineup_player_key": "b29246ae7788807544ec2113"
         },
         {
-          "name": "Stephan El Shaarawy",
+          "name": "Hamed Junior Traorè",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "62e45b628ed851a2f54f5dad"
+          "lineup_player_key": "402f6865b784c5690a610cf7"
         },
         {
           "name": "Milutin Osmajić",
@@ -152,14 +152,24 @@
           "position_id": ""
         },
         {
-          "name": "Rafik Belghali",
+          "name": "Saúl Coco",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e0caf65b3facce04b8fe3de5"
+          "lineup_player_key": "ca47415722c2be2232f6218a"
+        },
+        {
+          "name": "Nathan Patterson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac905b751f5f8190096423a5"
         },
         {
           "name": "Pietro Comuzzo",
@@ -172,24 +182,14 @@
           "lineup_player_key": "b7b72296a09085976380bce1"
         },
         {
-          "name": "Saúl Coco",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ca47415722c2be2232f6218a"
-        },
-        {
-          "name": "Gvidas Gineitis",
+          "name": "Nikola Vlašić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1eadba3f27442e3c4b3633a7"
+          "lineup_player_key": "b98aa4fa547affc59e6d7185"
         },
         {
           "name": "Cesare Casadei",
@@ -212,14 +212,24 @@
           "lineup_player_key": "c8eb0f8c7587a05853c71b0a"
         },
         {
-          "name": "Nikola Vlašić",
+          "name": "Gvidas Gineitis",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b98aa4fa547affc59e6d7185"
+          "lineup_player_key": "1eadba3f27442e3c4b3633a7"
+        },
+        {
+          "name": "Niccolò Fortini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a4a7d65b4ec7ee54d6a253d7"
         },
         {
           "name": "Che Adams",
@@ -230,16 +240,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "046cdd7f61595a024a5e783c"
-        },
-        {
-          "name": "Niccolò Fortini",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a4a7d65b4ec7ee54d6a253d7"
         },
         {
           "name": "Giovanni Simeone",
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-06T11:30:00+00:00",
       "home_team": "Genoa",
       "away_team": "Torino",
-      "observed_at": "2026-12-06T10:24:45.160902+00:00",
-      "changed_at": "2026-12-06T10:24:45.160902+00:00",
+      "observed_at": "2026-12-06T10:54:56.724840+00:00",
+      "changed_at": "2026-12-06T10:54:56.724840+00:00",
       "home_formation": "",
       "away_formation": ""
     },

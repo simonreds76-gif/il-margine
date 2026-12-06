@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-06T10:25:34Z",
+  "updated_at": "2026-12-06T10:55:04Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
     "serie-a": {
-      "last_successful_run_at": "2026-12-06T10:24:52Z",
+      "last_successful_run_at": "2026-12-06T10:55:04Z",
       "last_price_run_at": "2026-12-06T10:24:52Z",
       "last_detail_run_at": "2026-12-06T07:09:31Z",
       "last_failure_at": "",
@@ -20,10 +20,10 @@
       "last_detail_run_at": "2026-12-06T07:09:37Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran epl in board tier (cadence 55m, fixtures 3).",
-      "next_kickoff_utc": "2026-12-06T14:00:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip epl: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": ""
     },
     "la-liga": {
       "last_successful_run_at": "2026-12-06T10:25:17Z",
@@ -31,10 +31,10 @@
       "last_detail_run_at": "2026-12-06T07:09:47Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran la-liga in board tier (cadence 55m, fixtures 5).",
-      "next_kickoff_utc": "2026-12-06T13:00:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip la-liga: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": ""
     },
     "bundesliga": {
       "last_successful_run_at": "2026-12-06T10:25:24Z",
@@ -42,10 +42,10 @@
       "last_detail_run_at": "2026-12-06T07:09:52Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran bundesliga in board tier (cadence 55m, fixtures 2).",
-      "next_kickoff_utc": "2026-12-06T14:30:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip bundesliga: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": ""
     },
     "ligue-1": {
       "last_successful_run_at": "2026-12-06T10:25:34Z",
@@ -53,10 +53,10 @@
       "last_detail_run_at": "2026-12-06T07:09:57Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran ligue-1 in board tier (cadence 55m, fixtures 3).",
-      "next_kickoff_utc": "2026-12-06T14:00:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip ligue-1: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": ""
     }
   }
 }
