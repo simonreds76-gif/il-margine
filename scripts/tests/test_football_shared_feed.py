@@ -67,6 +67,32 @@ class Coverage(unittest.TestCase):
             feed.read("matches")
         feed.http.get.assert_not_called()
 
+    def test_calendar_keeps_the_saved_fixture_list_when_its_refresh_is_held(self):
+        # A game that should have finished asks for a newer calendar. When that refresh cannot be had
+        # (another attempt holds this minute's lease), the saved list is still valid and must be used:
+        # one held refresh used to stop every line-up for the league.
+        from unittest.mock import Mock, patch
+        from urllib.parse import urlencode
+        from datetime import timedelta
+        from soccer_data_feed import LEAGUES, opaque
+        now=datetime(2026,12,5,21,24,50,tzinfo=timezone.utc)
+        day=now.date()
+        params=dict(competition_id=LEAGUES["epl"][0],date_from=str(day-timedelta(days=8)),
+                    date_to=str(day+timedelta(days=21)),per_page=100)
+        digest=opaque("matches?"+urlencode(sorted(params.items())))
+        row=dict(id="match_late",competition_id=LEAGUES["epl"][0],utc_date="2026-12-05T17:30:00Z",status="live",
+                 home_team={"id":"h","name":"Home"},away_team={"id":"a","name":"Away"})
+        saved_at="2026-12-05T19:24:40+00:00"
+        store=Store()
+        store.put("cache/"+digest+".json",{"at":saved_at,"body":{"data":[row],"meta":{"total_pages":1,"total":1}}})
+        store.put(f"locks/{now:%Y%m%d%H%M}/{digest}.json",{"at":now.isoformat()})
+        feed=Feed(store,lambda:now,http=Mock())
+        with patch("soccer_data_feed.time.sleep"):
+            rows,at=feed.calendar("epl")
+        self.assertEqual([f["id"] for f in rows],["match_late"])
+        self.assertEqual(at,saved_at)
+        feed.http.get.assert_not_called()
+
     def test_parallel_clients_share_exact_cap_even_on_restarts(self):
         for day,limit in ((2,7),(3,50)):
             store=Store()
