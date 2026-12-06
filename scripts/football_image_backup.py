@@ -1,7 +1,8 @@
-"""Keep our own copy of the club badges, league logos and player photos for everyone in the match archive.
+"""Keep our own copy of the club badges, league logos and player photos for every league, club and player we know.
 
-Ids come from the private match archive copy (saved line-ups, player stats and fixture records). Images come from
-Bzzoiro's public image service. Each image is fetched once; a missing one is asked for again after a week.
+Ids come from the master list (registry/) and the private match archive copy. Images come from the football
+feed's public image service, whose address is kept in private storage. Each image is fetched once; a missing one
+is asked for again after a week.
 Use: to identify players and clubs on our cards, pages and admin only. Prints totals only.
 """
 import argparse
@@ -15,7 +16,6 @@ from pathlib import Path
 
 import requests
 
-IMAGES = "https://sports.bzzoiro.com/img/"
 ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
 TYPES = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/svg+xml": "svg"}
@@ -58,15 +58,32 @@ def ids_from_archive(root):
                 found["player"][pid] = found["player"].get(pid) or row.get("player_name") or ""
             if type(row.get("team_id")) is int:
                 found["team"].setdefault(row["team_id"], "")
+    registry = Path(root) / "registry"
+    for ident, entry in read_json(registry / "players.json", {}).items():
+        if str(ident).isdigit():
+            found["player"][int(ident)] = found["player"].get(int(ident)) or (entry or {}).get("name") or ""
+    for ident, entry in read_json(registry / "teams.json", {}).items():
+        if str(ident).isdigit():
+            found["team"][int(ident)] = found["team"].get(int(ident)) or (entry or {}).get("name") or ""
+    for league in read_json(registry / "state.json", {}).get("leagues") or []:
+        if type(league.get("id")) is int and not league.get("is_women"):
+            found["league"][league["id"]] = league.get("name") or ""
     return found
 
 
-def url_for(kind, ident):
+def read_json(path, default):
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def url_for(base, kind, ident):
     # Players: the face cut-out where one exists; the service falls back to the plain photo by itself.
-    return f"{IMAGES}{kind}/{ident}/" + ("?sor=true" if kind == "player" else "")
+    return f"{base}{kind}/{ident}/" + ("?sor=true" if kind == "player" else "")
 
 
-def save_images(ids, fetch, out, now, pause=0.25, max_requests=3000):
+def save_images(ids, fetch, out, now, pause=0.25, max_requests=3000, base=""):
     folder = Path(out) / "images"
     index_path = folder / "index.json"
     index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
@@ -88,7 +105,7 @@ def save_images(ids, fetch, out, now, pause=0.25, max_requests=3000):
                 break
             report["requested"] += 1
             try:
-                status, headers, data = fetch(url_for(kind, ident))
+                status, headers, data = fetch(url_for(base, kind, ident))
             except requests.RequestException:
                 status, headers, data = 0, {}, b""
             kind_of = str(headers.get("Content-Type", "")).split(";")[0].strip().lower()
@@ -115,7 +132,7 @@ def save_images(ids, fetch, out, now, pause=0.25, max_requests=3000):
 
 def http_fetch():
     session = requests.Session()
-    session.headers.update({"User-Agent": "IlMargine-image-backup/1.0"})
+    session.headers.update({"User-Agent": "IlMargine-images/1.0"})
 
     def fetch(url):
         reply = session.get(url, timeout=20)
@@ -128,11 +145,13 @@ def main():
     parser.add_argument("--archive", type=Path, required=True, help="the private match archive copy")
     parser.add_argument("--max-requests", type=int, default=3000)
     args = parser.parse_args()
+    from football_squad_registry import private_api
+    _, origin = private_api()
     ids = ids_from_archive(args.archive)
     if not any(ids.values()):
         raise SystemExit("No ids found in the archive copy: check its folder layout")
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    report = save_images(ids, http_fetch(), args.archive, now, max_requests=args.max_requests)
+    report = save_images(ids, http_fetch(), args.archive, now, max_requests=args.max_requests, base=origin + "/img/")
     report.update({f"{kind}_ids": len(ids[kind]) for kind in KINDS})
     print(json.dumps(report))
     if report["requested"] and report["failed"] > report["requested"] // 2:

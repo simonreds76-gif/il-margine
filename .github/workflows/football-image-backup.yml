@@ -34,8 +34,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-          sparse-checkout: scripts/bzzoiro_image_backup.py
-          sparse-checkout-cone-mode: false
+          sparse-checkout: scripts
       - name: Open the private copy
         uses: actions/checkout@v5
         with:
@@ -49,7 +48,10 @@ jobs:
       - name: Save new images
         env:
           MAX_REQUESTS: ${{ inputs.max_requests || '3000' }}
-        run: python scripts/bzzoiro_image_backup.py --archive archive-copy --max-requests "$MAX_REQUESTS"
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
+        run: python scripts/football_image_backup.py --archive archive-copy --max-requests "$MAX_REQUESTS"
       - name: Save the private copy
         working-directory: archive-copy
         run: |

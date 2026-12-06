@@ -1,0 +1,224 @@
+"""Build our master list of football leagues, clubs and players from the private football feed.
+
+Lists every league the feed covers, the clubs in each, each club's current squad and the World Cup squads, and
+writes them into the private repo (registry/). Order: top five leagues, World Cup, rest of Europe, South
+America, everything else. Squads are refreshed weekly. Each run takes a fixed slice of the feed's shared
+allowance and always leaves a reserve for the live jobs. Prints totals only.
+"""
+import argparse
+import json
+import os
+import re
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+TOP_FIVE = {("england", "premier league"), ("italy", "serie a"), ("spain", "laliga"), ("spain", "la liga"),
+            ("germany", "bundesliga"), ("france", "ligue 1")}
+EUROPE = {"albania", "andorra", "armenia", "austria", "azerbaijan", "belarus", "belgium", "bosnia and herzegovina",
+          "bulgaria", "croatia", "cyprus", "czech republic", "czechia", "denmark", "england", "estonia",
+          "faroe islands", "finland", "france", "georgia", "germany", "gibraltar", "greece", "hungary", "iceland",
+          "ireland", "republic of ireland", "israel", "italy", "kazakhstan", "kosovo", "latvia", "liechtenstein",
+          "lithuania", "luxembourg", "malta", "moldova", "montenegro", "netherlands", "north macedonia",
+          "northern ireland", "norway", "poland", "portugal", "romania", "russia", "san marino", "scotland", "serbia",
+          "slovakia", "slovenia", "spain", "sweden", "switzerland", "turkey", "türkiye", "ukraine", "wales",
+          "europe", "international"}
+SOUTH_AMERICA = {"argentina", "bolivia", "brazil", "chile", "colombia", "ecuador", "paraguay", "peru", "uruguay",
+                 "venezuela", "south america"}
+REFRESH = timedelta(days=7)
+
+
+class Stop(Exception):
+    pass
+
+
+def rows(body):
+    if isinstance(body, list):
+        return body
+    if isinstance(body, dict):
+        for key in ("results", "data", "players", "squad", "teams", "leagues"):
+            if isinstance(body.get(key), list):
+                return body[key]
+    return []
+
+
+def text(value):
+    return str(value or "").strip().lower()
+
+
+def league_country(league):
+    country = league.get("country")
+    return text(country.get("name") if isinstance(country, dict) else country)
+
+
+def ordered_leagues(leagues):
+    def rank(league):
+        country, name = league_country(league), text(league.get("name"))
+        if (country, name) in TOP_FIVE:
+            return 0
+        if country in EUROPE:
+            return 2
+        if country in SOUTH_AMERICA:
+            return 3
+        return 4
+    kept = [l for l in leagues if not l.get("is_women") and type(l.get("id")) is int]
+    return sorted(kept, key=lambda l: (rank(l), l["id"]))
+
+
+class Budget:
+    def __init__(self, api, max_requests, reserve):
+        self.api, self.max, self.reserve = api, max_requests, reserve
+        self.used, self.remaining = 0, None
+
+    def get(self, path, params=None):
+        if self.used >= self.max:
+            raise Stop("request limit")
+        if self.remaining is not None and self.remaining <= self.reserve:
+            raise Stop("provider reserve")
+        self.used += 1
+        body, remaining = self.api(path, params)
+        if remaining is not None:
+            self.remaining = remaining
+        return body
+
+
+def due(stamp, now):
+    return not stamp or now - datetime.fromisoformat(stamp.replace("Z", "+00:00")) >= REFRESH
+
+
+def read(path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=0) + "\n", encoding="utf-8")
+
+
+def crawl(api, out, now, max_requests=300, reserve=600):
+    base = Path(out) / "registry"
+    state = read(base / "state.json", {"leagues": [], "teams": {}, "squads": {}, "worldcup": {}})
+    stamp = datetime.fromisoformat(now.replace("Z", "+00:00"))
+    budget = Budget(api, max_requests, reserve)
+    report = dict(requests=0, leagues=0, clubs_listed=0, squads=0, stopped=None)
+
+    def squad(team_id, folder):
+        if not due(state["squads"].get(str(team_id)), stamp):
+            return
+        body = budget.get(f"/api/v2/teams/{team_id}/squad/" if folder == "squads" else f"/api/v2/worldcup/squads/{team_id}/")
+        write(base / folder / f"{team_id}.json", rows(body))
+        state["squads"][str(team_id)] = now
+        report["squads"] += 1
+
+    try:
+        if due(state.get("leagues_listed_at"), stamp) or not state["leagues"]:
+            found, offset = [], 0
+            while True:
+                body = budget.get("/api/v2/leagues/", {"limit": 200, "offset": offset})
+                page = rows(body)
+                found += [dict(id=l.get("id"), name=l.get("name"), country=league_country(l), is_women=bool(l.get("is_women")))
+                          for l in page]
+                offset += len(page)
+                if not page or offset >= ((body or {}).get("count") or 0 if isinstance(body, dict) else 0):
+                    break
+            state["leagues"], state["leagues_listed_at"] = found, now
+        order = ordered_leagues(state["leagues"])
+        report["leagues"] = len(order)
+        top = [l for l in order if (league_country(l), text(l.get("name"))) in TOP_FIVE]
+        rest = [l for l in order if l not in top]
+        for step in [*top, "worldcup", *rest]:
+            if step == "worldcup":
+                listed = state["worldcup"]
+                if due(listed.get("listed_at"), stamp):
+                    listed["ids"] = [t.get("team_id") or t.get("id") for t in rows(budget.get("/api/v2/worldcup/squads/"))]
+                    listed["listed_at"] = now
+                for team_id in listed.get("ids") or []:
+                    if type(team_id) is int:
+                        squad(team_id, "worldcup")
+                continue
+            listed = state["teams"].setdefault(str(step["id"]), {})
+            if due(listed.get("listed_at"), stamp):
+                clubs = rows(budget.get("/api/v2/teams/", {"league_id": step["id"], "limit": 200}))
+                listed["clubs"] = [dict(id=c.get("id"), name=c.get("name")) for c in clubs if type(c.get("id")) is int]
+                listed["listed_at"] = now
+                report["clubs_listed"] += 1
+            for club in listed.get("clubs") or []:
+                squad(club["id"], "squads")
+    except Stop as stop:
+        report["stopped"] = str(stop)
+    report["requests"] = budget.used
+    report["provider_remaining"] = budget.remaining
+    write(base / "state.json", state)
+    build_master(base, state)
+    return report
+
+
+def build_master(base, state):
+    teams, players = {}, {}
+    for league_id, listed in state["teams"].items():
+        for club in listed.get("clubs") or []:
+            teams[str(club["id"])] = dict(name=club.get("name"), league_id=int(league_id))
+    for path in sorted((base / "squads").glob("*.json")):
+        team_id = int(path.stem)
+        for p in read(path, []):
+            if type(p.get("id")) is int:
+                entry = players.setdefault(str(p["id"]), {})
+                entry.update(name=p.get("name") or entry.get("name"), team_id=team_id,
+                             position=p.get("position") or p.get("specific_position") or entry.get("position"),
+                             date_of_birth=p.get("date_of_birth") or entry.get("date_of_birth"))
+    for path in sorted((base / "worldcup").glob("*.json")):
+        team_id = int(path.stem)
+        teams.setdefault(str(team_id), dict(name=None, national=True))
+        for p in read(path, []):
+            if type(p.get("id")) is int:
+                entry = players.setdefault(str(p["id"]), {})
+                entry["national_team_id"] = team_id
+                entry.setdefault("name", p.get("name"))
+                entry.setdefault("date_of_birth", p.get("date_of_birth"))
+    write(base / "teams.json", teams)
+    write(base / "players.json", players)
+
+
+def private_api():
+    """The feed's address is kept in private storage, as for the match archive."""
+    from hosted_match_store import checksum
+    from published_team_context_job import ORIGIN_HASH
+    from soccer_data_feed import PrivateStore
+    origin = ((PrivateStore().get("published-team-xg-v1/connection.json") or {}).get("origin") or "").rstrip("/")
+    if checksum(origin.encode()) != ORIGIN_HASH:
+        raise SystemExit("Unexpected private connection")
+    session = requests.Session()
+    session.headers["Authorization"] = "Token " + os.environ["FOOTBALL_CONTEXT_KEY"]
+
+    def get(path, params=None):
+        try:
+            res = session.get(origin + path, params=params, timeout=(5, 25), allow_redirects=False)
+        except requests.RequestException:
+            raise Stop("connection failed") from None
+        found = re.search(r'"football"\s*;\s*r=(\d+)', res.headers.get("ratelimit", ""))
+        remaining = int(found.group(1)) if found else None
+        if res.status_code == 429:
+            raise Stop("provider rate limit")
+        if res.status_code != 200:
+            return None, remaining
+        return res.json(), remaining
+    return get, origin
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True, help="the private repo copy")
+    parser.add_argument("--max-requests", type=int, default=300)
+    parser.add_argument("--reserve", type=int, default=600)
+    args = parser.parse_args()
+    api, _ = private_api()
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    report = crawl(api, args.out, now, args.max_requests, args.reserve)
+    master = read(args.out / "registry" / "players.json", {})
+    report.update(players_known=len(master), clubs_known=len(read(args.out / "registry" / "teams.json", {})))
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()
