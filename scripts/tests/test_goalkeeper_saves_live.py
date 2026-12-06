@@ -177,6 +177,19 @@ class GoalkeeperSavesLiveTests(unittest.TestCase):
         self.assertEqual(rows[0]["home_price"], "2.0000")
         self.assertEqual([row["side"] for row in rows], ["over", "under"])
 
+    def test_sisal_home_and_away_ladders_are_read_as_team_keeper_contracts(self):
+        # Shape seen in the provider's history for Forest v Chelsea, 27 Nov 2026: no label, over prices only.
+        event = {'id':'9', 'date':'2026-12-06T14:00:00Z', 'home':'Home', 'away':'Away', 'bookmakers': {
+            'Sisal IT':[{'name':'Goalkeeper Saves Home','odds':[{'hdp':0.5,'over':'1.02'},{'hdp':2.5,'over':'1.80'}]},
+                        {'name':'Goalkeeper Saves Away','odds':[{'hdp':1.5,'over':'1.20'}]},
+                        {'name':'Anytime Goalscorer incl. Substitute','odds':[{'label':'Someone','hdp':0.5,'over':'16.00'}]}]}}
+        rows = capture.extract_rows([event], {}, bookmaker_name='Paddy Power,Sisal IT',
+                                    captured_at='2026-12-06T12:00:00Z', capture_mode='publication')
+        self.assertEqual([(r['bookmaker'], r['player'], r['line'], r['side'], r['odds_decimal']) for r in rows],
+                         [('Sisal IT','Home goalkeeper','0.5','over','1.0200'), ('Sisal IT','Home goalkeeper','2.5','over','1.8000'),
+                          ('Sisal IT','Away goalkeeper','1.5','over','1.2000')])
+        self.assertTrue(all('team_goalkeeper_' in r['source'] for r in rows))
+
     def test_anonymous_kambi_contracts_are_not_assigned_to_named_players(self):
         event = {'id':'1', 'date':'2026-08-22T15:00:00Z', 'home':'Home', 'away':'Away', 'bookmakers': {
             'Bet365':[{'name':'Goalkeeper Saves','odds':[{'label':'Keeper One','hdp':3.5,'over':2}]}],

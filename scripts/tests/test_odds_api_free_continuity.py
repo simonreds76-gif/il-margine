@@ -29,6 +29,12 @@ class FreeContinuity(unittest.TestCase):
         with self.assertRaises(ValueError):
             selected_bookmakers('Sisal IT')
 
+    def test_goalkeeper_saves_also_ask_sisal_in_the_same_request(self):
+        for requested in ('Paddy Power,Kambi', 'Bet365', ''):
+            self.assertEqual(selected_bookmakers(requested, scope='goalkeeper_saves'), 'Paddy Power,Sisal IT')
+        # Every other football capture keeps asking for Paddy Power alone.
+        self.assertEqual(selected_bookmakers('Paddy Power,Kambi'), 'Paddy Power')
+
     def test_missing_or_empty_allocation_does_not_auto_select(self):
         with tempfile.TemporaryDirectory() as folder:
             p=Path(folder)/'allocation.json'

@@ -85,9 +85,19 @@ def current_offers(rows, now):
     return offers
 
 
+# Prices we show beside an alert but do not track or alert on: Sisal is an Italian book, not one we bet at.
+COMPARISON_ONLY = {'sisal it'}
+
+
+def comparison_only(row):
+    return str(row.get('bookmaker') or '').casefold() in COMPARISON_ONLY
+
+
 def best_offers(rows, now):
     best = {}
     for row in current_offers(rows, now):
+        if comparison_only(row):
+            continue
         key = contract_key(row)
         # Stable ties prefer named-player Bet365, not a second notification.
         rank = (float(row['odds_decimal']), str(row.get('bookmaker')).casefold() == 'bet365')
@@ -106,7 +116,7 @@ def alert_price_check(row, offers, now):
     price = number(row.get('odds_decimal'))
     if price is None or not any(abs(float(q['odds_decimal'])-price) < 1e-8 for q in own):
         return 'recorded_price_changed', []
-    if any(float(q['odds_decimal']) > price + 1e-8 for q in comparable):
+    if any(float(q['odds_decimal']) > price + 1e-8 for q in comparable if not comparison_only(q)):
         return 'better_bookmaker_price_available', []
     comparison = [dict(bookmaker=q['bookmaker'], odds=float(q['odds_decimal']), captured_at=q['captured_at'],
                        contract_scope=q.get('contract_scope') or 'named_player') for q in sorted(comparable, key=lambda q: -float(q['odds_decimal']))]
