@@ -793,31 +793,31 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Sergio Herrera",
-        "Diego Rico",
+        "Valentin Rosier",
         "Alejandro Catena",
         "Enzo Boyomo",
-        "Valentin Rosier",
+        "Diego Rico",
         "Jon Moncayola",
-        "Iker Muñoz",
-        "Raúl Moro",
-        "Aimar Oroz",
+        "Lucas Torró",
         "Rubén García",
+        "Aimar Oroz",
+        "Raúl Moro",
         "Ante Budimir"
       ],
       "away_players": [
         "Matías Dituro",
-        "Roy Revivo",
-        "Víctor Chust",
-        "Kevin Lomónaco",
         "Buba Sangaré",
         "Federico Redondo",
-        "Javi Morcillo",
+        "Víctor Chust",
+        "Roy Revivo",
         "Gonzalo Villar",
+        "Javi Morcillo",
+        "Martim Neto",
         "Lucas Cepeda",
         "Fernando Niño",
         "Germán Valera"
@@ -833,14 +833,14 @@
           "position_id": ""
         },
         {
-          "name": "Diego Rico",
+          "name": "Valentin Rosier",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "99b188f79a967e6fb16aa370"
+          "lineup_player_key": "a387ace1ce9004fc66c7bca7"
         },
         {
           "name": "Alejandro Catena",
@@ -863,14 +863,14 @@
           "lineup_player_key": "29482ce79f6de83517e25719"
         },
         {
-          "name": "Valentin Rosier",
+          "name": "Diego Rico",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a387ace1ce9004fc66c7bca7"
+          "lineup_player_key": "99b188f79a967e6fb16aa370"
         },
         {
           "name": "Jon Moncayola",
@@ -883,24 +883,24 @@
           "lineup_player_key": "f56ee62bfb426b8ff547d595"
         },
         {
-          "name": "Iker Muñoz",
+          "name": "Lucas Torró",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "bb88b80b1865fae115058861"
+          "lineup_player_key": "aa36f7420a0dd0b2c1415504"
         },
         {
-          "name": "Raúl Moro",
+          "name": "Rubén García",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "83598cb8179e9a9c2db9cb6b"
+          "lineup_player_key": "e04a5516755cc872272847a2"
         },
         {
           "name": "Aimar Oroz",
@@ -913,14 +913,14 @@
           "lineup_player_key": "819de3ac756abad58d33f90a"
         },
         {
-          "name": "Rubén García",
+          "name": "Raúl Moro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e04a5516755cc872272847a2"
+          "lineup_player_key": "83598cb8179e9a9c2db9cb6b"
         },
         {
           "name": "Ante Budimir",
@@ -944,36 +944,6 @@
           "position_id": ""
         },
         {
-          "name": "Roy Revivo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "6e3d7410212ad5535f88cbdf"
-        },
-        {
-          "name": "Víctor Chust",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "560d92706ebf2a3eb5933e5f"
-        },
-        {
-          "name": "Kevin Lomónaco",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "472f044d67091adea44d07c8"
-        },
-        {
           "name": "Buba Sangaré",
           "line_index": -1,
           "line_size": 0,
@@ -988,20 +958,30 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "ae87ec8a2a607fda9bdfdc39"
         },
         {
-          "name": "Javi Morcillo",
+          "name": "Víctor Chust",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a627b447b6bcf99fc1c6808e"
+          "lineup_player_key": "560d92706ebf2a3eb5933e5f"
+        },
+        {
+          "name": "Roy Revivo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6e3d7410212ad5535f88cbdf"
         },
         {
           "name": "Gonzalo Villar",
@@ -1014,11 +994,31 @@
           "lineup_player_key": "b189d0a08c6f9d33468645b8"
         },
         {
-          "name": "Lucas Cepeda",
+          "name": "Javi Morcillo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a627b447b6bcf99fc1c6808e"
+        },
+        {
+          "name": "Martim Neto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "657ec90de9a5c0e601961d8d"
+        },
+        {
+          "name": "Lucas Cepeda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9780431a335c9eb09dc78576"
@@ -1038,7 +1038,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "53aab7228ea01191d66d5a46"
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-06T13:00:00+00:00",
       "home_team": "Osasuna",
       "away_team": "Elche",
-      "observed_at": "2026-12-05T16:55:35.123746+00:00",
-      "changed_at": "2026-12-05T16:55:35.123746+00:00",
+      "observed_at": "2026-12-06T12:24:57.908097+00:00",
+      "changed_at": "2026-12-06T12:24:57.908097+00:00",
       "home_formation": "",
       "away_formation": ""
     },
