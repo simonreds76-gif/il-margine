@@ -252,7 +252,7 @@ def extract_rows(
             for market in markets or []:
                 if classify_market(market.get("name")) != "player_saves":
                     continue
-                team_side = {"goalkeeper saves home": "home", "goalkeeper saves away": "away"}.get(normalize_market_name(market.get("name"))) if str(bookmaker).casefold() in {"kambi", "grosvenor"} else None
+                team_side = {"goalkeeper saves home": "home", "goalkeeper saves away": "away"}.get(normalize_market_name(market.get("name"))) if str(bookmaker).casefold() in {"kambi", "grosvenor", "sisal it"} else None
                 for prop in market.get("odds") or []:
                     line = parse_float(prop.get("hdp"))
                     over = parse_float(prop.get("over"))
@@ -380,7 +380,8 @@ def main() -> None:
     parser.add_argument("--status", type=Path, default=DEFAULT_STATUS)
     parser.add_argument("--market-inventory", type=Path, default=DEFAULT_MARKET_INVENTORY)
     args = parser.parse_args()
-    args.bookmaker = selected_bookmakers(args.bookmaker)
+    # Sisal IT prices home and away keeper saves; it rides in the same request as Paddy Power.
+    args.bookmaker = selected_bookmakers(args.bookmaker, scope="goalkeeper_saves")
 
     load_env()
     api_key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()

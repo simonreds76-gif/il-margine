@@ -46,6 +46,18 @@ class BestPrices(unittest.TestCase):
         r['signal_id'] = (book.lower()+'|' if book != 'Bet365' else '')+f"{r['event_id']}|{r['goalkeeper']}|{r['line']}|{r['side']}"
         return r
 
+    def test_a_comparison_only_bookmaker_is_shown_but_never_tracked_or_used_to_withhold_an_alert(self):
+        ours = self.row('Grosvenor', 2.1, contract_scope='team_goalkeeper_away', identity_basis='bookmaker_team_side')
+        sisal = self.row('Sisal IT', 2.6, contract_scope='team_goalkeeper_away', identity_basis='bookmaker_team_side')
+        self.assertEqual([r['bookmaker'] for r in prices.best_offers([ours, sisal], self.now)], ['Grosvenor'])
+        rows = [dict(ours, strongest_for_fixture='no'), dict(sisal, strongest_for_fixture='no')]
+        shadow.mark_primary_selections(rows)
+        self.assertEqual([r['strongest_for_fixture'] for r in rows], ['yes', 'no'])
+        status, _ = prices.alert_price_check(ours, [ours, sisal], self.now)
+        self.assertNotEqual(status, 'better_bookmaker_price_available')
+        self.assertTrue(prices.comparison_only(sisal))
+        self.assertFalse(prices.comparison_only(ours))
+
     def test_kelleher_250_beats_223_despite_distance_from_even_money(self):
         rows = [self.row('Kambi', 2.23), self.row()]
         shadow.mark_primary_selections(rows)
