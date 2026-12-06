@@ -2,6 +2,11 @@ name: OddsPapi probe
 run-name: OddsPapi probe
 on:
   workflow_dispatch:
+    inputs:
+      days_back:
+        description: Optional history looks, as days back from today (comma separated), instead of the standard three
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -23,4 +28,5 @@ jobs:
       - name: Read what the account returns for player markets
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          DAYS_BACK: ${{ inputs.days_back }}
         run: python scripts/oddspapi_probe.py

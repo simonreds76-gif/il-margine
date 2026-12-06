@@ -44,5 +44,16 @@ class Summary(unittest.TestCase):
         self.assertEqual(probe.remaining(account, keep=45), 150)
 
 
+class Looks(unittest.TestCase):
+    def test_named_days_back_become_week_long_history_looks(self):
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 6, tzinfo=timezone.utc)
+        got = probe.looks_for("30, 107", now)
+        self.assertEqual([(label, start.date().isoformat(), end.date().isoformat(), kind) for label, start, end, kind in got],
+                         [("played 30 days ago", "2026-10-30", "2026-11-06", "history"),
+                          ("played 107 days ago", "2026-08-14", "2026-08-21", "history")])
+        self.assertEqual([kind for *_, kind in probe.looks_for("", now)], ["history", "history", "current"])
+
+
 if __name__ == "__main__":
     unittest.main()
