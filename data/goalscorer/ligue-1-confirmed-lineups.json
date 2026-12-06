@@ -270,28 +270,28 @@
       "away_status": "Expected XI",
       "home_players": [
         "Kilian Belazzoug",
+        "Przemysław Frankowski",
         "Charlie Cresswell",
-        "Abdelhamid Ait Boudlal",
         "Anthony Rouault",
         "Mahamadou Nagida",
-        "Mousa Al-Tamari",
         "Sebastian Szymański",
-        "Adrien Thomasson",
         "Valentin Rongier",
-        "Boulaye Dia",
-        "Esteban Lepaul"
+        "Adrien Thomasson",
+        "Eliezer Mayenda",
+        "Esteban Lepaul",
+        "Boulaye Dia"
       ],
       "away_players": [
         "Egil Selvik",
+        "Luc Zogbé",
+        "Lucas Tousart",
+        "Gautier Lloris",
         "Bradley Locko",
         "Joris Chotard",
-        "Gautier Lloris",
-        "Luc Zogbé",
         "Hugo Magnetti",
-        "Lucas Tousart",
-        "Pathé Mboup",
+        "Giovani Versini",
         "Kamory Doumbia",
-        "Noah Edjouma",
+        "Pathé Mboup",
         "Ludovic Ajorque"
       ],
       "home_starters": [
@@ -305,6 +305,16 @@
           "position_id": ""
         },
         {
+          "name": "Przemysław Frankowski",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "41943889b048db7922cf603a"
+        },
+        {
           "name": "Charlie Cresswell",
           "line_index": -1,
           "line_size": 0,
@@ -313,16 +323,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e2f5745a1559f161c419db0e"
-        },
-        {
-          "name": "Abdelhamid Ait Boudlal",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9174450216ef3b4e01f38953"
         },
         {
           "name": "Anthony Rouault",
@@ -345,16 +345,6 @@
           "lineup_player_key": "6066a8b7be081a5d04c11f0e"
         },
         {
-          "name": "Mousa Al-Tamari",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8c3410c7995f88a4e2f459f2"
-        },
-        {
           "name": "Sebastian Szymański",
           "line_index": -1,
           "line_size": 0,
@@ -363,16 +353,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "932a4e750ab5e09e2eefa9ca"
-        },
-        {
-          "name": "Adrien Thomasson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4b1f45f8c48052750e637306"
         },
         {
           "name": "Valentin Rongier",
@@ -385,14 +365,24 @@
           "lineup_player_key": "ac6877999a372a9b38228bdf"
         },
         {
-          "name": "Boulaye Dia",
+          "name": "Adrien Thomasson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4b1f45f8c48052750e637306"
+        },
+        {
+          "name": "Eliezer Mayenda",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "284277ebcfe3c5ac3eb818e2"
+          "lineup_player_key": "0a12f1034f0a8c8c352a1f6e"
         },
         {
           "name": "Esteban Lepaul",
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9395c199bd82fefe9543f973"
+        },
+        {
+          "name": "Boulaye Dia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "284277ebcfe3c5ac3eb818e2"
         }
       ],
       "away_starters": [
@@ -414,6 +414,36 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Luc Zogbé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "81b115f0536b46fd1017a7b6"
+        },
+        {
+          "name": "Lucas Tousart",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d12bec823bcc574200b04715"
+        },
+        {
+          "name": "Gautier Lloris",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "90eecc28ae2cada81e8ee0d4"
         },
         {
           "name": "Bradley Locko",
@@ -436,26 +466,6 @@
           "lineup_player_key": "8ce3922b894f450a8614d467"
         },
         {
-          "name": "Gautier Lloris",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "90eecc28ae2cada81e8ee0d4"
-        },
-        {
-          "name": "Luc Zogbé",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "81b115f0536b46fd1017a7b6"
-        },
-        {
           "name": "Hugo Magnetti",
           "line_index": -1,
           "line_size": 0,
@@ -466,24 +476,14 @@
           "lineup_player_key": "6342574b4e5c7c4ca03e5aaf"
         },
         {
-          "name": "Lucas Tousart",
+          "name": "Giovani Versini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d12bec823bcc574200b04715"
-        },
-        {
-          "name": "Pathé Mboup",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "72f383e01a50ca018077b299"
+          "lineup_player_key": "edaef1888e2c10bc38b6dbc7"
         },
         {
           "name": "Kamory Doumbia",
@@ -496,14 +496,14 @@
           "lineup_player_key": "27d9fa5d35cfbca2c50bbd3c"
         },
         {
-          "name": "Noah Edjouma",
+          "name": "Pathé Mboup",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "0bdda5ec0122407fab1d281b"
+          "lineup_player_key": "72f383e01a50ca018077b299"
         },
         {
           "name": "Ludovic Ajorque",
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-06T16:15:00+00:00",
       "home_team": "Stade Rennais",
       "away_team": "Stade Brestois",
-      "observed_at": "2026-12-05T15:26:12.682468+00:00",
-      "changed_at": "2026-12-04T16:25:08.690791+00:00",
+      "observed_at": "2026-12-06T15:26:03.386418+00:00",
+      "changed_at": "2026-12-06T15:26:03.386418+00:00",
       "home_formation": "",
       "away_formation": ""
     },

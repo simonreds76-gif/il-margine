@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T14:24:55Z",
+  "generated_at": "2026-12-06T15:25:29Z",
   "league": "epl",
   "row_count": 8,
   "rows": [
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Everton",
       "away_team": "Fulham",
@@ -52,7 +52,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Everton",
       "away_team": "Fulham",
@@ -98,7 +98,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Newcastle United",
       "away_team": "Sunderland",
@@ -144,7 +144,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Newcastle United",
       "away_team": "Sunderland",
@@ -190,7 +190,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Tottenham Hotspur",
       "away_team": "Arsenal",
@@ -206,16 +206,16 @@
       "team_lineup_status": "unknown",
       "starter_names": [
         "Antonín Kinský",
-        "Andy Robertson",
+        "Pedro Porro",
         "Jan Paul van Hecke",
         "Micky van de Ven",
-        "Pedro Porro",
+        "Andy Robertson",
         "Sandro Tonali",
-        "Archie Gray",
-        "Dominic Solanke",
-        "Luca Williams-Barnett",
+        "Rodrigo Bentancur",
+        "James Maddison",
         "Mohammed Kudus",
-        "Omar Marmoush"
+        "Dominic Solanke",
+        "Luca Williams-Barnett"
       ],
       "bench_names": [],
       "unavailable_names": [],
@@ -236,7 +236,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Tottenham Hotspur",
       "away_team": "Arsenal",
@@ -252,15 +252,15 @@
       "team_lineup_status": "unknown",
       "starter_names": [
         "David Raya",
-        "Piero Hincapié",
-        "Gabriel Magalhães",
-        "Ezri Konsa",
         "Jurriën Timber",
+        "Ezri Konsa",
+        "Gabriel Magalhães",
+        "Riccardo Calafiori",
         "Declan Rice",
         "Bruno Guimarães",
-        "Christos Tzolis",
-        "Eberechi Eze",
         "Noni Madueke",
+        "Martin Ødegaard",
+        "Eberechi Eze",
         "Kai Havertz"
       ],
       "bench_names": [],
@@ -272,17 +272,17 @@
       "primary_match_name": "",
       "secondary_lineup_status": "unknown",
       "secondary_match_name": "",
-      "tertiary_lineup_status": "unknown",
-      "tertiary_match_name": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "penalty_transfer_pre_match": 0,
-      "inherited_from_pre_match": "",
-      "transfer_level_pre_match": ""
+      "tertiary_lineup_status": "expected_starter",
+      "tertiary_match_name": "Martin Ødegaard",
+      "active_taker_pre_match": "Martin Ødegaard",
+      "active_slot_pre_match": "tertiary",
+      "penalty_transfer_pre_match": 1,
+      "inherited_from_pre_match": "Bukayo Saka",
+      "transfer_level_pre_match": "tertiary"
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Tottenham Hotspur",
       "away_team": "Arsenal FC",
@@ -298,16 +298,16 @@
       "team_lineup_status": "unknown",
       "starter_names": [
         "Antonín Kinský",
-        "Andy Robertson",
+        "Pedro Porro",
         "Jan Paul van Hecke",
         "Micky van de Ven",
-        "Pedro Porro",
+        "Andy Robertson",
         "Sandro Tonali",
-        "Archie Gray",
-        "Dominic Solanke",
-        "Luca Williams-Barnett",
+        "Rodrigo Bentancur",
+        "James Maddison",
         "Mohammed Kudus",
-        "Omar Marmoush"
+        "Dominic Solanke",
+        "Luca Williams-Barnett"
       ],
       "bench_names": [],
       "unavailable_names": [],
@@ -328,7 +328,7 @@
     },
     {
       "league": "epl",
-      "compared_at": "2026-12-06T14:24:55Z",
+      "compared_at": "2026-12-06T15:25:29Z",
       "match_date": "2026-12-06",
       "home_team": "Tottenham Hotspur",
       "away_team": "Arsenal FC",
@@ -344,15 +344,15 @@
       "team_lineup_status": "unknown",
       "starter_names": [
         "David Raya",
-        "Piero Hincapié",
-        "Gabriel Magalhães",
-        "Ezri Konsa",
         "Jurriën Timber",
+        "Ezri Konsa",
+        "Gabriel Magalhães",
+        "Riccardo Calafiori",
         "Declan Rice",
         "Bruno Guimarães",
-        "Christos Tzolis",
-        "Eberechi Eze",
         "Noni Madueke",
+        "Martin Ødegaard",
+        "Eberechi Eze",
         "Kai Havertz"
       ],
       "bench_names": [],
@@ -364,13 +364,13 @@
       "primary_match_name": "",
       "secondary_lineup_status": "unknown",
       "secondary_match_name": "",
-      "tertiary_lineup_status": "unknown",
-      "tertiary_match_name": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "penalty_transfer_pre_match": 0,
-      "inherited_from_pre_match": "",
-      "transfer_level_pre_match": ""
+      "tertiary_lineup_status": "expected_starter",
+      "tertiary_match_name": "Martin Ødegaard",
+      "active_taker_pre_match": "Martin Ødegaard",
+      "active_slot_pre_match": "tertiary",
+      "penalty_transfer_pre_match": 1,
+      "inherited_from_pre_match": "Bukayo Saka",
+      "transfer_level_pre_match": "tertiary"
     }
   ]
 }
