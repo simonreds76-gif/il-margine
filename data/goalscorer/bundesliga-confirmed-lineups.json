@@ -265,12 +265,12 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Nicolas Kristof",
-        "Jan Gyamerah",
+        "Luca Sirch",
         "Lukas Finn Pinckert",
         "Maximilian Rohr",
         "Lasse Günther",
@@ -279,7 +279,7 @@
         "Lukas Petkov",
         "Francis Onyeka",
         "Tom Zimmerschied",
-        "David Mokwa"
+        "Noel Futkeu"
       ],
       "away_players": [
         "Dennis Seimen",
@@ -289,10 +289,10 @@
         "Jamie Leweling",
         "Grischa Prömel",
         "Atakan Karazor",
-        "Maximilian Mittelstädt",
-        "Deniz Undav",
+        "Angelo Stiller",
         "Chris Führich",
-        "Ermedin Demirović"
+        "Ermedin Demirović",
+        "Bilal El Khannouss"
       ],
       "home_starters": [
         {
@@ -305,14 +305,14 @@
           "position_id": ""
         },
         {
-          "name": "Jan Gyamerah",
+          "name": "Luca Sirch",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "599040ad3b7f038aa33d109a"
+          "lineup_player_key": "a9b4079e67ddc667f257548a"
         },
         {
           "name": "Lukas Finn Pinckert",
@@ -349,7 +349,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "f16e862c1b08404b3033f28e"
@@ -395,14 +395,14 @@
           "lineup_player_key": "0900778f883170b118659781"
         },
         {
-          "name": "David Mokwa",
+          "name": "Noel Futkeu",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "32bdf3e1965f4c4f47889b51"
+          "lineup_player_key": "cdc2518f4fb1b19c609d6da1"
         }
       ],
       "away_starters": [
@@ -476,24 +476,14 @@
           "lineup_player_key": "18a143f51678be0ffb36dd78"
         },
         {
-          "name": "Maximilian Mittelstädt",
+          "name": "Angelo Stiller",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "dcd268ca5a6fc0b4bc66a219"
-        },
-        {
-          "name": "Deniz Undav",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "90a98dadd3a202d706e3a948"
+          "lineup_player_key": "c87df829bdd79a0f3fffb370"
         },
         {
           "name": "Chris Führich",
@@ -514,6 +504,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "41f122a6901d659bec4f2a37"
+        },
+        {
+          "name": "Bilal El Khannouss",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a92c538a3e6f6e155bdb5497"
         }
       ],
       "home_subs": [],
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-06T16:30:00+00:00",
       "home_team": "SV 07 Elversberg",
       "away_team": "VfB Stuttgart",
-      "observed_at": "2026-12-06T15:25:51.561739+00:00",
-      "changed_at": "2026-12-06T15:25:51.561739+00:00",
+      "observed_at": "2026-12-06T15:54:34.185344+00:00",
+      "changed_at": "2026-12-06T15:54:34.185344+00:00",
       "home_formation": "",
       "away_formation": ""
     }

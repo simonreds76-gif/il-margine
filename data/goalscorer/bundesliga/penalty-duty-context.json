@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T15:25:56Z",
+  "generated_at": "2026-12-06T15:54:37Z",
   "league": "bundesliga",
   "row_count": 4,
   "rows": [
     {
       "league": "bundesliga",
-      "compared_at": "2026-12-06T15:25:56Z",
+      "compared_at": "2026-12-06T15:54:37Z",
       "match_date": "2026-12-06",
       "home_team": "FC Schalke 04",
       "away_team": "Borussia Dortmund",
@@ -52,7 +52,7 @@
     },
     {
       "league": "bundesliga",
-      "compared_at": "2026-12-06T15:25:56Z",
+      "compared_at": "2026-12-06T15:54:37Z",
       "match_date": "2026-12-06",
       "home_team": "FC Schalke 04",
       "away_team": "Borussia Dortmund",
@@ -98,7 +98,7 @@
     },
     {
       "league": "bundesliga",
-      "compared_at": "2026-12-06T15:25:56Z",
+      "compared_at": "2026-12-06T15:54:37Z",
       "match_date": "2026-12-06",
       "home_team": "SV 07 Elversberg",
       "away_team": "VfB Stuttgart",
@@ -107,14 +107,14 @@
       "opponent": "VfB Stuttgart",
       "opponent_key": "vfb stuttgart",
       "is_home": 1,
-      "lineup_input": "expected_xi",
-      "trust_tier": "T2",
+      "lineup_input": "confirmed_xi",
+      "trust_tier": "T1",
       "fixture_corruption_score": 0.0,
       "fixture_corruption_flags": [],
       "team_lineup_status": "unknown",
       "starter_names": [
         "Nicolas Kristof",
-        "Jan Gyamerah",
+        "Luca Sirch",
         "Lukas Finn Pinckert",
         "Maximilian Rohr",
         "Lasse Günther",
@@ -123,7 +123,7 @@
         "Lukas Petkov",
         "Francis Onyeka",
         "Tom Zimmerschied",
-        "David Mokwa"
+        "Noel Futkeu"
       ],
       "bench_names": [],
       "unavailable_names": [],
@@ -144,7 +144,7 @@
     },
     {
       "league": "bundesliga",
-      "compared_at": "2026-12-06T15:25:56Z",
+      "compared_at": "2026-12-06T15:54:37Z",
       "match_date": "2026-12-06",
       "home_team": "SV 07 Elversberg",
       "away_team": "VfB Stuttgart",
@@ -153,8 +153,8 @@
       "opponent": "SV 07 Elversberg",
       "opponent_key": "elversberg",
       "is_home": 0,
-      "lineup_input": "expected_xi",
-      "trust_tier": "T2",
+      "lineup_input": "confirmed_xi",
+      "trust_tier": "T1",
       "fixture_corruption_score": 0.0,
       "fixture_corruption_flags": [],
       "team_lineup_status": "unknown",
@@ -166,27 +166,27 @@
         "Jamie Leweling",
         "Grischa Prömel",
         "Atakan Karazor",
-        "Maximilian Mittelstädt",
-        "Deniz Undav",
+        "Angelo Stiller",
         "Chris Führich",
-        "Ermedin Demirović"
+        "Ermedin Demirović",
+        "Bilal El Khannouss"
       ],
       "bench_names": [],
       "unavailable_names": [],
       "primary": "Maximilian Mittelstädt",
       "secondary": "Deniz Undav",
       "tertiary": "Ermedin Demirović",
-      "primary_lineup_status": "expected_starter",
-      "primary_match_name": "Maximilian Mittelstädt",
-      "secondary_lineup_status": "expected_starter",
-      "secondary_match_name": "Deniz Undav",
-      "tertiary_lineup_status": "expected_starter",
+      "primary_lineup_status": "unknown",
+      "primary_match_name": "",
+      "secondary_lineup_status": "unknown",
+      "secondary_match_name": "",
+      "tertiary_lineup_status": "confirmed_starter",
       "tertiary_match_name": "Ermedin Demirović",
-      "active_taker_pre_match": "Maximilian Mittelstädt",
-      "active_slot_pre_match": "primary",
-      "penalty_transfer_pre_match": 0,
-      "inherited_from_pre_match": "",
-      "transfer_level_pre_match": ""
+      "active_taker_pre_match": "Ermedin Demirović",
+      "active_slot_pre_match": "tertiary",
+      "penalty_transfer_pre_match": 1,
+      "inherited_from_pre_match": "Maximilian Mittelstädt",
+      "transfer_level_pre_match": "tertiary"
     }
   ]
 }

@@ -1,21 +1,21 @@
 {
-  "updated_at": "2026-12-06T15:26:10Z",
+  "updated_at": "2026-12-06T15:54:48Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
     "serie-a": {
-      "last_successful_run_at": "2026-12-06T15:25:21Z",
+      "last_successful_run_at": "2026-12-06T15:54:22Z",
       "last_price_run_at": "2026-12-06T15:25:21Z",
       "last_detail_run_at": "2026-12-06T07:09:31Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
+      "last_tier": "lineup",
       "last_decision": "ran",
-      "last_message": "Ran serie-a in board tier (cadence 55m, fixtures 4).",
+      "last_message": "Ran serie-a in lineup tier (cadence 10m, fixtures 1).",
       "next_kickoff_utc": "2026-12-06T17:00:00Z"
     },
     "epl": {
-      "last_successful_run_at": "2026-12-06T15:25:31Z",
+      "last_successful_run_at": "2026-12-06T15:54:30Z",
       "last_price_run_at": "2026-12-06T15:25:31Z",
       "last_detail_run_at": "2026-12-06T07:09:37Z",
       "last_failure_at": "",
@@ -31,13 +31,13 @@
       "last_detail_run_at": "2026-12-06T07:09:47Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran la-liga in board tier (cadence 55m, fixtures 3).",
-      "next_kickoff_utc": "2026-12-06T15:15:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip la-liga: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": ""
     },
     "bundesliga": {
-      "last_successful_run_at": "2026-12-06T15:25:58Z",
+      "last_successful_run_at": "2026-12-06T15:54:38Z",
       "last_price_run_at": "2026-12-06T15:25:58Z",
       "last_detail_run_at": "2026-12-06T07:09:52Z",
       "last_failure_at": "",
@@ -48,7 +48,7 @@
       "next_kickoff_utc": "2026-12-06T16:30:00Z"
     },
     "ligue-1": {
-      "last_successful_run_at": "2026-12-06T15:26:10Z",
+      "last_successful_run_at": "2026-12-06T15:54:48Z",
       "last_price_run_at": "2026-12-06T15:26:10Z",
       "last_detail_run_at": "2026-12-06T07:09:57Z",
       "last_failure_at": "",
