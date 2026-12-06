@@ -15,6 +15,10 @@ on:
         description: Type limits to only show what each kind of request does to the allowance
         type: string
         default: ''
+      dates:
+        description: Optional start dates to look at instead of the standard four (YYYY-MM-DD, comma separated)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -40,4 +44,5 @@ jobs:
           BOOKS: ${{ inputs.books }}
           RESELECT: ${{ inputs.reselect }}
           MODE: ${{ inputs.mode }}
+          DATES: ${{ inputs.dates }}
         run: python scripts/odds_api_io_history_probe.py

@@ -88,6 +88,18 @@ def limits(key, pair):
             event = rows[0]["id"] if rows else None
 
 
+def windows_for(dates, now):
+    """Nine-day windows starting at each named date (YYYY-MM-DD, comma separated), else the standard four."""
+    named = [d.strip() for d in str(dates or "").split(",") if d.strip()]
+    if named:
+        starts = [datetime.strptime(d, "%Y-%m-%d").replace(tzinfo=timezone.utc) for d in named]
+        return [(d, start, start + timedelta(days=9)) for d, start in zip(named, starts)]
+    return [("last week", now - timedelta(days=8), now - timedelta(days=2)),
+            ("spring 2026", datetime(2026, 3, 14, tzinfo=timezone.utc), datetime(2026, 3, 23, tzinfo=timezone.utc)),
+            ("February 2026", datetime(2026, 2, 6, tzinfo=timezone.utc), datetime(2026, 2, 16, tzinfo=timezone.utc)),
+            ("January 2026", datetime(2026, 1, 9, tzinfo=timezone.utc), datetime(2026, 1, 19, tzinfo=timezone.utc))]
+
+
 def main():
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()
     if not key:
@@ -145,10 +157,7 @@ def main():
     books = uk_books(names, paid=False)[:30]
     print("bookmakers listed:", len(names), "| UK-facing ones asked for:", ", ".join(map(str, books)))
     now = datetime.now(timezone.utc)
-    windows = (("last week", now - timedelta(days=8), now - timedelta(days=2)),
-               ("spring 2026", datetime(2026, 3, 14, tzinfo=timezone.utc), datetime(2026, 3, 23, tzinfo=timezone.utc)),
-               ("February 2026", datetime(2026, 2, 6, tzinfo=timezone.utc), datetime(2026, 2, 16, tzinfo=timezone.utc)),
-               ("January 2026", datetime(2026, 1, 9, tzinfo=timezone.utc), datetime(2026, 1, 19, tzinfo=timezone.utc)))
+    windows = windows_for(os.environ.get("DATES", ""), now)
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
     for label, start, end in windows:
         events = get("/historical/events", sport="football", league=LEAGUE, **{"from": stamp(start), "to": stamp(end)})
