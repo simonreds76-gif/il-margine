@@ -28,6 +28,16 @@ class Pending(RuntimeError):
     """Coverage unavailable. Retain the prior verified state."""
 
 
+class StoppageUnread(Pending):
+    """The shot map has a penalty at 45 or 90 but the timeline has no event to give its added time.
+
+    `partial` is what the shot map does know: every penalty, with label None where the figure is missing.
+    """
+    def __init__(self, partial):
+        super().__init__("Stoppage-time event missing from the timeline")
+        self.partial = partial
+
+
 def dt(value):
     value = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if value.tzinfo is None:

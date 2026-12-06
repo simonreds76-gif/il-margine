@@ -6,7 +6,7 @@ import os
 
 import requests
 
-from soccer_data_feed import LEAGUES, Pending, dt, norm, opaque
+from soccer_data_feed import LEAGUES, Pending, StoppageUnread, dt, norm, opaque
 
 SIDES = ("home", "away")
 COMPETITIONS = {1: "epl", 3: "la-liga", 4: "serie-a", 5: "bundesliga", 6: "ligue-1"}
@@ -288,8 +288,11 @@ def atlas_agrees(feed, league, f):
 
 def checked_penalties(f, feed, primary):
     """Keep primary proof; only use complete archived final data for an unavailable shot map."""
+    partial = None
     try:
         original = primary(f, feed)
+    except StoppageUnread as exc:
+        original, pending, partial = None, exc, exc.partial
     except Pending as exc:
         text = str(exc).lower()
         if not any(t in text for t in ("unavailable","allowance","reserved","no verified final shot map")):
@@ -308,6 +311,12 @@ def checked_penalties(f, feed, primary):
             key = lambda p: (p["team_id"], norm(p["player_name"]), p["label"], p["outcome"])
             if original is not None and Counter(map(key, original)) != Counter(map(key, other)):
                 raise Pending(HOLD)
+            if partial is not None:
+                # The archive may supply an added time the timeline lacks, but only where it tells the
+                # same story as the shot map: same side, taker, minute and result for every penalty.
+                known = lambda p: (p["team_id"], norm(p["player_name"]), p["minute"], p["outcome"])
+                if Counter(map(known, partial)) != Counter(map(known, other)):
+                    raise Pending(HOLD)
             return other if original is None else original
     if original is None:
         raise pending

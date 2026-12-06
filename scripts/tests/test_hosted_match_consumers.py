@@ -62,6 +62,25 @@ class TestConsumer(unittest.TestCase):
         with self.assertRaisesRegex(Pending,"disagree"):
             bridge.checked_penalties(self.m.external,self.m.feed,lambda *_:[])
 
+    def test_the_archive_gives_the_added_time_the_timeline_lacks_only_when_it_tells_the_shot_maps_story(self):
+        from soccer_data_feed import StoppageUnread
+        m=self.m
+        m.payloads["stats"]["shotmap"][0].update(min=90,added=6)
+        m.payloads["incidents"]["incidents"][1].update(minute=90,added_time=6)
+        partial=[dict(team_id="h",player_name="Player 2",minute=90,outcome="scored",label=None)]
+        def unread(*_):
+            raise StoppageUnread(partial)
+        found=bridge.checked_penalties(m.external,m.feed,unread)
+        self.assertEqual([(p["player_name"],p["label"],p["outcome"]) for p in found],[("Player 2","90+6","scored")])
+        partial[0]["player_name"]="Someone Else"
+        with self.assertRaisesRegex(Pending,"disagree"):
+            bridge.checked_penalties(m.external,m.feed,unread)
+        partial[0].update(player_name="Player 2")
+        with patch.dict(os.environ,FOOTBALL_HOSTED_MATCH_EVIDENCE="0"):
+            del m.feed._hosted_match_reader
+            with self.assertRaisesRegex(Pending,"missing from the timeline"):
+                bridge.checked_penalties(m.external,m.feed,unread)
+
     def test_other_fixture_or_score_or_duplicate_is_not_used(self):
         m=self.m
         m.external["score"].update(home=2,regulation={"home":2,"away":0})
