@@ -529,19 +529,19 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "David Soria",
-        "Andrés García",
-        "Saba Sazonov",
         "Sebastián Boselli",
-        "Zaid Romero",
-        "Johan Mojica",
-        "Orel Mangala",
-        "Ramón Terrats",
         "Nemanja Gudelj",
+        "Zaid Romero",
+        "Andrés García",
+        "Ramón Terrats",
+        "Orel Mangala",
+        "Mario Martín",
+        "Johan Mojica",
         "Enes Ünal",
         "Martín Satriano"
       ],
@@ -551,12 +551,12 @@
         "César Tárrega",
         "José Copete",
         "José Luis Gayà",
-        "David Otorbi",
-        "Pepelu",
+        "Pablo Maffeo",
         "Filip Ugrinić",
+        "Pepelu",
         "Arnaut Danjuma",
-        "Umar Sadiq",
-        "Hugo Duro"
+        "Javier Guerra",
+        "Umar Sadiq"
       ],
       "home_starters": [
         {
@@ -569,26 +569,6 @@
           "position_id": ""
         },
         {
-          "name": "Andrés García",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "62d189d8eeaf53ec6037502a"
-        },
-        {
-          "name": "Saba Sazonov",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "006776317cbaa56000ab7bd2"
-        },
-        {
           "name": "Sebastián Boselli",
           "line_index": -1,
           "line_size": 0,
@@ -597,6 +577,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "cf4062c629297a0b20a7fc58"
+        },
+        {
+          "name": "Nemanja Gudelj",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
         },
         {
           "name": "Zaid Romero",
@@ -609,24 +599,14 @@
           "lineup_player_key": "15e42e1d7fc500c24b636708"
         },
         {
-          "name": "Johan Mojica",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d4199ec867ee5d611c2c821c"
-        },
-        {
-          "name": "Orel Mangala",
+          "name": "Andrés García",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f2273e1a60be1ad50a8723da"
+          "lineup_player_key": "62d189d8eeaf53ec6037502a"
         },
         {
           "name": "Ramón Terrats",
@@ -639,14 +619,34 @@
           "lineup_player_key": "cf6878760d10e768074176b9"
         },
         {
-          "name": "Nemanja Gudelj",
+          "name": "Orel Mangala",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
+          "lineup_player_key": "f2273e1a60be1ad50a8723da"
+        },
+        {
+          "name": "Mario Martín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f87b6ae5305d32ae87cc27b9"
+        },
+        {
+          "name": "Johan Mojica",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d4199ec867ee5d611c2c821c"
         },
         {
           "name": "Enes Ünal",
@@ -720,24 +720,14 @@
           "lineup_player_key": "cac121eadfb10aaa908c954b"
         },
         {
-          "name": "David Otorbi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e058b921b5ae31303d8b70ff"
-        },
-        {
-          "name": "Pepelu",
+          "name": "Pablo Maffeo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "97a5923e2e08bf591489bf42"
+          "lineup_player_key": "b284a1ebcfe287fac94c47cc"
         },
         {
           "name": "Filip Ugrinić",
@@ -750,14 +740,34 @@
           "lineup_player_key": "77c6f41462ac3a2ac91e964c"
         },
         {
+          "name": "Pepelu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "97a5923e2e08bf591489bf42"
+        },
+        {
           "name": "Arnaut Danjuma",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e45b77720f2ce4f879dd34c7"
+        },
+        {
+          "name": "Javier Guerra",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e45b77720f2ce4f879dd34c7"
+          "lineup_player_key": "3c661304c73f61d0610b38b9"
         },
         {
           "name": "Umar Sadiq",
@@ -768,16 +778,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "faf47369e021b73f2555aa88"
-        },
-        {
-          "name": "Hugo Duro",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "85ddcc993c8b1d28443914e8"
         }
       ],
       "home_subs": [],
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-06T17:30:00+00:00",
       "home_team": "Getafe",
       "away_team": "Valencia",
-      "observed_at": "2026-12-06T16:25:46.788525+00:00",
-      "changed_at": "2026-12-06T16:25:46.788525+00:00",
+      "observed_at": "2026-12-06T16:54:46.388887+00:00",
+      "changed_at": "2026-12-06T16:54:46.388887+00:00",
       "home_formation": "",
       "away_formation": ""
     },
