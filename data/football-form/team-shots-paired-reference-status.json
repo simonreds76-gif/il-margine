@@ -1,5 +1,5 @@
 {
-  "contracts": 1821,
+  "contracts": 1890,
   "settled_contracts": 842,
   "paired_contracts": 705,
   "paired_fixtures": 282,
@@ -194,7 +194,7 @@
         "pnl_units": -24.99229999999998,
         "roi": -0.12251127450980381,
         "stake_units": 204,
-        "pending": 42,
+        "pending": 45,
         "overdue": 0,
         "unavailable_contracts": 137,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -311,7 +311,7 @@
         "pnl_units": -11.430400000000002,
         "roi": -0.4396307692307693,
         "stake_units": 26,
-        "pending": 5,
+        "pending": 6,
         "overdue": 0,
         "unavailable_contracts": 137,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -476,7 +476,7 @@
         "pnl_units": -6.223200000000004,
         "roi": -0.05507256637168145,
         "stake_units": 113,
-        "pending": 26,
+        "pending": 29,
         "overdue": 0,
         "unavailable_contracts": 19,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -623,7 +623,7 @@
         "pnl_units": 3.8007000000000004,
         "roi": 0.08262391304347827,
         "stake_units": 46,
-        "pending": 23,
+        "pending": 25,
         "overdue": 0,
         "unavailable_contracts": 19,
         "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -631,7 +631,7 @@
     }
   },
   "real_stake_units": 0,
-  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-05T18:29:37.448501+00:00. Completed-fixture coverage checked at 2026-12-05T17:17:10.129657+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 326). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+  "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-06T00:36:07.022578+00:00. Completed-fixture coverage checked at 2026-12-05T17:17:10.129657+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 326). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
   "statshub_status": "NOT_CONNECTED",
   "clv_status": "NOT_YET_MEASURED",
   "review_milestones_fixtures": [
@@ -641,7 +641,7 @@
   "automatic_promotion": false,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-05T18:29:37.448501+00:00",
+    "generated_at": "2026-12-06T00:36:07.022578+00:00",
     "base_sha256": "84df46a119ccc721b0113ae0077e7b1f6ef19e107f37140234fe3f6873307e49",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44408,
@@ -702,15 +702,14 @@
   "model_fingerprint": "de9c6c8250e8ac5456d72bcf3075020c734fe7b67e63dd37ea9a0c0fcea8e446",
   "calibration_sha256": "f71d594b44547143d84646514ef32e688cf1160bff8f9072fc41e0bae13391bd",
   "preserved_prior_cohort_contracts": 569,
-  "generated_at": "2026-12-05T18:29:52Z",
-  "new_contracts": 34,
+  "generated_at": "2026-12-06T00:36:25Z",
+  "new_contracts": 69,
   "scan_exclusions": {
-    "stale_price": 1022,
-    "outside_capture_window": 134
+    "stale_price": 1756
   },
-  "latest_archived_capture": "2026-12-05T18:27:46.274435+00:00",
+  "latest_archived_capture": "2026-12-06T00:34:27.341278+00:00",
   "latest_result_date": "2026-12-05",
-  "raw_upcoming_rows": 3269,
+  "raw_upcoming_rows": 2838,
   "status": "COLLECTING",
   "cohorts": {
     "paired-market-offset-20260930-v2": {
@@ -1421,7 +1420,7 @@
       "automatic_promotion": false
     },
     "paired-market-offset-20261113-input-v6": {
-      "contracts": 1252,
+      "contracts": 1321,
       "settled_contracts": 273,
       "paired_contracts": 273,
       "paired_fixtures": 108,
@@ -1502,7 +1501,7 @@
             "pnl_units": -4.936600000000005,
             "roi": -0.0602024390243903,
             "stake_units": 82,
-            "pending": 42,
+            "pending": 45,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -1565,7 +1564,7 @@
             "pnl_units": -3.7302999999999997,
             "roi": -0.3391181818181818,
             "stake_units": 11,
-            "pending": 5,
+            "pending": 6,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -1646,7 +1645,7 @@
             "pnl_units": 1.109,
             "roi": 0.03261764705882353,
             "stake_units": 34,
-            "pending": 26,
+            "pending": 29,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -1715,7 +1714,7 @@
             "pnl_units": 2.7061,
             "roi": 0.22550833333333334,
             "stake_units": 12,
-            "pending": 23,
+            "pending": 25,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -2342,7 +2341,7 @@
       "label": "30 October 2026 to input repair"
     },
     "repaired_inputs": {
-      "contracts": 1252,
+      "contracts": 1321,
       "settled_contracts": 273,
       "paired_contracts": 273,
       "paired_fixtures": 108,
@@ -2423,7 +2422,7 @@
             "pnl_units": -4.936600000000005,
             "roi": -0.0602024390243903,
             "stake_units": 82,
-            "pending": 42,
+            "pending": 45,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -2486,7 +2485,7 @@
             "pnl_units": -3.7302999999999997,
             "roi": -0.3391181818181818,
             "stake_units": 11,
-            "pending": 5,
+            "pending": 6,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -2567,7 +2566,7 @@
             "pnl_units": 1.109,
             "roi": 0.03261764705882353,
             "stake_units": 34,
-            "pending": 26,
+            "pending": 29,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -2636,7 +2635,7 @@
             "pnl_units": 2.7061,
             "roi": 0.22550833333333334,
             "stake_units": 12,
-            "pending": 23,
+            "pending": 25,
             "overdue": 0,
             "unavailable_contracts": 0,
             "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
@@ -2683,7 +2682,7 @@
   "strength_comparison": {
     "name": "Team Shots strength correction",
     "registered_at": "2026-11-10T17:20:47.882372+00:00",
-    "updated_at": "2026-12-05T18:29:52.313684+00:00",
+    "updated_at": "2026-12-06T00:36:25.460772+00:00",
     "protocol": {
       "actual_stake": 0,
       "alerts": false,
@@ -2717,10 +2716,10 @@
     "historical_replay_included": false,
     "capture": {
       "captured": 0,
-      "checked_at": "2026-12-05T18:29:52.313684+00:00",
+      "checked_at": "2026-12-06T00:36:25.460772+00:00",
       "counts": {
         "captured": 0,
-        "missing_exact_archived_shots_contract": 25
+        "missing_exact_archived_shots_contract": 67
       },
       "state": "NO_NEW_ELIGIBLE_CONTRACTS"
     },
