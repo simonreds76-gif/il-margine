@@ -123,6 +123,23 @@ class Coverage(unittest.TestCase):
         with self.assertRaises(Pending):verified_penalties(f,Static([f],[]))
         with self.assertRaises(Pending):verified_penalties(f,Static([f],[shot,dict(shot,id="s2",minute=46)],[evt]))
 
+    def test_a_penalty_the_timeline_does_not_list_is_held_with_what_the_shot_map_knows(self):
+        # Leverkusen v Moenchengladbach, 5 Dec 2026: the shot map had the 90th-minute penalty, the timeline
+        # stopped before it. That is a missing figure, not two readings that disagree.
+        from soccer_data_feed import StoppageUnread
+        from football_feed_consumers import _primary_penalties
+        f=fixture()
+        early=dict(id="s1",team_id="h",minute=80,result="goal",situation="penalty",is_penalty=True,player_id="p",player_name="Player")
+        late=dict(early,id="s2",minute=90)
+        listed=dict(type="penalty_scored",minute=80,period="second_half",extra_time=0,player={"id":"p"},team={"id":"h"})
+        with self.assertRaises(StoppageUnread) as held:
+            _primary_penalties(f,Static([f],[early,late],[listed]))
+        self.assertEqual([(p["minute"],p["outcome"],p["label"]) for p in held.exception.partial],
+                         [(80,"scored","80"),(90,"scored",None)])
+        twice=dict(listed,minute=90,extra_time=6)
+        with self.assertRaisesRegex(Pending,"Ambiguous"):
+            _primary_penalties(f,Static([f],[early,late],[listed,twice,twice]))
+
     def test_fixture_identity_and_reschedule(self):
         f=dict(fixture(),status="scheduled")
         now=datetime(2026,12,2,tzinfo=timezone.utc)

@@ -2,7 +2,7 @@
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
-from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm, opaque
+from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm, opaque, StoppageUnread
 
 ALIASES = {"scfreiburg":"freiburg","fcunionberlin":"unionberlin","1fcunionberlin":"unionberlin",
            "fcbayernmuenchen":"bayernmunchen","bayernmunich":"bayernmunchen","fcbayernmunchen":"bayernmunchen",
@@ -160,8 +160,16 @@ def _primary_penalties(f, feed):
                       and e.get("period") == ("first_half" if minute == 45 else "second_half")
                       and (e.get("team") or {}).get("id") == shot["team_id"]
                       and (e.get("player") or {}).get("id") == shot["player_id"]]
-            if len(events) != 1 or type(events[0].get("extra_time")) is not int or events[0]["extra_time"] < 0:
+            if not events:
+                # The timeline can stop before the last incidents. That leaves the figure unread, which
+                # a second complete record may supply; two events for one penalty stay a hard hold.
+                extra = None
+            elif len(events) != 1 or type(events[0].get("extra_time")) is not int or events[0]["extra_time"] < 0:
                 raise Pending("Ambiguous stoppage-time event")
-            extra = events[0]["extra_time"]
-        penalties.append(dict(shot, outcome=outcome, label=str(minute) + (f"+{extra}" if extra else "")))
+            else:
+                extra = events[0]["extra_time"]
+        penalties.append(dict(shot, outcome=outcome,
+                              label=None if extra is None else str(minute) + (f"+{extra}" if extra else "")))
+    if any(p["label"] is None for p in penalties):
+        raise StoppageUnread(penalties)
     return penalties
