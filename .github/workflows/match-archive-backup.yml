@@ -3,6 +3,11 @@ run-name: Match archive backup
 on:
   schedule:
     - cron: '41 3 * * *'
+  # GitHub skipped the schedule above on its first night (6 December). The quarter-hourly price clock
+  # is started from outside GitHub and ran all night, so the copy also follows two of its ticks.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,7 +16,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backup:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        (endsWith(github.event.workflow_run.display_title, 'T03:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T05:15:00Z'))))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
