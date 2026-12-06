@@ -1,0 +1,71 @@
+name: Football squad registry
+run-name: Football squad registry
+on:
+  # Daily after the outside clock's 02:30 tick, a quiet hour for the live jobs. Each run takes a slice of the
+  # feed's shared allowance and leaves a reserve; squads are refreshed weekly once the first fill is done.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      max_requests:
+        description: Most feed requests in this run
+        type: string
+        default: '300'
+      reserve:
+        description: Stop when the feed's remaining allowance reaches this
+        type: string
+        default: '600'
+permissions:
+  contents: read
+jobs:
+  registry:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        endsWith(github.event.workflow_run.display_title, 'T02:30:00Z')))
+    # Shares the private copy with the archive backup and the image job, so they never push at the same time.
+    concurrency:
+      group: match-archive-backup
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: List leagues, clubs and squads
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.FOOTBALL_CONTEXT_KEY }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '300' }}
+          RESERVE: ${{ inputs.reserve || '600' }}
+        run: python scripts/football_squad_registry.py --out archive-copy --max-requests "$MAX_REQUESTS" --reserve "$RESERVE"
+      - name: Save the private copy
+        working-directory: archive-copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add registry
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit --quiet -m "Squad registry $(date -u +%F)"
+          git pull --quiet --rebase
+          git push --quiet

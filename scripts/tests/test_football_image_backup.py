@@ -8,7 +8,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import bzzoiro_image_backup as backup
+import football_image_backup as backup
+
+BASE = "https://images.example/img/"
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"x" * 400
 
@@ -73,7 +75,7 @@ class Save(unittest.TestCase):
         fetch, calls = self.get(missing={202})
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            report = backup.save_images(ids, fetch, out, now="2026-12-06T22:00:00Z", pause=0)
+            report = backup.save_images(ids, fetch, out, now="2026-12-06T22:00:00Z", pause=0, base=BASE)
             self.assertEqual(report, dict(requested=5, saved=4, missing=1, kept=0, failed=0, stopped=None))
             self.assertTrue((out / "images" / "player" / "101.webp").read_bytes() == PNG)
             self.assertFalse(list((out / "images" / "player").glob("202.*")))
@@ -83,28 +85,43 @@ class Save(unittest.TestCase):
             self.assertEqual(index["player"]["202"]["missing_checked"], "2026-12-06T22:00:00Z")
             self.assertTrue(any("sor=true" in url for url in calls if "/player/" in url))
             calls.clear()
-            again = backup.save_images(ids, fetch, out, now="2026-12-07T22:00:00Z", pause=0)
+            again = backup.save_images(ids, fetch, out, now="2026-12-07T22:00:00Z", pause=0, base=BASE)
             self.assertEqual((again["kept"], calls), (5, []))
-            week = backup.save_images(ids, fetch, out, now="2026-12-14T22:00:00Z", pause=0)
-            self.assertEqual((week["kept"], calls), (4, ["https://sports.bzzoiro.com/img/player/202/?sor=true"]))
+            week = backup.save_images(ids, fetch, out, now="2026-12-14T22:00:00Z", pause=0, base=BASE)
+            self.assertEqual((week["kept"], calls), (4, [BASE + "player/202/?sor=true"]))
 
     def test_a_run_stops_at_its_request_limit(self):
         ids = {"team": {i: "" for i in range(1, 9)}, "league": {}, "player": {}}
         fetch, calls = self.get()
         with tempfile.TemporaryDirectory() as folder:
-            report = backup.save_images(ids, fetch, Path(folder), now="2026-12-06T22:00:00Z", pause=0, max_requests=3)
+            report = backup.save_images(ids, fetch, Path(folder), now="2026-12-06T22:00:00Z", pause=0, max_requests=3, base=BASE)
         self.assertEqual((report["requested"], report["stopped"]), (3, "request limit"))
 
     def test_a_refused_or_non_image_answer_is_counted_not_saved(self):
         ids = {"team": {10: ""}, "league": {}, "player": {}}
         with tempfile.TemporaryDirectory() as folder:
             out = Path(folder)
-            report = backup.save_images(ids, lambda url: (503, {}, b""), out, now="2026-12-06T22:00:00Z", pause=0)
+            report = backup.save_images(ids, lambda url: (503, {}, b""), out, now="2026-12-06T22:00:00Z", pause=0, base=BASE)
             self.assertEqual(report["failed"], 1)
             report = backup.save_images(ids, lambda url: (200, {"Content-Type": "text/html"}, b"<html>"), out,
-                                        now="2026-12-06T22:00:00Z", pause=0)
+                                        now="2026-12-06T22:00:00Z", pause=0, base=BASE)
             self.assertEqual(report["failed"], 1)
             self.assertFalse(list((out / "images").glob("team/*")))
+
+
+class Registry(unittest.TestCase):
+    def test_every_player_and_club_in_the_master_list_is_included_not_only_those_who_played(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = archive(Path(folder))
+            reg = root / "registry"
+            reg.mkdir()
+            (reg / "players.json").write_text(json.dumps({"777": {"name": "Long Injured"}, "101": {"name": "Home One"}}))
+            (reg / "teams.json").write_text(json.dumps({"30": {"name": "Other Club", "league_id": 2}}))
+            (reg / "state.json").write_text(json.dumps({"leagues": [{"id": 2, "name": "Serie B"}]}))
+            found = backup.ids_from_archive(root)
+        self.assertEqual(found["player"][777], "Long Injured")
+        self.assertIn(30, found["team"])
+        self.assertIn(2, found["league"])
 
 
 if __name__ == "__main__":
