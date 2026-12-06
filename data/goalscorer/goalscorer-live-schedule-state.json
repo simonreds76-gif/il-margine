@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-06T16:54:53Z",
+  "updated_at": "2026-12-06T17:19:01Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
@@ -9,10 +9,10 @@
       "last_detail_run_at": "2026-12-06T07:09:31Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "close",
-      "last_decision": "ran",
-      "last_message": "Ran serie-a in close tier (cadence 10m, fixtures 1).",
-      "next_kickoff_utc": "2026-12-06T17:00:00Z"
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip serie-a: no upcoming fixtures inside schedule window.",
+      "next_kickoff_utc": "2026-12-06T19:45:00Z"
     },
     "epl": {
       "last_successful_run_at": "2026-12-06T16:25:41Z",
@@ -31,9 +31,9 @@
       "last_detail_run_at": "2026-12-06T07:09:47Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "lineup",
-      "last_decision": "ran",
-      "last_message": "Ran la-liga in lineup tier (cadence 10m, fixtures 1).",
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip la-liga: no upcoming fixtures inside schedule window.",
       "next_kickoff_utc": "2026-12-06T17:30:00Z"
     },
     "bundesliga": {
@@ -56,7 +56,7 @@
       "last_tier": "off",
       "last_decision": "off",
       "last_message": "Skip ligue-1: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "next_kickoff_utc": "2026-12-06T19:45:00Z"
     }
   }
 }
