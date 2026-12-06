@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-12-06T18:25:17Z",
+  "updated_at": "2026-12-06T18:44:10Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
     "serie-a": {
-      "last_successful_run_at": "2026-12-06T18:24:57Z",
-      "last_price_run_at": "2026-12-06T18:24:57Z",
+      "last_successful_run_at": "2026-12-06T18:44:01Z",
+      "last_price_run_at": "2026-12-06T18:44:01Z",
       "last_detail_run_at": "2026-12-06T07:09:31Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
+      "last_tier": "lineup",
       "last_decision": "ran",
-      "last_message": "Ran serie-a in board tier (cadence 55m, fixtures 3).",
+      "last_message": "Ran serie-a in lineup tier (cadence 10m, fixtures 1).",
       "next_kickoff_utc": "2026-12-06T19:45:00Z"
     },
     "epl": {
@@ -31,9 +31,9 @@
       "last_detail_run_at": "2026-12-06T07:09:47Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
-      "last_decision": "ran",
-      "last_message": "Ran la-liga in board tier (cadence 55m, fixtures 2).",
+      "last_tier": "off",
+      "last_decision": "off",
+      "last_message": "Skip la-liga: no upcoming fixtures inside schedule window.",
       "next_kickoff_utc": "2026-12-06T20:00:00Z"
     },
     "bundesliga": {
@@ -48,14 +48,14 @@
       "next_kickoff_utc": ""
     },
     "ligue-1": {
-      "last_successful_run_at": "2026-12-06T18:25:17Z",
-      "last_price_run_at": "2026-12-06T18:25:17Z",
+      "last_successful_run_at": "2026-12-06T18:44:10Z",
+      "last_price_run_at": "2026-12-06T18:44:10Z",
       "last_detail_run_at": "2026-12-06T07:09:57Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "board",
+      "last_tier": "lineup",
       "last_decision": "ran",
-      "last_message": "Ran ligue-1 in board tier (cadence 55m, fixtures 1).",
+      "last_message": "Ran ligue-1 in lineup tier (cadence 10m, fixtures 1).",
       "next_kickoff_utc": "2026-12-06T19:45:00Z"
     }
   }
