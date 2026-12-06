@@ -1,0 +1,141 @@
+"""Keep our own copy of the club badges, league logos and player photos for everyone in the match archive.
+
+Ids come from the private match archive copy (saved line-ups, player stats and fixture records). Images come from
+Bzzoiro's public image service. Each image is fetched once; a missing one is asked for again after a week.
+Use: to identify players and clubs on our cards, pages and admin only. Prints totals only.
+"""
+import argparse
+import base64
+import gzip
+import hashlib
+import json
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import requests
+
+IMAGES = "https://sports.bzzoiro.com/img/"
+ARCHIVE = Path("football-evidence-v1") / "match-evidence-v1"
+KINDS = ("league", "team", "player")
+TYPES = {"image/png": "png", "image/webp": "webp", "image/jpeg": "jpg", "image/svg+xml": "svg"}
+RECHECK_MISSING = timedelta(days=7)
+
+
+def decoded(path):
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    raw = gzip.decompress(base64.b64decode(doc["body"], validate=True))
+    if hashlib.sha256(raw).hexdigest() != doc.get("sha256"):
+        raise ValueError("checksum")
+    return json.loads(raw)
+
+
+def ids_from_archive(root):
+    found = {kind: {} for kind in KINDS}
+    base = Path(root) / ARCHIVE
+    for path in sorted((base / "fixtures").glob("*/current.json")):
+        try:
+            fixture = json.loads(path.read_text(encoding="utf-8")).get("fixture") or {}
+        except ValueError:
+            continue
+        for key, kind in (("league_id", "league"), ("home_team_id", "team"), ("away_team_id", "team")):
+            if type(fixture.get(key)) is int and fixture[key] > 0:
+                found[kind].setdefault(fixture[key], "")
+    for path in sorted((base / "bodies").glob("*/*.json")):
+        try:
+            doc = decoded(path)
+        except (ValueError, KeyError, OSError):
+            continue
+        for side in ((doc.get("lineups") or {}).values() if isinstance(doc.get("lineups"), dict) else ()):
+            if type(side.get("team_id")) is int:
+                found["team"].setdefault(side["team_id"], "")
+            for player in side.get("players") or []:
+                if type(player.get("id")) is int and player["id"] > 0:
+                    found["player"][player["id"]] = player.get("name") or found["player"].get(player["id"], "")
+        for row in doc.get("player_stats") or []:
+            pid = row.get("player_id")
+            if type(pid) is int and pid > 0:
+                found["player"][pid] = found["player"].get(pid) or row.get("player_name") or ""
+            if type(row.get("team_id")) is int:
+                found["team"].setdefault(row["team_id"], "")
+    return found
+
+
+def url_for(kind, ident):
+    # Players: the face cut-out where one exists; the service falls back to the plain photo by itself.
+    return f"{IMAGES}{kind}/{ident}/" + ("?sor=true" if kind == "player" else "")
+
+
+def save_images(ids, fetch, out, now, pause=0.25, max_requests=3000):
+    folder = Path(out) / "images"
+    index_path = folder / "index.json"
+    index = json.loads(index_path.read_text(encoding="utf-8")) if index_path.exists() else {}
+    report = dict(requested=0, saved=0, missing=0, kept=0, failed=0, stopped=None)
+    stamp = datetime.fromisoformat(now.replace("Z", "+00:00"))
+    for kind in KINDS:
+        known = index.setdefault(kind, {})
+        for ident in sorted(ids.get(kind, {})):
+            entry = known.get(str(ident)) or {}
+            if entry.get("file") and (folder / kind / entry["file"]).exists():
+                report["kept"] += 1
+                continue
+            checked = entry.get("missing_checked")
+            if checked and stamp - datetime.fromisoformat(checked.replace("Z", "+00:00")) < RECHECK_MISSING:
+                report["kept"] += 1
+                continue
+            if report["requested"] >= max_requests:
+                report["stopped"] = "request limit"
+                break
+            report["requested"] += 1
+            try:
+                status, headers, data = fetch(url_for(kind, ident))
+            except requests.RequestException:
+                status, headers, data = 0, {}, b""
+            kind_of = str(headers.get("Content-Type", "")).split(";")[0].strip().lower()
+            name = ids[kind].get(ident) or entry.get("name") or ""
+            if status == 200 and headers.get("X-Image-Missing") == "1":
+                known[str(ident)] = dict(name=name, missing_checked=now)
+                report["missing"] += 1
+            elif status == 200 and kind_of in TYPES and len(data) > 100:
+                file = f"{ident}.{TYPES[kind_of]}"
+                (folder / kind).mkdir(parents=True, exist_ok=True)
+                (folder / kind / file).write_bytes(data)
+                known[str(ident)] = dict(name=name, file=file, sha256=hashlib.sha256(data).hexdigest(), saved=now)
+                report["saved"] += 1
+            else:
+                report["failed"] += 1
+            if pause:
+                time.sleep(pause)
+        if report["stopped"]:
+            break
+    folder.mkdir(parents=True, exist_ok=True)
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8")
+    return report
+
+
+def http_fetch():
+    session = requests.Session()
+    session.headers.update({"User-Agent": "IlMargine-image-backup/1.0"})
+
+    def fetch(url):
+        reply = session.get(url, timeout=20)
+        return reply.status_code, reply.headers, reply.content
+    return fetch
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, required=True, help="the private match archive copy")
+    parser.add_argument("--max-requests", type=int, default=3000)
+    args = parser.parse_args()
+    ids = ids_from_archive(args.archive)
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    report = save_images(ids, http_fetch(), args.archive, now, max_requests=args.max_requests)
+    report.update({f"{kind}_ids": len(ids[kind]) for kind in KINDS})
+    print(json.dumps(report))
+    if report["requested"] and report["failed"] > report["requested"] // 2:
+        raise SystemExit("More than half the image requests failed")
+
+
+if __name__ == "__main__":
+    main()
