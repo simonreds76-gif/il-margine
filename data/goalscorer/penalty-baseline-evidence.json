@@ -1,40 +1,25 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T17:31:39Z",
+  "generated_at": "2026-12-07T07:09:37Z",
   "league": "serie-a",
-  "row_count": 4,
+  "row_count": 3,
   "rows": [
     {
       "team": "Atalanta",
       "team_key": "atalanta",
       "player_name": "Franck Kessié",
       "player_key": "franck kessi",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
+      "observed_player_penalties": 2,
+      "observed_team_penalties": 2,
       "observed_share": 1.0,
-      "observed_sample": 1.0,
+      "observed_sample": 2.0,
       "evidence_source": "review_events",
       "review_sources": [
-        "fotmob_live"
+        "fotmob_live",
+        "verified_match_report"
       ],
-      "event_count": 1,
-      "last_event_date": "2026-11-30"
-    },
-    {
-      "team": "Inter",
-      "team_key": "inter",
-      "player_name": "Petar Sučić",
-      "player_key": "petar su i",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-28"
+      "event_count": 2,
+      "last_event_date": "2026-12-06"
     },
     {
       "team": "Napoli",

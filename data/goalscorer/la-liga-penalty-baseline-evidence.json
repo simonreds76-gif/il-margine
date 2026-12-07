@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T17:31:43Z",
+  "generated_at": "2026-12-07T07:09:41Z",
   "league": "la-liga",
   "row_count": 5,
   "rows": [
@@ -37,22 +37,6 @@
       "last_event_date": "2026-12-04"
     },
     {
-      "team": "Atlético Madrid",
-      "team_key": "atletico madrid",
-      "player_name": "Alejandro Grimaldo",
-      "player_key": "alejandro grimaldo",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-28"
-    },
-    {
       "team": "Barcelona",
       "team_key": "barcelona",
       "player_name": "Raphinha",
@@ -67,6 +51,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-02"
+    },
+    {
+      "team": "Valencia",
+      "team_key": "valencia",
+      "player_name": "Pepelu",
+      "player_key": "pepelu",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-06"
     },
     {
       "team": "Villarreal",
