@@ -168,6 +168,65 @@ def expected_goals(home: float, draw: float, away: float, over: float, under: fl
     return total * share, total * (1 - share)
 
 
+COMPETITIONS = {"Premier League": "epl", "Serie A": "serie-a", "La Liga": "la-liga", "Bundesliga": "bundesliga", "Ligue 1": "ligue-1"}
+BOOK_ORDER = ("Bet365", "Bet365 (no latency)", "Paddy Power", "Kambi", "Grosvenor")
+
+
+def _moment(text):
+    try:
+        stamp = dt.datetime.fromisoformat(str(text).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
+
+
+def live_goals(rows: list[dict], names_by_league: dict[str, dict[str, str]], now: dt.datetime) -> dict:
+    """{(league, home id, away id): (home goals, away goals, capture time)} from the scans' own saved prices.
+
+    Uses the latest pre-match capture at or before `now`: result prices (MATCH_ODDS) and the over/under 2.5
+    goals line (MATCH_GOALS), Bet365 first, then the other books. No goals line or no result price: no entry.
+    """
+    seen = defaultdict(lambda: defaultdict(lambda: defaultdict(dict)))   # fixture -> (kind, book) -> capture -> side -> price
+    for row in rows:
+        league = COMPETITIONS.get(row.get("competition"))
+        market = row.get("market")
+        if not league or market not in ("MATCH_ODDS", "MATCH_GOALS"):
+            continue
+        if market == "MATCH_GOALS" and str(row.get("line")) not in ("2.5", "2.50"):
+            continue
+        captured, kickoff = _moment(row.get("captured_at")), _moment(row.get("kickoff_at"))
+        if not captured or not kickoff or captured > now or captured >= kickoff or kickoff <= now:
+            continue
+        try:
+            price = float(row["odds_decimal"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if price <= 1:
+            continue
+        fixture = (league, row.get("home_team"), row.get("away_team"))
+        seen[fixture][(market, (row.get("bookmaker") or "").strip())][captured][str(row.get("side")).lower()] = price
+
+    def latest(books, market, sides):
+        for book in BOOK_ORDER:
+            captures = books.get((market, book), {})
+            for captured in sorted(captures, reverse=True):
+                if all(side in captures[captured] for side in sides):
+                    return captured, [captures[captured][side] for side in sides]
+        return None, None
+
+    out = {}
+    for (league, home_name, away_name), books in seen.items():
+        names = names_by_league.get(league, {})
+        home, away = team_id(home_name, names), team_id(away_name, names)
+        if not home or not away or home == away:
+            continue
+        when, result = latest(books, "MATCH_ODDS", ("home", "draw", "away"))
+        _, total = latest(books, "MATCH_GOALS", ("over", "under"))
+        if result and total:
+            out[(league, home, away)] = (*expected_goals(*result, *total), when.strftime("%Y-%m-%dT%H:%M"))
+    return out
+
+
 # ---------- names ----------
 def words(name) -> list[str]:
     plain = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().lower()

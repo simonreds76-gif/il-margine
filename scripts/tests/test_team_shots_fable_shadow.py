@@ -28,10 +28,10 @@ def league():
     return S.League(matches, 10, 120)
 
 
-def pair(team, line, over, under):
+def pair(team, line, over, under, book="Bet365"):
     def side(name, odds):
         return {"league_slug": "epl", "home_team": "Home Town FC", "away_team": "Away United", "team": team, "line_label": str(line), "side": name, "odds": odds,
-                "kickoff": KICK, "captured_at_dt": NOW - timedelta(minutes=20), "bookmaker": "Bet365", "competition": "Premier League",
+                "kickoff": KICK, "captured_at_dt": NOW - timedelta(minutes=20), "bookmaker": book, "competition": "Premier League",
                 "captured_at": "2026-12-12T09:40:00Z", "kickoff_at": "2026-12-12T15:00:00Z", "market": "TEAM_SHOTS", "line": str(line), "odds_decimal": str(odds)}
     return {"over": side("over", over), "under": side("under", under)}
 
@@ -73,6 +73,19 @@ class Tracker(unittest.TestCase):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
         self.assertEqual(T.register([], rows, CONFIG, datetime(2026, 12, 1, tzinfo=timezone.utc))[1], [])
         self.assertEqual(T.register([], rows, CONFIG, KICK + timedelta(minutes=1))[1], [])
+
+    def test_the_best_price_across_bookmakers_is_the_one_registered(self):
+        pairs = [pair("Home Town FC", 12.5, 1.80, 2.00), pair("Home Town FC", 12.5, 1.95, 1.85, "Kambi"), pair("Home Town FC", 13.5, 1.90, 1.90, "Grosvenor")]
+        rows, _ = T.score_pairs(pairs, {"epl": league()}, GOALS, CONFIG)
+        self.assertEqual(len(rows), 6)                                   # each bookmaker's own main line, both sides
+        _, new = T.register([], rows, CONFIG, NOW)
+        self.assertEqual([(r["bookmaker"], r["selection"], r["book_odds"]) for r in new], [("Kambi", "Home Town FC over 12.5", 1.95)])
+
+    def test_alert_shows_uk_time(self):
+        rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
+        text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")
+        self.assertIn("kick-off 12 Dec 15:00 UK time", text)
+        self.assertNotIn("UTC", text)
 
     def test_waiting_alerts_are_kept_outside_the_repository(self):
         self.assertNotIn(str(T.ROOT), str(T.NEW_SIGNALS))

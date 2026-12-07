@@ -20,6 +20,17 @@ from football_count_markets import (  # noqa: E402
 
 
 class FootballCountMarketTests(unittest.TestCase):
+    def test_match_goal_totals_are_kept_beside_the_result_prices(self) -> None:
+        payload = [{"id": 7, "date": "2026-12-12T15:00:00Z", "home": "Home Town", "away": "Away United", "bookmakers": {"Bet365": [
+            {"name": "Totals", "odds": [{"hdp": 2.5, "over": "1.80", "under": "2.00"}, {"hdp": 3.5, "over": "3.00", "under": "1.36"}]},
+            {"name": "Totals HT", "odds": [{"hdp": 1.5, "over": "2.60", "under": "1.45"}]},
+            {"name": "Corners Totals", "odds": [{"hdp": 9.5, "over": "1.90", "under": "1.90"}]},
+            {"name": "Team Total Home", "odds": [{"hdp": 1.5, "over": "1.70", "under": "2.05"}]}]}}]
+        rows = build_control_odds_rows(payload, "Premier League", "2026-12-12T09:40:00Z")
+        goals = [(r["line"], r["side"], r["odds_decimal"]) for r in rows if r["market"] == "MATCH_GOALS"]
+        self.assertEqual(goals, [("2.5", "over", "1.8000"), ("2.5", "under", "2.0000"), ("3.5", "over", "3.0000"), ("3.5", "under", "1.3600")])
+        self.assertEqual({r["market"] for r in rows}, {"MATCH_GOALS", "MATCH_CORNERS"})
+
     def test_conservative_market_classification(self) -> None:
         self.assertEqual(classify_market("Team Fouls Home"), "team_fouls_total")
         self.assertEqual(classify_market("Total Fouls Home"), "team_fouls_total")

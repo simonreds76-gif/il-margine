@@ -26,12 +26,15 @@
     "ligue-1"
   ],
   "bookmakers": [
-    "Bet365"
+    "Bet365",
+    "Kambi",
+    "Grosvenor"
   ],
   "minimum_edge": 0.05,
   "max_price_age_hours": 3,
   "max_kickoff_hours": 24,
   "stake_units": 1,
   "real_stake_units": 0,
-  "selection_policy": "One 1u paper selection per team per match: the most even two-way line at Bet365, first time the model edge is 5% or more. Prices and terms are frozen at registration."
+  "selection_policy": "One 1u paper selection per team per match: each bookmaker's most even two-way line is priced, and the best edge (5% or more) across Bet365, Kambi and Grosvenor is registered at that bookmaker's price. Prices and terms are frozen at registration.",
+  "match_odds_source": "This scan's own saved result prices and over/under 2.5 (Bet365 first, then other books); the public upcoming-fixtures file fills fixtures not covered yet."
 }
