@@ -149,6 +149,13 @@ export function groupDrops(rows: Move[]) {
   return Array.from(groups, ([key, drops]) => ({ key, drops }));
 }
 
+/** The largest drop folded behind a match's first row, when it is larger than that row; otherwise null. */
+export function largestHidden<T extends Move>(drops: T[]): T | null {
+  if (drops.length < 2) return null;
+  const top = drops.slice(1).reduce((best, row) => (movementPoints(row) > movementPoints(best) ? row : best));
+  return movementPoints(top) > movementPoints(drops[0]) ? top : null;
+}
+
 export function moveKey(m: Move) {
   return JSON.stringify([matchKey(m), m.market ?? "winner", m.player, m.opponent, m.after]);
 }

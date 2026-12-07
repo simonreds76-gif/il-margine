@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { groupDrops, orderDrops } from "./desk.ts";
+import { groupDrops, largestHidden, orderDrops } from "./desk.ts";
 
 const SCAN = "2026-12-07T20:22:13.959466+00:00", EARLIER = "2026-12-07T19:37:10.000000+00:00";
 const drop = (match, market, player, old, now, after = SCAN) => ({
@@ -34,4 +34,18 @@ test("newest still puts a later scan ahead of a larger drop from an earlier one"
 test("oldest and largest keep their order", () => {
   assert.equal(orderDrops(rows, "oldest")[0].player, "B");
   assert.deepEqual(orderDrops(rows, "largest").slice(0, 2).map(r => r.player), ["B", "Lukas Pokorny"]);
+});
+
+test("a match row names its largest drop when that drop is folded behind a smaller, newer one", () => {
+  const later = "2026-12-07T20:37:10.000000+00:00";
+  const match = [drop("Trnava", "spreads", "Pokorny +1 games", 2.04, 2.0, later), ...rows.filter(r => r.fixtureRef === "Trnava")];
+  const [group] = groupDrops(orderDrops(match, "newest"));
+  assert.equal(group.drops[0].player, "Pokorny +1 games");
+  assert.equal(largestHidden(group.drops)?.player, "Lukas Pokorny");
+});
+
+test("nothing is named when the row already shows the match's largest drop, or it is the only one", () => {
+  const [group] = groupDrops(orderDrops(rows.filter(r => r.fixtureRef === "Trnava"), "largest"));
+  assert.equal(largestHidden(group.drops), null);
+  assert.equal(largestHidden([rows[0]]), null);
 });

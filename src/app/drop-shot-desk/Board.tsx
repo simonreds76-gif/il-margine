@@ -12,7 +12,7 @@ import type { VenueMap } from "./DeskParts";
 import { DESK_REFRESH_EVENT, DESK_REFRESH_STATE_EVENT } from "./RefreshBoard";
 import {
   SCAN_VALIDITY_MINUTES, SCAN_VALIDITY_MS, availability, buildRoundups, cutoffOf, defaultRoundup, delta, dropPct, isOpen,
-  isQualifying, moveKey, outcomeLabel, outcomeOf, paper, displayedLimit, groupDrops, matchKey, orderDrops, percent, price,
+  isQualifying, largestHidden, moveKey, outcomeLabel, outcomeOf, paper, displayedLimit, groupDrops, matchKey, orderDrops, percent, price,
   tally, timeToStart, units, utcClock, utcDate, utcStamp,
 } from "./desk";
 import type { DeskFixture, DeskMove, DropOrder } from "./desk";
@@ -569,6 +569,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
           {groups.map(({key, drops}, i) => {
             const lead = drops[0];
             const more = drops.length - 1;
+            // A large move folded behind a smaller, newer one stays visible on the match's own row.
+            const biggest = largestHidden(drops);
             const otherOpen = !archive && !upcomingOnly && !isOpen(lead, at)
               ? drops.slice(1).filter(drop => isOpen(drop, at)).length : 0;
             const expanded = expandedGroups[key] ?? (!!m && m !== lead && drops.includes(m));
@@ -583,6 +585,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
                   <span aria-hidden="true">{expanded ? "−" : "+"}</span>
                   {expanded ? "Hide" : "Show"} {more} more {more === 1 ? "drop" : "drops"}
                   {otherOpen > 0 && <span> · {otherOpen} open</span>}
+                  {!expanded && biggest && <span> · largest <b>{pointsText(biggest)}</b> {biggest.player}</span>}
                   <span className={styles.vh}> for {lead.fixtureLabel ?? (lead.player + " vs " + lead.opponent)}</span>
                 </button>
                 <div id={linesId} className={styles.otherDrops} hidden={!expanded}>
