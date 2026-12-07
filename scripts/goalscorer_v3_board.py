@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MODEL_VERSION = "goalscorer_v3_board_20261207"
 LEAGUES = ("epl", "serie-a", "la-liga", "bundesliga", "ligue-1")
 PREVIEW_FILE = "fair-odds-player-forecasts-v3.json"
+SHEETS_FILE = "data/goalscorer/pitchapi-upcoming-lineups.json"   # written by pitchapi_upcoming_lineups.py
 BASE_ROLE = {"DEF": "CB", "MID": "CM", "FWD": "ST"}     # a starter with no history takes the base role of his line
 LIMITED_MINUTES = 450                                    # under five full matches of history: shown, no value gap
 
@@ -73,8 +74,21 @@ def _played(matches):
     return out
 
 
-def upcoming_match(fixture, league, matches, lines, takers=None):
+def by_clubs(saved):
+    """{(league, home club id, away club id): team sheet} from the saved PitchAPI sheets file."""
+    out = {}
+    for entry in (saved or {}).get("fixtures", []):
+        home, away = (entry.get("home") or {}).get("team_id"), (entry.get("away") or {}).get("team_id")
+        if home and away:
+            out[(entry.get("league"), home, away)] = entry
+    return out
+
+
+def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
     """(the fixture as the engine reads it, "") or (None, why not).
+
+    `sheets` is PitchAPI's own team sheets by (league, home id, away id). A starter named on that sheet takes its
+    player id and position; anyone else takes the position he has started in most lately.
 
     `takers` is our own penalty taker list for the league, {club: {primary, secondary, tertiary}}. The first two
     listed names who start are the first and second taker; a club with no entry falls back to penalty records."""
@@ -92,19 +106,31 @@ def upcoming_match(fixture, league, matches, lines, takers=None):
     roles, clubs = usual_roles(matches, day), squads(matches)
     everyone = {pid: name for squad in clubs.values() for pid, name in squad.items()}
     sides = {}
+    sheet = (sheets or {}).get((league, home, away)) or {}
     for side, tid in (("home", home), ("away", away)):
         entries = {BOARD.norm(entry.get("name")): entry for entry in fixture.get(side + "_starters") or []}
+        named = {player["id"]: player for player in (sheet.get(side) or {}).get("starters") or [] if player.get("id")}
+        on_sheet = {**{player["id"]: player.get("name") or "" for player in (sheet.get(side) or {}).get("subs") or [] if player.get("id")},
+                    **{pid: player.get("name") or "" for pid, player in named.items()}}
         starters, used = [], set()
         for index, name in enumerate(fixture[side + "_players"]):
             group = (entries.get(BOARD.norm(name)) or {}).get("role_group") or ("GK" if index == 0 else "")
-            pid = find_player(name, clubs.get(tid, {})) or find_player(name, everyone)
+            pid = find_player(name, on_sheet) or find_player(name, clubs.get(tid, {})) or find_player(name, everyone)
             if pid in used:
                 pid = None
             used.add(pid)
             known = pid is not None
             pid = pid or f"new:{tid}:{BOARD.norm(name)}"
-            role = "GK" if group == "GK" else roles.get(pid) or BASE_ROLE.get(group, "CM")
-            starters.append(dict(pid=pid, name=name, role=role, known=known))
+            spot = (named.get(pid) or {}).get("pos")
+            if group == "GK" or (spot is not None and spot < 20):
+                role, basis = "GK", ""
+            elif spot is not None:
+                role, basis = L.role_of(spot), "team_sheet"
+            elif roles.get(pid):
+                role, basis = roles[pid], "usual_position"
+            else:
+                role, basis = BASE_ROLE.get(group, "CM"), "line_base"
+            starters.append(dict(pid=pid, name=name, role=role, known=known, basis=basis))
         listed, place = (takers or {}).get(BOARD.norm(fixture.get(side + "_team"))) or {}, 0
         for slot in HIERARCHY_SLOTS:
             free = [player["name"] for player in starters if player["role"] != "GK" and "pen_order" not in player]
@@ -127,6 +153,7 @@ def _rows(fixture, upcoming, priced, matches, now):
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     known = {player["pid"]: player["known"] for side in ("home", "away") for player in upcoming[side]["starters"]}
     named = {player["pid"] for side in ("home", "away") for player in upcoming[side]["starters"] if "pen_order" in player}
+    basis = {player["pid"]: player["basis"] for side in ("home", "away") for player in upcoming[side]["starters"]}
     team_name = {upcoming["home"]["tid"]: fixture["home_team"], upcoming["away"]["tid"]: fixture["away_team"]}
     rows = []
     for price in priced:
@@ -139,20 +166,20 @@ def _rows(fixture, upcoming, priced, matches, now):
             history_matches=seen, history_minutes=float(minutes), method="model", expected_minutes=round(price["m"] * 90, 1),
             input_through=through, allocation_status=status, trust_tier="T1", context_only_prior=False,
             lineup_fingerprint=BOARD.fingerprint(fixture), generated_at=stamp, model_version=MODEL_VERSION,
-            role=price["role"], team_expected_goals=round(price["G"], 3), goal_share=round(price["share"], 4),
+            role=price["role"], position_basis=basis.get(price["pid"], ""), team_expected_goals=round(price["G"], 3), goal_share=round(price["share"], 4),
             penalty_basis="club_taker_list" if price["pid"] in named else "penalty_record" if price.get("pen_rank") is not None else "",
             source_player_id=price["pid"] if known.get(price["pid"]) else None))
     return rows
 
 
-def forecast_many(fixtures, matches, lines, now, takers=None):
+def forecast_many(fixtures, matches, lines, now, takers=None, sheets=None):
     """[(league, fixture)] in; ({index: rows}, {index: why not}) out. One walk through the history prices them all.
 
-    `takers` is {league: our penalty taker list}; see `upcoming_match`."""
+    `takers` is {league: our penalty taker list} and `sheets` PitchAPI's team sheets; see `upcoming_match`."""
     earlier = lambda fixture: [match for match in matches if match["date"] < str(fixture["match_date"])[:10]]
     ready, skipped = {}, {}
     for index, (league, fixture) in enumerate(fixtures):
-        upcoming, reason = upcoming_match(fixture, league, earlier(fixture), lines, (takers or {}).get(league))
+        upcoming, reason = upcoming_match(fixture, league, earlier(fixture), lines, (takers or {}).get(league), sheets)
         if upcoming:
             ready[index] = upcoming
         else:
@@ -247,14 +274,16 @@ def main():
         now = dt.datetime.fromisoformat(args.now.replace("Z", "+00:00"))
     matches = load_history()
     fixtures = lineup_fixtures(ROOT, now)
-    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now), now, taker_lists(ROOT))
+    sheets = by_clubs(BOARD.read_json(ROOT / SHEETS_FILE, {}))
+    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now), now, taker_lists(ROOT), sheets)
     by_league = defaultdict(list)
     for index, (league, fixture) in enumerate(fixtures):
         label = f"{league}: {fixture.get('home_team')} v {fixture.get('away_team')}"
         if index in rows:
             by_league[league] += rows[index]
             limited = sum(row["limited_data"] for row in rows[index])
-            print(f"{label}: {len(rows[index])} priced, {limited} on limited history")
+            placed = sum(row["position_basis"] == "team_sheet" for row in rows[index])
+            print(f"{label}: {len(rows[index])} priced, {placed} with the team sheet's position, {limited} on limited history")
         else:
             print(f"{label}: not priced ({skipped[index]})")
     if args.dry_run:
