@@ -26,7 +26,7 @@ const LEDGER_PATH = "data/football-form/team-shots-v4-shadow-clv.csv";
 export default async function TeamShotsMonitorPage() {
   if (!MODEL_MONITOR_ENABLED) notFound();
 
-  const [ledgerCsv, candidatesCsv, gate, source, opponentLedger, opponentCandidates, opponentStatus, paired, historicalCsv] = await Promise.all([
+  const [ledgerCsv, candidatesCsv, gate, source, opponentLedger, opponentCandidates, opponentStatus, paired, historicalCsv, fableLedger, fableCandidates, fableStatus] = await Promise.all([
     readTeamShotsLiveFile(LEDGER_PATH),
     readTeamShotsLiveFile("data/football-form/football-counts-vnext-candidates.csv"),
     readTeamShotsLiveJson<GatePayload>("data/football-form/football-counts-vnext-gate.json"),
@@ -36,6 +36,9 @@ export default async function TeamShotsMonitorPage() {
     readTeamShotsLiveJson<FootballVnextGate & { generated_at?: string }>("data/football-form/team-shots-opponent-status.json"),
     readTeamShotsLiveJson<PairedStatus>("data/football-form/team-shots-paired-reference-status.json"),
     readTeamShotsLiveFile("data/football-form/team-shots-v3-ema20-clv-monitor.csv"),
+    readTeamShotsLiveFile("data/football-form/shots-fable-shadow.csv"),
+    readTeamShotsLiveFile("data/football-form/shots-fable-candidates.csv"),
+    readTeamShotsLiveJson<FootballVnextGate & { generated_at?: string }>("data/football-form/shots-fable-status.json"),
   ]);
   const calibration = paired?.models?.shots_market_offset_v1?.hypothetical_selections;
   let historical: ReturnType<typeof parseMonitorCsv> = [];
@@ -50,20 +53,33 @@ export default async function TeamShotsMonitorPage() {
       <main className="mx-auto flex max-w-7xl flex-col gap-4">
         <MonitorNav current="team-shots" />
         <FootballLaneNav current="team-shots" />
-        <HeroCard title={lifecycle.team_shots.current_alert_label} eyebrow="Current Telegram model">
-          <span className="text-slate-300">This is the model used for your daily Team Shots alerts. It tracks paper selections at zero real stake.</span>{" "}
-          <span className="text-slate-400">The input refresh and Kambi coverage repair did not change its weights. Research alternatives are kept below.</span>
+        <HeroCard title="Shots Fable 5.2" eyebrow="Current model">
+          <span className="text-slate-300">Team total shots, tracked from 7 December 2026: 1u paper on the most even Bet365 line when the model edge is 5% or more. Real stake is zero.</span>{" "}
+          <span className="text-slate-400">The older models are kept below with their records and take no new selections.</span>
         </HeroCard>
         <FootballVnextShadowPanel
-          title="Team Shots v4 | Current alert model"
+          title="Shots Fable 5.2"
+          model="team_shots_opponent"
+          rows={parseMonitorCsv(fableLedger)}
+          candidates={parseMonitorCsv(fableCandidates)}
+          gate={fableStatus}
+          source={{ source: source.source, generatedAt: fableStatus?.generated_at }}
+        />
+        <details className="rounded-2xl border border-slate-800 p-4 sm:p-5">
+          <summary className="cursor-pointer font-semibold text-slate-300">Old model | {lifecycle.team_shots.current_alert_label} (stopped 7 December 2026)</summary>
+          <div className="mt-4">
+        <FootballVnextShadowPanel
+          title="Team Shots v4 | stopped"
           model="team_shots_v4"
           rows={parseMonitorCsv(ledgerCsv)}
           candidates={parseMonitorCsv(candidatesCsv)}
           gate={gate?.team_shots_v4 ?? null}
           source={{ source: source.source, generatedAt: gate?.generated_at ?? source.hostedFileMtime ?? source.localFileMtime }}
         />
+          </div>
+        </details>
         <details className="rounded-2xl border border-slate-800 p-4 sm:p-5">
-          <summary className="cursor-pointer font-semibold text-cyan-200">Research comparisons | not the current Telegram model</summary>
+          <summary className="cursor-pointer font-semibold text-cyan-200">Old research comparisons | stopped</summary>
           <section className="my-4 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
             <h2 className="font-semibold text-slate-100">Market offset calibration v1</h2>
             <p className="mt-2 text-sm leading-6 text-slate-300">Uses the Opponent Shots forecast, then adjusts its probability towards the recorded market. This is our own fixed experiment, not a verified copy of StatsHub. No individual bet alerts or real stakes.</p>
