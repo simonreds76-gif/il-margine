@@ -162,6 +162,8 @@ def apify(token):
         print(f"Apify tab {tab}: {len(flat)} markets: {name_line(flat)[:900]}")
         for line in prop_lines(flat):
             print(f"Apify {tab} PROPS {line}"[:260])
+    if os.environ.get("APIFY_TABS"):
+        return   # a tab check only; the Bet Builder call costs two match requests
     builder, _ = _get(http, f"{APIFY}/match/{match_id}", params={"tab": "Bet Builder", "markets": "Total Shots,Total Shots on Target", "token": token})
     print(f"Apify Bet Builder shots: {len((builder or {}).get('markets') or [])} markets; missing {(builder or {}).get('missing_markets')}")
     for market in flat_apify((builder or {}).get("markets")):
