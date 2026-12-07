@@ -1,0 +1,56 @@
+name: Goalscorer v3 price test
+run-name: Goalscorer v3 price test
+# Registered research check: candidate v3 scorer prices against the saved Paddy Power closing prices.
+# Reads the private price copy inside this job and prints totals only. Changes nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: goalscorer-v3-price-test
+  cancel-in-progress: false
+jobs:
+  test:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Saved matches
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: season-data
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /data/goalscorer/pitchapi/
+      - name: Open the private price copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          persist-credentials: false
+          sparse-checkout: prices/odds-api-io
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Bookmaker match lines for both seasons
+        run: |
+          mkdir -p lines
+          for season in 2526 2627; do
+            for code in E0 I1 SP1 D1 F1; do
+              curl -sSL --fail --max-time 60 -o "lines/${season}-${code}.csv" "https://www.football-data.co.uk/mmz4281/${season}/${code}.csv"
+            done
+          done
+          wc -l lines/*.csv | tail -1
+      - name: Unit tests
+        working-directory: scripts
+        run: python -m unittest tests.test_goalscorer_v3 tests.test_goalscorer_v3_price_test
+      - name: Price test (totals only)
+        run: python scripts/goalscorer_v3_price_test.py --pitch season-data/data/goalscorer/pitchapi --lines lines --prices archive-copy/prices/odds-api-io
