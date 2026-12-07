@@ -1,6 +1,6 @@
 import sys
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -60,6 +60,52 @@ class Sheets(unittest.TestCase):
         sheets = F.by_clubs(saved)
         self.assertEqual(list(sheets), [("epl", "H", "A")])
         self.assertEqual(sheets[("epl", "H", "A")]["home"]["starters"][0]["pos"], 11)
+
+
+class Budget(unittest.TestCase):
+    """Requests are spent only where a sheet can have changed."""
+
+    def saved(self, minutes_ago, confirmed=False):
+        entry = F.collect([("epl", FIXTURE)], get(), NOW)[0]
+        entry["fetched_at"] = (NOW - timedelta(minutes=minutes_ago)).strftime("%Y-%m-%dT%H:%M:%SZ")
+        for side in ("home", "away"):
+            entry[side]["confirmed"] = confirmed
+        return [entry]
+
+    def asked(self, fixture, saved, now=NOW):
+        calls = []
+        out = F.collect([("epl", fixture)], get(calls=calls), now, saved)
+        return calls, out
+
+    def test_a_fixture_more_than_thirty_hours_away_is_not_asked_for(self):
+        far = dict(FIXTURE, kickoff_utc="2026-12-14T15:00:00+00:00")
+        self.assertEqual(self.asked(far, None), ([], []))
+
+    def test_a_sheet_confirmed_on_both_sides_is_kept_and_not_asked_for_again(self):
+        calls, out = self.asked(FIXTURE, self.saved(200, confirmed=True))
+        self.assertEqual((calls, len(out), out[0]["home"]["confirmed"]), ([], 1, True))
+
+    def test_a_recent_predicted_sheet_is_kept_while_kick_off_is_hours_away(self):
+        calls, out = self.asked(FIXTURE, self.saved(60))
+        self.assertEqual((calls, len(out)), ([], 1))
+
+    def test_a_predicted_sheet_older_than_three_hours_is_asked_for_again(self):
+        calls, out = self.asked(FIXTURE, self.saved(200))
+        self.assertIn("/matches/m_1/lineups", calls)
+        self.assertEqual(out[0]["fetched_at"], "2026-12-12T10:00:00Z")
+
+    def test_inside_the_last_hundred_minutes_a_predicted_sheet_is_asked_for_every_run(self):
+        soon = NOW.replace(hour=13, minute=45)                       # 75 minutes before kick-off
+        saved = self.saved(0)
+        saved[0]["fetched_at"] = "2026-12-12T13:15:00Z"
+        calls, out = self.asked(FIXTURE, saved, soon)
+        self.assertIn("/matches/m_1/lineups", calls)
+
+    def test_a_sheet_that_cannot_be_refreshed_keeps_the_saved_one(self):
+        def broken(path, **params):
+            raise OSError("down")
+        saved = self.saved(200)
+        self.assertEqual(F.collect([("epl", FIXTURE)], broken, NOW, saved), saved)
 
 
 if __name__ == "__main__":
