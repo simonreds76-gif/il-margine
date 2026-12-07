@@ -1,0 +1,35 @@
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import bet365_sources_probe as probe
+
+
+class Probe(unittest.TestCase):
+    def test_grouped_markets_become_one_flat_list(self):
+        grouped = {"main": [{"name": "Full Time Result", "selections": [{"name": "Home", "odds": 1.9}]}],
+                   "player": [{"name": "Player Shots", "team": "Chelsea", "selections": [{"name": "Over", "line": 2.5, "player": "Cole Palmer", "odds": 2.1}]}]}
+        flat = probe.flat_oddsdirect(grouped)
+        self.assertEqual([m["name"] for m in flat], ["Full Time Result", "Player Shots"])
+        self.assertEqual(flat[1]["category"], "player")
+        self.assertEqual(flat[1]["selections"][0], {"label": "Cole Palmer | Over | 2.5", "odds": 2.1})
+
+    def test_grid_markets_keep_row_and_column_in_the_label(self):
+        markets = [{"name": "Total Shots", "selections": [{"name": "12.5", "column": "Over", "row": "Chelsea", "odds": 1.83}]}]
+        self.assertEqual(probe.flat_apify(markets)[0]["selections"][0], {"label": "Chelsea | Over | 12.5", "odds": 1.83})
+
+    def test_only_prop_markets_are_reported_with_counts_and_one_example(self):
+        flat = [{"name": "Full Time Result", "category": "main", "selections": [{"label": "Home", "odds": 1.9}]},
+                {"name": "Player Shots", "category": "player", "selections": [{"label": "Cole Palmer | Over | 2.5", "odds": 2.1}, {"label": "Cole Palmer | Over | 3.5", "odds": 4.0}]},
+                {"name": "Corners 2-Way", "category": "corners", "selections": []}]
+        self.assertEqual(probe.prop_lines(flat), ["Corners 2-Way [corners]: 0 prices; e.g. none",
+                                                  "Player Shots [player]: 2 prices; e.g. Cole Palmer | Over | 2.5 @ 2.1"])
+        self.assertEqual(probe.prop_lines(flat[:1]), ["none of the markets is a shots, corners, saves, fouls, tackles, cards, passes or scorer market"])
+
+    def test_a_secret_never_appears_in_what_is_printed(self):
+        self.assertEqual(probe.safe("https://x.test/match/1?tab=Shots&token=apify_api_SECRET&odds_format=decimal"), "https://x.test/match/1?tab=Shots&token=***&odds_format=decimal")
+
+
+if __name__ == "__main__":
+    unittest.main()

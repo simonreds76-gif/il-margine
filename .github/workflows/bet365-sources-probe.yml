@@ -1,0 +1,33 @@
+name: Bet365 sources probe
+run-name: Which markets do the free Bet365 price sources return for one match
+on:
+  workflow_dispatch:
+    inputs:
+      sources:
+        description: Which sources to test (oddsdirect, apify or both, comma separated)
+        type: string
+        default: 'oddsdirect,apify'
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/bet365_sources_probe.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: List the markets each source returns for one upcoming match
+        env:
+          ODDSDIRECT_API_KEY: ${{ secrets.ODDSDIRECT_API_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          SOURCES: ${{ inputs.sources }}
+        run: python scripts/bet365_sources_probe.py
