@@ -109,6 +109,28 @@ class Weekly(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Saved incident on unfinished fixture'):
             reconcile(self.config,[DAY],{},self.read,now)
 
+    def kicking_off(self):
+        """A second fixture the feed still lists as scheduled although its kick-off time has come."""
+        late=deepcopy(self.e)
+        comp=late['competitions'][0]
+        late['id']=comp['id']='2'
+        late['name']='Cagliari at Fiorentina'
+        for side in comp['competitors']:
+            side['team']['name']=side['team']['name']+' City'
+        late['status']=comp['status']={'type':{'state':'pre','completed':False,'name':'STATUS_SCHEDULED'}}
+        def read(league,path,params):
+            if league=='epl' and path=='scoreboard':
+                return {'leagues':[{'slug':LEAGUES[league]}],'events':[self.e,late]}
+            return self.read(league,path,params)
+        return read
+    def test_fixture_still_listed_as_scheduled_in_its_kick_off_minute_is_deferred_not_failed(self):
+        # Seen 7 Dec 2026: the check ran 28 seconds after a 19:45 kick-off and stopped on that fixture.
+        now=datetime(2026,11,29,14,0,40,tzinfo=timezone.utc)
+        self.assertEqual(reconcile(self.config,[DAY],{},self.kicking_off(),now),(1,1,0,['epl Cagliari at Fiorentina'],[]))
+    def test_fixture_still_listed_as_scheduled_hours_after_kick_off_is_not_excused(self):
+        now=datetime(2026,11,29,18,30,tzinfo=timezone.utc)
+        with self.assertRaisesRegex(ValueError,'Unverified fixture status: Cagliari at Fiorentina'):
+            reconcile(self.config,[DAY],{},self.kicking_off(),now)
     def test_postponed_fixture_is_not_counted_as_scheduled(self):
         self.e['status']=self.comp['status']={'type':{'state':'pre','completed':False,'name':'STATUS_POSTPONED'}}
         with self.assertRaisesRegex(ValueError,'Unverified fixture status'):
