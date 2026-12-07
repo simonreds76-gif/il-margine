@@ -35,6 +35,22 @@ def flat_oddsdirect(grouped):
     return out
 
 
+def flat_odds_rows(rows):
+    """OddsDirect's flat price list grouped back into markets."""
+    markets = {}
+    for row in rows or []:
+        name = _label([row.get("market"), row.get("team"), row.get("period") if row.get("period") not in (None, "ft") else None])
+        markets.setdefault(name, {"name": name, "category": row.get("market_key") or "", "selections": []})["selections"].append(
+            {"label": _label([row.get("player"), row.get("name"), row.get("line")]), "odds": row.get("odds")})
+    return list(markets.values())
+
+
+def next_fixture(fixtures, now):
+    """The earliest fixture that is still to be played."""
+    ahead = [f for f in fixtures or [] if f.get("status") == "scheduled" and str(f.get("kickoff") or "") > now]
+    return min(ahead, key=lambda f: f["kickoff"]) if ahead else None
+
+
 def flat_apify(markets):
     return [{"name": market.get("name"), "category": market.get("tab") or "",
              "selections": [{"label": _label([sel.get("row"), sel.get("column"), sel.get("name")]), "odds": sel.get("odds")} for sel in market.get("selections") or []]}
@@ -82,20 +98,25 @@ def oddsdirect(key):
         if not competition.get("fixtures"):
             continue
         fixtures, _ = _get(http, f"{ODDSDIRECT}/football/fixtures", params={"competition_id": competition["id"], "limit": 20})
-        upcoming = [f for f in (fixtures or {}).get("data") or [] if f.get("status") == "scheduled"]
-        if not upcoming:
+        fixture = next_fixture((fixtures or {}).get("data"), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+        if not fixture:
             continue
-        fixture = upcoming[0]
         print(f"OddsDirect match: {competition.get('name')} | {fixture.get('name')} | kick-off {fixture.get('kickoff')}")
-        markets, _ = _get(http, f"{ODDSDIRECT}/football/fixtures/{fixture['fixture_id']}/markets")
-        grouped = ((markets or {}).get("data") or {}).get("markets") or {}
-        print("OddsDirect categories: " + ", ".join(f"{name} ({len(rows or [])})" for name, rows in grouped.items()))
-        for line in prop_lines(flat_oddsdirect(grouped)):
+        rows, cursor, pages = [], None, 0
+        while pages < 6:
+            page, _ = _get(http, f"{ODDSDIRECT}/football/fixtures/{fixture['fixture_id']}/odds", params={"cursor": cursor} if cursor else None)
+            rows += (page or {}).get("data") or []
+            cursor = ((page or {}).get("meta") or {}).get("next_cursor")
+            pages += 1
+            if not cursor:
+                break
+        flat = flat_odds_rows(rows)
+        print(f"OddsDirect prices: {len(rows)} prices in {len(flat)} markets over {pages} page(s); more pages left: {bool(cursor)}")
+        print("OddsDirect market names: " + "; ".join(sorted(m["name"] for m in flat))[:1500])
+        for line in prop_lines(flat):
             print(f"OddsDirect PROPS {line}")
-        history, _ = _get(http, f"{ODDSDIRECT}/football/fixtures/{fixture['fixture_id']}/history", params={"limit": 50})
-        rows = (history or {}).get("data") or []
-        stamps = sorted(p.get("at") for row in rows for p in row.get("prices") or [] if p.get("at"))
-        print(f"OddsDirect history: {len(rows)} selections in the first page, {len(stamps)} prices, from {stamps[0] if stamps else '-'} to {stamps[-1] if stamps else '-'}")
+        for path in ("markets", "history"):
+            _get(http, f"{ODDSDIRECT}/football/fixtures/{fixture['fixture_id']}/{path}", params={"limit": 5} if path == "history" else None)
         return
     print("OddsDirect: no upcoming top-league match found")
 
