@@ -1674,8 +1674,13 @@ def build_signal(
     }
 
 
+def issued(entries: list, *, retired: bool) -> list:
+    """The entries to publish and log. The previous goalscorer model's picks are retired: once so, none."""
+    return [] if retired else entries
+
+
 def main() -> None:
-    from fair_odds_board import write_board
+    from fair_odds_board import old_signals_retired, write_board
     args = parse_args()
     write_board(record=not args.skip_exposure_log)
     today_iso = london_today_iso(args.today)
@@ -1745,6 +1750,9 @@ def main() -> None:
     )
     if args.max_signals > 0:
         signal_entries = signal_entries[: args.max_signals]
+    retired = old_signals_retired()
+    signal_entries = issued(signal_entries, retired=retired)
+    quarantine_entries = issued(quarantine_entries, retired=retired)
     selected_candidates = [candidate for candidate, _signal in signal_entries]
     signals = [signal for _candidate, signal in signal_entries]
 

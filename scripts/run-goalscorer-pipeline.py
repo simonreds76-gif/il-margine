@@ -216,6 +216,15 @@ def _write_merged_live_board() -> None:
     print(f"  Saved: {output_path}")
 
 
+def signal_step(*, track: bool, settle: bool, retired: bool) -> str:
+    """What to do with the previous model's picks this run: 'settle' open ones, 'append' new ones, or 'none'.
+
+    Once the picks are retired nothing new is appended; settling what is already open still works."""
+    if settle:
+        return "settle"
+    return "append" if track and not retired else "none"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run the goalscorer model + odds comparison pipeline")
     parser.add_argument("--league", choices=sorted(LEAGUE_CONFIGS), default="serie-a", help="League to run")
@@ -431,12 +440,16 @@ def main() -> None:
                 validate_cmd.extend(["--lineups", lineups_path])
             _run(validate_cmd)
 
-            if args.track_shadow or args.settle_shadow:
+            from fair_odds_board import old_signals_retired
+            step = signal_step(track=args.track_shadow, settle=args.settle_shadow, retired=old_signals_retired())
+            if step == "none" and args.track_shadow:
+                print("  Previous goalscorer model's picks are retired: nothing appended.")
+            if step != "none":
                 shadow_output = args.shadow_output or league_config["shadow_signals"]
                 shadow_summary = args.shadow_summary or league_config["shadow_summary"]
                 public_output = league_config.get("public_signals", DEFAULT_PUBLIC_SIGNALS)
                 public_summary = league_config.get("public_summary", DEFAULT_PUBLIC_SUMMARY)
-                if args.settle_shadow:
+                if step == "settle":
                     _run(
                         [
                             sys.executable,
