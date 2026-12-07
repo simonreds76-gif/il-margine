@@ -24,7 +24,7 @@ type Scope = "upcoming" | "all";
 /** Upcoming matches can be ranked by the move, its detection or the scheduled start. */
 const SORTS: { value: Exclude<DropOrder, "oldest">; label: string; note: string }[] = [
   { value: "largest", label: "Largest", note: "largest rise first" },
-  { value: "newest", label: "Newest", note: "latest detection first" },
+  { value: "newest", label: "Newest", note: "latest detection first, largest first within a scan" },
   { value: "soonest", label: "Starting soonest", note: "earliest scheduled match first" },
 ];
 const NO_VENUES: VenueMap = {};

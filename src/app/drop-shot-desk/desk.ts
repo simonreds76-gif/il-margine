@@ -111,7 +111,13 @@ export function orderDrops<T extends Move>(rows: T[], order: DropOrder): T[] {
       if (size) return size;
     }
     const time = Date.parse(b.after) - Date.parse(a.after);
-    return (order === "oldest" ? -time : time) || moveKey(a).localeCompare(moveKey(b), "en");
+    if (time) return order === "oldest" ? -time : time;
+    // Drops found by the same scan: in the newest view the largest leads, so a big move is never folded behind a small one.
+    if (order === "newest") {
+      const size = movementPoints(b) - movementPoints(a);
+      if (size) return size;
+    }
+    return moveKey(a).localeCompare(moveKey(b), "en");
   });
 }
 export function slug(text: string) {
