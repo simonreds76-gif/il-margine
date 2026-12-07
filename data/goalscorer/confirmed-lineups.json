@@ -1,21 +1,21 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "David De Gea",
         "Álex Jiménez",
         "Radu Drăguşin",
         "Luca Ranieri",
-        "João Mário",
+        "Víctor Valdepeñas",
         "Cher Ndour",
-        "Pedro Gonçalves",
-        "Nicolò Fagioli",
+        "Christ Inao Oulaï",
+        "Marco Brescianini",
         "Franco Mastantuono",
         "Mateo Pellegrino",
-        "Alieu Njie"
+        "Pedro Gonçalves"
       ],
       "away_players": [
         "Elia Caprile",
@@ -23,10 +23,10 @@
         "Alessandro Deiola",
         "Juan Rodríguez",
         "Adam Obert",
-        "Alessandro Romano",
         "Harry Winks",
+        "Alessandro Romano",
+        "Jacopo Fazzini",
         "Michel Adopo",
-        "Alieu Fadera",
         "Daniel Maldini",
         "Paul Mendy"
       ],
@@ -71,14 +71,14 @@
           "lineup_player_key": "1c3e32e852acea088e2a0259"
         },
         {
-          "name": "João Mário",
+          "name": "Víctor Valdepeñas",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2301459a10a517e804026cf4"
+          "lineup_player_key": "40b7b81957995578c6c09fed"
         },
         {
           "name": "Cher Ndour",
@@ -91,24 +91,24 @@
           "lineup_player_key": "5a42c669f2153907fc00674e"
         },
         {
-          "name": "Pedro Gonçalves",
+          "name": "Christ Inao Oulaï",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3792d5badeb5bb341a53c0d2"
+          "lineup_player_key": "e0191f955130d2ccea4fc760"
         },
         {
-          "name": "Nicolò Fagioli",
+          "name": "Marco Brescianini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ab7e837b43080c869c934133"
+          "lineup_player_key": "65838e13ad5ed964e439af32"
         },
         {
           "name": "Franco Mastantuono",
@@ -131,14 +131,14 @@
           "lineup_player_key": "7472f91addd2de500501815e"
         },
         {
-          "name": "Alieu Njie",
+          "name": "Pedro Gonçalves",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3bd5a33751ad80641f50d2cf"
+          "lineup_player_key": "3792d5badeb5bb341a53c0d2"
         }
       ],
       "away_starters": [
@@ -166,7 +166,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "42a85ccaa8fe6b2a0bad1d11"
@@ -192,6 +192,16 @@
           "lineup_player_key": "802eb7f96c6894886cb702a4"
         },
         {
+          "name": "Harry Winks",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "45124053642e541a21c0195c"
+        },
+        {
           "name": "Alessandro Romano",
           "line_index": -1,
           "line_size": 0,
@@ -202,14 +212,14 @@
           "lineup_player_key": "3a47924b5bdf4141c404dc38"
         },
         {
-          "name": "Harry Winks",
+          "name": "Jacopo Fazzini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "45124053642e541a21c0195c"
+          "lineup_player_key": "5e729d1ded12fc54f9b58983"
         },
         {
           "name": "Michel Adopo",
@@ -222,21 +232,11 @@
           "lineup_player_key": "e596d8e0f2ba71f79a3b3540"
         },
         {
-          "name": "Alieu Fadera",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ec5ac66cc97f2804e48c2ff6"
-        },
-        {
           "name": "Daniel Maldini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "1a5f071b6b7a7a06a15c8ab0"
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-07T19:45:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Cagliari",
-      "observed_at": "2026-12-07T18:55:07.141625+00:00",
-      "changed_at": "2026-12-07T18:55:07.141625+00:00",
+      "observed_at": "2026-12-07T19:40:31.472084+00:00",
+      "changed_at": "2026-12-07T19:40:31.472084+00:00",
       "home_formation": "",
       "away_formation": ""
     },
