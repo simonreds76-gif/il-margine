@@ -43,5 +43,22 @@ class Probe(unittest.TestCase):
         self.assertEqual(probe.history_counts({}), {})
 
 
+    def test_each_player_prop_group_is_reported_on_its_own_line_with_an_example(self):
+        closing = {"selections": [
+            {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 2.5", "pre_close": {"odds_dec": 2.1}},
+            {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 3.5", "pre_close": {}},
+            {"group_id": 50920, "group_name": "Player Shots On Target", "line": "Cole Palmer", "side": "Over 0.5", "pre_close": {"odds_dec": 1.5}},
+            {"group_id": 12, "group_name": "Asian Handicap", "line": "-1", "side": "Home", "pre_close": {"odds_dec": 1.9}},
+        ]}
+        lines = probe.prop_lines(closing)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("50921 Player Shots: 2 selections, 1 with a closing price", lines[1])
+        self.assertIn("Cole Palmer | Over 2.5 @ 2.1", lines[1])
+        self.assertIn("50920 Player Shots On Target", lines[0])
+
+    def test_a_match_without_player_prop_groups_says_so(self):
+        self.assertEqual(probe.prop_lines({"selections": [{"group_id": 12, "group_name": "Asian Handicap"}]}), ["no player shots, fouls, tackles, cards or passes groups"])
+
+
 if __name__ == "__main__":
     unittest.main()

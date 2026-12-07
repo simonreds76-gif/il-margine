@@ -46,6 +46,28 @@ def player_groups(counts):
     return {gid: row for gid, row in counts.items() if any(word in str(row.get("name") or "").lower() for word in PLAYER_WORDS)}
 
 
+PROP_WORDS = ("shot", "foul", "tackle", "card", "booked", "pass", "offside")
+PROP_IDS = ("50920", "50921")
+
+
+def prop_lines(closing):
+    """One short line per player shots, fouls, tackles, cards or passes group: counts and one priced example."""
+    groups = {}
+    for sel in (closing or {}).get("selections") or []:
+        gid, name = str(sel.get("group_id")), str(sel.get("group_name") or "")
+        if gid not in PROP_IDS and not any(word in name.lower() for word in PROP_WORDS):
+            continue
+        row = groups.setdefault(gid, {"name": name, "selections": 0, "priced": 0, "example": ""})
+        row["selections"] += 1
+        price = (sel.get("pre_close") or {}).get("odds_dec")
+        if price:
+            row["priced"] += 1
+            row["example"] = row["example"] or f"{sel.get('line')} | {sel.get('side')} @ {price}"
+    lines = [f"{gid} {row['name']}: {row['selections']} selections, {row['priced']} with a closing price; e.g. {row['example'] or 'none priced'}"
+             for gid, row in sorted(groups.items(), key=lambda item: item[1]["name"])]
+    return lines or ["no player shots, fouls, tackles, cards or passes groups"]
+
+
 def main():
     key = (os.environ.get("MOVIODDS_API_KEY") or "").strip()
     if not key:
@@ -89,6 +111,8 @@ def main():
         print(f"{date}: closed={(closing or {}).get('closed')} kickoff={(closing or {}).get('kickoff_utc')} "
               f"groups={len(counts)} selections={sum(r['selections'] for r in counts.values())} with closing price={priced}")
         print(f"{date}: player groups {json.dumps(player_groups(counts), ensure_ascii=False)[:1800]}")
+        for line in prop_lines(closing):
+            print(f"{date}: PROPS {line}")
         main_lines = {gid: row for gid, row in counts.items() if any(w in str(row['name']).lower() for w in ("full time result", "goals over", "match goals", "asian handicap", "goal line", "team goals", "team total"))}
         print(f"{date}: main groups {json.dumps(main_lines, ensure_ascii=False)[:900]}")
 
