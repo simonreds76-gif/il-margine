@@ -40,7 +40,7 @@ CORNERS_V0_RESEARCH = ROOT / "data" / "football-form" / "corners-v0-clv-monitor.
 DEFAULT_PENDING_PATHS = [SHORTLIST_SETTLED, TEAM_SHOTS_SIGNALS, TEAM_SHOTS_V3_RESEARCH, CORNERS_V0_RESEARCH]
 COUNT_LEDGER_NAMES = (
     "team-shots-v4-shadow-clv.csv", "corners-v3-shadow-clv.csv",
-    "team-shots-opponent-shadow.csv", "shots-fable-shadow.csv",
+    "team-shots-opponent-shadow.csv", "shots-fable-shadow.csv", "corners-fable-shadow.csv",
 )
 COUNT_SIGNAL_NAMES = ("team-shots-v4-shadow-signals.csv", "corners-v3-shadow-signals.csv")
 DEFAULT_API_FOOTBALL_MAX_REQUESTS = 10

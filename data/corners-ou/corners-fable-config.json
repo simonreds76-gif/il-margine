@@ -1,0 +1,53 @@
+{
+  "model": "corners_fable_5_2",
+  "display_name": "Corners Fable 5.2",
+  "status": "ACTIVE_SHADOW",
+  "activated_at": "2026-12-07T21:30:00+00:00",
+  "model_version": "corners-fable-5.2-20261207",
+  "registration": "Frozen 7 Dec 2026. Fit Aug 2023 to Feb 2026, development Mar to Jul 2026, final run on 2026/27. The registered pick (match odds only) failed; this fuller version (corner form, match odds and shot form) was chosen after the final period had been seen, so its results there are descriptive: closing-line log loss level with the market, +5.9% on 171 bets at Bet365 first prices (interval -8.4% to +20.0%). Label: inconclusive, paper only.",
+  "parameters": {
+    "k": 3,
+    "half_life_days": 240,
+    "beta": [
+      -0.025991773166974062,
+      0.33411604233946246,
+      0.369528923962059,
+      0.15345619150797302,
+      -0.12198619103139724,
+      0.2418178556589027,
+      0.26486388348560824
+    ],
+    "alpha": 0.015057598523060408
+  },
+  "allowed_leagues": [
+    "epl",
+    "serie-a",
+    "la-liga",
+    "bundesliga",
+    "ligue-1"
+  ],
+  "history_seasons": [
+    "2022-2023",
+    "2023-2024",
+    "2024-2025",
+    "2025-2026"
+  ],
+  "current_season": {
+    "label": "2026-2027",
+    "code": "2627"
+  },
+  "bookmakers": [
+    "Bet365",
+    "Grosvenor",
+    "Paddy Power",
+    "Kambi"
+  ],
+  "minimum_edge": 0.05,
+  "max_price_age_hours": 3,
+  "max_kickoff_hours": 72,
+  "stake_units": 1,
+  "real_stake_units": 0,
+  "selection_policy": "One 1u paper selection per match. Each listed bookmaker's main line (its two-way line with the closest prices) is priced; the selection is the best expected return of 5% or more, taken at the highest price on that line among all listed bookmakers, including one quoting a single side. Whole-number lines push on the exact total. Prices and terms are frozen at registration.",
+  "match_odds_source": "This scan's own saved result prices and over/under 2.5 (Bet365 first, then other books); the public upcoming-fixtures file fills fixtures not covered yet.",
+  "history_source": "Public season results files (corners and shots per side): saved seasons 2022/23 to 2025/26, and the current season downloaded each run with a saved copy as fallback."
+}
