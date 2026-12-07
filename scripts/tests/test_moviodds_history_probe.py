@@ -43,5 +43,33 @@ class Probe(unittest.TestCase):
         self.assertEqual(probe.history_counts({}), {})
 
 
+    def test_each_player_prop_group_is_reported_on_its_own_line_with_an_example(self):
+        closing = {"selections": [
+            {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 2.5", "pre_close": {"odds_dec": 2.1}},
+            {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 3.5", "pre_close": {}},
+            {"group_id": 50920, "group_name": "Player Shots On Target", "line": "Cole Palmer", "side": "Over 0.5", "pre_close": {"odds_dec": 1.5}},
+            {"group_id": 12, "group_name": "Asian Handicap", "line": "-1", "side": "Home", "pre_close": {"odds_dec": 1.9}},
+        ]}
+        lines = probe.prop_lines(closing)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("50921 Player Shots: 2 selections, 1 with a closing price", lines[0])
+        self.assertIn("Cole Palmer | Over 2.5 @ 2.1", lines[0])
+        self.assertIn("50920 Player Shots On Target", lines[1])
+
+    def test_a_match_without_player_prop_groups_says_so(self):
+        self.assertEqual(probe.prop_lines({"selections": [{"group_id": 12, "group_name": "Asian Handicap"}]}), ["no player shots, fouls, tackles, cards or passes groups"])
+
+
+    def test_the_live_board_is_counted_by_group_for_top_league_matches(self):
+        board = {"matches": [
+            {"id": 1, "league": "England Premier League", "home": "Chelsea", "away": "Everton", "quotes": [
+                {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 2.5", "odds_dec": 2.1},
+                {"group_id": 50921, "group_name": "Player Shots", "line": "Cole Palmer", "side": "Over 3.5", "odds_dec": 4.0}]},
+            {"id": 2, "league": "Brazil Serie B", "home": "A", "away": "B", "quotes": [
+                {"group_id": 50921, "group_name": "Player Shots", "line": "X", "side": "Over 0.5", "odds_dec": 1.3}]}]}
+        self.assertEqual(probe.live_lines(board), ["50921 Player Shots: 2 prices on 1 top-league matches (3 prices on 2 matches in all); e.g. Chelsea v Everton | Cole Palmer | Over 2.5 @ 2.1"])
+        self.assertEqual(probe.live_lines({"matches": []}), ["no prices returned for the requested groups"])
+
+
 if __name__ == "__main__":
     unittest.main()
