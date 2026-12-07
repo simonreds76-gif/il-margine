@@ -68,10 +68,15 @@ def prop_lines(flat):
     for market in sorted(flat, key=lambda m: str(m["name"])):
         if not any(word in str(market["name"]).lower() or word in str(market.get("category") or "").lower() for word in PROP_WORDS):
             continue
-        first = market["selections"][0] if market["selections"] else None
+        first = next((sel for sel in market["selections"] if sel.get("odds") is not None), None)
         example = f"{first['label']} @ {first['odds']}" if first else "none"
         lines.append(f"{market['name']} [{market.get('category') or '-'}]: {len(market['selections'])} prices; e.g. {example}")
     return lines or ["none of the markets is a shots, corners, saves, fouls, tackles, cards, passes or scorer market"]
+
+
+def name_line(flat):
+    """Every market name with its number of prices, in name order."""
+    return "; ".join(f"{market['name']} ({len(market['selections'])})" for market in sorted(flat, key=lambda m: str(m["name"])))
 
 
 def _get(http, url, **kwargs):
@@ -135,27 +140,34 @@ def oddsdirect(key):
 def apify(token):
     http = requests.Session()
     http.headers.update({"Accept-Encoding": "gzip", "User-Agent": "IlMargineResearch/1.0"})
-    listing, _ = _get(http, f"{APIFY}/competition/england-premier-league", params={"sport": "soccer", "token": token})
-    matches = (listing or {}).get("matches") or (listing or {}).get("events") or []
-    print(f"Apify: {len(matches)} Premier League matches listed; answer keys {sorted(listing or {})[:12]}")
+    slug = (os.environ.get("APIFY_COMPETITION") or "england-premier-league").strip()
+    listing, _ = _get(http, f"{APIFY}/competition/{slug}", params={"sport": "soccer", "token": token})
+    now = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+    matches = sorted((m for m in (listing or {}).get("matches") or [] if str(m.get("kickoff") or "") > now), key=lambda m: str(m.get("kickoff")))
+    print(f"Apify {slug}: {len(matches)} matches still to be played; next ones: " + "; ".join(f"{m.get('home')} v {m.get('away')} {str(m.get('kickoff'))[:16]}" for m in matches[:6]))
     if not matches:
         return
     match = matches[0]
     match_id = match.get("match_id") or match.get("id")
     print(f"Apify match: {match.get('home')} v {match.get('away')} | kick-off {match.get('kickoff')}")
     full, _ = _get(http, f"{APIFY}/match/{match_id}", params={"token": token})
-    print(f"Apify full match: {len((full or {}).get('markets') or [])} markets; tabs {(full or {}).get('tabs')}")
-    for line in prop_lines(flat_apify((full or {}).get("markets"))):
-        print(f"Apify PROPS {line}")
-    for tab in ("Player", "Shots"):
+    tabs = [str(tab.get("name")) for tab in (full or {}).get("tabs") or []]
+    print(f"Apify default view: {len((full or {}).get('markets') or [])} markets; tabs {tabs}")
+    for tab in [t.strip() for t in (os.environ.get("APIFY_TABS") or "Other,Quick Players,Shots,Corners,Cards").split(",") if t.strip()]:
+        if tab.lower() not in [t.lower() for t in tabs]:
+            print(f"Apify tab {tab}: not offered for this match")
+            continue
         part, _ = _get(http, f"{APIFY}/match/{match_id}", params={"tab": tab, "token": token})
-        print(f"Apify tab {tab}: {len((part or {}).get('markets') or [])} markets")
-        for line in prop_lines(flat_apify((part or {}).get("markets"))):
-            print(f"Apify {tab} PROPS {line}")
+        flat = flat_apify((part or {}).get("markets"))
+        print(f"Apify tab {tab}: {len(flat)} markets: {name_line(flat)[:900]}")
+        for line in prop_lines(flat):
+            print(f"Apify {tab} PROPS {line}"[:260])
+    if os.environ.get("APIFY_TABS"):
+        return   # a tab check only; the Bet Builder call costs two match requests
     builder, _ = _get(http, f"{APIFY}/match/{match_id}", params={"tab": "Bet Builder", "markets": "Total Shots,Total Shots on Target", "token": token})
     print(f"Apify Bet Builder shots: {len((builder or {}).get('markets') or [])} markets; missing {(builder or {}).get('missing_markets')}")
     for market in flat_apify((builder or {}).get("markets")):
-        print(f"Apify BUILDER {market['name']}: {len(market['selections'])} prices; " + "; ".join(f"{s['label']} @ {s['odds']}" for s in market["selections"][:8]))
+        print(f"Apify BUILDER {market['name']}: {len(market['selections'])} prices; " + "; ".join(f"{sel['label']} @ {sel['odds']}" for sel in market["selections"][:10]))
 
 
 def main():

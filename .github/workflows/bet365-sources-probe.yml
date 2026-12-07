@@ -11,6 +11,14 @@ on:
         description: Optional text a competition name must contain (for example champions league)
         type: string
         default: ''
+      apify_competition:
+        description: Optional competition slug for the Apify feed (for example uefa-champions-league)
+        type: string
+        default: ''
+      apify_tabs:
+        description: Optional Bet365 tabs to open on the Apify feed, comma separated (default Other, Quick Players, Shots, Corners, Cards)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -35,4 +43,6 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           SOURCES: ${{ inputs.sources }}
           COMPETITION: ${{ inputs.competition }}
+          APIFY_COMPETITION: ${{ inputs.apify_competition }}
+          APIFY_TABS: ${{ inputs.apify_tabs }}
         run: python scripts/bet365_sources_probe.py
