@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:54:51Z",
+  "generated_at": "2026-12-07T19:56:58Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -19,9 +19,9 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 80,
-    "scored_fixtures": 2,
-    "explanation": "40 fresh paired contracts; 80 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=207. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 38,
+    "scored_fixtures": 1,
+    "explanation": "19 fresh paired contracts; 38 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=93. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
   "settled_this_run": 0,
   "result_source": {
@@ -139,8 +139,8 @@
   "age_days": 85,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-07T17:54:51.742821+00:00",
-    "base_sha256": "a10e55b9a551cd127195e2d597e25cd5052ee4987dab3ade455b709a55249e1c",
+    "generated_at": "2026-12-07T19:56:58.044283+00:00",
+    "base_sha256": "d27282318e3a8de96a663ea28463de2cd97c96357fd89ea1e090b21c73e9358c",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
     "source_rows": 44484,
     "prediction_rows": 44478,

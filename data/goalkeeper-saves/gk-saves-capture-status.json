@@ -1,20 +1,20 @@
 {
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 2,
+      "events_with_observed_save_markets": 1,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "status": "SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 2,
+      "events_with_save_markets": 1,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 18
+      "unnamed_or_team_lines": 10
     },
     "Paddy Power": {
-      "events_with_any_market": 2,
+      "events_with_any_market": 1,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -49,10 +49,10 @@
       "unnamed_or_team_lines": 0
     },
     "Sisal IT": {
-      "events_with_save_markets": 2,
+      "events_with_save_markets": 1,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 30
+      "unnamed_or_team_lines": 15
     }
   },
   "capture_errors": [],
@@ -62,30 +62,28 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 24,
+      "current_quotes": 8,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 2,
+    "matched": 1,
     "missing": [],
-    "requests": 4,
-    "rows": 177
+    "requests": 2,
+    "rows": 77
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945448": "2026-12-07T17:53:52Z",
-    "72478762": "2026-12-07T17:53:52Z"
+    "72478762": "2026-12-07T19:56:25Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 2,
-  "events_supported": 2,
-  "events_with_lines": 2,
-  "generated_at": "2026-12-07T17:53:52Z",
+  "events_selected": 1,
+  "events_supported": 1,
+  "events_with_lines": 1,
+  "generated_at": "2026-12-07T19:56:25Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "71945448": "public_card_unavailable",
       "72478762": "public_card_unavailable"
     },
     "verified_cells": 0,
@@ -110,11 +108,11 @@
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 152,
+  "market_inventory_rows_added": 70,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -139,9 +137,6 @@
     "ML 2H",
     "ML HT",
     "Most Bookings 3-Way",
-    "Most Fouls 3-Way",
-    "Most Offsides 3-Way",
-    "Most Shots 3-Way",
     "Most Shots on Target 3-Way",
     "Odd/Even",
     "Player Fouls",
@@ -157,13 +152,6 @@
     "Spread",
     "Team Total Away",
     "Team Total Home",
-    "Total Fouls",
-    "Total Fouls Away",
-    "Total Fouls Home",
-    "Total Offsides",
-    "Total Offsides Away",
-    "Total Offsides Home",
-    "Total Shots",
     "Total Shots Away",
     "Total Shots Home",
     "Total Shots on Target",
@@ -176,29 +164,16 @@
     "errors": [],
     "excluded": {
       "conflicting_quotes": 0,
-      "fixture_not_eligible": 507,
-      "unmatched_or_unsupported_fixture": 289
+      "fixture_not_eligible": 488,
+      "unmatched_or_unsupported_fixture": 291
     },
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_fixture_coverage": [
       {
-        "away": "Cagliari Calcio",
-        "event_id": "71945448",
-        "home": "ACF Fiorentina",
-        "market_polled_at": "2026-12-07T17:53:46.375611579Z",
-        "quote_count": 0,
-        "source_event_id": "204331385",
-        "source_site": "com",
-        "status": "NO_VERIFIED_GK_QUOTES",
-        "verification_exclusions": {
-          "bet365_keeper_threshold_disputed_20261128": 1
-        }
-      },
-      {
         "away": "Malaga CF",
         "event_id": "72478762",
         "home": "Sevilla FC",
-        "market_polled_at": "2026-12-07T17:53:46.542016404Z",
+        "market_polled_at": "2026-12-07T19:55:51.863866317Z",
         "quote_count": 0,
         "source_event_id": "204333939",
         "source_site": "com",
@@ -214,14 +189,6 @@
       "fixtures": [
         {
           "accepted": 0,
-          "event_id": "71945448",
-          "excluded": {
-            "bet365_keeper_threshold_disputed_20261128": 1
-          },
-          "fixture_id": "204331385"
-        },
-        {
-          "accepted": 0,
           "event_id": "72478762",
           "excluded": {
             "bet365_keeper_threshold_disputed_20261128": 1
@@ -233,9 +200,9 @@
       "verified_quotes": 0,
       "version": "moviodds_gk_atomic_v1"
     },
-    "market_count": 2,
-    "quote_count": 161,
-    "received_at": "2026-12-07T17:53:55.694330+00:00",
+    "market_count": 1,
+    "quote_count": 85,
+    "received_at": "2026-12-07T19:56:28.351885+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -245,16 +212,9 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 48,
-  "rows_observed": 48,
+  "rows_added": 25,
+  "rows_observed": 25,
   "selected_events": [
-    {
-      "away": "Cagliari Calcio",
-      "competition": "Italy - Serie A",
-      "home": "ACF Fiorentina",
-      "id": 71945448,
-      "kickoff_at": "2026-12-07T19:45:00Z"
-    },
     {
       "away": "Malaga CF",
       "competition": "Spain - LaLiga",
@@ -264,5 +224,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 2
+  "three_way_events": 1
 }

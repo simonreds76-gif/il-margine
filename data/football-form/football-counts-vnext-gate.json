@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T17:55:02Z",
+  "generated_at": "2026-12-07T19:57:05Z",
   "team_shots_v4": {
     "count_gate": "PASS",
     "prospective_status": "AUTHORIZED_SHADOW",
@@ -137,20 +137,20 @@
     },
     "latest_scan": {
       "state": "ELIGIBLE_CANDIDATES_PRESENT",
-      "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 34 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-07T17:54:51.742821+00:00. Completed-fixture coverage checked at 2026-12-07T17:54:18.117460+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 392). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
-      "scored_rows": 118,
-      "scored_fixtures": 2,
+      "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 34 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 \u00b7 2026-12-07T19:56:58.044283+00:00. Completed-fixture coverage checked at 2026-12-07T17:54:18.117460+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 392). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+      "scored_rows": 58,
+      "scored_fixtures": 1,
       "eligible_rows": 2,
       "eligible_fixtures": 1,
-      "blocked_rows": 116,
+      "blocked_rows": 56,
       "blocker_rows": {
-        "better_fresh_price_available": 8,
-        "edge_below_3pct": 116,
-        "price_not_fresh_10m": 30,
-        "price_older_than_3h": 30
+        "better_fresh_price_available": 4,
+        "edge_below_3pct": 56,
+        "price_not_fresh_10m": 16,
+        "price_older_than_3h": 16
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
-      "matchday_min": 14,
+      "matchday_min": 15,
       "matchday_max": 15,
       "next_unlock": null,
       "operational_alert_required": false,
@@ -166,15 +166,15 @@
     },
     "promotion_gate": "BLOCKED",
     "input_health": {
-      "generated_at": "2026-12-07T17:54:44Z",
+      "generated_at": "2026-12-07T19:56:52Z",
       "status": "OK",
       "missing_history": [],
-      "scored_fixtures": 2
+      "scored_fixtures": 1
     },
     "input_integrity": {
       "policy": "shots-input-integrity-20261113-v1",
-      "generated_at": "2026-12-07T17:54:51.742821+00:00",
-      "base_sha256": "a10e55b9a551cd127195e2d597e25cd5052ee4987dab3ade455b709a55249e1c",
+      "generated_at": "2026-12-07T19:56:58.044283+00:00",
+      "base_sha256": "d27282318e3a8de96a663ea28463de2cd97c96357fd89ea1e090b21c73e9358c",
       "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
       "source_rows": 44484,
       "prediction_rows": 44478,
@@ -349,18 +349,18 @@
       "dominant_side_share": 0.777778
     },
     "latest_scan": {
-      "state": "NO_EDGE_AFTER_UNLOCK",
-      "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate.",
-      "scored_rows": 336,
-      "scored_fixtures": 26,
-      "eligible_rows": 0,
-      "eligible_fixtures": 0,
-      "blocked_rows": 336,
+      "state": "ELIGIBLE_CANDIDATES_PRESENT",
+      "explanation": "At least one candidate passed every locked shadow gate.",
+      "scored_rows": 296,
+      "scored_fixtures": 25,
+      "eligible_rows": 5,
+      "eligible_fixtures": 1,
+      "blocked_rows": 291,
       "blocker_rows": {
-        "better_fresh_price_available": 30,
-        "edge_below_3pct": 294,
-        "price_not_fresh_10m": 268,
-        "price_older_than_3h": 268
+        "better_fresh_price_available": 18,
+        "edge_below_3pct": 249,
+        "price_not_fresh_10m": 256,
+        "price_older_than_3h": 256
       },
       "edge_pass_but_warmup_blocked_fixtures": 0,
       "matchday_min": 13,
