@@ -237,6 +237,15 @@ jobs:
               --track-shadow
           done
 
+      # The public board reads these rows for every fixture the new model has priced (data/goalscorer/board-model.json).
+      - name: Price the board with the new goalscorer model
+        continue-on-error: true
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          python scripts/pitchapi_upcoming_lineups.py || echo "::warning::PitchAPI team sheets were not refreshed this run."
+          python scripts/goalscorer_v3_board.py || echo "::warning::New goalscorer prices were not written this run."
+
       - name: Load the site's saved player portrait indexes
         uses: actions/checkout@v5
         continue-on-error: true
@@ -311,6 +320,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           bash scripts/git-add-goalscorer-deploy-artifacts.sh
+          for file in data/goalscorer/pitchapi-upcoming-lineups.json data/goalscorer/fair-odds-player-forecasts-v3.json data/goalscorer/*/fair-odds-player-forecasts-v3.json; do
+            if [ -f "$file" ]; then git add -f "$file"; fi
+          done
           if git diff --cached --quiet; then
             echo "No goalscorer refresh changes to commit."
             exit 0
