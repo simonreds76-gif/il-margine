@@ -7,6 +7,10 @@ on:
         description: Optional match dates to look at (YYYY-MM-DD, comma separated)
         type: string
         default: ''
+      live_groups:
+        description: Optional live board check; market group ids, comma separated, several sets split by a semicolon
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -29,4 +33,5 @@ jobs:
         env:
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           DATES: ${{ inputs.dates }}
+          LIVE_GROUPS: ${{ inputs.live_groups }}
         run: python scripts/moviodds_history_probe.py

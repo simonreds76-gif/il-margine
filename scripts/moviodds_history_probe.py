@@ -68,6 +68,25 @@ def prop_lines(closing):
     return lines or ["no player shots, fouls, tackles, cards or passes groups"]
 
 
+def live_lines(board):
+    """One line per market group on the live board: prices and matches, top leagues first."""
+    groups = {}
+    for match in (board or {}).get("matches") or []:
+        top = any(str(match.get("league") or "").lower().startswith(name) for name in TOP)
+        for quote in match.get("quotes") or []:
+            gid = str(quote.get("group_id"))
+            row = groups.setdefault(gid, {"name": quote.get("group_name"), "all": 0, "all_matches": set(), "top": 0, "top_matches": set(), "example": ""})
+            row["all"] += 1
+            row["all_matches"].add(match.get("id"))
+            if top:
+                row["top"] += 1
+                row["top_matches"].add(match.get("id"))
+                row["example"] = row["example"] or f"{match.get('home')} v {match.get('away')} | {quote.get('line')} | {quote.get('side')} @ {quote.get('odds_dec')}"
+    lines = [f"{gid} {row['name']}: {row['top']} prices on {len(row['top_matches'])} top-league matches ({row['all']} prices on {len(row['all_matches'])} matches in all); "
+             f"e.g. {row['example'] or 'no top-league match'}" for gid, row in sorted(groups.items())]
+    return lines or ["no prices returned for the requested groups"]
+
+
 def main():
     key = (os.environ.get("MOVIODDS_API_KEY") or "").strip()
     if not key:
@@ -83,11 +102,16 @@ def main():
             print(f"{path}: {type(problem).__name__}")
             return None
         print(f"{path} {json.dumps({k: v for k, v in params.items()})}: HTTP {reply.status_code}, {len(reply.content)} bytes")
+        if reply.status_code != 200:
+            print(f"{path}: answer says {' '.join(reply.text.split())[:300]}")
         try:
             return reply.json() if reply.status_code == 200 else None
         except ValueError:
             return None
 
+    for groups in [g.strip() for g in (os.environ.get("LIVE_GROUPS") or "").split(";") if g.strip()]:
+        for line in live_lines(get("/odds", sport="soccer", groups=groups, links="1", site="com")):
+            print(f"LIVE {groups}: {line}")
     for date in [d.strip() for d in (os.environ.get("DATES") or DEFAULT_DATES).split(",") if d.strip()]:
         results = get("/results", sport="soccer", date=date)
         rows = results if isinstance(results, list) else (results or {}).get("results") or (results or {}).get("data") or []
