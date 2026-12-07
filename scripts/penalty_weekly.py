@@ -15,6 +15,7 @@ import requests
 LEAGUES = {'serie-a':'ita.1', 'epl':'eng.1', 'la-liga':'esp.1', 'bundesliga':'ger.1', 'ligue-1':'fra.1'}
 UK = ZoneInfo('Europe/London')
 LIVE_PHASES = {'STATUS_FIRST_HALF', 'STATUS_HALFTIME', 'STATUS_SECOND_HALF', 'STATUS_IN_PROGRESS'}
+KICKOFF_GRACE = timedelta(minutes=60)
 
 def require(condition, message):
     if not condition:
@@ -120,6 +121,11 @@ def reconcile(config, dates, known, read=read_feed, now=None):
                 live.append(f"{league} {e['name']}")
             elif typ['completed'] is False and typ['state']=='pre' and typ.get('name')=='STATUS_SCHEDULED' and kick>now:
                 future+=1
+            elif (typ['completed'] is False and typ['state']=='pre' and typ.get('name')=='STATUS_SCHEDULED'
+                  and timedelta(0)<=now-kick<=KICKOFF_GRACE):
+                # The feed can still say scheduled for a while after the listed kick-off (lag, or a late start).
+                # Wait for the next run, as for a match in play; past the grace it is flagged as before.
+                live.append(f"{league} {e['name']}")
             else:
                 raise ValueError('Unverified fixture status: '+e['name'])
         reports=list(pool.map(lambda pair:match_incidents(*pair,read),completed))
