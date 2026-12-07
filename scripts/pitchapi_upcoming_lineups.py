@@ -24,6 +24,7 @@ BASE = "https://api.pitchapi.dev/v1"
 LEAGUE_IDS = {"epl": "l_4WFCIZ", "serie-a": "l_0ALvwF", "la-liga": "l_0ErfuF", "bundesliga": "l_1Isor4", "ligue-1": "l_3FJFUl"}
 KEY_NAMES = ("PITCHAPI_API_KEY", "PITCHAPI_KEY")
 KICKOFF_SLACK = dt.timedelta(minutes=5)
+WINDOW, REFRESH, LATE = dt.timedelta(hours=30), dt.timedelta(hours=3), dt.timedelta(minutes=100)
 
 
 def default_get():
@@ -50,37 +51,62 @@ def _side(squad, club):
                 subs=[dict(id=player.get("id"), name=player.get("name")) for player in squad.get("subs") or [] if player.get("id")])
 
 
-def collect(fixtures, get, now):
-    """[(league, line-up file fixture)] in; the saved entry for each one PitchAPI has a full sheet for."""
-    listings, out, seen = {}, [], set()
+def _due(saved, kickoff, now):
+    """Whether a fixture's sheet can have changed since it was saved."""
+    if saved is None:
+        return True
+    if saved["home"]["confirmed"] and saved["away"]["confirmed"]:
+        return False
+    fetched = BOARD.instant(saved.get("fetched_at"))
+    return not fetched or kickoff - now <= LATE or now - fetched >= REFRESH
+
+
+def _fetch(league, fixture, kickoff, get, listings, stamp):
+    if league not in listings:
+        listings[league] = []          # a failed listing is not asked for again in this run
+        answer = get(f"/leagues/{LEAGUE_IDS[league]}/matches", status="upcoming")
+        listings[league] = (answer if isinstance(answer, list) else (answer or {}).get("matches")) or []
+    found = []
+    for match in listings[league]:
+        at = BOARD.instant(match.get("time_utc"))
+        if not at or abs(at - kickoff) > KICKOFF_SLACK:
+            continue
+        # A club plays one match at a time, so either side names the fixture.
+        if (NAMES.alike(fixture.get("home_team", ""), (match.get("home_team") or {}).get("name") or "")
+                or NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")):
+            found.append(match)
+    if len(found) != 1:
+        return None
+    sheets = get(f"/matches/{found[0]['id']}/lineups") or {}
+    home, away = _side(sheets.get("home") or {}, found[0].get("home_team")), _side(sheets.get("away") or {}, found[0].get("away_team"))
+    if not home or not away:
+        return None
+    return dict(league=league, match_id=found[0]["id"], time_utc=found[0].get("time_utc"), home_team=fixture.get("home_team"),
+                away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away)
+
+
+def collect(fixtures, get, now, saved=None):
+    """[(league, line-up file fixture)] in; one entry for each fixture PitchAPI has a full sheet for.
+
+    `saved` is the last run's entries. A sheet is asked for again only when it can have changed: inside 30 hours of
+    kick-off, not yet confirmed on both sides, and either three hours old or inside the last 100 minutes."""
+    held = {(entry.get("league"), entry.get("home_team"), entry.get("away_team")): entry for entry in saved or []}
+    listings, out, done = {}, [], set()
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for league, fixture in fixtures:
-        try:
-            if league not in listings:
-                listings[league] = []          # a failed listing is not asked for again in this run
-                answer = get(f"/leagues/{LEAGUE_IDS[league]}/matches", status="upcoming")
-                listings[league] = (answer if isinstance(answer, list) else (answer or {}).get("matches")) or []
-            kickoff = BOARD.instant(fixture.get("kickoff_utc"))
-            found = []
-            for match in listings[league]:
-                at = BOARD.instant(match.get("time_utc"))
-                if not at or not kickoff or abs(at - kickoff) > KICKOFF_SLACK:
-                    continue
-                # A club plays one match at a time, so either side names the fixture.
-                if (NAMES.alike(fixture.get("home_team", ""), (match.get("home_team") or {}).get("name") or "")
-                        or NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")):
-                    found.append(match)
-            if len(found) != 1 or found[0]["id"] in seen:
-                continue
-            sheets = get(f"/matches/{found[0]['id']}/lineups") or {}
-            home, away = _side(sheets.get("home") or {}, found[0].get("home_team")), _side(sheets.get("away") or {}, found[0].get("away_team"))
-            if not home or not away:
-                continue
-            seen.add(found[0]["id"])
-            out.append(dict(league=league, match_id=found[0]["id"], time_utc=found[0].get("time_utc"), home_team=fixture.get("home_team"),
-                            away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away))
-        except Exception:      # one bad answer must not cost the other fixtures their sheets
+        key = (league, fixture.get("home_team"), fixture.get("away_team"))
+        if key in done:
             continue
+        kickoff, fresh = BOARD.instant(fixture.get("kickoff_utc")), None
+        if kickoff and kickoff - now <= WINDOW and _due(held.get(key), kickoff, now):
+            try:
+                fresh = _fetch(league, fixture, kickoff, get, listings, stamp)
+            except Exception:      # one bad answer must not cost the other fixtures their sheets
+                fresh = None
+        entry = fresh or held.get(key)
+        if entry:
+            out.append(entry)
+            done.add(key)
     return out
 
 
@@ -91,14 +117,14 @@ def main():
         return 0
     now = dt.datetime.now(dt.timezone.utc)
     fixtures = V3.lineup_fixtures(ROOT, now)
-    entries = collect(fixtures, get, now)
+    path = ROOT / V3.SHEETS_FILE
+    entries = collect(fixtures, get, now, BOARD.read_json(path, {}).get("fixtures", []) if path.exists() else [])
     for entry in entries:
         placed = sum(player["pos"] is not None for side in ("home", "away") for player in entry[side]["starters"])
         print(f"{entry['league']}: {entry['home_team']} v {entry['away_team']}: home {entry['home']['type']}, away {entry['away']['type']}, "
               f"positions on {placed} of 22, club ids {'present' if entry['home']['team_id'] and entry['away']['team_id'] else 'MISSING'}")
     print(f"{len(entries)} of {len(fixtures)} upcoming fixtures have a PitchAPI team sheet")
     if entries:
-        path = ROOT / V3.SHEETS_FILE
         path.write_text(json.dumps(dict(fetched_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), fixtures=entries), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0
 
