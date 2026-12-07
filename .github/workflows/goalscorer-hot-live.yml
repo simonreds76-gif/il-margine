@@ -234,6 +234,16 @@ jobs:
           GOALSCORER_FORCE_REFRESH: ${{ github.event_name == 'workflow_dispatch' && (inputs.clock_slot == '' || endsWith(inputs.clock_slot, 'T06:45:00+00:00')) && '1' || '0' }}
         run: python scripts/goalscorer-live-hosted.py
 
+      # Preview files only: the public board keeps reading the current forecast file until it is switched.
+      - name: Price the board preview with the new goalscorer model
+        if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
+        continue-on-error: true
+        env:
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+        run: |
+          python scripts/pitchapi_upcoming_lineups.py || echo "::warning::PitchAPI team sheets were not refreshed this run."
+          python scripts/goalscorer_v3_board.py || echo "::warning::New goalscorer preview prices were not written this run."
+
       - name: Load the site's saved player portrait indexes
         uses: actions/checkout@v5
         continue-on-error: true
@@ -315,6 +325,9 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           bash scripts/git-add-goalscorer-deploy-artifacts.sh
           git add -f data/goalscorer/penalty-hot-capture-state.json
+          for file in data/goalscorer/pitchapi-upcoming-lineups.json data/goalscorer/fair-odds-player-forecasts-v3.json data/goalscorer/*/fair-odds-player-forecasts-v3.json; do
+            if [ -f "$file" ]; then git add -f "$file"; fi
+          done
           if [ "${ASSIST_VALUE_SHADOW_ENABLED:-0}" = "1" ]; then
             git add -f \
               data/assist-value/assist-value-shadow-signals.csv \
