@@ -148,6 +148,7 @@ def reconcile(config, dates, known, read=read_feed, now=None):
                 expected[league,e['id']][(side,normalized(item['taker']),int(item['minute']),
                                           int(timing.get('added_time') or 0),item['event_result'])]+=1
     verified=set()
+    holds={}
     for f in known.values():
         date=f['date'].replace('-','')
         if date not in dates or not f['match']['status'].get('finished'): continue
@@ -157,20 +158,34 @@ def reconcile(config, dates, known, read=read_feed, now=None):
                     and all(normalized(f['match'][s]['name']) in aliases(participants(e['competitions'][0])[s]['team'])
                             for s in ('home','away'))]
         require(len(candidates)==1,'Missing or ambiguous saved fixture: '+f['match']['home']['name']+' vs '+f['match']['away']['name'])
+        # The penalty capture already knows this fixture and is holding it for an evidence review.
+        if f.get('state')=='pending' and f.get('evidence_case'):
+            holds[f['league'],candidates[0]['id']]=(Counter(tuple(p) for p in f.get('observed_penalties') or []),
+                                                     f['evidence_case'].get('reason') or f.get('reason',''),
+                                                     f['evidence_case'].get('first_observed',''))
     gaps=[]
+    held=[]
     for (league,e),report in zip(completed,reports):
         from_queue=expected[league,e['id']]
         if report!=from_queue:
-            gaps.append(f"Penalty discrepancy in {e['name']}: missing from saved review {dict(report-from_queue)}, "
-                        f"only in saved review {dict(from_queue-report)}")
+            missing,extra=report-from_queue,from_queue-report
+            hold=holds.get((league,e['id']))
+            if hold and not extra and hold[0]==report and missing:
+                # Only an exact, explicitly held set of penalties is excused; anything else is a silent miss.
+                held.append(f"{league} {e['name']}: {dict(missing)} held for review ({hold[1]}, since {hold[2] or 'unknown'})")
+            else:
+                gaps.append(f"Penalty discrepancy in {e['name']}: missing from saved review {dict(missing)}, "
+                            f"only in saved review {dict(extra)}")
         verified.add((league,e['id']))
     require(all(not inc or k in verified for k,inc in expected.items()),'Saved incident on unfinished fixture')
     if gaps:
         header=f'Checked {len(completed)} completed fixtures. {len(gaps)} with discrepancies.'
         if live:
             header+=' Live fixtures deferred: '+', '.join(live)+'.'
+        if held:
+            header+=' Also held by the capture for review: '+'; '.join(held)+'.'
         raise ValueError('\n'.join([header,*gaps]))
-    return len(completed),sum(sum(r.values()) for r in reports),future,live
+    return len(completed),sum(sum(r.values()) for r in reports),future,live,held
 
 def main():
     parser=argparse.ArgumentParser()
@@ -185,7 +200,7 @@ def main():
     dates = [(today - timedelta(days=offset)).strftime('%Y%m%d') for offset in range(args.days_back, -1, -1)]
     ledger = json.loads((folder / 'penalty-hot-capture-state.json').read_bytes())
     try:
-        matches, pens, future, live = reconcile(config, dates, ledger['fixtures'])
+        matches, pens, future, live, held = reconcile(config, dates, ledger['fixtures'])
     except ValueError as exc:
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as out:
@@ -195,6 +210,11 @@ def main():
                f'{future} fixtures were scheduled for later.')
     if live:
         message += '\n\nLive fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
+    if held:
+        # Visible on every run; the capture's own health check raises the alarm if a hold lasts.
+        message += '\n\nKnown penalties held by the capture for an evidence review (not yet in the saved review):\n' + '\n'.join('- '+f for f in held)
+        for f in held:
+            print('::warning::Penalty held for review: '+f,flush=True)
     print(message,flush=True)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out: print(message,file=out)

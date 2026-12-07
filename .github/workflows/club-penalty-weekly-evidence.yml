@@ -6,6 +6,12 @@ on:
     - cron: "20 0 * * *"
     # Wider weekly reconciliation catches delayed provider corrections.
     - cron: "20 6 * * 1"
+  # GitHub ran the nightly schedule eight hours late on 7 December and skipped the
+  # Monday one. The quarter-hourly clock is started from outside GitHub, so the
+  # review also follows its 00:30 tick nightly and its 06:30 tick on Mondays.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
     inputs:
       verify_only:
@@ -16,12 +22,19 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: golden-with-speed-insights-branch-writes
-  cancel-in-progress: false
-
 jobs:
   evidence:
+    # Only the two chosen clock ticks run; every other tick is skipped before it
+    # can wait for, or replace a queued run in, the shared write lock.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        (endsWith(github.event.workflow_run.display_title, 'T00:30:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T06:30:00Z'))))
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -55,8 +68,19 @@ jobs:
       - name: Select review window
         id: window
         shell: bash
+        env:
+          TICK: ${{ github.event.workflow_run.display_title }}
         run: |
-          if [[ "${{ github.event.schedule }}" == "20 0 * * *" || "${{ inputs.verify_only }}" == "true" ]]; then
+          if [[ "${{ github.event_name }}" == "workflow_run" ]]; then
+            stamp="${TICK##* }"
+            if [[ "$stamp" == *T06:30:00Z && "$(date -u -d "$stamp" +%u)" == "1" ]]; then
+              echo "days_back=8" >> "$GITHUB_OUTPUT"
+            elif [[ "$stamp" == *T00:30:00Z ]]; then
+              echo "days_back=2" >> "$GITHUB_OUTPUT"
+            else
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          elif [[ "${{ github.event.schedule }}" == "20 0 * * *" || "${{ inputs.verify_only }}" == "true" ]]; then
             echo "days_back=2" >> "$GITHUB_OUTPUT"
           else
             echo "days_back=8" >> "$GITHUB_OUTPUT"
@@ -64,6 +88,7 @@ jobs:
 
       - name: Scan recent penalty events
         id: scan
+        if: steps.window.outputs.skip != 'true'
         env:
           VERIFY_ONLY: ${{ inputs.verify_only }}
           DAYS_BACK: ${{ steps.window.outputs.days_back }}
@@ -83,11 +108,11 @@ jobs:
       - name: Check penalty review age and duplicate names
         id: penalty-quality
         continue-on-error: true
-        if: steps.scan.outputs.publish == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1')
+        if: steps.scan.outputs.publish == 'true' && steps.window.outputs.days_back == '8'
         run: python scripts/audit-club-penalty-squads.py --quality-only --json-output tmp/penalty-quality.json --csv-output tmp/penalty-quality.csv
 
       - name: Alert penalty hierarchy review issues
-        if: always() && steps.scan.outputs.publish == 'true' && steps.penalty-quality.outcome != 'skipped' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '20 6 * * 1')
+        if: always() && steps.scan.outputs.publish == 'true' && steps.penalty-quality.outcome != 'skipped' && steps.window.outputs.days_back == '8'
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -205,6 +230,7 @@ jobs:
         run: python scripts/club-penalty-review-alert.py --base-ref HEAD
 
       - name: Validate public hierarchy safety
+        if: steps.window.outputs.skip != 'true'
         run: python scripts/validate-club-penalty-pages.py
 
       - name: Commit evidence updates

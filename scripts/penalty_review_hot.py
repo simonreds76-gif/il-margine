@@ -64,6 +64,8 @@ def coverage_failure(health):
         return 'Penalty processing stalled'
     if health.get('shared_evidence_errors'):
         return 'Recurring penalty evidence problem across fixtures: '+', '.join(health['shared_evidence_errors'])
+    if health.get('evidence_held_long'):
+        return 'Penalty evidence held over 48 hours: '+'; '.join(health['evidence_held_long'])
     return None
 
 
@@ -313,9 +315,13 @@ def run(root, now=None, reports=None):
     stalled=[f for f in overdue if datetime.fromisoformat(f.get('pending_since',f['first_seen'])) < now-timedelta(hours=24)]
     cases=[f for f in pending if f.get('reason') in EVIDENCE_REASONS]
     shared=[reason for reason,count in Counter(f['reason'] for f in cases).items() if count>=3]
+    # Retries cannot clear a hold caused by our own matching rules. Two days on, say so.
+    held_long=sorted(f['date']+' '+f['match']['home']['name']+' vs '+f['match']['away']['name']+' ('+f['reason']+')'
+                     for f in cases if (f.get('evidence_case') or {}).get('first_observed')
+                     and datetime.fromisoformat(f['evidence_case']['first_observed']) < now-timedelta(hours=48))
     state.update(updated_at=now.isoformat(),checked={mid:f['verified_at'][:10] for mid,f in fixtures.items() if f['state']=='verified'},
         checked_this_run=len(chosen),errors=failures,coverage={'expected':sum(not f.get('duplicate_of') for f in fixtures.values()),'linked_duplicate_ids':sum(bool(f.get('duplicate_of')) for f in fixtures.values()),'verified':sum(f['state']=='verified' for f in fixtures.values()),'pending':len(pending),'reverify':sum(f['state']=='reverify' for f in fixtures.values()),'deferred':sum(f['state']=='deferred' for f in fixtures.values()),'overdue':len(overdue),'stalled':len(stalled),'evidence_review':len(cases),
-        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'excluded':sum(f['state']=='excluded' and not f.get('duplicate_of') for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
+        'operational_stalled':sum(f.get('reason') not in EVIDENCE_REASONS for f in stalled),'shared_evidence_errors':sorted(shared),'evidence_held_long':held_long,'excluded':sum(f['state']=='excluded' and not f.get('duplicate_of') for f in fixtures.values()),'failed_discovery_days':[d for d,v in discovery.items() if not v['ok']]})
     path.parent.mkdir(parents=True,exist_ok=True);tmp=path.with_suffix('.tmp');tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(path)
     print('Penalty coverage: '+json.dumps(state['coverage'])+'; processed '+str(len(chosen)))
     if os.environ.get('GITHUB_STEP_SUMMARY'):
