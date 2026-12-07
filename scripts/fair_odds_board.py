@@ -15,6 +15,9 @@ from player_name_matching import fold_name_text
 
 ROOT = Path(__file__).resolve().parents[1]
 LEAGUES = {'serie-a':'Serie A','epl':'Premier League','la-liga':'La Liga','bundesliga':'Bundesliga','ligue-1':'Ligue 1'}
+# Which model prices the public board: {"model": "goalscorer_v3"} reads the new model's file where it has priced a fixture.
+BOARD_MODEL_FILE = 'data/goalscorer/board-model.json'
+NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
 
 def norm(value):
     value = fold_name_text(value)
@@ -131,6 +134,7 @@ def build_board(root=ROOT, now=None):
                 norm(team_key(row.get('away_team') or '')), norm(team_key(row.get('player_team') or '')),
                 norm(row.get('canonical_player_name') or row.get('player_name')))
     raw_quotes=latest_bookmaker_quotes(root,now)
+    switched=(read_json(root/BOARD_MODEL_FILE) or {}).get('model')=='goalscorer_v3'
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
         lineup_payload=read_json(root/'data/goalscorer'/f'{prefix}confirmed-lineups.json')
@@ -139,6 +143,13 @@ def build_board(root=ROOT, now=None):
         forecasts={}
         for r in forecast_payload.get('players',[]):
             forecasts[price_key(r)]=r
+        if switched:
+            # The new model's rows replace a fixture whole, so one fixture never shows two models. A fixture it
+            # has not priced yet keeps the old rows.
+            new_rows=(read_json(out/NEW_MODEL_FILE) or {}).get('players',[])
+            priced={price_key(r)[:3] for r in new_rows}
+            forecasts={k:v for k,v in forecasts.items() if k[:3] not in priced}
+            for r in new_rows: forecasts[price_key(r)]=r
         # The latest real quote of every bookmaker, kept apart: {bookmaker: {price key: row}}.
         quotes={}
         def keep(r):
