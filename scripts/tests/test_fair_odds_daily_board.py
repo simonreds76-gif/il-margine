@@ -55,6 +55,32 @@ class DailyBoardTests(unittest.TestCase):
             writer=csv.DictWriter(handle,fieldnames=self.quote);writer.writeheader();writer.writerow(self.quote)
             writer.writerows(getattr(self,'other_quotes',[]))
         return build_board(self.root,self.now)['fixtures'][0]
+    def held_then_emptied(self):
+        """A full run saves its prices; the next run rewrites the price file with only its header."""
+        from fair_odds_board import hold_quotes
+        self.other_quotes=[dict(self.quote,bookmaker='Paddy Power',odds_decimal=4.5,captured_at='2026-09-08T17:57:00Z')]
+        self.board()
+        hold_quotes(self.root,self.now)
+        (self.base/'goalscorer-live-comparison.csv').write_text(','.join(self.quote)+'\n')
+    def prices(self,now):
+        player=build_board(self.root,now)['fixtures'][0]['teams'][0]['players'][1]
+        return [(o['bookmaker'],o['decimal'],o['capturedAt']) for o in player['atgPrices']]
+    def test_every_bookmakers_last_price_survives_a_run_that_empties_the_price_file(self):
+        self.held_then_emptied()
+        self.assertEqual(self.prices(self.now+timedelta(minutes=30)),
+                         [('Paddy Power',4.5,'2026-09-08T17:57:00Z'),('Bet365',4.0,'2026-09-08T17:55:00Z')])
+    def test_a_newer_price_replaces_the_held_one(self):
+        self.held_then_emptied()
+        newer=dict(self.quote,bookmaker='Paddy Power',odds_decimal=5.0,captured_at='2026-09-08T18:20:00Z')
+        with (self.base/'goalscorer-live-comparison.csv').open('w',newline='') as handle:
+            writer=csv.DictWriter(handle,fieldnames=newer);writer.writeheader();writer.writerow(newer)
+        self.assertEqual(self.prices(self.now+timedelta(minutes=30))[0],('Paddy Power',5.0,'2026-09-08T18:20:00Z'))
+    def test_held_prices_are_dropped_once_the_fixture_is_days_past(self):
+        from fair_odds_board import hold_quotes, HELD_QUOTES_FILE
+        self.held_then_emptied()
+        self.assertEqual(len(json.loads((self.root/HELD_QUOTES_FILE).read_text())['quotes']),2)
+        hold_quotes(self.root,self.now+timedelta(days=6))
+        self.assertEqual(json.loads((self.root/HELD_QUOTES_FILE).read_text())['quotes'],[])
     def test_every_bookmaker_price_is_listed_highest_first(self):
         self.other_quotes=[dict(self.quote,bookmaker='Paddy Power',odds_decimal=4.5,captured_at='2026-09-08T17:57:00Z'),
                            dict(self.quote,bookmaker='Grosvenor',odds_decimal=4.2,captured_at='2026-09-08T17:56:00Z')]

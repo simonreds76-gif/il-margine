@@ -18,6 +18,8 @@ LEAGUES = {'serie-a':'Serie A','epl':'Premier League','la-liga':'La Liga','bunde
 # Which model prices the public board: {"model": "goalscorer_v3"} reads the new model's file where it has priced a fixture.
 BOARD_MODEL_FILE = 'data/goalscorer/board-model.json'
 NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
+# Every bookmaker's latest real price, carried from run to run (see hold_quotes).
+HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
 
 def norm(value):
     value = fold_name_text(value)
@@ -99,14 +101,8 @@ def seed_lineup_context(odds_rows, lineup_map):
                 seen.add(identity)
     return sorted(result,key=lambda r:(r['match_date'],r['home_team'],r['away_team'],r.get('captured_at','')))
 
-def latest_bookmaker_quotes(root, now):
-    """Retain current real prices across clean CI checkouts, independent of model coverage."""
-    base=root/'data/goalscorer'
-    rows=read_json(base/'bet365-latest-quotes.json').get('quotes',[])
-    archive=base/'goalscorer-odds-history.csv'
-    if archive.exists():
-        with archive.open(encoding='utf-8-sig',newline='') as handle:
-            rows += list(csv.DictReader(handle))
+def _latest_quotes(rows, now):
+    """One latest valid quote per bookmaker and player, for fixtures inside the board's window."""
     latest={}
     fields=('match_date','home_team','away_team','player_team','player_name','canonical_player_name',
             'bookmaker','odds_decimal','captured_at','kickoff_at','source','market')
@@ -122,6 +118,38 @@ def latest_bookmaker_quotes(root, now):
         if key not in latest or capture>instant(latest[key]['captured_at']):
             latest[key]={k:row.get(k,'') for k in fields}
     return [latest[k] for k in sorted(latest)]
+
+def _saved_quotes(root):
+    base=root/'data/goalscorer'
+    rows=read_json(base/'bet365-latest-quotes.json').get('quotes',[])+read_json(root/HELD_QUOTES_FILE).get('quotes',[])
+    archive=base/'goalscorer-odds-history.csv'
+    if archive.exists():
+        with archive.open(encoding='utf-8-sig',newline='') as handle:
+            rows += list(csv.DictReader(handle))
+    return rows
+
+def latest_bookmaker_quotes(root, now):
+    """Retain current real prices across clean CI checkouts, independent of model coverage."""
+    return _latest_quotes(_saved_quotes(root),now)
+
+def hold_quotes(root, now):
+    """Save every bookmaker's latest real price, so a run that rewrites the price file empty does not blank the board.
+
+    A run that only refreshes line-ups leaves the comparison file with no prices until the next full run. The
+    saved quote keeps its own capture time, so the page still shows how old it is."""
+    rows=_saved_quotes(root)
+    for league in LEAGUES:
+        try:
+            with (root/'data/goalscorer'/(league if league!='serie-a' else '')/'goalscorer-live-comparison.csv').open(encoding='utf-8-sig',newline='') as handle:
+                rows += list(csv.DictReader(handle))
+        except OSError: pass
+    quotes=_latest_quotes(rows,now)
+    base=root/'data/goalscorer'
+    # The Bet365 file stays what its name says.
+    (base/'bet365-latest-quotes.json').write_text(
+        json.dumps(dict(schemaVersion=1,quotes=[q for q in quotes if norm(q.get('bookmaker'))=='bet365']),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    (root/HELD_QUOTES_FILE).write_text(json.dumps(dict(schemaVersion=1,quotes=quotes),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    return quotes
 
 def build_board(root=ROOT, now=None):
     now=now or datetime.now(timezone.utc)
@@ -312,10 +340,7 @@ def record_daily_board(payload, root=ROOT):
 def write_board(output=None, record=True):
     output=output or ROOT/'public/fair-odds-lab/daily-board.json'
     now=datetime.now(timezone.utc)
-    # The persisted file stays what its name says. Other bookmakers are read from the live comparison each run.
-    quotes=[q for q in latest_bookmaker_quotes(ROOT,now) if norm(q.get('bookmaker'))=='bet365']
-    (ROOT/'data/goalscorer/bet365-latest-quotes.json').write_text(
-        json.dumps(dict(schemaVersion=1,quotes=quotes),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
+    hold_quotes(ROOT,now)
     payload=build_board(now=now)
     if record: record_daily_board(payload)
     output.parent.mkdir(parents=True,exist_ok=True)
