@@ -180,23 +180,63 @@ class Positions(unittest.TestCase):
 
 
 class Board(unittest.TestCase):
-    def test_the_live_board_builder_shows_these_prices(self):
-        fx = fixture()
+    """The public board's source: the old forecast file, or the new model's file once the board is switched."""
+
+    def old_rows(self, fx):
         rows, _ = price(fx)
+        return [dict(row, probability=0.5, model_version="old_model") for row in rows]
+
+    def build(self, fx, old=None, new=None, switched=False):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             league = root / "data/goalscorer/epl"
             league.mkdir(parents=True)
             (root / "data/goalscorer/epl-confirmed-lineups.json").write_text(json.dumps({"fixtures": [fx]}))
-            (league / "fair-odds-player-forecasts.json").write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": rows}))
+            if old is not None:
+                (league / "fair-odds-player-forecasts.json").write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": old}))
+            if new is not None:
+                (league / B.PREVIEW_FILE).write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": new}))
+            if switched:
+                (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
             board = BOARD.build_board(root, NOW)
         match = next(f for f in board["fixtures"] if f["league"] == "epl")
-        striker = next(p for p in match["teams"][0]["players"] if p["name"] == "H Player10")
-        keeper = next(p for p in match["teams"][0]["players"] if p["name"] == "H Player0")
+        return {p["name"]: p for team in match["teams"] for p in team["players"]}
+
+    def test_the_live_board_builder_shows_these_prices(self):
+        fx = fixture()
+        rows, _ = price(fx)
+        players = self.build(fx, old=rows)
+        striker, keeper = players["H Player10"], players["H Player0"]
         self.assertEqual(striker["modelVersion"], B.MODEL_VERSION)
         self.assertEqual(striker["pricingStatus"], "available")
         self.assertAlmostEqual(striker["fairOdds"], round(1 / next(r for r in rows if r["player_name"] == "H Player10")["probability"], 2))
         self.assertEqual(keeper["pricingStatus"], "goalkeeper_unpriced")
+
+    def test_a_switched_board_shows_the_new_models_prices(self):
+        fx = fixture()
+        new, _ = price(fx)
+        players = self.build(fx, old=self.old_rows(fx), new=new, switched=True)
+        self.assertEqual({p["modelVersion"] for p in players.values() if p["modelProbability"]}, {B.MODEL_VERSION})
+        self.assertNotEqual(players["H Player10"]["fairOdds"], 2.0)
+
+    def test_until_the_board_is_switched_the_new_file_is_ignored(self):
+        fx = fixture()
+        new, _ = price(fx)
+        players = self.build(fx, old=self.old_rows(fx), new=new, switched=False)
+        self.assertEqual({p["modelVersion"] for p in players.values() if p["modelProbability"]}, {"old_model"})
+
+    def test_a_fixture_the_new_model_has_not_priced_keeps_the_old_price(self):
+        fx = fixture()
+        players = self.build(fx, old=self.old_rows(fx), new=[], switched=True)
+        self.assertEqual(players["H Player10"]["modelVersion"], "old_model")
+
+    def test_a_fixture_priced_by_the_new_model_never_mixes_in_old_prices(self):
+        fx = fixture()
+        new, _ = price(fx)
+        new = [row for row in new if row["player_name"] != "H Player10"]          # the new model has no price for him
+        players = self.build(fx, old=self.old_rows(fx), new=new, switched=True)
+        self.assertIsNone(players["H Player10"]["modelProbability"])
+        self.assertEqual(players["H Player9"]["modelVersion"], B.MODEL_VERSION)
 
 
 if __name__ == "__main__":
