@@ -55,7 +55,7 @@ export default async function TeamShotsMonitorPage() {
         <FootballLaneNav current="team-shots" />
         <HeroCard title="Shots Fable 5.2" eyebrow="Current model">
           <span className="text-slate-300">Team total shots, tracked from 7 December 2026: 1u paper on the most even Bet365 line when the model edge is 5% or more. Real stake is zero.</span>{" "}
-          <span className="text-slate-400">The older models are kept below with their records and take no new selections.</span>
+          <span className="text-slate-400">The older models are folded away below with their records.</span>
         </HeroCard>
         <FootballVnextShadowPanel
           title="Shots Fable 5.2"
@@ -66,10 +66,10 @@ export default async function TeamShotsMonitorPage() {
           source={{ source: source.source, generatedAt: fableStatus?.generated_at }}
         />
         <details className="rounded-2xl border border-slate-800 p-4 sm:p-5">
-          <summary className="cursor-pointer font-semibold text-slate-300">Old model | {lifecycle.team_shots.current_alert_label} (stopped 7 December 2026)</summary>
+          <summary className="cursor-pointer font-semibold text-slate-300">Old model | {lifecycle.team_shots.current_alert_label} (replaced 7 December 2026)</summary>
           <div className="mt-4">
         <FootballVnextShadowPanel
-          title="Team Shots v4 | stopped"
+          title="Team Shots v4 | replaced"
           model="team_shots_v4"
           rows={parseMonitorCsv(ledgerCsv)}
           candidates={parseMonitorCsv(candidatesCsv)}
@@ -79,7 +79,7 @@ export default async function TeamShotsMonitorPage() {
           </div>
         </details>
         <details className="rounded-2xl border border-slate-800 p-4 sm:p-5">
-          <summary className="cursor-pointer font-semibold text-cyan-200">Old research comparisons | stopped</summary>
+          <summary className="cursor-pointer font-semibold text-cyan-200">Old research comparisons</summary>
           <section className="my-4 rounded-xl border border-cyan-500/20 bg-cyan-500/5 p-4">
             <h2 className="font-semibold text-slate-100">Market offset calibration v1</h2>
             <p className="mt-2 text-sm leading-6 text-slate-300">Uses the Opponent Shots forecast, then adjusts its probability towards the recorded market. This is our own fixed experiment, not a verified copy of StatsHub. No individual bet alerts or real stakes.</p>

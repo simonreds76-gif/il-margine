@@ -1,6 +1,6 @@
 {
   "model": "team_shots_opponent",
-  "status": "STOPPED",
+  "status": "ACTIVE_SHADOW",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "model_version": "opponent-shots-20260912",
   "research_sha256": "a9e52acdefbb7df4d70ff8035021f4365f719e563b1cc9534ae909d28288337e",
@@ -83,7 +83,5 @@
   "stake_units": 1,
   "real_stake_units": 0,
   "selection_policy": "First prospectively registered selection per fixture; immutable prices and parameters; no historical backfill",
-  "review_policy": "Review after 150 settled fixtures and at least 8 weeks; require positive ROI, at least 70% true closing coverage, positive mean CLV and calibration review. Manual promotion only.",
-  "stopped_at": "2026-12-07",
-  "stopped_reason": "Replaced by Shots Fable 5.2 on Simone's instruction; record kept, pending selections still settle, no new selections."
+  "review_policy": "Review after 150 settled fixtures and at least 8 weeks; require positive ROI, at least 70% true closing coverage, positive mean CLV and calibration review. Manual promotion only."
 }

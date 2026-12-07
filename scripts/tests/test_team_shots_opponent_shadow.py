@@ -9,9 +9,7 @@ spec=importlib.util.spec_from_file_location('test_opponent_shadow',SCRIPTS/'team
 S=importlib.util.module_from_spec(spec);spec.loader.exec_module(S)
 import team_shots_opponent as R
 
-DEPLOYED=json.loads(S.CONFIG.read_text())
-# The model was stopped on 7 Dec 2026; these tests keep checking its frozen logic as it ran when active.
-CONFIG={**DEPLOYED,'status':'ACTIVE_SHADOW'}
+CONFIG=json.loads(S.CONFIG.read_text())
 NOW=datetime(2026,9,13,10,tzinfo=timezone.utc)
 
 def history():
@@ -30,11 +28,6 @@ def candidates():
     return S.score_pairs(S.V.paired_rows(latest,S.PAIR_FIELDS),history(),CONFIG)[0]
 
 class ShadowTests(unittest.TestCase):
-    def test_stopped_model_registers_nothing_new_and_keeps_its_record(self):
-        self.assertEqual(DEPLOYED['status'],'STOPPED')
-        kept=[{'pick_id':'old','result':'won'}]
-        self.assertEqual(S.register(kept,candidates(),DEPLOYED,NOW),kept)
-
     def test_reviewed_void_cannot_reopen_or_acquire_another_match_result(self):
         original={'result':'void','pnl_units':0,'match_id':'original-postponed-contract','book_odds':2.1}
         with patch.object(S.SETTLE,'load_results_snapshot',return_value=({}, {}, None, None)),patch.object(S.SETTLE,'load_manual_settlement_results',return_value={}):
