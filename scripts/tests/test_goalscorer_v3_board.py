@@ -178,6 +178,13 @@ class Positions(unittest.TestCase):
         rows = self.price(sheet(home_pos={10: 84}, home_names={10: "Brand New Striker"}, home_ids={10: "p_new"}), fx)
         self.assertEqual((rows["Brand New Striker"]["role"], rows["Brand New Striker"]["position_basis"]), ("AM", "team_sheet"))
 
+    def test_a_team_sheet_id_we_have_never_seen_does_not_cost_a_player_his_history(self):
+        """If the sheet's ids were ever in another form, the name still finds the player; the sheet still gives the position."""
+        ids = {i: f"other-{i}" for i in range(11)}
+        rows = self.price(sheet(home_pos={5: 104}, home_ids=ids))
+        self.assertEqual((rows["H Player5"]["source_player_id"], rows["H Player5"]["role"], rows["H Player5"]["position_basis"]), ("H5", "ST", "team_sheet"))
+        self.assertFalse(rows["H Player10"]["limited_data"])
+
 
 class Board(unittest.TestCase):
     """The public board's source: the old forecast file, or the new model's file once the board is switched."""

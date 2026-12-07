@@ -42,13 +42,23 @@ def default_get():
     return get
 
 
+def _pid(player):
+    """A player's id: `player_id` in the live sheet, `id` in the saved season files."""
+    return player.get("player_id") or player.get("id")
+
+
+def _spot(player):
+    """A starter's position id: `position_id` in the live sheet, `pos` in the saved season files."""
+    return player.get("position_id") if player.get("position_id") is not None else player.get("pos")
+
+
 def _side(squad, club):
-    starters = [dict(id=player.get("id"), name=player.get("name"), pos=player.get("pos")) for player in squad.get("starters") or []]
+    starters = [dict(id=_pid(player), name=player.get("name"), pos=_spot(player)) for player in squad.get("starters") or []]
     if len(starters) != 11 or not all(player["id"] and player["name"] for player in starters):
         return None
     return dict(team_id=(club or {}).get("id"), name=(club or {}).get("name"), confirmed=squad.get("confirmed") is True,
                 type=squad.get("lineup_type") or squad.get("type"), formation=squad.get("formation"), starters=starters,
-                subs=[dict(id=player.get("id"), name=player.get("name")) for player in squad.get("subs") or [] if player.get("id")])
+                subs=[dict(id=_pid(player), name=player.get("name")) for player in squad.get("subs") or [] if _pid(player)])
 
 
 def _due(saved, kickoff, now):
@@ -64,7 +74,7 @@ def _due(saved, kickoff, now):
 def _shape(squad):
     """Counts and field names of one side's sheet; never the values."""
     starters = squad.get("starters") or []
-    usable = sum(1 for player in starters if isinstance(player, dict) and player.get("id") and player.get("name"))
+    usable = sum(1 for player in starters if isinstance(player, dict) and _pid(player) and player.get("name"))
     text = f"{len(starters)} starters, {usable} with id and name"
     if usable != 11 and starters and isinstance(starters[0], dict):
         text += ", fields " + ",".join(sorted(starters[0]))
