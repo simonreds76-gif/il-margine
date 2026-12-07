@@ -70,5 +70,43 @@ class Names(unittest.TestCase):
         self.assertEqual(goals[("epl", "H", "A")][2], "2026-12-07")
 
 
+class LiveLines(unittest.TestCase):
+    NAMES = {"epl": {"H": "Home Town", "A": "Away United"}}
+
+    def row(self, market, side, price, book="Bet365", captured="2026-12-12T09:40:00Z", line="", home="Home Town FC"):
+        return {"captured_at": captured, "kickoff_at": "2026-12-12T15:00:00Z", "bookmaker": book, "competition": "Premier League",
+                "home_team": home, "away_team": "Away United", "market": market, "line": line, "side": side, "odds_decimal": str(price)}
+
+    def book(self, book="Bet365", captured="2026-12-12T09:40:00Z", home=1.5):
+        return [self.row("MATCH_ODDS", "home", home, book, captured), self.row("MATCH_ODDS", "draw", 4.5, book, captured), self.row("MATCH_ODDS", "away", 6.5, book, captured),
+                self.row("MATCH_GOALS", "over", 1.8, book, captured, "2.5"), self.row("MATCH_GOALS", "under", 2.0, book, captured, "2.5"),
+                self.row("MATCH_GOALS", "over", 1.3, book, captured, "1.5"), self.row("MATCH_GOALS", "under", 3.4, book, captured, "1.5")]
+
+    def test_latest_capture_before_now_gives_each_sides_goals(self):
+        import datetime as dt
+        now = dt.datetime(2026, 12, 12, 10, 0, tzinfo=dt.timezone.utc)
+        rows = self.book(captured="2026-12-12T07:40:00Z", home=1.9) + self.book(captured="2026-12-12T09:40:00Z", home=1.5) + self.book(captured="2026-12-12T11:00:00Z", home=3.0)
+        goals = S.live_goals(rows, self.NAMES, now)
+        home, away, when = goals[("epl", "H", "A")]
+        want = S.expected_goals(1.5, 4.5, 6.5, 1.8, 2.0)
+        self.assertAlmostEqual(home, want[0], places=6); self.assertAlmostEqual(away, want[1], places=6)
+        self.assertEqual(when, "2026-12-12T09:40")
+
+    def test_bet365_is_preferred_and_another_book_fills_in(self):
+        import datetime as dt
+        now = dt.datetime(2026, 12, 12, 10, 0, tzinfo=dt.timezone.utc)
+        both = S.live_goals(self.book("Paddy Power", home=1.9) + self.book("Bet365", home=1.5), self.NAMES, now)
+        self.assertAlmostEqual(both[("epl", "H", "A")][0], S.expected_goals(1.5, 4.5, 6.5, 1.8, 2.0)[0], places=6)
+        only = S.live_goals(self.book("Paddy Power", home=1.9), self.NAMES, now)
+        self.assertAlmostEqual(only[("epl", "H", "A")][0], S.expected_goals(1.9, 4.5, 6.5, 1.8, 2.0)[0], places=6)
+
+    def test_no_goals_line_or_no_result_price_means_no_live_line(self):
+        import datetime as dt
+        now = dt.datetime(2026, 12, 12, 10, 0, tzinfo=dt.timezone.utc)
+        self.assertEqual(S.live_goals([r for r in self.book() if r["market"] == "MATCH_ODDS"], self.NAMES, now), {})
+        self.assertEqual(S.live_goals([r for r in self.book() if r["line"] != "2.5"], self.NAMES, now), {})
+        self.assertEqual(S.live_goals(self.book(captured="2026-12-12T15:30:00Z"), self.NAMES, now.replace(hour=16)), {})   # in play
+
+
 if __name__ == "__main__":
     unittest.main()

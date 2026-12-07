@@ -16,6 +16,7 @@ import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
@@ -39,14 +40,15 @@ LINE_NAMES = FORM / "shots-fable-line-names.json"
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "shots-fable-new-signals.json"
 HISTORY = ROOT / "data/goalscorer/pitchapi"
+MATCH_ODDS, MATCH_GOALS = FORM / "football-1x2-odds-history.csv", FORM / "football-goals-odds-history.csv"
 
 
 def main_lines(pairs):
-    """One contract per team and match: the two-way line whose prices are closest together."""
+    """One contract per team, match and bookmaker: that bookmaker's two-way line whose prices are closest together."""
     best = {}
     for pair in pairs:
         over, under = pair["over"], pair["under"]
-        scope = (over["league_slug"], over["home_team"], over["away_team"], over["team"])
+        scope = (over["league_slug"], over["home_team"], over["away_team"], over["team"], (over.get("bookmaker") or "").strip())
         gap = abs(over["odds"] - under["odds"])
         if scope not in best or gap < best[scope][0]:
             best[scope] = (gap, pair)
@@ -145,9 +147,10 @@ def telegram(text):
 
 
 def signal_text(row, name):
+    kickoff = PUB.parse_dt(row["kickoff_utc"]).astimezone(ZoneInfo("Europe/London"))
     return (f"{name} | {row['match']}\n{row['selection']} @ {float(row['book_odds']):.2f} ({row['bookmaker']})\n"
             f"Model {float(row['model_mean']):.1f} shots, fair {float(row['model_fair_odds']):.2f}, edge {float(row['edge']) * 100:+.1f}%\n"
-            f"1u paper, kick-off {row['kickoff_utc'][:16].replace('T', ' ')} UTC")
+            f"1u paper, kick-off {kickoff.day} {kickoff:%b %H:%M} UK time")
 
 
 def notify():
@@ -198,8 +201,13 @@ def main():
     if pairs:
         try:
             goals, line_names = expected_goals_for_fixtures(leagues, matches)
-        except Exception as problem:  # the public file being away must not stop settlement
-            lines_note = f" Match odds file unavailable ({type(problem).__name__}); no new selections this run."
+        except Exception as problem:  # the public file being away must not stop the run
+            lines_note = f" Public match-odds file unavailable ({type(problem).__name__})."
+        # The scans' own fresh prices come first; the public file only fills fixtures they do not cover yet.
+        saved = [row for path in (MATCH_ODDS, MATCH_GOALS) if path.exists() for row in PUB.load_csv(path)]
+        live = MODEL.live_goals(saved, {league: walk.names for league, walk in leagues.items()}, now)
+        lines_note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(goals) - set(live))} from the public file."
+        goals = {**goals, **live}
     candidates, skipped = score_pairs(pairs, leagues, goals, config)
     rejected.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)

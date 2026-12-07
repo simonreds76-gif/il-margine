@@ -49,6 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT_DIR = ROOT / "data" / "team-shots" / "inbox"
 RUN_STATUS_PATH = ROOT / "data" / "team-shots" / "team-shots-scrape-last-run.json"
 DEFAULT_MATCH_ODDS_HISTORY = ROOT / "data" / "football-form" / "football-1x2-odds-history.csv"
+DEFAULT_MATCH_GOALS_HISTORY = ROOT / "data" / "football-form" / "football-goals-odds-history.csv"
 DEFAULT_MATCH_SHOTS_HISTORY = ROOT / "data" / "team-shots" / "match-shots-odds-history.csv"
 DEFAULT_BET365_CORNERS_HISTORY = ROOT / "data" / "corners-ou" / "bet365-corners-odds-history.csv"
 BASE_URL_ODDS_API = "https://api.odds-api.io/v3"
@@ -771,6 +772,7 @@ def main() -> None:
         help="Append the raw market inventory returned by the existing odds call (no extra API request).",
     )
     parser.add_argument("--match-odds-history", type=Path, default=DEFAULT_MATCH_ODDS_HISTORY)
+    parser.add_argument("--match-goals-history", type=Path, default=DEFAULT_MATCH_GOALS_HISTORY)
     parser.add_argument("--match-shots-history", type=Path, default=DEFAULT_MATCH_SHOTS_HISTORY)
     parser.add_argument("--bet365-corners-history", type=Path, default=DEFAULT_BET365_CORNERS_HISTORY)
     parser.add_argument("--days-ahead", type=int, default=3)
@@ -911,6 +913,7 @@ def main() -> None:
         if not args.dry_run:
             control_outputs = (
                 ("MATCH_ODDS", args.match_odds_history),
+                ("MATCH_GOALS", args.match_goals_history),
                 ("MATCH_SHOTS", args.match_shots_history),
                 ("MATCH_CORNERS", args.bet365_corners_history),
                 ("MATCH_CORNERS_ALT", args.bet365_corners_history),

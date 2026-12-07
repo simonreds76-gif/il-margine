@@ -250,6 +250,9 @@ def build_control_odds_rows(
                     output_market = "MATCH_CORNERS"
                 elif normalized == "alternative corners":
                     output_market = "MATCH_CORNERS_ALT"
+                elif normalized in {"totals", "total goals", "match goals", "goals over under"}:
+                    # Full-match goals over/under: with the result prices it gives each side's expected goals.
+                    output_market = "MATCH_GOALS"
                 else:
                     continue
                 for line, side, price in _line_price_rows(market):
