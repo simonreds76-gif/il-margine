@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T21:24:31Z",
+  "generated_at": "2026-12-07T22:24:31Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 6,
+    "missing_player_history": 0,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 0,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 0,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -35,209 +35,6 @@
     "not_in_squad_rows": 0,
     "avg_ev": 0.0
   },
-  "fixtures": [
-    {
-      "match_date": "2026-12-07",
-      "home_team": "Fiorentina",
-      "away_team": "Cagliari",
-      "league": "serie-a",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "David De Gea",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Álex Jiménez",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Radu Drăguşin",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Luca Ranieri",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Víctor Valdepeñas",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Cher Ndour",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Christ Inao Oulaï",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Marco Brescianini",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Franco Mastantuono",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Mateo Pellegrino",
-          "status": "plausible",
-          "known_team_keys": [
-            "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pedro Gonçalves",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Elia Caprile",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Zé Pedro",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Alessandro Deiola",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Rodríguez",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Adam Obert",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Harry Winks",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Alessandro Romano",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jacopo Fazzini",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Michel Adopo",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Daniel Maldini",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Paul Mendy",
-          "status": "plausible",
-          "known_team_keys": [
-            "cagliari"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    }
-  ],
+  "fixtures": [],
   "rows": []
 }
