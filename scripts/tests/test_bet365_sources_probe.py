@@ -43,6 +43,8 @@ class Probe(unittest.TestCase):
         fixtures = [{"fixture_id": 1, "status": "scheduled", "kickoff": "2026-11-22T20:00:00Z"}, {"fixture_id": 2, "status": "scheduled", "kickoff": "2026-12-12T15:00:00Z"}]
         self.assertEqual(probe.next_fixture(fixtures, "2026-12-07T22:40:00Z")["fixture_id"], 2)
         self.assertIsNone(probe.next_fixture(fixtures[:1], "2026-12-07T22:40:00Z"))
+        unknown = [{"fixture_id": 3, "status": "unknown", "kickoff": "2026-12-08T20:00:00Z"}, {"fixture_id": 4, "status": "finished", "kickoff": "2026-12-09T20:00:00Z"}]
+        self.assertEqual(probe.next_fixture(unknown, "2026-12-07T22:40:00Z")["fixture_id"], 3)
 
 
     def test_a_named_competition_replaces_the_default_leagues(self):

@@ -47,7 +47,7 @@ def flat_odds_rows(rows):
 
 def next_fixture(fixtures, now):
     """The earliest fixture that is still to be played."""
-    ahead = [f for f in fixtures or [] if f.get("status") == "scheduled" and str(f.get("kickoff") or "") > now]
+    ahead = [f for f in fixtures or [] if f.get("status") in ("scheduled", "unknown") and str(f.get("kickoff") or "") > now]
     return min(ahead, key=lambda f: f["kickoff"]) if ahead else None
 
 
@@ -103,7 +103,11 @@ def oddsdirect(key):
     for competition in wanted[:12]:
         if not competition.get("fixtures"):
             continue
-        fixtures, _ = _get(http, f"{ODDSDIRECT}/football/fixtures", params={"competition_id": competition["id"], "limit": 100, "status": "scheduled"})
+        fixtures, _ = _get(http, f"{ODDSDIRECT}/football/fixtures", params={"competition_id": competition["id"], "limit": 100, **({} if os.environ.get("COMPETITION") else {"status": "scheduled"})})
+        statuses = {}
+        for row in (fixtures or {}).get("data") or []:
+            statuses[row.get("status")] = statuses.get(row.get("status"), 0) + 1
+        print(f"OddsDirect fixtures listed for {competition.get('name')}: {statuses}; more pages: {bool(((fixtures or {}).get('meta') or {}).get('next_cursor'))}")
         fixture = next_fixture((fixtures or {}).get("data"), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         if not fixture:
             continue
@@ -124,8 +128,6 @@ def oddsdirect(key):
         print("OddsDirect prices by market type: " + ", ".join(f"{kind} {count}" for kind, count in sorted(kinds.items())))
         for line in prop_lines(flat):
             print(f"OddsDirect PROPS {line}")
-        for path in ("markets", "history"):
-            _get(http, f"{ODDSDIRECT}/football/fixtures/{fixture['fixture_id']}/{path}", params={"limit": 5} if path == "history" else None)
         return
     print("OddsDirect: no upcoming top-league match found")
 
