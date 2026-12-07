@@ -353,6 +353,7 @@ jobs:
           # broad football-form CSV ignore rule predates this evidence file.
           for evidence in \
             data/football-form/football-1x2-odds-history.csv \
+            data/football-form/football-goals-odds-history.csv \
             data/team-shots/match-shots-odds-history.csv \
             data/corners-ou/bet365-corners-odds-history.csv; do
             if [[ -f "$evidence" ]]; then
