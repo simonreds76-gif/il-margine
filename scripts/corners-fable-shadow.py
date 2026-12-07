@@ -62,7 +62,7 @@ def save_season(root, league, label, rows):
     path = season_path(root, league, label)
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=HISTORY_FIELDS, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         writer.writerows(row for row in rows if row.get("HomeTeam") and row.get("Date"))
 
