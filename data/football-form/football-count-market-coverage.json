@@ -7,18 +7,16 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 12,
-      "paired_price_events": 5,
+      "events": 7,
+      "paired_price_events": 0,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals"
       ],
-      "rows": 12,
-      "status": "PAIRED_PRICES_OBSERVED"
+      "rows": 7,
+      "status": "MARKET_NAME_ONLY"
     },
     "match_fouls_total": {
       "bookmakers": [],
@@ -47,17 +45,15 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 14,
+      "events": 9,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player To Be Fouled"
       ],
-      "rows": 14,
+      "rows": 9,
       "status": "MARKET_NAME_ONLY"
     },
     "player_fouls_committed": {
@@ -67,17 +63,15 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 15,
+      "events": 9,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player Fouls"
       ],
-      "rows": 15,
+      "rows": 9,
       "status": "MARKET_NAME_ONLY"
     },
     "team_cards_total": {
@@ -87,19 +81,17 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
-        "La Liga",
-        "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 12,
-      "paired_price_events": 5,
+      "events": 7,
+      "paired_price_events": 0,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals Away",
         "Bookings Totals Home"
       ],
-      "rows": 24,
-      "status": "PAIRED_PRICES_OBSERVED"
+      "rows": 14,
+      "status": "MARKET_NAME_ONLY"
     },
     "team_fouls_total": {
       "bookmakers": [],
@@ -112,7 +104,7 @@
       "status": "NOT_OBSERVED"
     }
   },
-  "generated_at": "2026-12-06T17:15:30Z",
+  "generated_at": "2026-12-07T22:00:08Z",
   "policy": {
     "definition_gate": "Bookmaker settlement definitions must be reconciled against the result source before ROI is scored.",
     "live_staking": "BLOCKED",

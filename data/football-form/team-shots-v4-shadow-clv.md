@@ -1,24 +1,24 @@
 # Team-Shots CLV Monitor: `team_shots_v4`
 
-Generated: 2026-12-06T17:16:23Z
+Generated: 2026-12-07T22:00:31Z
 Picks input: `data/football-form/team-shots-v4-shadow-signals.csv`
 Odds input: `data/team-shots/team-shots-odds-history.csv`
 
 ## Summary
 
-- Picks: 95
-- Active published picks: 95
+- Picks: 96
+- Active published picks: 96
 - Settled: 77
-- Open/pending: 18
+- Open/pending: 19
 - Settled PnL: -13.86u
-- Picks with close: 95
-- True-close coverage (<=120m): 26/92 (28.3%)
-- Average true-close CLV: +1.84% (n=26)
+- Picks with close: 96
+- True-close coverage (<=120m): 29/96 (30.2%)
+- Average true-close CLV: +1.14% (n=29)
 - Running mean bias (actual - model): +2.340 shots (n=77)
-- Active side mix: Over 36 / Under 59
+- Active side mix: Over 36 / Under 60
 - Registered Over vig allocation: 85.6% (descriptive refits must not alter the lock)
 - Hard-guard blocked: 0
-- Average published-to-close CLV: +0.40%
+- Average published-to-close CLV: +0.50%
 - Allowed-league config valid: yes
 - Allowed leagues: `bundesliga, epl, la-liga, ligue-1, serie-a`
 - Config error: `-`
@@ -28,7 +28,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Over | 36 | 24 | 12 | 12-12-0 | +0.77u | +3.20% | +0.00% (n=24) |
-| Under | 59 | 53 | 6 | 21-32-0 | -14.63u | -27.60% | +0.23% (n=53) |
+| Under | 60 | 53 | 7 | 21-32-0 | -14.63u | -27.60% | +0.23% (n=53) |
 
 ## Active League Breakdown
 
@@ -36,7 +36,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 |---|---:|---:|---:|---:|---:|---:|---:|
 | bundesliga | 7 | 5 | 2 | 3-2-0 | +0.64u | +12.84% | +0.23% (n=5) |
 | epl | 22 | 17 | 5 | 7-10-0 | -3.05u | -17.92% | +0.07% (n=17) |
-| la-liga | 28 | 26 | 2 | 9-17-0 | -8.76u | -33.71% | -0.15% (n=26) |
+| la-liga | 29 | 26 | 3 | 9-17-0 | -8.76u | -33.71% | -0.15% (n=26) |
 | ligue-1 | 13 | 10 | 3 | 5-5-0 | -0.19u | -1.90% | -0.39% (n=10) |
 | serie-a | 25 | 19 | 6 | 9-10-0 | -2.50u | -13.17% | +0.94% (n=19) |
 
@@ -51,7 +51,7 @@ Odds input: `data/team-shots/team-shots-odds-history.csv`
 | Over / serie-a | 9 | 4 | 5 | 2-2-0 | -0.30u | -7.58% | +2.76% (n=4) |
 | Under / bundesliga | 2 | 2 | 0 | 2-0-0 | +1.74u | +87.10% | +3.03% (n=2) |
 | Under / epl | 13 | 10 | 3 | 3-7-0 | -4.57u | -45.67% | +0.18% (n=10) |
-| Under / la-liga | 22 | 21 | 1 | 7-14-0 | -8.16u | -38.88% | +0.07% (n=21) |
+| Under / la-liga | 23 | 21 | 2 | 7-14-0 | -8.16u | -38.88% | +0.07% (n=21) |
 | Under / ligue-1 | 6 | 5 | 1 | 2-3-0 | -1.44u | -28.80% | -0.79% (n=5) |
 | Under / serie-a | 16 | 15 | 1 | 7-8-0 | -2.20u | -14.66% | +0.46% (n=15) |
 
