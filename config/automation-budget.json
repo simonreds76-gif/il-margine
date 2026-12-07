@@ -133,14 +133,15 @@
       "database_mode": "none",
       "db_reads_max_per_run": 0,
       "db_writes_max_per_run": 0,
+      "outside_clock_scans": {
+        "note": "Near-kickoff scans follow the quarter-hourly clock started from outside GitHub (workflow_run), not a GitHub cron: the :45 tick of every second hour from 09:45 to 21:45 UTC.",
+        "runs_per_day": 7,
+        "request_caps": {"odds_api_io": 13}
+      },
       "schedules": [
         {
           "cron": "15 8 * * *",
           "request_caps": {"odds_api_io": 54, "api_football": 90}
-        },
-        {
-          "cron": "45 9-22 * * *",
-          "request_caps": {"odds_api_io": 13}
         }
       ]
     },
