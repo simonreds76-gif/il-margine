@@ -110,7 +110,13 @@ def main():
             return None
 
     for groups in [g.strip() for g in (os.environ.get("LIVE_GROUPS") or "").split(";") if g.strip()]:
-        for line in live_lines(get("/odds", sport="soccer", groups=groups, links="1", site="com")):
+        board = get("/odds", sport="soccer", groups=groups, links="1", site="com") or {}
+        matches = board.get("matches") or []
+        notes = {k: (v if isinstance(v, (str, int, float, bool)) or v is None else type(v).__name__) for k, v in board.items() if k != "matches"}
+        first = next((m for m in matches if any(str(m.get("league") or "").lower().startswith(name) for name in TOP)), {})
+        print(f"LIVE {groups}: {len(matches)} matches, {sum(len(m.get('quotes') or []) for m in matches)} prices; answer notes {json.dumps(notes)[:500]}")
+        print(f"LIVE {groups}: first top-league match {first.get('home')} v {first.get('away')} {first.get('kickoff') or first.get('start') or ''} group status {json.dumps(first.get('group_status'))[:300]}")
+        for line in live_lines(board):
             print(f"LIVE {groups}: {line}")
     for date in [d.strip() for d in (os.environ.get("DATES") or DEFAULT_DATES).split(",") if d.strip()]:
         results = get("/results", sport="soccer", date=date)
