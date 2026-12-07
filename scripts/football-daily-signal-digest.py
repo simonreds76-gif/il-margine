@@ -163,13 +163,10 @@ def goalkeeper_candidates(rows: list[dict[str, str]], target_day: str,
 
 def build_candidates(target_day: str) -> dict[str, list[dict[str, object]]]:
     from goalkeeper_alert_prices import load_sources
-    counts = read_csv(COUNTS_BOARD)
     now=datetime.now(timezone.utc)
+    # Team Shots v4 and Corners v3 were retired on 7 Dec 2026. Shots Fable 5.2 and Corners Fable 5.2 send
+    # each new selection themselves, so the digest carries goalkeeper saves only.
     return {
-        "TEAM SHOTS V4 | CURRENT ALERT MODEL": count_candidates(counts, target_day, "team_shots_v4",now=now,
-            tracked_rows=read_csv(ROOT/'data/football-form/team-shots-v4-shadow-signals.csv')),
-        "CORNERS V3": count_candidates(counts, target_day, "corners_v3",now=now,
-            tracked_rows=read_csv(ROOT/'data/football-form/corners-v3-shadow-signals.csv')),
         "GK SAVES V1": goalkeeper_candidates(read_csv(GK_BOARD), target_day, read_csv(GK_LEDGER),
                                             now=now, sources=load_sources(GK_BOARD.parent)),
     }
