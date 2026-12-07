@@ -31,5 +31,19 @@ class Probe(unittest.TestCase):
         self.assertEqual(probe.safe("https://x.test/match/1?tab=Shots&token=apify_api_SECRET&odds_format=decimal"), "https://x.test/match/1?tab=Shots&token=***&odds_format=decimal")
 
 
+    def test_flat_price_rows_are_grouped_by_market(self):
+        rows = [{"market": "Corners", "team": None, "period": "ft", "name": "Over", "line": 9.5, "player": None, "odds": 1.9},
+                {"market": "Corners", "team": None, "period": "ft", "name": "Under", "line": 9.5, "player": None, "odds": 1.9},
+                {"market": "Player Shots", "team": "Chelsea", "period": "ft", "name": "Over", "line": 2.5, "player": "Cole Palmer", "odds": 2.1}]
+        flat = probe.flat_odds_rows(rows)
+        self.assertEqual([(m["name"], len(m["selections"])) for m in flat], [("Corners", 2), ("Player Shots | Chelsea", 1)])
+        self.assertEqual(flat[1]["selections"][0]["label"], "Cole Palmer | Over | 2.5")
+
+    def test_only_a_match_still_to_be_played_is_chosen(self):
+        fixtures = [{"fixture_id": 1, "status": "scheduled", "kickoff": "2026-11-22T20:00:00Z"}, {"fixture_id": 2, "status": "scheduled", "kickoff": "2026-12-12T15:00:00Z"}]
+        self.assertEqual(probe.next_fixture(fixtures, "2026-12-07T22:40:00Z")["fixture_id"], 2)
+        self.assertIsNone(probe.next_fixture(fixtures[:1], "2026-12-07T22:40:00Z"))
+
+
 if __name__ == "__main__":
     unittest.main()
