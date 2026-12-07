@@ -55,10 +55,26 @@ def main_lines(pairs):
     return [pair for _, pair in best.values()]
 
 
-def score_pairs(pairs, leagues, goals, config):
-    """Both sides of each main line priced by the frozen model. Returns (candidate rows, reasons skipped)."""
+def best_prices(prices, config):
+    """Highest price for each team, match, line and side among the listed bookmakers, two-way or not."""
+    best = {}
+    for row in prices:
+        if (row.get("bookmaker") or "").strip() not in config["bookmakers"]:
+            continue
+        scope = tuple(str(row.get(field) or "") for field in ("league_slug", "home_team", "away_team", "team", "line_label")) + (str(row.get("side") or "").lower(),)
+        if scope not in best or row["odds"] > best[scope]["odds"]:
+            best[scope] = row
+    return best
+
+
+def score_pairs(pairs, leagues, goals, config, prices=()):
+    """Both sides of each main line priced by the frozen model. Returns (candidate rows, reasons skipped).
+
+    The line and the market's own probability come from a bookmaker quoting both sides. The price taken is the
+    highest on that line among all listed bookmakers in `prices`, so one quoting overs only still counts."""
     candidates, skipped = [], Counter()
     params = config["parameters"]
+    top = best_prices(prices, config)
     for pair in main_lines(pairs):
         over, under = pair["over"], pair["under"]
         slug = over["league_slug"]
@@ -90,6 +106,9 @@ def score_pairs(pairs, leagues, goals, config):
         market = (1 / over["odds"]) / (1 / over["odds"] + 1 / under["odds"])
         match_id = "|".join([over["kickoff"].date().isoformat(), slug, key(league.names[home]), key(league.names[away])])
         for bet, source, p, market_p in (("over", over, p_over, market), ("under", under, 1 - p_over, 1 - market)):
+            scope = tuple(str(source.get(field) or "") for field in ("league_slug", "home_team", "away_team", "team", "line_label")) + (bet,)
+            if scope in top and top[scope]["odds"] > source["odds"]:
+                source = top[scope]
             edge = p * source["odds"] - 1
             row = V.candidate_row(model=config["model"], source=source, team=source["team"], side=bet, probability=p, raw_probability=p,
                                   market_probability=market_p, edge=edge, matchday=0, team_neff=league.played(team),
@@ -97,7 +116,9 @@ def score_pairs(pairs, leagues, goals, config):
                                   status="eligible", blocked_reason="" if edge >= config["minimum_edge"] else "edge_below_5pct")
             row.update(model_input_version=config["model_version"], feature_asof=over["captured_at_dt"].date().isoformat(),
                        stake_units=config["stake_units"], real_stake_units=config["real_stake_units"], match_id=match_id,
-                       team_scope=match_id + "|" + key(league.names[team]))
+                       team_scope=match_id + "|" + key(league.names[team]),
+                       probability_reference_bookmaker=(over.get("bookmaker") or "").strip(),
+                       probability_reference_captured_at_utc=PUB.fmt_dt(over["captured_at_dt"]))
             row["pick_id"] = "|".join([config["model"], row["team_scope"], bet, str(line)])
             candidates.append(row)
     return candidates, skipped
@@ -208,7 +229,7 @@ def main():
         live = MODEL.live_goals(saved, {league: walk.names for league, walk in leagues.items()}, now)
         lines_note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(goals) - set(live))} from the public file."
         goals = {**goals, **live}
-    candidates, skipped = score_pairs(pairs, leagues, goals, config)
+    candidates, skipped = score_pairs(pairs, leagues, goals, config, latest)
     rejected.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     ledger, _, _ = OPP.track(ledger, odds, config)

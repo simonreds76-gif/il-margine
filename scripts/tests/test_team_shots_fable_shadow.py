@@ -81,6 +81,30 @@ class Tracker(unittest.TestCase):
         _, new = T.register([], rows, CONFIG, NOW)
         self.assertEqual([(r["bookmaker"], r["selection"], r["book_odds"]) for r in new], [("Kambi", "Home Town FC over 12.5", 1.95)])
 
+    def test_a_bookmaker_quoting_only_overs_can_still_be_the_best_price(self):
+        config = {**CONFIG, "bookmakers": ["Bet365", "Grosvenor"]}
+        two_way = pair("Home Town FC", 12.5, 1.9, 1.9)
+        overs_only = pair("Home Town FC", 12.5, 2.0, 9, "Grosvenor")["over"]
+        prices = [two_way["over"], two_way["under"], overs_only]
+        rows, _ = T.score_pairs([two_way], {"epl": league()}, GOALS, config, prices)
+        over = next(r for r in rows if r["side"] == "over")
+        under = next(r for r in rows if r["side"] == "under")
+        self.assertEqual((over["bookmaker"], float(over["book_odds"])), ("Grosvenor", 2.0))
+        self.assertAlmostEqual(float(over["edge"]), float(over["model_implied_prob"]) * 2.0 - 1, places=6)
+        self.assertAlmostEqual(float(over["market_fair_probability"]), 0.5, places=6)     # still from the two-way prices
+        self.assertEqual(over["probability_reference_bookmaker"], "Bet365")
+        self.assertEqual((under["bookmaker"], float(under["book_odds"])), ("Bet365", 1.9))
+
+    def test_a_one_sided_price_is_ignored_when_worse_or_on_another_line_or_bookmaker_not_listed(self):
+        config = {**CONFIG, "bookmakers": ["Bet365", "Grosvenor"]}
+        two_way = pair("Home Town FC", 12.5, 1.9, 1.9)
+        worse = pair("Home Town FC", 12.5, 1.8, 9, "Grosvenor")["over"]
+        other_line = pair("Home Town FC", 13.5, 2.4, 9, "Grosvenor")["over"]
+        unlisted = pair("Home Town FC", 12.5, 2.2, 9, "Somebook")["over"]
+        rows, _ = T.score_pairs([two_way], {"epl": league()}, GOALS, config, [worse, other_line, unlisted])
+        over = next(r for r in rows if r["side"] == "over")
+        self.assertEqual((over["bookmaker"], float(over["book_odds"]), over["line"]), ("Bet365", 1.9, "12.5"))
+
     def test_alert_shows_uk_time(self):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
         text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")
