@@ -11,7 +11,7 @@ class Probe(unittest.TestCase):
         grouped = {"main": [{"name": "Full Time Result", "selections": [{"name": "Home", "odds": 1.9}]}],
                    "player": [{"name": "Player Shots", "team": "Chelsea", "selections": [{"name": "Over", "line": 2.5, "player": "Cole Palmer", "odds": 2.1}]}]}
         flat = probe.flat_oddsdirect(grouped)
-        self.assertEqual([m["name"] for m in flat], ["Full Time Result", "Player Shots"])
+        self.assertEqual([m["name"] for m in flat], ["Full Time Result", "Player Shots | Chelsea"])   # a team market keeps its team in the name
         self.assertEqual(flat[1]["category"], "player")
         self.assertEqual(flat[1]["selections"][0], {"label": "Cole Palmer | Over | 2.5", "odds": 2.1})
 
