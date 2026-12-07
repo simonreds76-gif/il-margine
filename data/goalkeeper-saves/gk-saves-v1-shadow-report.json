@@ -5,11 +5,11 @@
     "blocked_lines": 0,
     "blocker_counts": {},
     "candidate_board_preserved": false,
-    "eligible_lines": 6,
-    "priced_lines": 78,
+    "eligible_lines": 1,
+    "priced_lines": 57,
     "provisional_lines": 0,
-    "signals_added": 1,
-    "value_ladder_lines": 17
+    "signals_added": 0,
+    "value_ladder_lines": 5
   },
   "evidence": {
     "clv": 0.045927,
@@ -203,21 +203,19 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "c8b2f664b8555b82bd27a8723ac2b2b16cf4868422c800e549f8008883f5eecc",
-      "839b1f455a62085f717c5f25112b9f3854cf47b858df8e19885805c4d12d9708",
-      "763a1fc2fec19166a785f6c1d696deba41b9eaa2d52da554a2d5caf8779fb582",
-      "e2fe9a8a0019291e33f7477b9073615e0c8abac513b222f9a2ea646cce5d5890"
+      "6e70bada239409d7196f5f67dedd149dab6e4bc1fea46d96047fc98a6ed2a16c",
+      "e712e94021c72f6c3d09c99a9f8c8097ebbcbb811295e465c1f625e6ffdb1099",
+      "81359b953495b3aad1607679f5ed46796550efc5a39aa40cf4baecf2a6071131"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-06T18:15:36.615491+00:00",
+    "checked_at": "2026-12-07T00:39:52.858550+00:00",
     "counts": {
-      "not_fresh_prematch": 18,
-      "offers_saved": 60
+      "offers_saved": 57
     },
-    "saved": 4,
+    "saved": 3,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-06T18:15:35Z",
+  "generated_at": "2026-12-07T00:39:51Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -255,11 +253,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-06T18:15:36.865618+00:00",
+    "generated_at": "2026-12-07T00:39:53.092018+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 60
+      "ineligible_contract_or_input": 57
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -269,12 +267,11 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 60,
-      "not_new_fresh_prematch": 18
+      "exact_identity_unavailable": 57
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-06T18:15:36.678835+00:00",
+    "generated_at": "2026-12-07T00:39:52.919621+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,

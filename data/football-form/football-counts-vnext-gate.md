@@ -1,6 +1,6 @@
 # Football Counts vNext Gate
 
-- Generated: 2026-12-06T18:16:05Z
+- Generated: 2026-12-07T00:40:22Z
 - This snapshot cannot promote or route bets.
 
 ## Team Shots v4
@@ -11,8 +11,8 @@
 - Before 30 October 2026: 9 settled, -3.33u, ROI -37.0% | 30 October 2026 to input repair: 20 settled, -10.61u, ROI -53.0% | Prospective repaired inputs: 34 settled, -0.24u, ROI -0.7%. Promotion evidence: repaired inputs only.
 - Prospective signals: 81 (63 settled / 18 pending)
 - Warm-up tracking: 14 (14 settled / 0 pending), +0.32u, ROI +2.3%
-- Latest scan: **ELIGIBLE_CANDIDATES_PRESENT**; 274 rows / 6 fixtures scored; 0 fixtures passed edge but were held only by the warm-up lock.
-- Blockers: {'better_fresh_price_available': 16, 'edge_below_3pct': 262, 'price_not_fresh_10m': 82, 'price_older_than_3h': 2}
+- Latest scan: **NO_EDGE_AFTER_UNLOCK**; 130 rows / 3 fixtures scored; 0 fixtures passed edge but were held only by the warm-up lock.
+- Blockers: {'better_fresh_price_available': 12, 'edge_below_3pct': 130}
 - P/L / ROI: -14.18u / -22.5%
 - True-close coverage: 13/63 (20.6%)
 - Mean true-close CLV: +1.12%
@@ -25,8 +25,8 @@
 - Promotion gate: **BLOCKED**
 - Prospective signals: 308 (262 settled / 46 pending)
 - Warm-up tracking: 36 (36 settled / 0 pending), -2.50u, ROI -7.0%
-- Latest scan: **ELIGIBLE_CANDIDATES_PRESENT**; 470 rows / 30 fixtures scored; 0 fixtures passed edge but were held only by the warm-up lock.
-- Blockers: {'better_fresh_price_available': 42, 'edge_below_3pct': 410, 'price_not_fresh_10m': 362, 'price_older_than_3h': 2}
+- Latest scan: **NO_EDGE_AFTER_UNLOCK**; 374 rows / 27 fixtures scored; 0 fixtures passed edge but were held only by the warm-up lock.
+- Blockers: {'better_fresh_price_available': 52, 'edge_below_3pct': 332, 'price_not_fresh_10m': 260, 'price_older_than_3h': 260}
 - P/L / ROI: -31.89u / -12.2%
 - True-close coverage: 73/262 (27.9%)
 - Mean true-close CLV: +0.88%
