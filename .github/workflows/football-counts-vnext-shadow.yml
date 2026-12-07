@@ -3,9 +3,14 @@ name: Football Counts vNext Shadow
 on:
   schedule:
     - cron: "15 8 * * *"
-    # Near-kickoff shadow capture. Detailed odds calls stay inside 90m and the
-    # process-wide request cap keeps the shared free plan within budget.
-    - cron: "45 9-22 * * *"
+  # Near-kickoff scans. GitHub delivered its hourly schedule only two or three
+  # times a day (7 Dec 2026: nothing between 00:38 and 17:00), so prices went
+  # stale before the models saw them. The scans now follow the quarter-hourly
+  # clock that is started from outside GitHub: the :45 tick of every second
+  # hour from 09:45 to 21:45 UTC, seven a day, about 13 odds requests each.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
     inputs:
       keeper_probe_only:
@@ -32,13 +37,24 @@ on:
 permissions:
   contents: write
 
-concurrency:
-  group: golden-with-speed-insights-branch-writes
-  cancel-in-progress: false
-
 jobs:
   shadow:
-    if: github.event.inputs.keeper_probe_only != 'true'
+    # Ticks this job ignores are skipped here, before the shared write lock,
+    # so they can never replace a queued run of another job.
+    if: >-
+      github.event.inputs.keeper_probe_only != 'true' &&
+      (github.event_name != 'workflow_run' ||
+       (github.ref == 'refs/heads/main' && github.event.workflow_run.event == 'workflow_dispatch' &&
+        (endsWith(github.event.workflow_run.display_title, 'T09:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T11:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T13:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T15:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T17:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T19:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T21:45:00Z'))))
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -167,7 +183,12 @@ jobs:
           TEAM_ARGS=(--all-leagues --bookmakers "Bet365,Kambi")
           CORNER_ARGS=()
           GK_ARGS=(--bookmakers "Bet365,Kambi")
-          if [[ "$EVENT_NAME" == "schedule" && "$SCHEDULE_EXPR" != "15 8 * * *" ]]; then
+          # A clock-driven scan is a near-kickoff scan, never the daily discovery run.
+          NEAR_KICKOFF=false
+          if [[ "$EVENT_NAME" == "workflow_run" || ( "$EVENT_NAME" == "schedule" && "$SCHEDULE_EXPR" != "15 8 * * *" ) ]]; then
+            NEAR_KICKOFF=true
+          fi
+          if [[ "$NEAR_KICKOFF" == "true" ]]; then
             TEAM_ARGS+=(--days-ahead 2 --kickoff-within-minutes 1440 --max-events-per-league 10 --max-odds-requests-per-league 1 --max-odds-api-http-requests 9)
             CORNER_ARGS+=(--bucket-hours 1 --kickoff-within-minutes 90)
             GK_ARGS+=(--days-ahead 2 --max-events 30 --kickoff-within-minutes 1440 --capture-mode close)
@@ -191,7 +212,7 @@ jobs:
             else
               echo "::warning::Odds-API key missing; GK Saves v1 capture skipped without affecting Team Shots."
             fi
-            if [[ "$EVENT_NAME" != "schedule" || "$SCHEDULE_EXPR" == "15 8 * * *" ]]; then
+            if [[ "$NEAR_KICKOFF" != "true" ]]; then
               python scripts/football-count-market-coverage.py
             fi
           else
@@ -386,6 +407,9 @@ jobs:
     # A data-quality shadow, independent of the price/model job succeeding.
     # Reuse the morning schedule; never run on hourly odds captures.
     needs: shadow
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     if: >-
       always() && !cancelled() &&
       (github.event.schedule == '15 8 * * *' || github.event_name == 'workflow_dispatch') &&
@@ -431,6 +455,9 @@ jobs:
 
   keeper-source-verification:
     if: github.event_name == 'workflow_dispatch' && github.event.inputs.keeper_probe_only == 'true'
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
