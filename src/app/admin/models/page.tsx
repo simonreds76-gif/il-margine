@@ -1,10 +1,8 @@
 import { monitorFamilies } from "@/lib/monitor-families";
 import MonitorFragment from "@/components/model-monitor/MonitorFragment";
-import GoalscorerModelCards from "@/components/model-monitor/GoalscorerModelCards";
 import { Suspense } from "react";
 import SkylineModelCards from "@/components/model-monitor/SkylineModelCards";
 import { redirect } from "next/navigation";
-import ShotsCalibrationPanel from "@/components/model-monitor/ShotsCalibrationPanel";
 import LineupPaperPanel from "./LineupPaperPanel";
 import MatchShapePanel from "@/components/model-monitor/MatchShapePanel";
 import BreakPointPaperPanel from "@/components/model-monitor/BreakPointPaperPanel";
@@ -26,7 +24,7 @@ function date(value: string | null) {
 }
 const recordLinks: Record<string,string> = {
  strict:'model=tennis&view=tennis-strict-archive', volume_200:'model=tennis&view=tennis-volume200-archive',challenger:'model=tennis&view=tennis-challenger-ml-v2-archive',spread_v1:'model=handicaps&view=tennis-spreadv1-archive',
- props:'model=props',gk:'model=saves',team_shots_v4:'model=shots',team_shots_opponent:'model=opponent',corners_v3:'model=corners',astra:'model=astra',tennis_astrissimo:'model=astrissimo',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
+ props:'model=props',gk:'model=saves',team_shots_fable:'model=shots',corners_fable:'model=corners',astra:'model=astra',tennis_astrissimo:'model=astrissimo',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
 };
 function ModelCard({r, now, history}: {r: ModelRow; now: number; history?: ProfitHistory}) {
   const age = snapshotAge(r.date, now);
@@ -52,10 +50,8 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
     shape: <MatchShapePanel value={data.matchShape} />,
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
     sisal: data.sisal5050 ? <Sisal5050Panel value={data.sisal5050} page={Number(params.sisalPage) || 1} /> : <p>Awaiting a Sisal report.</p>,
-    shots: <ShotsCalibrationPanel />,
     "lineup-paper": <Suspense fallback={<p>Loading the private lineup comparison…</p>}><LineupPaperPanel /></Suspense>,
     skyline: <><a href="/model-monitor/skyline" className="inline-flex min-h-11 items-center text-sm text-cyan-200">Open Skyline paper monitor →</a><Suspense fallback={<p>Loading Skyline records…</p>}><SkylineModelCards /></Suspense></>,
-    goals: <Suspense fallback={<p>Loading goalscorer records…</p>}><GoalscorerModelCards /></Suspense>,
   };
   return <main className="min-h-screen bg-[#0f1117] px-4 py-8 text-slate-100 sm:px-6"><div className="mx-auto max-w-6xl">
     <header className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-semibold uppercase tracking-widest text-emerald-300">Il Margine · Private</p><h1 className="mt-2 text-3xl font-bold">Model monitor</h1><p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-300">Every running model and active paper comparison in one place. Retired and paused experiments are not listed. Results stay separate; nothing here promotes a model or changes stakes.</p></div><nav aria-label="Monitor actions" className="flex flex-wrap gap-2"><a href="/admin/models/price-moves" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Tennis price moves</a><a href="/admin" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Back to Admin</a><a href="/admin/penalties" className="rounded-xl border border-slate-600 px-4 py-3 text-sm hover:bg-slate-800">Penalty reviews</a><a href="/admin/models" className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-200 hover:bg-emerald-400/20">Refresh records</a></nav></header>

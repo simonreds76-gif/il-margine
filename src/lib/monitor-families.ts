@@ -23,7 +23,7 @@ const catalogue = [
 ] as const;
 
 type FamilyId = typeof catalogue[number][0];
-const dedicatedPanels: FamilyId[] = ["shape", "breaks", "sisal", "shots", "lineup-paper", "skyline", "goals"];
+const dedicatedPanels: FamilyId[] = ["shape", "breaks", "sisal", "lineup-paper", "skyline"];
 
 function familyFor(row: ModelRow): FamilyId {
   const id = row.id;

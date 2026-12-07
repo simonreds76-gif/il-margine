@@ -27,8 +27,8 @@ export async function readAdminSignalFile(id: string | null):Promise<SavedView> 
       content, source: "Scheduled football snapshot", warning: goalkeeperCaptureWarning(capture) };
   }
   // Football records must follow their own scheduled collector, not the Windows tennis upload.
-  if (id && view && (view.file.startsWith("data/football-form/team-shots-") || cloudCorners.has(id))) {
-    const corners = id.startsWith("corners-");
+  if (id && view && (/^data\/football-form\/(team-shots-|shots-fable-|corners-fable-)/.test(view.file) || cloudCorners.has(id))) {
+    const corners = id.startsWith("corners-v");
     const [content, source] = await Promise.all([
       (corners ? readCornersLiveFile : readTeamShotsLiveFile)(view.file),
       (corners ? inspectCornersLiveSource : inspectTeamShotsLiveSource)(view.file),

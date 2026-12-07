@@ -1,10 +1,10 @@
 import "server-only";
 import { isAdminSession } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { readCornersLiveFile } from "@/lib/corners-live-files";
 import { propsBreakdowns, footballModel } from "@/lib/monitor-breakdowns";
 import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
 import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
+import { footballPaperModels, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
 
 /** Authenticated, read-only, compact hosted queries. Canonical football reader reused; no background refresh or model execution. */
@@ -17,17 +17,13 @@ export async function readAdminModels() {
       return error ? null : obj(data);
     } catch { return null; }
   };
-  const [tennis, football, gkLedger, gkReport, shotsLedger, countsRaw, cornersLedger, opponentRaw, opponentLedger, cornersRaw] = await Promise.all([
+  const [tennis, football, gkLedger, gkReport, countsRaw, ...paper] = await Promise.all([
     read("tennis_evidence_v1", 'generated_at:payload->>generated_at,sections:payload->sections,props_ledger:payload->admin_files->>"props-record",histories:payload->admin_profit_histories,active:payload->admin_active_models'),
-    read("corners_state", 'generated_at:payload->>generated_at,report:payload->files->"data/football-form/weekly-research-report.json",corners_ledger:payload->files->"data/football-form/corners-v3-shadow-clv.csv"'),
+    read("corners_state", 'generated_at:payload->>generated_at,report:payload->files->"data/football-form/weekly-research-report.json"'),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv").catch(() => null),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-report.json").catch(() => null),
-    readTeamShotsLiveFile("data/football-form/team-shots-v4-shadow-clv.csv").catch(() => null),
     readTeamShotsLiveFile("data/football-form/football-counts-vnext-gate.json").catch(() => null),
-    readCornersLiveFile("data/football-form/corners-v3-shadow-clv.csv").catch(() => null),
-    readTeamShotsLiveFile("data/football-form/team-shots-opponent-status.json").catch(() => null),
-    readTeamShotsLiveFile("data/football-form/team-shots-opponent-shadow.csv").catch(() => null),
-    readCornersLiveFile("data/football-form/football-counts-vnext-gate.json").catch(() => null),
+    ...footballPaperModels.flatMap(m => [readTeamShotsLiveFile(m.status).catch(() => null), readTeamShotsLiveFile(m.ledger).catch(() => null)]),
   ]);
   let report: unknown = null;
   try {
@@ -37,8 +33,8 @@ export async function readAdminModels() {
   let keeper: Record<string, unknown> = {};
   try { keeper = obj(JSON.parse(gkReport || "{}")); } catch { /* Keep existing summary on an unavailable source. */ }
   const parse = (raw: string | null) => { try { return obj(JSON.parse(raw || "{}")); } catch { return {}; } };
-  const counts = parse(countsRaw), opponent = parse(opponentRaw), corners = parse(cornersRaw);
-  const rows = modelRows(tennis?.sections, report).filter(r => !r.id.startsWith("props-"));
+  const counts = parse(countsRaw);
+  const rows = withoutRetired(modelRows(tennis?.sections, report)).filter(r => !r.id.startsWith("props-"));
   const gk = rows.find(r=>r.id==="gk"), evidence=obj(keeper.evidence);
   if (gk && typeof evidence.settled==="number" && typeof evidence.pnl_units==="number") {
     gk.settled=evidence.settled; gk.profit=evidence.pnl_units;
@@ -53,17 +49,14 @@ export async function readAdminModels() {
     histories[r.id]=compactHistory(obj(tennis?.histories)[r.id],r);
   }
   if (gk) histories.gk = reconciledHistory(gkLedger, "gk", gk);
-  for (const [id, name, raw, generated, ledger, note] of [
-    ["team_shots_v4", "Team Shots v4", obj(counts.team_shots_v4).prospective, counts.generated_at, shotsLedger, "Current Team Shots selection model; still collecting. Forward paper only, warm-up results excluded."],
-    ["corners_v3", "Corners v3", obj(corners.corners_v3).prospective, corners.generated_at, cornersLedger, "Current corners paper model. Warm-up results excluded. No approved replacement; v4 G0 failed its saved research evaluation."],
-    ["team_shots_opponent", "Opponent Shots", opponent.prospective, opponent.generated_at, opponentLedger, "Separate fixed Team Shots paper model; still collecting. Not discontinued and not a replacement for v4. Zero real stake."],
-  ] as const) {
-    const previous = rows.findIndex(r => r.id === id);
-    const fresh = footballModel(id, name, raw, generated, ledger, note);
-    // Never silently fall back to an older weekly headline while plotting a newer ledger.
-    if (previous >= 0) rows[previous] = fresh.row; else rows.push(fresh.row);
-    histories[id] = fresh.history;
-  }
+  footballPaperModels.forEach((m, i) => {
+    const statusRaw = paper[2 * i], ledger = paper[2 * i + 1];
+    if (!statusRaw) return; // A model that has not run yet has no card; never invent a zero record.
+    const status = parse(statusRaw);
+    const fresh = footballModel(m.id, m.name, status.prospective, status.generated_at, ledger, m.note);
+    rows.push(fresh.row);
+    histories[m.id] = fresh.history;
+  });
   const props = rows.find(r => r.id === "props");
   if (props) {
     histories.props = reconciledHistory(tennis?.props_ledger, "props-record", props);
