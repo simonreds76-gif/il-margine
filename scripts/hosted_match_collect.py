@@ -17,6 +17,7 @@ LEAGUES = (1, 3, 4, 5, 6, 7, 8, 83)
 FINAL = ("lineups", "incidents", "player-stats", "stats")
 DAILY_READS = 800
 BLOCK = 5
+RETRY_PAUSE_SECONDS = 3
 FIELDS = ("id", "league_id", "season_id", "event_date", "home_team_id", "away_team_id",
           "home_team", "away_team", "status", "home_score", "away_score", "home_coach_id",
           "away_coach_id", "referee_id", "venue_id", "extra_time_score", "penalty_shootout",
@@ -47,7 +48,8 @@ class Reader:
         self.session.headers["Authorization"] = "Token " + os.environ["FOOTBALL_CONTEXT_KEY"]
         self.available = None
 
-    def get(self, path, params=None):
+    def _spend(self):
+        """Take one read from the run, the shared reserve and the day's hosted allowance, or stop."""
         if self.day != datetime.now(UTC).date().isoformat() or self.used >= self.limit:
             raise StopBudget("per-run allowance or UTC rollover")
         if self.available is not None and self.available <= 250:
@@ -64,10 +66,20 @@ class Reader:
                 raise StopBudget("daily hosted allowance")
         self.credit -= 1
         self.used += 1
+
+    def get(self, path, params=None):
+        self._spend()
         try:
             res = self.session.get(self.origin + path, params=params, timeout=(5, 18), allow_redirects=False)
         except requests.RequestException:
-            raise SourceFailure("football service connection failed") from None
+            # One dropped request must not end the whole collection. Try once more after a short pause;
+            # the second attempt is a read like any other and is counted the same way.
+            self._spend()
+            time.sleep(RETRY_PAUSE_SECONDS)
+            try:
+                res = self.session.get(self.origin + path, params=params, timeout=(5, 18), allow_redirects=False)
+            except requests.RequestException:
+                raise SourceFailure("football service connection failed") from None
         remaining = re.search(r'"football"\s*;\s*r=(\d+)', res.headers.get("ratelimit", ""))
         if remaining:
             self.available = int(remaining.group(1))
