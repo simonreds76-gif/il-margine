@@ -270,29 +270,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Filip Stanković",
-        "Juan Jesus",
-        "Redouane Halhal",
-        "Armel Bella-Kotchap",
+        "Matias Moreno",
         "Ridgeciano Haps",
+        "Juan Jesus",
         "Antoine Hainaut",
-        "Toma Bašić",
+        "Redouane Halhal",
+        "Gianluca Busio",
         "Simon Sohm",
         "Kike Pérez",
-        "Akor Adams",
-        "John Yeboah"
+        "John Yeboah",
+        "Akor Adams"
       ],
       "away_players": [
         "Arijanet Murić",
         "Josh Doig",
+        "Sebastian Walukiewicz",
         "Duje Ćaleta-Car",
         "Jay Idzes",
-        "Ignace Van der Brempt",
-        "Andrea Ghion",
         "Nemanja Matić",
         "Kristian Thorstvedt",
+        "Ibrahim Sulemana",
+        "Domenico Berardi",
         "Armand Laurienté",
-        "Sebastiano Esposito",
-        "Domenico Berardi"
+        "Sebastiano Esposito"
       ],
       "home_starters": [
         {
@@ -301,108 +301,98 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "",
+          "formation": "3-5-2",
+          "position_id": ""
+        },
+        {
+          "name": "Matias Moreno",
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "3-5-2",
+          "position_id": ""
+        },
+        {
+          "name": "Ridgeciano Haps",
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "3-5-2",
           "position_id": ""
         },
         {
           "name": "Juan Jesus",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "13a8f7c3e93632720f415ede"
-        },
-        {
-          "name": "Redouane Halhal",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "326dba521c3bb43b81ece1c5"
-        },
-        {
-          "name": "Armel Bella-Kotchap",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "16a34bafaad5e3495e86ff0b"
-        },
-        {
-          "name": "Ridgeciano Haps",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "444d7770323f23425d280861"
+          "formation": "3-5-2",
+          "position_id": ""
         },
         {
           "name": "Antoine Hainaut",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 5,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c5e1b1024c508ce8484a63ea"
+          "formation": "3-5-2",
+          "position_id": ""
         },
         {
-          "name": "Toma Bašić",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "name": "Redouane Halhal",
+          "line_index": 1,
+          "line_size": 5,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "aee77bf0111e56d8334207f8"
+          "formation": "3-5-2",
+          "position_id": ""
+        },
+        {
+          "name": "Gianluca Busio",
+          "line_index": 1,
+          "line_size": 5,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "3-5-2",
+          "position_id": ""
         },
         {
           "name": "Simon Sohm",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 5,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "62c46a0db918b0ade3377f8a"
+          "formation": "3-5-2",
+          "position_id": ""
         },
         {
           "name": "Kike Pérez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 5,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "556d27b37e6415a0c310c0fe"
-        },
-        {
-          "name": "Akor Adams",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9d30d7f5fd21a0833fc1d622"
+          "formation": "3-5-2",
+          "position_id": ""
         },
         {
           "name": "John Yeboah",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 5,
           "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c846926b64dd70b0f9bf585a"
+          "formation": "3-5-2",
+          "position_id": ""
+        },
+        {
+          "name": "Akor Adams",
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "3-5-2",
+          "position_id": ""
         }
       ],
       "away_starters": [
@@ -412,108 +402,98 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "",
+          "formation": "4-3-3",
           "position_id": ""
         },
         {
           "name": "Josh Doig",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4698c0a8ca372dcb0b76b7d1"
+          "formation": "4-3-3",
+          "position_id": ""
+        },
+        {
+          "name": "Sebastian Walukiewicz",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
           "name": "Duje Ćaleta-Car",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9d9e13bb838e23cb6db4edfd"
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
           "name": "Jay Idzes",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "80114c4f6d31a1a71fdccaa2"
-        },
-        {
-          "name": "Ignace Van der Brempt",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "cd8edb95b8fc1cb2060fb2bb"
-        },
-        {
-          "name": "Andrea Ghion",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7c7c2995733264f1146a8cf5"
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
           "name": "Nemanja Matić",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 3,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "aa44f541ac96109723fcd032"
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
           "name": "Kristian Thorstvedt",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 3,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4a2662334920af18a303ed32"
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
-          "name": "Armand Laurienté",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c49407bfb5b6eedbb3f02c09"
-        },
-        {
-          "name": "Sebastiano Esposito",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d8a8e0f1ac699769e05ed1e5"
+          "name": "Ibrahim Sulemana",
+          "line_index": 1,
+          "line_size": 3,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "4-3-3",
+          "position_id": ""
         },
         {
           "name": "Domenico Berardi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 5,
           "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c18029cd71250162a84e3ef5"
+          "formation": "4-3-3",
+          "position_id": ""
+        },
+        {
+          "name": "Armand Laurienté",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "4-3-3",
+          "position_id": ""
+        },
+        {
+          "name": "Sebastiano Esposito",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 5,
+          "role_group": "FW",
+          "formation": "4-3-3",
+          "position_id": ""
         }
       ],
       "home_subs": [],
@@ -523,10 +503,10 @@
       "kickoff_utc": "2026-12-07T17:30:00+00:00",
       "home_team": "Venezia",
       "away_team": "Sassuolo",
-      "observed_at": "2026-12-07T10:24:17.068430+00:00",
-      "changed_at": "2026-12-07T10:24:17.068430+00:00",
-      "home_formation": "",
-      "away_formation": ""
+      "observed_at": "2026-12-07T16:25:26.296149+00:00",
+      "changed_at": "2026-12-07T16:25:26.296149+00:00",
+      "home_formation": "3-5-2",
+      "away_formation": "4-3-3"
     }
   ]
 }
