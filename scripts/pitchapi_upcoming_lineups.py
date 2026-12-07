@@ -61,32 +61,42 @@ def _due(saved, kickoff, now):
     return not fetched or kickoff - now <= LATE or now - fetched >= REFRESH
 
 
+def _shape(squad):
+    """Counts and field names of one side's sheet; never the values."""
+    starters = squad.get("starters") or []
+    usable = sum(1 for player in starters if isinstance(player, dict) and player.get("id") and player.get("name"))
+    text = f"{len(starters)} starters, {usable} with id and name"
+    if usable != 11 and starters and isinstance(starters[0], dict):
+        text += ", fields " + ",".join(sorted(starters[0]))
+    return text
+
+
 def _fetch(league, fixture, kickoff, get, listings, stamp):
+    """(the entry to save, "") or (None, why there is none)."""
     if league not in listings:
         listings[league] = []          # a failed listing is not asked for again in this run
         answer = get(f"/leagues/{LEAGUE_IDS[league]}/matches", status="upcoming")
         listings[league] = (answer if isinstance(answer, list) else (answer or {}).get("matches")) or []
-    found = []
-    for match in listings[league]:
-        at = BOARD.instant(match.get("time_utc"))
-        if not at or abs(at - kickoff) > KICKOFF_SLACK:
-            continue
-        # A club plays one match at a time, so either side names the fixture.
-        if (NAMES.alike(fixture.get("home_team", ""), (match.get("home_team") or {}).get("name") or "")
-                or NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")):
-            found.append(match)
+    timed = [match for match in listings[league]
+             if BOARD.instant(match.get("time_utc")) and abs(BOARD.instant(match.get("time_utc")) - kickoff) <= KICKOFF_SLACK]
+    # A club plays one match at a time, so either side names the fixture.
+    found = [match for match in timed
+             if NAMES.alike(fixture.get("home_team", ""), (match.get("home_team") or {}).get("name") or "")
+             or NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")]
     if len(found) != 1:
-        return None
+        return None, f"{len(listings[league])} listed, {len(timed)} at this kick-off, {len(found)} with this club"
     sheets = get(f"/matches/{found[0]['id']}/lineups") or {}
     home, away = _side(sheets.get("home") or {}, found[0].get("home_team")), _side(sheets.get("away") or {}, found[0].get("away_team"))
     if not home or not away:
-        return None
+        return None, f"sheet not usable: home {_shape(sheets.get('home') or {})}; away {_shape(sheets.get('away') or {})}"
     return dict(league=league, match_id=found[0]["id"], time_utc=found[0].get("time_utc"), home_team=fixture.get("home_team"),
-                away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away)
+                away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away), ""
 
 
-def collect(fixtures, get, now, saved=None):
+def collect(fixtures, get, now, saved=None, notes=None):
     """[(league, line-up file fixture)] in; one entry for each fixture PitchAPI has a full sheet for.
+
+    `notes`, when given, collects one line for each fixture asked for and left without a sheet.
 
     `saved` is the last run's entries. A sheet is asked for again only when it can have changed: inside 30 hours of
     kick-off, not yet confirmed on both sides, and either three hours old or inside the last 100 minutes."""
@@ -100,9 +110,11 @@ def collect(fixtures, get, now, saved=None):
         kickoff, fresh = BOARD.instant(fixture.get("kickoff_utc")), None
         if kickoff and kickoff - now <= WINDOW and _due(held.get(key), kickoff, now):
             try:
-                fresh = _fetch(league, fixture, kickoff, get, listings, stamp)
-            except Exception:      # one bad answer must not cost the other fixtures their sheets
-                fresh = None
+                fresh, why = _fetch(league, fixture, kickoff, get, listings, stamp)
+            except Exception as problem:      # one bad answer must not cost the other fixtures their sheets
+                fresh, why = None, f"request failed ({type(problem).__name__})"
+            if why and notes is not None:
+                notes.append(f"{league}: {fixture.get('home_team')} v {fixture.get('away_team')}: {why}")
         entry = fresh or held.get(key)
         if entry:
             out.append(entry)
@@ -118,7 +130,10 @@ def main():
     now = dt.datetime.now(dt.timezone.utc)
     fixtures = V3.lineup_fixtures(ROOT, now)
     path = ROOT / V3.SHEETS_FILE
-    entries = collect(fixtures, get, now, BOARD.read_json(path, {}).get("fixtures", []) if path.exists() else [])
+    notes = []
+    entries = collect(fixtures, get, now, BOARD.read_json(path, {}).get("fixtures", []) if path.exists() else [], notes)
+    for note in notes:
+        print(note)
     for entry in entries:
         placed = sum(player["pos"] is not None for side in ("home", "away") for player in entry[side]["starters"])
         print(f"{entry['league']}: {entry['home_team']} v {entry['away_team']}: home {entry['home']['type']}, away {entry['away']['type']}, "
