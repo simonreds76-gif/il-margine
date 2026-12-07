@@ -164,3 +164,48 @@ class TestHosted(unittest.TestCase):
         a.available=250
         with self.assertRaises(StopBudget):a.get("/test")
         self.assertEqual(a.session.get.call_count,1)
+
+    def one_reader(self):
+        from unittest.mock import Mock
+        obj=Reader.__new__(Reader)
+        obj.store=self.store
+        obj.day=self.now.date().isoformat()
+        obj.ledger=PREFIX+"retry"
+        obj.limit=100
+        obj.available=None
+        obj.credit=obj.used=0
+        obj.slot=159
+        obj.origin="https://example.invalid"
+        obj.session=Mock()
+        return obj
+
+    def test_a_dropped_request_is_tried_once_more_and_both_reads_are_counted(self):
+        # Seen 7 Dec 2026: one request in a run got no answer and the whole collection stopped.
+        import requests
+        from unittest.mock import Mock, patch
+        reader=self.one_reader()
+        good=Mock(status_code=200,headers={})
+        good.json.return_value={"ok":True}
+        reader.session.get.side_effect=[requests.ConnectionError("dropped"),good]
+        with patch("hosted_match_collect.time.sleep") as pause:
+            self.assertEqual(reader.get("/test"),{"ok":True})
+        self.assertEqual((reader.session.get.call_count,reader.used,pause.call_count),(2,2,1))
+
+    def test_a_request_dropped_twice_still_stops_the_collection(self):
+        import requests
+        from unittest.mock import patch
+        from hosted_match_collect import SourceFailure
+        reader=self.one_reader()
+        reader.session.get.side_effect=requests.Timeout("no answer")
+        with patch("hosted_match_collect.time.sleep"), self.assertRaisesRegex(SourceFailure,"football service connection failed"):
+            reader.get("/test")
+        self.assertEqual(reader.session.get.call_count,2)
+
+    def test_a_refused_request_is_not_tried_again(self):
+        from unittest.mock import Mock, patch
+        from hosted_match_collect import SourceFailure
+        reader=self.one_reader()
+        reader.session.get.return_value=Mock(status_code=500,headers={})
+        with patch("hosted_match_collect.time.sleep"), self.assertRaisesRegex(SourceFailure,"HTTP 500"):
+            reader.get("/test")
+        self.assertEqual(reader.session.get.call_count,1)
