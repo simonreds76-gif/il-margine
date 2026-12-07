@@ -1,0 +1,164 @@
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import fair_odds_board as BOARD
+import goalscorer_v3 as L
+import goalscorer_v3_board as B
+
+ROLES = ["GK", "CB", "CB", "FB", "FB", "DM", "CM", "CM", "W", "W", "ST"]
+NOW = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
+
+
+def played(mid, date, home="H", away="A"):
+    def side(tid, base):
+        starters = [dict(pid=f"{tid}{i}", name=f"{tid} Player{i}", role=r, minutes=90, goals=0, npxg=base * i / 10, shots=i // 3, npg=0)
+                    for i, r in enumerate(ROLES)]
+        subs = [dict(pid=f"{tid}s", name=f"{tid} Bench", minutes=30, goals=0, npxg=0.05, shots=1)]
+        return dict(tid=tid, name={"H": "Harbour Town", "A": "Avon Town"}.get(tid, tid), score=1, starters=starters, subs=subs, og_for=0, pen_goals=0, npxg=sum(p["npxg"] for p in starters + subs))
+    return dict(id=mid, league="epl", date=date, home=side(home, 0.3), away=side(away, 0.2), pens=[(f"{home}10", home, True)], goalmin=[30, 70])
+
+
+def history():
+    return [played(f"m{i}", f"2026-11-{i + 1:02d}") for i in range(12)]
+
+
+def fixture(kind="standard", home_names=None):
+    home_names = home_names or [f"H Player{i}" for i in range(11)]
+    away_names = [f"A Player{i}" for i in range(11)]
+    group = lambda i: "GK" if i == 0 else "DEF" if i < 5 else "MID" if i < 8 else "FWD"
+    return dict(lineup_type=kind, match_date="2026-12-12", kickoff_utc="2026-12-12T15:00:00+00:00", home_team="Harbour Town FC", away_team="Avon Town",
+                home_formation="4-3-3", away_formation="4-3-3", home_players=home_names, away_players=away_names,
+                home_starters=[dict(name=n, role_group=group(i)) for i, n in enumerate(home_names)],
+                away_starters=[dict(name=n, role_group=group(i)) for i, n in enumerate(away_names)])
+
+
+LINES = {("epl", "H", "A"): (1.8, 1.0, "2026-12-12T09:40")}
+
+
+def price(fx, lines=LINES, matches=None):
+    return B.forecast_fixture(fx, "epl", matches or history(), lines, NOW)
+
+
+class Roles(unittest.TestCase):
+    def test_a_player_takes_the_role_he_has_started_in_most_lately(self):
+        matches = history()
+        for m in matches[-9:]:
+            m["home"]["starters"][5]["role"] = "ST"       # the holding midfielder has been playing up front
+        self.assertEqual(B.usual_roles(matches, NOW.date().toordinal())["H5"], "ST")
+
+    def test_a_player_never_seen_takes_the_base_role_of_his_line(self):
+        rows, _ = price(fixture(home_names=[f"H Player{i}" for i in range(10)] + ["Brand New Striker"]))
+        new = next(r for r in rows if r["player_name"] == "Brand New Striker")
+        self.assertTrue(new["limited_data"])
+        self.assertEqual(new["rate_basis"], "role_baseline")
+        self.assertGreater(new["probability"], 0)
+
+
+class Names(unittest.TestCase):
+    def test_accents_and_word_order_do_not_stop_a_match(self):
+        squad = {"p1": "Antonín Kinský", "p2": "Pedro Porro", "p3": "Son Heung-min"}
+        self.assertEqual(B.find_player("Antonin Kinsky", squad), "p1")
+        self.assertEqual(B.find_player("Heung-min Son", squad), "p3")
+
+    def test_two_possible_players_means_no_match(self):
+        self.assertIsNone(B.find_player("Silva", {"p1": "Bernardo Silva", "p2": "David Silva"}))
+
+
+class Forecasts(unittest.TestCase):
+    def test_every_outfield_starter_is_priced_and_goalkeepers_are_not(self):
+        rows, reason = price(fixture())
+        self.assertEqual((len(rows), reason), (20, ""))
+        self.assertNotIn("H Player0", [r["player_name"] for r in rows])
+        self.assertTrue(all(0 < r["probability"] < 1 for r in rows))
+
+    def test_rows_carry_what_the_board_checks_before_showing_a_price(self):
+        fx = fixture()
+        rows, _ = price(fx)
+        row = next(r for r in rows if r["player_name"] == "H Player10")
+        self.assertEqual(row["lineup_fingerprint"], BOARD.fingerprint(fx))
+        self.assertEqual((row["method"], row["allocation_status"], row["trust_tier"]), ("model", "confirmed_roster", "T1"))
+        self.assertEqual((row["home_team"], row["away_team"], row["player_team"], row["match_date"]), ("Harbour Town FC", "Avon Town", "Harbour Town FC", "2026-12-12"))
+        self.assertEqual(row["model_version"], B.MODEL_VERSION)
+        self.assertEqual(row["input_through"], "2026-11-12")
+        self.assertAlmostEqual(row["probability"], 1 - 2.718281828459045 ** -(row["non_pen_lambda"] + row["penalty_lambda"]), places=9)
+
+    def test_an_expected_eleven_is_marked_expected(self):
+        rows, _ = price(fixture("predicted"))
+        self.assertEqual({r["allocation_status"] for r in rows}, {"expected_roster"})
+
+    def test_the_usual_taker_carries_most_of_the_penalty_part(self):
+        rows, _ = price(fixture())
+        home = [r for r in rows if r["player_team"] == "Harbour Town FC"]
+        taker = max(home, key=lambda r: r["penalty_lambda"])
+        self.assertEqual(taker["player_name"], "H Player10")
+        self.assertGreater(taker["penalty_lambda"], 5 * sorted(r["penalty_lambda"] for r in home)[-2])
+
+    def test_our_own_taker_list_decides_who_carries_the_penalty_part(self):
+        takers = {"epl": {BOARD.norm("Harbour Town FC"): {"primary": "H Player8", "secondary": "H Player7"}}}
+        rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, takers)
+        home = sorted((r for r in rows[0] if r["player_team"] == "Harbour Town FC"), key=lambda r: -r["penalty_lambda"])
+        self.assertEqual([r["player_name"] for r in home[:2]], ["H Player8", "H Player7"])
+        self.assertGreater(home[0]["penalty_lambda"], 5 * home[1]["penalty_lambda"])
+        self.assertEqual((home[0]["penalty_basis"], home[2]["penalty_basis"]), ("club_taker_list", ""))
+
+    def test_the_next_name_on_our_list_steps_up_when_the_first_is_not_starting(self):
+        takers = {"epl": {BOARD.norm("Harbour Town FC"): {"primary": "Somebody Absent", "secondary": "H Player7"}}}
+        rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, takers)
+        home = [r for r in rows[0] if r["player_team"] == "Harbour Town FC"]
+        self.assertEqual(max(home, key=lambda r: r["penalty_lambda"])["player_name"], "H Player7")
+
+    def test_without_a_list_entry_the_players_own_penalty_record_decides(self):
+        rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, {"epl": {}})
+        home = [r for r in rows[0] if r["player_team"] == "Harbour Town FC"]
+        top = max(home, key=lambda r: r["penalty_lambda"])
+        self.assertEqual((top["player_name"], top["penalty_basis"]), ("H Player10", "penalty_record"))
+
+    def test_no_match_odds_means_no_price(self):
+        self.assertEqual(price(fixture(), lines={}), ([], "no_match_odds_yet"))
+
+    def test_an_incomplete_eleven_is_not_priced(self):
+        fx = fixture()
+        fx["home_players"] = fx["home_players"][:10]
+        self.assertEqual(price(fx), ([], "incomplete_lineup"))
+
+    def test_an_unknown_club_is_not_priced(self):
+        fx = fixture()
+        fx["home_team"] = "Somewhere Else"
+        self.assertEqual(price(fx), ([], "club_not_recognised"))
+
+    def test_same_price_as_the_engine_gives_for_that_eleven(self):
+        rows, _ = price(fixture())
+        upcoming = played("next", "2026-12-12")
+        upcoming.update(future=True, lines=(1.8, 1.0))
+        direct = {r["name"]: r["p"] for r in L.run(history() + [upcoming], L.BOARD_VERSION) if r["fixture"] == "next"}
+        for row in rows:
+            self.assertAlmostEqual(row["probability"], direct[row["player_name"]], places=9)
+
+
+class Board(unittest.TestCase):
+    def test_the_live_board_builder_shows_these_prices(self):
+        fx = fixture()
+        rows, _ = price(fx)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            league = root / "data/goalscorer/epl"
+            league.mkdir(parents=True)
+            (root / "data/goalscorer/epl-confirmed-lineups.json").write_text(json.dumps({"fixtures": [fx]}))
+            (league / "fair-odds-player-forecasts.json").write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": rows}))
+            board = BOARD.build_board(root, NOW)
+        match = next(f for f in board["fixtures"] if f["league"] == "epl")
+        striker = next(p for p in match["teams"][0]["players"] if p["name"] == "H Player10")
+        keeper = next(p for p in match["teams"][0]["players"] if p["name"] == "H Player0")
+        self.assertEqual(striker["modelVersion"], B.MODEL_VERSION)
+        self.assertEqual(striker["pricingStatus"], "available")
+        self.assertAlmostEqual(striker["fairOdds"], round(1 / next(r for r in rows if r["player_name"] == "H Player10")["probability"], 2))
+        self.assertEqual(keeper["pricingStatus"], "goalkeeper_unpriced")
+
+
+if __name__ == "__main__":
+    unittest.main()
