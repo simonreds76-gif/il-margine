@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T21:55:03.325396+00:00",
+  "generated_at": "2026-12-07T01:10:57.627096+00:00",
   "league": "serie-a",
-  "row_count": 5,
+  "row_count": 4,
   "rows": [
     {
       "date": "2026-12-06",
@@ -307,73 +307,6 @@
           "finished": true,
           "match": "Lecce vs Atalanta",
           "event_result": "missed"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-28",
-      "league": "serie-a",
-      "review_source": "fotmob_live",
-      "match": "Inter vs Genoa",
-      "team": "Inter",
-      "opponent": "Genoa",
-      "actual_taker": "Petar Sučić",
-      "actual_role_pre_match": "none",
-      "penalties_attempted": 1,
-      "penalties_scored": 1,
-      "distinct_takers_in_match": 1,
-      "minute": "45",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Hakan Çalhanoğlu",
-      "secondary_pre_match": "Lautaro Martínez",
-      "tertiary_pre_match": "Piotr Zieliński",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "unranked_taker",
-      "review_priority": "high",
-      "editorial_note": "Petar Sučić took 1 penalty attempt and scored for Inter vs Genoa. Primary pre-match: Hakan Çalhanoğlu (unknown). Secondary pre-match: Lautaro Martínez (unknown). Strong review flag: the taker was not in the tracked top three.",
-      "context_generated_at": "2026-11-28T18:13:58Z",
-      "context_source_path": "data/goalscorer/penalty-duty-context.json",
-      "actual_taker_match_status": "Yes - started",
-      "primary_on_pitch_at_penalty": "No - unavailable in match squad",
-      "secondary_on_pitch_at_penalty": "Yes - started, off 59'",
-      "tertiary_on_pitch_at_penalty": "No - bench, on 58'",
-      "actual_taker_on_pitch_at_penalty": "Yes - started",
-      "event_evidence": [
-        {
-          "id": "fotmob|serie-a|5749764|3002886909",
-          "source_event_id": "3002886909",
-          "match_id": "5749764",
-          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5749764",
-          "observed_at": "2026-11-30T22:23:43+00:00",
-          "event_date": "2026-11-28",
-          "season": "2026/27",
-          "team": "Inter",
-          "taker": "Petar Sučić",
-          "primary": "Hakan Çalhanoğlu",
-          "primary_on_pitch": false,
-          "on_pitch_proof": {
-            "player": "Hakan Çalhanoğlu",
-            "minute": 45,
-            "added_time": 3,
-            "method": "completed_lineup_timeline",
-            "player_id": 304733,
-            "bucket": "unavailable",
-            "substitutions": [],
-            "events": [],
-            "reason": "not_on_pitch"
-          },
-          "minute": 45,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Inter vs Genoa",
-          "event_result": "scored"
         }
       ]
     }

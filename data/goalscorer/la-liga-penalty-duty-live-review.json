@@ -1,9 +1,82 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T22:54:43.321980+00:00",
+  "generated_at": "2026-12-07T01:10:57.627096+00:00",
   "league": "la-liga",
   "row_count": 5,
   "rows": [
+    {
+      "date": "2026-12-06",
+      "league": "la-liga",
+      "review_source": "verified_match_report",
+      "match": "Getafe vs Valencia",
+      "team": "Valencia",
+      "opponent": "Getafe",
+      "actual_taker": "Pepelu",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "65",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Hugo Duro",
+      "secondary_pre_match": "Pepelu",
+      "tertiary_pre_match": "Arnaut Danjuma",
+      "primary_lineup_status": "unknown",
+      "secondary_lineup_status": "confirmed_starter",
+      "tertiary_lineup_status": "confirmed_starter",
+      "active_taker_pre_match": "Pepelu",
+      "active_slot_pre_match": "secondary",
+      "team_lineup_status": "unknown",
+      "review_type": "expected_backup_held",
+      "review_priority": "low",
+      "editorial_note": "Pepelu took 1 penalty attempt and scored for Valencia vs Getafe. Primary pre-match: Hugo Duro (unknown). Secondary pre-match: Pepelu (confirmed_starter). Pre-match active slot was secondary -> Pepelu. Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
+      "context_generated_at": "2026-12-06T22:27:49Z",
+      "context_source_path": "data/goalscorer/la-liga/penalty-duty-context.json",
+      "actual_taker_match_status": "Yes - started, off 82'",
+      "primary_on_pitch_at_penalty": "No - bench, on 84'",
+      "secondary_on_pitch_at_penalty": "Yes - started, off 82'",
+      "tertiary_on_pitch_at_penalty": "Yes - started, off 84'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 82'",
+      "event_evidence": [
+        {
+          "id": "review|la-liga|743643975407147577|583391011401731118",
+          "source_event_id": "583391011401731118",
+          "match_id": "743643975407147577",
+          "source_url": "",
+          "observed_at": "2026-12-07T01:11:10+00:00",
+          "event_date": "2026-12-06",
+          "season": "2026/27",
+          "team": "Valencia",
+          "taker": "Pepelu",
+          "primary": "Hugo Duro",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Hugo Duro",
+            "minute": 65,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "267477",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 84,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 65,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Getafe vs Valencia",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-12-04",
       "league": "la-liga",
@@ -287,73 +360,6 @@
           "event_result": "scored"
         }
       ]
-    },
-    {
-      "date": "2026-11-28",
-      "league": "la-liga",
-      "review_source": "fotmob_live",
-      "match": "Elche vs Atlético Madrid",
-      "team": "Atlético Madrid",
-      "opponent": "Elche",
-      "actual_taker": "Alejandro Grimaldo",
-      "actual_role_pre_match": "secondary",
-      "penalties_attempted": 1,
-      "penalties_scored": 1,
-      "distinct_takers_in_match": 1,
-      "minute": "5",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Julián Álvarez",
-      "secondary_pre_match": "Alejandro Grimaldo",
-      "tertiary_pre_match": "Alexander Sørloth",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "ranked_taker_bypassed_on_pitch",
-      "review_priority": "high",
-      "editorial_note": "Alejandro Grimaldo took 1 penalty attempt and scored for Atlético Madrid vs Elche. Primary pre-match: Julián Álvarez (unknown). Secondary pre-match: Alejandro Grimaldo (unknown). A ranked backup took the penalty with a higher-ranked taker confirmed on the pitch.",
-      "context_generated_at": "2026-09-14",
-      "context_source_path": "data/goalscorer/la-liga-penalty-takers.json",
-      "actual_taker_match_status": "Yes - started",
-      "primary_on_pitch_at_penalty": "Yes - started",
-      "secondary_on_pitch_at_penalty": "Yes - started",
-      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
-      "actual_taker_on_pitch_at_penalty": "Yes - started",
-      "event_evidence": [
-        {
-          "id": "fotmob|la-liga|5868144|3002707715",
-          "source_event_id": "3002707715",
-          "match_id": "5868144",
-          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868144",
-          "observed_at": "2026-11-30T23:33:44+00:00",
-          "event_date": "2026-11-28",
-          "season": "2026/27",
-          "team": "Atlético Madrid",
-          "taker": "Alejandro Grimaldo",
-          "primary": "Julián Álvarez",
-          "primary_on_pitch": true,
-          "on_pitch_proof": {
-            "player": "Julián Álvarez",
-            "minute": 5,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": 974753,
-            "bucket": "starters",
-            "substitutions": [],
-            "events": [],
-            "reason": "on_pitch"
-          },
-          "minute": 5,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Elche vs Atlético Madrid",
-          "event_result": "scored"
-        }
-      ]
     }
   ],
   "source_health": {
@@ -372,6 +378,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261206"
+    ]
   }
 }
