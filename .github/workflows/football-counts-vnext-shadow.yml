@@ -232,28 +232,26 @@ jobs:
           # These permanent CLV ledgers are the settlement queue. Candidate
           # boards are deliberately excluded because they are overwritten on
           # every scan and contain non-qualifying rows.
+          # The script widens this to every count ledger, so selections the
+          # retired models still have open are settled too.
           python scripts/fetch-results-snapshot.py \
-            --pending-path data/football-form/team-shots-v4-shadow-clv.csv \
-            --pending-path data/football-form/corners-v3-shadow-clv.csv
+            --pending-path data/football-form/shots-fable-shadow.csv \
+            --pending-path data/football-form/corners-fable-shadow.csv
 
       - name: Score current vNext shadow board
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.gk_only != 'true'
         shell: bash
         run: |
+          # Team Shots v4, Corners v3 and Opponent Shots were retired on
+          # 7 Dec 2026: nothing scores their boards or registers for them any
+          # more. Count inputs are still refreshed because the Fable trackers
+          # settle from them.
+          PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py --if-due
+          python scripts/refresh-football-count-inputs.py
           if [[ "${{ github.event_name }}" == "workflow_dispatch" || "${{ github.event.schedule }}" == "15 8 * * *" ]]; then
-            python scripts/run-football-vnext-shadow.py
-          else
-            # Re-score from the just-captured near-kickoff prices. Settlement
-            # and promotion gates remain on the daily full run.
-            PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py --if-due
-            python scripts/refresh-football-count-inputs.py
-            python scripts/team_xg_context.py --publish-vnext
-            python scripts/team-shots-opponent-shadow.py
-            # Refresh reason-coded scan telemetry even when the heavier daily
-            # settlement stack is intentionally skipped.
-            python scripts/football-counts-vnext-gate.py
-            # Same archived prices and fixed models; no new API requests.
-            python scripts/refresh-football-count-evidence.py
+            # Daily close-out: follow and settle what the retired models
+            # already registered. It adds nothing and stops by itself.
+            python scripts/settle-retired-count-models.py || echo "::warning::Close-out of the retired count models did not complete this run."
           fi
           # Shots Fable 5.2 paper tracker. Its own ledger and price rules; a
           # failure here must never stop the other models or their evidence.

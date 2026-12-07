@@ -101,7 +101,7 @@ jobs:
       - name: Settle football research lanes before snapshot
         run: |
           python scripts/settle-football-research-lanes.py
-          python scripts/run-football-vnext-shadow.py
+          python scripts/settle-retired-count-models.py  # retired 7 Dec 2026: settle what is open, register nothing
 
       - name: Generate team-shots snapshot artifact
         run: python scripts/team-shots-live-snapshot.py
