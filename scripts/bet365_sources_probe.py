@@ -97,7 +97,7 @@ def oddsdirect(key):
     for competition in wanted[:12]:
         if not competition.get("fixtures"):
             continue
-        fixtures, _ = _get(http, f"{ODDSDIRECT}/football/fixtures", params={"competition_id": competition["id"], "limit": 20})
+        fixtures, _ = _get(http, f"{ODDSDIRECT}/football/fixtures", params={"competition_id": competition["id"], "limit": 100, "status": "scheduled"})
         fixture = next_fixture((fixtures or {}).get("data"), time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
         if not fixture:
             continue
@@ -112,7 +112,10 @@ def oddsdirect(key):
                 break
         flat = flat_odds_rows(rows)
         print(f"OddsDirect prices: {len(rows)} prices in {len(flat)} markets over {pages} page(s); more pages left: {bool(cursor)}")
-        print("OddsDirect market names: " + "; ".join(sorted(m["name"] for m in flat))[:1500])
+        kinds = {}
+        for market in flat:
+            kinds[market["category"]] = kinds.get(market["category"], 0) + len(market["selections"])
+        print("OddsDirect prices by market type: " + ", ".join(f"{kind} {count}" for kind, count in sorted(kinds.items())))
         for line in prop_lines(flat):
             print(f"OddsDirect PROPS {line}")
         for path in ("markets", "history"):
