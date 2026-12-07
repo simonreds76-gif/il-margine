@@ -120,6 +120,10 @@ class FootballDailySignalDigestTests(unittest.TestCase):
         self.assertGreater(len(messages), 1)
         self.assertTrue(all(len(message) <= MODULE.TELEGRAM_LIMIT for message, _ in messages))
 
+    def test_the_daily_digest_lists_no_retired_count_model(self):
+        # Team Shots v4 and Corners v3 were replaced on 7 Dec 2026; the Fable trackers send their own alerts.
+        self.assertEqual(list(MODULE.build_candidates("2026-12-08")), ["GK SAVES V1"])
+
 
 if __name__ == "__main__":
     unittest.main()
