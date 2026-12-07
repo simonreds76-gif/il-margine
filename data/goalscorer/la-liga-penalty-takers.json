@@ -49,17 +49,17 @@
       "secondary": "medium",
       "tertiary": "low"
     },
-    "condition_note": "Boyé converted recent competitive penalties with Toni Martínez available. Toni is the practical regular-time deputy, while Mariano has only current shootout evidence. No 2026/27 competitive penalty has established the deputy order; Mariano evidence is shootout-only.",
+    "condition_note": "On 4 December against Espanyol, Lucas Boyé scored at 11′ with Toni Martínez on the pitch. Mariano Díaz replaced Boyé at 20′. Martínez converted at 90+4′ with Díaz on the pitch. This supports the listed order, but does not establish who takes a penalty if both Boyé and Martínez are off.",
     "last_verified": {
       "date": "2026-09-02",
       "by": "Il Margine",
       "method": "current_squad_membership_audit"
     },
-    "public_updated_at": "2026-09-02",
+    "public_updated_at": "2026-12-05",
     "latest_evidence": {
-      "id": "evt_20260901_alaves_current_review",
-      "date": "2026-09-01",
-      "type": "current_season_board_review",
+      "id": "evt_20261204_alaves_espanyol_penalty_order",
+      "date": "2026-12-04",
+      "type": "competitive_penalty_event",
       "source_count": 2
     },
     "evidence_log": [
@@ -276,6 +276,39 @@
         },
         "affects_hierarchy": false,
         "editorial_note": "Current squad, league-wide role reporting and available 2026/27 penalty events were checked; no stronger evidence justified changing the filed order."
+      },
+      {
+        "id": "evt_20261204_alaves_espanyol_penalty_order",
+        "date": "2026-12-04",
+        "season": "2026/27",
+        "type": "competitive_penalty_event",
+        "penalty_kind": "regular_time",
+        "competition": "La Liga",
+        "match": "Alavés vs Espanyol",
+        "headline": "Boyé and Martínez support the listed Alavés order",
+        "context": "On 4 December against Espanyol, Lucas Boyé scored at 11′ with Toni Martínez on the pitch. Mariano Díaz replaced Boyé at 20′. Martínez converted at 90+4′ with Díaz on the pitch. This supports the listed order, but does not establish who takes a penalty if both Boyé and Martínez are off.",
+        "sources": [
+          {
+            "label": "LaLiga match centre",
+            "url": "https://iaas-public-front-pro.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-deportivo-alaves-rcd-espanyol-de-barcelona-15",
+            "date": "2026-12-04",
+            "note": "Penalty timings and substitution record."
+          },
+          {
+            "label": "Espanyol match report",
+            "url": "https://www.rcdespanyol.com/es/noticia/2-2%3A%20Empate%20card%C3%ADaco/21137",
+            "date": "2026-12-04",
+            "note": "Independent confirmation of both spot kicks."
+          }
+        ],
+        "detection": "manual",
+        "review": {
+          "status": "approved",
+          "reviewed_by": "Il Margine",
+          "reviewed_at": "2026-12-05T12:49:24.971375+00:00"
+        },
+        "affects_hierarchy": false,
+        "editorial_note": "Filed hierarchy unchanged."
       }
     ],
     "change_log": [
@@ -383,13 +416,13 @@
       }
     },
     "last_reviewed": {
-      "date": "2026-09-01",
+      "date": "2026-12-05",
       "by": "Il Margine",
-      "method": "current_season_multi_source_review",
+      "method": "targeted_source_review",
       "outcome": "order_unchanged",
       "sources": [
-        "https://www.betfair.es/blog/futbol/futbol-espanol/laliga/quien-tira-los-penaltis-en-laliga-26-27-todo-lo-que-quieres-saber-120826-1377.html",
-        "https://www.laliga.com/en-GB/laliga-easports/clubs"
+        "https://iaas-public-front-pro.laliga.com/en-US/match/temporada-2026-2027-laliga-ea-sports-deportivo-alaves-rcd-espanyol-de-barcelona-15",
+        "https://www.rcdespanyol.com/es/noticia/2-2%3A%20Empate%20card%C3%ADaco/21137"
       ]
     }
   },
