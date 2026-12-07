@@ -1,0 +1,40 @@
+{
+  "model": "gk_saves_fable_5_2",
+  "display_name": "GK Saves Fable 5.2",
+  "status": "NOT_STARTED",
+  "activated_at": null,
+  "model_version": "gk-saves-fable-5.2-20261207",
+  "registration": "Frozen 7 Dec 2026. Fit Oct 2025 to Feb 2026, development Mar to May 2026, one final run on 2026/27, against GK Saves v1 on the same 488 keeper-fixtures. Result: not better than v1. The registered pick (match odds only) scored -0.0088 log likelihood per keeper-fixture against v1 (-0.0248 to +0.0067); this fuller version (saved-shot form, match odds, shot form) scored -0.0030 (-0.0157 to +0.0091) and was chosen after the final period had been seen, so that figure is descriptive. Paper bets were too few to read (23 bets, +5.74u). Label: inconclusive. GK Saves v1 stays the goalkeeper model; this one is paper-tracked beside it on Simone's instruction.",
+  "parameters": {
+    "k": 3,
+    "half_life_days": 240,
+    "beta": [
+      -0.07737717205731144,
+      0.23261458823825967,
+      0.1945947445042904,
+      0.3193138839206255,
+      -0.10766251528001132,
+      0.18035879724188691,
+      0.08849044554639603
+    ],
+    "alpha": 0.04119773859507184
+  },
+  "allowed_leagues": [
+    "epl",
+    "serie-a",
+    "la-liga",
+    "bundesliga",
+    "ligue-1"
+  ],
+  "minimum_edge": 0.05,
+  "max_price_age_hours": 3,
+  "max_kickoff_hours": 24,
+  "stake_units": 1,
+  "real_stake_units": 0,
+  "other_lines": {
+    "min_price": 1.5,
+    "max_price": 3.0
+  },
+  "selection_policy": "To be applied by the tracker: one 1u paper selection per goalkeeper per match, overs only (bookmakers quote overs only). Every offered line priced 1.50 to 3.00 is priced by the model at the highest price among the bookmakers saved; the best edge of 5% or more is registered. Void if the named goalkeeper does not start. Settled on the starting goalkeeper's own saves count.",
+  "history_source": "Saved match event data: saved shots (on target, not a goal; blocked shots excluded) and all shots per side, 2025/26 and 2026/27."
+}
