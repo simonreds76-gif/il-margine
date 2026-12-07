@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T00:40:09Z",
+  "generated_at": "2026-12-07T17:54:51Z",
   "activated_at": "2026-09-12T21:09:03.018654+00:00",
   "status": "ACTIVE_SHADOW",
   "count_gate": "FIXED CANDIDATE",
@@ -7,9 +7,9 @@
   "promotion_gate": "BLOCKED",
   "live_routing": false,
   "prospective": {
-    "signals": 199,
+    "signals": 200,
     "settled": 161,
-    "pending": 37,
+    "pending": 38,
     "pnl_units": -18.851,
     "roi": -0.11708695652173913,
     "void": 1,
@@ -19,9 +19,9 @@
     "mean_clv": 0.014667609756097561
   },
   "latest_scan": {
-    "scored_rows": 118,
-    "scored_fixtures": 3,
-    "explanation": "59 fresh paired contracts; 118 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=218. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
+    "scored_rows": 80,
+    "scored_fixtures": 2,
+    "explanation": "40 fresh paired contracts; 80 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=207. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
   },
   "settled_this_run": 0,
   "result_source": {
@@ -124,10 +124,10 @@
       "roi": -0.20823076923076922
     },
     "repaired_inputs": {
-      "signals": 74,
+      "signals": 75,
       "settled": 37,
       "void": 0,
-      "pending": 37,
+      "pending": 38,
       "wins": 20,
       "losses": 17,
       "pnl_units": -0.06099999999999972,
@@ -139,13 +139,13 @@
   "age_days": 85,
   "input_integrity": {
     "policy": "shots-input-integrity-20261113-v1",
-    "generated_at": "2026-12-07T00:40:09.297629+00:00",
-    "base_sha256": "90cc402e78957d273e36ca8fb3c6be0eb89462bd92654d353c2dc7624f5f7a81",
+    "generated_at": "2026-12-07T17:54:51.742821+00:00",
+    "base_sha256": "a10e55b9a551cd127195e2d597e25cd5052ee4987dab3ade455b709a55249e1c",
     "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-    "source_rows": 44464,
-    "prediction_rows": 44458,
+    "source_rows": 44484,
+    "prediction_rows": 44478,
     "latest_result_date": "2026-12-06",
-    "recent_missing_xg_team_rows": 372,
+    "recent_missing_xg_team_rows": 392,
     "applied_corrections": [
       {
         "fixture": [
@@ -187,7 +187,7 @@
         "reason": "awarded_match_missing_counts_not_zero"
       }
     ],
-    "check_observed_at": "2026-12-06T17:13:57.975856+00:00",
+    "check_observed_at": "2026-12-07T17:54:18.117460+00:00",
     "blocked_leagues": {},
     "missing_completed": [],
     "historical_records_changed": false,
