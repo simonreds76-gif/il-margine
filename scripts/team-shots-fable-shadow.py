@@ -75,6 +75,7 @@ def score_pairs(pairs, leagues, goals, config, prices=()):
     candidates, skipped = [], Counter()
     params = config["parameters"]
     top = best_prices(prices, config)
+    priced, main_keys = {}, set()
     for pair in main_lines(pairs):
         over, under = pair["over"], pair["under"]
         slug = over["league_slug"]
@@ -105,6 +106,9 @@ def score_pairs(pairs, leagues, goals, config, prices=()):
         p_over = MODEL.prob_over(line, mean, params["alpha"])
         market = (1 / over["odds"]) / (1 / over["odds"] + 1 / under["odds"])
         match_id = "|".join([over["kickoff"].date().isoformat(), slug, key(league.names[home]), key(league.names[away])])
+        team_scope = tuple(str(over.get(field) or "") for field in ("league_slug", "home_team", "away_team", "team"))
+        priced[team_scope] = (mean, league, team, opponent, match_id)
+        main_keys.update((*team_scope, str(over.get("line_label") or ""), bet) for bet in ("over", "under"))
         for bet, source, p, market_p in (("over", over, p_over, market), ("under", under, 1 - p_over, 1 - market)):
             scope = tuple(str(source.get(field) or "") for field in ("league_slug", "home_team", "away_team", "team", "line_label")) + (bet,)
             if scope in top and top[scope]["odds"] > source["odds"]:
@@ -118,10 +122,44 @@ def score_pairs(pairs, leagues, goals, config, prices=()):
                        stake_units=config["stake_units"], real_stake_units=config["real_stake_units"], match_id=match_id,
                        team_scope=match_id + "|" + key(league.names[team]),
                        probability_reference_bookmaker=(over.get("bookmaker") or "").strip(),
-                       probability_reference_captured_at_utc=PUB.fmt_dt(over["captured_at_dt"]))
+                       probability_reference_captured_at_utc=PUB.fmt_dt(over["captured_at_dt"]), line_role="main")
             row["pick_id"] = "|".join([config["model"], row["team_scope"], bet, str(line)])
             candidates.append(row)
+    candidates += other_lines(top, priced, main_keys, config)
     return candidates, skipped
+
+
+def other_lines(top, priced, main_keys, config):
+    """Every other line on offer for a priced team, at its highest price, when that price is inside the set range.
+
+    These lines have no two-way reference, so they carry no market probability; they are tagged so the
+    record can be read separately from the main lines the model was tested on."""
+    limits = config.get("other_lines")
+    if not limits:
+        return []
+    params, rows = config["parameters"], []
+    for scope, source in sorted(top.items(), key=lambda item: item[0]):
+        known = priced.get(scope[:4])
+        line = PUB.pf(scope[4])
+        if scope in main_keys or known is None or line is None or abs(line % 1 - 0.5) > 1e-8:
+            continue
+        if not limits["min_price"] <= source["odds"] <= limits["max_price"]:
+            continue
+        mean, league, team, opponent, match_id = known
+        p_over = MODEL.prob_over(line, mean, params["alpha"])
+        p = p_over if scope[5] == "over" else 1 - p_over
+        edge = p * source["odds"] - 1
+        row = V.candidate_row(model=config["model"], source=source, team=source["team"], side=scope[5], probability=p, raw_probability=p,
+                              market_probability=0.0, edge=edge, matchday=0, team_neff=league.played(team), opponent_neff=league.played(opponent),
+                              model_mean=mean, distribution_parameter=params["alpha"], status="eligible",
+                              blocked_reason="" if edge >= config["minimum_edge"] else "edge_below_5pct")
+        row.update(model_input_version=config["model_version"], feature_asof=source["captured_at_dt"].date().isoformat(),
+                   stake_units=config["stake_units"], real_stake_units=config["real_stake_units"], match_id=match_id,
+                   team_scope=match_id + "|" + key(league.names[team]), probability_reference_bookmaker="",
+                   probability_reference_captured_at_utc="", market_fair_probability="", model_market_gap="", line_role="other")
+        row["pick_id"] = "|".join([config["model"], row["team_scope"], scope[5], str(line)])
+        rows.append(row)
+    return rows
 
 
 def register(existing, candidates, config, now):
@@ -187,6 +225,13 @@ def notify():
 
 
 def summary(rows):
+    """The whole record, and the same figures for main lines and for other lines (an untagged older bet was a main line)."""
+    out = _record(rows)
+    out["line_roles"] = {role: _record([row for row in rows if (row.get("line_role") or "main") == role]) for role in ("main", "other")}
+    return out
+
+
+def _record(rows):
     done = [row for row in rows if SETTLE.is_settled(row)]
     voids = sum(row.get("result") == "void" for row in rows)
     pnl = sum(float(row.get("pnl_units") or 0) for row in done)
@@ -248,7 +293,7 @@ def main():
         for row in candidates:
             print("  ", row["match"], "|", row["selection"], "@", row["book_odds"], "model", round(float(row["model_mean"]), 2), "edge", round(float(row["edge"]), 3), row["blocked_reason"])
         return
-    extras = [*V.FIELDS, "team_scope"]
+    extras = [*V.FIELDS, "team_scope", "line_role"]
     SETTLE.write_csv(LEDGER, ledger, extras=extras)
     SETTLE.write_csv(CANDIDATES, candidates, extras=extras)
     STATUS.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf8")

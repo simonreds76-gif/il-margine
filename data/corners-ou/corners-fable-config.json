@@ -47,7 +47,12 @@
   "max_kickoff_hours": 72,
   "stake_units": 1,
   "real_stake_units": 0,
-  "selection_policy": "One 1u paper selection per match. Each listed bookmaker's main line (its two-way line with the closest prices) is priced; the selection is the best expected return of 5% or more, taken at the highest price on that line among all listed bookmakers, including one quoting a single side. Whole-number lines push on the exact total. Prices and terms are frozen at registration.",
+  "selection_policy": "One 1u paper selection per match. Every line on offer is priced at the highest price among the listed bookmakers (one quoting a single side counts) and the best expected return of 5% or more is registered. Lines other than a bookmaker's main two-way line are taken only at prices from 1.50 to 3.00 and are tagged, so their record reads separately from the main lines the model was tested on. Whole-number lines push on the exact total. Prices and terms are frozen at registration.",
   "match_odds_source": "This scan's own saved result prices and over/under 2.5 (Bet365 first, then other books); the public upcoming-fixtures file fills fixtures not covered yet.",
-  "history_source": "Public season results files (corners and shots per side): saved seasons 2022/23 to 2025/26, and the current season downloaded each run with a saved copy as fallback."
+  "history_source": "Public season results files (corners and shots per side): saved seasons 2022/23 to 2025/26, and the current season downloaded each run with a saved copy as fallback.",
+  "other_lines": {
+    "min_price": 1.5,
+    "max_price": 3.0,
+    "since": "2026-12-07T22:00:00+00:00"
+  }
 }

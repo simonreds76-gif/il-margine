@@ -49,7 +49,7 @@ HISTORY_FIELDS = ("Date", "HomeTeam", "AwayTeam", "HC", "AC", "HS", "AS", "FTHG"
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "corners-fable-new-signals.json"
 TRUE_CLOSE_MINUTES = 120
-EXTRA_FIELDS = ("push_probability", "book_price_at_publication", "closing_odds", "closing_captured_at_utc", "close_lag_minutes", "true_close",
+EXTRA_FIELDS = ("line_role", "push_probability", "book_price_at_publication", "closing_odds", "closing_captured_at_utc", "close_lag_minutes", "true_close",
                 "published_to_close_clv", "actual_total_corners", "settled_at")
 
 
@@ -169,24 +169,38 @@ def score(quotes, forms, goals, config):
         if not references:
             skipped["no_two_way_line"] += 1
             continue
-        for line, pair in sorted(references.items()):
+        names = next(iter(references.values()))["over"]
+        limits = config.get("other_lines")
+        for (line, side), taken in sorted(best.items(), key=lambda item: item[0]):
+            pair = references.get(line)
+            if pair is None:
+                # Not a bookmaker's main line: priced only inside the set price range, and tagged.
+                if not limits or not limits["min_price"] <= taken["odds"] <= limits["max_price"]:
+                    continue
+                pair = next((by_book[book][line] for book in config["bookmakers"]
+                             if "over" in by_book.get(book, {}).get(line, {}) and "under" in by_book[book][line]), None)
             over, push, under = MODEL.chances(line, mean, params["alpha"])
-            market_over = (1 / pair["over"]["odds"]) / (1 / pair["over"]["odds"] + 1 / pair["under"]["odds"])
-            for side, win, lose, market in (("over", over, under, market_over), ("under", under, over, 1 - market_over)):
-                taken = best[(line, side)]
-                # One display name per fixture, whatever spelling the best-priced bookmaker uses.
-                source = dict(taken, home_team=pair[side]["home_team"], away_team=pair[side]["away_team"])
-                edge = MODEL.expected_return(taken["odds"], win, lose)
-                share = win / (win + lose)
-                row = V.candidate_row(model=config["model"], source=source, team="", side=side, probability=share, raw_probability=share,
-                                      market_probability=market, edge=edge, matchday=0, team_neff=form.played(home), opponent_neff=form.played(away),
-                                      model_mean=mean, distribution_parameter=params["alpha"], status="eligible",
-                                      blocked_reason="" if edge >= config["minimum_edge"] else "edge_below_5pct")
-                row.update(model_input_version=config["model_version"], feature_asof=taken["captured_at_dt"].date().isoformat(),
-                           stake_units=config["stake_units"], real_stake_units=config["real_stake_units"], push_probability=round(push, 6),
-                           probability_reference_bookmaker=pair[side]["bookmaker"],
-                           probability_reference_captured_at_utc=PUB.fmt_dt(pair[side]["captured_at_dt"]))
-                candidates.append(row)
+            win, lose = (over, under) if side == "over" else (under, over)
+            market = ""
+            if pair:
+                market_over = (1 / pair["over"]["odds"]) / (1 / pair["over"]["odds"] + 1 / pair["under"]["odds"])
+                market = market_over if side == "over" else 1 - market_over
+            # One display name per fixture, whatever spelling the best-priced bookmaker uses.
+            source = dict(taken, home_team=names["home_team"], away_team=names["away_team"])
+            edge = MODEL.expected_return(taken["odds"], win, lose)
+            share = win / (win + lose)
+            row = V.candidate_row(model=config["model"], source=source, team="", side=side, probability=share, raw_probability=share,
+                                  market_probability=market or 0.0, edge=edge, matchday=0, team_neff=form.played(home), opponent_neff=form.played(away),
+                                  model_mean=mean, distribution_parameter=params["alpha"], status="eligible",
+                                  blocked_reason="" if edge >= config["minimum_edge"] else "edge_below_5pct")
+            row.update(model_input_version=config["model_version"], feature_asof=taken["captured_at_dt"].date().isoformat(),
+                       stake_units=config["stake_units"], real_stake_units=config["real_stake_units"], push_probability=round(push, 6),
+                       probability_reference_bookmaker=pair[side]["bookmaker"] if pair else "",
+                       probability_reference_captured_at_utc=PUB.fmt_dt(pair[side]["captured_at_dt"]) if pair else "",
+                       line_role="main" if line in references else "other")
+            if not pair:
+                row.update(market_fair_probability="", model_market_gap="")
+            candidates.append(row)
     return candidates, skipped
 
 
@@ -311,6 +325,13 @@ def notify():
 
 
 def summary(rows):
+    """The whole record, and the same figures for main lines and for other lines."""
+    out = _record(rows)
+    out["line_roles"] = {role: _record([row for row in rows if (row.get("line_role") or "main") == role]) for role in ("main", "other")}
+    return out
+
+
+def _record(rows):
     done = [row for row in rows if SETTLE.is_settled(row)]
     voids = sum(row.get("result") == "void" for row in rows)
     profit = sum(float(row.get("pnl_units") or 0) for row in done)
