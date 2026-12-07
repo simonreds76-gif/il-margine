@@ -45,5 +45,11 @@ class Probe(unittest.TestCase):
         self.assertIsNone(probe.next_fixture(fixtures[:1], "2026-12-07T22:40:00Z"))
 
 
+    def test_a_named_competition_replaces_the_default_leagues(self):
+        listed = [{"name": "England Premier League", "fixtures": 60}, {"name": "UEFA Champions League", "fixtures": 18}, {"name": "Uganda Premier League", "fixtures": 3}]
+        self.assertEqual([c["name"] for c in probe.wanted_competitions(listed, "champions league")], ["UEFA Champions League"])
+        self.assertEqual([c["name"] for c in probe.wanted_competitions(listed, "")], ["England Premier League", "Uganda Premier League"])
+
+
 if __name__ == "__main__":
     unittest.main()

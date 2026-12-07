@@ -51,6 +51,12 @@ def next_fixture(fixtures, now):
     return min(ahead, key=lambda f: f["kickoff"]) if ahead else None
 
 
+def wanted_competitions(listed, named):
+    """Competitions whose name contains the asked text, or the default leagues when nothing is asked."""
+    names = (str(named).lower().strip(),) if str(named or "").strip() else TOP
+    return [c for c in listed or [] if any(name in str(c.get("name") or "").lower() for name in names)]
+
+
 def flat_apify(markets):
     return [{"name": market.get("name"), "category": market.get("tab") or "",
              "selections": [{"label": _label([sel.get("row"), sel.get("column"), sel.get("name")]), "odds": sel.get("odds")} for sel in market.get("selections") or []]}
@@ -92,7 +98,7 @@ def oddsdirect(key):
     listed, _ = _get(http, f"{ODDSDIRECT}/football/competitions")
     competitions = (listed or {}).get("data") or []
     print(f"OddsDirect: {len(competitions)} competitions listed")
-    wanted = [c for c in competitions if any(name in str(c.get("name") or "").lower() for name in TOP)]
+    wanted = wanted_competitions(competitions, os.environ.get("COMPETITION"))
     print("OddsDirect top-league competitions: " + "; ".join(f"{c.get('name')} ({c.get('fixtures')} fixtures)" for c in wanted[:12]))
     for competition in wanted[:12]:
         if not competition.get("fixtures"):

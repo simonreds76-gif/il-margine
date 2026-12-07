@@ -7,6 +7,10 @@ on:
         description: Which sources to test (oddsdirect, apify or both, comma separated)
         type: string
         default: 'oddsdirect,apify'
+      competition:
+        description: Optional text a competition name must contain (for example champions league)
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -30,4 +34,5 @@ jobs:
           ODDSDIRECT_API_KEY: ${{ secrets.ODDSDIRECT_API_KEY }}
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           SOURCES: ${{ inputs.sources }}
+          COMPETITION: ${{ inputs.competition }}
         run: python scripts/bet365_sources_probe.py
