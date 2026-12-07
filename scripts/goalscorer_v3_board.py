@@ -115,13 +115,15 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
         starters, used = [], set()
         for index, name in enumerate(fixture[side + "_players"]):
             group = (entries.get(BOARD.norm(name)) or {}).get("role_group") or ("GK" if index == 0 else "")
-            pid = find_player(name, on_sheet) or find_player(name, clubs.get(tid, {})) or find_player(name, everyone)
+            listed_as = find_player(name, on_sheet)
+            # The sheet's id is trusted only when our history knows it; otherwise the name finds the player.
+            pid = (listed_as if listed_as in everyone else None) or find_player(name, clubs.get(tid, {})) or find_player(name, everyone)
             if pid in used:
                 pid = None
             used.add(pid)
             known = pid is not None
             pid = pid or f"new:{tid}:{BOARD.norm(name)}"
-            spot = (named.get(pid) or {}).get("pos")
+            spot = (named.get(listed_as) or {}).get("pos")
             if group == "GK" or (spot is not None and spot < 20):
                 role, basis = "GK", ""
             elif spot is not None:

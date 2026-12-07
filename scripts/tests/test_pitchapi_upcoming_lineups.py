@@ -37,6 +37,16 @@ class Sheets(unittest.TestCase):
         self.assertEqual(entry["home"]["subs"], [dict(id="Hs", name="H Bench")])
         self.assertEqual((entry["home"]["team_id"], entry["away"]["team_id"]), ("H", "A"))
 
+    def test_the_live_feeds_own_field_names_are_read(self):
+        """Before kick-off the feed names a starter's id and position player_id and position_id (seen 7 Dec 2026)."""
+        live = {side: dict(SHEET[side], starters=[dict(player_id=p["id"], name=p["name"], position_id=p["pos"], shirt_number="9", is_captain=False, pitch_x=1, pitch_y=2)
+                                                  for p in SHEET[side]["starters"]],
+                           subs=[dict(player_id=p["id"], name=p["name"]) for p in SHEET[side]["subs"]]) for side in ("home", "away")}
+        entry = F.collect([("epl", FIXTURE)], get(sheet=live), NOW)[0]
+        self.assertEqual(entry["home"]["starters"][10], dict(id="H10", name="H Player10", pos=104))
+        self.assertEqual(entry["home"]["subs"], [dict(id="Hs", name="H Bench")])
+        self.assertEqual(entry["away"]["starters"][3]["pos"], 35)
+
     def test_a_league_is_listed_once_however_many_fixtures_it_has(self):
         calls = []
         F.collect([("epl", FIXTURE), ("epl", FIXTURE)], get(calls=calls), NOW)
