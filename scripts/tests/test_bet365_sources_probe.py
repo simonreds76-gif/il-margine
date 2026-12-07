@@ -53,5 +53,14 @@ class Probe(unittest.TestCase):
         self.assertEqual([c["name"] for c in probe.wanted_competitions(listed, "")], ["England Premier League", "Uganda Premier League"])
 
 
+    def test_the_example_is_the_first_row_that_has_a_price(self):
+        flat = [{"name": "Player Shots", "category": "", "selections": [{"label": "Player / Last 5 | Igor Thiago", "odds": None}, {"label": "Igor Thiago | Over | 1.5", "odds": 1.9}]}]
+        self.assertEqual(probe.prop_lines(flat), ["Player Shots [-]: 2 prices; e.g. Igor Thiago | Over | 1.5 @ 1.9"])
+
+    def test_market_names_are_listed_with_their_price_counts(self):
+        flat = [{"name": "Team Shots", "selections": [{"label": "a", "odds": 1.8}, {"label": "b", "odds": 2.0}]}, {"name": "Goalkeeper Saves", "selections": []}]
+        self.assertEqual(probe.name_line(flat), "Goalkeeper Saves (0); Team Shots (2)")
+
+
 if __name__ == "__main__":
     unittest.main()
