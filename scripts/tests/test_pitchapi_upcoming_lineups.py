@@ -108,5 +108,31 @@ class Budget(unittest.TestCase):
         self.assertEqual(F.collect([("epl", FIXTURE)], broken, NOW, saved), saved)
 
 
+class Reasons(unittest.TestCase):
+    """A fixture left without a sheet says why, in shapes and counts only."""
+
+    def why(self, fixture=FIXTURE, **feed):
+        notes = []
+        F.collect([("epl", fixture)], feed.pop("call", None) or get(**feed), NOW, None, notes)
+        return notes
+
+    def test_no_fixture_at_that_kick_off_is_reported_with_what_the_listing_held(self):
+        late = dict(FIXTURE, kickoff_utc="2026-12-12T20:00:00+00:00")
+        self.assertEqual(self.why(late), ["epl: Harbour Town FC v Avon Town: 2 listed, 0 at this kick-off, 0 with this club"])
+
+    def test_a_short_sheet_is_reported_with_its_counts_and_field_names(self):
+        short = dict(SHEET, away=dict(SHEET["away"], starters=[dict(name=f"A Player{i}", position=35) for i in range(11)]))
+        self.assertEqual(self.why(sheet=short), ["epl: Harbour Town FC v Avon Town: sheet not usable: home 11 starters, 11 with id and name; "
+                                                 "away 11 starters, 0 with id and name, fields name,position"])
+
+    def test_a_failed_request_is_reported_by_its_kind_only(self):
+        def broken(path, **params):
+            raise OSError("secret detail")
+        self.assertEqual(self.why(call=broken), ["epl: Harbour Town FC v Avon Town: request failed (OSError)"])
+
+    def test_a_saved_sheet_gives_no_note(self):
+        self.assertEqual(self.why(), [])
+
+
 if __name__ == "__main__":
     unittest.main()
