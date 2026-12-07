@@ -1,0 +1,37 @@
+{
+  "model": "shots_fable_5_2",
+  "display_name": "Shots Fable 5.2",
+  "status": "ACTIVE_SHADOW",
+  "activated_at": "2026-12-07T16:30:00+00:00",
+  "model_version": "shots-fable-5.2-20261207",
+  "registration": "Frozen 7 Dec 2026 after the registered test (fit Oct 2025 to Feb 2026, development Mar to May 2026, one final run on 2026/27).",
+  "parameters": {
+    "k": 10,
+    "half_life_days": 120,
+    "carry_team_matches": 60,
+    "beta": [
+      -0.05735052052265914,
+      0.6594367636371324,
+      0.6163821203484444,
+      0.27076884956884634,
+      -0.12079370423532011
+    ],
+    "alpha": 0.049016250064615026
+  },
+  "allowed_leagues": [
+    "epl",
+    "serie-a",
+    "la-liga",
+    "bundesliga",
+    "ligue-1"
+  ],
+  "bookmakers": [
+    "Bet365"
+  ],
+  "minimum_edge": 0.05,
+  "max_price_age_hours": 3,
+  "max_kickoff_hours": 24,
+  "stake_units": 1,
+  "real_stake_units": 0,
+  "selection_policy": "One 1u paper selection per team per match: the most even two-way line at Bet365, first time the model edge is 5% or more. Prices and terms are frozen at registration."
+}
