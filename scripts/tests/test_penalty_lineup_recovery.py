@@ -172,4 +172,27 @@ class RecoveryTests(unittest.TestCase):
         with patch.object(r,'_load_json',return_value={'rows':[row,{**row,'primary_pre_match':'Conflicting Player'}]}):
             self.assertEqual(r._saved_hierarchy_map(Path('unused'),str.lower),{})
 
+    def test_only_the_taker_and_higher_ranked_slots_must_be_resolved(self):
+        # Osasuna v Elche, 6 Dec: Budimir (primary) scored; the secondary's
+        # listed name could not be matched to the match report squad.
+        row={'actual_role_pre_match':'primary','primary_pre_match':'Ante Budimir',
+             'secondary_pre_match':'Raúl García de Haro','tertiary_pre_match':'Aimar Oroz',
+             'primary_on_pitch_at_penalty':"Yes - started, off 73'",
+             'secondary_on_pitch_at_penalty':'Unknown - missing or ambiguous player',
+             'tertiary_on_pitch_at_penalty':"Yes - started, off 86'",
+             'actual_taker_on_pitch_at_penalty':"Yes - started, off 73'"}
+        self.assertTrue(a.has_reliable_pitch_context(row))
+        # Atlético v Betis: the secondary scored with the primary on; the tertiary is irrelevant.
+        row.update(actual_role_pre_match='secondary',secondary_on_pitch_at_penalty="Yes - bench, on 73'",
+                   tertiary_on_pitch_at_penalty='Unknown - missing or ambiguous player')
+        self.assertTrue(a.has_reliable_pitch_context(row))
+        # A higher-ranked slot still has to be known.
+        row['primary_on_pitch_at_penalty']='Unknown - missing or ambiguous player'
+        self.assertFalse(a.has_reliable_pitch_context(row))
+        # An unranked taker needs every listed slot, and the taker always needs a status.
+        row.update(primary_on_pitch_at_penalty='No - bench',actual_role_pre_match='none')
+        self.assertFalse(a.has_reliable_pitch_context(row))
+        row.update(actual_role_pre_match='primary',actual_taker_on_pitch_at_penalty='Unknown - missing or ambiguous player')
+        self.assertFalse(a.has_reliable_pitch_context(row))
+
 if __name__=='__main__':unittest.main()

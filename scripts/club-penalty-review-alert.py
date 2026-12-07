@@ -165,7 +165,18 @@ def write_alert_state(path: Path, state: dict, rows: Iterable[dict]) -> None:
 
 
 def has_reliable_pitch_context(row: dict) -> bool:
-    fields = ["primary_on_pitch_at_penalty", "secondary_on_pitch_at_penalty", "tertiary_on_pitch_at_penalty"]
+    """The taker's status, and the status of every slot ranked above the taker.
+
+    A slot below the taker cannot change the review: the classifier reads only
+    the taker and the slots above. Requiring it held fixtures forever when an
+    unrelated deputy's name could not be matched (Osasuna and Atlético, 6 Dec).
+    An unranked taker still needs every listed slot.
+    """
+    slots = ["primary", "secondary", "tertiary"]
+    role = str(row.get("actual_role_pre_match") or "").strip().lower()
+    if role in slots:
+        slots = slots[:slots.index(role) + 1]
+    fields = [slot + "_on_pitch_at_penalty" for slot in slots]
     values = [str(row.get(k) or "") for k in fields
               if not (row.get(k) in {"Not assigned - hierarchy slot empty", "Not recorded - pre-match hierarchy unavailable"}
                       and not str(row.get(k.replace("_on_pitch_at_penalty", "_pre_match")) or "").strip())]
