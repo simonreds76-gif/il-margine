@@ -105,6 +105,35 @@ class Tracker(unittest.TestCase):
         over = next(r for r in rows if r["side"] == "over")
         self.assertEqual((over["bookmaker"], float(over["book_odds"]), over["line"]), ("Bet365", 1.9, "12.5"))
 
+    def test_every_line_on_offer_is_priced_and_the_best_edge_is_the_bet(self):
+        config = {**CONFIG, "bookmakers": ["Bet365", "Grosvenor"], "other_lines": {"min_price": 1.5, "max_price": 3.0}}
+        two_way = pair("Home Town FC", 12.5, 1.80, 2.00)
+        ladder = [pair("Home Town FC", line, odds, 9, "Grosvenor")["over"] for line, odds in ((12.5, 1.75), (13.5, 2.60), (16.5, 6.50), (10.5, 1.20))]
+        rows, _ = T.score_pairs([two_way], {"epl": league()}, GOALS, config, [two_way["over"], two_way["under"], *ladder])
+        by_line = {(r["line"], r["side"]): r for r in rows}
+        self.assertEqual(sorted(by_line), [("12.5", "over"), ("12.5", "under"), ("13.5", "over")])      # 16.5 and 10.5 are outside the price range
+        other, main = by_line[("13.5", "over")], by_line[("12.5", "over")]
+        self.assertEqual((main["line_role"], other["line_role"]), ("main", "other"))
+        self.assertEqual((other["bookmaker"], float(other["book_odds"])), ("Grosvenor", 2.60))
+        self.assertAlmostEqual(float(other["edge"]), float(other["model_implied_prob"]) * 2.60 - 1, places=5)
+        self.assertEqual((other["market_fair_probability"], other["probability_reference_bookmaker"]), ("", ""))
+        self.assertGreater(float(other["edge"]), float(main["edge"]))
+        _, new = T.register([], rows, config, NOW)
+        self.assertEqual([(r["selection"], r["line_role"]) for r in new], [("Home Town FC over 13.5", "other")])
+
+    def test_without_the_setting_only_main_lines_are_priced(self):
+        config = {**CONFIG, "bookmakers": ["Bet365", "Grosvenor"]}
+        two_way = pair("Home Town FC", 12.5, 1.80, 2.00)
+        rows, _ = T.score_pairs([two_way], {"epl": league()}, GOALS, config, [pair("Home Town FC", 13.5, 2.60, 9, "Grosvenor")["over"]])
+        self.assertEqual(sorted({r["line"] for r in rows}), ["12.5"])
+
+    def test_the_record_is_split_by_main_and_other_lines(self):
+        rows = [{"result": "won", "pnl_units": "0.9", "line_role": "main"}, {"result": "lost", "pnl_units": "-1", "line_role": "other"},
+                {"result": "won", "pnl_units": "0.7"}, {"result": "pending", "line_role": "other"}]
+        split = T.summary(rows)["line_roles"]
+        self.assertEqual((split["main"]["settled"], round(split["main"]["pnl_units"], 2)), (2, 1.6))    # an untagged older bet was a main line
+        self.assertEqual((split["other"]["settled"], split["other"]["pending"], split["other"]["pnl_units"]), (1, 1, -1.0))
+
     def test_alert_shows_uk_time(self):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
         text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")

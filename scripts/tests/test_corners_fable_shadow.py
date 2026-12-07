@@ -92,6 +92,20 @@ class Scoring(unittest.TestCase):
                 price("Paddy Power", 10.5, "over", 2.00), price("Paddy Power", 10.5, "under", 1.80), price("Paddy Power", 9.5, "over", 1.50), price("Paddy Power", 9.5, "under", 2.50)]
         self.assertEqual(sorted({c["line"] for c in scored(rows)[0]}), ["10.5", "9.5"])
 
+    def test_every_line_in_the_price_range_is_priced_and_tagged(self):
+        config = dict(CONFIG, other_lines={"min_price": 1.5, "max_price": 3.0})
+        rows = [price("Bet365", 9.5, "over", 1.90), price("Bet365", 9.5, "under", 1.90),
+                price("Paddy Power", 10.5, "over", 2.80), price("Paddy Power", 10.5, "under", 1.40), price("Paddy Power", 9.5, "over", 1.85), price("Paddy Power", 9.5, "under", 1.95),
+                price("Paddy Power", 13.5, "over", 7.50), price("Paddy Power", 13.5, "under", 1.05), price("Grosvenor", 8.5, "over", 1.55)]
+        candidates, _ = scored(rows, config)
+        by_line = {(c["line"], c["side"]): c for c in candidates}
+        self.assertEqual(sorted(by_line), [("10.5", "over"), ("8.5", "over"), ("9.5", "over"), ("9.5", "under")])   # 13.5 and under 10.5 at 1.40 are out of range
+        self.assertEqual((by_line[("9.5", "over")]["line_role"], by_line[("10.5", "over")]["line_role"], by_line[("8.5", "over")]["line_role"]), ("main", "other", "other"))
+        self.assertAlmostEqual(float(by_line[("10.5", "over")]["market_fair_probability"]), (1 / 2.80) / (1 / 2.80 + 1 / 1.40), places=6)
+        self.assertEqual(by_line[("10.5", "over")]["probability_reference_bookmaker"], "Paddy Power")
+        self.assertEqual((by_line[("8.5", "over")]["market_fair_probability"], by_line[("8.5", "over")]["probability_reference_bookmaker"]), ("", ""))
+        self.assertEqual(by_line[("9.5", "under")]["bookmaker"], "Paddy Power")
+
     def test_a_whole_line_counts_the_push_as_stake_back(self):
         rows = [price("Bet365", 10, "over", 1.95), price("Bet365", 10, "under", 1.85)]
         over = next(c for c in scored(rows)[0] if c["side"] == "over")
@@ -183,6 +197,13 @@ class HistoryFiles(unittest.TestCase):
             self.assertEqual(len(T.season_results(root, "epl", CONFIG, fetch=lambda path: results(14))[0]), 14)
             self.assertEqual(len(T.season_results(root, "epl", CONFIG, fetch=lambda path: results(3))[0]), 14)
             self.assertEqual(len(T.season_results(root, "epl", CONFIG, fetch=lambda path: (_ for _ in ()).throw(OSError("down")))[0]), 14)
+
+
+class Record(unittest.TestCase):
+    def test_the_record_is_split_by_main_and_other_lines(self):
+        rows = [{"result": "won", "pnl_units": "0.9", "line_role": "main"}, {"result": "push", "pnl_units": "0", "line_role": "other"}, {"result": "pending", "line_role": "other"}]
+        split = T.summary(rows)["line_roles"]
+        self.assertEqual((split["main"]["settled"], split["other"]["settled"], split["other"]["pending"]), (1, 1, 1))
 
 
 class Alerts(unittest.TestCase):
