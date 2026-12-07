@@ -41,7 +41,7 @@ class Weekly(unittest.TestCase):
     def audit(self,known=None):
         return reconcile(self.config,[DAY],known or {},self.read,datetime(2026,12,1,tzinfo=timezone.utc))
     def test_existing_miss_verified_with_full_clock(self):
-        self.assertEqual(self.audit(),(1,1,0,[]))
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
     def test_missing_new_penalty_is_reported_without_writes(self):
         self.save([]);before=self.config['epl']['output_json'].read_bytes()
         with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit()
@@ -50,6 +50,27 @@ class Weekly(unittest.TestCase):
         for k,v in [('event_result','scored'),('on_pitch_proof',{'added_time':3})]:
             row=json.loads(json.dumps(self.row));row['event_evidence'][0][k]=v;self.save([row])
             with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit()
+    def held(self,observed,state='pending',case=True):
+        f={'date':'2026-11-29','league':'epl','state':state,'reason':'unresolved_player_timeline',
+           'observed_penalties':observed,
+           'match':{'status':{'finished':True,'utcTime':self.e['date']},'home':{'name':'home'},'away':{'name':'away'}}}
+        if case:
+            f['evidence_case']={'reason':'unresolved_player_timeline','first_observed':'2026-11-29T18:00:00+00:00','attempts':3}
+        return {'9':f}
+    def test_penalty_the_capture_is_holding_for_review_is_listed_not_failed(self):
+        # Budimir and Grimaldo, 6 Dec: known and held by the capture, so the
+        # rest of the evidence must still publish.
+        self.save([])
+        result=self.audit(self.held([['away','a taker',90,4,'missed']]))
+        self.assertEqual(result[:4],(1,1,0,[]))
+        self.assertEqual(len(result[4]),1)
+        self.assertIn('away at home',result[4][0]);self.assertIn('unresolved_player_timeline',result[4][0])
+    def test_a_hold_does_not_excuse_a_different_or_unheld_penalty(self):
+        self.save([])
+        for known in (self.held([['away','someone else',90,4,'missed']]),
+                      self.held([['away','a taker',90,4,'missed']],state='verified'),
+                      self.held([['away','a taker',90,4,'missed']],case=False)):
+            with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit(known)
     def test_truncated_timeline_rejected(self):
         self.events.pop()
         with self.assertRaisesRegex(ValueError,'Incomplete match timeline'):self.audit()
@@ -78,9 +99,9 @@ class Weekly(unittest.TestCase):
                         'keyEvents':[event('Kickoff','1'),event('End Regular Time','2')]}
             return self.read(league,path,params)
         now=datetime(2026,11,29,15,30,tzinfo=timezone.utc)
-        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(1,1,0,['epl Brighton at Bournemouth']))
+        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(1,1,0,['epl Brighton at Bournemouth'],[]))
         live['status']=comp['status']={'type':{'state':'post','completed':True,'name':'STATUS_FULL_TIME'}}
-        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(2,1,0,[]))
+        self.assertEqual(reconcile(self.config,[DAY],{},read,now),(2,1,0,[],[]))
 
     def test_deferred_match_cannot_hide_existing_finished_incident(self):
         self.e['status']=self.comp['status']={'type':{'state':'in','completed':False,'name':'STATUS_SECOND_HALF'}}
@@ -103,7 +124,7 @@ class Weekly(unittest.TestCase):
             args=['weekly','--days-back','2'] + (['--verify-only'] if verify else [])
             with patch('sys.argv',args), patch('pathlib.Path.cwd',return_value=folder), \
                     patch.dict('os.environ',{'GITHUB_OUTPUT':str(output),'GITHUB_STEP_SUMMARY':''}), \
-                    patch('penalty_weekly.reconcile',return_value=(2,0,0,[])) as audit:
+                    patch('penalty_weekly.reconcile',return_value=(2,0,0,[],[])) as audit:
                 main()
             self.assertEqual(len(audit.call_args.args[1]),3)
             self.assertEqual(output.read_text().strip(),'publish='+str(not verify).lower())
