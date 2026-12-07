@@ -1,0 +1,66 @@
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import pitchapi_upcoming_lineups as F
+
+NOW = datetime(2026, 12, 12, 10, 0, tzinfo=timezone.utc)
+FIXTURE = dict(match_date="2026-12-12", kickoff_utc="2026-12-12T15:00:00+00:00", home_team="Harbour Town FC", away_team="Avon Town")
+LISTING = [dict(id="m_1", time_utc="2026-12-12T15:00:00Z", home_team=dict(id="H", name="Harbour Town"), away_team=dict(id="A", name="Avon Town")),
+           dict(id="m_2", time_utc="2026-12-12T17:30:00Z", home_team=dict(id="X", name="Other City"), away_team=dict(id="Y", name="Far United"))]
+SHEET = dict(home=dict(confirmed=False, lineup_type="predicted", formation="4-3-3",
+                       starters=[dict(id=f"H{i}", name=f"H Player{i}", no=str(i), pos=11 if i == 0 else 104) for i in range(11)], subs=[dict(id="Hs", name="H Bench", pos=3)]),
+             away=dict(confirmed=True, lineup_type="confirmed", formation="4-4-2",
+                       starters=[dict(id=f"A{i}", name=f"A Player{i}", pos=35) for i in range(11)], subs=[]))
+
+
+def get(listing=LISTING, sheet=SHEET, calls=None):
+    def call(path, **params):
+        if calls is not None:
+            calls.append(path)
+        if path.endswith("/matches"):
+            return listing
+        return sheet if path == "/matches/m_1/lineups" else None
+    return call
+
+
+class Sheets(unittest.TestCase):
+    def test_the_fixture_is_found_by_kick_off_and_club_and_its_sheet_saved(self):
+        out = F.collect([("epl", FIXTURE)], get(), NOW)
+        self.assertEqual(len(out), 1)
+        entry = out[0]
+        self.assertEqual((entry["league"], entry["match_id"], entry["home_team"], entry["away_team"]), ("epl", "m_1", "Harbour Town FC", "Avon Town"))
+        self.assertEqual((entry["home"]["confirmed"], entry["home"]["type"], entry["away"]["confirmed"]), (False, "predicted", True))
+        self.assertEqual(entry["home"]["starters"][10], dict(id="H10", name="H Player10", pos=104))
+        self.assertEqual(entry["home"]["subs"], [dict(id="Hs", name="H Bench")])
+        self.assertEqual((entry["home"]["team_id"], entry["away"]["team_id"]), ("H", "A"))
+
+    def test_a_league_is_listed_once_however_many_fixtures_it_has(self):
+        calls = []
+        F.collect([("epl", FIXTURE), ("epl", FIXTURE)], get(calls=calls), NOW)
+        self.assertEqual(calls.count("/leagues/l_4WFCIZ/matches"), 1)
+
+    def test_no_fixture_at_that_kick_off_means_no_entry(self):
+        late = dict(FIXTURE, kickoff_utc="2026-12-12T20:00:00+00:00")
+        self.assertEqual(F.collect([("epl", late)], get(), NOW), [])
+
+    def test_a_sheet_without_eleven_on_each_side_is_left_out(self):
+        short = dict(SHEET, away=dict(SHEET["away"], starters=SHEET["away"]["starters"][:9]))
+        self.assertEqual(F.collect([("epl", FIXTURE)], get(sheet=short), NOW), [])
+
+    def test_a_feed_that_fails_gives_nothing_and_does_not_stop_the_run(self):
+        def broken(path, **params):
+            raise OSError("down")
+        self.assertEqual(F.collect([("epl", FIXTURE)], broken, NOW), [])
+
+    def test_saved_sheets_are_read_back_by_league_and_clubs(self):
+        saved = dict(fixtures=F.collect([("epl", FIXTURE)], get(), NOW))
+        sheets = F.by_clubs(saved)
+        self.assertEqual(list(sheets), [("epl", "H", "A")])
+        self.assertEqual(sheets[("epl", "H", "A")]["home"]["starters"][0]["pos"], 11)
+
+
+if __name__ == "__main__":
+    unittest.main()

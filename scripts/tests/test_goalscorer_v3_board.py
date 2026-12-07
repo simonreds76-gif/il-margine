@@ -140,6 +140,45 @@ class Forecasts(unittest.TestCase):
             self.assertAlmostEqual(row["probability"], direct[row["player_name"]], places=9)
 
 
+def sheet(home_pos=None, home_names=None, home_ids=None):
+    """PitchAPI's own team sheet for the fixture, as the fetch step saves it."""
+    def side(tid, positions, names, ids):
+        pos = positions or {}
+        return dict(confirmed=True, type="confirmed", starters=[
+            dict(id=(ids or {}).get(i, f"{tid}{i}"), name=(names or {}).get(i, f"{tid} Player{i}"), pos=pos.get(i, 11 if i == 0 else None)) for i in range(11)], subs=[])
+    return {("epl", "H", "A"): dict(home=side("H", home_pos, home_names, home_ids), away=side("A", None, None, None))}
+
+
+class Positions(unittest.TestCase):
+    def price(self, sheets, fx=None, matches=None):
+        rows, _ = B.forecast_many([("epl", fx or fixture())], matches or history(), LINES, NOW, None, sheets)
+        return {r["player_name"]: r for r in rows[0]}
+
+    def test_the_team_sheet_position_beats_the_usual_one(self):
+        rows = self.price(sheet(home_pos={5: 104}))               # the holding midfielder is named up front tonight
+        self.assertEqual((rows["H Player5"]["role"], rows["H Player5"]["position_basis"]), ("ST", "team_sheet"))
+        self.assertEqual((rows["H Player6"]["role"], rows["H Player6"]["position_basis"]), ("CM", "usual_position"))
+
+    def test_without_a_team_sheet_every_position_is_the_usual_one(self):
+        rows = self.price(None)
+        self.assertEqual({r["position_basis"] for r in rows.values()}, {"usual_position"})
+        self.assertEqual(rows["H Player5"]["role"], "DM")
+
+    def test_a_starter_missing_from_the_team_sheet_keeps_his_usual_position(self):
+        rows = self.price(sheet(home_pos={5: 104}, home_names={5: "Somebody Else"}, home_ids={5: "p_other"}))   # the sheet starts another man
+        self.assertEqual((rows["H Player5"]["role"], rows["H Player5"]["position_basis"]), ("DM", "usual_position"))
+
+    def test_the_team_sheet_id_finds_a_player_whose_spelling_changed(self):
+        fx = fixture(home_names=[f"H Player{i}" for i in range(9)] + ["Renamed Winger", "H Player10"])
+        rows = self.price(sheet(home_names={9: "Renamed Winger"}), fx)        # same id H9 as in the history
+        self.assertEqual((rows["Renamed Winger"]["source_player_id"], rows["Renamed Winger"]["limited_data"]), ("H9", False))
+
+    def test_a_new_player_takes_the_team_sheet_position_not_the_base_of_his_line(self):
+        fx = fixture(home_names=[f"H Player{i}" for i in range(10)] + ["Brand New Striker"])
+        rows = self.price(sheet(home_pos={10: 84}, home_names={10: "Brand New Striker"}, home_ids={10: "p_new"}), fx)
+        self.assertEqual((rows["Brand New Striker"]["role"], rows["Brand New Striker"]["position_basis"]), ("AM", "team_sheet"))
+
+
 class Board(unittest.TestCase):
     def test_the_live_board_builder_shows_these_prices(self):
         fx = fixture()
