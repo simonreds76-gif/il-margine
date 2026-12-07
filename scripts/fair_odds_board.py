@@ -25,6 +25,10 @@ def norm(value):
     value = fold_name_text(value)
     return ''.join(c for c in unicodedata.normalize('NFKD', str(value or '')).lower() if c.isalnum())
 
+def old_signals_retired(root=None):
+    """True once the owner has retired the previous goalscorer model's picks: its record stays, nothing new is issued."""
+    return (read_json((root or ROOT)/BOARD_MODEL_FILE) or {}).get('old_model_signals')=='retired'
+
 def fingerprint(fixture):
     content = [fixture.get('lineup_type','')]
     for side in ('home','away'):
