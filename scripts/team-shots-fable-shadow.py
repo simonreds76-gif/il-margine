@@ -11,6 +11,7 @@ import importlib.util
 import json
 import os
 import sys
+import tempfile
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -34,7 +35,9 @@ V, PUB, SETTLE, ROOT, key = OPP.V, OPP.PUB, OPP.SETTLE, OPP.ROOT, OPP.key
 CONFIG = ROOT / "data/team-shots/shots-fable-config.json"
 FORM = ROOT / "data/football-form"
 LEDGER, CANDIDATES, STATUS = FORM / "shots-fable-shadow.csv", FORM / "shots-fable-candidates.csv", FORM / "shots-fable-status.json"
-LINE_NAMES, NEW_SIGNALS = FORM / "shots-fable-line-names.json", FORM / "shots-fable-new-signals.json"
+LINE_NAMES = FORM / "shots-fable-line-names.json"
+# This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
+NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "shots-fable-new-signals.json"
 HISTORY = ROOT / "data/goalscorer/pitchapi"
 
 

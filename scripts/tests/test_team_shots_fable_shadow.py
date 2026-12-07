@@ -74,6 +74,9 @@ class Tracker(unittest.TestCase):
         self.assertEqual(T.register([], rows, CONFIG, datetime(2026, 12, 1, tzinfo=timezone.utc))[1], [])
         self.assertEqual(T.register([], rows, CONFIG, KICK + timedelta(minutes=1))[1], [])
 
+    def test_waiting_alerts_are_kept_outside_the_repository(self):
+        self.assertNotIn(str(T.ROOT), str(T.NEW_SIGNALS))
+
     def test_alert_text_names_the_bet(self):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
         text = T.signal_text(next(r for r in rows if r["side"] == "over"), "Shots Fable 5.2")
