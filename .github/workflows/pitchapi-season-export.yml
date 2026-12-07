@@ -1,6 +1,12 @@
 name: PitchAPI season export
 run-name: PitchAPI season export
 on:
+  # The new models read this shot history, so it is saved by itself twice a day: after the 06:30 and 23:30
+  # ticks of the quarter-hourly clock that is started from outside GitHub. It commits only when a newly
+  # played match was saved.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
     inputs:
       max_requests:
@@ -13,12 +19,18 @@ on:
         default: ''
 permissions:
   contents: write
-concurrency:
-  group: pitchapi-season-export
-  cancel-in-progress: false
 jobs:
   export:
-    if: github.ref == 'refs/heads/main'
+    # Lock at job level: the ticks this job ignores must not replace a queued export.
+    concurrency:
+      group: pitchapi-season-export
+      cancel-in-progress: false
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        (endsWith(github.event.workflow_run.display_title, 'T06:30:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T23:30:00Z'))))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

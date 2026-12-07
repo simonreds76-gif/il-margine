@@ -234,6 +234,9 @@ jobs:
             # Same archived prices and fixed models; no new API requests.
             python scripts/refresh-football-count-evidence.py
           fi
+          # Shots Fable 5.2 paper tracker. Its own ledger and price rules; a
+          # failure here must never stop the other models or their evidence.
+          python scripts/team-shots-fable-shadow.py || echo "::warning::Shots Fable 5.2 tracker did not complete this run."
           python scripts/team-shots-live-snapshot.py
           python scripts/corners-live-snapshot.py
 
@@ -298,6 +301,12 @@ jobs:
           fi
           # These controls come from the same bounded Bet365 payload as Team
           git add -f data/football-form/team-shots-opponent-shadow.csv data/football-form/team-shots-opponent-candidates.csv data/football-form/team-shots-opponent-status.json
+          for fable in data/football-form/shots-fable-shadow.csv data/football-form/shots-fable-candidates.csv \
+            data/football-form/shots-fable-status.json data/football-form/shots-fable-line-names.json; do
+            if [[ -f "$fable" ]]; then
+              git add -f "$fable"
+            fi
+          done
           git add data/football-form/team-match-base.csv data/football-form/team-form-manifest.json
           git add data/football-form/count-input-*.json
           # Save first-quote forecasts on hourly scans as well as daily runs.
@@ -337,6 +346,14 @@ jobs:
           # Preserve the exact committed evidence if publication fails.
           git format-patch -1 --stdout > "$RUNNER_TEMP/football-counts-evidence.patch"
           bash scripts/ci-safe-push.sh golden-with-speed-insights
+
+      - name: Notify newly committed Shots Fable selections
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python scripts/team-shots-fable-shadow.py --notify
 
       - name: Notify newly committed GK signals
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true'
