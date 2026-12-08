@@ -18,6 +18,7 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+import pitchapi_store as STORE
 from football_team_names import football_form_team_key as club_key
 
 LEAGUES = {"epl": "E0", "serie-a": "I1", "la-liga": "SP1", "bundesliga": "D1", "ligue-1": "F1"}
@@ -31,11 +32,9 @@ def load_league(folder: Path, league: str) -> list[dict]:
     """Finished matches of last season and this one, oldest first, with each side's shot count."""
     out = []
     for name in (f"{league}-2025-2026.json.gz", f"{league}.json.gz"):
-        path = Path(folder) / name
-        if not path.exists():
+        raw = STORE.read(Path(folder) / name)      # month files, or the old single file
+        if not raw:
             continue
-        with gzip.open(path) as handle:
-            raw = json.load(handle)
         for match in raw["matches"].values():
             if match.get("status") != "finished":
                 continue

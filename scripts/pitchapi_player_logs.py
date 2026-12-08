@@ -20,6 +20,8 @@ import re
 import unicodedata
 from pathlib import Path
 
+import pitchapi_store as STORE
+
 COLUMNS = ["season", "competition", "match_date", "team", "opponent", "is_home", "player_id", "player_name",
            "position", "started", "minutes", "goals", "assists", "shots", "shots_on_target", "xg", "npxg", "xa",
            "big_chances", "big_chance_goals", "big_chance_misses", "big_chance_xg", "penalties_scored",
@@ -299,8 +301,10 @@ def convert(export, crosswalk, season, competition):
 
 
 def read_export(path):
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
+    export = STORE.read(path)                      # month files, or the old single file at this path
+    if not export:
+        raise FileNotFoundError(path)
+    return export
 
 
 def read_logs(path):

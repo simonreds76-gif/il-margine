@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_odds_board as BOARD
 import goalscorer_v3 as L
+import pitchapi_store as STORE
 import shots_fable as LINES
 from goalscorer_penalty_utils import HIERARCHY_SLOTS, best_name_match
 
@@ -215,7 +216,7 @@ def load_history(root=ROOT):
     for league in LEAGUES:
         for name in (f"{league}-2025-2026.json.gz", f"{league}.json.gz"):
             path = root / "data/goalscorer/pitchapi" / name
-            if path.exists():
+            if STORE.exists(path):
                 matches += L.load_season(path, league)
     return matches
 
