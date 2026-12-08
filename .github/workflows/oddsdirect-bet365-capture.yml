@@ -1,0 +1,97 @@
+name: Bet365 price capture
+run-name: Bet365 price capture
+on:
+  # Follows every tick of the quarter-hourly price clock, which is started from outside GitHub and runs day
+  # and night (GitHub's own schedule skips hours). Most ticks ask for nothing: the script only reads a match
+  # when one of its saves is owed, and stops on its own at the run cap, the daily and monthly budgets, the
+  # provider's allowance, and for as long as the provider says to wait after a refusal.
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      max_requests:
+        description: Most requests this run may spend
+        type: string
+        default: '40'
+      daily_budget:
+        description: Most requests all of today's runs together may spend
+        type: string
+        default: '220'
+      monthly_budget:
+        description: Most requests this month (never above 4000)
+        type: string
+        default: '4000'
+      early_floor:
+        description: The once-a-day saves earlier in the week stop when the allowance falls to this many
+        type: string
+        default: '12'
+permissions:
+  contents: read
+concurrency:
+  group: oddsdirect-bet365-capture
+  cancel-in-progress: false
+jobs:
+  capture:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'workflow_dispatch' &&
+        endsWith(github.event.workflow_run.display_title, ':00Z')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/oddsdirect_capture.py
+          sparse-checkout-cone-mode: false
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          # Only the small state files are brought down; saved prices are added without downloading the old ones.
+          sparse-checkout: prices/oddsdirect-bet365/state
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Save the prices that are owed into the private copy
+        env:
+          ODDSDIRECT_API_KEY: ${{ secrets.ODDSDIRECT_API_KEY }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '40' }}
+          DAILY_BUDGET: ${{ inputs.daily_budget || '220' }}
+          MONTHLY_BUDGET: ${{ inputs.monthly_budget || '4000' }}
+          EARLY_FLOOR: ${{ inputs.early_floor || '12' }}
+        run: |
+          python scripts/oddsdirect_capture.py --out archive-copy/prices/oddsdirect-bet365 \
+            --max-requests "$MAX_REQUESTS" --daily-budget "$DAILY_BUDGET" --monthly-budget "$MONTHLY_BUDGET" --early-floor "$EARLY_FLOOR"
+      - name: Save the private copy
+        # Also after a failed read, so the request count is never lost.
+        if: always()
+        working-directory: archive-copy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ ! -d prices/oddsdirect-bet365 ]; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git add --sparse -A prices/oddsdirect-bet365
+          if git diff --cached --quiet; then
+            echo "Nothing new to save."
+            exit 0
+          fi
+          git commit --quiet -m "Bet365 prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then
+              exit 0
+            fi
+            sleep $((attempt * 7))
+          done
+          echo "::error::The private copy could not be saved."
+          exit 1

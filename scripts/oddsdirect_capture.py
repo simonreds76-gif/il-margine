@@ -1,0 +1,311 @@
+"""Save Bet365 prices from OddsDirect for the top leagues into the private copy, a few requests at a time.
+
+For every listed match of the chosen competitions that kicks off within seven days, the whole prices answer is
+saved with the time it was read: once a day earlier in the week, then when the markets open (the evening
+before; again on the morning of the match if the corners and shots markets were still missing), about an hour
+before kick-off once line-ups are out, and in the last minutes. Nothing is read from two minutes before kick-off.
+
+The provider's history is closed on the trial, so the history is built here by reading. Requests are counted in
+a small ledger: a cap per run, per day and per month, the provider's own allowance read on every answer, and a
+refusal remembered until the time the provider names. Prints totals and market types only, never a key or a price.
+
+A second small file holds only the match and team count markets (corners, shots) of the latest save of each
+coming match, with no player prices, for the public models to read.
+"""
+import argparse
+import gzip
+import json
+import os
+import sys
+import time
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+import requests
+
+BASE = "https://oddsdirect.dev/api"
+COMPETITIONS = {"England Premier League": "epl", "Spain La Liga": "la-liga", "Italy Serie A": "serie-a",
+                "Germany Bundesliga I": "bundesliga", "France Ligue 1": "ligue-1", "UEFA Champions League": "champions-league"}
+COUNT_KEYS = ("total_corners", "total_shots", "total_shots_on_target")
+OPENING_KEYS = ("total_corners", "total_shots")     # the morning save is owed while either was still missing
+URGENT = ("final", "lineups")
+ORDER = ("final", "lineups", "morning", "open", "early")
+DAYS_AHEAD = 7
+LIST_EVERY = timedelta(hours=24)
+COMPETITIONS_EVERY = timedelta(days=7)
+LONGEST_WAIT = 48 * 3600
+
+
+class Stop(Exception):
+    """The run has to end now; the reason is the message."""
+
+
+class Missing(Exception):
+    """The provider has no such page for this match."""
+
+
+def stamp(moment):
+    return moment.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse(value):
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def wait_seconds(value, now):
+    """A Retry-After header as seconds from now: it comes as a number or as a date."""
+    text = str(value or "").strip()
+    if text.isdigit():
+        return int(text)
+    try:
+        return max(0, int((parsedate_to_datetime(text) - now).total_seconds()))
+    except (TypeError, ValueError):
+        return None
+
+
+def sides(fixture):
+    """(home, away) from the fixture's own fields, or from its 'Home v Away' name."""
+    names = []
+    for side in ("home", "away"):
+        value = fixture.get(side) or fixture.get(side + "_team")
+        names.append(str((value.get("name") if isinstance(value, dict) else value) or "").strip())
+    if all(names):
+        return names[0], names[1]
+    for joiner in (" v ", " vs "):
+        parts = str(fixture.get("name") or "").split(joiner)
+        if len(parts) == 2 and all(part.strip() for part in parts):
+            return parts[0].strip(), parts[1].strip()
+    return "", ""
+
+
+def slot_due(kickoff, captures, now):
+    """Which save this match is owed now, or None."""
+    if now >= kickoff - timedelta(minutes=2) or kickoff - now > timedelta(days=DAYS_AHEAD):
+        return None
+    done = {item["slot"]: item for item in captures}
+    if now >= kickoff - timedelta(minutes=20):
+        return None if "final" in done else "final"
+    if kickoff - timedelta(minutes=80) <= now < kickoff - timedelta(minutes=45):
+        return None if "lineups" in done else "lineups"
+    match_day = kickoff.replace(hour=0, minute=0, second=0, microsecond=0)
+    evening, morning = match_day - timedelta(hours=4, minutes=30), match_day + timedelta(hours=9, minutes=30)
+    if now >= evening:
+        if now >= kickoff - timedelta(minutes=90):
+            return None
+        if "open" not in done:
+            return "open"
+        opened = done["open"]
+        thin = not all(key in (opened.get("keys") or []) for key in OPENING_KEYS)
+        if thin and now >= morning and parse(opened["at"]) < morning and "morning" not in done:
+            return "morning"
+        return None
+    if now.hour >= 6 and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures):
+        return "early"
+    return None
+
+
+def read_json(path, default):
+    return json.loads(path.read_text("utf-8")) if path.exists() else default
+
+
+def write_json(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, sort_keys=True, indent=1) + "\n", "utf-8")
+
+
+def write_gz(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as handle:
+        handle.write(data)
+
+
+def count_rows(rows):
+    """Match and team count prices only: nothing about a player leaves the private copy."""
+    return [row for row in rows if isinstance(row, dict) and row.get("market_key") in COUNT_KEYS and not row.get("player")]
+
+
+def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_budget=4000, early_floor=12):
+    """early_floor: the once-a-day saves earlier in the week stop while this much of the allowance is left, so match-day saves keep theirs."""
+    now = clock()
+    state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
+    state = read_json(state_path, {"competitions": {}, "lists": {}, "fixtures": {}})
+    ledger = read_json(ledger_path, {"days": {}, "months": {}, "runs": []})
+    counts = {str(item["fixture_id"]): item for item in read_json(counts_path, {"fixtures": []})["fixtures"]}
+    day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
+    spent_day, spent_month = int(ledger["days"].get(day, 0)), int(ledger["months"].get(month, 0))
+    report = {"requests": 0, "saved": 0, "missed": 0, "prices": 0, "slots": {}, "listed": 0, "stopped": "finished",
+              "allowance_left": None, "allowance_limit": None, "allowance_at_start": None, "retry_after": None}
+    keys, low, changed = set(), [False], [False]
+
+    def ask(path, **params):
+        if low[0]:
+            raise Stop("allowance")
+        if report["requests"] >= max_requests:
+            raise Stop("cap")
+        if spent_day + report["requests"] >= daily_budget:
+            raise Stop("daily budget")
+        if spent_month + report["requests"] >= monthly_budget:
+            raise Stop("monthly budget")
+        report["requests"] += 1
+        status, body, head = get(path, **params)
+        report["allowance_left"], report["allowance_limit"] = head.get("remaining"), head.get("limit")
+        if report["allowance_at_start"] is None and status == 200 and head.get("remaining") is not None:
+            report["allowance_at_start"] = head["remaining"] + 1
+        if status == 429:
+            wait = wait_seconds(head.get("retry_after"), clock())
+            report["retry_after"] = wait
+            ledger["blocked_until"] = stamp(clock() + timedelta(seconds=min(wait if wait is not None else 900, LONGEST_WAIT)))
+            raise Stop("refused: allowance used up")
+        if status == 404:
+            raise Missing(path)
+        if status != 200 or not isinstance(body, dict):
+            raise Stop(f"refused (HTTP {status})")
+        low[0] = head.get("remaining") is not None and head["remaining"] <= reserve
+        return body
+
+    def pages(path, most, **params):
+        rows, cursor = [], None
+        for _ in range(most):
+            body = ask(path, **({**params, "cursor": cursor} if cursor else params))
+            rows += body.get("data") or []
+            cursor = (body.get("meta") or {}).get("next_cursor")
+            if not cursor:
+                return rows
+        raise Stop("an answer had more pages than expected")
+
+    def refresh_lists():
+        listed = state["competitions"]
+        age = now - parse(listed["fetched_at"]) if listed.get("fetched_at") else None
+        if age is None or age >= COMPETITIONS_EVERY or (len(listed.get("ids") or {}) < len(COMPETITIONS) and age >= LIST_EVERY):
+            found = ask("/football/competitions").get("data") or []
+            state["competitions"] = {"fetched_at": stamp(now), "ids": {row["name"]: row["id"] for row in found if row.get("name") in COMPETITIONS}}
+            changed[0] = True
+        for name, identity in state["competitions"]["ids"].items():
+            last = parse(state["lists"].get(name))
+            if last and now - last < LIST_EVERY:
+                continue
+            for row in pages("/football/fixtures", 3, competition_id=identity, limit=100):
+                kickoff = parse(row.get("kickoff"))
+                if (row.get("status") not in ("scheduled", "unknown", None) or not kickoff or row.get("fixture_id") is None
+                        or not now < kickoff <= now + timedelta(days=DAYS_AHEAD + 1)):
+                    continue
+                home, away = sides(row)
+                known = state["fixtures"].setdefault(str(row["fixture_id"]), {"captures": []})
+                known.update(competition=name, name=row.get("name"), home=home, away=away, kickoff=stamp(kickoff), status=row.get("status"))
+                report["listed"] += 1
+            state["lists"][name] = stamp(now)
+            changed[0] = True
+
+    def save_due(slots):
+        due = []
+        for identity, fixture in state["fixtures"].items():
+            slot = slot_due(parse(fixture["kickoff"]), fixture["captures"], now)
+            if slot in slots:
+                due.append((ORDER.index(slot), fixture["kickoff"], identity, slot))
+        for _, _, identity, slot in sorted(due):
+            fixture = state["fixtures"][identity]
+            if clock() >= parse(fixture["kickoff"]) - timedelta(minutes=2):
+                continue
+            if slot == "early" and report["allowance_left"] is not None and report["allowance_left"] <= early_floor:
+                raise Stop("allowance kept for match-day saves")
+            try:
+                rows = pages(f"/football/fixtures/{identity}/odds", 6)
+            except Missing:
+                fixture["captures"].append({"at": stamp(clock()), "slot": slot, "prices": 0, "keys": [], "missed": True})
+                report["missed"] += 1
+                changed[0] = True
+                continue
+            taken = clock()
+            if taken >= parse(fixture["kickoff"]):
+                continue
+            found = sorted({str(row.get("market_key")) for row in rows if isinstance(row, dict) and row.get("market_key")})
+            match = {"fixture_id": identity, "competition": fixture["competition"], "name": fixture.get("name"), "home": fixture.get("home"),
+                     "away": fixture.get("away"), "kickoff": fixture["kickoff"]}
+            file = Path("captures") / COMPETITIONS[fixture["competition"]] / fixture["kickoff"][:10] / identity / (taken.strftime("%Y%m%dT%H%M%SZ") + ".json.gz")
+            write_gz(out / file, {"captured_at": stamp(taken), "slot": slot, "fixture": match, "source": "oddsdirect_bet365", "rows": rows})
+            fixture["captures"].append({"at": stamp(taken), "slot": slot, "prices": len(rows), "keys": found, "file": str(file)})
+            counts[identity] = {**match, "captured_at": stamp(taken), "slot": slot, "rows": count_rows(rows)}
+            keys.update(found)
+            report["saved"] += 1
+            report["prices"] += len(rows)
+            report["slots"][slot] = report["slots"].get(slot, 0) + 1
+            changed[0] = True
+
+    try:
+        blocked = parse(ledger.get("blocked_until"))
+        if blocked and blocked > now:
+            raise Stop("waiting for the allowance")
+        save_due(URGENT)
+        refresh_lists()
+        save_due(tuple(slot for slot in ORDER if slot not in URGENT))
+    except Stop as reason:
+        report["stopped"] = str(reason)
+    except Missing:
+        report["stopped"] = "a page was not found"
+    finally:
+        if report["requests"]:
+            ledger["days"][day] = spent_day + report["requests"]
+            ledger["months"][month] = spent_month + report["requests"]
+            if report["stopped"] != "refused: allowance used up":
+                ledger.pop("blocked_until", None)
+            ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"], "saved": report["saved"],
+                                                 "allowance_at_start": report["allowance_at_start"], "allowance_left": report["allowance_left"],
+                                                 "allowance_limit": report["allowance_limit"], "retry_after": report["retry_after"],
+                                                 "stopped": report["stopped"]}])[-800:]
+            write_json(ledger_path, ledger)
+        if changed[0]:
+            old = stamp(now - timedelta(days=2))
+            state["fixtures"] = {identity: fixture for identity, fixture in state["fixtures"].items() if fixture["kickoff"] >= old}
+            write_json(state_path, state)
+            write_json(counts_path, {"generated_at": stamp(clock()), "source": "oddsdirect_bet365", "bookmaker": "Bet365",
+                                     "fixtures": sorted((item for item in counts.values() if item["kickoff"] > stamp(now - timedelta(hours=3))),
+                                                        key=lambda item: (item["kickoff"], str(item["fixture_id"])))})
+    report.update(spent_today=spent_day + report["requests"], spent_month=spent_month + report["requests"],
+                  blocked_until=ledger.get("blocked_until"), market_keys=sorted(keys),
+                  matches_known=sum(1 for fixture in state["fixtures"].values() if parse(fixture["kickoff"]) > now))
+    return report
+
+
+def provider(key, pause=time.sleep):
+    def get(path, **params):
+        pause(1.2)
+        reply = requests.get(BASE + path, params=params, headers={"X-API-Key": key, "User-Agent": "IlMargineResearch/1.0"},
+                             timeout=40, allow_redirects=False)
+        number = lambda name: int(reply.headers[name]) if str(reply.headers.get(name, "")).isdigit() else None
+        try:
+            body = reply.json()
+        except ValueError:
+            body = None
+        return reply.status_code, body, {"remaining": number("X-RateLimit-Remaining"), "limit": number("X-RateLimit-Limit"),
+                                         "retry_after": reply.headers.get("Retry-After")}
+    return get
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--max-requests", type=int, default=40)
+    parser.add_argument("--reserve", type=int, default=1)
+    parser.add_argument("--daily-budget", type=int, default=220)
+    parser.add_argument("--monthly-budget", type=int, default=4000)
+    parser.add_argument("--early-floor", type=int, default=12)
+    args = parser.parse_args()
+    key = (os.environ.get("ODDSDIRECT_API_KEY") or "").strip()
+    if not key:
+        sys.exit("No OddsDirect key in the environment")
+    try:
+        report = run(provider(key), args.out, lambda: datetime.now(timezone.utc), args.max_requests, args.reserve,
+                     args.daily_budget, min(args.monthly_budget, 4000), args.early_floor)
+    except requests.RequestException as problem:
+        sys.exit(f"The capture failed: {type(problem).__name__}")
+    print(json.dumps(report))
+
+
+if __name__ == "__main__":
+    main()

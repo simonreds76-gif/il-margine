@@ -169,10 +169,36 @@ jobs:
           python scripts/api-football-source-agreement.py --allow-empty
           python scripts/fouls-definition-agreement.py --allow-empty
 
+      # Bet365 corners and team shots, read by the separate price capture job into the private copy. Only its
+      # small counts file is fetched (no player prices are in it) and it is moved out of the workspace, so
+      # nothing from the private copy can be committed here. A failure never stops the scan.
+      - name: Fetch the latest Bet365 corners and team shots
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .bet365-counts
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/oddsdirect-bet365/state/counts.json
+      - name: Move the Bet365 counts file out of the workspace
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        shell: bash
+        run: |
+          if [ -f .bet365-counts/prices/oddsdirect-bet365/state/counts.json ]; then
+            mv .bet365-counts/prices/oddsdirect-bet365/state/counts.json "$RUNNER_TEMP/bet365-counts.json"
+          else
+            echo "::warning::No Bet365 counts file this run; corners and team shots come from the other bookmakers only."
+          fi
+          rm -rf .bet365-counts
+
       - name: Capture paired market prices
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+          ODDSDIRECT_COUNTS_FILE: ${{ runner.temp }}/bet365-counts.json
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_KEY }}
           BETS_API_KEY: ${{ secrets.BETS_API_KEY }}
