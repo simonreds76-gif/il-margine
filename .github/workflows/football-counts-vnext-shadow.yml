@@ -56,6 +56,8 @@ jobs:
       group: golden-with-speed-insights-branch-writes
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    outputs:
+      daily: ${{ steps.daily.outputs.daily }}
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -104,9 +106,23 @@ jobs:
             /scripts/football_feed_consumers.py
             /scripts/check_completed_count_inputs.py
             /scripts/tests/test_football_settlement_evidence.py
+            /scripts/daily_run_gate.py
+
+      # GitHub delivers this job's 08:15 schedule hours late (21:55 on 7 Dec 2026), so settling waited a day.
+      # The 09:45 UTC tick of the outside clock now does the daily work; whichever of the two comes first on
+      # a day does it and the other is an ordinary scan. A run started by hand always does it.
+      - name: Decide whether this run does the daily work
+        id: daily
+        if: steps.season.outputs.active == 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_EXPR: ${{ github.event.schedule }}
+          RUN_TITLE: ${{ github.event.workflow_run.display_title }}
+          PARTIAL: ${{ github.event.inputs.rebuild_only == 'true' || github.event.inputs.gk_only == 'true' || github.event.inputs.settlement_only == 'true' }}
+        run: python .football-feed/scripts/daily_run_gate.py --marker data/football-form/daily-run.json
 
       - name: Settle verified keeper tickets and flag overdue cases
-        if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
@@ -145,7 +161,7 @@ jobs:
           python scripts/team-shots-live-snapshot.py
 
       - name: Refresh current-season count inputs
-        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         shell: bash
@@ -202,17 +218,16 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_KEY }}
           BETS_API_KEY: ${{ secrets.BETS_API_KEY }}
-          EVENT_NAME: ${{ github.event_name }}
-          SCHEDULE_EXPR: ${{ github.event.schedule }}
+          DAILY: ${{ steps.daily.outputs.daily }}
         shell: bash
         run: |
           TEAM_ARGS=(--all-leagues --bookmakers "Bet365,Kambi")
           CORNER_ARGS=()
           GK_ARGS=(--bookmakers "Bet365,Kambi")
-          # A clock-driven scan is a near-kickoff scan, never the daily discovery run.
-          NEAR_KICKOFF=false
-          if [[ "$EVENT_NAME" == "workflow_run" || ( "$EVENT_NAME" == "schedule" && "$SCHEDULE_EXPR" != "15 8 * * *" ) ]]; then
-            NEAR_KICKOFF=true
+          # Every scan is a near-kickoff scan except the one run a day that does the daily work.
+          NEAR_KICKOFF=true
+          if [[ "$DAILY" == "true" ]]; then
+            NEAR_KICKOFF=false
           fi
           if [[ "$NEAR_KICKOFF" == "true" ]]; then
             TEAM_ARGS+=(--days-ahead 2 --kickoff-within-minutes 1440 --max-events-per-league 10 --max-odds-requests-per-league 1 --max-odds-api-http-requests 9)
@@ -250,7 +265,7 @@ jobs:
           python scripts/pinnacle-scrape-corners.py "${CORNER_ARGS[@]}" || echo "::warning::Hosted Pinnacle corners capture unavailable; local capture remains authoritative."
 
       - name: Refresh pending vNext results
-        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         shell: bash
@@ -274,7 +289,7 @@ jobs:
           # settle from them.
           PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py --if-due
           python scripts/refresh-football-count-inputs.py
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" || "${{ github.event.schedule }}" == "15 8 * * *" ]]; then
+          if [[ "${{ steps.daily.outputs.daily }}" == "true" ]]; then
             # Daily close-out: follow and settle what the retired models
             # already registered. It adds nothing and stops by itself.
             python scripts/settle-retired-count-models.py || echo "::warning::Close-out of the retired count models did not complete this run."
@@ -292,13 +307,13 @@ jobs:
           python scripts/corners-live-snapshot.py
 
       - name: Refresh settled goalkeeper snapshots
-        if: steps.season.outputs.active == 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         run: |
           python scripts/goalkeeper-saves-shadow.py
           python scripts/team-shots-live-snapshot.py
 
       - name: Send daily football model digest
-        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '15 8 * * *') && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         continue-on-error: true
         env:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
@@ -321,7 +336,8 @@ jobs:
           if [[ "${{ github.event.inputs.gk_only }}" == "true" || "${{ github.event.inputs.settlement_only }}" == "true" ]]; then
             git add data/team-shots/team-shots-live-snapshot.json
             git add data/goalkeeper-saves/
-          elif [[ "${{ github.event_name }}" == "workflow_dispatch" || "${{ github.event.schedule }}" == "15 8 * * *" ]]; then
+          elif [[ "${{ steps.daily.outputs.daily }}" == "true" ]]; then
+            if [[ -f data/football-form/daily-run.json ]]; then git add -f data/football-form/daily-run.json; fi
             git add \
               data/football-form/ \
               data/team-shots/inbox/ \
@@ -463,7 +479,7 @@ jobs:
       cancel-in-progress: false
     if: >-
       always() && !cancelled() &&
-      (github.event.schedule == '15 8 * * *' || github.event_name == 'workflow_dispatch') &&
+      needs.shadow.outputs.daily == 'true' &&
       github.event.inputs.gk_only != 'true' &&
       github.event.inputs.keeper_probe_only != 'true' &&
       github.event.inputs.rebuild_only != 'true' &&
