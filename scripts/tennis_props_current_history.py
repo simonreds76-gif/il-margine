@@ -15,6 +15,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from tennis_props_calendar import attach_calendar, offseason_accepted
+
 VERSION = 'oncourt-current-history-20261104-v3'
 ROOT = Path(__file__).resolve().parents[1]
 MAX_RESULT_AGE_DAYS = 14
@@ -113,7 +115,11 @@ def validate_source_audit(audit, as_of):
             if not evidence.get('n') or evidence['exact']/evidence['n']<.98:
                 raise ValueError('Source count parity failed: '+tour+':'+field)
         latest=date.fromisoformat(group['latest_appended'])
-        if not 0<(as_of-latest).days<=MAX_RESULT_AGE_DAYS:
+        age=(as_of-latest).days
+        if age<=0:raise ValueError('Player-history result coverage stale: '+tour)
+        # Past 14 days only an OnCourt calendar gap with no qualifying matches
+        # (between seasons) is accepted; the limit itself is unchanged.
+        if age>MAX_RESULT_AGE_DAYS and not offseason_accepted(group,as_of):
             raise ValueError('Player-history result coverage stale: '+tour)
 
 
@@ -132,6 +138,7 @@ def prepare(root, as_of, output):
             age=(now.timestamp()-path.stat().st_mtime)/3600
             if not -.1<=age<=MAX_EXPORT_AGE_HOURS:raise ValueError('OnCourt export not current: '+path.name)
     histories,fixtures,audit=adapter.sources(as_of,output)
+    attach_calendar(source,audit,as_of,MAX_RESULT_AGE_DAYS)
     validate_source_audit(audit,as_of)
     baseline=adapter.build(as_of,histories,True)
     if len(baseline)<100:raise ValueError('Incomplete current baseline')

@@ -8,6 +8,7 @@ Set-Location $root
 . (Join-Path $root "scripts\use-local-python.ps1") -RepoRoot $root
 . (Join-Path $root "scripts\tennis-priority.ps1")
 . (Join-Path $root "scripts\_lib\run_status.ps1")
+. (Join-Path $root "scripts\_lib\tennis_props_season.ps1")
 
 $dataDir = Join-Path $root "data"
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
@@ -271,13 +272,20 @@ if (-not $step6Synced) {
 }
 
 Log "=== Step 6c/10: Tennis aces/DF research board ==="
-$tennisPropsExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
-if ($tennisPropsExit -ne 0) {
-    Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"
-    Set-RunStatusFailure "TennisPropsFailed" "tennis props aces/DF board failed/timed out (exit $tennisPropsExit)"
-}
+# Between seasons no main-tour matches are played or scheduled: nothing to
+# refresh. Board and v4 paper alerts stay as they are; no failure is raised.
+$propsSeason = Get-TennisPropsSeason $root (Get-Date).ToString("yyyy-MM-dd") 3
+if (Test-TennisPropsOffSeason $propsSeason) {
+    Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
+} else {
+    $tennisPropsExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
+    if ($tennisPropsExit -ne 0) {
+        Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"
+        Set-RunStatusFailure "TennisPropsFailed" "tennis props aces/DF board failed/timed out (exit $tennisPropsExit)"
+    }
 
-Invoke-NightlyV4Alerts -PropsRefreshExit $tennisPropsExit
+    Invoke-NightlyV4Alerts -PropsRefreshExit $tennisPropsExit
+}
 
 # Step 7: Strict policy report + overlay comparison (auto-append CSVs)
 Log "=== Step 7/10: Strict policy report (--append --compare-overlay) ==="
