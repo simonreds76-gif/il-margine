@@ -23,6 +23,7 @@ from __future__ import annotations
 from odds_api_allocation import selected_bookmakers
 from football_grosvenor import capture_and_merge
 from moviodds_count_prices import capture_and_merge as capture_bet365_counts
+from oddsdirect_count_prices import capture_and_merge as capture_oddsdirect_counts
 
 import argparse
 import csv
@@ -456,6 +457,12 @@ def scrape_odds_api(
     payload, bet365_health = capture_bet365_counts(payload, matched)
     diagnostic["bet365_count_source"] = bet365_health
     provider_errors.extend(bet365_health["errors"])
+    # Bet365 corners and team shots saved by the price capture job: a file read, no request. Never an error
+    # for the scan: without the file the other bookmakers' prices go on as before.
+    payload, oddsdirect_health = capture_oddsdirect_counts(payload, matched)
+    diagnostic["bet365_oddsdirect_source"] = oddsdirect_health
+    print(f"  [bet365 capture] {config['label']}: {oddsdirect_health['status']}, corners prices {oddsdirect_health['corners_quotes']}, "
+          f"team shots prices {oddsdirect_health['team_shots_quotes']}, left out {oddsdirect_health.get('skipped') or {}}")
     rows = _extract_odds_api_rows(payload, config, captured)
 
     if not rows:
@@ -471,6 +478,7 @@ def scrape_odds_api(
                 max_requests=max_odds_requests,
             )
             provider_errors.extend(retry_errors)
+            retry_payload, _ = capture_oddsdirect_counts(retry_payload, matched)
             rows = _extract_odds_api_rows(retry_payload, config, captured)
             if rows:
                 payload = retry_payload
