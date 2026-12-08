@@ -1,8 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PenaltyTakerPortrait from "@/components/PenaltyTakerPortrait";
 import { notFound } from "next/navigation";
 import Footer from "@/components/Footer";
 import PageHomeLink from "@/components/PageHomeLink";
+import ClubPenaltyReports from "@/components/ClubPenaltyReports";
+import ClubPenaltyLog from "@/components/ClubPenaltyLog";
+import ClubPenaltyNextFixture from "@/components/ClubPenaltyNextFixture";
+import { isPenaltyGrowthPage, clubFixtureLinks, sameEvidenceText } from "@/lib/penalty-growth-pilot";
+import fixtureSnapshot from "@/data/atlas-fixtures.json";
+import clubLogos from "../../../../../data/goalscorer/team-logo-map.json";
+import { penaltyNews } from "@/lib/penalty-news-data";
+import { reviewArticle } from "@/lib/penalty-review-news";
+import { latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
 import { BASE_URL } from "@/lib/config";
 import {
   CLUB_PENALTY_SEASON,
@@ -14,6 +24,8 @@ import {
   buildClubPenaltyLead,
   buildClubPenaltyTitle,
   buildClubPenaltyWatchNote,
+  clubPenaltyOrderStatus,
+  clubPenaltyRankLabels,
   getClubPenaltyTeam,
   readClubPenaltyData,
   readAllClubPenaltyTeams,
@@ -21,6 +33,14 @@ import {
 } from "@/lib/club-penalty-takers";
 
 export const revalidate = 43200;
+
+// Fixed test cohort for the 20 November 2026 Search Console comparison.
+const unbrandedTitlePages = new Set([
+  "epl/newcastle-united",
+  "epl/manchester-city",
+  "bundesliga/vfb-stuttgart",
+  "la-liga/villarreal",
+]);
 
 type PageProps = {
   params: Promise<{
@@ -138,7 +158,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = buildClubPenaltyDescription(team);
 
   return {
-    title,
+    title: unbrandedTitlePages.has(`${team.leagueKey}/${team.slug}`) ? { absolute: title } : title,
     description,
     alternates: { canonical: team.absoluteUrl },
     keywords: [
@@ -187,10 +207,19 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const conditionSummary = buildClubPenaltyConditionSummary(team);
   const watchNote = buildClubPenaltyWatchNote(team);
   const latestEvidenceUpdate = team.evidenceUpdates[0];
-  const hierarchyLabels = ["Current primary", "Second choice", "Third choice"];
+  const growthPilot = !team.isArchived && isPenaltyGrowthPage(team.leagueKey, team.slug);
+  // Timestamp this cached server render; the client refreshes only the clock, not the feed.
+  // eslint-disable-next-line react-hooks/purity -- async Server Component, serialized for stable hydration
+  const renderedAt = Date.now();
+  const duplicateEvidence = growthPilot && latestEvidenceUpdate
+    && sameEvidenceText(team.conditionNote, latestEvidenceUpdate.fullSummary);
+  const editorialReview = latestEvidenceUpdate?.type === "editorial_hierarchy_review";
+  const evidenceArticle = editorialReview ? reviewArticle(penaltyNews.articles, team.relativeUrl, latestEvidenceUpdate.articleSource || "", latestEvidenceUpdate.incident) : undefined;
+  const hierarchyLabels = clubPenaltyRankLabels(team);
+  const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const hierarchyNote = buildClubPenaltyHierarchyNote(team);
   const faqItems = buildClubPenaltyFaq(team);
-  const isUnderReview = ["unknown", "disputed", "conditional"].includes(team.hierarchyStatus);
+  const isUnderReview = clubPenaltyOrderStatus(team) !== "confirmed";
   const checkedLabel = team.checkedLabel || team.leagueCheckedLabel || "review pending";
   const evidenceFreshness = team.lastUpdatedLabel && team.lastUpdated !== team.checkedAt
     ? `Order unchanged since ${team.lastUpdatedLabel}`
@@ -249,10 +278,8 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
       {faqData ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqData) }} /> : null}
 
       <main className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 lg:px-8">
-        <section className="pb-9 pt-6 sm:pb-12">
-          <PageHomeLink className="mb-8" />
-
-          <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-slate-400">
+        <section className="public-hub-heading pb-8 pt-5 sm:pb-10">
+          <div className="page-breadcrumb mb-4 flex flex-wrap items-center gap-2 text-sm text-slate-400"><PageHomeLink /><span>/</span>
             <Link href="/penalty-takers" className="hover:text-slate-100">Penalty Takers</Link>
             <span>/</span>
             <Link href={`/penalty-takers/${team.leagueKey}`} className="hover:text-slate-100">{team.leagueLabel}</Link>
@@ -289,7 +316,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                     {isUnderReview ? "Order under review" : "Why this order stands"}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-slate-200">{conditionSummary}</p>
-                  {team.conditionNote !== conditionSummary ? (
+                  {team.conditionNote !== conditionSummary && !duplicateEvidence ? (
                     <details className="mt-3 text-xs text-slate-400">
                       <summary className="cursor-pointer font-semibold text-slate-300 hover:text-white">Full evidence note</summary>
                       <p className="mt-2 leading-6 text-slate-300">{team.conditionNote}</p>
@@ -304,9 +331,10 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
 
               {!team.isArchived ? (
                 <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-800 pt-4 text-xs text-slate-400">
-                  <span className="font-semibold text-emerald-300">Checked {checkedLabel}</span>
+                  <span className="font-semibold text-emerald-300">Order reviewed {checkedLabel}</span>
                   <span className="hidden text-slate-600 sm:inline">/</span>
                   <span>{evidenceFreshness}</span>
+                  {latestPenalty ? <Link href={`/penalty-news/${latestPenalty.slug}`} prefetch={false} className="basis-full hover:text-slate-200">Latest recorded penalty: <time dateTime={latestPenalty.date}>{newsDate(latestPenalty.date)}</time> · {latestPenalty.player}</Link> : null}
                 </div>
               ) : null}
             </article>
@@ -325,9 +353,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                   return (
                     <li key={`${rank}-${value}`} className={`rounded-xl border p-3.5 ${rank === 1 ? "border-emerald-300/30 bg-emerald-300/[0.07]" : "border-slate-800 bg-slate-950/55"}`}>
                       <div className="flex items-center gap-3">
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-bold ${rank === 1 ? `${accent.fill} text-slate-950` : "border border-slate-700 bg-slate-900 text-slate-300"}`}>
-                          {rank}
-                        </span>
+                        <PenaltyTakerPortrait name={value} src={team.portraitUrls[index]} rank={rank} />
                         <span className="min-w-0 flex-1">
                           <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-400">{hierarchyLabels[index]}</span>
                           <strong className={`mt-1 block break-words text-base font-semibold ${rank === 1 ? accent.text : "text-slate-100"}`}>{value}</strong>
@@ -352,12 +378,17 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
           </div>
         </section>
 
+        {growthPilot ? <>
+          <ClubPenaltyNextFixture fixtures={clubFixtureLinks(fixtureSnapshot, team.leagueKey, team.logoPath, clubLogos)} checkedAt={fixtureSnapshot.checkedAt} expiresAt={fixtureSnapshot.expiresAt} clubUrl={team.relativeUrl} renderedAt={renderedAt} />
+          <ClubPenaltyLog clubUrl={team.relativeUrl} club={team.team} />
+        </> : <ClubPenaltyReports clubUrl={team.relativeUrl} club={team.team} />}
+
         <section className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
             <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-400">Evidence file</div>
-            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">How we verified {team.team}&apos;s penalty order</h2>
+            <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Evidence behind {team.team}&apos;s penalty order</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
-              Checked <strong className="font-semibold text-emerald-300">{checkedLabel}</strong>. {evidenceFreshness}.
+              Order reviewed <strong className="font-semibold text-emerald-300">{checkedLabel}</strong>. {evidenceFreshness}.
             </p>
             <div className="mt-5 space-y-4 text-sm leading-7 text-slate-300">
               {latestEvidenceUpdate ? (
@@ -369,6 +400,9 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                   <h3 className="mt-2 font-semibold text-slate-100">{latestEvidenceUpdate.headline}</h3>
                   {latestEvidenceUpdate.match ? <p className="mt-1 text-xs font-medium text-slate-300">{latestEvidenceUpdate.match}</p> : null}
                   <p className="mt-2 text-sm leading-6 text-slate-300">{latestEvidenceUpdate.summary}</p>
+                  {editorialReview && (evidenceArticle
+                    ? <Link href={`/penalty-news/${evidenceArticle.slug}`} prefetch={false} className="mt-3 inline-block text-sm font-semibold text-emerald-300 hover:underline">{evidenceArticle.title} ↗</Link>
+                    : <p className="mt-3 text-xs text-slate-400">No matching Il Margine penalty report for this review.</p>)}
                   {latestEvidenceUpdate.fullSummary !== latestEvidenceUpdate.summary ? (
                     <details className="mt-3 text-xs text-slate-400">
                       <summary className="cursor-pointer font-semibold text-emerald-300 hover:text-emerald-200">Full evidence context</summary>
@@ -377,25 +411,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                   ) : null}
                 </div>
               ) : null}
-              {team.evidenceSources.length ? (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-medium text-slate-100">Sources checked</p>
-                    <span className="rounded-full border border-slate-700 px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300">
-                      {Math.min(team.evidenceSources.length, 4)} sources shown
-                    </span>
-                  </div>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {team.evidenceSources.slice(0, 4).map((source) => (
-                      <li key={source.url} className="rounded-xl border border-slate-800 bg-slate-950/55 px-3 py-3">
-                        <span className="font-medium text-slate-100">{source.label}</span>
-                        {source.note ? <span className="mt-1 block text-xs leading-5 text-slate-400">{source.note}</span> : null}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              <p className="border-t border-slate-800 pt-4 text-xs leading-5 text-slate-400">{team.leagueCopy} Source URLs remain in the internal audit file so this page keeps readers focused on the current decision.</p>
+              <p className="border-t border-slate-800 pt-4 text-xs leading-5 text-slate-400">{team.leagueCopy}</p>
             </div>
           </div>
 

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { BASE_URL } from "@/lib/config";
 import { BreadcrumbSchema } from "@/components/BreadcrumbSchema";
 
-const title = "Tennis Betting Tips Today | ATP, Challenger & Grand Slams";
+const title = "Tennis Betting Tips: ATP & Challenger";
 const description =
-  "Independent tennis betting tips with statistical match analysis. Browse ATP and Grand Slam picks, recorded odds, stakes and tracked results.";
+  "Independent ATP, Challenger and Grand Slam tennis tips. Browse match, games, aces and double-fault picks with recorded odds, stakes and tracked results.";
 const url = `${BASE_URL}/tennis-tips`;
 
 export const metadata: Metadata = {
@@ -18,13 +18,13 @@ export const metadata: Metadata = {
     siteName: "Il Margine",
     title,
     description,
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Il Margine - Tennis Tips" }],
+    images: [{ url: "/brand/20260913/social.png", width: 1200, height: 630, alt: "Il Margine - Tennis Tips" }],
   },
   twitter: {
     card: "summary_large_image",
     title,
     description,
-    images: ["/og.png"],
+    images: ["/brand/20260913/social.png"],
   },
 };
 

@@ -1,5 +1,3 @@
-"use client";
-
 import { getDisplayBetCategory } from "@/lib/bet-category";
 
 type MarketConfig = {
@@ -9,6 +7,7 @@ type MarketConfig = {
   wide?: boolean;
   containerClassName?: string;
   imageClassName?: string;
+  filterClassName?: string;
 };
 
 const DARK_MARK_FILTER =
@@ -24,12 +23,16 @@ const NATURAL_MARK_FILTER =
 const MARKET_CONFIG: Record<string, MarketConfig> = {
   tennis: { src: "/icons/markets/tennis.svg", label: "Tennis" },
   atp: {
-    src: "/icons/markets/atp-logo.png",
+    src: "/icons/markets/atp-logo-small-v1.webp",
     label: "ATP Tour",
     containerClassName: "h-8 w-12",
     imageClassName: "max-h-8 w-12 object-contain",
   },
-  challenger: { src: "/icons/markets/tennis.svg", label: "Challenger" },
+  challenger: {
+    src: "/icons/markets/challenger-tour.png", label: "Challenger", wide: true,
+    containerClassName: "h-7 w-16 rounded bg-white p-1",
+    imageClassName: "max-h-6 w-14 object-contain",
+  },
   ausopen: {
     src: "/icons/markets/slams/australian-open.png",
     label: "Australian Open",
@@ -54,18 +57,18 @@ const MARKET_CONFIG: Record<string, MarketConfig> = {
     containerClassName: "h-8 w-12",
     imageClassName: "max-h-8 w-12 object-contain",
   },
-  pl: { src: "/league-logos/epl.png", label: "Premier League", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${LOW_CONTRAST_MARK_FILTER}` },
+  pl: { src: "/league-logos/epl.png", label: "Premier League", containerClassName: "h-8 w-8", imageClassName: "h-8 w-8 object-contain", filterClassName: LOW_CONTRAST_MARK_FILTER },
   seriea: { src: "/league-logos/serie-a.png", label: "Serie A", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   laliga: { src: "/league-logos/la-liga.png", label: "La Liga", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   bundesliga: { src: "/league-logos/bundesliga.png", label: "Bundesliga", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
-  ligue1: { src: "/league-logos/ligue-1.png", label: "Ligue 1", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${DARK_MARK_FILTER}` },
+  ligue1: { src: "/league-logos/ligue-1.png", label: "Ligue 1", containerClassName: "h-8 w-8", imageClassName: "h-8 w-8 object-contain", filterClassName: DARK_MARK_FILTER },
   ucl: {
     src: "/icons/markets/ucl-official.svg",
     label: "Champions League",
     containerClassName: "h-8 w-8",
-    imageClassName: `h-7 w-7 object-contain opacity-95 ${DARK_MARK_FILTER}`,
+    imageClassName: "h-7 w-7 object-contain opacity-95", filterClassName: DARK_MARK_FILTER,
   },
-  other: { src: "/icons/markets/other-football.svg", label: "Other football", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
+  other: { src: "/icons/markets/other-football-competitions.svg", label: "Other football", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   worldcup: { src: "/world-cup-trophy.svg", label: "World Cup", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   betbuilders: { src: "/icons/markets/other-football.svg", label: "Bet Builders", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
   atg: { src: "/icons/markets/other-football.svg", label: "ATG", containerClassName: "h-8 w-8", imageClassName: `h-8 w-8 object-contain ${NATURAL_MARK_FILTER}` },
@@ -100,9 +103,9 @@ interface MarketBadgeProps {
 }
 
 export default function MarketBadge({ market, category, event, showLabel = false, className = "", hideOnMobile = false, compact = false }: MarketBadgeProps) {
-  const { src, label, invertForDark, wide, containerClassName, imageClassName } = getConfig(market, category ?? "", event);
-  const resolvedContainerClassName = compact ? "h-7 w-7" : containerClassName ?? (wide ? "h-7 w-9" : "h-7 w-7");
-  const resolvedImageClassName = compact ? "max-h-[1.25rem] max-w-[1.45rem] object-contain" : imageClassName ?? (wide ? "max-h-5 w-auto" : "max-h-5 max-w-5 object-contain");
+  const { src, label, invertForDark, wide, containerClassName, imageClassName, filterClassName } = getConfig(market, category ?? "", event);
+  const resolvedContainerClassName = compact && !wide ? "h-7 w-7" : containerClassName ?? (wide ? "h-7 w-9" : "h-7 w-7");
+  const resolvedImageClassName = compact && !wide ? "max-h-[1.25rem] max-w-[1.45rem] object-contain" : imageClassName ?? (wide ? "max-h-5 w-auto" : "max-h-5 max-w-5 object-contain");
 
   return (
     <span
@@ -117,7 +120,7 @@ export default function MarketBadge({ market, category, event, showLabel = false
           alt={label}
           width={wide ? 32 : 24}
           height={24}
-          className={`${resolvedImageClassName} shrink-0 ${invertForDark ? "brightness-0" : ""}`}
+          className={`${resolvedImageClassName} ${filterClassName ?? ""} shrink-0 ${invertForDark ? "brightness-0" : ""}`}
         />
       </span>
       {showLabel && <span className="text-xs font-medium text-slate-400">{label}</span>}

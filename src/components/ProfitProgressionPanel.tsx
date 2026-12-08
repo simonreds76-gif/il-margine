@@ -1,9 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { BaselineMarketStats, calculateROI, calculateWinRate } from "@/lib/baseline";
 
+const ProfitProgressionChart = dynamic(() => import("./ProfitProgressionChart"), {
+  ssr: false,
+  loading: () => <div className="flex h-full items-center justify-center text-sm text-slate-400" role="status">Loading profit curve…</div>,
+});
+
 export type CategoryProgressionRow = {
+  odds?: number | null;
   id: number;
   date: string | null;
   category: string;
@@ -15,7 +22,7 @@ export type CategoryProgressionRow = {
   profit_loss: number;
 };
 
-type ProgressionPoint = CategoryProgressionRow & {
+export type ProgressionPoint = CategoryProgressionRow & {
   index: number;
   cumulative: number;
   x: number;
@@ -26,30 +33,6 @@ type ProgressionPoint = CategoryProgressionRow & {
   archiveSteps?: number;
 };
 
-type ChartPoint = ProgressionPoint;
-
-type ChartModel = {
-  width: number;
-  height: number;
-  points: ChartPoint[];
-  archivePath: string;
-  archiveAreaPath: string;
-  livePath: string;
-  liveAreaPath: string;
-  bridgeX: number | null;
-  zeroY: number;
-};
-
-// Fixed anchor count keeps the archive line crisp regardless of how many
-// historical bets the baseline summarises. The archive is an aggregate, not
-// per-bet data, so it never needs hundreds of points.
-const ARCHIVE_ANCHORS = 56;
-// Share of the plot width reserved for the archive ramp when a live ledger
-// also exists. The archive represents roughly 20+ months of old record, so it
-// needs visual time to breathe; otherwise large PL/Serie A records look like a
-// sudden jump. Keep a live-ledger floor so verified picks remain inspectable.
-const ARCHIVE_MAX_WIDTH_FRACTION = 0.72;
-const ARCHIVE_MIN_WIDTH_FRACTION = 0.6;
 const UNIT_GBP = 100;
 
 function formatUnits(value: number, decimals = 2): string {
@@ -71,7 +54,7 @@ function roundUnits(value: number): number {
 }
 
 function formatShortDate(value: string | null, isArchive?: boolean, isOrigin?: boolean): string {
-  if (isArchive) return "Archive record";
+  if (isArchive) return "Starting total";
   if (isOrigin) return "Tracking start";
   if (!value) return "Unknown date";
   const date = new Date(value);
@@ -79,58 +62,18 @@ function formatShortDate(value: string | null, isArchive?: boolean, isOrigin?: b
   return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
 }
 
-function buildPath(points: ChartPoint[]): string {
-  if (points.length === 0) return "";
-  return points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
-}
-
 function shouldShowArchive(stats?: BaselineMarketStats | null): stats is BaselineMarketStats {
   return Boolean(stats && (stats.total_bets > 0 || Math.abs(stats.total_profit) > 0.0001));
 }
 
-function getArchiveMonthCount(stats: BaselineMarketStats): number {
-  const bets = Math.max(0, Math.round(stats.total_bets || 0));
-  return Math.max(20, Math.min(30, Math.round(bets / 30)));
-}
-
-function buildArchiveRamp(stats: BaselineMarketStats): Omit<ProgressionPoint, "x" | "y">[] {
-  const monthCount = getArchiveMonthCount(stats);
-  const target = Number(stats.total_profit) || 0;
-  const magnitude = Math.abs(target);
-  return Array.from({ length: ARCHIVE_ANCHORS + 1 }, (_, index) => {
-    const t = index / ARCHIVE_ANCHORS;
-    // Organic archive bridge: the endpoint is the real archive total, but the
-    // route is a bounded reconstruction with visible plateaus/pullbacks. It
-    // avoids both bad extremes: a fake pick-by-pick rollercoaster and a sterile
-    // straight mountain line.
-    const envelope = Math.sin(t * Math.PI);
-    const wave =
-      Math.sin(t * Math.PI * 5 + 0.65) * 0.085 +
-      Math.sin(t * Math.PI * 11 + 1.35) * 0.038 +
-      Math.sin(t * Math.PI * 2 - 0.45) * 0.028;
-    const corridor = 0.12;
-    const rawProgress = t + envelope * wave;
-    const lowerProgress = Math.max(0, t - corridor);
-    const upperProgress = Math.min(1, t + corridor);
-    const progress = index === 0 ? 0 : index === ARCHIVE_ANCHORS ? 1 : Math.min(upperProgress, Math.max(lowerProgress, rawProgress));
-    const cumulative = target >= 0 ? progress * magnitude : -progress * magnitude;
-    return {
-      id: -1000 - index,
-      date: null,
-      category: "archive",
-      event: "Archive record",
-      player: "",
-      selection: `Pre-tracking record | period ${Math.max(1, Math.ceil(t * monthCount))}/${monthCount}`,
-      status: "settled",
-      stake: 0,
-      profit_loss: 0,
-      index,
-      cumulative: roundUnits(cumulative),
-      isArchiveReconstruction: true,
-      archiveStep: index,
-      archiveSteps: ARCHIVE_ANCHORS,
-    };
-  });
+function buildArchiveBalance(stats: BaselineMarketStats): Omit<ProgressionPoint, "x" | "y">[] {
+  // An aggregate supports one opening balance, never an invented sequence.
+  return [{
+    id: -1000, date: null, category: "archive", event: "Results brought forward",
+    player: "", selection: "Starting total", status: "settled", stake: 0,
+    profit_loss: 0, index: 0, cumulative: roundUnits(Number(stats.total_profit) || 0),
+    isArchiveReconstruction: true,
+  }];
 }
 
 function buildOriginPoint(): Omit<ProgressionPoint, "x" | "y"> {
@@ -138,7 +81,7 @@ function buildOriginPoint(): Omit<ProgressionPoint, "x" | "y"> {
     id: -1,
     date: null,
     category: "origin",
-    event: "Public ledger start",
+    event: "Record start",
     player: "",
     selection: "Tracked record starts from 0",
     status: "settled",
@@ -150,7 +93,7 @@ function buildOriginPoint(): Omit<ProgressionPoint, "x" | "y"> {
   };
 }
 
-function buildProgressionPoints(rows: CategoryProgressionRow[], archiveStats?: BaselineMarketStats | null): Omit<ProgressionPoint, "x" | "y">[] {
+export function buildProgressionPoints(rows: CategoryProgressionRow[], archiveStats?: BaselineMarketStats | null): Omit<ProgressionPoint, "x" | "y">[] {
   const sortedRows = rows
     .slice()
     .sort((a, b) => {
@@ -161,7 +104,7 @@ function buildProgressionPoints(rows: CategoryProgressionRow[], archiveStats?: B
       return a.id - b.id;
     });
 
-  const points: Omit<ProgressionPoint, "x" | "y">[] = shouldShowArchive(archiveStats) ? buildArchiveRamp(archiveStats) : [buildOriginPoint()];
+  const points: Omit<ProgressionPoint, "x" | "y">[] = shouldShowArchive(archiveStats) ? buildArchiveBalance(archiveStats) : [buildOriginPoint()];
   let cumulative = points[points.length - 1]?.cumulative ?? 0;
 
   sortedRows.forEach((row) => {
@@ -185,81 +128,6 @@ function archiveSummary(stats?: BaselineMarketStats | null): { line: string } | 
   };
 }
 
-function getArchiveWidthFraction(hasArchive: boolean, liveCount: number): number {
-  if (!hasArchive) return 0;
-  if (liveCount <= 0) return 1;
-  const livePressure = Math.min(1, liveCount / 120);
-  return ARCHIVE_MAX_WIDTH_FRACTION - (ARCHIVE_MAX_WIDTH_FRACTION - ARCHIVE_MIN_WIDTH_FRACTION) * livePressure;
-}
-
-function buildChart(pointsRaw: Omit<ProgressionPoint, "x" | "y">[]): ChartModel {
-  const width = 720;
-  const height = 240;
-  const paddingX = 20;
-  const paddingTop = 22;
-  const paddingBottom = 24;
-
-  const archive = pointsRaw.filter((point) => point.isArchiveReconstruction);
-  const origin = pointsRaw.filter((point) => point.isOriginPoint);
-  const live = pointsRaw.filter((point) => !point.isArchiveReconstruction && !point.isOriginPoint);
-  const hasArchive = archive.length > 0;
-  const hasLive = live.length > 0;
-
-  if (!hasArchive && !hasLive) {
-    return { width, height, points: [], archivePath: "", archiveAreaPath: "", livePath: "", liveAreaPath: "", bridgeX: null, zeroY: height / 2 };
-  }
-
-  const cumulativeValues = pointsRaw.map((point) => point.cumulative);
-  const minValue = Math.min(0, ...cumulativeValues);
-  const maxValue = Math.max(0, ...cumulativeValues);
-  const span = Math.max(1, maxValue - minValue);
-  const plotWidth = width - paddingX * 2;
-  const plotHeight = height - paddingTop - paddingBottom;
-  const yOf = (cumulative: number) => paddingTop + ((maxValue - cumulative) / span) * plotHeight;
-
-  const archiveWidthFraction = getArchiveWidthFraction(hasArchive, live.length);
-  const leadWidth = hasArchive ? archiveWidthFraction * plotWidth : 0;
-  const liveStart = paddingX + leadWidth;
-  const liveWidth = plotWidth - leadWidth;
-
-  const archiveXY: ChartPoint[] = archive.map((point, index) => ({
-    ...point,
-    x: archive.length === 1 ? paddingX : paddingX + (index / (archive.length - 1)) * leadWidth,
-    y: yOf(point.cumulative),
-  }));
-  const originXY: ChartPoint[] = origin.map((point) => ({ ...point, x: paddingX, y: yOf(point.cumulative) }));
-  const liveXY: ChartPoint[] = live.map((point, index) => ({
-    ...point,
-    x: liveStart + ((index + 1) / live.length) * liveWidth,
-    y: yOf(point.cumulative),
-  }));
-
-  const bridge = archiveXY[archiveXY.length - 1] ?? originXY[0] ?? null;
-  const livePathPoints = bridge && liveXY.length > 0 ? [bridge, ...liveXY] : liveXY;
-  const zeroY = yOf(0);
-
-  const archivePath = buildPath(archiveXY);
-  const archiveAreaPath =
-    archiveXY.length > 1
-      ? `${archivePath} L ${archiveXY[archiveXY.length - 1].x.toFixed(1)} ${zeroY.toFixed(1)} L ${archiveXY[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`
-      : "";
-  const livePath = buildPath(livePathPoints);
-  const liveAreaPath = livePathPoints.length
-    ? `${livePath} L ${livePathPoints[livePathPoints.length - 1].x.toFixed(1)} ${zeroY.toFixed(1)} L ${livePathPoints[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`
-    : "";
-
-  return {
-    width,
-    height,
-    points: [...archiveXY, ...originXY, ...liveXY],
-    archivePath,
-    archiveAreaPath,
-    livePath,
-    liveAreaPath,
-    bridgeX: bridge?.x ?? null,
-    zeroY,
-  };
-}
 
 function HeroMetric({ units, positive }: { units: number; positive: boolean }) {
   return (
@@ -298,6 +166,19 @@ export default function ProfitProgressionPanel({
   activeName: string;
   archiveStats?: BaselineMarketStats | null;
 }) {
+  const chartContainer = useRef<HTMLDivElement>(null);
+  const [chartReady, setChartReady] = useState(false);
+  useEffect(() => {
+    if (!chartContainer.current || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setChartReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "200px" });
+    observer.observe(chartContainer.current);
+    return () => observer.disconnect();
+  }, []);
   const [activePointId, setActivePointId] = useState<number | null>(null);
   const rawPoints = useMemo(() => buildProgressionPoints(rows, archiveStats), [archiveStats, rows]);
   const livePoints = useMemo(() => rawPoints.filter((point) => !point.isArchiveReconstruction && !point.isOriginPoint), [rawPoints]);
@@ -327,17 +208,12 @@ export default function ProfitProgressionPanel({
     };
   }, [latestPoint?.cumulative, livePoints, rawPoints]);
 
-  const chart = useMemo(() => buildChart(rawPoints), [rawPoints]);
-  const activePoint = activeRawPoint ? chart.points.find((point) => point.id === activeRawPoint.id) ?? null : null;
   const positiveChart = metrics.cumulative >= 0;
   const liveStroke = positiveChart ? "#34d399" : "#fb7185";
-  const liveFill = positiveChart ? "rgba(16,185,129,0.16)" : "rgba(251,113,133,0.14)";
   const summary = archiveSummary(archiveStats);
 
   const liveCount = livePoints.length;
-  const liveNodeEvery = Math.max(1, Math.ceil(liveCount / 14));
-  const archiveNodeEvery = Math.max(1, Math.ceil(ARCHIVE_ANCHORS / 4));
-  const hasChart = chart.points.length > 0;
+  const hasChart = liveCount > 0 || shouldShowArchive(archiveStats);
 
   return (
     <div className="mt-4 overflow-hidden rounded-2xl border border-emerald-500/20 bg-[radial-gradient(circle_at_18%_0%,rgba(16,185,129,0.10),transparent_34%),linear-gradient(135deg,rgba(15,23,42,0.78),rgba(2,6,23,0.88))]">
@@ -347,81 +223,25 @@ export default function ProfitProgressionPanel({
             <div className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-emerald-400/90">Profit curve</div>
             <h3 className="mt-1 text-lg font-semibold text-slate-100">{activeName} profit curve</h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              Dashed line is our archive record before public tracking; the solid line is the verified public ledger.
+              Follow cumulative profit in units and explore the recorded bets behind the curve.
             </p>
           </div>
 
-          <div className="relative h-[240px] rounded-xl border border-slate-800 bg-slate-950/55 p-2">
-            {hasChart ? (
-              <svg
-                viewBox={`0 0 ${chart.width} ${chart.height}`}
-                className="h-full w-full"
-                role="img"
-                aria-label={`${activeName} profit and loss progression`}
-                onMouseLeave={() => setActivePointId(null)}
-              >
-                <line x1="0" x2={chart.width} y1={chart.zeroY} y2={chart.zeroY} stroke="rgba(148,163,184,0.20)" strokeDasharray="2 6" />
-                {chart.bridgeX !== null && chart.archivePath ? (
-                  <line x1={chart.bridgeX} x2={chart.bridgeX} y1="14" y2={chart.height - 16} stroke="rgba(148,163,184,0.16)" strokeDasharray="3 5" />
-                ) : null}
-                {chart.archiveAreaPath ? <path d={chart.archiveAreaPath} fill="rgba(148,163,184,0.06)" /> : null}
-                {chart.liveAreaPath ? <path d={chart.liveAreaPath} fill={liveFill} /> : null}
-                {chart.archivePath ? (
-                  <path
-                    d={chart.archivePath}
-                    fill="none"
-                    stroke="rgba(148,163,184,0.85)"
-                    strokeDasharray="6 5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.25"
-                  />
-                ) : null}
-                {chart.livePath ? (
-                  <path d={chart.livePath} fill="none" stroke={liveStroke} strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.25" />
-                ) : null}
-                {chart.points.map((point, index) => {
-                  const isActive = activePoint?.id === point.id;
-                  const isArchive = Boolean(point.isArchiveReconstruction);
-                  const isOrigin = Boolean(point.isOriginPoint);
-                  const isLive = !isArchive && !isOrigin;
-                  const showArchiveNode =
-                    isArchive && (point.archiveStep === 0 || point.archiveStep === point.archiveSteps || (point.archiveStep ?? 0) % archiveNodeEvery === 0);
-                  const isLastLive = isLive && index === chart.points.length - 1;
-                  const showLiveNode = isLive && (isLastLive || livePoints.indexOf(point) % liveNodeEvery === 0);
-                  const visible = isActive || showArchiveNode || showLiveNode || isOrigin;
-                  return (
-                    <g key={`${point.id}-${index}`}>
-                      {visible ? (
-                        <circle
-                          cx={point.x}
-                          cy={point.y}
-                          r={isActive ? 6 : isLive ? 3.5 : 3}
-                          fill={isActive ? "#fbbf24" : isLive ? liveStroke : "#0b1220"}
-                          stroke={isActive ? "rgba(251,191,36,0.45)" : isLive ? `${liveStroke}88` : "rgba(148,163,184,0.85)"}
-                          strokeWidth={isActive ? 6 : 1.5}
-                          className="transition-all"
-                        />
-                      ) : null}
-                      <circle
-                        cx={point.x}
-                        cy={point.y}
-                        r={10}
-                        fill="transparent"
-                        className={isLive ? "cursor-pointer" : "cursor-help"}
-                        onMouseEnter={() => setActivePointId(point.id)}
-                        onClick={() => setActivePointId(point.id)}
-                      />
-                    </g>
-                  );
-                })}
-              </svg>
+          <div ref={chartContainer} data-testid="profit-chart-container" className="relative h-[240px] rounded-xl border border-slate-800 bg-slate-950/55 p-2">
+            {hasChart ? chartReady ? (
+              <ProfitProgressionChart points={rawPoints} activePointId={activeRawPoint?.id ?? null}
+                onSelect={setActivePointId} activeName={activeName} positive={positiveChart} />
+            ) : (
+              <div className="flex h-full items-center justify-center">
+                <button type="button" onClick={() => setChartReady(true)} className="rounded-lg border border-emerald-400/30 px-4 py-3 text-sm font-semibold text-emerald-300 hover:bg-emerald-400/10">
+                  Explore profit curve
+                </button>
+                <noscript><p className="p-3 text-sm text-slate-400">Enable JavaScript to explore the curve. The full totals and match links are available below.</p></noscript>
+              </div>
             ) : (
               <div className="flex h-full items-center justify-center text-center">
-                <div>
-                  <div className="text-sm font-semibold text-slate-300">No settled rows yet</div>
-                  <div className="mt-1 max-w-xs text-xs text-slate-500">The profit curve appears once this tab has settled picks.</div>
-                </div>
+                <div><div className="text-sm font-semibold text-slate-300">No settled rows yet</div>
+                  <div className="mt-1 max-w-xs text-xs text-slate-500">The profit curve appears once this tab has settled picks.</div></div>
               </div>
             )}
           </div>
@@ -429,11 +249,11 @@ export default function ProfitProgressionPanel({
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-slate-400">
             <span className="inline-flex items-center gap-2">
               <span className="inline-block h-[3px] w-7 rounded-full" style={{ backgroundColor: liveStroke }} />
-              Public ledger
+              Recorded bets
             </span>
             <span className="inline-flex items-center gap-2">
-              <span className="inline-block h-0 w-7 border-t-2 border-dashed border-slate-400/80" />
-              Archive record
+              <span className="inline-block h-2 w-2 rounded-full border border-slate-400" />
+              Starting total
             </span>
           </div>
         </div>
@@ -470,22 +290,22 @@ export default function ProfitProgressionPanel({
 
                 {activeRawPoint.isArchiveReconstruction ? (
                   <>
-                    <div className="mt-2 text-sm font-semibold text-slate-200">Archive record summary</div>
-                    <div className="mt-1 text-sm leading-relaxed text-slate-300">{summary?.line ?? "Pre-tracking aggregate record."}</div>
+                    <div className="mt-2 text-sm font-semibold text-slate-200">Results brought forward</div>
+                    <div className="mt-1 text-sm leading-relaxed text-slate-300">{summary?.line ?? "Profit from the earlier reporting period."}</div>
                     <div className="mt-3 inline-flex rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 font-mono text-[11px] text-slate-400">
-                      Aggregate - not individual bets
+                      Earlier period summary
                     </div>
                   </>
                 ) : activeRawPoint.isOriginPoint ? (
                   <>
-                    <div className="mt-2 text-sm font-semibold text-slate-200">Public ledger start</div>
-                    <div className="mt-1 text-sm leading-relaxed text-slate-300">Verified tracking starts from 0 for this tab.</div>
+                    <div className="mt-2 text-sm font-semibold text-slate-200">Record start</div>
+                    <div className="mt-1 text-sm leading-relaxed text-slate-300">The profit total starts at zero for this category.</div>
                   </>
                 ) : (
                   <>
                     <div className="mt-2 text-sm leading-snug text-slate-300">{activeRawPoint.event}</div>
                     <div className="mt-1 text-sm font-semibold leading-relaxed text-slate-100">
-                      {activeRawPoint.player ? `${activeRawPoint.player} - ${activeRawPoint.selection}` : activeRawPoint.selection}
+                      {activeRawPoint.player ? `${activeRawPoint.player}: ${activeRawPoint.selection}` : activeRawPoint.selection}
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">
                       <span className="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-slate-400">

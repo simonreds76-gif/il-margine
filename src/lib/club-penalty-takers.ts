@@ -1,10 +1,17 @@
 import "server-only";
+import penaltyPortraits from "../../data/goalscorer/penalty-player-portraits.json";
+import { foldNameText } from "@/lib/player-name-matching";
+import { correctFootballClubNames } from "@/lib/football-club-names";
+import { localFootballPortrait } from "./local-football-portrait";
 
 import { cache } from "react";
 import { promises as fs } from "node:fs";
 import { BASE_URL } from "@/lib/config";
 import { getKnownProjectFilePath, type KnownProjectFile } from "@/lib/project-file-paths";
 import clubPenaltySeason from "../../data/goalscorer/club-penalty-season.json";
+import { readPenaltyOverrides } from "@/lib/penalty-editorial-store";
+import { penaltyKey } from "@/lib/penalty-editorial";
+import type { PenaltyIncident } from "@/lib/penalty-review-news";
 
 export const CLUB_PENALTY_SEASON = clubPenaltySeason.label;
 export const CLUB_PENALTY_PREVIOUS_SEASON = clubPenaltySeason.previous_label;
@@ -14,6 +21,7 @@ type PenaltyConfidence = "high" | "medium" | "low";
 type PenaltyHierarchyStatus = "confirmed" | "probable" | "conditional" | "disputed" | "unknown";
 
 type PenaltyEvidenceRow = {
+  incident?: PenaltyIncident;
   id?: string;
   date?: string;
   type?: string;
@@ -91,6 +99,7 @@ export type ClubPenaltyTeam = {
   secondary: string;
   tertiary: string;
   verifiedNames: string[];
+  portraitUrls: (string | null)[];
   hierarchyDepth: 0 | 1 | 2 | 3;
   hierarchyStatus: PenaltyHierarchyStatus;
   primaryConfidence: PenaltyConfidence;
@@ -119,6 +128,8 @@ export type ClubPenaltyTeam = {
 };
 
 export type ClubPenaltyEvidenceUpdate = {
+  articleSource?: string;
+  incident?: PenaltyIncident;
   id: string;
   date: string;
   dateLabel: string;
@@ -128,18 +139,6 @@ export type ClubPenaltyEvidenceUpdate = {
   summary: string;
   fullSummary: string;
   affectsHierarchy: boolean;
-};
-
-export type ClubPenaltyNewsItem = ClubPenaltyEvidenceUpdate & {
-  team: string;
-  leagueKey: string;
-  leagueLabel: string;
-  primary: string;
-  secondary: string;
-  hierarchyStatus: PenaltyHierarchyStatus;
-  logoPath: string;
-  initials: string;
-  relativeUrl: string;
 };
 
 export type ClubPenaltyLeague = ClubLeagueConfig & {
@@ -265,7 +264,7 @@ export function buildClubPenaltyWatchNote(team: ClubPenaltyTeam): string {
 }
 
 export function normalizeClubPenaltyKey(value: string): string {
-  return cleanClubPenaltyText(value)
+  return correctFootballClubNames(cleanClubPenaltyText(value))
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/&/g, " and ")
@@ -346,7 +345,7 @@ function mapTeam(
   options: { archived?: boolean; leagueCheckedAt?: string } = {},
 ): ClubPenaltyTeam {
   const entry = asTeamRow(entryValue);
-  const team = cleanClubPenaltyText(teamName);
+  const team = correctFootballClubNames(cleanClubPenaltyText(teamName));
   const slug = clubPenaltySlug(team);
   const relativeUrl = clubPenaltyTeamRelativeUrl(league.key, slug);
   const lastUpdated = cleanClubPenaltyText(entry.last_updated || entry.last_verified?.date);
@@ -380,6 +379,7 @@ function mapTeam(
       return (
         type.startsWith("competitive_penalty_") ||
         type === "preseason_penalty_assignment" ||
+        (type === "editorial_hierarchy_review" && evidence.affects_hierarchy) ||
         type === "roster_integrity_review" ||
         (type === "current_season_board_review" && evidence.affects_hierarchy)
       );
@@ -390,6 +390,10 @@ function mapTeam(
       const summary = summarizeClubPenaltyText(fullSummary, 210);
       return {
         id: cleanClubPenaltyText(evidence.id) || `${slug}-${date || "undated"}-${index}`,
+        ...(evidence.type === "editorial_hierarchy_review" ? {
+          incident: evidence.incident,
+          articleSource: evidence.sources?.find(s => s.url?.startsWith("https://ilmargine.bet/penalty-news/"))?.url || "",
+        } : {}),
         date,
         dateLabel: formatClubPenaltyDate(date),
         type: cleanClubPenaltyText(evidence.type),
@@ -446,6 +450,16 @@ function mapTeam(
     secondary: verifiedNames[1] ?? "",
     tertiary: verifiedNames[2] ?? "",
     verifiedNames,
+    portraitUrls: verifiedNames.map(name => {
+      const local = localFootballPortrait(name, [team]);
+      if (local) return local.src;
+      const key = foldNameText(name).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const clubKey = foldNameText(team).toLowerCase().replace(/[^a-z0-9]/g, "");
+      const portraits = penaltyPortraits as Record<string, string>;
+      const id = portraits[`${league.key}|${clubKey}|${key}`] || portraits[key];
+      return id ? `https://images.fotmob.com/image_resources/playerimages/${id}.png`
+        : isArchived ? null : `/api/penalty-portrait/${league.key}/${slug}/${key}`;
+    }),
     hierarchyDepth,
     hierarchyStatus: isArchived ? "confirmed" : entry.hierarchy_status ?? (entry.primary ? "probable" : "unknown"),
     primaryConfidence: entry.confidence?.primary ?? (entry.primary ? "medium" : "low"),
@@ -481,13 +495,26 @@ export function getClubPenaltySeason(): ClubPenaltySeason {
 // React cache deduplicates metadata/page reads within a render only. A later
 // request still reads current files, preserving local edits and invalidation.
 export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> => {
-  const logoManifest = await readLogoManifest();
+  const [logoManifest, overrides] = await Promise.all([readLogoManifest(), readPenaltyOverrides()]);
   return Promise.all(
     CLUB_LEAGUES.map(async (league) => {
       const [penaltyFile, archiveFile] = await Promise.all([
         readJson<PenaltyFile>(league.file),
         readJson<PenaltyFile>(league.archiveFile),
       ]);
+      for (const [teamName, raw] of Object.entries(penaltyFile)) {
+        if (teamName.startsWith("_") || !raw) continue;
+        const override = overrides[penaltyKey(league.key, correctFootballClubNames(teamName))];
+        if (!override || override.season !== CLUB_PENALTY_SEASON) continue;
+        const old = raw as PenaltyTeamRow;
+        if (override.at.slice(0, 10) > (penaltyFile._meta?.public_updated_at ?? "")) penaltyFile._meta = {...penaltyFile._meta, public_updated_at: override.at.slice(0, 10)};
+        penaltyFile[teamName] = {...old, ...override.order, condition_note: override.reason,
+          hierarchy_status: "probable", confidence: {primary: "medium", secondary: override.order.secondary ? "medium" : null, tertiary: override.order.tertiary ? "medium" : null},
+          last_updated: override.at.slice(0, 10), public_updated_at: override.at.slice(0, 10),
+          last_verified: {date: override.at.slice(0, 10), by: "Il Margine editorial", method: "Owner hierarchy review"},
+          flags: {...old.flags, carryover_from_previous_season: false},
+          evidence_log: [...(old.evidence_log ?? []), {id: `admin-${override.at}`, date: override.at.slice(0, 10), type: "editorial_hierarchy_review", headline: "Penalty order reviewed", context: override.reason, incident: override.incident, affects_hierarchy: true, review: {status: "approved"}, sources: override.source ? [{label: "Editorial source", url: override.source}] : []}]};
+      }
       const meta = penaltyFile._meta ?? {};
       const publicUpdatedAt = cleanClubPenaltyText(meta.public_updated_at) || clubPenaltySeason.published_at;
       const boardCheckedAt = cleanClubPenaltyText(meta.last_verified) || publicUpdatedAt;
@@ -521,28 +548,6 @@ export async function readAllClubPenaltyTeams(options: { includeArchived?: boole
   return leagues.flatMap((league) => includeArchived ? [...league.teams, ...league.archivedTeams] : league.teams);
 }
 
-export function getLatestClubPenaltyNews(leagues: ClubPenaltyLeague[], limit = 8): ClubPenaltyNewsItem[] {
-  return leagues
-    .flatMap((league) =>
-      league.teams.flatMap((team) =>
-        team.evidenceUpdates.map((update) => ({
-          ...update,
-          team: team.team,
-          leagueKey: team.leagueKey,
-          leagueLabel: team.leagueLabel,
-          primary: team.primary,
-          secondary: team.secondary,
-          hierarchyStatus: team.hierarchyStatus,
-          logoPath: team.logoPath,
-          initials: team.initials,
-          relativeUrl: team.relativeUrl,
-        })),
-      ),
-    )
-    .sort((left, right) => right.date.localeCompare(left.date) || right.id.localeCompare(left.id))
-    .slice(0, Math.max(limit, 0));
-}
-
 export async function getClubPenaltyLeague(leagueSlug: string): Promise<ClubPenaltyLeague | undefined> {
   const leagues = await readClubPenaltyData();
   return leagues.find((candidate) => candidate.key === leagueSlug);
@@ -566,38 +571,42 @@ export function buildClubPenaltyDescription(team: ClubPenaltyTeam): string {
     if (team.hierarchyDepth === 1) return `Archived ${team.seasonLabel} penalty record for ${team.team}: ${team.primary} was the filed first choice.`;
     return `Archived ${team.seasonLabel} penalty-taker record for ${team.team}.`;
   }
-  if (team.hierarchyDepth === 0 || team.hierarchyStatus === "unknown") {
-    return `${team.team}'s ${CLUB_PENALTY_SEASON} penalty taker order is not yet verified. Il Margine is monitoring preseason and early-season evidence.`;
-  }
-  if (team.hierarchyDepth === 1) return `Who takes penalties for ${team.team}? ${team.primary} is the current first-choice call for ${CLUB_PENALTY_SEASON}; no backup is verified yet.`;
-  if (team.hierarchyDepth === 2) return `Who takes penalties for ${team.team}? ${team.primary} is first choice and ${team.secondary} is second for ${CLUB_PENALTY_SEASON}; no third choice is filed.`;
-  return `Who takes penalties for ${team.team}? ${team.primary} is first choice, followed by ${team.secondary} and ${team.tertiary} for ${CLUB_PENALTY_SEASON}.`;
+  return buildClubPenaltyLead(team);
+}
+
+// Presentation only: never infer a confirmed role from an incomplete record.
+export function clubPenaltyOrderStatus(team: ClubPenaltyTeam): "confirmed" | "provisional" | "conditional" | "disputed" | "unknown" {
+  if (!team.primary || team.hierarchyDepth === 0 || team.hierarchyStatus === "unknown") return "unknown";
+  if (team.hierarchyStatus === "disputed" || team.hierarchyStatus === "conditional") return team.hierarchyStatus;
+  if (team.hierarchyStatus === "confirmed" && !team.isCarryover && !team.weakEvidence && team.primaryConfidence !== "low") return "confirmed";
+  return "provisional";
+}
+
+export function clubPenaltyRankLabels(team: ClubPenaltyTeam): string[] {
+  return team.isArchived || clubPenaltyOrderStatus(team) === "confirmed"
+    ? ["First choice", "Second choice", "Third choice"]
+    : ["Listed primary", "Listed second", "Listed third"];
 }
 
 export function buildClubPenaltyLead(team: ClubPenaltyTeam): string {
   if (team.isArchived) {
     return `This is the final archived ${team.seasonLabel} order. ${team.team} is not part of the current ${team.leagueLabel} board.`;
   }
-  if (team.hierarchyDepth === 0 || team.hierarchyStatus === "unknown") {
-    return `${team.team}'s current penalty hierarchy is not verified. We are not naming a taker until the evidence is strong enough.`;
-  }
-  if (team.hierarchyStatus === "disputed") {
-    return team.hierarchyDepth >= 2
-      ? `${team.primary} currently leads the disputed ${team.team} order, with ${team.secondary} next in line.`
-      : `${team.primary} currently leads the disputed ${team.team} order. No backup is verified yet.`;
-  }
-  if (team.isCarryover) {
-    return team.hierarchyDepth >= 2
-      ? `${team.primary} leads the carried-over ${team.team} order, with ${team.secondary} next. The hierarchy is being re-verified.`
-      : `${team.primary} leads the carried-over ${team.team} order. No backup is verified yet.`;
-  }
-  return team.hierarchyDepth >= 2
-    ? `${team.primary} is our current ${team.team} penalty taker call, with ${team.secondary} next in line.`
-    : `${team.primary} is our current ${team.team} penalty taker call. No backup is verified yet.`;
+  const status = clubPenaltyOrderStatus(team);
+  if (status === "unknown") return `${team.team}'s current penalty order is unconfirmed. See the evidence and any provisional names listed below.`;
+  const deputy = team.secondary ? `, with ${team.secondary} listed next` : "";
+  if (status === "confirmed") return `${team.primary} is ${team.team}'s first-choice penalty taker${deputy}.`;
+  return `${team.team}'s penalty order is ${status}. ${team.primary} leads our listed order${deputy}; the next taker is not confirmed.`;
 }
 
 export function buildClubPenaltyHierarchyNote(team: ClubPenaltyTeam): string {
   if (team.isArchived) return `This page preserves the filed ${team.seasonLabel} order and does not present it as a current-season hierarchy.`;
+  if (clubPenaltyOrderStatus(team) !== "confirmed") {
+    const names = [team.primary, team.secondary, team.tertiary].filter(Boolean);
+    return names.length
+      ? `Listed order: ${names.join(", ")}. This ${clubPenaltyOrderStatus(team) === "unknown" ? "unconfirmed" : clubPenaltyOrderStatus(team)} order is a projection, not a guaranteed sequence. Read the evidence note for the circumstances behind it.`
+      : "No penalty taker is currently filed. The order awaits verified evidence.";
+  }
   if (team.hierarchyDepth === 3) return `If ${team.primary} is unavailable, ${team.secondary} is the filed second choice and ${team.tertiary} is third.`;
   if (team.hierarchyDepth === 2) return `If ${team.primary} is unavailable, ${team.secondary} is the filed second choice. No third-choice taker is verified, so the final place remains open.`;
   if (team.hierarchyDepth === 1) return `No backup is verified behind ${team.primary}. If the primary is unavailable, the next penalty is an open assignment rather than a guessed hierarchy.`;
@@ -626,9 +635,7 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam): ClubPenaltyFaqItem[]
       { question: `Who is ${team.team}'s penalty taker?`, answer: primaryAnswer },
       {
         question: `Who is ${team.team}'s second-choice penalty taker?`,
-        answer: team.hierarchyDepth === 3
-          ? `${team.secondary} is second choice behind ${team.primary}, with ${team.tertiary} filed third.`
-          : `${team.secondary} is second choice behind ${team.primary}. No third-choice taker is verified yet.`,
+        answer: buildClubPenaltyHierarchyNote(team),
       },
     ];
   }
@@ -638,30 +645,19 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam): ClubPenaltyFaqItem[]
     {
       question: `Does ${team.team} have a verified backup penalty taker?`,
       answer: team.hierarchyDepth === 1
-        ? `No. ${team.primary} is the only verified name in the current file, so the backup position remains open.`
+        ? `No backup is listed behind ${team.primary}. ${buildClubPenaltyHierarchyNote(team)}`
         : `No. Neither a first-choice nor a backup penalty taker is currently verified.`,
     },
   ];
 }
 
-function firstSentence(value: string): string {
-  const sentence = value.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim();
-  return sentence || value.trim();
+export function buildClubPenaltyCardSummary(team: ClubPenaltyTeam): string {
+  return buildClubPenaltyLead(team);
 }
 
-export function buildClubPenaltyCardSummary(team: ClubPenaltyTeam): string {
-  if (team.isArchived) return buildClubPenaltyLead(team);
-  if (team.hierarchyStatus === "unknown") {
-    const context = buildClubPenaltyConditionSummary(team);
-    return context
-      ? firstSentence(context)
-      : "No current penalty hierarchy is published until direct evidence supports it.";
-  }
-  if (team.hierarchyStatus === "disputed") {
-    const context = firstSentence(buildClubPenaltyConditionSummary(team));
-    return context
-      ? `${team.primary} currently leads a disputed order. ${context}`
-      : `${team.primary} currently leads a disputed order that remains under review.`;
-  }
-  return buildClubPenaltyLead(team);
+/** Small static search index; no client requests or private evidence payload. */
+export function buildPenaltyDirectory(leagues: ClubPenaltyLeague[]) {
+  return leagues.map(league => ({ key: league.key, label: league.label, logoPath: league.logoPath,
+    teams: league.teams.map(team => ({ name: team.team, url: team.relativeUrl, logoPath: team.logoPath, players: team.verifiedNames, portraits: team.portraitUrls, rankLabels: clubPenaltyRankLabels(team), status: clubPenaltyOrderStatus(team) })),
+  }));
 }

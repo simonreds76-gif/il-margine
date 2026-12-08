@@ -1,5 +1,3 @@
-"use client";
-
 import TrackedLink from "@/components/TrackedLink";
 
 type PropsAlertsCtaProps = {
@@ -40,9 +38,9 @@ export default function PropsAlertsCta({
             <TelegramIcon className="h-6 w-6" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold leading-6 text-slate-100">Football player-prop alerts, free on Telegram</h3>
+            <h3 className="font-semibold leading-6 text-slate-100">Free football player-prop alerts on Telegram</h3>
             <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-400">
-              Selected football player-prop picks, sent when we post them with the odds, stake and a link to the full pick. Tennis picks and the full public record stay on the site.
+              Get every football player prop we publish, with the odds, stake and a link to the pick.
             </p>
           </div>
         </div>
@@ -55,7 +53,7 @@ export default function PropsAlertsCta({
           eventParams={{ source }}
           className="inline-flex min-h-11 w-full max-w-full shrink-0 items-center justify-center rounded-xl bg-[var(--brand-green)] px-5 py-3 text-sm font-semibold text-[#050807] transition hover:brightness-110 sm:w-auto"
         >
-          Join free alerts
+          Join the Telegram channel
         </TrackedLink>
       </div>
     </div>

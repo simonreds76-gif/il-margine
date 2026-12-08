@@ -47,13 +47,7 @@ const TEAM_SHOTS_SHADOW_FILES = [
   "data/team-shots/shadow/team-shots-shadow-performance.txt",
 ] as const;
 const TEAM_SHOTS_MARKET_FILES = [
-    "data/football-form/shots-fable-shadow.csv",
-    "data/football-form/shots-fable-candidates.csv",
-    "data/football-form/shots-fable-status.json",
-    "data/football-form/team-shots-opponent-shadow.csv",
-    "data/football-form/team-shots-opponent-candidates.csv",
-    "data/football-form/team-shots-opponent-status.json",
-
+  "data/football-form/team-shots-paired-reference-status.json",
   "data/football-form/research-lane-state.json",
   "data/football-form/research-lane-state.md",
   "data/football-form/team-shots-active-allowed-leagues.json",

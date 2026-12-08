@@ -1,3 +1,4 @@
+import { tipShareDetails } from "@/lib/tip-share";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -6,10 +7,18 @@ import Footer from "@/components/Footer";
 import MarketBadge from "@/components/MarketBadge";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import TipPageTracker from "@/components/TipPageTracker";
+import TipPortraits from "@/components/TipPortraits";
+import { getTipArtwork } from "@/lib/tip-artwork";
+import TipTeamCrest from "@/components/TipTeamCrest";
+import { smallTeamLogo } from "@/lib/small-team-logo";
+import ToolEmblem from "@/components/ToolEmblem";
 import { BASE_URL } from "@/lib/config";
 import { formatMatchDate, formatOdds, formatStake } from "@/lib/format";
 import { fetchSeoTipFixture, type SeoTipBet } from "@/lib/tip-seo-server";
 import { buildTipPageCopy, tipSelectionLabel, priceContext, serializeTipSchema } from "@/lib/tip-page-copy";
+import { resolveTeamLogoPath } from "@/lib/team-logos";
+import TipOnward from "@/components/TipOnward";
+import "@/app/tip-detail.css";
 
 // Admin mutations explicitly invalidate betting-tip pages, so public reads can
 // use a long cache without delaying edits or settlements.
@@ -62,6 +71,7 @@ function formatPublishedDate(value: string): string {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZoneName: "short",
   }).format(date);
 }
 
@@ -95,8 +105,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : `${fixture.seed.event} Player Props & Betting Tips - ${dateLabel}`;
   const description = previewDescription(fixture);
   const canonicalUrl = `${BASE_URL}${fixture.canonicalPath}`;
-  const imageUrl = `${canonicalUrl}/opengraph-image`;
+  const imageUrl = `${canonicalUrl}/opengraph-image?v=share-v3`;
 
+  const social = tipShareDetails(fixture.bets);
   return {
     title,
     description,
@@ -107,15 +118,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       locale: "en_GB",
       url: canonicalUrl,
       siteName: "Il Margine",
-      title,
-      description,
-      images: [{ url: imageUrl, width: 1200, height: 630, alt: `${fixture.seed.event} betting preview` }],
+      title: social.title,
+      description: social.description,
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: social.alt }],
     },
     twitter: {
       card: "summary_large_image",
-      title,
-      description,
-      images: [imageUrl],
+      title: social.title,
+      description: social.description,
+      images: [{ url: imageUrl, alt: social.alt }],
     },
   };
 }
@@ -128,9 +139,12 @@ export default async function BettingPreviewPage({ params }: PageProps) {
 
   const hub = hubFor(fixture.seed.market);
   const copy = buildTipPageCopy(fixture.seed, fixture.bets, formatSeoDate(fixture.seed.match_date));
+  const clubs = fixture.seed.market === "props"
+    ? fixture.seed.event.match(/^(.+?)\s+(vs?\.?)\s+(.+)$/i)
+    : null;
   const description = previewDescription(fixture);
   const canonicalUrl = `${BASE_URL}${fixture.canonicalPath}`;
-  const imageUrl = `${canonicalUrl}/opengraph-image`;
+  const imageUrl = `${canonicalUrl}/opengraph-image?v=share-v3`;
   const reasoning = Array.from(
     new Set(fixture.analyses.map((entry) => entry.assessment.analysis.trim()).filter(Boolean)),
   );
@@ -189,7 +203,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0e14] text-slate-100">
+    <div className="tip-page tip-preview min-h-screen bg-[#0f1117] text-slate-100">
       <TipPageTracker
         betId={fixture.canonicalId}
         market={fixture.seed.market}
@@ -199,14 +213,14 @@ export default async function BettingPreviewPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeTipSchema(webPageSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeTipSchema(breadcrumbSchema) }} />
 
-      <main>
+      <main id="main-content">
         <section className="relative overflow-hidden border-b border-slate-800/80">
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_0%,rgba(16,185,129,0.16),transparent_38%),radial-gradient(circle_at_88%_28%,rgba(245,158,11,0.09),transparent_28%)]" />
           <div className="relative mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-16 lg:px-8">
             <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
-              <Link href="/" className="transition-colors hover:text-emerald-300">Home</Link>
+              <Link prefetch={false} href="/" className="transition-colors hover:text-emerald-300">Home</Link>
               <span>/</span>
-              <Link href={hub.href} className="transition-colors hover:text-emerald-300">{hub.label}</Link>
+              <Link prefetch={false} href={hub.href} className="transition-colors hover:text-emerald-300">{hub.label}</Link>
               <span>/</span>
               <span className="text-slate-300">Match preview</span>
             </nav>
@@ -224,15 +238,39 @@ export default async function BettingPreviewPage({ params }: PageProps) {
               <span className="font-mono text-xs text-slate-400">{formatMatchDate(fixture.seed.match_date)}</span>
             </div>
 
-            <h1 className="max-w-4xl text-4xl font-black tracking-[-0.035em] text-white sm:text-5xl md:text-6xl">
-              {fixture.seed.event}
-            </h1>
+            {fixture.seed.market === "tennis" && <div className="mb-5"><TipPortraits portraits={getTipArtwork(fixture.seed)} size="hero" /></div>}
+            {clubs ? (
+              <h1 aria-label={fixture.seed.event} className="grid max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3 text-2xl font-black tracking-[-0.035em] text-white sm:gap-6 sm:text-4xl md:text-5xl">
+                <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
+                  <TipTeamCrest team={clubs[1]} src={smallTeamLogo(resolveTeamLogoPath(clubs[1], fixture.seed.category))} />
+                  <span className="break-words">{clubs[1]}</span>
+                </span>
+                <span className="text-sm font-medium uppercase tracking-widest text-slate-500"> {clubs[2]} </span>
+                <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
+                  <TipTeamCrest team={clubs[3]} src={smallTeamLogo(resolveTeamLogoPath(clubs[3], fixture.seed.category))} />
+                  <span className="break-words">{clubs[3]}</span>
+                </span>
+              </h1>
+            ) : (
+              <h1 className="max-w-4xl text-4xl font-black tracking-[-0.035em] text-white sm:text-5xl md:text-6xl">
+                {fixture.seed.event}
+              </h1>
+            )}
             <p className="mt-4 max-w-3xl text-lg leading-relaxed text-slate-300">
               {copy.introduction}
             </p>
             <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-400">{copy.statusCopy}</p>
+            {settled.length === fixture.bets.length && settled.length > 0 && <nav aria-label="Continue from this settled betting record" className="mt-5 flex flex-wrap gap-3">
+              <Link href={`${hub.href}#picks`} prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/25 bg-emerald-300/[0.07] px-4 py-2 text-sm font-semibold text-emerald-200 transition-colors hover:border-emerald-300/60 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+                <ToolEmblem compact name={fixture.seed.market === "tennis" ? "tennis" : "football"} className="!m-0 !h-6 !w-6 shrink-0" />
+                {fixture.seed.market === "tennis" ? "Latest tennis picks" : "Latest player props"}<span aria-hidden="true">→</span>
+              </Link>
+              <Link href="#result-heading" prefetch={false} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
+                <ToolEmblem name="record" className="!m-0 !h-6 !w-6 shrink-0" />View recorded results<span aria-hidden="true">↓</span>
+              </Link>
+            </nav>}
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500">
-              <Link href="/the-edge" className="text-emerald-300 hover:underline">By Il Margine · Our methodology</Link>
+              <Link prefetch={false} href="/the-edge" className="text-emerald-300 hover:underline">By Il Margine · Our methodology</Link>
               <span>
                 Published <time dateTime={fixture.datePublished} className="font-mono text-slate-300">{formatPublishedDate(fixture.datePublished)}</time>
               </span>
@@ -264,10 +302,10 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                           </span>
                           <span className="text-xs text-slate-500">{copy.competition || bet.category}</span>
                         </div>
-                        <h3 className="text-lg font-bold text-white">{selectionLabel(bet)}</h3>
+                        <div className="flex items-center gap-3"><TipPortraits portraits={getTipArtwork(bet)} /><h3 className="min-w-0 break-words text-lg font-bold text-white">{selectionLabel(bet)}</h3></div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2 sm:min-w-[285px]">
+                      <div className="tip-facts sm:min-w-[300px]">
                         <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5">
                           <span className="block text-[9px] uppercase tracking-[0.16em] text-slate-600">Odds</span>
                           <span className="mt-1 block font-mono text-lg font-bold text-white">{formatOdds(bet.odds)}</span>
@@ -277,7 +315,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                           <span className="mt-1 block font-mono text-lg font-bold text-white">{formatStake(bet.stake)}u</span>
                         </div>
                         <div className="flex min-w-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2.5">
-                          <BookmakerLogo bookmaker={bookmakerFor(bet)} size="sm" noLink />
+                          <span className="tip-cell-label">Bookmaker</span><BookmakerLogo bookmaker={bookmakerFor(bet)} size="sm" noLink />
                         </div>
                       </div>
                     </div>
@@ -331,9 +369,9 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                 Judge the approach over the full record, including losses and the number of settled bets.
               </p>
               <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3 text-sm font-semibold text-emerald-300">
-                <Link href="/the-edge" className="hover:underline">Our betting methodology</Link>
-                <Link href="/resources/how-to-read-a-tipster-track-record" className="hover:underline">How to assess a tipster record</Link>
-                <Link href="/track-record" className="hover:underline">All tracked results</Link>
+                <Link prefetch={false} href="/the-edge" className="hover:underline">Our betting methodology</Link>
+                <Link prefetch={false} href="/resources/how-to-read-a-tipster-track-record" className="hover:underline">How to assess a tipster record</Link>
+                <Link prefetch={false} href="/track-record" className="hover:underline">All tracked results</Link>
               </div>
             </section>
 
@@ -359,19 +397,20 @@ export default async function BettingPreviewPage({ params }: PageProps) {
               <p className="mt-3 text-sm leading-6 text-slate-300">
                 Every selection remains in the public ledger at its original posted odds and stake. Results are added after settlement.
               </p>
-              <Link href="/track-record" className="mt-4 inline-flex text-sm font-semibold text-emerald-300 hover:text-emerald-200">
-                View the full record {"->"}
+              <Link prefetch={false} href="/track-record" className="mt-4 inline-flex text-sm font-semibold text-emerald-300 hover:text-emerald-200">
+                View the full record →
               </Link>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-5">
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">More analysis</p>
-              <Link href={hub.href} className="mt-3 block text-lg font-bold text-white hover:text-emerald-300">
+              <Link prefetch={false} href={hub.href} className="mt-3 block text-lg font-bold text-white hover:text-emerald-300">
                 Browse {hub.label}
               </Link>
               <p className="mt-2 text-sm leading-6 text-slate-500">
                 Current selections, settled results and model-led betting analysis.
               </p>
             </div>
+          <TipOnward market={fixture.seed.market} record={false} />
           </aside>
         </section>
       </main>

@@ -2,13 +2,16 @@
 
 import { useState, useEffect } from "react";
 import MonthlyBreakdown, { type MonthRow, type MonthlyBreakdownScope } from "./MonthlyBreakdown";
+import MonthlyResultCards from './MonthlyResultCards';
 
 interface MonthlyBreakdownSectionProps {
   scope: MonthlyBreakdownScope;
   initialPayload?: { show: boolean; rows: MonthRow[] };
+  cards?: boolean;
+  bySport?: Partial<Record<'props' | 'tennis', { show: boolean; rows: MonthRow[] }>>;
 }
 
-export default function MonthlyBreakdownSection({ scope, initialPayload }: MonthlyBreakdownSectionProps) {
+export default function MonthlyBreakdownSection({ scope, initialPayload, cards = false, bySport }: MonthlyBreakdownSectionProps) {
   const [payload, setPayload] = useState<{ show: boolean; rows: MonthRow[] } | null>(initialPayload ?? null);
   const hasInitialPayload = initialPayload !== undefined;
 
@@ -32,11 +35,10 @@ export default function MonthlyBreakdownSection({ scope, initialPayload }: Month
   if (payload?.show !== true || payload.rows.length === 0) return null;
 
   return (
-    <section id="monthly" className="scroll-mt-20 border-b border-slate-800/30 py-16 md:py-20">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <MonthlyBreakdown scope={scope} rowsOverride={payload.rows} />
+    <section id="monthly" className="monthly-showcase scroll-mt-24 border-b border-slate-800/30 py-9 md:py-12">
+      <div className={cards ? "hf-container" : "max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"}>
+        {cards ? <MonthlyResultCards rows={payload.rows} bySport={bySport} /> : <MonthlyBreakdown scope={scope} rowsOverride={payload.rows} />}
       </div>
     </section>
   );
 }
-

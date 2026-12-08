@@ -1,6 +1,8 @@
 "use client";
 
 import BookmakerMark from "@/components/bookmakers/BookmakerMark";
+import PerformanceFilterIcon from "@/components/PerformanceFilterIcon";
+import EditorialIcon from "@/components/EditorialIcon";
 
 import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
 import MarginBenchmarkStrip from "@/components/bookmakers/MarginBenchmarkStrip";
@@ -21,7 +23,10 @@ import {
   type NotMeasuredMarket,
 } from "@/lib/bookmakers/margin-index";
 
+import type { TennisEventComparison } from "@/lib/bookmakers/event-comparisons";
+
 type MarginExplorerProps = {
+  tennisEvents?: TennisEventComparison[];
   generatedAt: string | null;
   segments: MarginSegment[];
   notMeasured: NotMeasuredMarket[];
@@ -35,41 +40,27 @@ const SPORT_LABELS: Record<string, string> = {
   tennis: "Tennis",
 };
 const DEFAULT_VISIBLE_ROWS = 8;
+const FEATURED_BOOKS = ["Bet365", "Sky Bet", "Paddy Power", "William Hill", "Ladbrokes", "Coral", "BetMGM", "Betfred"];
 
 function marketId(segment: MarginSegment) {
   return segment.market_family.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-}
-
-function SportGlyph({ sport }: { sport: string }) {
-  if (sport === "tennis") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current">
-        <circle cx="12" cy="12" r="8.25" strokeWidth="1.7" />
-        <path d="M6.4 6.4c3.9 2.1 5.1 7.7 2.1 11.2M17.6 17.6c-3.9-2.1-5.1-7.7-2.1-11.2" strokeWidth="1.7" strokeLinecap="round" />
-      </svg>
-    );
-  }
-
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current">
-      <circle cx="12" cy="12" r="8.25" strokeWidth="1.7" />
-      <path d="m12 7.3 3 2.2-1.15 3.5h-3.7L9 9.5l3-2.2Zm-3 2.2-3.2.2m8.05 3.3 1.8 2.65m-5.5-2.65-1.8 2.65m7.3 0-.25 2.7m-7.05-2.7.25 2.7" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 function MarginPanel({ segment }: { segment: MarginSegment }) {
   const stats = useMemo(() => deriveSegmentStats(segment), [segment]);
   const [sortKey, setSortKey] = useState<MarginSortKey>("margin");
   const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
-  const [showAll, setShowAll] = useState(false);
+  const [showAll, setShowAll] = useState(true);
   const [expandedName, setExpandedName] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [familiarOnly, setFamiliarOnly] = useState(false);
 
   const sortedRows = useMemo(
     () => stats ? sortMarginRows(stats.rows, sortKey, sortDirection) : [],
     [stats, sortKey, sortDirection],
   );
-  const visibleRows = showAll ? sortedRows : sortedRows.slice(0, DEFAULT_VISIBLE_ROWS);
+  const filteredRows = sortedRows.filter(row => (!familiarOnly || FEATURED_BOOKS.includes(row.name)) && row.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const visibleRows = showAll ? filteredRows : filteredRows.slice(0, DEFAULT_VISIBLE_ROWS);
   const confidence = confidenceLabel(segment.events);
 
   if (!stats) return null;
@@ -99,7 +90,7 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300">{segment.sport} snapshot</p>
           <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">{segment.market_family}</h3>
-          <p className="mt-1 text-sm text-slate-400">Complete fixed-odds prices only. Lower margin is better.</p>
+          <p className="mt-1 text-sm text-slate-400">Normalised margin · lower means less built into the market. Select a row for overround and samples.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className={`rounded-full border px-3 py-1.5 font-semibold ${confidence.className}`}>{confidence.label} sample</span>
@@ -119,10 +110,23 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
       ) : (
         <>
           <MarginBenchmarkStrip stats={stats} />
+          <div className="mt-5">
+            <h4 className="flex items-center gap-2 text-sm font-semibold text-slate-200"><EditorialIcon name="compare" className="h-6 w-6" />Familiar UK names, measured in this market</h4>
+            <p className="mt-1 text-xs leading-5 text-slate-400">Compare familiar brands at a glance. The table below includes every measured bookmaker.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {FEATURED_BOOKS.filter(name => stats.rows.some(row => row.name === name)).map(name => {
+                const row = stats.rows.find(item => item.name === name);
+                return <button key={name} type="button" onClick={() => { setQuery(name); setFamiliarOnly(false); setExpandedName(name); }} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition-colors hover:border-emerald-300/40 focus-visible:outline-2 focus-visible:outline-emerald-300" aria-label={`Find ${name} in the ranking`}>
+                  <span className="flex items-center gap-2"><BookmakerMark name={name} /><span className="min-w-0 break-words text-xs font-semibold text-slate-200">{name}</span></span>
+                  <span className="mt-3 flex flex-wrap items-end justify-between gap-1"><strong className="text-lg tabular-nums text-white">{row ? `${row.normalized_hold_pct.toFixed(2)}%` : "—"}</strong><span className="text-[10px] text-slate-400">{row ? `${row.tied ? "Joint " : ""}#${row.displayRank} / ${stats.rows.length}` : "Not measured"}</span></span>
+                </button>;
+              })}
+            </div>
+          </div>
 
           {segment.events < 4 && (
             <p className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.025] px-3 py-2.5 text-xs leading-5 text-slate-400">
-              Snapshot depth: {segment.events} events and {segment.operators[0]?.samples ?? 0} complete price sets per book. Gaps under 0.50pp are de-emphasised at this depth.
+              Based on {segment.events === 1 ? "this match only" : `${segment.events} captured matches`}. This compares the recorded prices, not a bookmaker’s long term value.
             </p>
           )}
           {segment.operators.length <= 4 && (
@@ -136,6 +140,12 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
             </p>
           )}
 
+          <div className="mt-5 flex flex-wrap items-end gap-3 rounded-xl border border-white/10 bg-black/15 p-3">
+            <label className="min-w-0 flex-1 text-xs text-slate-300" htmlFor="margin-book-search">Find a bookmaker<input id="margin-book-search" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. Bet365 or William Hill" className="mt-1.5 block min-h-11 w-full rounded-lg border border-white/15 bg-[#0b1118] px-3 text-sm text-white focus-visible:outline-2 focus-visible:outline-emerald-300" /></label>
+            <button type="button" aria-pressed={familiarOnly} onClick={() => setFamiliarOnly(value => !value)} className={`min-h-11 rounded-lg border px-3 text-xs font-semibold ${familiarOnly ? "border-emerald-300/50 bg-emerald-300/10 text-emerald-200" : "border-white/15 text-slate-300"}`}>Familiar UK names</button>
+            {(query || familiarOnly) && <button type="button" onClick={() => {setQuery(""); setFamiliarOnly(false);}} className="min-h-11 px-2 text-xs text-emerald-200">Clear filters</button>}
+          </div>
+          <p className="mt-2 text-xs text-slate-400" aria-live="polite">{filteredRows.length} of {stats.rows.length} measured books · ranks and benchmarks always use the full field</p>
           <div className="mt-4">
             <MarginTable
               rows={visibleRows}
@@ -160,14 +170,15 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
               }}
             />
           </div>
+          {filteredRows.length === 0 && <p className="rounded-xl border border-white/10 p-5 text-sm text-slate-300">No measured bookmaker matches these filters. Clear them to restore the full comparison.</p>}
 
-          {sortedRows.length > DEFAULT_VISIBLE_ROWS && (
+          {filteredRows.length > DEFAULT_VISIBLE_ROWS && (
             <button
               type="button"
               onClick={() => setShowAll((current) => !current)}
               className="mt-3 flex min-h-11 w-full items-center justify-center rounded-xl border border-white/10 bg-white/[0.025] px-4 text-sm font-semibold text-slate-200 transition-colors hover:border-cyan-300/25 hover:bg-cyan-300/[0.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/70"
             >
-              {showAll ? "Show top 8" : `Show all ${sortedRows.length} bookmakers`}
+              {showAll ? "Show fewer bookmakers" : `Show all ${filteredRows.length} bookmakers`}
             </button>
           )}
         </>
@@ -176,7 +187,10 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
   );
 }
 
-export default function MarginExplorer({ generatedAt, segments, notMeasured, coverage, summary }: MarginExplorerProps) {
+export default function MarginExplorer({ generatedAt, segments, notMeasured, coverage, summary, tennisEvents = [] }: MarginExplorerProps) {
+  const [eventIndex, setEventIndex] = useState(0);
+  const selectedEvent = tennisEvents[eventIndex];
+  const listedBooks = Array.from(new Set([...(coverage?.payload_operator_names ?? []), ...(coverage?.not_discovered ?? [])])).sort();
   const measured = useMemo(() => segments.filter((segment) => segment.operators.length > 0), [segments]);
   const availableSports = SPORT_ORDER.filter((sport) => measured.some((segment) => segment.sport_slug === sport));
   const initialSport = availableSports[0] ?? "football";
@@ -203,9 +217,10 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
 
   const currentSegments = measured.filter((segment) => segment.sport_slug === selectedSport);
   const currentMissing = notMeasured.filter((market) => market.sport_slug === selectedSport);
-  const activeSegment = measured.find(
+  const aggregateSegment = measured.find(
     (segment) => segment.sport_slug === selectedSport && marketId(segment) === selectedMarket,
   );
+  const activeSegment = selectedSport === "tennis" && selectedEvent ? selectedEvent.segment : aggregateSegment;
   const coverageIncomplete = Boolean(coverage && coverage.payload_operators < Math.min(10, coverage.target_operators));
 
   function chooseMarket(segment: MarginSegment) {
@@ -274,9 +289,9 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
             <div className="bg-[#091016] px-4 py-3">
               <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">Coverage</p>
               <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-emerald-100">
-                {coverage?.payload_operators ?? 0}/{coverage?.target_operators ?? 0}
+                {activeSegment?.operators.length ?? 0}
               </p>
-              <p className="text-[9px] text-slate-500">books returned prices</p>
+              <p className="text-[9px] text-slate-500">books in this comparison</p>
             </div>
           </div>
         </div>
@@ -284,7 +299,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{summary?.events ?? "-"} captured events</span>
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{availableSports.length} sports</span>
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{measured.length} measured markets</span>
-          <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">One-off snapshot</span>
+          <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">Dated snapshot</span>
         </div>
       </div>
 
@@ -292,7 +307,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
         <div className="relative border-b border-amber-300/15 bg-amber-300/[0.055] px-4 py-4 sm:px-7">
           <p className="text-sm font-semibold text-amber-100">Incomplete bookmaker coverage</p>
           <p className="mt-1 max-w-4xl text-xs leading-5 text-slate-300">
-            Only {coverage.payload_operators} of {coverage.target_operators} target bookmakers returned complete prices. Rankings stay limited to the measured books.
+            Only {coverage.payload_operators} of {listedBooks.length} listed bookmakers returned prices. Rankings stay limited to complete markets from the measured books.
           </p>
         </div>
       )}
@@ -315,7 +330,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
                   onKeyDown={(event) => moveTab(event, index, [...availableSports], chooseSport, "margin-sport-")}
                   className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 ${active ? "bg-emerald-300 text-[#04110c] shadow-[0_8px_28px_rgba(16,185,129,0.16)]" : "text-slate-400 hover:bg-white/[0.04] hover:text-white"}`}
                 >
-                  <SportGlyph sport={sport} />
+                  <PerformanceFilterIcon name={sport} className="h-5 w-5 shrink-0" accent={active ? "currentColor" : undefined} />
                   {SPORT_LABELS[sport]}
                 </button>
               );
@@ -325,7 +340,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
           <div id={`margin-markets-${selectedSport}`} className="min-w-0">
             <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-500">Choose market</p>
             <div className="overflow-x-auto pb-1">
-              <div role="tablist" aria-label={`${SPORT_LABELS[selectedSport]} measured markets`} className="flex min-w-max gap-2">
+              <div role="tablist" aria-label={`${SPORT_LABELS[selectedSport]} measured markets`} className="flex flex-wrap gap-2">
                 {currentSegments.map((segment, index) => {
                   const id = marketId(segment);
                   const active = selectedMarket === id;
@@ -363,13 +378,17 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
       </div>
 
       <div className="relative px-4 py-5 sm:px-7">
-        {activeSegment && <MarginPanel key={`${activeSegment.sport_slug}-${activeSegment.market_family}`} segment={activeSegment} />}
+        {selectedSport === "tennis" && tennisEvents.length > 0 && <div className="bm-event-picker mb-5">
+          <label htmlFor="tennis-captured-match">Compare the same match</label><select id="tennis-captured-match" value={eventIndex} onChange={event => setEventIndex(Number(event.target.value))}>{tennisEvents.map((item, i) => <option key={item.source} value={i}>{item.label} · {item.segment.operators.length} bookmakers</option>)}</select>
+          <p>Every complete bookmaker quote captured for this match. Availability varies by event. <a href="/resources/tennis-retirement-rules">Compare retirement rules too ↗</a></p>
+        </div>}
+        {activeSegment && <MarginPanel key={`${activeSegment.sport_slug}-${activeSegment.market_family}-${selectedSport === "tennis" ? eventIndex : "aggregate"}`} segment={activeSegment} />}
         <MarginMatrix segments={currentSegments} sportLabel={SPORT_LABELS[selectedSport]} />
         <details className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-4">
-          <summary className="min-h-8 cursor-pointer text-sm font-semibold text-slate-200">Bookmaker coverage · {coverage?.target_operators ?? 22} listed</summary>
+          <summary className="min-h-8 cursor-pointer text-sm font-semibold text-slate-200">Bookmaker coverage · {listedBooks.length} listed</summary>
           <p className="mt-2 text-xs leading-5 text-slate-400">Coverage belongs to this capture. Missing prices are never carried forward from an older snapshot.</p>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {Array.from(new Set([...(coverage?.payload_operator_names ?? []), ...(coverage?.not_discovered ?? [])])).sort().map((name) => <li key={name} className="flex items-center gap-3 rounded-xl border border-white/[0.07] p-3">
+            {listedBooks.map((name) => <li key={name} className="flex items-center gap-3 rounded-xl border border-white/[0.07] p-3">
               <BookmakerMark name={name} /><span className="min-w-0"><span className="block text-sm font-medium text-slate-100">{name}</span><span className="block text-xs text-slate-400">{coverage?.not_discovered?.includes(name) ? "No prices returned" : "Prices captured"}</span></span>
             </li>)}
           </ul>
@@ -391,7 +410,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
       </div>
 
       <div className="relative grid gap-4 border-t border-white/[0.07] bg-black/25 px-4 py-5 text-sm sm:grid-cols-3 sm:px-7">
-        <div><p className="font-semibold text-slate-100">What margin means</p><p className="mt-1 leading-6 text-slate-400">The estimated slice of every £1 staked that the bookmaker keeps. Lower is better.</p></div>
+        <div><p className="font-semibold text-slate-100">What margin means</p><p className="mt-1 leading-6 text-slate-400">Normalised margin is 1 − 1/book total. It describes the prices under proportional assumptions, not actual bookmaker profit.</p></div>
         <div><p className="font-semibold text-slate-100">Why markets are missing</p><p className="mt-1 leading-6 text-slate-400">Every mutually exclusive outcome must exist at the identical line. Over-only prices are not enough.</p></div>
         <div><p className="font-semibold text-slate-100">How to read the scale</p><p className="mt-1 leading-6 text-slate-400">Bars show position inside this market only. The white tick marks its median bookmaker.</p></div>
       </div>

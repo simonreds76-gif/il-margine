@@ -4,8 +4,8 @@ import { parseTipSlugId, slugifyTip } from "@/lib/slugify";
 export const TIP_SEO_MARKER = "[[SEO_READY_V1]]";
 
 const INDEXABLE_CATEGORIES: Record<string, Set<string>> = {
-  tennis: new Set(["atp", "ausopen", "rolandgarros", "wimbledon", "usopen"]),
-  props: new Set(["pl", "seriea", "laliga", "bundesliga", "ligue1", "ucl"]),
+  tennis: new Set(["atp", "challenger", "ausopen", "rolandgarros", "wimbledon", "usopen"]),
+  props: new Set(["pl", "seriea", "laliga", "bundesliga", "ligue1", "ucl", "worldcup"]),
 };
 const MATCH_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const STABLE_HASH_RE = /^[a-z0-9]{7}$/;
@@ -131,6 +131,17 @@ export function tipFixtureHash(
     hash = Math.imul(hash, 0x01000193);
   }
   return (hash >>> 0).toString(36).padStart(7, "0").slice(-7);
+}
+
+/** Keep already shared fixture URLs working after the Villarreal ledger correction. */
+export function matchesTipFixtureHash(
+  tip: Pick<TipSeoCandidate, "market" | "event" | "match_date">,
+  hash: string,
+): boolean {
+  if (tipFixtureHash(tip) === hash) return true;
+  if (tip.market !== "props" || !/\bvillarreal\b/i.test(tip.event || "")) return false;
+  const legacyEvent = String(tip.event).replace(/\bvillarreal\b/gi, "Villareal");
+  return tipFixtureHash({ ...tip, event: legacyEvent }) === hash;
 }
 
 export function tipPreviewSlug(

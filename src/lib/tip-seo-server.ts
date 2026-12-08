@@ -5,7 +5,7 @@ import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server"
 import {
   assessTipSeoReadiness,
   parseTipPreviewSlug,
-  tipFixtureHash,
+  matchesTipFixtureHash,
   tipFixtureKey,
   tipPreviewPath,
   type TipSeoAssessment,
@@ -143,7 +143,7 @@ export const fetchSeoTipFixture = cache(async (slug: string): Promise<SeoTipFixt
     rows = await fetchFixtureDayRows(parsed.market, parsed.matchDate);
     const grouped = new Map<string, SeoTipBet[]>();
     for (const bet of rows) {
-      if (tipFixtureHash(bet) !== parsed.fixtureHash) continue;
+      if (!matchesTipFixtureHash(bet, parsed.fixtureHash)) continue;
       const key = tipFixtureKey(bet);
       const group = grouped.get(key) ?? [];
       group.push(bet);
@@ -252,8 +252,8 @@ export async function fetchSeoTipSitemapState(): Promise<{
   for (const row of latestResponse.data ?? []) {
     const market = row.market as "tennis" | "props";
     if (market !== "tennis" && market !== "props") continue;
-    const fallback = new Date().toISOString();
-    const date = new Date(maxTimestamp([row.posted_at, row.settled_at], fallback));
+      const date = new Date(maxTimestamp([row.posted_at, row.settled_at], ""));
+      if (!Number.isFinite(date.getTime())) continue;
     if (!latestByMarket[market] || date > latestByMarket[market]!) {
       latestByMarket[market] = date;
     }

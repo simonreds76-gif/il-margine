@@ -25,6 +25,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tennis_monitor_integrity import build_integrity
 from tennis_match_shape_integrity import report_with_health
 from frozen_paper_common import read_report as frozen_paper_report
+import sys
+from admin_monitor_bundle import build_admin_bundle
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -165,6 +167,7 @@ def build_snapshot() -> dict[str, Any]:
         "tennis_props_pipeline_health": overlay_feed_health(module.load_json(module.TENNIS_PROPS_PIPELINE_HEALTH), runtime),
     }
     stable = {
+        **build_admin_bundle(ROOT, sections),
         "schema_version": SCHEMA_VERSION,
         "source": "windows_local_tennis_pipeline",
         "source_files": source_metadata(module),
