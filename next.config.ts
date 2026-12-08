@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
     "/api/fair-odds": [
       "./data/**",
       "./public/**",
+      // The route reads only data/ files (listed in outputFileTracingIncludes);
+      // its runtime path joins make the tracer sweep in the whole repo otherwise.
+      "./scripts/**",
+      "./docs/**",
+      "./tests/**",
+      "./db/**",
+      "./research/**",
       "./data/goalscorer/**",
       "./data/corners-ou/**",
       "./data/team-shots/**",
