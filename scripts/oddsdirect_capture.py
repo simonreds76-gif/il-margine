@@ -36,6 +36,7 @@ COUNT_KEYS = ("total_corners", "total_shots", "total_shots_on_target")
 URGENT = ("morning", "lineups")
 ORDER = ("morning", "lineups", "open", "early")
 DAYS_AHEAD = 7
+CLOSED = timedelta(minutes=30)         # the last half hour before kick-off: nothing is asked for and nothing is kept
 REFUSALS = (429, 403)
 FIRST_WAIT, LONGEST_UNNAMED_WAIT = 900, 6 * 3600
 EARLY_DAY_SHARE, EARLY_MONTH_SHARE = 0.7, 0.85
@@ -92,7 +93,7 @@ def sides(fixture):
 
 def slot_due(kickoff, captures, now):
     """Which save this match is owed now, or None: early (one a day), then open, morning and lineups."""
-    if now >= kickoff - timedelta(minutes=30) or kickoff - now > timedelta(days=DAYS_AHEAD):
+    if now >= kickoff - CLOSED or kickoff - now > timedelta(days=DAYS_AHEAD):
         return None                      # closing prices are not collected, and nothing is read near kick-off
     done = {item["slot"] for item in captures}
     if now >= kickoff - timedelta(minutes=75):
@@ -141,7 +142,7 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
     counts = {str(item["fixture_id"]): item for item in read_json(counts_path, {"fixtures": []})["fixtures"]}
     day, month = now.strftime("%Y-%m-%d"), now.strftime("%Y-%m")
     spent_day, spent_month = int(ledger["days"].get(day, 0)), int(ledger["months"].get(month, 0))
-    report = {"requests": 0, "saved": 0, "missed": 0, "prices": 0, "slots": {}, "listed": 0, "stopped": "finished",
+    report = {"requests": 0, "saved": 0, "missed": 0, "late": 0, "prices": 0, "slots": {}, "listed": 0, "stopped": "finished",
               "allowance_left": None, "allowance_limit": None, "allowance_at_start": None, "retry_after": None}
     keys, refused, changed = set(), [False], [False]
 
@@ -213,7 +214,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
                 due.append((ORDER.index(slot), fixture["kickoff"], identity, slot))
         for _, _, identity, slot in sorted(due):
             fixture = state["fixtures"][identity]
-            if clock() >= parse(fixture["kickoff"]) - timedelta(minutes=2):
+            closes = parse(fixture["kickoff"]) - CLOSED
+            if clock() >= closes:             # the queue was built when the run began; the clock is read again here
                 continue
             day_spent, month_spent = spent_day + report["requests"], spent_month + report["requests"]
             if slot == "early" and day_spent < daily_budget and month_spent < monthly_budget and (
@@ -227,7 +229,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
                 changed[0] = True
                 continue
             taken = clock()
-            if taken >= parse(fixture["kickoff"]):
+            if taken >= closes:               # the answer came inside the last half hour: it is not kept
+                report["late"] += 1
                 continue
             found = sorted({str(row.get("market_key")) for row in rows if isinstance(row, dict) and row.get("market_key")})
             match = {"fixture_id": identity, "competition": fixture["competition"], "name": fixture.get("name"), "home": fixture.get("home"),
