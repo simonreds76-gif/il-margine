@@ -1,14 +1,18 @@
 """Save Bet365 prices from OddsDirect for the top leagues into the private copy, a few requests at a time.
 
 For every listed match of the chosen competitions that kicks off within seven days, the whole prices answer is
-saved with the time it was read, three times: early in the week once the player prices are up (about five
-days ahead), the evening before when corners and team shots go up (17:00 to 22:00 UTC), and on the morning of
-the match from 07:30 UTC, the prices to bet from. One extra after line-ups (75 to 30 minutes before kick-off)
-when a request is free. Closing prices are not collected: nothing is read in the last half hour.
+saved with the time it was read: once a day earlier in the week (from 06:00 UTC), then three times in the last
+two days: the evening before when corners and team shots go up (17:00 to 22:00 UTC), on the morning of the
+match from 07:30 UTC (the prices to bet from), and after line-ups (75 to 30 minutes before kick-off). Closing
+prices are not collected: nothing is read in the last half hour.
 
 The provider's history is closed on the trial, so the history is built here by reading. Requests are counted in
-a small ledger: a cap per run, per day and per month, the provider's own allowance read on every answer, and a
-refusal remembered until the time the provider names. Prints totals and market types only, never a key or a price.
+a small ledger: a cap per run, per day and per month. The provider's own allowance count is written down on
+every answer for information only (it has read 0 while requests were still answered) and holds nothing back.
+The real limit is a refusal (HTTP 429 or 403): the run ends there and nothing is asked until the time the
+provider names, or a quarter of an hour that doubles with each refusal in a row when it names none. The daily
+saves stop early enough to leave part of the day's and the month's budget for the saves of the last two days.
+Prints totals and market types only, never a key or a price.
 
 A second small file holds only the match and team count markets (corners, shots) of the latest save of each
 coming match, with no player prices, for the public models to read.
@@ -32,7 +36,9 @@ COUNT_KEYS = ("total_corners", "total_shots", "total_shots_on_target")
 URGENT = ("morning", "lineups")
 ORDER = ("morning", "lineups", "open", "early")
 DAYS_AHEAD = 7
-EARLY_DAYS = 5
+REFUSALS = (429, 403)
+FIRST_WAIT, LONGEST_UNNAMED_WAIT = 900, 6 * 3600
+EARLY_DAY_SHARE, EARLY_MONTH_SHARE = 0.7, 0.85
 LIST_EVERY = timedelta(hours=24)
 COMPETITIONS_EVERY = timedelta(days=7)
 LONGEST_WAIT = 48 * 3600
@@ -85,7 +91,7 @@ def sides(fixture):
 
 
 def slot_due(kickoff, captures, now):
-    """Which save this match is owed now, or None. Three a match (early, open, morning) and one extra (lineups)."""
+    """Which save this match is owed now, or None: early (one a day), then open, morning and lineups."""
     if now >= kickoff - timedelta(minutes=30) or kickoff - now > timedelta(days=DAYS_AHEAD):
         return None                      # closing prices are not collected, and nothing is read near kick-off
     done = {item["slot"] for item in captures}
@@ -100,10 +106,8 @@ def slot_due(kickoff, captures, now):
         # The evening before, when corners and team shots go up: 17:00 to 22:00 UTC, while the model scans
         # still run (they take no price older than three hours; a save in the night would be stale by morning).
         return "open" if "open" not in done and now < match_day - timedelta(hours=2) else None
-    # Earlier in the week: one save once the player prices are up (about five days ahead), looked for once a day.
-    if (kickoff - now <= timedelta(days=EARLY_DAYS) and now.hour >= 6
-            and not any(item["slot"] == "early" and "player_shots" in (item.get("keys") or []) for item in captures)
-            and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures)):
+    # Earlier in the week: one save a day, so the price history the provider does not give builds up by reading.
+    if now.hour >= 6 and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures):
         return "early"
     return None
 
@@ -129,8 +133,7 @@ def count_rows(rows):
     return [row for row in rows if isinstance(row, dict) and row.get("market_key") in COUNT_KEYS and not row.get("player")]
 
 
-def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_budget=4000, early_floor=-1):
-    """early_floor: the saves earlier in the week stop while this much of the allowance is left (-1: never held back)."""
+def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000):
     now = clock()
     state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
     state = read_json(state_path, {"competitions": {}, "lists": {}, "fixtures": {}})
@@ -140,11 +143,9 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
     spent_day, spent_month = int(ledger["days"].get(day, 0)), int(ledger["months"].get(month, 0))
     report = {"requests": 0, "saved": 0, "missed": 0, "prices": 0, "slots": {}, "listed": 0, "stopped": "finished",
               "allowance_left": None, "allowance_limit": None, "allowance_at_start": None, "retry_after": None}
-    keys, low, changed = set(), [False], [False]
+    keys, refused, changed = set(), [False], [False]
 
-    def ask(path, started=False, **params):
-        if low[0] and not started:          # an answer that was started is finished: half an answer is worth nothing
-            raise Stop("allowance")
+    def ask(path, **params):
         if report["requests"] >= max_requests:
             raise Stop("cap")
         if spent_day + report["requests"] >= daily_budget:
@@ -156,22 +157,25 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
         report["allowance_left"], report["allowance_limit"] = head.get("remaining"), head.get("limit")
         if report["allowance_at_start"] is None and status == 200 and head.get("remaining") is not None:
             report["allowance_at_start"] = head["remaining"] + 1
-        if status == 429:
+        if status in REFUSALS:               # the real limit: the run ends here and the wait is kept for the next runs
             wait = wait_seconds(head.get("retry_after"), clock())
             report["retry_after"] = wait
-            ledger["blocked_until"] = stamp(clock() + timedelta(seconds=min(wait if wait is not None else 900, LONGEST_WAIT)))
-            raise Stop("refused: allowance used up")
+            ledger["refusals"] = int(ledger.get("refusals", 0)) + 1
+            if wait is None:
+                wait = min(FIRST_WAIT * 2 ** (ledger["refusals"] - 1), LONGEST_UNNAMED_WAIT)
+            ledger["blocked_until"] = stamp(clock() + timedelta(seconds=min(wait, LONGEST_WAIT)))
+            refused[0] = True
+            raise Stop(f"refused by the provider (HTTP {status})")
         if status == 404:
             raise Missing(path)
         if status != 200 or not isinstance(body, dict):
             raise Stop(f"refused (HTTP {status})")
-        low[0] = head.get("remaining") is not None and head["remaining"] <= reserve
         return body
 
     def pages(path, most, **params):
         rows, cursor = [], None
         for _ in range(most):
-            body = ask(path, started=bool(cursor), **({**params, "cursor": cursor} if cursor else params))
+            body = ask(path, **({**params, "cursor": cursor} if cursor else params))
             rows += body.get("data") or []
             cursor = (body.get("meta") or {}).get("next_cursor")
             if not cursor:
@@ -211,8 +215,10 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
             fixture = state["fixtures"][identity]
             if clock() >= parse(fixture["kickoff"]) - timedelta(minutes=2):
                 continue
-            if slot == "early" and report["allowance_left"] is not None and report["allowance_left"] <= early_floor:
-                raise Stop("allowance kept for match-day saves")
+            day_spent, month_spent = spent_day + report["requests"], spent_month + report["requests"]
+            if slot == "early" and day_spent < daily_budget and month_spent < monthly_budget and (
+                    day_spent >= EARLY_DAY_SHARE * daily_budget or month_spent >= EARLY_MONTH_SHARE * monthly_budget):
+                raise Stop("budget kept for the last two days")
             try:
                 rows = pages(f"/football/fixtures/{identity}/odds", 6)
             except Missing:
@@ -239,7 +245,7 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
     try:
         blocked = parse(ledger.get("blocked_until"))
         if blocked and blocked > now:
-            raise Stop("waiting for the allowance")
+            raise Stop("waiting after a refusal")
         save_due(URGENT)
         refresh_lists()
         save_due(tuple(slot for slot in ORDER if slot not in URGENT))
@@ -251,8 +257,9 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
         if report["requests"]:
             ledger["days"][day] = spent_day + report["requests"]
             ledger["months"][month] = spent_month + report["requests"]
-            if report["stopped"] != "refused: allowance used up":
+            if not refused[0]:
                 ledger.pop("blocked_until", None)
+                ledger.pop("refusals", None)
             ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"], "saved": report["saved"],
                                                  "allowance_at_start": report["allowance_at_start"], "allowance_left": report["allowance_left"],
                                                  "allowance_limit": report["allowance_limit"], "retry_after": report["retry_after"],
@@ -290,17 +297,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--max-requests", type=int, default=40)
-    parser.add_argument("--reserve", type=int, default=1)
     parser.add_argument("--daily-budget", type=int, default=220)
     parser.add_argument("--monthly-budget", type=int, default=4000)
-    parser.add_argument("--early-floor", type=int, default=-1)
     args = parser.parse_args()
     key = (os.environ.get("ODDSDIRECT_API_KEY") or "").strip()
     if not key:
         sys.exit("No OddsDirect key in the environment")
     try:
-        report = run(provider(key), args.out, lambda: datetime.now(timezone.utc), args.max_requests, args.reserve,
-                     args.daily_budget, min(args.monthly_budget, 4000), args.early_floor)
+        report = run(provider(key), args.out, lambda: datetime.now(timezone.utc), args.max_requests,
+                     args.daily_budget, min(args.monthly_budget, 4000))
     except requests.RequestException as problem:
         sys.exit(f"The capture failed: {type(problem).__name__}")
     print(json.dumps(report))
