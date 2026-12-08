@@ -81,6 +81,8 @@ EXCLUDED_TOUR_NAME_FRAGMENTS = (
     "wildcard",
     "play-off",
     "playoff",
+    # Short-set exhibition format (first to 4 games): aces/DF projections do not apply.
+    "next gen",
 )
 VENUE_FACTOR_MIN = 0.85
 VENUE_FACTOR_MAX = 1.20

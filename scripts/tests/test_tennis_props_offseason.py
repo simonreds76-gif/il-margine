@@ -126,9 +126,23 @@ class OffSeasonGapTests(unittest.TestCase):
 
     def test_props_step_runs_normally_when_matches_are_upcoming(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp);offseason_source(root)
+            root = Path(temp)
+            offseason_source(root,
+                extra_tours=[dict(id='9', name='Some Open - City', court_id='1', date='2026-12-07', rank='2', country='X')],
+                extra_today=[dict(tour_id='9', date='2026-12-09', player1_id='a', player2_id='b', round_id='4', draw='1')])
             # 8 Dec: the 9 Dec main-tour fixtures are inside the 3-day window.
             self.assertEqual(C.props_season(root, AS_OF, days_ahead=3)['state'], 'IN_SEASON')
+
+    def test_next_gen_finals_are_not_a_props_event(self):
+        board = C._helpers()['is_main']
+        self.assertFalse(board(dict(name='Next Gen ATP Finals - Reggio Calabria', rank='2')))
+        self.assertFalse(board(dict(name='NEXT GEN ATP FINALS - Jeddah', rank='2')))
+        self.assertTrue(board(dict(name='Brisbane International - Brisbane', rank='2')))
+        self.assertTrue(board(dict(name='Nitto ATP Finals - Turin', rank='3')))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp);offseason_source(root)
+            # 8 Dec 2026: only Next Gen fixtures ahead, so nothing for props to price.
+            self.assertEqual(C.props_season(root, AS_OF, days_ahead=3)['state'], 'OFF_SEASON')
 
 
 class InSeasonStaleStillFailsTests(unittest.TestCase):
