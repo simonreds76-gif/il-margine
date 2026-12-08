@@ -269,6 +269,49 @@ class Run(unittest.TestCase):
             self.assertEqual(feed.asked, [])
 
 
+class LastHalfHour(unittest.TestCase):
+    """Nothing is read or kept from the last half hour, however long the run itself takes."""
+
+    class Slow(Feed):
+        def __init__(self, clock, seconds, **more):
+            super().__init__(**more)
+            self.clock, self.seconds = clock, seconds
+
+        def __call__(self, path, **params):
+            self.clock[0] += timedelta(seconds=self.seconds)             # every answer takes this long to arrive
+            return super().__call__(path, **params)
+
+    def late_run(self, out, fixtures, start, seconds):
+        run(Feed(fixtures=fixtures), out, at(12, 7, 39))                    # the first run only reads the lists
+        clock = [start]
+        feed = self.Slow(clock, seconds, fixtures=fixtures)
+        return capture.run(feed, Path(out), lambda: clock[0]), feed
+
+    def test_an_answer_that_arrives_inside_the_last_half_hour_is_not_saved(self):
+        fixtures = [{"fixture_id": 501, "name": "Fulham v Brentford", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"}]
+        with tempfile.TemporaryDirectory() as out:
+            report, feed = self.late_run(out, fixtures, datetime(2026, 12, 12, 14, 29, 0, tzinfo=UTC), 40)   # answers at 14:29:40, 14:30:20
+            self.assertEqual(len(feed.asked), 2)
+            self.assertEqual((report["saved"], report["late"]), (0, 1))
+            state = json.loads((Path(out) / "state" / "fixtures.json").read_text())
+            self.assertEqual(state["fixtures"]["501"]["captures"], [])
+            self.assertEqual(list(Path(out).rglob("*.json.gz")), [])
+
+    def test_a_match_is_not_asked_for_once_its_last_half_hour_has_begun(self):
+        fixtures = [{"fixture_id": 501, "name": "Fulham v Brentford", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"},
+                    {"fixture_id": 504, "name": "Leeds v Everton", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"}]
+        with tempfile.TemporaryDirectory() as out:
+            report, feed = self.late_run(out, fixtures, datetime(2026, 12, 12, 14, 28, 30, tzinfo=UTC), 50)  # the first match ends at 14:30:10
+            self.assertEqual([path for path, _ in feed.asked], ["/football/fixtures/501/odds"] * 2)
+            self.assertEqual(report["saved"], 0)
+
+    def test_a_save_just_before_the_last_half_hour_is_kept(self):
+        fixtures = [{"fixture_id": 501, "name": "Fulham v Brentford", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"}]
+        with tempfile.TemporaryDirectory() as out:
+            report, _ = self.late_run(out, fixtures, datetime(2026, 12, 12, 14, 28, 0, tzinfo=UTC), 40)      # answers at 14:28:40, 14:29:20
+            self.assertEqual((report["saved"], report["late"], report["slots"]), (1, 0, {"lineups": 1}))
+
+
 class Parts(unittest.TestCase):
     def test_team_names_come_from_the_fixture_fields_or_its_name(self):
         self.assertEqual(capture.sides({"name": "Viking FK v Feyenoord"}), ("Viking FK", "Feyenoord"))
