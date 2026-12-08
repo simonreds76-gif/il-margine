@@ -9,6 +9,7 @@ Set-Location $root
 . (Join-Path $root "scripts\use-local-python.ps1") -RepoRoot $root
 . (Join-Path $root "scripts\tennis-priority.ps1")
 . (Join-Path $root "scripts\_lib\run_status.ps1")
+. (Join-Path $root "scripts\_lib\tennis_props_season.ps1")
 
 $dataDir = Join-Path $root "data"
 New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
@@ -414,55 +415,65 @@ try {
         Log "WARNING: daily tennis Telegram digest failed/timed out (exit $digestExit); signal generation remains valid."
     }
 
-    Write-TennisManualProgress $root $manualRequest "props" "Match prices and signals ready. Capturing fresh aces/double-fault prices and projections." @{ oncourt_database_updated_at = $sourceDatabaseUpdatedAt; oncourt_extracted_at = $oncourtExtractedAt; signal_generation_completed_at = $signalGeneratedAt; odds_not_before = $refreshStartedAt }
-    Log "=== Step 8a/8: Capture tennis props prices ==="
-    $tennisPropsCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $refreshDate, "--capture-only") -Label "tennis props price capture" -TimeoutSeconds 540
-    if ($tennisPropsCaptureExit -ne 0) {
-        Log "WARNING: tennis props price capture failed/timed out (exit $tennisPropsCaptureExit), continuing..."
-    }
-    # Capture locally before recovery. Fresh quotes from this run bypass cloud
-    # sync/dispatch; an earlier same-day hosted cooldown is not a failed refresh.
-    # Failed capture steps still fail the final runtime check independently.
-    $hostedCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\ensure-tennis-props-capture.py", "--not-before", $refreshStartedAt) -Label "hosted tennis props freshness recovery" -TimeoutSeconds 420
-    if ($hostedCaptureExit -ne 0) {
-        Log "WARNING: tennis props recovery could not confirm fresh upcoming prices from this refresh; comparison freshness checks remain enforced."
-    }
-
-    Log "=== Step 8b/8: Optional tennis props projection board ==="
-    # Historical OnCourt scans are useful for the props monitor but are not
-    # allowed to delay the daily ML/spread betting alert.
-    $tennisPropsBoardExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_props_empty_scope.py", "--as-of", $refreshDate, "--days-ahead", "3") -Label "tennis props projection board" -TimeoutSeconds 600
-    if ($tennisPropsBoardExit -ne 0) {
-        Log "WARNING: tennis props projection board failed/timed out (exit $tennisPropsBoardExit), continuing..."
-    }
-    # Capture and settlement must survive a timeout in the independent,
-    # historical projection-board build.
-    Log "=== Step 8c/8: Tennis props comparison and settlement ==="
-    $propsCompareArguments = @("scripts\run-tennis-props-daily.py", "--as-of", $refreshDate, "--comparison-only", "--skip-derived-boards")
-    if ($OnDemand) { $propsCompareArguments += "--selections-only" }
-    $tennisPropsCompareExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList $propsCompareArguments -Label "tennis props hosted-price comparison" -TimeoutSeconds 900
-    if ($tennisPropsCompareExit -ne 0) {
-        Log "WARNING: tennis props hosted-price comparison failed (exit $tennisPropsCompareExit), continuing..."
-        # Coverage limitations may be expected, but stale/missing data or a
-        # crashed comparison must reach the existing operations failure alert.
-        $propsHealth = $null
-        try { $propsHealth = Get-Content -LiteralPath (Join-Path $root "data\tennis-props\pipeline-health.json") -Raw | ConvertFrom-Json } catch {}
-        $priceFreshnessFailed = $null -eq $propsHealth -or
-            $propsHealth.as_of -ne $refreshDate -or
-            $propsHealth.state -in @("CORE_RUN_IN_PROGRESS", "CORE_RUN_FAILED", "FEED_MISSING", "COMPARISON_MISSING", "BOARD_MATCH_FAILED") -or
-            [int]$propsHealth.fresh_upcoming_line_rows -lt [int]$propsHealth.upcoming_line_rows
-        if ($priceFreshnessFailed) {
-            Set-RunStatusFailure "TennisPropsRefreshFailed" "Tennis props prices/comparison are stale or unavailable. Inspect data/tennis-props/pipeline-health.json."
+    # Between seasons no main-tour matches are played or scheduled: the props
+    # step has nothing to refresh. Board and v4 paper alerts stay as they are.
+    $propsSeason = Get-TennisPropsSeason $root $refreshDate 3
+    $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
+    if ($propsOffSeason) {
+        Log "=== Step 8/8: Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled; next: ATP $($propsSeason.tours.atp.history_gap.next_tournament.date), WTA $($propsSeason.tours.wta.history_gap.next_tournament.date)). Props board and v4 paper alerts left unchanged. ==="
+        Write-TennisManualProgress $root $manualRequest "props" "Tennis props: off-season, nothing to refresh."
+        $tennisPropsCaptureExit = 0; $tennisPropsBoardExit = 0; $tennisPropsCompareExit = 0; $propsDigestExit = 0
+    } else {
+        Write-TennisManualProgress $root $manualRequest "props" "Match prices and signals ready. Capturing fresh aces/double-fault prices and projections." @{ oncourt_database_updated_at = $sourceDatabaseUpdatedAt; oncourt_extracted_at = $oncourtExtractedAt; signal_generation_completed_at = $signalGeneratedAt; odds_not_before = $refreshStartedAt }
+        Log "=== Step 8a/8: Capture tennis props prices ==="
+        $tennisPropsCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $refreshDate, "--capture-only") -Label "tennis props price capture" -TimeoutSeconds 540
+        if ($tennisPropsCaptureExit -ne 0) {
+            Log "WARNING: tennis props price capture failed/timed out (exit $tennisPropsCaptureExit), continuing..."
         }
-    }
+        # Capture locally before recovery. Fresh quotes from this run bypass cloud
+        # sync/dispatch; an earlier same-day hosted cooldown is not a failed refresh.
+        # Failed capture steps still fail the final runtime check independently.
+        $hostedCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\ensure-tennis-props-capture.py", "--not-before", $refreshStartedAt) -Label "hosted tennis props freshness recovery" -TimeoutSeconds 420
+        if ($hostedCaptureExit -ne 0) {
+            Log "WARNING: tennis props recovery could not confirm fresh upcoming prices from this refresh; comparison freshness checks remain enforced."
+        }
 
-    Log "=== Step 8c.1/8: Telegram tennis props delta ==="
-    $propsDigestArguments = @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--require-ready", "--new-only")
-    if ($OnDemand) { $propsDigestArguments += @("--receipt", $propsReceiptPath) }
-    $propsDigestExit = 0
-    if (-not $NoTelegram) { $propsDigestExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList $propsDigestArguments -Label "daily tennis Telegram props delta" -TimeoutSeconds 90 }
-    if ($propsDigestExit -ne 0) {
-        Log "WARNING: daily tennis Telegram props delta failed/timed out (exit $propsDigestExit); evidence collection remains valid."
+        Log "=== Step 8b/8: Optional tennis props projection board ==="
+        # Historical OnCourt scans are useful for the props monitor but are not
+        # allowed to delay the daily ML/spread betting alert.
+        $tennisPropsBoardExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_props_empty_scope.py", "--as-of", $refreshDate, "--days-ahead", "3") -Label "tennis props projection board" -TimeoutSeconds 600
+        if ($tennisPropsBoardExit -ne 0) {
+            Log "WARNING: tennis props projection board failed/timed out (exit $tennisPropsBoardExit), continuing..."
+        }
+        # Capture and settlement must survive a timeout in the independent,
+        # historical projection-board build.
+        Log "=== Step 8c/8: Tennis props comparison and settlement ==="
+        $propsCompareArguments = @("scripts\run-tennis-props-daily.py", "--as-of", $refreshDate, "--comparison-only", "--skip-derived-boards")
+        if ($OnDemand) { $propsCompareArguments += "--selections-only" }
+        $tennisPropsCompareExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList $propsCompareArguments -Label "tennis props hosted-price comparison" -TimeoutSeconds 900
+        if ($tennisPropsCompareExit -ne 0) {
+            Log "WARNING: tennis props hosted-price comparison failed (exit $tennisPropsCompareExit), continuing..."
+            # Coverage limitations may be expected, but stale/missing data or a
+            # crashed comparison must reach the existing operations failure alert.
+            $propsHealth = $null
+            try { $propsHealth = Get-Content -LiteralPath (Join-Path $root "data\tennis-props\pipeline-health.json") -Raw | ConvertFrom-Json } catch {}
+            $priceFreshnessFailed = $null -eq $propsHealth -or
+                $propsHealth.as_of -ne $refreshDate -or
+                $propsHealth.state -in @("CORE_RUN_IN_PROGRESS", "CORE_RUN_FAILED", "FEED_MISSING", "COMPARISON_MISSING", "BOARD_MATCH_FAILED") -or
+                [int]$propsHealth.fresh_upcoming_line_rows -lt [int]$propsHealth.upcoming_line_rows
+            if ($priceFreshnessFailed) {
+                Set-RunStatusFailure "TennisPropsRefreshFailed" "Tennis props prices/comparison are stale or unavailable. Inspect data/tennis-props/pipeline-health.json."
+            }
+        }
+
+        Log "=== Step 8c.1/8: Telegram tennis props delta ==="
+        $propsDigestArguments = @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--require-ready", "--new-only")
+        if ($OnDemand) { $propsDigestArguments += @("--receipt", $propsReceiptPath) }
+        $propsDigestExit = 0
+        if (-not $NoTelegram) { $propsDigestExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList $propsDigestArguments -Label "daily tennis Telegram props delta" -TimeoutSeconds 90 }
+        if ($propsDigestExit -ne 0) {
+            Log "WARNING: daily tennis Telegram props delta failed/timed out (exit $propsDigestExit); evidence collection remains valid."
+        }
     }
 
     if ($OnDemand) {
@@ -470,7 +481,7 @@ try {
         # settlement, CLV audits and public Atlas publication stay scheduled.
         $propsRefreshFailed = $tennisPropsCaptureExit -ne 0 -or $tennisPropsBoardExit -ne 0 -or $tennisPropsCompareExit -ne 0
         $paperSignalsExit = 0
-        if (-not $NoTelegram -and -not $propsRefreshFailed) {
+        if (-not $NoTelegram -and -not $propsRefreshFailed -and -not $propsOffSeason) {
             $paperSignalsExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--paper-signals-only", "--refresh-started-at", $refreshStartedAt) -Label "v4 new paper selections" -TimeoutSeconds 90
         }
         # Upload the evidence and its health flags even when an independent
