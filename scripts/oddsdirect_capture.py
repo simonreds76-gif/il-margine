@@ -1,10 +1,10 @@
 """Save Bet365 prices from OddsDirect for the top leagues into the private copy, a few requests at a time.
 
 For every listed match of the chosen competitions that kicks off within seven days, the whole prices answer is
-saved with the time it was read: once a day earlier in the week, then when the markets open (from 19:30 UTC
-the evening before, between 06:45 and 22:00 UTC so the model scans find it fresh; again from 09:30 on the
-morning of the match if the corners and shots markets were still missing), about an hour before kick-off once
-line-ups are out, and in the last minutes. Nothing is read from two minutes before kick-off.
+saved with the time it was read, three times: early in the week once the player prices are up (about five
+days ahead), the evening before when corners and team shots go up (17:00 to 22:00 UTC), and on the morning of
+the match from 07:30 UTC, the prices to bet from. One extra after line-ups (75 to 30 minutes before kick-off)
+when a request is free. Closing prices are not collected: nothing is read in the last half hour.
 
 The provider's history is closed on the trial, so the history is built here by reading. Requests are counted in
 a small ledger: a cap per run, per day and per month, the provider's own allowance read on every answer, and a
@@ -29,10 +29,10 @@ BASE = "https://oddsdirect.dev/api"
 COMPETITIONS = {"England Premier League": "epl", "Spain La Liga": "la-liga", "Italy Serie A": "serie-a",
                 "Germany Bundesliga I": "bundesliga", "France Ligue 1": "ligue-1", "UEFA Champions League": "champions-league"}
 COUNT_KEYS = ("total_corners", "total_shots", "total_shots_on_target")
-OPENING_KEYS = ("total_corners", "total_shots")     # the morning save is owed while either was still missing
-URGENT = ("final", "lineups")
-ORDER = ("final", "lineups", "morning", "open", "early")
+URGENT = ("morning", "lineups")
+ORDER = ("morning", "lineups", "open", "early")
 DAYS_AHEAD = 7
+EARLY_DAYS = 5
 LIST_EVERY = timedelta(hours=24)
 COMPETITIONS_EVERY = timedelta(days=7)
 LONGEST_WAIT = 48 * 3600
@@ -85,29 +85,25 @@ def sides(fixture):
 
 
 def slot_due(kickoff, captures, now):
-    """Which save this match is owed now, or None."""
-    if now >= kickoff - timedelta(minutes=2) or kickoff - now > timedelta(days=DAYS_AHEAD):
-        return None
-    done = {item["slot"]: item for item in captures}
-    if now >= kickoff - timedelta(minutes=20):
-        return None if "final" in done else "final"
-    if kickoff - timedelta(minutes=80) <= now < kickoff - timedelta(minutes=45):
+    """Which save this match is owed now, or None. Three a match (early, open, morning) and one extra (lineups)."""
+    if now >= kickoff - timedelta(minutes=30) or kickoff - now > timedelta(days=DAYS_AHEAD):
+        return None                      # closing prices are not collected, and nothing is read near kick-off
+    done = {item["slot"] for item in captures}
+    if now >= kickoff - timedelta(minutes=75):
         return None if "lineups" in done else "lineups"
-    match_day = kickoff.replace(hour=0, minute=0, second=0, microsecond=0)
-    evening, morning = match_day - timedelta(hours=4, minutes=30), match_day + timedelta(hours=9, minutes=30)
-    if now >= evening:
-        # Opening saves only in the hours when a model scan (about 09:54 to 21:54 UTC, prices up to three
-        # hours old) will still find them fresh; a save in the night would be stale by the morning scan.
-        if now >= kickoff - timedelta(minutes=90) or not (6, 45) <= (now.hour, now.minute) < (22, 0):
-            return None
-        if "open" not in done:
-            return "open"
-        opened = done["open"]
-        thin = not all(key in (opened.get("keys") or []) for key in OPENING_KEYS)
-        if thin and now >= morning and parse(opened["at"]) < morning and "morning" not in done:
-            return "morning"
+    if now >= kickoff - timedelta(minutes=90):
         return None
-    if now.hour >= 6 and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures):
+    match_day = kickoff.replace(hour=0, minute=0, second=0, microsecond=0)
+    if now >= match_day + timedelta(hours=7, minutes=30):
+        return None if "morning" in done else "morning"          # the prices to bet from, fresh for the first model scan
+    if now >= match_day - timedelta(hours=7):
+        # The evening before, when corners and team shots go up: 17:00 to 22:00 UTC, while the model scans
+        # still run (they take no price older than three hours; a save in the night would be stale by morning).
+        return "open" if "open" not in done and now < match_day - timedelta(hours=2) else None
+    # Earlier in the week: one save once the player prices are up (about five days ahead), looked for once a day.
+    if (kickoff - now <= timedelta(days=EARLY_DAYS) and now.hour >= 6
+            and not any(item["slot"] == "early" and "player_shots" in (item.get("keys") or []) for item in captures)
+            and not any(str(item["at"])[:10] == now.strftime("%Y-%m-%d") for item in captures)):
         return "early"
     return None
 
@@ -133,8 +129,8 @@ def count_rows(rows):
     return [row for row in rows if isinstance(row, dict) and row.get("market_key") in COUNT_KEYS and not row.get("player")]
 
 
-def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_budget=4000, early_floor=12):
-    """early_floor: the once-a-day saves earlier in the week stop while this much of the allowance is left, so match-day saves keep theirs."""
+def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_budget=4000, early_floor=-1):
+    """early_floor: the saves earlier in the week stop while this much of the allowance is left (-1: never held back)."""
     now = clock()
     state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
     state = read_json(state_path, {"competitions": {}, "lists": {}, "fixtures": {}})
@@ -146,8 +142,8 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
               "allowance_left": None, "allowance_limit": None, "allowance_at_start": None, "retry_after": None}
     keys, low, changed = set(), [False], [False]
 
-    def ask(path, **params):
-        if low[0]:
+    def ask(path, started=False, **params):
+        if low[0] and not started:          # an answer that was started is finished: half an answer is worth nothing
             raise Stop("allowance")
         if report["requests"] >= max_requests:
             raise Stop("cap")
@@ -175,7 +171,7 @@ def run(get, out, clock, max_requests=40, reserve=1, daily_budget=220, monthly_b
     def pages(path, most, **params):
         rows, cursor = [], None
         for _ in range(most):
-            body = ask(path, **({**params, "cursor": cursor} if cursor else params))
+            body = ask(path, started=bool(cursor), **({**params, "cursor": cursor} if cursor else params))
             rows += body.get("data") or []
             cursor = (body.get("meta") or {}).get("next_cursor")
             if not cursor:
@@ -297,7 +293,7 @@ def main():
     parser.add_argument("--reserve", type=int, default=1)
     parser.add_argument("--daily-budget", type=int, default=220)
     parser.add_argument("--monthly-budget", type=int, default=4000)
-    parser.add_argument("--early-floor", type=int, default=12)
+    parser.add_argument("--early-floor", type=int, default=-1)
     args = parser.parse_args()
     key = (os.environ.get("ODDSDIRECT_API_KEY") or "").strip()
     if not key:

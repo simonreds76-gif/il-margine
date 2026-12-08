@@ -23,9 +23,9 @@ on:
         type: string
         default: '4000'
       early_floor:
-        description: The once-a-day saves earlier in the week stop when the allowance falls to this many
+        description: The saves earlier in the week stop when the allowance falls to this many (-1 never holds them back)
         type: string
-        default: '12'
+        default: '-1'
 permissions:
   contents: read
 concurrency:
@@ -66,7 +66,7 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests || '40' }}
           DAILY_BUDGET: ${{ inputs.daily_budget || '220' }}
           MONTHLY_BUDGET: ${{ inputs.monthly_budget || '4000' }}
-          EARLY_FLOOR: ${{ inputs.early_floor || '12' }}
+          EARLY_FLOOR: ${{ inputs.early_floor || '-1' }}
         run: |
           python scripts/oddsdirect_capture.py --out archive-copy/prices/oddsdirect-bet365 \
             --max-requests "$MAX_REQUESTS" --daily-budget "$DAILY_BUDGET" --monthly-budget "$MONTHLY_BUDGET" --early-floor "$EARLY_FLOOR"
