@@ -32,8 +32,8 @@ PRICES = [
 class Feed:
     """A stand-in for the provider: scripted answers, and a record of what was asked."""
 
-    def __init__(self, left=30, fixtures=None, refuse_at=None, retry_after=None):
-        self.left, self.asked, self.refuse_at, self.retry_after = left, [], refuse_at, retry_after
+    def __init__(self, left=30, fixtures=None, refuse_at=None, retry_after=None, refusal=429):
+        self.left, self.asked, self.refuse_at, self.retry_after, self.refusal = left, [], refuse_at, retry_after, refusal
         self.fixtures = fixtures if fixtures is not None else [
             {"fixture_id": 501, "name": "Fulham v Brentford", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"},
             {"fixture_id": 502, "name": "Leeds v Everton", "kickoff": "2026-12-30T15:00:00Z", "status": "scheduled"},
@@ -42,7 +42,7 @@ class Feed:
     def __call__(self, path, **params):
         self.asked.append((path, params))
         if self.refuse_at is not None and len(self.asked) >= self.refuse_at:
-            return 429, {"error": "rate limit"}, {"remaining": 0, "limit": 30, "retry_after": self.retry_after}
+            return self.refusal, {"error": "rate limit"}, {"remaining": 0, "limit": 30, "retry_after": self.retry_after}
         self.left -= 1
         head = {"remaining": self.left, "limit": 30, "retry_after": None}
         if path == "/football/competitions":
@@ -61,21 +61,20 @@ def run(feed, out, now, **limits):
 
 
 class Slots(unittest.TestCase):
-    """Three saves a match: early in the week, the evening before, the morning of the match. One extra after line-ups."""
+    """Once a day earlier in the week, then three saves in the last two days: the evening before, the morning, after line-ups."""
 
-    def test_one_early_save_when_player_prices_go_up_about_five_days_ahead(self):
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(7, 12)))           # more than five days ahead
+    def test_one_save_a_day_earlier_in_the_week(self):
+        self.assertIsNone(capture.slot_due(KICKOFF, [], at(5, 12)))           # more than seven days ahead
+        self.assertEqual(capture.slot_due(KICKOFF, [], at(5, 15, 9)), "early")
         self.assertIsNone(capture.slot_due(KICKOFF, [], at(8, 5, 30)))        # too early in the day
         self.assertEqual(capture.slot_due(KICKOFF, [], at(8, 6, 15)), "early")
         full = taken(at(8, 6, 15), "early", keys=("match_result", "player_shots"))
-        self.assertIsNone(capture.slot_due(KICKOFF, [full], at(8, 18)))
-        self.assertIsNone(capture.slot_due(KICKOFF, [full], at(9, 6, 15)))    # once is enough when the player prices were there
-        thin = taken(at(8, 6, 15), "early", keys=("match_result",))
-        self.assertIsNone(capture.slot_due(KICKOFF, [thin], at(8, 18)))
-        self.assertEqual(capture.slot_due(KICKOFF, [thin], at(9, 6, 15)), "early")   # not up yet: one more look the next day
+        self.assertIsNone(capture.slot_due(KICKOFF, [full], at(8, 18)))       # one a day
+        self.assertEqual(capture.slot_due(KICKOFF, [full], at(9, 6, 15)), "early")   # and again the next day: the history is built by reading
+        self.assertEqual(capture.slot_due(KICKOFF, [full], at(11, 6, 15)), "early")  # the day before, ahead of the evening save
 
     def test_one_save_the_evening_before_in_the_hours_a_model_scan_will_find_it_fresh(self):
-        early = [taken(at(8, 6, 15), "early", keys=("player_shots",))]
+        early = [taken(at(11, 6, 15), "early", keys=("player_shots",))]
         self.assertIsNone(capture.slot_due(KICKOFF, early, at(11, 16, 54)))
         self.assertEqual(capture.slot_due(KICKOFF, early, at(11, 17, 9)), "open")
         self.assertEqual(capture.slot_due(KICKOFF, early, at(11, 21, 54)), "open")
@@ -91,7 +90,7 @@ class Slots(unittest.TestCase):
         self.assertIsNone(capture.slot_due(KICKOFF, done + [taken(at(12, 7, 39), "morning")], at(12, 11, 40)))
         self.assertIsNone(capture.slot_due(KICKOFF, [], at(12, 13, 35)))      # inside 90 minutes the morning save is no longer owed
 
-    def test_one_extra_after_line_ups_and_no_closing_save(self):
+    def test_one_save_after_line_ups_and_no_closing_save(self):
         done = [taken(at(12, 7, 39), "morning")]
         self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 13, 54)), "lineups")
         self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 14, 24)), "lineups")
@@ -148,29 +147,58 @@ class Run(unittest.TestCase):
             self.assertEqual(report["spent_today"], 4)
             self.assertEqual(report["spent_month"], 4)
 
-    def test_it_stops_when_the_allowance_is_low_and_takes_the_rest_next_time(self):
+    def test_the_allowance_count_is_only_noted_and_holds_nothing_back(self):
         with tempfile.TemporaryDirectory() as out:
-            feed = Feed(left=3)                      # competitions, fixtures, then one page leaves 0
-            report = run(feed, out, at(11, 19, 39), reserve=1)
-            self.assertEqual(report["stopped"], "allowance")
-            self.assertEqual(report["requests"], 2)
-            self.assertEqual(report["allowance_left"], 1)
-            self.assertEqual(report["saved"], 0)
-            report = run(Feed(), out, at(11, 19, 54))
-            self.assertEqual(report["saved"], 1)     # the lists were kept, only the prices are asked for
-            self.assertEqual(report["requests"], 2)
+            fixtures = [{"fixture_id": 500 + n, "name": f"Home{n} v Away{n}", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"} for n in range(5)]
+            report = run(Feed(left=0, fixtures=fixtures), out, at(11, 19, 39))   # the count reads 0 before the first request
+            self.assertEqual((report["stopped"], report["saved"], report["requests"]), ("finished", 5, 12))
+            self.assertEqual((report["allowance_left"], report["allowance_limit"]), (-12, 30))   # written down, nothing more
+            ledger = json.loads((Path(out) / "state" / "usage.json").read_text())
+            self.assertEqual(ledger["runs"][-1]["allowance_left"], -12)
+
+    def test_a_full_saturday_of_five_leagues_is_saved_on_time(self):
+        with tempfile.TemporaryDirectory() as out:
+            kickoffs = ["12:30"] * 4 + ["14:00"] * 3 + ["15:00"] * 12 + ["17:30"] * 4 + ["20:00"] * 2
+            fixtures = [{"fixture_id": 600 + n, "name": f"Home{n} v Away{n}", "kickoff": f"2026-12-12T{hour}:00Z", "status": "scheduled"}
+                        for n, hour in enumerate(kickoffs)]
+            saved = {}
+            for moment in (at(11, 17, 9), at(11, 17, 24), at(12, 7, 39), at(12, 7, 54), at(12, 8, 9)):
+                report = run(Feed(left=0, fixtures=fixtures), out, moment, max_requests=40)
+                for slot, number in report["slots"].items():
+                    saved[slot] = saved.get(slot, 0) + number
+            self.assertEqual(saved, {"open": 25, "morning": 25})                # every match, the evening before and by 08:10 on the day
+            for hour, minute, owed in ((11, 24, 4), (12, 54, 3), (13, 54, 12), (16, 24, 4), (18, 54, 2)):
+                self.assertEqual(run(Feed(left=0, fixtures=fixtures), out, at(12, hour, minute))["slots"], {"lineups": owed})
+            state = json.loads((Path(out) / "state" / "fixtures.json").read_text())
+            self.assertTrue(all([item["slot"] for item in fixture["captures"]] == ["open", "morning", "lineups"] for fixture in state["fixtures"].values()))
 
     def test_a_refusal_is_remembered_until_the_time_the_provider_names(self):
         with tempfile.TemporaryDirectory() as out:
             report = run(Feed(refuse_at=1, retry_after=3600), out, at(8, 6, 39))
-            self.assertEqual(report["stopped"], "refused: allowance used up")
+            self.assertEqual(report["stopped"], "refused by the provider (HTTP 429)")
             self.assertEqual(report["retry_after"], 3600)
             self.assertEqual(report["blocked_until"], "2026-12-08T07:39:00Z")
             feed = Feed()
             report = run(feed, out, at(8, 7, 24))
             self.assertEqual(feed.asked, [])
-            self.assertEqual(report["stopped"], "waiting for the allowance")
+            self.assertEqual(report["stopped"], "waiting after a refusal")
             self.assertEqual(run(Feed(), out, at(8, 7, 54))["saved"], 1)
+
+    def test_a_403_is_a_refusal_too_and_the_run_ends_there(self):
+        with tempfile.TemporaryDirectory() as out:
+            feed = Feed(refuse_at=3, refusal=403, retry_after="120")
+            report = run(feed, out, at(8, 6, 39))
+            self.assertEqual((report["stopped"], report["requests"], report["saved"]), ("refused by the provider (HTTP 403)", 3, 0))
+            self.assertEqual(len(feed.asked), 3)                                 # nothing more is asked in that run
+            self.assertEqual(report["blocked_until"], "2026-12-08T06:41:00Z")
+
+    def test_refusals_with_no_wait_named_are_spaced_further_apart_each_time(self):
+        with tempfile.TemporaryDirectory() as out:
+            self.assertEqual(run(Feed(refuse_at=1), out, at(8, 6, 39))["blocked_until"], "2026-12-08T06:54:00Z")    # a quarter of an hour
+            self.assertEqual(run(Feed(refuse_at=1), out, at(8, 6, 54))["blocked_until"], "2026-12-08T07:24:00Z")    # then half an hour
+            self.assertEqual(run(Feed(refuse_at=1), out, at(8, 7, 24))["blocked_until"], "2026-12-08T08:24:00Z")    # then an hour
+            self.assertEqual(run(Feed(), out, at(8, 8, 24))["saved"], 1)
+            self.assertEqual(run(Feed(refuse_at=1), out, at(9, 6, 39))["blocked_until"], "2026-12-09T06:54:00Z")    # served again: back to the start
 
     def test_daily_and_monthly_budgets_are_hard(self):
         with tempfile.TemporaryDirectory() as out:
@@ -193,25 +221,16 @@ class Run(unittest.TestCase):
             self.assertEqual(report["slots"], {"morning": 1})
             self.assertEqual(report["stopped"], "cap")
 
-    def test_an_answer_that_was_started_is_finished_even_when_the_allowance_runs_low(self):
-        with tempfile.TemporaryDirectory() as out:
-            run(Feed(), out, at(11, 16, 39))
-            report = run(Feed(left=1), out, at(11, 17, 9))                   # the first page leaves 0; the second page is still read
-            self.assertEqual((report["requests"], report["saved"], report["allowance_left"]), (2, 1, -1))
-
-    def test_early_saves_are_not_held_back_by_default(self):
-        with tempfile.TemporaryDirectory() as out:
-            report = run(Feed(left=14), out, at(8, 6, 39))                   # the lists leave 12 of the allowance
-            self.assertEqual((report["saved"], report["slots"]), (1, {"early": 1}))
-
-    def test_daily_saves_leave_part_of_the_allowance_for_match_day_saves(self):
+    def test_daily_saves_leave_part_of_the_budgets_for_the_saves_of_the_last_two_days(self):
         with tempfile.TemporaryDirectory() as out:
             fixtures = [{"fixture_id": 500 + n, "name": f"Home{n} v Away{n}", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"} for n in range(4)]
-            report = run(Feed(left=18, fixtures=fixtures), out, at(8, 6, 39), early_floor=12)
-            # competitions and the list leave 16; each match takes two pages: two matches leave 12, and the daily saves stop there
-            self.assertEqual((report["saved"], report["allowance_left"], report["stopped"]), (2, 12, "allowance kept for match-day saves"))
-            report = run(Feed(left=13, fixtures=fixtures), out, at(11, 19, 39), early_floor=12)
-            self.assertEqual((report["saved"], report["slots"]), (4, {"open": 4}))      # match-day saves use it all
+            report = run(Feed(fixtures=fixtures), out, at(8, 6, 39), daily_budget=10)
+            # the lists take two, each match two pages: daily saves stop at seven tenths of the day's budget
+            self.assertEqual((report["saved"], report["requests"], report["stopped"]), (3, 8, "budget kept for the last two days"))
+            report = run(Feed(fixtures=fixtures), out, at(9, 6, 39), daily_budget=100, monthly_budget=13)
+            self.assertEqual((report["saved"], report["stopped"]), (1, "budget kept for the last two days"))        # 8 spent, two for the lists: 85% of 13 is 11
+            report = run(Feed(fixtures=fixtures), out, at(11, 19, 39), daily_budget=10, monthly_budget=30)
+            self.assertEqual((report["saved"], report["slots"]), (4, {"open": 4}))      # the evening save uses what was kept
 
     def test_a_competition_that_is_not_listed_is_looked_for_again_a_day_later_not_every_run(self):
         class Bare(Feed):

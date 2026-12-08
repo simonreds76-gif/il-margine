@@ -3,8 +3,9 @@ run-name: Bet365 price capture
 on:
   # Follows every tick of the quarter-hourly price clock, which is started from outside GitHub and runs day
   # and night (GitHub's own schedule skips hours). Most ticks ask for nothing: the script only reads a match
-  # when one of its saves is owed, and stops on its own at the run cap, the daily and monthly budgets, the
-  # provider's allowance, and for as long as the provider says to wait after a refusal.
+  # when one of its saves is owed, and stops on its own at the run cap, the daily and monthly budgets, and
+  # after a refusal by the provider (HTTP 429 or 403) for as long as it says to wait. The provider's allowance
+  # count is only written down: it has read 0 while requests were still answered.
   workflow_run:
     workflows: ['Private tennis price moves']
     types: [completed]
@@ -22,10 +23,6 @@ on:
         description: Most requests this month (never above 4000)
         type: string
         default: '4000'
-      early_floor:
-        description: The saves earlier in the week stop when the allowance falls to this many (-1 never holds them back)
-        type: string
-        default: '-1'
 permissions:
   contents: read
 concurrency:
@@ -66,10 +63,9 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests || '40' }}
           DAILY_BUDGET: ${{ inputs.daily_budget || '220' }}
           MONTHLY_BUDGET: ${{ inputs.monthly_budget || '4000' }}
-          EARLY_FLOOR: ${{ inputs.early_floor || '-1' }}
         run: |
           python scripts/oddsdirect_capture.py --out archive-copy/prices/oddsdirect-bet365 \
-            --max-requests "$MAX_REQUESTS" --daily-budget "$DAILY_BUDGET" --monthly-budget "$MONTHLY_BUDGET" --early-floor "$EARLY_FLOOR"
+            --max-requests "$MAX_REQUESTS" --daily-budget "$DAILY_BUDGET" --monthly-budget "$MONTHLY_BUDGET"
       - name: Save the private copy
         # Also after a failed read, so the request count is never lost.
         if: always()
