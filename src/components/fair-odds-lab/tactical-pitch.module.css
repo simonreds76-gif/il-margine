@@ -1,0 +1,197 @@
+.pitchKey { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; color:#b9c6c1; font-size:12px; line-height:1.5; margin-block:4px; }
+.pitchKey span { display:inline; }
+.pitchKey b,.pitchKey i { display:inline-block; vertical-align:baseline; font:700 9px/1.4 system-ui,sans-serif; text-align:center; }
+.pitchKey b { color:#c7e8d3; border:1px solid #617a6e; border-radius:3px; padding:0 3px; }
+.pitchKey i { font-size:10px; width:14px; border-radius:50%; background:#84edb0; color:#10251a; }
+.board { --kit:#78dfb7; background:#11171d; color:#f1f5f7; border:1px solid #354149; min-width:0; overflow:hidden; }
+.board[data-side="1"],.pair [data-side="1"] { --kit:#dfd4b9; }
+.cap { --crest-size:40px; display:flex; gap:12px; align-items:center; padding:10px 13px; border-bottom:1px solid #36444c; background:linear-gradient(105deg,#242c33,#161d23); }
+.cap > div:first-of-type { flex:1;min-width:0; }
+.cap .xiLabel,.scheme small { display:block; font-weight:650;line-height:1.35; font-size:10px; text-transform:uppercase; letter-spacing:.11em; color:#b8c6ca; }
+.cap h3 {font-size:clamp(.95rem,1.7vw,1.26rem);line-height:1.15;letter-spacing:-.025em;font-weight:750;}
+.scheme { display:grid;justify-items:end; }
+.scheme strong { color:var(--kit);font-size:17px;letter-spacing:.035em;line-height:1.15;font-variant-numeric:tabular-nums; }
+.scheme small {text-transform:none;letter-spacing:0;font-size:11px;}
+.cap time {font-size:10px;line-height:1.2;color:#b9c3c6;max-width:8ch;text-align:right;}
+.separate,.captions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;}
+.pair {--kit:#6be6a2;border:1px solid #354149;overflow:hidden;border-radius:10px;}
+.captions {background:#354149;}
+.sharedField {position:relative;isolation:isolate;width:100%;aspect-ratio:2.25;min-height:330px;background:repeating-linear-gradient(90deg,#172c25 0 8.33%,#1a3029 8.33% 16.66%);}
+.touchlines {position:absolute;inset:3.8% 1.7%;border:1px solid #536d5e;pointer-events:none;}
+.touchlines::before {content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid #536d5e;}
+.touchlines i {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);height:28%;aspect-ratio:1;border:1px solid #536d5e;border-radius:50%;}
+.touchlines>div {position:absolute;left:0;top:20%;height:60%;width:16%;border:1px solid #536d5e;border-left:0;}
+.touchlines>div:last-child {left:auto;right:0;transform:rotate(180deg);}
+.touchlines>div::before {content:"";position:absolute;left:0;top:25%;width:37%;height:50%;border:1px solid #536d5e;border-left:0;}
+.placed {position:absolute;left:var(--depth);top:var(--width);transform:translate(-50%,-50%);width:9.5%;min-height:44px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;color:#f3f8f5;border:0;background:none;padding:2px;}
+.placed .token {width:clamp(40px,4vw,52px);height:clamp(40px,4vw,52px);border-radius:12px;}
+.placed .token img,.placed .token svg {border-radius:10px;}
+.placed .name {max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#101a18dc;}
+.placed[data-selected=true] .token,.placed:hover .token {outline:2px solid #bdd8ff;outline-offset:3px;}
+.placed[data-selected=true] .name {background:#bdd8ff;color:#172435;}
+@media(max-width:760px) {
+ .captions .cap {--crest-size:34px;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;align-content:start;gap:6px 8px;padding:9px 8px;}
+ .captions .cap time {grid-column:1/-1;max-width:none;text-align:left;line-height:1.4;}
+ .captions .cap h3 {font-size:.85rem;line-height:1.18;overflow-wrap:anywhere;}
+ .captions .scheme {grid-column:1/-1;display:flex;align-items:baseline;gap:5px;}
+ .captions .scheme strong {font-size:14px;}
+ .captions .scheme small {font-size:10px;}
+ .sharedField {min-height:calc(var(--depth-steps) * 193px);aspect-ratio:1/1.85;background:repeating-linear-gradient(180deg,#172c25 0 8.33%,#1a3029 8.33% 16.66%);}
+ .touchlines {inset:1.5% 2%;}
+ .touchlines::before {top:50%;left:0;right:0;bottom:auto;border-top:1px solid #536d5e;border-left:0;}
+ .touchlines i {width:28%;height:auto;}
+ .touchlines>div {top:0;left:20%;width:60%;height:16%;border:1px solid #536d5e;border-top:0;}
+ .touchlines>div:last-child {top:auto;bottom:0;left:20%;right:auto;}
+ .touchlines>div::before {top:0;left:25%;height:37%;width:50%;border:1px solid #536d5e;border-top:0;}
+ .placed {left:var(--phone-width);top:var(--depth);width:20%;gap:1px;}
+ .placed .token {height:40px;width:40px;border-radius:9px;}
+ .placed .name {font-size:.66rem;}
+ .separate{grid-template-columns:minmax(0,1fr);gap:.6rem;}
+}
+.placed .name {white-space:normal;overflow-wrap:anywhere;text-overflow:clip;hyphens:manual;max-height:2.5em;line-height:1.1;text-wrap:balance;}
+.cap .xiLabel {font:700 11px/15px system-ui,sans-serif;letter-spacing:.08em;white-space:nowrap;text-size-adjust:100%;-webkit-text-size-adjust:100%;}
+/* Shared pitch, wide screens: the away label mirrors the home one, so each crest sits on its own team's side of the pitch. */
+@media(min-width:761px) {
+ .captions .cap[data-side="1"] {flex-direction:row-reverse;text-align:right;}
+ .captions .cap[data-side="1"] .scheme {justify-items:start;text-align:left;}
+ .captions .cap[data-side="1"] time {text-align:left;}
+}
+.field { position:relative;isolation:isolate; display:flex; flex-direction:column; justify-content:space-around; gap:3px; padding:12px 5px; min-height:405px; aspect-ratio:1.12; background:repeating-linear-gradient(0deg,#17332d 0 10%,#1b3a32 10% 20%); }
+.lines { position:absolute;inset:0;width:100%;height:100%;color:#73978b;opacity:.59;z-index:-1; }
+.row,.list { list-style:none; margin:0; padding:0; }
+.row { display:flex; align-items:flex-start; justify-content:space-around; width:100%; }
+.row li {min-width:0;max-width:34%;flex:1;}
+.marker { min-width:0;width:100%; display:flex; align-items:center; justify-content:center;flex-direction:column; gap:2px; text-decoration:none; color:inherit; border:0; background:none; }
+.marker:is(a,button) {cursor:pointer}
+.marker:focus-visible {outline:2px solid #e9faf1;outline-offset:-1px;border-radius:4px;}
+.token { width:clamp(40px,4vw,52px); height:clamp(40px,4vw,52px); background:#ecf1eb; border:2px solid var(--kit); position:relative; border-radius:50%; box-shadow:0 2px 5px #07161388; color:#465f59; }
+.token img,.token svg { width:100%;height:100%;object-fit:cover;border-radius:50%; }
+.token i {position:absolute;right:-5px;bottom:-2px;background:#0e1918;color:#f6f9fa;font:700 10px/1.2 system-ui;border:1px solid var(--kit);border-radius:3px;min-width:15px;text-align:center;}
+.name {font-size:clamp(.69rem,1vw,.82rem);font-weight:700;line-height:1.16;max-width:100%; text-wrap:balance;overflow-wrap:anywhere;padding:1px 3px;border-radius:3px;background:#101a1bd9;color:#f3f7f4;text-align:center;}
+.role {font-size:.61rem;line-height:1.1;color:#d4e4dc;text-shadow:0 1px 2px #010707;}
+.marker[data-selected=true] .token,.marker:is(a,button):hover .token {outline:2px solid #bdd8ff;outline-offset:2px;}
+.marker[data-selected=true] .name {background:#bdd8ff;color:#172435;}
+.missing {padding:12px 14px;color:#c3cbd1;font-size:.83rem;}
+.list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 7px 8px;}
+.list .marker {flex-direction:row;justify-content:flex-start;padding:6px;min-height:44px;}
+.list .name {text-align:left;background:transparent;}
+.list .token {width:28px;height:28px;flex:none;}
+.board[data-compact=true] .field {width:100%;aspect-ratio:1.65;min-height:calc(var(--pitch-rows) * 102px);}
+.pinSingle { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.playerActions {position:relative;display:flex;justify-content:center;width:100%;min-width:0;}
+.penalty { position:absolute; z-index:2; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; cursor:pointer; }
+.atg {position:relative;z-index:1;display:inline-flex;justify-content:center;align-items:center;max-width:100%;min-height:32px;padding:0;border:0;background:transparent;box-shadow:none;cursor:pointer;}
+.pitchOdds {display:inline-grid;justify-items:center;align-content:center;gap:1px;max-width:100%;font:600 11px/1.15 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.bookLine,.fairLine {display:inline-flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap;}
+.bookLine {align-items:center;}
+.bookMark {display:block;width:24px;height:18px;border-radius:3px;overflow:hidden;flex:none;}
+.bookMark img,.bookMark svg {display:block;object-fit:contain;width:100%;height:100%;}
+.bookMark[data-brand=Betfair] {background:#ffb80c;}
+.bookMark[data-brand=Betfair] svg {filter:brightness(0);}
+.bookMark[data-brand=BetVictor] {background:#262d35;box-shadow:0 0 0 1px #79899a;}
+.bookMark[data-brand=BetVictor] img {object-fit:cover;transform:scale(1.45);}
+.bookMark[data-brand=Unibet] {background:#14351c;box-shadow:0 0 0 1px #4e7556;}
+.bookMark[data-brand=Bet365] {width:28px;background:#164f38;}
+.bookMark[data-brand=Bet365] img {filter:brightness(1.8);}
+.bookLine b,.marketOdds dd,.bookKey {color:#fff;}
+.bookLine b {font-size:14px;line-height:1.05;}
+.fairLine,.modelOdds dd,.fairKey {color:#7dd3fc;}
+.fairLine {font-weight:500;}
+.fairLine b {font-weight:700;}
+.penalty { top:-3px; left:calc(50% + 9px); width:18px; height:18px; border-radius:50%; border:1px solid #123b27;
+  background:#84edb0; color:#10251a; font:800 11px/1 system-ui,sans-serif; text-decoration:none; box-shadow:0 1px 4px #0009; }
+.atg:focus-visible,.penalty:focus-visible,.quoteCard button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.atg::after,.penalty::after { content:""; position:absolute; inset:-3px; }
+.atg::after {inset-block-start:min(-3px,calc(100% - 41px));}
+.placed { cursor:default; }
+.placed .marker { min-height:44px; }
+.list .pinSingle { padding:6px 2px; justify-content:flex-end; }
+.list .marker {flex-direction:column;align-items:center;padding:0;}
+.list .name {text-align:center;}
+.list .atg { flex:none; }
+.list .penalty {top:0;left:calc(50% + 8px);}
+.quoteCard { position:fixed; inset:0; width:min(278px,calc(100vw - 32px)); height:fit-content; margin:auto; padding:16px;
+  border:1px solid #476157; border-radius:12px; background:#16231e; color:#edf5ef; box-shadow:0 10px 45px #000a; text-align:left; }
+.quoteCard::backdrop { background:#080c0b70; }
+.quoteCard header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.quoteCard header strong { font-size:15px; }
+.quoteCard header button { width:34px; height:34px; font-size:22px; background:#22352c; color:#e0f0e6; border-radius:5px; cursor:pointer; }
+.quoteCard p,.quoteCard small { font-size:13px; color:#bdcdc4; }
+.priceFigures { margin:12px 0; font-size:13px; font-variant-numeric:tabular-nums; }
+.priceFigures>div {display:flex;justify-content:space-between;align-items:center;padding:5px 0;gap:8px;border-bottom:1px solid #35463d;}
+.priceFigures dt {display:flex;align-items:center;gap:5px;color:#c5d2ca;}
+.priceFigures dt img {display:block;object-fit:contain;}
+.priceFigures dd {margin:0;font-weight:700;}
+.priceFigures [data-tone=positive] dd {color:#34d399;}
+.priceFigures [data-tone=negative] dd {color:#fca5a5;}
+.priceFigures [data-review] dd,.quoteCard .largeEdge {color:#f2c77e;}
+.priceFigures dd small {color:inherit;text-align:right;font-weight:500;}
+.pair .token,.board .token {border-color:#b8c8d1;}
+.penalty,.pitchKey i {background:#dfd4b9;color:#291e0b;}
+.quoteCard small {display:block;font-size:11px;line-height:1.6;}
+.quoteCard .priceReason {margin:6px 0;font-weight:600;}
+.sharedField:has(.atg) {min-height:max(570px,calc(var(--widest-rank) * 158px));}
+.field:has(.atg),.board[data-compact=true] .field:has(.atg) {min-height:calc(var(--pitch-rows) * 135px);}
+@media(max-width:760px) {
+ .sharedField:has(.atg) {min-height:calc(var(--depth-steps) * 334px);}
+ .placed .name {font-size:.64rem;padding-inline:1px;overflow-wrap:normal;text-overflow:ellipsis;text-wrap:wrap;}
+ .pitchOdds {font-size:10px;}
+ .bookLine b {font-size:13px;}
+}
+/* Stacked player token, shared by every pitch: bookmaker price / portrait / name / our fair / signed EV.
+   No boxes or dashed borders around a price; the focus ring is the only outline. */
+.pitchKey {list-style:none;margin:4px 0;padding:0;}
+.pitchKey li {display:inline;}
+.pitchKey i {width:auto;min-width:14px;padding:0 3px;border-radius:8px;font-style:normal;}
+.evKey {color:#34d399;font-weight:700;}
+.atg {min-height:24px;border-radius:4px;color:inherit;font:inherit;}
+.bookLine {display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:20px;max-width:100%;white-space:nowrap;font:700 13px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.bookLine b {font-size:14px;line-height:1;color:#fff;}
+.bookText {font-size:10px;font-weight:600;color:#d7e2de;}
+.noPrice {font:500 10px/1.2 system-ui,sans-serif;color:#a9bab3;}
+.below {display:grid;justify-items:center;gap:1px;max-width:100%;min-height:27px;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #071a12;}
+.fairLine {display:inline-flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 3px;max-width:100%;font:500 11px/1.15 system-ui,sans-serif;color:#7dd3fc;white-space:normal;}
+.fairLine span {white-space:nowrap;}
+.fairLine b {font-weight:700;font-size:12px;}
+.evLine {font:700 11px/1.15 system-ui,sans-serif;color:#d5dfdb;}
+.evLine[data-tone=positive] {color:#34d399;}
+.evLine[data-tone=negative] {color:#fca5a5;}
+.placed {gap:3px;}
+.pinSingle {gap:3px;}
+.playerActions .penalty {width:auto;min-width:18px;padding:0 3px;border-radius:9px;}
+.penalty small {font-size:9px;font-weight:800;margin-left:1px;}
+.priceFigures .descriptive dt,.priceFigures .descriptive dd {color:#b9c6c1;font-weight:500;}
+.unplaced {padding:0 0 8px;border-top:1px solid #36444c;}
+.pen {padding:10px 12px;border:1px solid #303641;border-radius:10px;background:#1d222c;color:#f2f4f7;font-size:12px;line-height:1.5;}
+.pen h4 {margin:0 0 6px;font-size:12px;font-weight:700;}
+.pen ol {list-style:none;margin:0 0 6px;padding:0;display:grid;gap:3px;}
+.pen li {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
+.pen li span {min-width:84px;color:#aab2be;font-size:12px;}
+.pen li em {font-style:normal;font-size:12px;font-weight:650;color:#aab2be;}
+.pen li[data-in=true] em {color:#78e5ba;}
+.pen p {margin:0 0 6px;color:#cbd3dc;}
+.pen a {color:#78e5ba;font-weight:650;text-underline-offset:.2em;}
+.pen a:focus-visible {outline:2px solid #ade7cc;outline-offset:2px;border-radius:4px;}
+.list .pinSingle {padding:8px 2px;}
+.field:has(.atg),.board[data-compact=true] .field:has(.atg) {min-height:calc(var(--pitch-rows) * 156px);aspect-ratio:auto;}
+.field:not(:has(.atg)) {min-height:calc(var(--pitch-rows) * 96px);aspect-ratio:auto;}
+.sharedField:has(.atg) {min-height:max(600px,calc(var(--widest-rank) * 166px));}
+@media(max-width:760px) {
+ .sharedField:has(.atg) {min-height:calc(var(--depth-steps) * 348px);}
+ .bookLine {font-size:12px;gap:3px;}
+ .bookLine b {font-size:13px;}
+ .bookMark {width:20px;height:15px;}
+ .bookMark[data-brand=Bet365] {width:24px;}
+ .fairLine {font-size:10px;}
+ .fairLine b {font-size:11px;}
+ .evLine {font-size:10px;}
+ .row li {max-width:25%;}
+}
+@media(max-width:700px) {
+ .field {aspect-ratio:auto; min-height:350px;}
+ .board[data-compact=true] .field {width:100%;min-height:calc(var(--pitch-rows) * 82px);aspect-ratio:auto;}
+ .token {height:40px;width:40px;}
+ .cap {padding:8px 10px;}
+ .marker {min-height:46px;}
+ .penalty { left:calc(50% + 7px); width:16px; height:16px; top:0; }
+}

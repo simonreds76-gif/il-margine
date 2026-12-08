@@ -5,6 +5,7 @@ import type { Bookmaker } from "@/lib/supabase";
 import { formatOdds, formatStake } from "@/lib/format";
 import BookmakerLogo from "@/components/BookmakerLogo";
 import PnL from "@/components/PnL";
+import "./bet-strip.css";
 
 interface BetMobileMetaProps {
   odds: number | string;
@@ -13,6 +14,7 @@ interface BetMobileMetaProps {
   status?: string | null;
   profitLoss?: number | null;
   showProfit?: boolean;
+  tipsLayout?: boolean;
 }
 
 function MetaBox({
@@ -41,10 +43,20 @@ export default function BetMobileMeta({
   status,
   profitLoss,
   showProfit = false,
+  tipsLayout = false,
 }: BetMobileMetaProps) {
   const isVoid = status === "void";
   const profit = Number(profitLoss ?? 0);
   const profitClassName = isVoid ? "text-slate-400" : profit > 0 ? "text-emerald-400" : "text-red-400";
+
+  if (tipsLayout) return <div className="mt-3">
+    <div className="bet-strip">
+      <div className="min-w-0 px-2.5"><div className="text-[9px] uppercase tracking-wider text-slate-400">Odds</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatOdds(odds)}</div></div>
+      <div className="min-w-0 px-2.5"><div className="text-[9px] uppercase tracking-wider text-slate-400">Stake</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatStake(stake)}u</div></div>
+      <div className="min-w-0 px-2"><div className="text-[9px] uppercase tracking-wider text-slate-400">Bookmaker</div><div className="mt-1 flex h-8 items-center [&>div]:max-w-full [&>div>div]:max-w-full"><BookmakerLogo bookmaker={bookmaker} size="sm" noLink /></div></div>
+    </div>
+    {showProfit ? <div className="mt-3 flex items-center justify-between gap-3 text-xs"><span className="text-slate-400">Profit / loss</span><span className={`font-mono text-sm font-semibold ${isVoid || profit === 0 ? "text-slate-300" : profit > 0 ? "text-emerald-300" : "text-rose-300"}`}>{isVoid ? "0.00u" : profitLoss == null ? "—" : `${profit > 0 ? "+" : ""}${profit.toFixed(2)}u`}</span></div> : null}
+  </div>;
 
   return (
     <div className={`mt-4 grid gap-2 ${showProfit ? "grid-cols-2" : "grid-cols-3"}`}>

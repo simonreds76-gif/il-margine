@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <title>Other football competitions</title>
+  <defs>
+    <linearGradient id="other-cup" x1="20" y1="10" x2="43" y2="43" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B0F3DA"/>
+      <stop offset="1" stop-color="#00C998"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 16H9V21C9 29 14 34 23 35M46 16H55V21C55 29 50 34 41 35" stroke="#85E6C5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M29 39H35V49L42 52V55H22V52L29 49V39Z" fill="#85E6C5"/>
+  <path d="M18 10H46V23C46 34 40 42 32 42C24 42 18 34 18 23V10Z" fill="url(#other-cup)"/>
+  <path d="M19 11H45" stroke="#E7F5EF" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="32" cy="25" r="9.5" fill="#E7F5EF"/>
+  <path d="M32 20L36.8 23.5L35 29H29L27.2 23.5L32 20Z" fill="#174B3E"/>
+  <path d="M32 15.5V20M41 22L36.8 23.5M37.6 32.7L35 29M26.4 32.7L29 29M23 22L27.2 23.5" stroke="#174B3E" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M20 55H44" stroke="#E7F5EF" stroke-width="3" stroke-linecap="round"/>
+</svg>

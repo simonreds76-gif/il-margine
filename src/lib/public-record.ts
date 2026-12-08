@@ -1,4 +1,8 @@
 import "server-only";
+import { getTipArtwork } from "@/lib/tip-artwork";
+import type { MarketStats } from "@/lib/supabase";
+import { buildMonthlyRows, type MonthlyBetRow } from "@/lib/monthly-record";
+import { readRecordPages } from "@/lib/read-record-pages";
 
 import { getDisplayBetCategory } from "@/lib/bet-category";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server";
@@ -11,12 +15,6 @@ type MonthlyScope = "combined" | "props" | "tennis";
 const MARKET_BY_SCOPE: Record<"tennis" | "props", string> = {
   tennis: "tennis",
   props: "props",
-};
-
-const MONTHLY_VIEW_BY_SCOPE: Record<MonthlyScope, string> = {
-  combined: "monthly_stats",
-  props: "monthly_stats_props",
-  tennis: "monthly_stats_tennis",
 };
 
 const MONTHLY_SETTING_BY_SCOPE: Record<MonthlyScope, string> = {
@@ -34,6 +32,7 @@ function emptyMarketPayload() {
 }
 
 type ProgressionBetRow = {
+  odds: number | string | null;
   id: number;
   market: string | null;
   category: string | null;
@@ -73,6 +72,12 @@ function buildProgressionRows(rows: ProgressionBetRow[]) {
       event: row.event || "Unknown event",
       player: row.player || "",
       selection: row.selection || "Selection",
+      artwork: row.market === "props" ? getTipArtwork({
+        id: row.id, market: "props", category: row.category || "", event: row.event || "",
+        match_date: row.match_date,
+        player: /^(over|under) \d/i.test(row.player || "") && !/^(over|under) \d/i.test(row.selection || "") ? row.selection : row.player,
+      }) : undefined,
+      odds: row.odds != null && Number(row.odds) > 1 ? Number(row.odds) : null,
       status: row.status || "settled",
       stake: roundUnits(Number(row.stake) || 0),
       profit_loss: roundUnits(Number(row.profit_loss) || 0),
@@ -90,6 +95,15 @@ async function withTimeout<T>(promise: PromiseLike<T>, label: string): Promise<T
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+export async function fetchRecordMarketStats(): Promise<MarketStats[] | null> {
+  if (!hasSupabaseAdminConfig()) return null;
+  const response = await withTimeout(getSupabaseAdmin().from("market_stats").select("*"), "Record totals");
+  // Throw on refresh failure so ISR retains the last successful HTML.
+  if (response.error) throw new Error("Failed to load record totals");
+  if (!Array.isArray(response.data) || response.data.length === 0) throw new Error("Record totals are empty");
+  return response.data as MarketStats[];
 }
 
 export async function fetchHomePayload() {
@@ -144,8 +158,8 @@ export async function fetchHomePayload() {
 
   return {
     stats: statsResponse.data ?? [],
-    recent: recentResponse.data ?? [],
-    pending: pendingResponse.data ?? [],
+    recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
+    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
     last7: {
       total: last7Total,
       count: last7Rows.length,
@@ -179,17 +193,14 @@ export async function fetchMarketPayload(scope: "tennis" | "props") {
         .order("id", { ascending: false })
         .limit(MARKET_RECENT_LIMIT),
       supabase.from("category_stats").select("*").eq("market", market),
-      supabase
-        .from("bets")
-        .select("id, market, category, event, player, selection, status, stake, profit_loss, match_date, settled_at, posted_at")
-        .eq("market", market)
-        .in("status", ["won", "lost"])
-        .not("profit_loss", "is", null)
-        .order("match_date", { ascending: true, nullsFirst: false })
-        .order("settled_at", { ascending: true, nullsFirst: false })
-        .order("posted_at", { ascending: true, nullsFirst: false })
-        .order("id", { ascending: true })
-        .limit(5000),
+      readRecordPages<ProgressionBetRow>(async (from, to) => {
+        const result = await supabase.from("bets")
+          .select("id, market, category, event, player, selection, odds, status, stake, profit_loss, match_date, settled_at, posted_at")
+          .eq("market", market).in("status", ["won", "lost"])
+          .not("profit_loss", "is", null).order("id", { ascending: true }).range(from, to);
+        if (result.error) throw new Error("Could not read the complete settled record");
+        return (result.data ?? []) as ProgressionBetRow[];
+      }).then(data => ({ data, error: null })),
     ]),
     `public ${scope} record query`,
   );
@@ -198,8 +209,8 @@ export async function fetchMarketPayload(scope: "tennis" | "props") {
   if (error) throw new Error(error.message);
 
   return {
-    pending: pendingResponse.data ?? [],
-    recent: recentResponse.data ?? [],
+    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
+    recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
     stats: categoryStatsResponse.data ?? [],
     progression: buildProgressionRows((progressionResponse.data ?? []) as ProgressionBetRow[]),
   };
@@ -278,11 +289,8 @@ export async function fetchCalculatorPayload() {
 }
 
 export async function fetchMonthlyPayload(monthlyScope: MonthlyScope) {
-  if (!hasSupabaseAdminConfig()) return { show: false, rows: [] };
-
   const supabase = getSupabaseAdmin();
   const settingKey = MONTHLY_SETTING_BY_SCOPE[monthlyScope];
-  const view = MONTHLY_VIEW_BY_SCOPE[monthlyScope];
 
   const settingResponse = await withTimeout(
     supabase.from("site_settings").select("value").eq("key", settingKey).single(),
@@ -293,14 +301,26 @@ export async function fetchMonthlyPayload(monthlyScope: MonthlyScope) {
   const show = settingResponse.data?.value === true;
   if (!show) return { show: false, rows: [] };
 
-  const rowsResponse = await withTimeout(
-    supabase.from(view).select("*").order("month", { ascending: false }).limit(24),
-    `monthly ${monthlyScope} rows query`,
-  );
-  if (rowsResponse.error) throw new Error(rowsResponse.error.message);
+  const rows = await readRecordPages<MonthlyBetRow>(async (from, to) => {
+    let rowsQuery = supabase
+      .from("bets")
+      .select("match_date, settled_at, status, stake, profit_loss")
+      .in("status", ["won", "lost"])
+      .not("profit_loss", "is", null)
+      .order("id", { ascending: true })
+      .range(from, to);
+
+    if (monthlyScope === "props" || monthlyScope === "tennis") {
+      rowsQuery = rowsQuery.eq("market", MARKET_BY_SCOPE[monthlyScope]);
+    }
+
+    const rowsResponse = await withTimeout(rowsQuery, `monthly ${monthlyScope} raw bets query`);
+    if (rowsResponse.error) throw new Error(rowsResponse.error.message);
+    return (rowsResponse.data ?? []) as MonthlyBetRow[];
+  });
 
   return {
     show: true,
-    rows: rowsResponse.data ?? [],
+    rows: buildMonthlyRows(rows),
   };
 }

@@ -1,22 +1,32 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { settledRecordCount } from "@/lib/settled-record-count";
+
+import { useState, useEffect, useCallback, useRef } from "react";
+import { unchangedPublicRows } from "@/lib/unchanged-public-rows";
 import Image from "next/image";
 import Link from "next/link";
+import TipsHubIntro, { TipsResearchLink } from "@/components/TipsHubIntro";
+import TennisMatchdayPromo from "@/components/TennisMatchdayPromo";
+import TipsCompetitionPicker from "@/components/TipsCompetitionPicker";
+import TipsCompetitionToolbar from "@/components/TipsCompetitionToolbar";
 import { Bet, CategoryStats } from "@/lib/supabase";
 import { BASELINE_STATS, calculateROI, calculateWinRate } from "@/lib/baseline";
+import TipPortraits from "@/components/TipPortraits";
 import BetMobileMeta from "@/components/BetMobileMeta";
 import MarketBadge from "@/components/MarketBadge";
 import PublicBetsTable from "@/components/PublicBetsTable";
 import ProfitProgressionPanel, { type CategoryProgressionRow } from "@/components/ProfitProgressionPanel";
 import ResultBadge from "@/components/ResultBadge";
 import Footer from "@/components/Footer";
+import "@/app/tips-pages.css";
+import "@/app/tips-pages-refine.css";
 import MonthlyBreakdownSection from "@/components/MonthlyBreakdownSection";
-import PageHomeLink from "@/components/PageHomeLink";
 import SampleSizeBadge from "@/components/SampleSizeBadge";
 import PublicRecordMetricGrid from "@/components/PublicRecordMetricGrid";
 import { normalizeBetCategory } from "@/lib/bet-category";
 import { formatMatchDate } from "@/lib/format";
+import { tipSelectionLabel } from "@/lib/tip-page-copy";
 import { publicTipPath } from "@/lib/tip-seo";
 
 type TennisTipsClientProps = {
@@ -26,8 +36,7 @@ type TennisTipsClientProps = {
   initialProgressionRows?: CategoryProgressionRow[];
 };
 
-const naturalLogoFilter =
-  "[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.32))_drop-shadow(0_0_10px_rgba(87,209,150,0.12))]";
+const naturalLogoFilter = "";
 
 function roiToneClass(roi: number): string {
   if (roi > 0) return "text-emerald-400";
@@ -57,8 +66,8 @@ export default function TennisTips({
 
   const categoryConfig = [
     { id: "all", name: "All Tennis", color: "emerald", logoPath: "/icons/markets/tennis.svg", logoClassName: naturalLogoFilter },
-    { id: "atp", name: "ATP Tour", color: "blue", logoPath: "/icons/markets/atp-logo.png", logoClassName: naturalLogoFilter },
-    { id: "challenger", name: "Challenger", color: "amber", logoPath: "/icons/markets/tennis.svg", logoClassName: naturalLogoFilter },
+    { id: "atp", name: "ATP Tour", color: "blue", logoPath: "/icons/markets/atp-logo-small-v1.webp", logoClassName: naturalLogoFilter },
+    { id: "challenger", name: "Challenger", color: "amber", logoPath: "/icons/markets/challenger-tour.png", logoClassName: "tcc-logo-light" },
     { id: "ausopen", name: "Australian Open", color: "cyan", logoPath: "/icons/markets/slams/australian-open.png", logoClassName: naturalLogoFilter },
     { id: "rolandgarros", name: "Roland Garros", color: "rose", logoPath: "/icons/markets/slams/roland-garros.png", logoClassName: naturalLogoFilter },
     { id: "wimbledon", name: "Wimbledon", color: "green", logoPath: "/icons/markets/slams/wimbledon.png", logoClassName: naturalLogoFilter },
@@ -76,24 +85,32 @@ export default function TennisTips({
     green: { border: "border-green-500/50", text: "text-green-400", bg: "bg-green-500/10", bar: "from-green-500 to-green-400" },
     indigo: { border: "border-indigo-500/50", text: "text-indigo-400", bg: "bg-indigo-500/10", bar: "from-indigo-500 to-indigo-400" },
   };
-  const logoMarkClassName = "flex h-10 w-10 shrink-0 items-center justify-center overflow-visible";
-  const logoImageClassName = "h-full w-full object-contain";
+  const logoMarkClassName = "tcc-logo";
+  const logoImageClassName = "tcc-logo-img";
+
+  const refreshInFlight = useRef(false);
+  const lastRefreshStarted = useRef(0);
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    // A tab switch fires both focus and visibilitychange. Keep the displayed
+    // record in place and avoid starting two requests.
+    if (refreshInFlight.current || Date.now() - lastRefreshStarted.current < 1000) return;
+    refreshInFlight.current = true;
+    lastRefreshStarted.current = Date.now();
 
     try {
       const res = await fetch("/api/public-record?scope=tennis");
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error || "Failed to load tennis record");
 
-      setPendingBets((json.pending ?? []) as Bet[]);
-      setRecentBets((json.recent ?? []) as Bet[]);
-      setStats((json.stats ?? []) as CategoryStats[]);
-      setProgressionRows((json.progression ?? []) as CategoryProgressionRow[]);
+      setPendingBets(current => unchangedPublicRows(current, (json.pending ?? []) as Bet[]));
+      setRecentBets(current => unchangedPublicRows(current, (json.recent ?? []) as Bet[]));
+      setStats(current => unchangedPublicRows(current, (json.stats ?? []) as CategoryStats[]));
+      setProgressionRows(current => unchangedPublicRows(current, (json.progression ?? []) as CategoryProgressionRow[]));
     } catch (error) {
       console.error("Error fetching tennis record:", error);
     } finally {
+      refreshInFlight.current = false;
       setLoading(false);
     }
   }, []);
@@ -156,7 +173,7 @@ export default function TennisTips({
       const avgOdds = totalBets > 0 ? (baselineOddsWeight + liveOddsWeight) / totalBets : 0;
 
       return {
-        total_bets: totalBets,
+        total_bets: BASELINE_STATS.tennis.total_bets + settledRecordCount({ wins: liveWins, losses: liveLosses }),
         total_stake: totalStake,
         total_profit: totalProfit,
         roi: calculateROI(totalProfit, totalStake || 1),
@@ -180,7 +197,7 @@ export default function TennisTips({
       const liveLosses = catStats.losses || 0;
       const liveStake = Number(catStats.total_stake) || liveBets;
       return {
-        total_bets: liveBets,
+        total_bets: settledRecordCount(catStats),
         total_stake: liveStake,
         total_profit: liveProfit,
         roi: liveStake > 0 ? calculateROI(liveProfit, liveStake) : 0,
@@ -209,7 +226,7 @@ export default function TennisTips({
     const avgOdds = totalBets > 0 ? (baselineOddsWeight + liveOddsWeight) / totalBets : (categoryBaseline.avg_odds || 0);
 
     return {
-      total_bets: totalBets,
+      total_bets: categoryBaseline.total_bets + settledRecordCount(catStats),
       total_stake: totalStake,
       total_profit: totalProfit,
       roi: calculateROI(totalProfit, totalStake || 1),
@@ -245,39 +262,78 @@ export default function TennisTips({
   const archiveStats = getArchiveStatsForCategory(activeCategory);
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
+    <div className="tips-page tips-tennis min-h-screen bg-[#0f1117] text-slate-100">
       {/* Navigation is now in GlobalNav component in layout.tsx */}
 
       {/* Hero */}
-      <section className="pt-6 pb-12 md:pt-6 md:pb-16 border-b border-slate-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <PageHomeLink />
-            <span className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-400">Tennis Tips</span>
-          </div>
+      <main id="main-content">
+      <TipsHubIntro sport="tennis" />
 
-          <h1 className="text-3xl sm:text-4xl font-semibold text-slate-100 mb-4 sm:mb-6">
-            Tennis Betting <span className="text-emerald-400">Tips</span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-            Independent tennis betting tips based on statistical pricing and match analysis. Browse our
-            published ATP and Grand Slam picks, compare the recorded bookmaker odds and stakes, and follow
-            every settled result. We look for value using surface-adjusted ratings and serve and return data;
-            picks are published when a price meets our criteria, rather than to fill a daily quota.
-          </p>
+      <section id="competition-filter" aria-label="Choose a tour or tournament" className="pt-5 pb-6 border-b border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <TipsCompetitionToolbar sport="tennis" />
+          <TipsCompetitionPicker options={categoryConfig} value={activeCategory} onChange={setActiveCategory} stats={currentStats} label="Tour or tournament">
+          <div className="tcc-grid">
+            {categoryConfig.map((cat) => {
+              const catStats = getStatsForCategory(cat.id);
+              const isActive = activeCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-controls="picks competition-record recent-results"
+                  onClick={() => setActiveCategory(cat.id)}
+                  className={`tcc-card ${
+                    isActive
+                      ? `bg-slate-900/80 ${colorClasses[cat.color].border} text-slate-100`
+                      : "bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700"
+                  }`}
+                >
+                  <span className={logoMarkClassName}>
+                    <Image
+                      src={cat.logoPath}
+                      alt=""
+                      width={36}
+                      height={36}
+                      className={`${logoImageClassName} ${cat.logoClassName}`}
+                    />
+                  </span>
+                  <div className="tcc-body">
+                    <span className="tcc-name">{cat.name}</span>
+                    <div className="tcc-stats">
+                      {catStats.total_bets > 0 ? (
+                        <>
+                          <span className="tcc-count">{catStats.total_bets} bets</span>
+                          <span className={`${catStats.total_bets < 50 ? "text-slate-400/70" : roiToneClass(catStats.roi)} tcc-roi`}>
+                            {catStats.roi > 0 ? "+" : ""}{catStats.roi.toFixed(1)}% ROI
+                          </span>
+                        </>
+                      ) : (
+                        <span className="tcc-count">0 bets</span>
+                      )}
+                    </div>
+                    <SampleSizeBadge settled={catStats.total_bets} compact className="tcc-badge" />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          </TipsCompetitionPicker>
+
         </div>
       </section>
 
       {/* Active Picks - id for deep link from homepage */}
-      <section id="picks" className="py-12 md:py-16 border-b border-slate-800/50 scroll-mt-6">
+      <section id="picks" className="py-8 md:py-10 border-b border-slate-800/50 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <span className="text-xs font-mono text-emerald-400 mb-2 block">ACTIVE SELECTIONS</span>
+              <span className="tips-eyebrow">Free betting tips</span>
               <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">Current Picks</h2>
             </div>
           </div>
-          <p className="text-slate-500 text-xs mb-3">Stake in units (1u = your standard stake). We typically recommend 0.5u-2u per pick.</p>
+          <p className="text-slate-500 text-xs mb-3">Stakes shown in units · 1u = your standard stake.</p>
           <p className="text-slate-500 text-xs mb-6 italic">
             <strong className="text-slate-400 not-italic">ML (Moneyline):</strong> A straight win bet with no handicap attached.
           </p>
@@ -298,29 +354,25 @@ export default function TennisTips({
                   <Link
                     key={pick.id}
                     href={publicTipPath(pick)}
+                    prefetch={false}
                     className="block cursor-pointer p-5 hover:bg-slate-800/20 active:bg-slate-800/30"
                   >
-                    <div className="mb-3 flex items-start gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center">
+                    <div className="tip-card-head">
+                      <div className="tip-card-badge">
                         <MarketBadge market={pick.market} category={pick.category} event={pick.event} />
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="mb-1 flex items-center justify-between gap-3">
+                      <div className="tip-card-body">
+                        <div className="tip-card-meta">
                           <span className="text-xs text-slate-500 whitespace-nowrap">{formatMatchDate(pick.match_date)}</span>
-                          <span className="text-xs font-mono px-2 py-1 rounded bg-amber-500/20 text-amber-400">
-                            PENDING
-                          </span>
+                          <ResultBadge status="pending" size="sm" />
                         </div>
-                        <div className="font-medium text-slate-200 mb-1 leading-snug">
-                          {pick.event}
-                        </div>
-                        <div className="text-sm text-slate-400 leading-snug">
-                          {pick.player && <span>{pick.player} | </span>}
-                          {pick.selection}
+                        <div className="tip-card-event"><TipPortraits portraits={pick.artwork} size="compact" /><span className="min-w-0 break-words">{pick.event}</span></div>
+                        <div className="tip-card-selection">
+                          {tipSelectionLabel(pick)}
                         </div>
                       </div>
                     </div>
-                    <BetMobileMeta odds={pick.odds} bookmaker={pick.bookmaker} stake={pick.stake} />
+                    <BetMobileMeta tipsLayout odds={pick.odds} bookmaker={pick.bookmaker} stake={pick.stake} />
                   </Link>
                 ))}
               </div>
@@ -343,7 +395,7 @@ export default function TennisTips({
             </div>
           ) : (
             <div className="bg-slate-900/30 rounded-lg border border-slate-800 p-8 text-center">
-              <p className="text-slate-500">No active selections at the moment</p>
+              <p className="text-slate-500">No active tips at the moment</p>
             </div>
           )}
           <p className="mt-5 text-sm text-slate-500">
@@ -352,53 +404,11 @@ export default function TennisTips({
         </div>
       </section>
 
-      {/* Category Tabs */}
-      <section className="py-12 md:py-16 border-b border-slate-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
-            {categoryConfig.map((cat) => {
-              const catStats = getStatsForCategory(cat.id);
-              const isActive = activeCategory === cat.id;
-              return (
-                <button
-                  key={cat.id}
-                  onClick={() => setActiveCategory(cat.id)}
-                  className={`flex min-w-[152px] items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all sm:min-w-[174px] ${
-                    isActive
-                      ? `bg-slate-900/80 ${colorClasses[cat.color].border} text-slate-100`
-                      : "bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700"
-                  }`}
-                >
-                  <span className={`${logoMarkClassName} ${isActive ? "scale-105" : ""}`}>
-                    <Image
-                      src={cat.logoPath}
-                      alt=""
-                      width={36}
-                      height={36}
-                      className={`${logoImageClassName} ${cat.logoClassName}`}
-                    />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block truncate font-medium">{cat.name}</span>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      {catStats.total_bets > 0 ? (
-                        <>
-                          <span>{catStats.total_bets} bets</span>
-                          <span className={`${catStats.total_bets < 50 ? "text-slate-400/70" : roiToneClass(catStats.roi)} font-mono`}>
-                            {catStats.roi > 0 ? "+" : ""}{catStats.roi.toFixed(1)}% ROI
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-slate-500">0 bets</span>
-                      )}
-                    </div>
-                    <SampleSizeBadge settled={catStats.total_bets} compact className="mt-1.5" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      <TipsResearchLink sport="tennis" />
 
+      {/* Detailed record */}
+      <section id="competition-record" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex justify-end">
             <SampleSizeBadge settled={currentStats.total_bets} />
           </div>
@@ -417,82 +427,21 @@ export default function TennisTips({
           <ProfitProgressionPanel rows={filteredProgressionRows} activeName={activeName} archiveStats={archiveStats} />
 
           <p className="mt-4 max-w-3xl text-xs leading-relaxed text-slate-500">
-            Record cards use the full tracked tennis category record. The recent selections table below is only a
-            browsing sample from the latest 50 settled tennis picks, then filtered by the category tab you choose. The
-            P/L progression shows any pre-tracking baseline as a dashed aggregate summary, then uses settled public
-            ledger rows for the selected tab.
+            The figures above cover the full reporting period for your selected competition.
+            Browse recent results below, or explore the profit curve to inspect individual bets.
           </p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 border-b border-slate-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/55 p-6 sm:p-7">
-            <div className="mb-5">
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-400">Our methodology</div>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold text-slate-100">How the model builds the card</h2>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">01</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Every match starts as fair odds</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  We do not begin with a tip or a hunch. We begin by pricing the match. Surface-specific serve and
-                  return data are blended with Elo so the model captures both underlying level and actual conditions,
-                  then a point-by-point tennis engine turns that into fair moneyline, handicap and total prices.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">02</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Raw output gets calibrated hard</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Raw probabilities are not enough, especially below the very top tier. We shrink thin samples, weight
-                  tournament class properly, and account for things like venue speed, recent workload, rust, form and
-                  matchup shape. The point is not to force fake monster edges; it is to stop the fair odds drifting
-                  away from tennis reality.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">03</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">We only bet when the price is wrong</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Once our fair odds are set, we compare them to the live market and only move when the gap is worth
-                  taking. Sometimes that means moneyline, sometimes games, sometimes totals, and very often it means
-                  passing. The proof is not a lucky day; it is whether the number was strong enough to beat the market
-                  by the close.
-                </p>
-              </div>
-            </div>
-            <div className="mt-5 rounded-xl border border-slate-800/80 bg-slate-950/40 p-4 text-sm leading-6 text-slate-400">
-              Want the caveats behind the current surface model? Read the{" "}
-              <Link
-                href="/resources/clay-season-tennis-model-caveats"
-                className="border-b border-emerald-500/30 text-emerald-400 hover:text-emerald-300"
-              >
-                ATP clay model note
-              </Link>
-              {" "}and the{" "}
-              <Link
-                href="/resources/how-to-read-a-tipster-track-record"
-                className="border-b border-emerald-500/30 text-emerald-400 hover:text-emerald-300"
-              >
-                track-record guide
-              </Link>
-              {" "}before treating any short sample as proof.
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Recent Results */}
-      <section className="py-12 md:py-16 border-b border-slate-800/50">
+      <section id="recent-results" className="py-12 md:py-16 border-b border-slate-800/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <span className="text-xs font-mono text-emerald-400 mb-2 block">RESULTS</span>
+            <span className="tips-eyebrow">Results</span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">Recent Selections</h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-500">
-              This is a recent-results window, not the source of truth for the ROI card above. Older bets still count
-              in the category record even when they have rolled out of the latest-50 settled feed.
+              Recent selections from the latest 50 settled tennis picks, filtered by your chosen competition.
+              Older results remain included in the totals above.
             </p>
           </div>
 
@@ -508,6 +457,7 @@ export default function TennisTips({
                   <Link
                     key={result.id}
                     href={publicTipPath(result)}
+                    prefetch={false}
                     className="block cursor-pointer p-5 hover:bg-slate-800/20 active:bg-slate-800/30"
                   >
                     <div className="flex items-start justify-between mb-2">
@@ -515,17 +465,14 @@ export default function TennisTips({
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xs text-slate-500 whitespace-nowrap">{formatMatchDate(result.match_date)}</span>
                         </div>
-                        <div className="font-medium text-slate-200 mb-1">
-                          {result.event}
-                        </div>
-                        <div className="text-sm text-slate-400">
-                          {result.player && <span>{result.player} | </span>}
-                          {result.selection}
+                        <div className="tip-card-event"><span className="min-w-0 break-words">{result.event}</span></div>
+                        <div className="tip-card-selection">
+                          {tipSelectionLabel(result)}
                         </div>
                       </div>
                       <ResultBadge status={result.status} size="sm" className="ml-3" />
                     </div>
-                    <BetMobileMeta
+                    <BetMobileMeta tipsLayout
                       odds={result.odds}
                       bookmaker={result.bookmaker}
                       stake={result.stake}
@@ -570,6 +517,41 @@ export default function TennisTips({
 
       <MonthlyBreakdownSection scope="tennis" />
 
+      <section id="how-to-use" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-5 text-2xl font-semibold text-slate-100">Reading a tennis pick</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">01</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">Match winner or games</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">Moneyline (ML) means backing a player to win the match. A games handicap or total is a different bet: compare the exact selection and line, not just the player’s name.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">02</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">Tour and sample size</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">ATP, Challenger and each Grand Slam have separate records. Use the competition cards to see the number of settled bets alongside ROI; a handful of results gives much less information than a longer record.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">03</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">Odds and settlement</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">The listed odds are the price recorded at publication. Check your bookmaker’s rules for retirements and walkovers before betting: settlement can differ between bookmakers and markets. Each published pick keeps its own result.</p>
+              </div>
+          </div>
+          <p className="mt-4 max-w-4xl text-sm leading-6 text-slate-400"><strong className="font-semibold text-slate-200">Aces and double faults:</strong> in a three-way Most Aces or Most Double Faults market, the outcomes are player 1, player 2 or a tie in that statistic. A tie is a separate selection, not a refund on either player. Over/under bets instead depend on the named player or match total and the exact line. Check the market and your bookmaker’s settlement rules.</p>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <Link href="/tennis-matchup" className="site-button">Explore Tennis Matchup Lab <span aria-hidden="true">↗</span></Link>
+            <Link href="/resources/tennis-retirement-rules" className="site-button">Compare tennis retirement rules <span aria-hidden="true">↗</span></Link>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <Link href="/the-edge" className="text-emerald-300 hover:underline">Our betting methodology →</Link>
+            <Link href="/resources/how-to-read-a-tipster-track-record" className="text-emerald-300 hover:underline">How to read the record →</Link>
+             <Link href="/resources/clay-season-tennis-model-caveats" className="text-emerald-300 hover:underline">Clay model notes →</Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"><TennisMatchdayPromo /></div>
+      </main>
       <Footer />
     </div>
   );

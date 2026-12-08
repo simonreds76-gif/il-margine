@@ -1,18 +1,27 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { settledRecordCount } from "@/lib/settled-record-count";
+
+import { useState, useEffect, useCallback, useRef } from "react";
+import { unchangedPublicRows } from "@/lib/unchanged-public-rows";
 import Image from "next/image";
+import Link from "next/link";
+import TipsHubIntro, { TipsResearchLink } from "@/components/TipsHubIntro";
+import TipsCompetitionPicker from "@/components/TipsCompetitionPicker";
+import TipsCompetitionToolbar from "@/components/TipsCompetitionToolbar";
 import { Bet, CategoryStats } from "@/lib/supabase";
 import { BASELINE_STATS, calculateROI, calculateWinRate } from "@/lib/baseline";
 import ProfitProgressionPanel, { type CategoryProgressionRow } from "@/components/ProfitProgressionPanel";
 import PlayerPropsMatchGroups from "@/components/PlayerPropsMatchGroups";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import SampleSizeBadge from "@/components/SampleSizeBadge";
+import PropPerformancePanel from "@/components/PropPerformancePanel";
 import PublicRecordMetricGrid from "@/components/PublicRecordMetricGrid";
 
 import Footer from "@/components/Footer";
+import "@/app/tips-pages.css";
+import "@/app/tips-pages-refine.css";
 import MonthlyBreakdownSection from "@/components/MonthlyBreakdownSection";
-import PageHomeLink from "@/components/PageHomeLink";
 import { getDisplayBetCategory, normalizeBetCategory } from "@/lib/bet-category";
 
 type PlayerPropsClientProps = {
@@ -23,11 +32,10 @@ type PlayerPropsClientProps = {
 };
 
 const darkLogoFilter =
-  "[filter:brightness(0)_invert(1)_drop-shadow(0_0_5px_rgba(255,255,255,0.58))_drop-shadow(0_0_12px_rgba(87,209,150,0.2))]";
+  "[filter:brightness(0)_invert(0.92)]";
 const lowContrastLogoFilter =
-  "[filter:brightness(1.9)_saturate(1.45)_contrast(1.15)_drop-shadow(0_0_5px_rgba(255,255,255,0.5))_drop-shadow(0_0_12px_rgba(87,209,150,0.18))]";
-const naturalLogoFilter =
-  "[filter:drop-shadow(0_0_4px_rgba(255,255,255,0.32))_drop-shadow(0_0_10px_rgba(87,209,150,0.12))]";
+  "tcc-logo-light";
+const naturalLogoFilter = "";
 
 function roiToneClass(roi: number): string {
   if (roi > 0) return "text-emerald-400";
@@ -54,7 +62,7 @@ export default function PlayerProps({
   const [loading, setLoading] = useState(!hasInitialPayload);
 
   const leagueConfig = [
-    { id: "all", name: "All Leagues", color: "emerald", logoPath: "/icons/markets/other-football.svg", logoClassName: naturalLogoFilter },
+    { id: "all", name: "All Leagues", color: "emerald", logoPath: "/icons/markets/all-football-leagues.svg", logoClassName: "" },
     { id: "pl", name: "Premier League", color: "purple", logoPath: "/league-logos/epl.png", logoClassName: lowContrastLogoFilter },
     { id: "seriea", name: "Serie A", color: "blue", logoPath: "/league-logos/serie-a.png", logoClassName: naturalLogoFilter },
     { id: "laliga", name: "La Liga", color: "red", logoPath: "/league-logos/la-liga.png", logoClassName: naturalLogoFilter },
@@ -62,7 +70,7 @@ export default function PlayerProps({
     { id: "ligue1", name: "Ligue 1", color: "cyan", logoPath: "/league-logos/ligue-1.png", logoClassName: darkLogoFilter },
     { id: "ucl", name: "Champions League", color: "amber", logoPath: "/icons/markets/ucl-official.svg", logoClassName: darkLogoFilter },
     { id: "worldcup", name: "World Cup", color: "emerald", logoPath: "/world-cup-trophy.svg", logoClassName: naturalLogoFilter },
-    { id: "other", name: "Other", color: "slate", logoPath: "/icons/markets/other-football.svg", logoClassName: naturalLogoFilter },
+    { id: "other", name: "Other competitions", color: "slate", logoPath: "/icons/markets/other-football-competitions.svg", logoClassName: "" },
   ];
 
   const colorClasses: Record<string, { border: string; text: string; bg: string; bar: string }> = {
@@ -75,30 +83,38 @@ export default function PlayerProps({
     cyan: { border: "border-cyan-500/50", text: "text-cyan-400", bg: "bg-cyan-500/10", bar: "from-cyan-500 to-cyan-400" },
     slate: { border: "border-slate-600/70", text: "text-slate-300", bg: "bg-slate-700/20", bar: "from-slate-600 to-slate-500" },
   };
-  const logoMarkClassName = "flex h-10 w-10 shrink-0 items-center justify-center overflow-visible";
-  const logoImageClassName = "h-full w-full object-contain";
+  const logoMarkClassName = "tcc-logo";
+  const logoImageClassName = "tcc-logo-img";
+
+  const refreshInFlight = useRef(false);
+  const lastRefreshStarted = useRef(0);
 
   const fetchData = useCallback(async () => {
-    setLoading(true);
+    // A tab switch fires both focus and visibilitychange. Keep the displayed
+    // record in place and avoid starting two requests.
+    if (refreshInFlight.current || Date.now() - lastRefreshStarted.current < 1000) return;
+    refreshInFlight.current = true;
+    lastRefreshStarted.current = Date.now();
 
     try {
       const res = await fetch("/api/public-record?scope=props");
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error || "Failed to load player props record");
 
-      setPendingBets((json.pending ?? []) as Bet[]);
-      setRecentBets((json.recent ?? []) as Bet[]);
-      setStats((json.stats ?? []) as CategoryStats[]);
-      setProgressionRows((json.progression ?? []) as CategoryProgressionRow[]);
+      setPendingBets(current => unchangedPublicRows(current, (json.pending ?? []) as Bet[]));
+      setRecentBets(current => unchangedPublicRows(current, (json.recent ?? []) as Bet[]));
+      setStats(current => unchangedPublicRows(current, (json.stats ?? []) as CategoryStats[]));
+      setProgressionRows(current => unchangedPublicRows(current, (json.progression ?? []) as CategoryProgressionRow[]));
     } catch (error) {
       console.error("Error fetching player props record:", error);
     } finally {
+      refreshInFlight.current = false;
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    const initialFetch = hasInitialPayload ? undefined : window.setTimeout(() => {
+    const initialFetch = window.setTimeout(() => {
       void fetchData();
     }, 0);
     const handleFocus = () => {
@@ -109,15 +125,17 @@ export default function PlayerProps({
         void fetchData();
       }
     };
+    const refreshTimer = window.setInterval(handleVisibility, 5 * 60 * 1000);
     window.addEventListener("focus", handleFocus);
     document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      if (initialFetch !== undefined) window.clearTimeout(initialFetch);
+      window.clearTimeout(initialFetch);
+      window.clearInterval(refreshTimer);
       window.removeEventListener("focus", handleFocus);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [fetchData, hasInitialPayload]);
+  }, [fetchData]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -130,7 +148,9 @@ export default function PlayerProps({
     if (typeof window === "undefined" || loading) return;
     const targetId = window.location.hash === "#picks"
       ? "picks"
-      : window.location.hash === "#competition-record"
+      : window.location.hash === "#prop-performance"
+        ? "prop-performance"
+        : window.location.hash === "#competition-record"
         ? "competition-record"
         : null;
     if (!targetId) return;
@@ -166,7 +186,7 @@ export default function PlayerProps({
       const avgOdds = totalBets > 0 ? (baselineOddsWeight + liveOddsWeight) / totalBets : 0;
 
       return {
-        total_bets: totalBets,
+        total_bets: BASELINE_STATS.props.total_bets + settledRecordCount({ wins: liveWins, losses: liveLosses }),
         total_stake: totalStake,
         total_profit: totalProfit,
         roi: calculateROI(totalProfit, totalStake || 1),
@@ -204,7 +224,7 @@ export default function PlayerProps({
       const liveLosses = leagueStats.losses || 0;
       const liveStake = Number(leagueStats.total_stake) || liveBets;
       return {
-        total_bets: liveBets,
+        total_bets: settledRecordCount(leagueStats),
         total_stake: liveStake,
         total_profit: liveProfit,
         roi: liveStake > 0 ? calculateROI(liveProfit, liveStake) : 0,
@@ -233,7 +253,7 @@ export default function PlayerProps({
     const avgOdds = totalBets > 0 ? (baselineOddsWeight + liveOddsWeight) / totalBets : (categoryBaseline.avg_odds || 0);
 
     return {
-      total_bets: totalBets,
+      total_bets: categoryBaseline.total_bets + settledRecordCount(leagueStats),
       total_stake: totalStake,
       total_profit: totalProfit,
       roi: calculateROI(totalProfit, totalStake || 1),
@@ -258,55 +278,81 @@ export default function PlayerProps({
   const archiveStats = getArchiveStatsForLeague(activeLeague);
 
   return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
-      <PropsAlertsCta
-        source="player_props_persistent"
-        variant="pill"
-        className="fixed bottom-5 right-5 z-40 hidden lg:inline-flex"
-      />
+    <div className="tips-page tips-football min-h-screen bg-[#0f1117] text-slate-100">
       {/* Nav */}
             {/* Navigation is now in GlobalNav component in layout.tsx */}
 
 
       {/* Hero */}
-      <section className="pt-6 pb-12 md:pt-6 md:pb-16 border-b border-slate-800/50">
+      <main id="main-content">
+      <TipsHubIntro sport="football" />
+
+      <section id="competition-filter" aria-label="Choose a league" className="pt-5 pb-6 border-b border-slate-800/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-6 flex flex-wrap items-center gap-3">
-            <PageHomeLink />
-            <span className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-400">Player Props</span>
+          <TipsCompetitionToolbar sport="football" />
+          <TipsCompetitionPicker options={leagueConfig} value={activeLeague} onChange={setActiveLeague} stats={currentStats} label="League">
+          <div className="tcc-grid">
+            {leagueConfig.map((league) => {
+              const leagueStats = getStatsForLeague(league.id);
+              const isActive = activeLeague === league.id;
+              return (
+                <button
+                  key={league.id}
+                  type="button"
+                  aria-pressed={isActive}
+                  aria-controls="picks competition-record recent-results"
+                  onClick={() => setActiveLeague(league.id)}
+                  className={`tcc-card ${
+                    isActive
+                      ? `bg-slate-900/80 ${colorClasses[league.color].border} text-slate-100`
+                      : "bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700"
+                  }`}
+                >
+                  <span className={logoMarkClassName}>
+                    <Image
+                      src={league.logoPath}
+                      alt=""
+                      width={36}
+                      height={36}
+                      className={`${logoImageClassName} ${league.logoClassName}`}
+                    />
+                  </span>
+                  <div className="tcc-body">
+                    <span className="tcc-name">{league.name}</span>
+                    <div className="tcc-stats">
+                      {leagueStats.total_bets > 0 ? (
+                        <>
+                          <span className="tcc-count">{leagueStats.total_bets} bets</span>
+                          <span className={`${leagueStats.total_bets < 50 ? "text-slate-400/70" : roiToneClass(leagueStats.roi)} tcc-roi`}>
+                            {leagueStats.roi > 0 ? "+" : ""}{leagueStats.roi.toFixed(1)}% ROI
+                          </span>
+                        </>
+                      ) : (
+                        <span className="tcc-count">0 bets</span>
+                      )}
+                    </div>
+                    <SampleSizeBadge settled={leagueStats.total_bets} compact className="tcc-badge" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
+          </TipsCompetitionPicker>
 
-          <h1 className="text-3xl sm:text-4xl font-semibold text-slate-100 mb-4 sm:mb-6">
-            Football Player Props <span className="text-emerald-400">Betting Tips</span>
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 max-w-3xl leading-relaxed">
-            Independent football player props betting tips for shots, shots on target, tackles, fouls and cards.
-            Browse Premier League, Serie A, La Liga and Champions League selections below, with the player,
-            market, bookmaker odds and stake recorded for each pick. Our focus is finding value through role,
-            likely minutes and matchup analysis; the public record keeps both winning and losing results.
-          </p>
-
-          <div className="mt-6 flex flex-wrap gap-2">
-            <span className="rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5 text-xs font-mono text-slate-400">Shots</span>
-            <span className="rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5 text-xs font-mono text-slate-400">Shots on Target</span>
-            <span className="rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5 text-xs font-mono text-slate-400">Fouls</span>
-            <span className="rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5 text-xs font-mono text-slate-400">Tackles</span>
-            <span className="rounded-full border border-slate-700/60 bg-slate-900/50 px-3 py-1.5 text-xs font-mono text-slate-400">Cards</span>
-          </div>
         </div>
       </section>
 
       {/* Active Picks - id for deep link from homepage */}
-      <section id="picks" className="py-12 md:py-16 border-b border-slate-800/50 scroll-mt-6">
+      <section id="picks" className="py-8 md:py-10 border-b border-slate-800/50 scroll-mt-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <span className="text-xs font-mono text-emerald-400 mb-2 block">ACTIVE SELECTIONS</span>
+              <span className="tips-eyebrow">Free betting tips</span>
               <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">Current Picks</h2>
             </div>
-            <span className="text-xs text-slate-500 hidden sm:block">Updates on site within a minute</span>
+            <span className="tips-head-note">Recorded odds, bookmaker and stake shown with each tip</span>
           </div>
-          <p className="text-slate-500 text-xs mb-6">Stake in units (1u = your standard stake). We typically recommend 0.5u-2u per pick.</p>
+          <p className="text-slate-500 text-xs mb-6">Stakes shown in units · 1u = your standard stake.</p>
 
           {loading ? (
             <div className="bg-slate-900/30 rounded-lg border border-slate-800 p-8 text-center">
@@ -316,8 +362,8 @@ export default function PlayerProps({
             <PlayerPropsMatchGroups bets={filteredPending} mode="pending" />
           ) : (
             <div className="bg-slate-900/30 rounded-lg border border-slate-800 p-8 text-center">
-              <p className="text-slate-500">No active selections at the moment</p>
-              <p className="text-xs text-slate-600 mt-2">Check back soon for new selections</p>
+              <p className="text-slate-500">No active tips at the moment</p>
+              <p className="text-xs text-slate-600 mt-2">New football tips appear here as soon as they are published.</p>
             </div>
           )}
 
@@ -325,53 +371,11 @@ export default function PlayerProps({
         </div>
       </section>
 
-      {/* League Tabs */}
-      <section id="competition-record" className="scroll-mt-24 py-12 md:py-16 border-b border-slate-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap gap-2 sm:gap-3 mb-6 sm:mb-8">
-            {leagueConfig.map((league) => {
-              const leagueStats = getStatsForLeague(league.id);
-              const isActive = activeLeague === league.id;
-              return (
-                <button
-                  key={league.id}
-                  onClick={() => setActiveLeague(league.id)}
-                  className={`flex min-w-[152px] items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all sm:min-w-[174px] ${
-                    isActive
-                      ? `bg-slate-900/80 ${colorClasses[league.color].border} text-slate-100`
-                      : "bg-slate-900/30 border-slate-800 text-slate-400 hover:border-slate-700"
-                  }`}
-                >
-                  <span className={`${logoMarkClassName} ${isActive ? "scale-105" : ""}`}>
-                    <Image
-                      src={league.logoPath}
-                      alt=""
-                      width={36}
-                      height={36}
-                      className={`${logoImageClassName} ${league.logoClassName}`}
-                    />
-                  </span>
-                  <div className="min-w-0">
-                    <span className="block truncate font-medium">{league.name}</span>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-                      {leagueStats.total_bets > 0 ? (
-                        <>
-                          <span>{leagueStats.total_bets} bets</span>
-                          <span className={`${leagueStats.total_bets < 50 ? "text-slate-400/70" : roiToneClass(leagueStats.roi)} font-mono`}>
-                            {leagueStats.roi > 0 ? "+" : ""}{leagueStats.roi.toFixed(1)}% ROI
-                          </span>
-                        </>
-                      ) : (
-                        <span className="text-slate-500">0 bets</span>
-                      )}
-                    </div>
-                    <SampleSizeBadge settled={leagueStats.total_bets} compact className="mt-1.5" />
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      <TipsResearchLink sport="football" />
 
+      {/* Detailed record */}
+      <section id="competition-record" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-4 flex justify-end">
             <SampleSizeBadge settled={currentStats.total_bets} />
           </div>
@@ -387,72 +391,31 @@ export default function PlayerProps({
             hasArchiveBaseline={Boolean(archiveStats?.total_bets)}
           />
 
+          <PropPerformancePanel rows={filteredProgressionRows} pending={filteredPending} league={activeLeague} leagues={leagueConfig} onLeagueChange={setActiveLeague} />
+
           <ProfitProgressionPanel rows={filteredProgressionRows} activeName={activeName} archiveStats={archiveStats} />
 
           <p className="mt-4 max-w-3xl text-xs leading-relaxed text-slate-500">
-            Record cards use the full tracked category record. The recent selections table below is only a browsing
-            sample from the wider settled player-prop feed, then filtered by the league tab you choose. The P/L
-            progression shows any pre-tracking baseline as a dashed aggregate summary, then uses settled public ledger
-            rows for the selected tab.
+            The figures above cover the full reporting period for your selected league.
+            Browse recent results below, or explore the profit curve to inspect individual bets.
           </p>
         </div>
       </section>
 
-      <section className="py-12 md:py-16 border-b border-slate-800/50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/55 p-6 sm:p-7">
-            <div className="mb-5">
-              <div className="text-xs font-mono uppercase tracking-[0.18em] text-emerald-400">Our methodology</div>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-semibold text-slate-100">How the edge is built</h2>
-            </div>
-            <div className="grid gap-4 md:grid-cols-3">
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">01</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Less efficient than main markets</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  Match odds attract the sharpest pricing and the most attention. Props usually do not. The margins are
-                  wider, but the modelling is also thinner, which leaves more room for one bookmaker to hang a number
-                  that another would never copy.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">02</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Role and matchup before averages</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  A prop line only makes sense in context. We care about role, likely minutes, set-piece share, team
-                  shape, opponent tendencies and referee profile. A shots line for a high-volume winger means something
-                  very different from the same number on a full-back.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
-                <div className="text-[11px] font-mono uppercase tracking-[0.18em] text-emerald-400">03</div>
-                <h3 className="mt-3 text-base font-semibold text-slate-100">Price before player name</h3>
-                <p className="mt-2 text-sm leading-6 text-slate-400">
-                  We are not trying to bet the most famous player on the slate. We are trying to take the best number.
-                  Sometimes that means a star in a strong spot; sometimes it means a less glamorous role player whose
-                  line has been copied without enough thought.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Recent Results */}
-      <section className="py-12 md:py-16 border-b border-slate-800/50">
+      <section id="recent-results" className="py-12 md:py-16 border-b border-slate-800/50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="mb-6">
-            <span className="text-xs font-mono text-emerald-400 mb-2 block">RESULTS</span>
+            <span className="tips-eyebrow">Results</span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">Recent Selections</h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-500">
-              This is a recent-results window, not the source of truth for the ROI card above. Older bets still count
-              in the category record even when they have rolled out of the wider settled feed.
+              The latest settled selections for your chosen league. Older results remain included in the totals above.
             </p>
           </div>
 
           {filteredRecent.length > 0 ? (
             <>
-              <PlayerPropsMatchGroups bets={filteredRecent} mode="settled" />
+              <PlayerPropsMatchGroups key={activeLeague} bets={filteredRecent} mode="settled" />
               {activeLeague === "all" && recentBets.length >= 500 ? (
                 <div className="mt-3 rounded-lg border border-slate-800 bg-slate-900/40 px-4 py-2 text-center">
                   <p className="text-xs text-slate-500">Showing the most recent settled player-prop feed; older settled bets remain in the record cards and progression.</p>
@@ -469,6 +432,34 @@ export default function PlayerProps({
 
       <MonthlyBreakdownSection scope="props" />
 
+      <section id="how-to-use" className="scroll-mt-24 py-10 md:py-12 border-b border-slate-800/50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="mb-5 text-2xl font-semibold text-slate-100">Reading a player prop pick</h2>
+          <div className="grid gap-4 md:grid-cols-3">
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">01</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">Player, market, line</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">A player prop is a bet on one player’s match statistics. Over 1.5 shots means two or more shots; shots on target is separate. Over 3.5 goalkeeper saves means four or more saves. Check the player and exact line before comparing prices.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">02</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">The price matters</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">Each pick shows the bookmaker odds recorded when it was published. A shorter price changes the potential return, even when the player and line are identical. Open the fixture for its individual picks and results.</p>
+              </div>
+              <div className="rounded-xl border border-slate-800/80 bg-slate-950/40 p-5">
+                <div className="text-[11px] font-mono tracking-[0.18em] text-emerald-400">03</div>
+                <h3 className="mt-3 text-base font-semibold text-slate-100">Compare the record</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-400">The league cards show settled bets and return on stakes, with sample-size labels. The full record includes wins, losses and voids; the results below the chart let you inspect individual selections.</p>
+              </div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 text-sm">
+            <Link href="/the-edge" className="text-emerald-300 hover:underline">Our betting methodology →</Link>
+            <Link href="/resources/how-to-read-a-tipster-track-record" className="text-emerald-300 hover:underline">How to read the record →</Link>
+          </div>
+        </div>
+      </section>
+
+      </main>
       <Footer />
     </div>
   );

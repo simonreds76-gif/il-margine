@@ -4,15 +4,16 @@ type CopyBet = {
   player: string | null; selection: string; odds: number; status: string;
 };
 
-export function tipSelectionLabel(bet: Pick<CopyBet, "player" | "selection">): string {
-  const selection = bet.selection.trim().toUpperCase() === "ML" ? "Match winner" : bet.selection.trim();
+export function tipSelectionLabel(bet: Pick<CopyBet, "player" | "selection" | "market">): string {
+  const selection = bet.selection.trim();
+  if (bet.market === "tennis") return [bet.player?.trim(), selection].filter(Boolean).join(" ");
   return bet.player ? `${bet.player} - ${selection}` : selection;
 }
 
 export function competitionName(category: string): string {
   const names: Record<string, string> = {
     pl: "Premier League", seriea: "Serie A", laliga: "La Liga", bundesliga: "Bundesliga",
-    ligue1: "Ligue 1", ucl: "Champions League", atp: "ATP tennis", challenger: "Challenger tennis",
+    ligue1: "Ligue 1", ucl: "Champions League", worldcup: "World Cup", atp: "ATP tennis", challenger: "Challenger tennis",
     ausopen: "Australian Open", rolandgarros: "Roland-Garros", wimbledon: "Wimbledon", usopen: "US Open",
   };
   return names[category.toLowerCase().replace(/[^a-z0-9]/g, "")] || "";
@@ -23,7 +24,9 @@ export function buildTipPageCopy(seed: CopyBet, bets: CopyBet[], dateLabel: stri
   const competition = competitionName(seed.category);
   const selections = bets.slice(0, 3).map(tipSelectionLabel).join("; ");
   const remainder = bets.length > 3 ? `, plus ${bets.length - 3} more selections` : "";
-  const introduction = `Independent ${subject} for ${seed.event} on ${dateLabel}${competition ? ` (${competition})` : ""}. The published card covers ${selections}${remainder}. Compare the recorded odds and stakes below, read any published analysis, and check each result after settlement.`;
+  const glossary = seed.market === "tennis" && bets.some(bet => bet.selection.trim().toUpperCase() === "ML")
+    ? " ML means moneyline, a bet on who wins the match." : "";
+  const introduction = `Independent ${subject} for ${seed.event} on ${dateLabel}${competition ? ` (${competition})` : ""}. The published card covers ${selections}${remainder}.${glossary} Compare the recorded odds and stakes below, read any published analysis, and check each result after settlement.`;
   const pending = bets.filter((bet) => bet.status === "pending").length;
   const statusCopy = pending === 0
     ? "Completed betting record: these selections have been settled. For upcoming matches, use the current picks page."

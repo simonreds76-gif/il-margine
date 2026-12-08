@@ -1,17 +1,22 @@
 "use client";
 
-import Image from "next/image";
-import { useMemo, useState } from "react";
-import BookmakerLogo from "@/components/BookmakerLogo";
+import PerformanceFilterIcon from "@/components/PerformanceFilterIcon";
 import MarketBadge from "@/components/MarketBadge";
+import { useEffect, useMemo, useState } from "react";
+import BookmakerLogo from "@/components/BookmakerLogo";
+import styles from "./TodaysEdge.module.css";
 import TrackedLink from "@/components/TrackedLink";
 import type { Bet, Bookmaker } from "@/lib/supabase";
 import { formatOdds, formatStake } from "@/lib/format";
+import { tipSelectionLabel } from "@/lib/tip-page-copy";
 import { publicTipPath } from "@/lib/tip-seo";
 import { track } from "@/lib/analytics";
+import TipPortraits from "@/components/TipPortraits";
+import type { TipPortrait } from "@/lib/tip-artwork-types";
 
 type EdgeBet = Bet & {
   bookmaker?: Bookmaker | Bookmaker[] | null;
+  artwork?: TipPortrait[];
 };
 
 type Filter = "all" | "props" | "tennis";
@@ -33,16 +38,19 @@ const londonTime = new Intl.DateTimeFormat("en-GB", {
   hour: "2-digit",
   minute: "2-digit",
   hour12: false,
+  timeZoneName: "short",
 });
 
-function dateChip(value: string | null): string {
+const publishedDate = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London", day: "numeric", month: "short", year: "numeric",
+});
+
+function dateChip(value: string | null, today: string | null): string {
   if (!value) return "Date TBC";
   const date = new Date(`${value}T12:00:00Z`);
   if (Number.isNaN(date.getTime())) return "Date TBC";
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const target = new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
-  const days = Math.round((target.getTime() - today.getTime()) / 86_400_000);
+  if (!today) return londonDate.format(date);
+  const days = Math.round((date.getTime() - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
   if (days === 0) return "Today";
   if (days === 1) return "Tomorrow";
   return londonDate.format(date);
@@ -52,16 +60,12 @@ function publishedTime(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? "Published"
-    : `Posted ${londonDate.format(date)} · ${londonTime.format(date)}`;
-}
-
-function laneLabel(market: string): string {
-  return market === "props" ? "Football props" : "Tennis";
+    : `Posted ${publishedDate.format(date)} · ${londonTime.format(date)}`;
 }
 
 function selectVisiblePicks(picks: EdgeBet[], filter: Filter): EdgeBet[] {
   const filtered = picks.filter((pick) => filter === "all" || pick.market === filter);
-  if (filter !== "all") return filtered.slice(0, 4);
+  if (filter !== "all") return filtered.slice(0, 3);
 
   const eventCounts = new Map<string, number>();
   const balanced = filtered.filter((pick) => {
@@ -70,12 +74,12 @@ function selectVisiblePicks(picks: EdgeBet[], filter: Filter): EdgeBet[] {
     eventCounts.set(pick.event, count + 1);
     return true;
   });
-  const visible = balanced.slice(0, 4);
+  const visible = balanced.slice(0, 3);
 
   if (picks.some((pick) => pick.market === "tennis") && !visible.some((pick) => pick.market === "tennis")) {
     const tennisPick = picks.find((pick) => pick.market === "tennis");
     if (tennisPick) {
-      if (visible.length === 4) visible[3] = tennisPick;
+      if (visible.length === 3) visible[2] = tennisPick;
       else visible.push(tennisPick);
     }
   }
@@ -85,6 +89,17 @@ function selectVisiblePicks(picks: EdgeBet[], filter: Filter): EdgeBet[] {
 
 export default function TodaysEdge({ picks, lastSettled = null, last7Profit = null }: TodaysEdgeProps) {
   const [filter, setFilter] = useState<Filter>("all");
+  // Cached HTML and the first client render use the same absolute date.
+  // Relative labels then follow the London calendar, including overnight tabs.
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    const updateDay = () => setToday(new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
+    }).format(new Date()));
+    const initial = window.setTimeout(updateDay, 0);
+    const timer = window.setInterval(updateDay, 60_000);
+    return () => { window.clearTimeout(initial); window.clearInterval(timer); };
+  }, []);
   const counts = useMemo(
     () => ({
       all: picks.length,
@@ -94,12 +109,16 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
     [picks],
   );
   const visible = useMemo(() => selectVisiblePicks(picks, filter), [filter, picks]);
-  const fullCardHref =
-    filter === "props" || (filter === "all" && counts.props > 0)
-      ? "/player-props#picks"
+  const cardRoutes = filter === "all" && counts.props > 0 && counts.tennis > 0
+    ? [
+        { href: "/player-props#picks", label: `Football picks (${counts.props})`, filter: "props" },
+        { href: "/tennis-tips#picks", label: `Tennis picks (${counts.tennis})`, filter: "tennis" },
+      ]
+    : filter === "props" || (filter === "all" && counts.props > 0)
+      ? [{ href: "/player-props#picks", label: "All football picks", filter: "props" }]
       : filter === "tennis" || counts.tennis > 0
-        ? "/tennis-tips#picks"
-        : "/track-record";
+        ? [{ href: "/tennis-tips#picks", label: "All tennis picks", filter: "tennis" }]
+        : [{ href: "/track-record", label: "See the public record", filter: "all" }];
 
   const setActiveFilter = (next: Filter) => {
     setFilter(next);
@@ -107,204 +126,87 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
   };
 
   return (
-    <section
-      aria-labelledby="todays-edge-heading"
-      className="relative min-w-0 max-w-full overflow-hidden rounded-2xl border border-[rgba(87,209,150,0.24)] bg-[linear-gradient(145deg,rgba(12,23,24,0.98),rgba(8,11,17,0.98)_58%)] shadow-2xl shadow-black/35"
-    >
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-300/45 to-transparent" />
-      <div className="min-w-0 p-4 sm:p-6">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-          <div className="min-w-0">
-            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-emerald-300/90">
-              Posted tips
-            </p>
-            <h2 id="todays-edge-heading" className="mt-1 text-xl font-semibold text-white">
-              Today&apos;s Edge
-            </h2>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="rounded-lg border border-white/[0.07] bg-black/25 px-2.5 py-1.5 text-right shadow-inner shadow-black/25">
-              <span className="block font-mono text-[8px] font-bold uppercase tracking-[0.14em] text-slate-500">
-                7-day P/L
-              </span>
-              <span className={`mt-0.5 block font-mono text-xs font-black tabular-nums ${
-                last7Profit == null ? "text-slate-300" : last7Profit >= 0 ? "text-emerald-300" : "text-rose-300"
-              }`}>
-                {last7Profit == null ? "—" : `${last7Profit >= 0 ? "+" : ""}${last7Profit.toFixed(2)}u`}
-              </span>
-            </div>
-            <span className={`rounded-full border px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] ${
-              picks.length > 0
-                ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-200"
-                : "border-slate-700 bg-slate-900/70 text-slate-400"
-            }`}>
-              {picks.length > 0 ? `${picks.length} active` : "No active picks"}
-            </span>
-          </div>
+    <section aria-labelledby="todays-edge-heading" className={styles.edge}>
+      <header className={styles.heading}>
+        <div>
+          <p className={styles.eyebrow}>Free betting tips</p>
+          <h2 id="todays-edge-heading">Today&apos;s Edge</h2>
+          {picks.length > 0 && <span className={styles.active}><span aria-hidden="true" />{picks.length} active {picks.length === 1 ? "pick" : "picks"}</span>}
         </div>
-
-        <div
-          className="mt-4 grid min-w-0 grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-black/30 p-1.5 shadow-inner shadow-black/50"
-          role="group"
-          aria-label="Filter active picks"
-        >
-          {([
-            ["all", "All"],
-            ["props", "Football props"],
-            ["tennis", "Tennis"],
-          ] as const).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              disabled={id !== "all" && counts[id] === 0}
-              aria-pressed={filter === id}
-              aria-label={`${label}, ${counts[id]} active ${counts[id] === 1 ? "pick" : "picks"}`}
-              onClick={() => setActiveFilter(id)}
-              className={`group/filter relative flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg border px-1 py-2 text-[11px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#090d12] sm:min-h-14 sm:px-3 sm:text-xs ${
-                filter === id
-                  ? "border-emerald-300/35 bg-[linear-gradient(180deg,rgba(52,211,153,0.17),rgba(16,185,129,0.08))] text-emerald-50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_5px_14px_rgba(0,0,0,0.4),0_0_18px_rgba(52,211,153,0.07)]"
-                  : "border-transparent bg-transparent text-slate-400 hover:border-white/[0.09] hover:bg-white/[0.04] hover:text-slate-100 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-transparent disabled:text-slate-600 disabled:opacity-55 disabled:hover:border-transparent disabled:hover:bg-transparent disabled:hover:text-slate-600"
-              }`}
-            >
-              <span className="flex min-w-0 items-center justify-center gap-1.5">
-                <FilterIcon filter={id} active={filter === id} />
-                <span className="truncate">
-                  {id === "all" ? "All" : id === "props" ? "Football" : label}
-                </span>
-              </span>
-              <span className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-black tabular-nums ${
-                filter === id ? "bg-emerald-300/12 text-emerald-200" : "bg-white/[0.04] text-slate-500 group-hover/filter:text-slate-300"
-              }`}>
-                {counts[id]}
-              </span>
-            </button>
-          ))}
+        <div className={styles.profit}>
+          <span>Last 7 days</span>
+          <strong className={last7Profit != null && last7Profit < 0 ? styles.negative : ""}>
+            {last7Profit == null ? "—" : `${last7Profit >= 0 ? "+" : ""}${last7Profit.toFixed(2)}u`}
+          </strong>
+          <small>Settled profit</small>
         </div>
+      </header>
 
+      {picks.length > 0 && <div className={styles.filters} role="group" aria-label="Filter active picks">
+        {([
+          ["all", "All picks"], ["props", "Football"], ["tennis", "Tennis"],
+        ] as const).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={filter === id}
+            aria-label={`${label}, ${counts[id]} active ${counts[id] === 1 ? "pick" : "picks"}`}
+            onClick={() => setActiveFilter(id)}>
+            <PerformanceFilterIcon name={id === "props" ? "football" : id === "tennis" ? "tennis" : "all"} className={styles.filterIcon} />
+            <span>{label}</span>
+            <small>{counts[id]}</small>
+          </button>
+        ))}
+      </div>}
+
+      <div aria-live="polite" aria-atomic="true">
         {visible.length > 0 ? (
-          <div className="mt-3 divide-y divide-slate-800/80 overflow-hidden rounded-xl border border-slate-800/80 bg-[#090d12]/75">
+          <div className={styles.picks}>
             {visible.map((pick) => (
-              <TrackedLink
-                key={pick.id}
-                href={publicTipPath(pick)}
+              <TrackedLink key={pick.id} href={publicTipPath(pick)}
+                prefetch={false}
                 eventName="homepage_to_pick_click"
                 eventParams={{ bet_id: pick.id, market: pick.market, source: "todays_edge" }}
-                className="group block min-w-0 px-3.5 py-3.5 transition hover:bg-slate-800/35 sm:px-4"
-              >
-                <div className="grid min-w-0 gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-slate-400 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:text-[11px] sm:tracking-[0.1em]">
-                  <div className="flex min-w-0 items-center gap-2">
-                    <MarketBadge
-                      market={pick.market}
-                      category={pick.category}
-                      event={pick.event}
-                      compact
-                      className="rounded-md border border-white/[0.06] bg-black/20 px-0.5"
-                    />
-                    <span className="truncate">{laneLabel(pick.market)} · {dateChip(pick.match_date)}</span>
-                  </div>
-                  <span className="text-slate-500 sm:shrink-0 sm:whitespace-nowrap sm:text-right sm:text-slate-400">{publishedTime(pick.posted_at)}</span>
-                </div>
-                <div className="mt-2 text-sm font-semibold leading-snug text-slate-100 group-hover:text-emerald-100">
-                  {pick.event}
-                </div>
-                <div className="mt-1 text-sm leading-snug text-slate-300">
-                  {pick.player ? `${pick.player} · ` : ""}{pick.selection}
-                </div>
-                <div className="mt-3 flex items-center gap-3">
-                  <span className="font-mono text-xl font-black tabular-nums text-white">{formatOdds(pick.odds)}</span>
-                  <span className="rounded-md border border-slate-700/70 bg-slate-900/70 px-2 py-1 font-mono text-xs text-emerald-200">
-                    {formatStake(pick.stake)}u
+                className={styles.pick}>
+                <div className={styles.pickHeading}>
+                  <span className={styles.sportBadge}>
+                    <MarketBadge market={pick.market} category={pick.category} event={pick.event} showLabel compact />
+                    <span className={styles.date}>· {dateChip(pick.match_date, today)}</span>
                   </span>
-                  <div className="ml-auto max-w-20 overflow-hidden">
-                    <BookmakerLogo bookmaker={pick.bookmaker} size="sm" noLink />
+                  <span className={styles.open} aria-hidden="true">↗</span>
+                </div>
+                <div className={styles.identityRow}>
+                  <TipPortraits portraits={pick.artwork} />
+                  <div className={styles.pickText}>
+                    <h3>{pick.event}</h3>
+                    <p className={styles.selection}>{pick.market === "tennis" ? tipSelectionLabel(pick) : <>{pick.player ? `${pick.player.trim()} · ` : ""}{pick.selection}</>}</p>
                   </div>
                 </div>
+                <div className={styles.priceRow}>
+                  <div><small>Recorded odds</small><strong>{formatOdds(pick.odds)}</strong></div>
+                  <div className={styles.stake}><small>Stake</small><strong>{formatStake(pick.stake)}<span>u</span></strong></div>
+                  <div className={styles.bookmaker}><small>Bookmaker</small><BookmakerLogo bookmaker={pick.bookmaker} size="sm" noLink /></div>
+                </div>
+                <div className={styles.pickFooter}><time dateTime={pick.posted_at}>{publishedTime(pick.posted_at)}</time><span>View tip →</span></div>
               </TrackedLink>
             ))}
           </div>
         ) : (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-700/80 bg-slate-950/35 p-5">
-            <p className="font-semibold text-slate-200">
-              {picks.length === 0 ? "Nothing is priced badly enough right now." : `No ${filter === "props" ? "football props" : "tennis picks"} active.`}
-            </p>
-            <p className="mt-2 text-sm leading-6 text-slate-400">
-              We post when the number is wrong, not to fill a daily quota.
-            </p>
+          <div className={styles.empty}>
+            <p>{picks.length === 0 || filter === "all" ? "No active selections right now" : `No active ${filter === "props" ? "football" : "tennis"} picks`}</p>
+            <span>New picks appear here when published. Explore the latest results below.</span>
           </div>
         )}
-
-        <div className="mt-4 flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
-          <TrackedLink
-            href={fullCardHref}
-            eventName={visible.length > 0 ? "today_edge_open_full_card" : "track_record_click"}
-            eventParams={{ source: "todays_edge", filter }}
-            className="text-sm font-semibold text-emerald-300 transition hover:text-emerald-200"
-          >
-            {visible.length > 0 ? "Open full card" : "See the public record"} →
-          </TrackedLink>
-          {lastSettled ? (
-            <span className="min-w-0 text-xs leading-5 text-slate-400 sm:truncate">
-              Last settled: {lastSettled.event} · {Number(lastSettled.profit_loss) >= 0 ? "+" : ""}
-              {Number(lastSettled.profit_loss || 0).toFixed(2)}u
-            </span>
-          ) : null}
-        </div>
       </div>
+
+      <footer className={styles.footer}>
+        {counts[filter] > visible.length ? <p className={styles.more}>Showing {visible.length} of {counts[filter]} active picks</p> : null}
+        <div className={cardRoutes.length > 1 ? styles.cardRoutes : undefined}>
+          {cardRoutes.map((route) => <TrackedLink key={route.href} href={route.href}
+            eventName={route.href === "/track-record" ? "track_record_click" : "today_edge_open_full_card"}
+            eventParams={{ source: "todays_edge", filter: route.filter }} className={styles.fullCard}>
+            {route.label}<span aria-hidden="true">&#8594;</span>
+          </TrackedLink>)}
+        </div>
+        {lastSettled ? <p className={styles.lastSettled}><span>Last settled</span> {lastSettled.event} <b className={Number(lastSettled.profit_loss) < 0 ? styles.negative : ""}>{Number(lastSettled.profit_loss) >= 0 ? "+" : ""}{Number(lastSettled.profit_loss || 0).toFixed(2)}u</b></p> : null}
+      </footer>
     </section>
-  );
-}
-
-function FilterIcon({ filter, active }: { filter: Filter; active: boolean }) {
-  const iconTone = `shrink-0 transition ${
-    active ? "text-emerald-300" : "text-slate-500 group-hover/filter:text-slate-300"
-  }`;
-
-  if (filter === "all") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className={`h-4 w-4 ${iconTone}`} fill="none">
-        <rect x="3.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-        <rect x="13.5" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-        <rect x="3.5" y="14" width="7" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-        <rect x="13.5" y="14" width="7" height="6" rx="1.5" stroke="currentColor" strokeWidth="1.7" />
-      </svg>
-    );
-  }
-
-  if (filter === "props") {
-    return (
-      <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none">
-        <circle cx="12" cy="12" r="9.25" fill="#F8FAFC" stroke="#57D196" strokeWidth="1.35" />
-        <path d="m12 6.75 3.7 2.7-1.42 4.35H9.72L8.3 9.45 12 6.75Z" fill="#111827" />
-        <path
-          d="M12 6.75V2.8M15.7 9.45l4.6-1.5m-6.02 5.85 2.85 3.92M9.72 13.8l-2.85 3.92M8.3 9.45l-4.6-1.5"
-          stroke="#111827"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.3"
-        />
-        <path
-          d="m9.2 3.2 2.8-.45 2.8.45M19.75 8.95l.9 2.7-.35 2.8M16.45 18.55l-2.25 1.7-2.2.7M7.55 18.55l-2.25-1.7-1.6-2.4M4.25 8.95l1.6-2.35 2.2-1.65"
-          stroke="#111827"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth="1.15"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <Image
-      aria-hidden="true"
-      src="/icons/markets/tennis.svg"
-      alt=""
-      width={20}
-      height={20}
-      className={`h-5 w-5 shrink-0 transition ${
-        active
-          ? "opacity-100"
-          : "opacity-80 grayscale-[10%] group-hover/filter:opacity-100 group-hover/filter:grayscale-0"
-      }`}
-    />
   );
 }

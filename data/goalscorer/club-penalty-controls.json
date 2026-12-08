@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "revision": 5,
+  "revision": 9,
   "clubs": {
     "ligue-1|Brest": {
       "locked": true,
@@ -55,6 +55,39 @@
       },
       "reason": "Promote Grimaldo to second choice following his penalty against Real Sociedad; retain Alvarez first and Sorloth third, as approved on 14 September.",
       "updated_at": "2026-09-14T10:41:05+00:00",
+      "actor": "local_admin"
+    },
+    "la-liga|Celta Vigo": {
+      "locked": true,
+      "override": {
+        "primary": "Borja Iglesias",
+        "secondary": "Iago Aspas",
+        "tertiary": "Hugo Gonzalez"
+      },
+      "reason": "Iglesias and Aspas remains ahead if they are starting, Gonzalez promoted to back up plan after his penalty convertion against Santander",
+      "updated_at": "2026-09-21T11:07:09+00:00",
+      "actor": "local_admin"
+    },
+    "bundesliga|Borussia M.Gladbach": {
+      "locked": true,
+      "override": {
+        "primary": "Kevin Diks",
+        "secondary": "Shuto Machino",
+        "tertiary": "Kevin Stöger"
+      },
+      "reason": "Machino converted a penalty at minute 95 in the home match against Mainz, after coming in from the bench. Diks previosly missed an earlier penalty, he might still have the nod for future penalties but evidence is recommending to promote Machino at least as secondary.",
+      "updated_at": "2026-09-21T11:46:50+00:00",
+      "actor": "local_admin"
+    },
+    "ligue-1|Toulouse": {
+      "locked": true,
+      "override": {
+        "primary": "Casper Tengstedt",
+        "secondary": "Aron Dønnum",
+        "tertiary": "Cristian Cásseres Jr."
+      },
+      "reason": "Tengstedt converted a penalty at minute 49 in the home match against Le Havre, where he netted a brace. Strong evidence to have him as primary taker for Toulouse, also given the limited minutes Dønnum is having so far.",
+      "updated_at": "2026-09-21T11:57:20+00:00",
       "actor": "local_admin"
     }
   },
@@ -222,6 +255,105 @@
         "primary": "Julián Álvarez",
         "secondary": "Alejandro Grimaldo",
         "tertiary": "Alexander Sørloth"
+      }
+    },
+    {
+      "id": "33038b62576c473f82859873e7948fb8",
+      "at": "2026-09-21T11:07:09+00:00",
+      "actor": "local_admin",
+      "action": "override",
+      "club_id": "la-liga|Celta Vigo",
+      "reason": "Iglesias and Aspas remains ahead if they are starting, Gonzalez promoted to back up plan after his penalty convertion against Santander",
+      "before_entry_hash": "c583caf422bf4756adedb4ce0edfc1731ffeb7ab4236b5f14f8e626a58b476b7",
+      "after_entry_hash": "c7481ca120a029d4475074711f9df41b891692d81dbd5a251f195e8d09fa08e9",
+      "before_control": {},
+      "after_control": {
+        "locked": true,
+        "override": {
+          "primary": "Borja Iglesias",
+          "secondary": "Iago Aspas",
+          "tertiary": "Hugo Gonzalez"
+        },
+        "reason": "Iglesias and Aspas remains ahead if they are starting, Gonzalez promoted to back up plan after his penalty convertion against Santander",
+        "updated_at": "2026-09-21T11:07:09+00:00",
+        "actor": "local_admin"
+      },
+      "reverts": null,
+      "before_hierarchy": {
+        "primary": "Borja Iglesias",
+        "secondary": "Iago Aspas",
+        "tertiary": "Marcos Alonso"
+      },
+      "after_hierarchy": {
+        "primary": "Borja Iglesias",
+        "secondary": "Iago Aspas",
+        "tertiary": "Hugo Gonzalez"
+      }
+    },
+    {
+      "id": "887c1771fae4467385452bd035a1ff1a",
+      "at": "2026-09-21T11:46:50+00:00",
+      "actor": "local_admin",
+      "action": "override",
+      "club_id": "bundesliga|Borussia M.Gladbach",
+      "reason": "Machino converted a penalty at minute 95 in the home match against Mainz, after coming in from the bench. Diks previosly missed an earlier penalty, he might still have the nod for future penalties but evidence is recommending to promote Machino at least as secondary.",
+      "before_entry_hash": "c886bc1197feb2f8a4eec59fb39afb98fa9cb73daabaf941254af26ee504ea3e",
+      "after_entry_hash": "4a3baaf1fed143addbe1948f71d63999f4f84304cb2fc403f78b58b8bebed76a",
+      "before_control": {},
+      "after_control": {
+        "locked": true,
+        "override": {
+          "primary": "Kevin Diks",
+          "secondary": "Shuto Machino",
+          "tertiary": "Kevin Stöger"
+        },
+        "reason": "Machino converted a penalty at minute 95 in the home match against Mainz, after coming in from the bench. Diks previosly missed an earlier penalty, he might still have the nod for future penalties but evidence is recommending to promote Machino at least as secondary.",
+        "updated_at": "2026-09-21T11:46:50+00:00",
+        "actor": "local_admin"
+      },
+      "reverts": null,
+      "before_hierarchy": {
+        "primary": "Kevin Diks",
+        "secondary": "Kevin Stöger",
+        "tertiary": "Robin Hack"
+      },
+      "after_hierarchy": {
+        "primary": "Kevin Diks",
+        "secondary": "Shuto Machino",
+        "tertiary": "Kevin Stöger"
+      }
+    },
+    {
+      "id": "824e4caa3fcf48e98ee5786bc5839342",
+      "at": "2026-09-21T11:57:20+00:00",
+      "actor": "local_admin",
+      "action": "override",
+      "club_id": "ligue-1|Toulouse",
+      "reason": "Tengstedt converted a penalty at minute 49 in the home match against Le Havre, where he netted a brace. Strong evidence to have him as primary taker for Toulouse, also given the limited minutes Dønnum is having so far.",
+      "before_entry_hash": "5e679f81afccf24a650b6bd6e838bc844e34fc6f6959051a8ab7b0419f23c1a0",
+      "after_entry_hash": "979e9ffc14cbc27d5d69a627e79808ce12ab12dbc74abe50023fe2ad5051ece7",
+      "before_control": {},
+      "after_control": {
+        "locked": true,
+        "override": {
+          "primary": "Casper Tengstedt",
+          "secondary": "Aron Dønnum",
+          "tertiary": "Cristian Cásseres Jr."
+        },
+        "reason": "Tengstedt converted a penalty at minute 49 in the home match against Le Havre, where he netted a brace. Strong evidence to have him as primary taker for Toulouse, also given the limited minutes Dønnum is having so far.",
+        "updated_at": "2026-09-21T11:57:20+00:00",
+        "actor": "local_admin"
+      },
+      "reverts": null,
+      "before_hierarchy": {
+        "primary": "Aron Dønnum",
+        "secondary": "Cristian Cásseres Jr.",
+        "tertiary": "Yann Gboho"
+      },
+      "after_hierarchy": {
+        "primary": "Casper Tengstedt",
+        "secondary": "Aron Dønnum",
+        "tertiary": "Cristian Cásseres Jr."
       }
     }
   ]

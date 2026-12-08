@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createHmac } from "crypto";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { postPlayerPropTipToTelegram } from "@/lib/player-props-telegram";
 import { slugifyTip } from "@/lib/slugify";
 import { tipPreviewPath } from "@/lib/tip-seo";
+import { correctFootballClubNames } from "@/lib/football-club-names";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const COOKIE_NAME = "admin_session";
@@ -20,7 +21,16 @@ type RevalidationBet = {
 
 const REVALIDATION_BET_COLUMNS = "id, market, event, match_date";
 
-function revalidatePublicBetSurfaces(...bets: Array<RevalidationBet | null | undefined>) {
+function revalidatePublicBetSurfaces(
+  bets: Array<RevalidationBet | null | undefined>,
+  refreshShareImages = true,
+) {
+  for (const id of new Set(bets.map((bet) => bet?.id).filter(Boolean))) {
+    // Expire immediately after a successful write: the next portrait request
+    // must resolve the corrected club/player, not serve a stale lookup first.
+    revalidateTag(`tip-portrait:${id}`, { expire: 0 });
+    revalidatePath(`/api/tip-portrait/${id}`);
+  }
   for (const path of SHARED_PUBLIC_BET_PATHS) {
     revalidatePath(path);
   }
@@ -35,9 +45,10 @@ function revalidatePublicBetSurfaces(...bets: Array<RevalidationBet | null | und
   for (const bet of bets) {
     if (!bet?.id || !bet.event) continue;
     tipPaths.add(`/tips/${slugifyTip(bet.event, bet.id)}`);
+    if (refreshShareImages) tipPaths.add(`/tips/${slugifyTip(bet.event, bet.id)}/opengraph-image`);
     const previewPath = tipPreviewPath(bet);
     tipPaths.add(previewPath);
-    tipPaths.add(`${previewPath}/opengraph-image`);
+    if (refreshShareImages) tipPaths.add(`${previewPath}/opengraph-image`);
   }
   for (const path of tipPaths) {
     revalidatePath(path);
@@ -65,6 +76,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Server misconfigured: add SUPABASE_SERVICE_ROLE_KEY in Vercel." }, { status: 500 });
   }
   const body = await req.json();
+  if (body.market === "props" && typeof body.event === "string") {
+    body.event = correctFootballClubNames(body.event);
+  }
   const { data, error } = await supabase
     .from("bets")
     .insert([body])
@@ -72,7 +86,7 @@ export async function POST(req: Request) {
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  revalidatePublicBetSurfaces(data);
+  revalidatePublicBetSurfaces([data]);
 
   const telegram = await postPlayerPropTipToTelegram(data);
   if (telegram.status === "failed") {
@@ -135,6 +149,10 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: previousError?.message || "Bet not found" }, { status: 404 });
   }
 
+  if ((updates.market ?? previousBet.market) === "props" && typeof updates.event === "string") {
+    updates.event = correctFootballClubNames(updates.event);
+  }
+
   const { data: updatedBet, error } = await supabase
     .from("bets")
     .update(updates)
@@ -142,7 +160,13 @@ export async function PATCH(req: Request) {
     .select(REVALIDATION_BET_COLUMNS)
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  revalidatePublicBetSurfaces(previousBet, updatedBet);
+  // Share images show the original pick, price and stake, never its result.
+  // A settlement still refreshes pages/metadata/portraits, but need not render
+  // identical PNGs again. Unknown fields fail safe to image invalidation.
+  const settlementFields = new Set(["status", "profit_loss", "settled_at"]);
+  const changedFields = Object.keys(updates);
+  const settlementOnly = changedFields.length > 0 && changedFields.every((key) => settlementFields.has(key));
+  revalidatePublicBetSurfaces([previousBet, updatedBet], !settlementOnly);
   return NextResponse.json({ ok: true });
 }
 
@@ -169,6 +193,6 @@ export async function DELETE(req: Request) {
 
   const { error } = await supabase.from("bets").delete().eq("id", Number(id));
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  revalidatePublicBetSurfaces(previousBet);
+  revalidatePublicBetSurfaces([previousBet]);
   return NextResponse.json({ ok: true });
 }

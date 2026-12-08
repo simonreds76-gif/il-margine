@@ -1,10 +1,14 @@
+import PenaltyDirectory from "@/components/PenaltyDirectory";
+import { buildPenaltyDirectory, clubPenaltyOrderStatus, formatClubPenaltyDate } from "@/lib/club-penalty-takers";
 import Link from "next/link";
 import ClubPenaltyLatestUpdates from "@/components/ClubPenaltyLatestUpdates";
 import Footer from "@/components/Footer";
-import PageHomeLink from "@/components/PageHomeLink";
-import type { ClubPenaltyLeague, ClubPenaltyNewsItem, ClubPenaltySeason } from "@/lib/club-penalty-takers";
+import PageHeading from "@/components/PageHeading";
+import ToolEmblem from "@/components/ToolEmblem";
+import type { ClubPenaltyLeague, ClubPenaltySeason } from "@/lib/club-penalty-takers";
+import type { PenaltyArticle } from "@/lib/penalty-news";
 
-type Props = { leagues: ClubPenaltyLeague[]; totalTeams: number; season: ClubPenaltySeason; latestNews: ClubPenaltyNewsItem[] };
+type Props = { leagues: ClubPenaltyLeague[]; totalTeams: number; season: ClubPenaltySeason; latestNews: PenaltyArticle[] };
 
 const FEATURED: Record<string, string[]> = {
   epl: ["Arsenal", "Chelsea", "Liverpool", "Manchester City", "Manchester United"],
@@ -33,6 +37,7 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
     .filter((team): team is ClubPenaltyLeague["teams"][number] => Boolean(team));
   const unverified = league.teams.filter((team) => team.hierarchyStatus === "unknown").length;
   const isLive = league.phase === "live";
+  const latestClubReview = league.teams.map(team => team.checkedAt).filter(Boolean).sort().at(-1);
 
   return (
     <article className="group relative overflow-hidden rounded-[28px] border border-slate-800/80 bg-slate-900/70 p-5 shadow-[0_18px_55px_rgba(0,0,0,0.2)] transition hover:-translate-y-0.5 hover:border-slate-700 sm:p-6">
@@ -53,8 +58,9 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
 
         <p className="mt-4 text-sm leading-6 text-slate-400">{league.copy}</p>
         <p className="mt-3 text-xs text-slate-300">
-          <span className="text-slate-500">Board checked</span>{" "}
+          <span className="text-slate-500">Board baseline reviewed</span>{" "}
           <span className="font-medium text-emerald-200">{league.boardCheckedLabel || "pending"}</span>
+          {latestClubReview && latestClubReview !== league.boardCheckedAt ? <span className="mt-1 block text-slate-400">Latest club review <time dateTime={latestClubReview}>{formatClubPenaltyDate(latestClubReview)}</time></span> : null}
         </p>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
@@ -78,7 +84,7 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
               <Crest src={team.logoPath} label={team.team} fallback={team.initials} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-slate-100">{team.team}</span>
-                <span className="block truncate text-xs text-slate-500">{team.primary}</span>
+                <span className="block truncate text-xs text-slate-500">{team.primary}{clubPenaltyOrderStatus(team) !== "confirmed" ? ` · ${clubPenaltyOrderStatus(team)}` : ""}</span>
               </span>
               <span className="text-slate-600" aria-hidden="true">-&gt;</span>
             </Link>
@@ -98,34 +104,24 @@ export default function PenaltyTakersClient({ leagues, totalTeams, season, lates
 
   return (
     <div className="min-h-screen bg-[#0f1117] text-slate-100">
-      <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <section className="pt-8 pb-12 md:pb-16">
-          <PageHomeLink className="mb-8" />
-          <div className="relative overflow-hidden rounded-[34px] border border-slate-800/80 bg-[radial-gradient(circle_at_top_left,rgba(16,185,129,0.15),transparent_38%),linear-gradient(150deg,#07100f,#0f1722_58%,#11131b)] p-6 sm:p-9 lg:p-11">
-            <div className="max-w-4xl">
-              <div className="font-mono text-xs uppercase tracking-[0.28em] text-emerald-400">Il Margine intelligence</div>
-              <h1 className="mt-4 text-4xl font-semibold tracking-[-0.035em] text-slate-100 sm:text-6xl">
-                Club penalty takers <span className="text-emerald-400">{season.label}</span>
-              </h1>
-              <p className="mt-5 max-w-3xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">
-                Five dedicated league boards, {totalTeams} current clubs and transparent evidence status. Final {season.previous_label} orders were only a starting point; live-season penalties and lineup context now drive every update.
-              </p>
-              <div className="mt-7 flex flex-wrap gap-2">
-                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-200">{totalTeams} current clubs</span>
-                <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-100">Live evidence monitoring</span>
-                <span className="rounded-full border border-slate-700 bg-slate-950/60 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-slate-300">{archivedCount} relegated records retained</span>
-              </div>
-            </div>
-          </div>
-        </section>
+      <main className="penalty-hub mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <PageHeading eyebrow="The club directory" title={`Club penalty takers ${season.label}`} icon="penalty" meta={<span className="penalty-heading-facts">{totalTeams} current clubs · {archivedCount} relegated records retained</span>}><p>Find first choices and deputies across {totalTeams} clubs. Open a team for its penalty order, recent changes and match evidence.</p></PageHeading>
 
-        <ClubPenaltyLatestUpdates items={latestNews} />
+        <PenaltyDirectory leagues={buildPenaltyDirectory(leagues)} hasUpdates={latestNews.length > 0} />
 
-        <section className="mt-10">
+        <Link href="/penalty-news" prefetch={false} className="my-6 flex items-center gap-4 rounded-2xl border border-slate-700 bg-slate-900/60 p-4 transition hover:border-emerald-300/40 focus-visible:outline-2 focus-visible:outline-emerald-300">
+          <ToolEmblem name="penalty" className="h-12 w-12 shrink-0" />
+          <span className="min-w-0"><strong className="block text-base text-slate-100">Penalty News</strong><span className="mt-1 block text-sm leading-6 text-slate-400">The foul, the decision and the finish. Read the latest match reports.</span></span>
+          <span aria-hidden="true" className="ml-auto text-xl text-emerald-200">↗</span>
+        </Link>
+
+        <ClubPenaltyLatestUpdates items={latestNews} teams={leagues.flatMap(league => league.teams)} />
+
+        <section id="league-guides" className="mt-10 scroll-mt-24">
           <div className="mb-6 max-w-3xl">
             <div className="font-mono text-xs uppercase tracking-[0.25em] text-emerald-400">Choose a league</div>
-            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-100">Every league now has its own indexable board</h2>
-            <p className="mt-3 text-sm leading-7 text-slate-400">The main page is an overview. Full club tables live on dedicated league pages so users and search engines do not have to navigate five duplicate sections.</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-100">Explore every league and club</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-400">Open a league for the full penalty orders, then choose a club to see the match evidence and latest hierarchy changes.</p>
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
             {leagues.map((league) => <LeagueCard key={league.key} league={league} season={season} />)}

@@ -1,3 +1,4 @@
+import type { SkylineReport } from "@/lib/skyline-types";
 import "server-only";
 
 import path from "node:path";
@@ -225,6 +226,7 @@ export type GoalscorerFixtureLineup = {
 };
 
 export type GoalscorerMonitorSnapshot = {
+  skyline?: SkylineReport | null;
   schema_version: number;
   generated_at: string;
   source_status: {
@@ -620,6 +622,16 @@ async function readGithubSnapshot(): Promise<GoalscorerMonitorSnapshot | null> {
   } catch {
     return null;
   }
+}
+
+export async function readSkylineMonitorReport(): Promise<SkylineReport | null> {
+  // Dedicated key has restrictive RLS: only the server service role can read it.
+  try {
+    const { data, error } = await getSupabaseAdmin().from(SNAPSHOT_TABLE)
+      .select("payload").eq("snapshot_key", "skyline_paper_v1").maybeSingle();
+    if (error || !data?.payload?.report) return null;
+    return data.payload.report as SkylineReport;
+  } catch { return null; }
 }
 
 export async function readGoalscorerMonitorSnapshot(): Promise<GoalscorerMonitorSnapshot | null> {

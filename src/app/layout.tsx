@@ -1,18 +1,18 @@
+import PublicSiteFrame from "@/components/PublicSiteFrame";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import GlobalNav from "@/components/GlobalNav";
-import ComplianceBar from "@/components/ComplianceBar";
 import StructuredData from "@/components/StructuredData";
 import CookieBanner from "@/components/CookieBanner";
 import SpeedInsightsClient from "@/components/SpeedInsightsClient";
 import RouteScopedOverlays from "@/components/RouteScopedOverlays";
-import { ChatProvider } from "@/contexts/ChatContext";
 import { BASE_URL, GA_MEASUREMENT_ID } from "@/lib/config";
+import { CONSENT_PREPAINT_SCRIPT } from "@/lib/cookie-consent";
 
 const inter = Inter({ subsets: ["latin"] });
-const DEFAULT_SOCIAL_IMAGE = `${BASE_URL}/og-social-20260629.png`;
+const DEFAULT_SOCIAL_IMAGE = `${BASE_URL}/brand/20260913/social.png`;
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -24,17 +24,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   icons: {
     icon: [
-      { url: "/favicon.png", sizes: "32x32", type: "image/png" },
-      { url: "/favicon-128.png", sizes: "128x128", type: "image/png" },
-      { url: "/favicon-256.png", sizes: "256x256", type: "image/png" },
+      { url: "/brand/20260913/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/20260913/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/brand/20260913/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/brand/il-margine-tube-icon.png", sizes: "512x512", type: "image/png" }],
+    apple: [{ url: "/brand/20260913/icon-180.png", sizes: "180x180", type: "image/png" }],
   },
   title: {
-    default: "Il Margine | Betting with Mathematical Edge",
+    default: "Il Margine | Football & Tennis Betting Tools and Analysis",
     template: "%s | Il Margine",
   },
-  description: "Professional betting methodology from a former odds compiler. We identify value where bookmakers misprice markets. Data-driven tips on tennis, player props & football with transparent results.",
+  description: "Football and tennis betting tools, statistical models and independent research. Explore fair odds, player and manager matchups, historical returns and market margins.",
   alternates: {
     canonical: BASE_URL,
   },
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
     locale: "en_GB",
     url: BASE_URL,
     siteName: "Il Margine",
-    title: "Betting with Mathematical Edge | Tennis and Football Player Props",
-    description: "Professional betting methodology from a former odds compiler. Data driven betting tips on tennis markets and football player props. We identify value where bookmakers misprice markets and publish transparent results.",
+    title: "Il Margine | Betting Research, Built on Evidence",
+    description: "Independent betting analysis and specialist tools for football and tennis. Compare prices, investigate matchups and explore historical returns, alongside model-led selections.",
     images: [
       {
         url: DEFAULT_SOCIAL_IMAGE,
@@ -57,8 +57,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Betting with Mathematical Edge | Tennis and Football Player Props",
-    description: "Professional betting methodology from a former odds compiler. Data driven betting tips on tennis markets and football player props. We identify value where bookmakers misprice markets and publish transparent results.",
+    title: "Il Margine | Betting Research, Built on Evidence",
+    description: "Independent betting analysis and specialist tools for football and tennis. Compare prices, investigate matchups and explore historical returns, alongside model-led selections.",
     images: [DEFAULT_SOCIAL_IMAGE],
   },
 };
@@ -69,29 +69,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.png" sizes="32x32" type="image/png" />
-        <link rel="icon" href="/favicon-128.png" sizes="128x128" type="image/png" />
-        <link rel="icon" href="/favicon-256.png" sizes="256x256" type="image/png" />
-        <link rel="apple-touch-icon" href="/brand/il-margine-tube-icon.png" />
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_PREPAINT_SCRIPT }} />
+        <noscript><style>{"[data-consent-banner]{display:none!important}"}</style></noscript>
         <link rel="preconnect" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <meta name="msvalidate.01" content="FD4A9F8A7202C71E5465E6A51F6B8F62" />
       </head>
       <body className={inter.className}>
-        <ChatProvider>
-          <CookieBanner measurementId={GA_MEASUREMENT_ID} />
-          <SpeedInsightsClient />
-          <Analytics />
-          <StructuredData />
-          <GlobalNav />
-          <ComplianceBar />
-          <div className="site-content w-full min-h-screen">
-            {children}
-          </div>
-          <RouteScopedOverlays />
-        </ChatProvider>
+        <CookieBanner measurementId={GA_MEASUREMENT_ID} />
+        <SpeedInsightsClient />
+        <Analytics />
+        <StructuredData />
+        <GlobalNav />
+        <PublicSiteFrame>{children}</PublicSiteFrame>
+        <RouteScopedOverlays />
       </body>
     </html>
   );

@@ -24,6 +24,7 @@ export type GoalkeeperReport = {
     blocker_counts?: Record<string, number>;
   };
   evidence?: {
+    quote_quarantined?: number;
     signals?: number;
     settled?: number;
     pending?: number;
@@ -48,12 +49,13 @@ type KeeperWatchRecord = {
 };
 type KeeperWatchReport = {
   status?: string; reason?: string; start_at?: string; last_capture_at?: string;
+  coverage?: string;
   forecast_fixtures?: number; paired_settled_fixtures?: number;
   next_review_at?: number | null; review_milestone?: number | null;
   records?: Record<string, KeeperWatchRecord>;
   paired_scores?: Record<string, { brier?: number | null; log_loss?: number | null }>;
   selections?: Array<{ model: string; match_id: string; player_id: string; kickoff_at: string;
-    home: string; away: string; goalkeeper: string; side: string; line: number; odds: number;
+    home: string; away: string; goalkeeper: string; side: string; line: number; odds: number; bookmaker?: string;
     status: string; profit: number; actual?: number; reason?: string; lineup_status?: string }>;
 };
 
@@ -65,6 +67,7 @@ function KeeperWatch({ report }: { report?: KeeperWatchReport }) {
       <StatusPill label={plain(report.status)} tone="border-violet-400/30 bg-violet-400/10 text-violet-200" />
     </div>
     <p className="mt-2 max-w-3xl text-sm text-slate-300">Does individual keeper history improve our saves prices? Both versions use the same captured markets. The current model is unchanged. Each selection uses 0.5 paper units and no real stake.</p>
+    {report.coverage && <p className="mt-2 max-w-3xl text-xs text-slate-400">Price coverage: {report.coverage}</p>}
     {report.reason && <p className="mt-2 text-sm text-amber-200">Needs review: {plain(report.reason)}</p>}
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       {([['keeper_watch', 'Keeper Watch v1'], ['current', 'Current model comparison']] as const).map(([key, label]) => {
@@ -89,7 +92,7 @@ function KeeperWatch({ report }: { report?: KeeperWatchReport }) {
       <div className="mt-3 grid gap-2 md:grid-cols-2">{report.selections?.map(r => <article key={`${r.model}:${r.match_id}`} className="min-w-0 rounded-lg bg-slate-900 p-3 text-sm">
         <p className="text-xs text-violet-300">{r.model === 'keeper_watch' ? 'Keeper Watch' : 'Current comparison'} · {formatDateTimeLabel(r.kickoff_at)}</p>
         <p className="mt-1 break-words font-medium text-slate-100">{r.home} vs {r.away}</p>
-        <p className="mt-1 break-words text-slate-300">{r.goalkeeper} · {r.side} {r.line} saves @ {r.odds.toFixed(2)} Bet365</p>
+        <p className="mt-1 break-words text-slate-300">{r.goalkeeper} · {r.side} {r.line} saves @ {r.odds.toFixed(2)} {r.bookmaker || 'Bookmaker not recorded'}</p>
         <p className={cn('mt-1', resultTone(r.status))}>{plain(r.status)}{r.actual == null ? '' : ` · ${r.actual} saves`}{['won', 'lost'].includes(r.status) ? ` · ${units(r.profit)}` : ''}</p>
         <p className="mt-1 text-xs text-slate-400">{plain(r.lineup_status)}{r.reason ? ` · ${plain(r.reason)}` : ''}</p>
       </article>)}</div>
@@ -98,6 +101,7 @@ function KeeperWatch({ report }: { report?: KeeperWatchReport }) {
 }
 
 export type GoalkeeperCaptureStatus = {
+  moviodds_source?: { goalkeeper_source_hold?: string };
   status?: string;
   generated_at?: string;
   events?: number;
@@ -105,10 +109,6 @@ export type GoalkeeperCaptureStatus = {
   events_selected?: number;
   events_with_lines?: number;
   rows_added?: number;
-  rows_observed?: number;
-  events_supported?: number;
-  events_deferred_by_budget?: number;
-  league_coverage?: Record<string, { selected: number; with_prices: number }>;
   message?: string;
 };
 
@@ -142,6 +142,7 @@ function units(value: number | null | undefined): string {
 }
 
 function resultFor(row: MonitorCsvRow): string {
+  if (row.quarantine_reason || row.integrity_status === "quote_quarantined") return "quote review";
   return cleanText(row.result || row.status || "pending").toLowerCase();
 }
 
@@ -163,28 +164,16 @@ function metricTone(value: number | null): string {
 
 function plain(value?: string | null): string {
   const labels: Record<string, string> = {
-    goalkeeper_team_unresolved: "Unable to link goalkeeper to a team",
+    goalkeeper_team_unresolved: "Goalkeeper team unresolved",
     missing_lineup: "Lineup not published",
-    missing_priced_edge: "Fair odds unavailable until the data issue is resolved",
-    player_not_starting_goalkeeper: "Name not matched to the listed starting goalkeeper",
-    goalkeeper_not_matched_to_lineup: "Name not matched to the listed starting goalkeeper",
-    history_lt_6: "Fewer than 6 prior matches available for one of the teams",
-    missing_registered_feature: "Required historical statistics are missing",
-    predicted_starter: "Expected starter; official lineup pending",
-    confirmed_starter: "Confirmed starter",
+    missing_priced_edge: "No model-priced edge",
+    player_not_starting_goalkeeper: "Player not starting goalkeeper",
   };
   return cleanText(value)
     .split("|")
     .map((part) => labels[part] ?? part.replaceAll("_", " "))
     .filter(Boolean)
     .join(" / ");
-}
-
-function candidateReason(row: MonitorCsvRow): string {
-  if (cleanText(row.data_issue_detail)) return cleanText(row.data_issue_detail);
-  const reasons = cleanText(row.blockers).split("|").filter(Boolean);
-  const usefulReasons = reasons.length > 1 ? reasons.filter((reason) => reason !== "missing_priced_edge" && reason !== "goalkeeper_team_unresolved") : reasons;
-  return plain(usefulReasons.join("|")) || plain(row.candidate_status) || "Awaiting model price";
 }
 
 function Metric({ label, value, detail, tone }: { label: string; value: string; detail: string; tone?: string }) {
@@ -251,7 +240,8 @@ export default function GoalkeeperSavesPanel({
 }) {
   const ledger = [...signals].sort((a, b) => String(b.kickoff_at || b.match_date).localeCompare(String(a.kickoff_at || a.match_date)));
   const settled = ledger.filter(isSettled);
-  const pending = ledger.filter((row) => !isSettled(row));
+  const pending = ledger.filter((row) => resultFor(row) === "pending");
+  const quoteReviews = ledger.filter((row) => resultFor(row) === "quote review").length;
   const won = settled.filter((row) => resultFor(row) === "won").length;
   const lost = settled.filter((row) => resultFor(row) === "lost").length;
   const pushed = settled.length - won - lost;
@@ -263,12 +253,15 @@ export default function GoalkeeperSavesPanel({
   const topTwoPnl = settled.map((row) => numeric(row.pnl_units) ?? 0).sort((a, b) => b - a).slice(0, 2).reduce((sum, value) => sum + value, 0);
   const board = [...candidates, ...provisional].sort((a, b) => String(a.kickoff_at || a.match_date).localeCompare(String(b.kickoff_at || b.match_date)) || (numeric(b.edge) ?? -999) - (numeric(a.edge) ?? -999));
   const promotion = cleanText(report?.promotion?.status || "BLOCKED").replaceAll("_", " ");
-  const captureRows = capture?.rows_observed ?? capture?.rows ?? capture?.rows_added ?? 0;
+  const captureRows = capture?.rows ?? capture?.rows_added ?? 0;
   const captureEvents = capture?.events ?? capture?.events_with_lines ?? 0;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-800 bg-[linear-gradient(180deg,rgba(15,20,33,0.98),rgba(8,12,20,0.98))] shadow-[0_18px_60px_rgba(0,0,0,0.22)]">
       <KeeperWatch report={report?.keeper_watch} />
+      {(quoteReviews > 0 || capture?.moviodds_source?.goalkeeper_source_hold) && <div role="status" className="border-b border-amber-400/20 bg-amber-400/5 px-4 py-4 text-sm leading-6 text-amber-100 sm:px-5">
+        {capture?.moviodds_source?.goalkeeper_source_hold ? <><strong>Bet365 saves feed under review.</strong> No verified Bet365 saves prices are available in this capture; other captured bookmakers remain available. </> : <><strong>Earlier quotes under review.</strong> Verified Bet365 saves prices are compared with Grosvenor; conflicting source quotes are excluded. </>}{quoteReviews} original selections are retained for audit and excluded from pending bets, settlement and ROI. Their displayed prices and edges are disputed, not recommendations.
+      </div>}
       <div className="border-b border-slate-800 px-4 py-4 sm:px-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
@@ -303,8 +296,6 @@ export default function GoalkeeperSavesPanel({
             <div className="flex items-center justify-between gap-3"><strong className="text-slate-200">Price capture</strong><StatusPill label={plain(capture?.status || report?.status || "not run")} tone={captureRows ? "border-emerald-400/25 bg-emerald-400/10 text-emerald-200" : "border-amber-400/25 bg-amber-400/10 text-amber-200"} /></div>
             <p className="mt-2">{captureRows} rows across {captureEvents} events in the latest capture. {cleanText(capture?.message)}</p>
             <p className="mt-1 text-xs text-slate-500">Generated {formatDateTimeLabel(capture?.generated_at)}</p>
-            {capture?.league_coverage && <div className="mt-3 grid grid-cols-2 gap-1 text-xs">{Object.entries(capture.league_coverage).map(([league, counts]) => <div key={league}>{({epl:"Premier League", "serie-a":"Serie A", "la-liga":"La Liga", bundesliga:"Bundesliga", "ligue-1":"Ligue 1"} as Record<string,string>)[league] || league}: {counts.with_prices}/{counts.selected} fixtures priced</div>)}</div>}
-            {!!capture?.events_deferred_by_budget && <p className="mt-2 text-xs text-amber-200">{capture.events_deferred_by_budget} fixtures deferred by the request cap; later scans rotate through them.</p>}
           </div>
           <div className="rounded-xl border border-slate-800 bg-slate-950/45 p-4 text-sm leading-6 text-slate-400">
             <div className="flex items-center justify-between gap-3"><strong className="text-slate-200">Promotion gate</strong><StatusPill label={promotion} tone="border-rose-400/25 bg-rose-400/10 text-rose-200" /></div>
@@ -332,7 +323,7 @@ export default function GoalkeeperSavesPanel({
 
       <details className="border-t border-slate-800 px-4 py-4 sm:px-5" open={board.length > 0}>
         <summary className="cursor-pointer text-sm font-semibold text-slate-300">Current candidates and value ladders ({board.length})</summary>
-        {board.length === 0 ? <div className="mt-3 rounded-xl border border-dashed border-slate-700 px-4 py-5 text-sm text-slate-400">No current priced candidates. The latest capture retained no named goalkeeper-save O/U line.</div> : <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{board.map((row, index) => <div key={`${row.event_id}-${row.goalkeeper}-${row.line}-${index}`} className="rounded-xl border border-slate-800 bg-slate-950/45 p-3 text-xs"><div className="text-[11px] text-slate-500">{formatDateTimeLabel(row.kickoff_at || row.match_date)}</div><MatchLabel league={row.league} homeTeam={row.home_team} awayTeam={row.away_team} className="mt-1 w-full" textClassName="font-medium text-slate-200" /><div className="mt-3 flex items-center justify-between gap-3"><span className="text-slate-200">{cleanText(row.goalkeeper)} / {cleanText(row.side)} {cleanText(row.line)}</span><span className="font-mono text-white">{numeric(row.odds_decimal)?.toFixed(2) ?? "-"}</span></div><div className="mt-2 leading-5 text-amber-200">{candidateReason(row)}</div>{["predicted_starter", "confirmed_starter"].includes(row.lineup_status) && <div className="mt-1 text-slate-400">{plain(row.lineup_status)}</div>}</div>)}</div>}
+        {board.length === 0 ? <div className="mt-3 rounded-xl border border-dashed border-slate-700 px-4 py-5 text-sm text-slate-400">No current priced candidates. The latest capture retained no named goalkeeper-save O/U line.</div> : <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{board.map((row, index) => <div key={`${row.event_id}-${row.goalkeeper}-${row.line}-${index}`} className="rounded-xl border border-slate-800 bg-slate-950/45 p-3 text-xs"><div className="text-[11px] text-slate-500">{formatDateTimeLabel(row.kickoff_at || row.match_date)}</div><MatchLabel league={row.league} homeTeam={row.home_team} awayTeam={row.away_team} className="mt-1 w-full" textClassName="font-medium text-slate-200" /><div className="mt-3 flex items-center justify-between gap-3"><span className="text-slate-200">{cleanText(row.goalkeeper)} / {cleanText(row.side)} {cleanText(row.line)}</span><span className="font-mono text-white">{numeric(row.odds_decimal)?.toFixed(2) ?? "-"}</span></div><div className="mt-2 leading-5 text-amber-200">{plain(row.blockers) || plain(row.candidate_status) || "Awaiting model price"}</div></div>)}</div>}
       </details>
     </section>
   );

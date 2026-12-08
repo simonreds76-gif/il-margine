@@ -4,12 +4,13 @@ import {
   CLUB_PENALTY_SEASON,
   clubPenaltyLeagueUrl,
   getClubPenaltySeason,
-  getLatestClubPenaltyNews,
   readClubPenaltyData,
 } from "@/lib/club-penalty-takers";
 import PenaltyTakersClient from "./PenaltyTakersClient";
+import { penaltyNews } from "@/lib/penalty-news-data";
+import { latestDirectoryPenalties } from "@/lib/penalty-growth-pilot";
 
-const PAGE_TITLE = `Penalty Takers ${CLUB_PENALTY_SEASON}: Premier League, Serie A, La Liga, Bundesliga & Ligue 1`;
+const PAGE_TITLE = `Penalty Takers ${CLUB_PENALTY_SEASON}: Top Five Leagues`;
 const PAGE_DESCRIPTION =
   `Penalty takers ${CLUB_PENALTY_SEASON} across Europe's top five leagues. Current first-choice and backup orders, transparent evidence status and dedicated club pages.`;
 const PAGE_URL = `${BASE_URL}/penalty-takers`;
@@ -50,7 +51,7 @@ export default async function PenaltyTakersPage() {
   const [leagues, season] = await Promise.all([readClubPenaltyData(), Promise.resolve(getClubPenaltySeason())]);
   const totalTeams = leagues.reduce((sum, league) => sum + league.teams.length, 0);
   const latestUpdate = leagues.map((league) => league.publicUpdatedAt).sort().at(-1) ?? season.published_at;
-  const latestNews = getLatestClubPenaltyNews(leagues, 6);
+  const latestNews = latestDirectoryPenalties(penaltyNews.articles, penaltyNews.coverageStart);
 
   const breadcrumbData = {
     "@context": "https://schema.org",

@@ -1,247 +1,45 @@
 "use client";
+import { buildCombinedStats, type CombinedMarketStats } from "@/lib/homepage-record";
+import HomeFixtures from "@/components/HomeFixtures";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { questionSlug } from "@/lib/parse-faq";
 import { type Bet, type Bookmaker, type MarketStats } from "@/lib/supabase";
-import { BASELINE_STATS, calculateROI, calculateWinRate, getBaselineDisplayStats } from "@/lib/baseline";
+import { getBaselineDisplayStats } from "@/lib/baseline";
 import BetMobileMeta from "@/components/BetMobileMeta";
 import PublicBetsTable from "@/components/PublicBetsTable";
 import ResultBadge from "@/components/ResultBadge";
 import TodaysEdge from "@/components/TodaysEdge";
+import ToolEmblem, { emblemForHref } from "@/components/ToolEmblem";
+import "./home-discovery.css";
+import "./home-refine.css";
+import HomePerformanceRecord from "@/components/HomePerformanceRecord";
 import Footer from "@/components/Footer";
 import MonthlyBreakdownSection from "@/components/MonthlyBreakdownSection";
 import type { MonthRow } from "@/components/MonthlyBreakdown";
-import LabNotesSection from "@/components/LabNotesSection";
-import PropsAlertsCta from "@/components/PropsAlertsCta";
 import { formatMatchDate } from "@/lib/format";
 import { publicTipPath } from "@/lib/tip-seo";
-import type { Resource } from "@/lib/resources";
-
-const COMPILER_CARDS = [
-  {
-    number: "01",
-    title: "Template pricing",
-    body: "Props are rarely handcrafted per match. Opponent context and role changes often go missing.",
-  },
-  {
-    number: "02",
-    title: "Margin allocation",
-    body: "Player props usually carry more margin and less oversight than headline markets.",
-  },
-  {
-    number: "03",
-    title: "Copy-paste lines",
-    body: "If the original number is wrong, smaller books inherit the same error.",
-  },
-  {
-    number: "04",
-    title: "Risk gaps",
-    body: "High-profile markets get monitored hardest. We look where value survives longer.",
-  },
-] as const;
-
-const EXPLORE_LINKS = [
-  {
-    href: "/the-edge",
-    title: "The Edge",
-    body: "Our methodology. Former compiler knowledge applied to find value.",
-  },
-  {
-    href: "/track-record",
-    title: "Track Record",
-    body: "Verified performance, immutable timestamps, and transparent settlement.",
-  },
-  {
-    href: "/calculator",
-    title: "Calculator",
-    body: "Returns tracking and Kelly sizing built around the same approach.",
-  },
-  {
-    href: "/bookmakers",
-    title: "Bookmakers",
-    body: "Which books to use, how limits work, and how to stay operational.",
-  },
-] as const;
-
-interface CombinedMarketStats {
-  total_bets: number;
-  roi: number;
-  win_rate: number;
-  avg_odds: number;
-  total_profit: number;
-}
 
 type HomepageBet = Bet & {
   bookmaker?: Bookmaker | Bookmaker[] | null;
 };
 
-type HomepageMarket = {
-  id: string;
-  name: string;
-  description: string;
-  status: "active" | "coming";
-  bets?: string;
-  profit?: string;
-};
-
-function getTrackingMonths() {
-  const start = new Date("2024-10-01T00:00:00Z");
-  const now = new Date();
-  const months = Math.max(
-    1,
-    (now.getUTCFullYear() - start.getUTCFullYear()) * 12 + (now.getUTCMonth() - start.getUTCMonth())
-  );
-  return `${months}+ months`;
-}
-
-function MarketCard({
-  market,
-  href,
-}: {
-  market: HomepageMarket;
-  href?: string;
-}) {
-  const active = market.status === "active";
-  const card = (
-    <div
-      className={`group relative flex h-full min-h-[160px] flex-col overflow-hidden rounded-2xl border p-5 transition-all duration-300 md:p-6 ${
-        active
-          ? "border-[rgba(87,209,150,0.20)] bg-[#0c0f14] hover:-translate-y-[2px] hover:border-[rgba(87,209,150,0.30)] hover:shadow-[0_12px_48px_rgba(87,209,150,0.04)]"
-          : "border-slate-700/40 bg-[#0c0f14] opacity-90"
-      }`}
-    >
-      {active ? (
-        <div
-          className="absolute top-0 left-[8%] right-[8%] h-px"
-          style={{ background: "linear-gradient(90deg, transparent, rgba(87,209,150,0.22), transparent)" }}
-        />
-      ) : null}
-      <div className="relative flex h-full flex-col">
-        <div className="mb-3 flex items-center gap-2.5">
-          <h3 className="text-[15px] font-semibold text-slate-200">{market.name}</h3>
-          <span
-            className={`rounded-full border px-2.5 py-[2px] text-[10px] font-mono font-bold uppercase tracking-[0.14em] ${
-              active
-                ? "border-[rgba(87,209,150,0.20)] bg-[rgba(87,209,150,0.08)] text-[rgba(87,209,150,0.85)]"
-                : "border-slate-700/40 bg-slate-800/50 text-slate-400"
-            }`}
-          >
-            {active ? (market.id === "atg" ? "Model" : "Active") : "Soon"}
-          </span>
-        </div>
-        <p className="text-[13px] leading-[1.65] text-slate-400 transition-colors duration-300 group-hover:text-slate-300">{market.description}</p>
-        {active && market.profit ? (
-          <div className="mt-4 flex items-baseline gap-4 font-mono text-[12px]">
-            {market.bets ? <span className="tabular-nums text-slate-400">{market.bets} bets</span> : null}
-            <span className="font-semibold tabular-nums text-[rgba(87,209,150,0.90)]">{market.profit}</span>
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-
-  if (!href || !active) {
-    return card;
-  }
-
-  return (
-    <Link href={href} className="block h-full">
-      {card}
-    </Link>
-  );
-}
-
-function ExploreCard({ href, title, body }: { href: string; title: string; body: string }) {
-  return (
-    <Link
-      href={href}
-      className="group flex h-full flex-col rounded-xl border border-slate-700/40 bg-[#0c0f14] p-4 transition-all duration-300 hover:-translate-y-[1px] hover:border-[rgba(87,209,150,0.20)] sm:p-5"
-    >
-      <h3 className="mb-1 text-[14px] font-semibold text-slate-200 transition-colors group-hover:text-white">{title}</h3>
-      <p className="text-[13px] leading-[1.6] text-slate-400 transition-colors group-hover:text-slate-300">{body}</p>
-      <span className="mt-auto inline-flex w-full items-center justify-between pt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[rgba(87,209,150,0.78)] transition-colors group-hover:text-[var(--brand-green)]">
-        View page {"\u2192"}
-      </span>
-    </Link>
-  );
-}
-
 type HomepageClientProps = {
+  initialMonthly?: { show: boolean; rows: MonthRow[] };
+  initialMonthlyBySport?: Partial<Record<'props' | 'tennis', { show: boolean; rows: MonthRow[] }>>;
   initialMarketStats?: MarketStats[];
   initialRecentBets?: HomepageBet[];
   initialPendingBets?: HomepageBet[];
   initialLast7?: { total: number; count: number } | null;
-  initialMonthlyPayload?: { show: boolean; rows: MonthRow[] };
-  initialLabNotes?: Resource[];
-  currentlyWatching?: string | null;
 };
 
-function buildCombinedStats(liveStats: MarketStats[]) {
-  const propsLive = liveStats.find((stat) => stat.market === "props");
-  const tennisLive = liveStats.find((stat) => stat.market === "tennis");
-
-  const propsLiveBets = propsLive?.total_bets || 0;
-  const propsLiveWins = propsLive?.wins || 0;
-  const propsLiveLosses = propsLive?.losses || 0;
-  const propsLiveProfit = Number(propsLive?.total_profit) || 0;
-  const propsLiveStake = Number(propsLive?.total_stake) || propsLiveBets;
-  const propsProfit = BASELINE_STATS.props.total_profit + propsLiveProfit;
-  const propsStake = BASELINE_STATS.props.total_stake + propsLiveStake;
-  const propsCombined: CombinedMarketStats = {
-    total_bets: BASELINE_STATS.props.total_bets + propsLiveBets,
-    roi: calculateROI(propsProfit, propsStake || 1),
-    win_rate: calculateWinRate(BASELINE_STATS.props.wins + propsLiveWins, BASELINE_STATS.props.losses + propsLiveLosses),
-    avg_odds: propsLive?.avg_odds && propsLiveBets > 0 ? Number(propsLive.avg_odds) : BASELINE_STATS.props.avg_odds,
-    total_profit: propsProfit,
-  };
-
-  const tennisLiveBets = tennisLive?.total_bets || 0;
-  const tennisLiveWins = tennisLive?.wins || 0;
-  const tennisLiveLosses = tennisLive?.losses || 0;
-  const tennisLiveProfit = Number(tennisLive?.total_profit) || 0;
-  const tennisLiveStake = Number(tennisLive?.total_stake) || tennisLiveBets;
-  const tennisProfit = BASELINE_STATS.tennis.total_profit + tennisLiveProfit;
-  const tennisStake = BASELINE_STATS.tennis.total_stake + tennisLiveStake;
-  const tennisCombined: CombinedMarketStats = {
-    total_bets: BASELINE_STATS.tennis.total_bets + tennisLiveBets,
-    roi: calculateROI(tennisProfit, tennisStake || 1),
-    win_rate: calculateWinRate(BASELINE_STATS.tennis.wins + tennisLiveWins, BASELINE_STATS.tennis.losses + tennisLiveLosses),
-    avg_odds: tennisLive?.avg_odds && tennisLiveBets > 0 ? Number(tennisLive.avg_odds) : BASELINE_STATS.tennis.avg_odds,
-    total_profit: tennisProfit,
-  };
-
-  const overallLiveBets = propsLiveBets + tennisLiveBets;
-  const overallLiveWins = propsLiveWins + tennisLiveWins;
-  const overallLiveLosses = propsLiveLosses + tennisLiveLosses;
-  const overallLiveProfit = propsLiveProfit + tennisLiveProfit;
-  const overallLiveStake = propsLiveStake + tennisLiveStake;
-  const overallProfit = BASELINE_STATS.overall.total_profit + overallLiveProfit;
-  const overallStake = BASELINE_STATS.overall.total_stake + overallLiveStake;
-  const totalOddsWeight = propsCombined.avg_odds * propsCombined.total_bets + tennisCombined.avg_odds * tennisCombined.total_bets;
-  const overallCombined: CombinedMarketStats = {
-    total_bets: BASELINE_STATS.overall.total_bets + overallLiveBets,
-    roi: calculateROI(overallProfit, overallStake || 1),
-    win_rate: calculateWinRate(BASELINE_STATS.overall.wins + overallLiveWins, BASELINE_STATS.overall.losses + overallLiveLosses),
-    avg_odds: totalOddsWeight > 0 ? totalOddsWeight / (BASELINE_STATS.overall.total_bets + overallLiveBets) : BASELINE_STATS.overall.avg_odds,
-    total_profit: overallProfit,
-  };
-
-  return {
-    props: propsCombined,
-    tennis: tennisCombined,
-    overall: overallCombined,
-  };
-}
-
 export default function HomepageClient({
+  initialMonthly,
+  initialMonthlyBySport,
   initialMarketStats = [],
   initialRecentBets = [],
   initialPendingBets = [],
   initialLast7 = null,
-  initialMonthlyPayload,
-  initialLabNotes = [],
-  currentlyWatching = null,
 }: HomepageClientProps) {
   const [recentBets, setRecentBets] = useState<HomepageBet[]>(initialRecentBets);
   const [pendingBets, setPendingBets] = useState<HomepageBet[]>(initialPendingBets);
@@ -260,7 +58,15 @@ export default function HomepageClient({
     setCombinedStats(buildCombinedStats(liveStats));
   };
 
+  const refreshInFlight = useRef(false);
+  const lastRefreshStarted = useRef(0);
+
   const fetchData = useCallback(async () => {
+    // A tab switch fires both focus and visibilitychange. Keep the displayed
+    // record in place and avoid starting two requests.
+    if (refreshInFlight.current || Date.now() - lastRefreshStarted.current < 1000) return;
+    refreshInFlight.current = true;
+    lastRefreshStarted.current = Date.now();
     try {
       const res = await fetch("/api/public-record?scope=home");
       const json = await res.json();
@@ -281,6 +87,8 @@ export default function HomepageClient({
       console.error("Error fetching public homepage record:", error);
       setLast7Error(true);
       setRecordStatus("unavailable");
+    } finally {
+      refreshInFlight.current = false;
     }
   }, []);
 
@@ -307,89 +115,36 @@ export default function HomepageClient({
   }, [fetchData, hasInitialPayload]);
 
   const displayStats = combinedStats ?? getBaselineDisplayStats();
-  const trackingPeriod = getTrackingMonths();
-  const heroProofStats = [
-    {
-      label: "Overall ROI",
-      value: `${displayStats.overall.roi > 0 ? "+" : ""}${displayStats.overall.roi.toFixed(1)}%`,
-    },
-    {
-      label: "Settled bets",
-      value: `${displayStats.overall.total_bets.toLocaleString()}+`,
-    },
-    {
-      label: "Tracking period",
-      value: trackingPeriod,
-    },
-  ];
-  const markets: HomepageMarket[] = [
-    {
-      id: "props",
-      name: "Player Props",
-      description: "Football individual player markets where tactical context changes probability fast.",
-      status: "active" as const,
-      bets: `${displayStats.props.total_bets}+`,
-      profit: `${displayStats.props.roi > 0 ? "+" : ""}${displayStats.props.roi.toFixed(1)}% ROI`,
-    },
-    {
-      id: "atp",
-      name: "ATP Tennis",
-      description: "Pre-match singles markets backed by deeper model work and pricing discipline.",
-      status: "active" as const,
-      bets: `${displayStats.tennis.total_bets}+`,
-      profit: `${displayStats.tennis.roi > 0 ? "+" : ""}${displayStats.tennis.roi.toFixed(1)}% ROI`,
-    },
-    {
-      id: "atg",
-      name: "Fair Odds Lab",
-      description: "Anytime goalscorer value spots where our model's fair price is shorter than the bookies'.",
-      status: "active" as const,
-      profit: "Live intelligence board",
-    },
-  ];
-
   return (
-    <div className="min-h-screen bg-[#0f1117] text-slate-100">
+    <div className="home-page min-h-screen bg-[#0f1117] text-slate-100">
       <main id="main-content">
 
-      <section className="border-b border-slate-800/70 py-8 sm:py-12 lg:py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(22rem,.92fr)] lg:gap-12">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">Independent betting analysis</p>
-              <h1 className="mt-3 max-w-2xl text-4xl font-semibold leading-[1.1] tracking-tight text-slate-100 sm:text-5xl xl:text-6xl">Betting with <span className="text-emerald-300">mathematical edge.</span></h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-slate-300 sm:text-lg sm:leading-8">Professional betting methodology from a former odds compiler. We identify value where bookmakers misprice markets.</p>
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Link href="/player-props" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-300 px-5 py-3 text-base font-semibold text-slate-950 transition hover:bg-emerald-200 sm:w-auto">Player Props Tips <span aria-hidden="true">→</span></Link>
-                <Link href="/tennis-tips" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-slate-600 bg-slate-900/40 px-5 py-3 text-base font-semibold text-slate-100 transition hover:border-slate-400 hover:bg-slate-900 sm:w-auto">ATP Tennis Tips <span aria-hidden="true">→</span></Link>
-                <PropsAlertsCta source="homepage_hero" variant="pill" />
-              </div>
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400">
-                {["Selected free picks", "Every result logged", "Transparent record"].map((item) => <span key={item} className="inline-flex items-center gap-2"><span aria-hidden="true" className="h-1 w-1 rounded-full bg-slate-500" />{item}</span>)}
-              </div>
-              <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900/40 p-4 sm:p-5">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><p className="text-xs font-semibold uppercase tracking-wider text-slate-400">{recordStatus === "historical" || !combinedStats ? "Historical performance baseline" : "Public performance record"}</p><Link href="/track-record" className="text-xs text-emerald-300 underline decoration-emerald-400/30 underline-offset-4 hover:text-emerald-200">View results</Link></div>
-                <dl className="grid grid-cols-3 gap-3">{heroProofStats.map((stat) => <div key={stat.label}>
-                  <dt className="text-xs leading-5 text-slate-400">{stat.label}</dt><dd className="mt-1.5 text-lg font-semibold tabular-nums tracking-tight text-slate-100 sm:text-2xl">{stat.value}</dd>
-                </div>)}</dl>
-                <p className="mt-3 text-xs text-slate-400">{recordStatus === "unavailable" ? "Record refresh unavailable. Previously loaded figures are retained; historical baseline shown if no current record has loaded." : recordStatus === "historical" ? "Historical figures recorded before database tracking. Current database results have not been included." : "Includes the historical baseline plus settled database results. Past performance is not a forecast."}</p>
-              </div>
-            </div>
-            <div className="lg:pt-1"><TodaysEdge picks={pendingBets} lastSettled={recentBets[0] ?? null} last7Profit={last7DaysProfit} /></div>
+      <section className="home-hero border-b border-slate-800/70 py-7 sm:py-10">
+        <div className={`home-lead hf-container ${pendingBets.length > 1 ? "home-lead-busy" : "home-lead-light"}`}>
+          <div className="home-lead-intro">
+            <p className="hf-eyebrow">Il Margine · Football &amp; tennis</p>
+            <h1>Data driven betting.<br /><span>Tools for sharper decisions.</span></h1>
+            <p className="home-lead-copy">Football and tennis models, published selections and free research tools. Compare player statistics, explore club and manager head to head records, and see how past bets performed at the recorded odds.</p>
+          </div>
+          <div className="home-lead-picks"><TodaysEdge picks={pendingBets} lastSettled={recentBets[0] ?? null} last7Profit={last7DaysProfit} /></div>
+          <div className="home-lead-record">
+            <HomePerformanceRecord stats={displayStats} status={recordStatus} />
           </div>
         </div>
       </section>
+      <HomeFixtures />
+      <MonthlyBreakdownSection scope="combined" initialPayload={initialMonthly} bySport={initialMonthlyBySport} cards />
       {recentBets.length > 0 ? (
-        <section className="border-b border-slate-800/30 bg-[#0b0e13] py-16 md:py-20">
+        <section className="home-settled border-b border-slate-800/30 bg-[#0b0e13] py-9 md:py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-5 flex flex-col gap-4 sm:mb-6 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <span className="mb-2 block text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">Latest results</span>
                 <h2 className="text-2xl font-semibold text-slate-100 sm:text-3xl">Latest settled picks</h2>
               </div>
               {last7DaysProfit != null && !last7Error && last7DaysCount > 0 ? (
                 <span
-                  className={`font-mono text-xs sm:text-sm ${
+                  className={`tabular-nums text-xs sm:text-sm ${
                     last7DaysProfit > 0 ? "text-[var(--brand-green)]" : last7DaysProfit < 0 ? "text-red-400" : "text-slate-300"
                   }`}
                 >
@@ -410,6 +165,7 @@ export default function HomepageClient({
                   <Link
                     key={bet.id}
                     href={publicTipPath(bet)}
+                    prefetch={false}
                     className="block cursor-pointer p-5 hover:bg-slate-800/20 active:bg-slate-800/30"
                   >
                     <div className="mb-2 flex items-start justify-between">
@@ -419,13 +175,13 @@ export default function HomepageClient({
                         </div>
                         <div className="mb-1 font-medium text-slate-200">{bet.event}</div>
                         <div className="mb-1 text-sm text-slate-300">
-                          {bet.player ? <span>{bet.player} - </span> : null}
+                          {bet.player ? <span>{bet.player}: </span> : null}
                           {bet.selection}
                         </div>
                       </div>
                       <ResultBadge status={bet.status} size="sm" className="ml-3" />
                     </div>
-                    <BetMobileMeta
+                    <BetMobileMeta tipsLayout
                       odds={bet.odds}
                       bookmaker={bet.bookmaker}
                       stake={bet.stake}
@@ -439,10 +195,10 @@ export default function HomepageClient({
             </div>
 
             <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm">
-              <Link href="/tennis-tips#picks" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
+              <Link href="/tennis-tips#recent-results" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
                 Review tennis results -&gt;
               </Link>
-              <Link href="/player-props#picks" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
+              <Link href="/player-props#recent-results" className="text-slate-400 transition-colors hover:text-[var(--brand-green)]">
                 Review player props results -&gt;
               </Link>
             </div>
@@ -450,206 +206,20 @@ export default function HomepageClient({
         </section>
       ) : null}
 
-      <MonthlyBreakdownSection initialPayload={initialMonthlyPayload} scope="combined" />
 
-      <section id="markets" className="border-b border-slate-800/30 py-16 md:py-20 scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <span className="mb-2 block text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">
-            Where we operate
-          </span>
-          <h2 className="text-2xl font-semibold text-slate-100 sm:text-3xl">Markets</h2>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-400">
-            We focus on markets where our pricing can be stronger than the number on offer - usually football player props and selective ATP tennis rather than headline match odds.
-          </p>
-
-          <div className={`mt-10 grid gap-3 md:grid-cols-2 ${markets.length > 3 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
-            {markets.map((market) => {
-              const href =
-                market.id === "props"
-                  ? "/player-props"
-                  : market.id === "atp"
-                    ? "/tennis-tips"
-                    : market.id === "atg"
-                      ? "/fair-odds-lab"
-                      : undefined;
-              return <MarketCard key={market.id} market={market} href={href} />;
-            })}
-          </div>
+      <section className="site-section" id="tools">
+        <div className="hf-container"><div className="hf-heading"><div><p className="hf-eyebrow">Go deeper</p><h2>Your research desk.</h2><p>Choose the question. Open the tool.</p></div><Link prefetch={false} href="/tools">All tools ↗</Link></div>
+          <div className="home-compact-directory">{[
+            ["/football-atlas", "Football Return Atlas", "Club returns by season, venue and price."],
+            ["/manager-atlas", "Manager Return Atlas", "Follow managers across clubs and meetings."],
+            ["/return-atlas", "Tennis Return Atlas", "Player returns at the recorded match odds."],
+            ["/tennis-matchup", "Tennis Matchup Lab", "Serve, return and head to head profiles."],
+            ["/fair-odds-lab", "Fair Odds Lab", "Compare goalscorer prices and lineups."],
+            ["/penalty-takers", "Club penalty takers", "First choices, backups and recent penalty history."],
+          ].map(([href,title,copy]) => <Link prefetch={false} href={href} key={href}><ToolEmblem name={emblemForHref(href)} /><div><h3>{title}</h3><p>{copy}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link href="/resources" className="inline-flex min-h-11 items-center">Betting guides ↗</Link><Link href="/the-edge" className="inline-flex min-h-11 items-center">Our methodology ↗</Link></div>
         </div>
       </section>
-
-      <section className="border-b border-slate-800/30 py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16">
-            <div className="lg:sticky lg:top-28 lg:self-start">
-              <div className="mb-5 flex items-center gap-3">
-                <div className="h-10 w-[3px] rounded-full bg-[var(--brand-green)]" />
-                <span className="text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">
-                  Why Il Margine
-                </span>
-              </div>
-              <h2 className="text-2xl font-semibold leading-tight text-slate-100 sm:text-3xl">
-                Built from the
-                <br />
-                other side
-              </h2>
-              <div className="mt-5 space-y-4 text-base leading-relaxed text-slate-400">
-                <p>
-                  Most betting services learn by betting. We learned by <span className="font-medium text-slate-200">building the prices</span> bookmakers use.
-                </p>
-                <p>
-                  Template pricing, margin allocation, copied lines, and risk-management blind spots are where the machinery leaves room for edge.
-                </p>
-              </div>
-              <Link
-                href="/the-edge"
-                className="group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[rgba(87,209,150,0.80)] transition-colors hover:text-[var(--brand-green)]"
-              >
-                Read full methodology
-                <svg className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
-
-            <div className="grid gap-2.5 sm:grid-cols-2">
-              {COMPILER_CARDS.map((item) => (
-                <div key={item.number} className="group relative overflow-hidden rounded-xl border border-slate-700/40 bg-[#0c0f14] p-4 transition-all duration-300 hover:border-slate-600/50">
-                  <span className="pointer-events-none absolute -right-1 -top-3 select-none font-mono text-[52px] font-black leading-none text-white/[0.015]">
-                    {item.number}
-                  </span>
-                  <div className="relative">
-                    <span className="font-mono text-[10px] font-bold text-[rgba(87,209,150,0.70)]">{item.number}</span>
-                    <h3 className="mt-1 text-[14px] font-semibold text-slate-200">{item.title}</h3>
-                    <p className="mt-1.5 text-[13px] leading-[1.6] text-slate-400 transition-colors duration-300 group-hover:text-slate-300">
-                      {item.body}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-
-
-      <section className="border-b border-slate-800/30 bg-[#0b0e13] py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <span className="mb-2 block text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">
-            Go deeper
-          </span>
-          <h2 className="text-2xl font-semibold text-slate-100 sm:text-3xl">Explore</h2>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {EXPLORE_LINKS.map((item) => (
-              <ExploreCard key={item.href} href={item.href} title={item.title} body={item.body} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <LabNotesSection notes={initialLabNotes} currentlyWatching={currentlyWatching} />
-
-      <section className="border-b border-slate-800/30 py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="mb-2 block text-xs font-mono font-bold uppercase tracking-[0.18em] text-[rgba(87,209,150,0.95)]">
-                Common questions
-              </span>
-              <h2 className="text-2xl font-semibold text-slate-100 sm:text-3xl">Frequently asked questions</h2>
-            </div>
-            <Link href="/faq" className="shrink-0 text-sm font-medium text-[var(--brand-green)] transition-colors hover:text-[var(--brand-green)]">
-              View all FAQ -&gt;
-            </Link>
-          </div>
-
-          <div className="grid max-w-4xl gap-4 sm:grid-cols-2">
-            {(
-              [
-                {
-                  q: "What does \"betting with mathematical edge\" mean?",
-                  title: "What makes a bet value instead of just a guess?",
-                  summary: "We price the event first, then only act when the odds on screen are bigger than the true probability.",
-                },
-                {
-                  q: "Why do you focus on player props and tennis instead of mainstream match odds?",
-                  title: "Why these markets instead of headline match odds?",
-                  summary: "Because player props and selective ATP tennis give us more room to beat the screen than generic top-line markets do.",
-                },
-                {
-                  q: "How do I follow Il Margine's betting tips?",
-                  title: "Where do the tips actually get posted?",
-                  summary: "Every pick is posted on the site. Football player-prop picks can also reach you through our free Telegram alerts.",
-                },
-                {
-                  q: "Why does ROI matter more than win rate?",
-                  title: "How should I judge whether the picks actually work?",
-                  summary: "Not by raw win rate. ROI tells you whether the prices taken are genuinely profitable over a real sample.",
-                },
-              ] as const
-            ).map((item) => (
-              <Link
-                key={item.q}
-                href={`/faq#${questionSlug(item.q)}`}
-                className="group flex h-full flex-col rounded-xl border border-slate-700/40 bg-[#0c0f14] p-4 text-left transition-all duration-300 hover:-translate-y-[1px] hover:border-[rgba(87,209,150,0.25)] sm:p-5"
-              >
-                <h3 className="mb-2 text-[15px] font-medium text-slate-200 transition-colors group-hover:text-white">{item.title}</h3>
-                <p className="text-sm leading-relaxed text-slate-400 transition-colors group-hover:text-slate-300">{item.summary}</p>
-                <span className="mt-auto pt-4 font-mono text-[11px] uppercase tracking-[0.15em] text-[rgba(87,209,150,0.78)] transition-colors group-hover:text-[var(--brand-green)]">
-                  Read answer {"\u2192"}
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-16 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-2xl border border-[rgba(87,209,150,0.15)] px-6 py-10 text-center md:px-10 md:py-14">
-            <div className="absolute inset-0 bg-[#0c0f14]" />
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{ background: "radial-gradient(circle at 50% 140%, rgba(87,209,150,0.12), transparent 55%)" }}
-            />
-            <div
-              className="absolute top-0 left-[12%] right-[12%] h-px"
-              style={{ background: "linear-gradient(90deg, transparent, rgba(87,209,150,0.35), transparent)" }}
-            />
-            <div className="relative">
-              <h2 className="text-3xl font-semibold text-slate-100">See the edge in practice</h2>
-              <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-slate-300">
-                Free selections posted on site. Match, market, selection, odds, bookmaker, and stake. Everything needed to place the bet with clarity.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                <Link
-                  href="/player-props#picks"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[var(--brand-green)] px-8 py-3.5 text-[15px] font-semibold text-slate-950 transition-all hover:brightness-110 hover:shadow-[0_0_50px_rgba(87,209,150,0.22)]"
-                >
-                  Open latest picks {"\u2192"}
-                </Link>
-                <Link
-                  href="/track-record"
-                  className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-8 py-3.5 text-[15px] font-medium text-slate-200 transition-all hover:border-slate-400 hover:bg-slate-800/40"
-                >
-                  See track record {"\u2192"}
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.05] px-5 py-4 text-[13px] leading-relaxed text-slate-300">
-          <strong className="text-amber-400">Responsible gambling:</strong> Past performance does not guarantee future results. Only bet what you can afford to lose.{" "}
-          <a href="https://www.begambleaware.org" target="_blank" rel="noopener noreferrer" className="text-slate-200 underline underline-offset-2">BeGambleAware</a>
-          <span className="px-1.5 text-slate-500">|</span>
-          <a href="https://www.gamcare.org.uk" target="_blank" rel="noopener noreferrer" className="text-slate-200 underline underline-offset-2">GamCare</a>
-        </div>
-      </div>
-
       </main>
       <Footer />
     </div>

@@ -10,6 +10,7 @@ const nextInstallRoot = fs.realpathSync(path.dirname(path.dirname(path.dirname(r
 const relativeProjectRoot = path.relative(nextInstallRoot, projectRoot);
 const projectInsideNextInstallRoot =
   relativeProjectRoot === "" || (!relativeProjectRoot.startsWith("..") && !path.isAbsolute(relativeProjectRoot));
+const compressedMatchupOutput = process.env.VERCEL === "1";
 
 const nextConfig: NextConfig = {
   turbopack: {
@@ -21,6 +22,13 @@ const nextConfig: NextConfig = {
     "/api/fair-odds": [
       "./data/**",
       "./public/**",
+      // The route reads only data/ files (listed in outputFileTracingIncludes);
+      // its runtime path joins make the tracer sweep in the whole repo otherwise.
+      "./scripts/**",
+      "./docs/**",
+      "./tests/**",
+      "./db/**",
+      "./research/**",
       "./data/goalscorer/**",
       "./data/corners-ou/**",
       "./data/team-shots/**",
@@ -68,6 +76,8 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
+    "/football-atlas/clubs/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
+    "/fair-odds-lab/match/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
     "/api/fair-odds": [
       "./data/backtest/calibration-params-2022-2026-review.json",
       "./data/backtest/strict-signals-spreadv1-live.csv",
@@ -83,6 +93,9 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "images.fotmob.com", pathname: "/image_resources/playerimages/*.png", search: "" },
+      { protocol: "https", hostname: "images.wimbledon.com", pathname: "/wide_nobg/*.png", search: "" },
+      { protocol: "https", hostname: "a.espncdn.com", pathname: "/i/headshots/tennis/players/full/*.png", search: "" },
       {
         protocol: "https",
         hostname: "flagcdn.com",
@@ -95,6 +108,36 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      ...(compressedMatchupOutput ? ["/tennis-matchup/data/:version/:file(\\d+).json", "/tennis-matchup/data/:version/:file(\\d+).json.gz"].map(source => ({
+        source,
+        headers: [
+          { key: "Content-Encoding", value: "gzip" },
+          { key: "Content-Type", value: "application/json; charset=utf-8" },
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable, no-transform" },
+        ],
+      })) : []),
+      { source: "/football-atlas/fixtures/evidence-:version.json", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/manager-atlas/index-:version.json", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      {
+        source: "/football-atlas/index-:version.json",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/return-atlas/data/:version/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/return-atlas/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/brand/20260913/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
+        source: "/drop-shot-desk",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+      },
       {
         source: "/api/:path*",
         headers: [
@@ -115,12 +158,33 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  // No redirects: /atp-tennis is a real page with canonical to /tennis-tips so Google indexes content, not a redirect.
-  async rewrites() {
+  async redirects() {
     return [
+      { source: "/penalty-takers/la-liga/villareal", destination: "/penalty-takers/la-liga/villarreal", permanent: true },
+      { source: "/resources/roger", destination: "/return-atlas", permanent: true },
+      ...[
+        ["aston-villa-evt_20260901_aston-villa_departure", "aston-villa"],
+        ["leeds-evt_20260901_leeds_departure", "leeds"],
+        ["manchester-city-evt_20260901_manchester-city_departure", "manchester-city"],
+        ["fulham-evt_20260901_fulham_departure", "fulham"],
+        ["newcastle-united-evt_20260901_newcastle-united_current_review", "newcastle-united"],
+        ["bournemouth-evt_20260901_bournemouth_current_review", "bournemouth"],
+      ].map(([oldSlug, slug]) => ({
+        source: `/penalty-takers/epl/${oldSlug}`,
+        destination: `/penalty-takers/epl/${slug}`,
+        permanent: true,
+      })),
+    ];
+  },
+  // /atp-tennis remains a real page with a canonical to /tennis-tips.
+  async rewrites() {
+    return { beforeFiles: compressedMatchupOutput ? [{
+      source: "/tennis-matchup/data/:version/:file(\\d+).json",
+      destination: "/tennis-matchup/data/:version/:file.json.gz",
+    }] : [], afterFiles: [
       // Bing Webmaster verification: serve XML with correct Content-Type at exact URL
       { source: "/BingSiteAuth.xml", destination: "/api/bing-auth" },
-    ];
+    ], fallback: [] };
   },
 };
 
