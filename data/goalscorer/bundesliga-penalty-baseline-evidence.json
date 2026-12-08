@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T07:09:50Z",
+  "generated_at": "2026-12-08T20:55:45Z",
   "league": "bundesliga",
-  "row_count": 4,
+  "row_count": 2,
   "rows": [
     {
       "team": "Bayer Leverkusen",
@@ -21,22 +21,6 @@
       "last_event_date": "2026-12-05"
     },
     {
-      "team": "Freiburg",
-      "team_key": "freiburg",
-      "player_name": "Maximilian Eggestein",
-      "player_key": "maximilian eggestein",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-29"
-    },
-    {
       "team": "Hamburg SV",
       "team_key": "hamburg sv",
       "player_name": "Fabio Vieira",
@@ -51,22 +35,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-05"
-    },
-    {
-      "team": "RB Leipzig",
-      "team_key": "rasenballsport leipzig",
-      "player_name": "Christopher Nkunku",
-      "player_key": "christopher nkunku",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-29"
     }
   ]
 }

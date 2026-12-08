@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T07:09:52Z",
+  "generated_at": "2026-12-08T20:55:47Z",
   "league": "ligue-1",
-  "row_count": 4,
+  "row_count": 1,
   "rows": [
     {
       "team": "Lille",
@@ -19,54 +19,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-05"
-    },
-    {
-      "team": "Marseille",
-      "team_key": "marseille",
-      "player_name": "Igor Paixão",
-      "player_key": "igor paix o",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-29"
-    },
-    {
-      "team": "Rennes",
-      "team_key": "rennes",
-      "player_name": "Estéban Lepaul",
-      "player_key": "est ban lepaul",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-29"
-    },
-    {
-      "team": "Toulouse",
-      "team_key": "toulouse",
-      "player_name": "Casper Tengstedt",
-      "player_key": "casper tengstedt",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "fotmob_live"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-11-29"
     }
   ]
 }
