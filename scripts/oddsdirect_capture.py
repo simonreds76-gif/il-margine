@@ -1,9 +1,10 @@
 """Save Bet365 prices from OddsDirect for the top leagues into the private copy, a few requests at a time.
 
 For every listed match of the chosen competitions that kicks off within seven days, the whole prices answer is
-saved with the time it was read: once a day earlier in the week, then when the markets open (the evening
-before; again on the morning of the match if the corners and shots markets were still missing), about an hour
-before kick-off once line-ups are out, and in the last minutes. Nothing is read from two minutes before kick-off.
+saved with the time it was read: once a day earlier in the week, then when the markets open (from 19:30 UTC
+the evening before, between 06:45 and 22:00 UTC so the model scans find it fresh; again from 09:30 on the
+morning of the match if the corners and shots markets were still missing), about an hour before kick-off once
+line-ups are out, and in the last minutes. Nothing is read from two minutes before kick-off.
 
 The provider's history is closed on the trial, so the history is built here by reading. Requests are counted in
 a small ledger: a cap per run, per day and per month, the provider's own allowance read on every answer, and a
@@ -95,7 +96,9 @@ def slot_due(kickoff, captures, now):
     match_day = kickoff.replace(hour=0, minute=0, second=0, microsecond=0)
     evening, morning = match_day - timedelta(hours=4, minutes=30), match_day + timedelta(hours=9, minutes=30)
     if now >= evening:
-        if now >= kickoff - timedelta(minutes=90):
+        # Opening saves only in the hours when a model scan (about 09:54 to 21:54 UTC, prices up to three
+        # hours old) will still find them fresh; a save in the night would be stale by the morning scan.
+        if now >= kickoff - timedelta(minutes=90) or not (6, 45) <= (now.hour, now.minute) < (22, 0):
             return None
         if "open" not in done:
             return "open"
