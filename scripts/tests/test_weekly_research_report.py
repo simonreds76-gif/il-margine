@@ -197,11 +197,34 @@ class WeeklyResearchReportTests(unittest.TestCase):
 
     def test_telegram_report_contains_only_active_tennis_and_keeps_football(self):
         message = REPORT["telegram_text"](REPORT["build_payload"]())
-        for label in ("Strict:", "Provisional Hard:", "Provisional Expansion:", "GK Saves v1:", "Team Shots scan:", "Corners scan:"):
+        for label in ("Strict:", "Provisional Hard:", "Provisional Expansion:", "GK Saves v1:", "Shots Fable 5.2 [PAPER]:", "Corners Fable 5.2 [PAPER]:"):
             self.assertIn(label, message)
         for retired in ("Volume 200 [", "Spread v1 [", "Inactive tennis research", "Venue ace v1", "Tennis props v3", "historical replay ROI"):
             self.assertNotIn(retired, message)
 
+
+    def test_telegram_report_reads_fable_trackers_and_drops_retired_models(self):
+        payload = REPORT["build_payload"]()
+        payload["shots_fable"] = {"prospective": {"signals": 4, "settled": 3, "pending": 1, "pnl_units": 1.25, "roi": 0.416667}}
+        payload["corners_fable"] = {"prospective": {"signals": 2, "settled": 0, "pending": 2, "pnl_units": 0, "roi": None}}
+        payload["goalscorer_v2"]["ledger"].update({"settled": 40, "roi_pct": -12.0})
+        payload["tennis_match_shape"] = {}  # the tennis section is not under test here
+        message = REPORT["telegram_text"](payload)
+        self.assertIn("Shots Fable 5.2 [PAPER]: 4 signals | 3 settled | +1.25u | ROI +41.7%", message)
+        self.assertIn("Corners Fable 5.2 [PAPER]: 2 signals | 0 settled | +0.00u | ROI -", message)
+        lines = message.splitlines()
+        for retired in ("Team Shots v4", "v4 input cohorts", "Team Shots scan", "Corners v3", "Corners scan",
+                        "Corners v4 G0", "Calibrated Shots", "Opponent Shots", "Goalscorer V2", "Goalscorer beta",
+                        "Goalscorer gaps", "- PUBLIC RISK: Goalscorer"):
+            self.assertFalse([line for line in lines if line.startswith(retired)], retired)
+        for kept in ("GK Saves v1:", "Count-source health:", "Team Fouls:", "Automation:", "Strict:"):
+            self.assertTrue([line for line in lines if line.startswith(kept)], kept)
+
+    def test_weekly_payload_reads_fable_status_files(self):
+        payload = REPORT["build_payload"]()
+        for key, name in (("shots_fable", "Shots Fable 5.2"), ("corners_fable", "Corners Fable 5.2")):
+            self.assertEqual(payload[key]["display_name"], name)
+            self.assertIn("signals", payload[key]["prospective"])
 
     def test_tennis_only_telegram_report_is_complete_and_compact(self):
         payload = REPORT["build_payload"]()

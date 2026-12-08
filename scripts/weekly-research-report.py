@@ -60,6 +60,9 @@ GOALKEEPER_SAVES_MARKET_PROBE = ROOT / "data" / "goalkeeper-saves" / "gk-saves-m
 GOALKEEPER_SAVES_SHADOW_REPORT = ROOT / "data" / "goalkeeper-saves" / "gk-saves-v1-shadow-report.json"
 GOALKEEPER_SAVES_CAPTURE_STATUS = ROOT / "data" / "goalkeeper-saves" / "gk-saves-capture-status.json"
 CORNERS_V4_G0_DIAGNOSTIC = ROOT / "data" / "corners-ou" / "corners-v4-g0-diagnostic.json"
+# Paper trackers that replaced Team Shots v4 and Corners v3 on 7 Dec 2026.
+SHOTS_FABLE_STATUS = OUT_DIR / "shots-fable-status.json"
+CORNERS_FABLE_STATUS = OUT_DIR / "corners-fable-status.json"
 TENNIS_GAP_REPORT = ROOT / "data" / "backtest" / "tennis-model-market-gap-report.json"
 TENNIS_EVIDENCE_SNAPSHOT_LOCAL = ROOT / "data" / "tennis-props" / "tennis-evidence-snapshot.json"
 TENNIS_EVIDENCE_SNAPSHOT_KEY = "tennis_evidence_v1"
@@ -600,6 +603,18 @@ def signed_number(value: float | None, digits: int = 4) -> str:
 
 def ratio_pct(value: float | None, digits: int = 1) -> str:
     return pct(value * 100.0 if value is not None else None, digits)
+
+
+def fable_tracker_line(label: str, status: dict[str, Any] | None) -> str:
+    """One weekly line for a Fable paper tracker, from its own status file."""
+    live = (status or {}).get("prospective") or {}
+    if not live:
+        return f"{label} [PAPER]: status file unavailable"
+    return (
+        f"{label} [PAPER]: {int(number(live.get('signals')))} signals | "
+        f"{int(number(live.get('settled')))} settled | {number(live.get('pnl_units')):+.2f}u | "
+        f"ROI {ratio_pct(finite_float(live.get('roi')))}"
+    )
 
 
 def league_title(league: str) -> str:
@@ -1605,6 +1620,8 @@ def build_payload() -> dict[str, Any]:
         },
         "football_counts_vnext": football_counts_vnext,
         "corners_v4_g0": corners_v4_g0,
+        "shots_fable": load_json(SHOTS_FABLE_STATUS),
+        "corners_fable": load_json(CORNERS_FABLE_STATUS),
         "api_football_counts": {
             "health": api_football_health,
             "agreement": api_football_agreement,
@@ -1973,9 +1990,6 @@ def render_report(payload: dict[str, Any]) -> str:
 
 
 def telegram_text(payload: dict[str, Any]) -> str:
-    team = payload["team_shots_v3_ema20"]
-    corners = payload["corners_v0"]
-    vnext = payload.get("football_counts_vnext") or {}
     api_counts = payload.get("api_football_counts") or {}
     api_health = api_counts.get("health") or {}
     api_agreement = api_counts.get("agreement") or {}
@@ -1991,20 +2005,8 @@ def telegram_text(payload: dict[str, Any]) -> str:
     tennis_props_benchmark = payload.get("tennis_props_market_benchmark") or {}
     tennis_props_shadow = payload.get("tennis_props_shadow_decision") or {}
     tennis_breaks_v1 = payload.get("tennis_breaks_v1") or {}
-    goalscorer = payload["goalscorer_v2"]
     automation = payload.get("automation_budget") or {}
     odds_budget = (automation.get("providers") or {}).get("odds_api_io") or {}
-    team_clv = team["clv"]
-    corners_clv = corners["clv"]
-    team_v4 = (vnext.get("team_shots_v4") or {})
-    corners_v3 = (vnext.get("corners_v3") or {})
-    team_v4_live = team_v4.get("prospective") or {}
-    corners_v3_live = corners_v3.get("prospective") or {}
-    team_v4_scan = team_v4.get("latest_scan") or {}
-    corners_v3_scan = corners_v3.get("latest_scan") or {}
-    corners_v4_g0 = payload.get("corners_v4_g0") or {}
-    team_v4_warmup = team_v4.get("warmup_tracking") or {}
-    corners_v3_warmup = corners_v3.get("warmup_tracking") or {}
     tennis_lanes = tennis_model_evidence.get("lanes") or {}
     gap_replacements = tennis_model_evidence.get("gap_replacements") or {}
     gap_source_status = tennis_model_evidence.get("gap_source_status", "SOURCE_MISSING")
@@ -2046,12 +2048,6 @@ def telegram_text(payload: dict[str, Any]) -> str:
             actions.append(
                 f"WATCH ONLY: Aces/DF remains provisional; review all evidence gates "
                 f"(ROI {pct(props_roi)}, n={props_settled}/300)"
-            )
-        goalscorer_ledger = goalscorer.get("ledger") or {}
-        if int(number(goalscorer_ledger.get("settled"))) >= 30 and number(goalscorer_ledger.get("roi_pct")) < 0:
-            actions.append(
-                f"PUBLIC RISK: Goalscorer is research, not a proven edge "
-                f"({pct(goalscorer_ledger.get('roi_pct'))}, n={int(number(goalscorer_ledger.get('settled')))})"
             )
         if int(number(api_health.get("archive_rows"))) == 0:
             actions.append("FIX DATA: API-Football agreement archive is empty")
@@ -2120,23 +2116,15 @@ def telegram_text(payload: dict[str, Any]) -> str:
         *[f"- {action}" for action in action_lines()],
         "",
         "EVIDENCE DETAIL",
-        f"Team Shots v4 [CURRENT TELEGRAM MODEL]: {team_v4.get('prospective_status', 'BLOCKED')} | {team_v4_live.get('settled', 0)} settled | {number(team_v4_live.get('pnl_units')):+.2f}u | ROI {pct(number(team_v4_live.get('roi')) * 100) if team_v4_live.get('roi') is not None else '-'} | CLV {pct(number(team_v4_live.get('mean_true_close_clv')) * 100) if team_v4_live.get('mean_true_close_clv') is not None else '-'} | promotion {team_v4.get('promotion_gate', 'BLOCKED')}",
-        'v4 input cohorts: '+cohort_performance_text(team_v4.get('input_cohorts',{})),
-        f"Team Shots v4 warm-up [TRACK ONLY]: {team_v4_warmup.get('settled', 0)}/{team_v4_warmup.get('signals', 0)} settled | {number(team_v4_warmup.get('pnl_units')):+.2f}u | ROI {pct(number(team_v4_warmup.get('roi')) * 100) if team_v4_warmup.get('roi') is not None else '-'} | pending {team_v4_warmup.get('pending', 0)}",
-        f"Team Shots scan: {team_v4_scan.get('state', 'NOT_RUN')} | scored {team_v4_scan.get('scored_rows', 0)} rows/{team_v4_scan.get('scored_fixtures', 0)} fixtures | edge-pass warmup blocks {team_v4_scan.get('edge_pass_but_warmup_blocked_fixtures', 0)}",
-        f"Corners v3: {corners_v3.get('prospective_status', 'BLOCKED')} | {corners_v3_live.get('settled', 0)} settled | {number(corners_v3_live.get('pnl_units')):+.2f}u | ROI {pct(number(corners_v3_live.get('roi')) * 100) if corners_v3_live.get('roi') is not None else '-'} | CLV {pct(number(corners_v3_live.get('mean_true_close_clv')) * 100) if corners_v3_live.get('mean_true_close_clv') is not None else '-'} | promotion {corners_v3.get('promotion_gate', 'BLOCKED')}",
-        f"Corners v3 warm-up [TRACK ONLY]: {corners_v3_warmup.get('settled', 0)}/{corners_v3_warmup.get('signals', 0)} settled | {number(corners_v3_warmup.get('pnl_units')):+.2f}u | ROI {pct(number(corners_v3_warmup.get('roi')) * 100) if corners_v3_warmup.get('roi') is not None else '-'} | pending {corners_v3_warmup.get('pending', 0)}",
-        f"Corners scan: {corners_v3_scan.get('state', 'NOT_RUN')} | scored {corners_v3_scan.get('scored_rows', 0)} rows/{corners_v3_scan.get('scored_fixtures', 0)} fixtures | edge-pass warmup blocks {corners_v3_scan.get('edge_pass_but_warmup_blocked_fixtures', 0)}",
-        f"Corners v4 G0 [RESEARCH]: {corners_v4_g0.get('decision', 'NOT_RUN')} | MAE delta {signed_number(corners_v4_g0.get('mae_delta'), 4)} | market Brier delta {signed_number(corners_v4_g0.get('brier_delta'), 4)} n={corners_v4_g0.get('market_rows', 0)} | line gates {corners_v4_g0.get('passed_lines', 0)}/{corners_v4_g0.get('available_lines', 0)}",
+        # Team Shots v4, Corners v3, Opponent Shots and Goalscorer V2 are retired
+        # and no longer reported; the two Fable paper trackers replaced them.
+        fable_tracker_line("Shots Fable 5.2", payload.get("shots_fable")),
+        fable_tracker_line("Corners Fable 5.2", payload.get("corners_fable")),
         f"Count-source health: API-Football {api_health.get('archive_rows', 0)} archived, latest {api_health.get('latest_fixture_date') or '-'}, agreement {api_agreement.get('matched_fixtures', 0)}/{api_agreement.get('api_rows', 0)}",
         f"Team Fouls: F1 {team_fouls_decision.get('status', 'NOT_RUN')}; F2 {team_fouls_f2_decision.get('status', 'NOT_RUN')}; sources {team_fouls_m2.get('status', 'NOT_RUN')}; no signals",
         f"GK Saves v1: count {goalkeeper_saves.get('count_gate', 'NOT_RUN')} n={goalkeeper_saves.get('historical_observations', 0)} | discovery {goalkeeper_saves.get('market_status', 'NOT_RUN')} ({goalkeeper_saves.get('over_lines', 0)} probe Over lines) | last scan {goalkeeper_saves.get('capture_status', 'NOT_RUN')} at {goalkeeper_saves.get('capture_checked_at') or 'unknown'} (an empty scan does not erase the ledger) events={goalkeeper_saves.get('capture_events_selected', 0)} rows={goalkeeper_saves.get('capture_rows_observed', 0)} 1X2={goalkeeper_saves.get('capture_three_way_events', 0)} | prospective {goalkeeper_saves.get('prospective_status', 'BLOCKED')} priced={goalkeeper_saves.get('priced_lines', 0)} eligible={goalkeeper_saves.get('eligible_lines', 0)} provisional={goalkeeper_saves.get('provisional_lines', 0)} signals={goalkeeper_saves.get('signals', 0)} settled={goalkeeper_saves.get('settled', 0)} blockers={goalkeeper_saves.get('blocker_counts', {})} ROI={ratio_pct(goalkeeper_saves.get('roi'))} CLV={ratio_pct(goalkeeper_saves.get('clv'))} n={goalkeeper_saves.get('clv_matched', 0)} | promotion BLOCKED",
-        *[line for line in model_watchlist_text(payload).splitlines() if line.startswith(("Calibrated Shots", "Opponent Shots"))],
         keeper_watch_weekly_text(goalkeeper_saves.get("keeper_watch")),
         keeper_half_weekly_text(goalkeeper_saves.get("half_adjustment")),
-        f"Goalscorer V2: {goalscorer['ledger']['settled']} settled | {goalscorer['ledger']['pnl_units']:+.2f}u | ROI {pct(goalscorer['ledger']['roi_pct'])} | CLV {goalscorer['matched_closes']}/{goalscorer['signals']} | PUBLIC RESEARCH ONLY",
-        f"Goalscorer beta vs raw n={goalscorer['calibration']['n']}: Brier {fixed(goalscorer['calibration']['raw_brier'])}->{fixed(goalscorer['calibration']['beta_brier'])} ({fixed(goalscorer['calibration']['brier_delta'])}) | ECE {ratio_pct(goalscorer['calibration']['raw_ece'], 2)}->{ratio_pct(goalscorer['calibration']['beta_ece'], 2)} | folds {goalscorer['beta_fold_wins']}/{goalscorer['beta_folds']}",
-        f"Goalscorer gaps [ZERO-STAKE]: {goalscorer['extreme_gap_quarantine']['settled']}/{goalscorer['extreme_gap_quarantine']['registered']} settled | {goalscorer['extreme_gap_quarantine']['pnl_units']:+.2f}u | ROI {pct(goalscorer['extreme_gap_quarantine']['roi_pct'])} | weekly verdict {goalscorer['decision']} | blockers {', '.join(goalscorer['blockers']) or 'none'}",
         f"Automation: {automation.get('status', 'NOT_RUN')} | Odds-API worst hour {odds_budget.get('max_requests_in_one_hour', '-')}/{odds_budget.get('requests_per_hour', '-')} | DB writes/week max {(automation.get('database') or {}).get('registered_writes_per_week_max', '-')}",
     ]
     lines.extend(["", tennis_telegram_text(payload)])
