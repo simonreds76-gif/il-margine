@@ -110,6 +110,20 @@ class OffSeasonGapTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(out.getvalue())['state'], 'OFF_SEASON')
 
+    def test_season_gate_cli_runs_without_scripts_on_import_path(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            offseason_source(root, extra_games=[dict(winner_id='c', loser_id='d', tour_id='4', round_id='4',
+                                                     date='2026-12-09', result='4-2 4-1 4-3(5)')])
+            for tour in ('atp', 'wta'):
+                write(root / f'data/oncourt/today_{tour}.csv', [], TODAY_FIELDS)
+            code = ("import runpy,sys;sys.argv=['gate','--root',sys.argv[1],'--as-of','2026-12-15'];"
+                    "runpy.run_path(%r, run_name='__main__')" % str(SCRIPTS / 'tennis_props_calendar.py'))
+            done = subprocess.run([sys.executable, '-I', '-c', code, str(root)], cwd=temp, capture_output=True, text=True)
+            self.assertEqual(done.returncode, 0, done.stderr[-500:])
+            self.assertEqual(json.loads(done.stdout.strip().splitlines()[-1])['state'], 'OFF_SEASON')
+
     def test_props_step_runs_normally_when_matches_are_upcoming(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp);offseason_source(root)
