@@ -14,6 +14,7 @@ import { ScorerPricingClock } from "./ScorerPricingClock";
 import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, scorerVerdict, signedMetric, snapshotMaxAge } from "./scorer-comparison";
 import { FixturePitch, PitchKey } from "./TacticalPitch";
 import "./lab-board.css";
+import { emptyBoardMessage } from "./empty-board-copy";
 
 const london = "Europe/London";
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: london, hour: "2-digit", minute: "2-digit" });
@@ -284,7 +285,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
 
     <div className="lb-layout">
       <nav id="lab-matches" className="lb-rail" aria-label="Fixtures">
-        {groups.length === 0 && <p className="lb-empty">{search ? "No team or player matches that search on this date." : xiOnly ? "No line-ups are in for this selection yet." : "No fixtures in this selection."}
+        {groups.length === 0 && <p className="lb-empty">{emptyBoardMessage({ totalFixtures: board.fixtures.filter(f => f.date >= today).length, search, xiOnly, league })}
           {(search || xiOnly || league !== "all") && <button type="button" onClick={() => { setQuery(""); setXiOnly(false); filter({ league: "all" }); }}>Show every fixture</button>}</p>}
         {groups.map((group, i) => <section key={group.key} aria-label={`${group.competition}, ${dateName(group.date)}`}>
           {(i === 0 || groups[i - 1].date !== group.date) && activeDate === "all" && <h3 className="lb-rail-date">{dateName(group.date)}</h3>}
