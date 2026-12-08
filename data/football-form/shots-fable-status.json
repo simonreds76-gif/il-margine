@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-08T09:54:28Z",
+  "generated_at": "2026-12-08T10:23:31Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -11,27 +11,27 @@
   "live_routing": false,
   "prospective": {
     "signals": 1,
-    "settled": 0,
+    "settled": 1,
     "void": 0,
-    "pending": 1,
-    "wins": 0,
+    "pending": 0,
+    "wins": 1,
     "losses": 0,
-    "pnl_units": 0,
-    "roi": null,
-    "true_close_count": 0,
-    "mean_clv": null,
+    "pnl_units": 0.727,
+    "roi": 0.727,
+    "true_close_count": 1,
+    "mean_clv": 0.0,
     "line_roles": {
       "main": {
         "signals": 1,
-        "settled": 0,
+        "settled": 1,
         "void": 0,
-        "pending": 1,
-        "wins": 0,
+        "pending": 0,
+        "wins": 1,
         "losses": 0,
-        "pnl_units": 0,
-        "roi": null,
-        "true_close_count": 0,
-        "mean_clv": null
+        "pnl_units": 0.727,
+        "roi": 0.727,
+        "true_close_count": 1,
+        "mean_clv": 0.0
       },
       "other": {
         "signals": 0,

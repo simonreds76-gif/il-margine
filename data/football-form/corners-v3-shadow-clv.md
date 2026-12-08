@@ -1,6 +1,6 @@
 # Corners CLV Monitor: `corners_v3`
 
-Generated: 2026-12-07T22:00:36Z
+Generated: 2026-12-08T10:23:27Z
 Picks input: `data/football-form/corners-v3-shadow-signals.csv`
 Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
@@ -8,9 +8,9 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
 - Picks: 346
 - Active published picks: 346
-- Settled: 299
-- Open/pending: 47
-- Settled PnL: -33.60u
+- Settled: 336
+- Open/pending: 10
+- Settled PnL: -58.04u
 - Picks with close: 165
 - True-close coverage (<=120m): 88/337 (26.1%)
 - Average true-close CLV: +1.20% (n=88)
@@ -24,32 +24,32 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Over | 80 | 66 | 14 | 19-47-0 | -14.38u | -21.79% | +0.71% (n=31) |
-| Under | 266 | 233 | 33 | 97-136-0 | -19.22u | -8.25% | +1.58% (n=133) |
+| Over | 80 | 80 | 0 | 22-58-0 | -20.95u | -26.18% | +0.71% (n=31) |
+| Under | 266 | 256 | 10 | 100-156-0 | -37.10u | -14.49% | +1.58% (n=133) |
 
 ## Active League Breakdown
 
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| bundesliga | 50 | 44 | 6 | 17-27-0 | -5.34u | -12.14% | +0.61% (n=24) |
-| epl | 69 | 56 | 13 | 21-35-0 | -6.37u | -11.37% | +1.10% (n=24) |
-| la-liga | 80 | 67 | 13 | 23-44-0 | -11.46u | -17.10% | +2.32% (n=34) |
-| ligue-1 | 70 | 65 | 5 | 32-33-0 | +0.94u | +1.45% | +2.10% (n=47) |
-| serie-a | 77 | 67 | 10 | 23-44-0 | -11.37u | -16.97% | +0.38% (n=35) |
+| bundesliga | 50 | 49 | 1 | 18-31-0 | -8.43u | -17.21% | +0.61% (n=24) |
+| epl | 69 | 66 | 3 | 21-45-0 | -16.37u | -24.80% | +1.10% (n=24) |
+| la-liga | 80 | 76 | 4 | 25-51-0 | -15.50u | -20.39% | +2.32% (n=34) |
+| ligue-1 | 70 | 69 | 1 | 33-36-0 | -1.22u | -1.77% | +2.10% (n=47) |
+| serie-a | 77 | 76 | 1 | 25-51-0 | -16.52u | -21.74% | +0.38% (n=35) |
 
 ## Active Side x League Breakdown
 
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Over / epl | 17 | 12 | 5 | 1-11-0 | -10.02u | -83.50% | -1.28% (n=3) |
-| Over / la-liga | 15 | 13 | 2 | 2-11-0 | -4.50u | -34.62% | +2.76% (n=6) |
-| Over / ligue-1 | 5 | 4 | 1 | 1-3-0 | -2.17u | -54.35% | +0.18% (n=2) |
-| Over / serie-a | 43 | 37 | 6 | 15-22-0 | +2.31u | +6.26% | +0.45% (n=20) |
-| Under / bundesliga | 50 | 44 | 6 | 17-27-0 | -5.34u | -12.14% | +0.61% (n=24) |
-| Under / epl | 52 | 44 | 8 | 20-24-0 | +3.65u | +8.30% | +1.44% (n=21) |
-| Under / la-liga | 65 | 54 | 11 | 21-33-0 | -6.96u | -12.89% | +2.22% (n=28) |
-| Under / ligue-1 | 65 | 61 | 4 | 31-30-0 | +3.12u | +5.11% | +2.19% (n=45) |
-| Under / serie-a | 34 | 30 | 4 | 8-22-0 | -13.69u | -45.62% | +0.30% (n=15) |
+| Over / epl | 17 | 17 | 0 | 1-16-0 | -15.02u | -88.35% | -1.28% (n=3) |
+| Over / la-liga | 15 | 15 | 0 | 3-12-0 | -3.00u | -20.00% | +2.76% (n=6) |
+| Over / ligue-1 | 5 | 5 | 0 | 2-3-0 | -1.34u | -26.82% | +0.18% (n=2) |
+| Over / serie-a | 43 | 43 | 0 | 16-27-0 | -1.59u | -3.69% | +0.45% (n=20) |
+| Under / bundesliga | 50 | 49 | 1 | 18-31-0 | -8.43u | -17.21% | +0.61% (n=24) |
+| Under / epl | 52 | 49 | 3 | 20-29-0 | -1.35u | -2.75% | +1.44% (n=21) |
+| Under / la-liga | 65 | 61 | 4 | 22-39-0 | -12.50u | -20.49% | +2.22% (n=28) |
+| Under / ligue-1 | 65 | 64 | 1 | 31-33-0 | +0.12u | +0.18% | +2.19% (n=45) |
+| Under / serie-a | 34 | 33 | 1 | 9-24-0 | -14.94u | -45.26% | +0.30% (n=15) |
 
 ## Required Fields
 

@@ -37,37 +37,30 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 0,
+      "current_quotes": 242,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 0,
-    "missing": [
-      {
-        "id": "76195852",
-        "reason": "no_exact_fixture"
-      }
-    ],
-    "requests": 1,
+    "missing": [],
+    "requests": 0,
     "rows": 0
   },
   "discovery_retries": 0,
-  "event_last_checked": {
-    "76195852": "2026-12-08T09:54:18Z"
-  },
+  "event_last_checked": {},
   "events_deferred_by_budget": 0,
-  "events_selected": 1,
-  "events_supported": 1,
+  "events_selected": 0,
+  "events_supported": 0,
   "events_with_lines": 0,
-  "generated_at": "2026-12-08T09:54:18Z",
+  "generated_at": "2026-12-08T10:22:55Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-08T09:54:18Z",
+  "last_publication_at": "2026-12-08T10:22:55Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -78,7 +71,7 @@
       "with_prices": 0
     },
     "la-liga": {
-      "selected": 1,
+      "selected": 0,
       "with_prices": 0
     },
     "ligue-1": {
@@ -98,27 +91,19 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-08T09:54:20.813231+00:00",
+    "received_at": "2026-12-08T10:22:56.323953+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "SOURCE_FAILED"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": true,
+  "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 2,
+  "requests_used": 1,
   "rows_added": 0,
   "rows_observed": 0,
-  "selected_events": [
-    {
-      "away": "Athletic Bilbao",
-      "competition": "Spain - LaLiga",
-      "home": "Rayo Vallecano",
-      "id": 76195852,
-      "kickoff_at": "2026-12-09T19:00:00Z"
-    }
-  ],
+  "selected_events": [],
   "status": "PARTIAL_CAPTURE_FAILURE",
   "three_way_events": 0
 }
