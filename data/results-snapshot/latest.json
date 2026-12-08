@@ -1,13 +1,13 @@
 {
-  "fetched_at": "2026-12-08T10:23:11Z",
+  "fetched_at": "2026-12-08T20:33:05Z",
   "leagues": {
     "bundesliga": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
       "api_football_max_requests": 10,
-      "api_football_requests_remaining_after_league": 6,
-      "api_football_requests_used": 4,
+      "api_football_requests_remaining_after_league": 9,
+      "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
         "2026-08-28|bayern munich|stuttgart": {
@@ -2069,25 +2069,20 @@
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
         "2026-12-11",
         "2026-12-12",
         "2026-12-13"
       ],
-      "target_fixture_count": 10,
-      "unresolved_fixture_count": 7
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 1
     },
     "epl": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 6,
-      "api_football_requests_remaining_after_league": 4,
-      "api_football_requests_used": 2,
+      "api_football_max_requests": 9,
+      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
         "2026-08-21|arsenal|coventry": {
@@ -4757,23 +4752,19 @@
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
         "2026-12-11",
         "2026-12-12",
         "2026-12-13"
       ],
-      "target_fixture_count": 13,
-      "unresolved_fixture_count": 4
+      "target_fixture_count": 3,
+      "unresolved_fixture_count": 3
     },
     "la-liga": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 4,
-      "api_football_requests_remaining_after_league": 2,
+      "api_football_max_requests": 8,
+      "api_football_requests_remaining_after_league": 6,
       "api_football_requests_used": 2,
       "fetch_error": null,
       "fixtures": {
@@ -7653,27 +7644,21 @@
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
-        "2026-12-08",
         "2026-12-11",
         "2026-12-12",
         "2026-12-13",
         "2026-12-14"
       ],
-      "target_fixture_count": 14,
+      "target_fixture_count": 4,
       "unresolved_fixture_count": 4
     },
     "ligue-1": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 2,
-      "api_football_requests_remaining_after_league": 0,
-      "api_football_requests_used": 2,
+      "api_football_max_requests": 10,
+      "api_football_requests_remaining_after_league": 6,
+      "api_football_requests_used": 0,
       "fetch_error": null,
       "fixtures": {
         "2026-08-21|marseille|strasbourg": {
@@ -9908,23 +9893,18 @@
       "target_dates": [
         "2026-10-30",
         "2026-10-31",
-        "2026-11-01",
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07"
+        "2026-11-01"
       ],
-      "target_fixture_count": 10,
-      "unresolved_fixture_count": 7
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 0
     },
     "serie-a": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 10,
-      "api_football_requests_remaining_after_league": 0,
-      "api_football_requests_used": 0,
+      "api_football_max_requests": 6,
+      "api_football_requests_remaining_after_league": 5,
+      "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
         "2026-08-22|genoa|napoli": {
@@ -12594,18 +12574,12 @@
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
-        "2026-12-03",
-        "2026-12-04",
-        "2026-12-05",
-        "2026-12-06",
-        "2026-12-07",
-        "2026-12-08",
         "2026-12-10",
         "2026-12-11",
         "2026-12-12"
       ],
-      "target_fixture_count": 11,
-      "unresolved_fixture_count": 2
+      "target_fixture_count": 1,
+      "unresolved_fixture_count": 1
     }
   },
   "snapshot_date": "2026-12-08"

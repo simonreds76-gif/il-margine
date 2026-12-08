@@ -1,6 +1,6 @@
 # Football Count Market Coverage
 
-Generated: 2026-12-08T10:22:57Z
+Generated: 2026-12-08T20:32:46Z
 
 This report measures what the configured odds feed actually exposes. A bookmaker offering a market on its website does not prove the aggregator returns it.
 
