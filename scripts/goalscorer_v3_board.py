@@ -76,6 +76,36 @@ def club_by_eleven(names, squads, taken=None):
     return None
 
 
+def pitch_shape(starters, formation):
+    """(formation, starters with line_index and slot_index) for an eleven from the match data, else None.
+
+    Position codes rise from goal to attack (11 keeper, 3x back line, 5x wing-back, 6x to 8x midfield, 10x attack),
+    and their last digit runs from the right flank (2) to the left (8). Players are taken in code order and cut into
+    the reported lines, so wing-backs join a back five; the left flank comes first in each line. Without a reported
+    formation the lines are read from the codes' bands."""
+    if len(starters) != 11 or any(not isinstance(p.get("pos"), int) for p in starters):
+        return None
+    keeper = [p for p in starters if p["pos"] < 20]
+    field = sorted((p for p in starters if p["pos"] >= 20), key=lambda p: p["pos"])
+    if len(keeper) != 1:
+        return None
+    band = lambda pos: 10 if pos >= 100 else pos // 10
+    try:
+        counts = [int(n) for n in str(formation or "").split("-") if n.strip()]
+    except ValueError:
+        counts = []
+    if not counts:
+        counts = [sum(1 for p in field if band(p["pos"]) == b) for b in sorted({band(p["pos"]) for p in field})]
+    if len(counts) < 2 or sum(counts) != 10 or min(counts) < 1:
+        return None
+    placed, start = [dict(keeper[0], line_index=-1, slot_index=0)], 0
+    for line, size in enumerate(counts):
+        group = sorted(field[start:start + size], key=lambda p: (-(p["pos"] % 10), p["pos"]))
+        placed += [dict(p, line_index=line, slot_index=slot) for slot, p in enumerate(group)]
+        start += size
+    return "-".join(map(str, counts)), placed
+
+
 def project(fixtures, matches):
     """[(fixture, {side: source})] for [(league, fixture)]: a side whose line-up is not out takes the eleven its club
     started in its last league match before the fixture, goalkeeper first. A published side is never replaced."""
@@ -95,7 +125,13 @@ def project(fixtures, matches):
             if len(eleven) != 11:
                 continue
             filled[side + "_players"] = [p["name"] for p in eleven]
-            filled[side + "_starters"] = [dict(name=p["name"], role_group=LINE_OF.get(p["role"], "MID")) for p in eleven]
+            team = last["home" if last["home"]["tid"] == tid else "away"]
+            shape = pitch_shape(eleven, team.get("formation"))
+            spots = {p["name"]: p for p in shape[1]} if shape else {}
+            filled[side + "_starters"] = [dict(name=p["name"], role_group=LINE_OF.get(p["role"], "MID"), position_id=p.get("pos"),
+                                               line_index=spots.get(p["name"], {}).get("line_index"),
+                                               slot_index=spots.get(p["name"], {}).get("slot_index")) for p in eleven]
+            filled[side + "_formation"] = shape[0] if shape else ""
             sources[side] = "last_league_eleven"
         if not sources:
             out.append((fixture, {}))
@@ -108,7 +144,8 @@ def project(fixtures, matches):
 
 def projection_entry(fixture, sources):
     """What the board needs to show a projected eleven: the fixture, both sides' names and lines, and where they came from."""
-    keys = ("match_date", "kickoff_utc", "home_team", "away_team", "lineup_type", "home_players", "away_players", "home_starters", "away_starters")
+    keys = ("match_date", "kickoff_utc", "home_team", "away_team", "lineup_type", "home_players", "away_players", "home_starters", "away_starters",
+            "home_formation", "away_formation")
     return dict({key: fixture.get(key) for key in keys}, lineup_source=sources)
 
 

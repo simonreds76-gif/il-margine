@@ -52,6 +52,14 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
       const placed = new Map(sheet?.layout === "positioned" ? sheet.players.map(p => [identity(p.profileName ?? p.name), p] as const) : []);
       const ids = team.players.map(p => identity(p.name));
       const positioned = team.players.length === 11 && placed.size === 11 && new Set(ids).size === 11 && ids.every(id => placed.has(id));
+      // Otherwise the board's own lines and slots (a projected eleven keeps its last league shape) place the players.
+      const boardLines = [1, ...(team.formation || "").split("-").map(Number)];
+      const boardPlaced = !positioned && team.players.length === 11 && boardLines.length > 2 && boardLines.slice(1).every(n => Number.isInteger(n) && n > 0) &&
+        boardLines.reduce((a, b) => a + b, 0) === 11 && boardLines.every((n, i) => {
+          const group = team.players.filter(p => p.lineIndex === i - 1);
+          return group.length === n && new Set(group.map(p => p.slotIndex)).size === n &&
+            group.every(p => Number.isInteger(p.slotIndex) && p.slotIndex! >= 0 && p.slotIndex! < n);
+        });
       const named = f.lineupStatus !== "pending" && team.players.length === 11 ? team.players.map(p => ({ name: p.name })) : [];
       const guide = guides ? lineupPenalty(guides, club, named, kickoff) : null;
       const players = team.players.map((p, i): LabPlayer => {
@@ -70,7 +78,7 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
           id: p.id, name: p.name, role: p.role || profile?.position || null, number: p.number ?? null,
           form: profile ? formSummary(domestic ? profile.matches : (cups?.players[profile.slug] ?? []).filter(m => researchNameKey(m.competition) === researchNameKey(f.competition)), Math.min(asOf, kickoff)) : null,
           image: localFootballPortrait(p.name, [team.name])?.src ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl! : null),
-          row: spot?.row ?? null, slot: spot?.slot ?? null, line: Number.isInteger(p.lineIndex) ? p.lineIndex! : null,
+          row: spot?.row ?? (boardPlaced ? p.lineIndex! : null), slot: spot?.slot ?? (boardPlaced ? p.slotIndex! : null), line: Number.isInteger(p.lineIndex) ? p.lineIndex! : null,
           expectedMinutes: p.expectedMinutes,
           fair: probability !== null && probability > 0 && probability < 1 ? 1 / probability : null,
           fairAt: p.modelGeneratedAt, fairSnapshotAt: source.generatedAt, limited: p.pricingStatus === "limited_data",

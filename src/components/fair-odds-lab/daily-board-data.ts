@@ -1,5 +1,5 @@
 export type BoardPlayer = {
-  id: string; name: string; number?: string | number | null; role: string; lineIndex?: number | null;
+  id: string; name: string; number?: string | number | null; role: string; lineIndex?: number | null; slotIndex?: number | null;
   photoUrl?: string | null; modelProbability: number | null; fairOdds: number | null;
   bookmakerOdds: number | null; priceCapturedAt: string | null; expectedMinutes: number | null;
   modelGeneratedAt: string | null; modelVersion: string | null; pricingStatus: string; inputThrough?: string | null;

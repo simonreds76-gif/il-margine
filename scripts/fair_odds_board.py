@@ -235,7 +235,7 @@ def build_board(root=ROOT, now=None):
                 missing=[side for side in ('home','away') if len(f.get(side+'_players') or [])!=11]
                 if missing and all(side in (projection.get('lineup_source') or {}) for side in missing):
                     f=dict(f,lineup_type=f.get('lineup_type') if len(missing)<2 and f.get('lineup_type')!='pending' else 'predicted',
-                           **{side+key:projection[side+key] for side in missing for key in ('_players','_starters')})
+                           **{side+key:projection[side+key] for side in missing for key in ('_players','_starters','_formation') if side+key in projection})
                     source=projection['lineup_source'][missing[0]] if len(missing)==2 else 'partly_'+projection['lineup_source'][missing[0]]
             kickoff=instant(f.get('kickoff_utc'))
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
@@ -311,7 +311,7 @@ def build_board(root=ROOT, now=None):
                         'Waiting for a forecast matching the latest lineup.')
                     active=best_name_match(name,[duty.get('active_taker','')]) is not None
                     players.append(dict(id=str(e.get('player_id') or norm(name)),name=name,number=e.get('shirt_number'),
-                        role=e.get('role_group') or '',lineIndex=e.get('line_index'),positionId=e.get('position_id'),
+                        role=e.get('role_group') or '',lineIndex=e.get('line_index'),positionId=e.get('position_id'),slotIndex=e.get('slot_index'),
                         photoUrl=f"https://images.fotmob.com/image_resources/playerimages/{e['player_id']}.png" if str(e.get('player_id','')).isdigit() else None,
                         modelProbability=p,fairOdds=round(1/p,2) if p else None,bookmakerOdds=odds,
                         priceCapturedAt=quote.get('captured_at') or None,priceFresh=fresh,atgPrices=listed,
