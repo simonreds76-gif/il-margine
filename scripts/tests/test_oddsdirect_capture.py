@@ -163,12 +163,12 @@ class Run(unittest.TestCase):
                         for n, hour in enumerate(kickoffs)]
             saved = {}
             for moment in (at(11, 17, 9), at(11, 17, 24), at(12, 7, 39), at(12, 7, 54), at(12, 8, 9)):
-                report = run(Feed(left=0, fixtures=fixtures), out, moment, max_requests=40)
+                report = run(ScorerFeed(left=0, fixtures=fixtures), out, moment, max_requests=40)   # scorer prices are up, as on a real Saturday
                 for slot, number in report["slots"].items():
                     saved[slot] = saved.get(slot, 0) + number
             self.assertEqual(saved, {"open": 25, "morning": 25})                # every match, the evening before and by 08:10 on the day
             for hour, minute, owed in ((11, 24, 4), (12, 54, 3), (13, 54, 12), (16, 24, 4), (18, 54, 2)):
-                self.assertEqual(run(Feed(left=0, fixtures=fixtures), out, at(12, hour, minute))["slots"], {"lineups": owed})
+                self.assertEqual(run(ScorerFeed(left=0, fixtures=fixtures), out, at(12, hour, minute))["slots"], {"lineups": owed})
             state = json.loads((Path(out) / "state" / "fixtures.json").read_text())
             self.assertTrue(all([item["slot"] for item in fixture["captures"]] == ["open", "morning", "lineups"] for fixture in state["fixtures"].values()))
 
@@ -324,6 +324,92 @@ class Parts(unittest.TestCase):
         self.assertEqual(capture.wait_seconds("Tue, 08 Dec 2026 07:00:00 GMT", now), 3600)
         self.assertIsNone(capture.wait_seconds("", now))
         self.assertIsNone(capture.wait_seconds("soon", now))
+
+
+SCORERS = [
+    {"market": "Anytime Goalscorer", "market_key": "player_goals", "period": "ft", "team": "home", "name": "Raul Jimenez", "line": None, "player": {"name": "Raul Jimenez"}, "odds": 2.6, "suspended": False},
+    {"market": "Anytime Goalscorer", "market_key": "player_goals", "period": "ft", "team": "away", "name": "Igor Thiago", "line": None, "player": {"name": "Igor Thiago"}, "odds": 2.1, "suspended": False},
+    {"market": "Anytime Goalscorer", "market_key": "player_goals", "period": "ft", "team": "away", "name": "Kevin Schade", "line": None, "player": {"name": "Kevin Schade"}, "odds": 3.4, "suspended": True},
+    {"market": "Anytime Goalscorer", "market_key": "player_goals", "period": "ft", "team": None, "name": "No Goalscorer", "line": None, "player": None, "odds": 26.0, "suspended": False},
+    {"market": "First Goalscorer", "market_key": "player_goals", "period": "ft", "team": "home", "name": "Raul Jimenez", "line": None, "player": {"name": "Raul Jimenez"}, "odds": 7.5, "suspended": False},
+    {"market": "Last Goalscorer", "market_key": "player_goals", "period": "ft", "team": "home", "name": "Raul Jimenez", "line": None, "player": {"name": "Raul Jimenez"}, "odds": 7.5, "suspended": False},
+]
+
+
+class ScorerFeed(Feed):
+    """The same provider, with scorer prices in the match answer (or none while `prices` is empty)."""
+
+    def __init__(self, prices=SCORERS, **kwargs):
+        super().__init__(**kwargs)
+        self.prices = prices
+
+    def __call__(self, path, **params):
+        status, body, head = super().__call__(path, **params)
+        if path.endswith("/odds") and params.get("cursor") == "page2":
+            body = {"data": PRICES[2:] + self.prices, "meta": {}}
+        return status, body, head
+
+
+def scorers_file(out):
+    return json.loads((Path(out) / "state" / "scorers.json").read_text())
+
+
+class ScorerPrices(unittest.TestCase):
+    """A small file with the latest Bet365 anytime scorer price of each player of each coming top-five-league match."""
+
+    def test_only_live_anytime_prices_of_named_players_are_kept(self):
+        self.assertEqual(capture.scorer_rows(PRICES + SCORERS),
+                         [{"name": "Raul Jimenez", "team": "home", "odds": 2.6}, {"name": "Igor Thiago", "team": "away", "odds": 2.1}])
+
+    def test_the_file_holds_the_latest_read_of_the_match_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as out:
+            run(ScorerFeed(), out, at(8, 6, 39))
+            saved = scorers_file(out)
+            self.assertEqual((saved["bookmaker"], saved["market"]), ("Bet365", "anytime_goalscorer"))
+            self.assertEqual(len(saved["fixtures"]), 1)
+            entry = saved["fixtures"][0]
+            self.assertEqual((entry["competition"], entry["home"], entry["away"], entry["kickoff"], entry["captured_at"]),
+                             ("England Premier League", "Fulham", "Brentford", "2026-12-12T15:00:00Z", "2026-12-08T06:39:00Z"))
+            self.assertEqual(entry["players"], [{"name": "Raul Jimenez", "team": "home", "odds": 2.6}, {"name": "Igor Thiago", "team": "away", "odds": 2.1}])
+            text = (Path(out) / "state" / "scorers.json").read_text()
+            self.assertNotIn("7.5", text)                                     # no first or last scorer price
+            self.assertNotIn("rows", entry)                                   # and no other market
+            run(ScorerFeed(prices=[dict(SCORERS[0], odds=2.75)]), out, at(9, 6, 39))
+            entry = scorers_file(out)["fixtures"][0]                          # the next read replaces it: no history
+            self.assertEqual((entry["captured_at"], entry["players"]), ("2026-12-09T06:39:00Z", [{"name": "Raul Jimenez", "team": "home", "odds": 2.75}]))
+
+    def test_a_read_without_scorer_prices_keeps_the_last_ones(self):
+        with tempfile.TemporaryDirectory() as out:
+            run(ScorerFeed(), out, at(8, 6, 39))
+            run(ScorerFeed(prices=[]), out, at(8, 12, 39))                    # nothing owed: over four days ahead
+            run(ScorerFeed(prices=[]), out, at(9, 6, 39))
+            entry = scorers_file(out)["fixtures"][0]
+            self.assertEqual((entry["captured_at"], len(entry["players"])), ("2026-12-08T06:39:00Z", 2))
+
+    def test_a_champions_league_match_is_not_in_the_file(self):
+        self.assertFalse(capture.board_league("UEFA Champions League"))
+        self.assertTrue(capture.board_league("Italy Serie A"))
+
+    def test_a_match_the_board_can_show_with_no_scorer_prices_on_file_is_read_again_within_the_day(self):
+        early = [taken(at(9, 6, 15), "early")]
+        self.assertIsNone(capture.slot_due(KICKOFF, early, at(9, 12), scorers_missing=True))        # read under six hours ago
+        self.assertIsNone(capture.slot_due(KICKOFF, early, at(9, 12, 30), scorers_missing=False))
+        self.assertEqual(capture.slot_due(KICKOFF, early, at(9, 12, 30), scorers_missing=True), "scorers")
+        self.assertIsNone(capture.slot_due(KICKOFF, [taken(at(8, 6, 15), "early")], at(8, 13), scorers_missing=True))   # over four days ahead: the daily save is enough
+        self.assertEqual(capture.slot_due(KICKOFF, [], at(9, 6, 15), scorers_missing=True), "early")  # an owed save comes first and fills the file itself
+        morning = [taken(at(12, 7, 40), "morning")]
+        self.assertIsNone(capture.slot_due(KICKOFF, morning, at(12, 13, 40), scorers_missing=True))  # never in the last ninety minutes
+
+    def test_the_extra_read_runs_once_and_stops_when_the_prices_are_on_file(self):
+        with tempfile.TemporaryDirectory() as out:
+            run(ScorerFeed(prices=[]), out, at(9, 6, 39))                     # the daily save: scorer prices not up yet
+            self.assertEqual(scorers_file(out)["fixtures"], [])
+            report = run(ScorerFeed(), out, at(9, 12, 54))
+            self.assertEqual(report["slots"], {"scorers": 1})
+            self.assertEqual(len(scorers_file(out)["fixtures"][0]["players"]), 2)
+            feed = ScorerFeed()
+            run(feed, out, at(9, 19, 9))
+            self.assertEqual(feed.asked, [])
 
 
 if __name__ == "__main__":

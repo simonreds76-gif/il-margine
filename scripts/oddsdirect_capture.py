@@ -16,6 +16,11 @@ Prints totals and market types only, never a key or a price.
 
 A second small file holds only the match and team count markets (corners, shots) of the latest save of each
 coming match, with no player prices, for the public models to read.
+
+A third small file holds only the latest anytime goalscorer price of each player of each coming top-five-league
+match, for the Fair Odds Lab board to show as Bet365: no first or last scorer, no other market and no history.
+A match the board can already show (four days ahead or nearer) with no scorer prices on file is read once more,
+no sooner than six hours after its last read, until they are up.
 """
 import argparse
 import gzip
@@ -33,8 +38,12 @@ BASE = "https://oddsdirect.dev/api"
 COMPETITIONS = {"England Premier League": "epl", "Spain La Liga": "la-liga", "Italy Serie A": "serie-a",
                 "Germany Bundesliga I": "bundesliga", "France Ligue 1": "ligue-1", "UEFA Champions League": "champions-league"}
 COUNT_KEYS = ("total_corners", "total_shots", "total_shots_on_target")
+BOARD_LEAGUES = ("epl", "la-liga", "serie-a", "bundesliga", "ligue-1")     # the leagues on the Fair Odds Lab board
+SCORER_KEY, SCORER_MARKET = "player_goals", "anytime goalscorer"
+SCORERS_AHEAD, SCORERS_EVERY = timedelta(days=4), timedelta(hours=6)
 URGENT = ("morning", "lineups")
-ORDER = ("morning", "lineups", "open", "early")
+ORDER = ("morning", "lineups", "open", "scorers", "early")
+HELD_BACK = ("early", "scorers")       # these wait when the budget kept for the last two days is reached
 DAYS_AHEAD = 7
 CLOSED = timedelta(minutes=30)         # the last half hour before kick-off: nothing is asked for and nothing is kept
 REFUSALS = (429, 403)
@@ -91,8 +100,19 @@ def sides(fixture):
     return "", ""
 
 
-def slot_due(kickoff, captures, now):
-    """Which save this match is owed now, or None: early (one a day), then open, morning and lineups."""
+def slot_due(kickoff, captures, now, scorers_missing=False):
+    """Which save this match is owed now, or None: early (one a day), then open, morning and lineups.
+
+    `scorers_missing`: a board match with no scorer prices on file. Where no other save is owed it is read again
+    ("scorers") once it is four days ahead or nearer, six hours or more after its last read."""
+    slot = _slot_due(kickoff, captures, now)
+    if slot or not scorers_missing or not timedelta(minutes=90) < kickoff - now <= SCORERS_AHEAD:
+        return slot
+    last = max((parse(item["at"]) for item in captures if parse(item["at"])), default=None)
+    return "scorers" if last is None or now - last >= SCORERS_EVERY else None
+
+
+def _slot_due(kickoff, captures, now):
     if now >= kickoff - CLOSED or kickoff - now > timedelta(days=DAYS_AHEAD):
         return None                      # closing prices are not collected, and nothing is read near kick-off
     done = {item["slot"] for item in captures}
@@ -134,9 +154,29 @@ def count_rows(rows):
     return [row for row in rows if isinstance(row, dict) and row.get("market_key") in COUNT_KEYS and not row.get("player")]
 
 
+def board_league(competition):
+    return COMPETITIONS.get(competition) in BOARD_LEAGUES
+
+
+def scorer_rows(rows):
+    """[{name, team, odds}]: the live anytime goalscorer price of every named player, and nothing else."""
+    found = []
+    for row in rows:
+        player = row.get("player") if isinstance(row, dict) else None
+        name = str((player.get("name") if isinstance(player, dict) else "") or "").strip()
+        odds = row.get("odds") if isinstance(row, dict) else None
+        if (not name or row.get("market_key") != SCORER_KEY or str(row.get("market") or "").strip().lower() != SCORER_MARKET
+                or row.get("suspended") or isinstance(odds, bool) or not isinstance(odds, (int, float)) or not odds > 1):
+            continue
+        found.append({"name": name, "team": row.get("team") if row.get("team") in ("home", "away") else "", "odds": odds})
+    return found
+
+
 def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000):
     now = clock()
     state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
+    scorers_path = out / "state" / "scorers.json"
+    scorers = {str(item["fixture_id"]): item for item in read_json(scorers_path, {"fixtures": []})["fixtures"]}
     state = read_json(state_path, {"competitions": {}, "lists": {}, "fixtures": {}})
     ledger = read_json(ledger_path, {"days": {}, "months": {}, "runs": []})
     counts = {str(item["fixture_id"]): item for item in read_json(counts_path, {"fixtures": []})["fixtures"]}
@@ -209,7 +249,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
     def save_due(slots):
         due = []
         for identity, fixture in state["fixtures"].items():
-            slot = slot_due(parse(fixture["kickoff"]), fixture["captures"], now)
+            slot = slot_due(parse(fixture["kickoff"]), fixture["captures"], now,
+                            scorers_missing=board_league(fixture.get("competition")) and identity not in scorers)
             if slot in slots:
                 due.append((ORDER.index(slot), fixture["kickoff"], identity, slot))
         for _, _, identity, slot in sorted(due):
@@ -218,7 +259,7 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
             if clock() >= closes:             # the queue was built when the run began; the clock is read again here
                 continue
             day_spent, month_spent = spent_day + report["requests"], spent_month + report["requests"]
-            if slot == "early" and day_spent < daily_budget and month_spent < monthly_budget and (
+            if slot in HELD_BACK and day_spent < daily_budget and month_spent < monthly_budget and (
                     day_spent >= EARLY_DAY_SHARE * daily_budget or month_spent >= EARLY_MONTH_SHARE * monthly_budget):
                 raise Stop("budget kept for the last two days")
             try:
@@ -239,6 +280,9 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
             write_gz(out / file, {"captured_at": stamp(taken), "slot": slot, "fixture": match, "source": "oddsdirect_bet365", "rows": rows})
             fixture["captures"].append({"at": stamp(taken), "slot": slot, "prices": len(rows), "keys": found, "file": str(file)})
             counts[identity] = {**match, "captured_at": stamp(taken), "slot": slot, "rows": count_rows(rows)}
+            players = scorer_rows(rows) if board_league(fixture["competition"]) else []
+            if players:                  # a read without scorer prices keeps the last ones
+                scorers[identity] = {**match, "captured_at": stamp(taken), "players": players}
             keys.update(found)
             report["saved"] += 1
             report["prices"] += len(rows)
@@ -275,6 +319,10 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
             write_json(counts_path, {"generated_at": stamp(clock()), "source": "oddsdirect_bet365", "bookmaker": "Bet365",
                                      "fixtures": sorted((item for item in counts.values() if item["kickoff"] > stamp(now - timedelta(hours=3))),
                                                         key=lambda item: (item["kickoff"], str(item["fixture_id"])))})
+            write_json(scorers_path, {"generated_at": stamp(clock()), "source": "oddsdirect_bet365", "bookmaker": "Bet365",
+                                      "market": "anytime_goalscorer",
+                                      "fixtures": sorted((item for item in scorers.values() if item["kickoff"] > stamp(now)),
+                                                         key=lambda item: (item["kickoff"], str(item["fixture_id"])))})
     report.update(spent_today=spent_day + report["requests"], spent_month=spent_month + report["requests"],
                   blocked_until=ledger.get("blocked_until"), market_keys=sorted(keys),
                   matches_known=sum(1 for fixture in state["fixtures"].values() if parse(fixture["kickoff"]) > now))
