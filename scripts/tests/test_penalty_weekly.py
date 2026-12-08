@@ -208,6 +208,13 @@ class SavedMatches(Base):
         scored=deepcopy(self.match);scored['shots'][0]['ev']='Goal'                  # a goal the score does not have
         self.assertEqual(self.audit(saved={'epl':[scored]}),(1,1,0,[],[]))
         self.assertEqual(self.sources,{'not_saved':1})
+    def test_added_minutes_are_checked_when_the_saved_match_has_them(self):
+        self.match['shots'][1]['add']=4                               # 90+4, as in the saved review
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
+        self.assertEqual(self.sources,{'saved':1})
+        self.match['shots'][1]['add']=2                               # 90+2: the two differ, the old report decides
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
+        self.assertEqual(self.sources,{'rechecked':1})
     def test_saved_matches_are_read_from_month_files(self):
         import pitchapi_store as STORE
         from penalty_weekly import saved_matches

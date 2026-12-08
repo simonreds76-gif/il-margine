@@ -4,8 +4,8 @@ Results and penalty events of a completed fixture are read from the saved PitchA
 scored or missed). The old match report is asked only for what those lack: a fixture not saved yet, one that
 cannot be told apart for sure, and any fixture where the saved match and the saved review differ, which is
 checked again before anything is reported. The calendar (which fixtures are finished, in play or still to
-come) stays on the old source: only finished matches are saved. The saved matches carry no added time, so
-that part of the minute is compared only when the old report is used.
+come) stays on the old source: only finished matches are saved. Added minutes are compared when the saved
+penalties carry them (saved from 8 Dec 2026, older matches looked up once by the export).
 """
 import argparse
 from collections import Counter
@@ -145,11 +145,11 @@ def saved_incidents(league, event, saved):
         names = {player['id']: player['name'] for player in match.get('players') or []}
         sides = {match['home']['id']: 'home', match['away']['id']: 'away'}
         incidents = Counter()
-        for shot in shots:
-            if shot.get('sit') != 'Penalty' or shot.get('own'):
-                continue
+        penalties = [shot for shot in shots if shot.get('sit') == 'Penalty' and not shot.get('own')]
+        timed = all('add' in shot for shot in penalties)      # saved with added minutes: compare them too
+        for shot in penalties:
             incidents[(sides[shot['team']], normalized(names[shot['p']]), int(shot['min']),
-                       'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
+                       *((int(shot['add']),) if timed else ()), 'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
         return incidents
     except (KeyError, TypeError, ValueError):
         return None
@@ -235,7 +235,9 @@ def reconcile(config, dates, known, read=read_feed, now=None, saved=None, source
     def report(pair):
         league,e=pair
         mine=saved_incidents(league,e,saved) if saved else None
-        if mine is not None and mine==without_added_time(expected[league,e['id']]):
+        wanted=expected[league,e['id']]
+        timed=any(len(key)==5 for key in mine or ())          # the saved penalties carry their added minutes
+        if mine is not None and mine==(wanted if timed else without_added_time(wanted)):
             used['saved']+=1
             return expected[league,e['id']]
         # Not saved yet, or the saved match and the saved review differ: the old match report decides.
