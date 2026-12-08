@@ -37,30 +37,37 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 187,
+      "current_quotes": 0,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 0,
-    "missing": [],
-    "requests": 0,
+    "missing": [
+      {
+        "id": "76195852",
+        "reason": "no_exact_fixture"
+      }
+    ],
+    "requests": 1,
     "rows": 0
   },
   "discovery_retries": 0,
-  "event_last_checked": {},
+  "event_last_checked": {
+    "76195852": "2026-12-08T09:54:18Z"
+  },
   "events_deferred_by_budget": 0,
-  "events_selected": 0,
-  "events_supported": 0,
+  "events_selected": 1,
+  "events_supported": 1,
   "events_with_lines": 0,
-  "generated_at": "2026-12-07T22:00:05Z",
+  "generated_at": "2026-12-08T09:54:18Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-07T22:00:05Z",
+  "last_publication_at": "2026-12-08T09:54:18Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -71,7 +78,7 @@
       "with_prices": 0
     },
     "la-liga": {
-      "selected": 0,
+      "selected": 1,
       "with_prices": 0
     },
     "ligue-1": {
@@ -91,19 +98,27 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-07T22:00:07.191055+00:00",
+    "received_at": "2026-12-08T09:54:20.813231+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "SOURCE_FAILED"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": false,
+  "publication_recovery": true,
   "request_budget": 4,
-  "requests_used": 1,
+  "requests_used": 2,
   "rows_added": 0,
   "rows_observed": 0,
-  "selected_events": [],
+  "selected_events": [
+    {
+      "away": "Athletic Bilbao",
+      "competition": "Spain - LaLiga",
+      "home": "Rayo Vallecano",
+      "id": 76195852,
+      "kickoff_at": "2026-12-09T19:00:00Z"
+    }
+  ],
   "status": "PARTIAL_CAPTURE_FAILURE",
   "three_way_events": 0
 }
