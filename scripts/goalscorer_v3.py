@@ -150,7 +150,7 @@ def load_season(path, league=""):
             starters = []
             for p in m["lineups"][side]["starters"]:
                 st = (stats.get(p["id"]) or {}).get("s") or {}
-                starters.append(dict(pid=p["id"], name=p.get("name", ""), role=role_of(p.get("pos")),
+                starters.append(dict(pid=p["id"], name=p.get("name", ""), role=role_of(p.get("pos")), pos=p.get("pos"),
                                      minutes=min(90, st.get("minutes_played") or 0), goals=st.get("goals") or 0,
                                      npxg=npx[p["id"]], shots=shots[p["id"]], npg=npg[p["id"]]))
             started = {p["pid"] for p in starters}
@@ -161,6 +161,7 @@ def load_season(path, league=""):
                     subs.append(dict(pid=p["id"], name=p.get("name", ""), minutes=min(90, st["minutes_played"]), goals=st.get("goals") or 0,
                                      npxg=npx[p["id"]], shots=shots[p["id"]]))
             teams[side] = dict(tid=tid, name=m[side]["name"], score=m[side]["score"], starters=starters, subs=subs,
+                               formation=m["lineups"][side].get("formation") or "",
                                og_for=og[tid], pen_goals=pen_goals[tid],
                                npxg=sum(npx[p["pid"]] for p in starters + subs))
         out.append(dict(id=m["id"], league=league, date=m["date"], home=teams["home"], away=teams["away"], pens=pens, goalmin=goalmin))
