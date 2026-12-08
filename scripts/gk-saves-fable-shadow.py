@@ -28,6 +28,7 @@ sys.path.insert(0, str(SCRIPTS))
 import gk_saves_fable as MODEL
 import shots_fable as SHOTS
 from football_fixture_identity import archive_index
+from goalkeeper_quote_integrity import current_quote_issue
 from goalkeeper_saves_live import normalize_person, person_match_score
 
 
@@ -57,6 +58,8 @@ V1_ONLY_NOTES = STARTER | {"history_lt_6", "effective_history_lt_6", "missing_re
                            "edge_below_5pct", "edge_below_8pct", "missing_priced_edge"}
 MIN_PRIOR_MATCHES = 6
 TRUE_CLOSE_MINUTES = 120
+SAME_READ_MINUTES = 5       # lines a bookmaker lists together are saved within moments of each other
+OVERDUE_DAYS = 3
 EXTRA_FIELDS = ("team_scope", "goalkeeper", "opponent", "venue", "event_id", "lineup_status", "contract_scope", "book_price_at_publication",
                 "closing_odds", "closing_captured_at_utc", "close_lag_minutes", "true_close", "published_to_close_clv",
                 "actual_saves", "started_goalkeeper", "settled_at")
@@ -74,6 +77,12 @@ def same_keeper(a, b) -> bool:
 def fresh_board(rows, config, now):
     """Fresh over prices for a named starting goalkeeper in a registered league. Returns (quotes, reasons left out)."""
     wanted, left_out = [], Counter()
+    read = lambda row: (str(row.get("event_id") or ""), (row.get("bookmaker") or "").strip())
+    latest_read = {}    # each bookmaker's newest read of each match, over the whole board
+    for row in rows:
+        captured = PUB.parse_dt(row.get("captured_at"))
+        if captured and (read(row) not in latest_read or captured > latest_read[read(row)]):
+            latest_read[read(row)] = captured
     for row in rows:
         if str(row.get("side") or "over").strip().lower() != "over":
             continue
@@ -81,7 +90,8 @@ def fresh_board(rows, config, now):
             left_out["league_not_registered"] += 1
         elif row.get("lineup_status") not in STARTER or not (row.get("goalkeeper") or "").strip() or row.get("venue") not in ("home", "away"):
             left_out["starter_not_identified"] += 1
-        elif {note for note in str(row.get("blockers") or "").split("|") if note} - V1_ONLY_NOTES:
+        elif {note for note in str(row.get("blockers") or "").split("|") if note} - V1_ONLY_NOTES or current_quote_issue(row):
+            # includes a price v1 keeps on its board but will not bet (an unverified Bet365 saves line)
             left_out["held_on_price_board"] += 1
         else:
             wanted.append(row)
@@ -92,6 +102,10 @@ def fresh_board(rows, config, now):
         line, odds = PUB.pf(row.get("line")), PUB.pf(row.get("odds_decimal"))
         if line is None or not odds or odds <= 1:
             left_out["unreadable_price"] += 1
+            continue
+        # The board keeps a line's last row after the bookmaker drops it: only that bookmaker's newest read of the match counts.
+        if (latest_read[read(row)] - PUB.parse_dt(row["captured_at"])).total_seconds() > SAME_READ_MINUTES * 60:
+            left_out["line_no_longer_offered"] += 1
             continue
         quotes.append({"league_slug": row["league"], "home_team": row["home_team"].strip(), "away_team": row["away_team"].strip(),
                        "kickoff": PUB.parse_dt(row["kickoff_at"]), "venue": row["venue"], "goalkeeper": row["goalkeeper"].strip(),
@@ -203,17 +217,32 @@ def follow_closing(ledger, price_rows, now):
             waiting[row["event_id"]].append([row, kickoff, None])
     if not waiting:
         return
+    contract_side = lambda quote: next((side for side in ("home", "away") if f":team_goalkeeper_{side}:" in str(quote.get("source") or "")), None)
+    quotes, named = defaultdict(list), defaultdict(set)
     for quote in price_rows:
-        for entry in waiting.get(str(quote.get("event_id") or ""), ()):
-            row, kickoff, last = entry
-            captured, line, odds = PUB.parse_dt(quote.get("captured_at")), PUB.pf(quote.get("line")), PUB.pf(quote.get("odds_decimal"))
-            if (not captured or captured >= kickoff or line != float(row["line"]) or not odds or odds <= 1
-                    or (quote.get("bookmaker") or "").strip() != row["bookmaker"] or str(quote.get("side") or "over").lower() != "over"):
-                continue
-            # A bookmaker pricing "the home goalkeeper" is followed by side; one naming the goalkeeper, by name.
-            team_side = next((side for side in ("home", "away") if f":team_goalkeeper_{side}:" in str(quote.get("source") or "")), None)
-            if (team_side == row["venue"] if team_side else same_keeper(quote.get("player"), row["goalkeeper"])) and (last is None or captured > last[0]):
-                entry[2] = (captured, odds)
+        event = str(quote.get("event_id") or "")
+        if event in waiting:
+            quotes[event].append(quote)
+            if not contract_side(quote):
+                named[event].add(str(quote.get("player") or ""))
+    for event, entries in waiting.items():
+        for entry in entries:
+            row, kickoff, _ = entry
+            # A bookmaker naming the goalkeeper is followed by name: the saved matcher first; the looser surname
+            # rule only when it points at one name in that match (the other keeper's first name can be this one's surname).
+            names = {name for name in named[event] if person_match_score(name, row["goalkeeper"]) > 0}
+            if not names:
+                loose = {name for name in named[event] if same_keeper(name, row["goalkeeper"])}
+                names = loose if len(loose) == 1 else set()
+            for quote in quotes[event]:
+                captured, line, odds = PUB.parse_dt(quote.get("captured_at")), PUB.pf(quote.get("line")), PUB.pf(quote.get("odds_decimal"))
+                if (not captured or captured >= kickoff or line != float(row["line"]) or not odds or odds <= 1
+                        or (quote.get("bookmaker") or "").strip() != row["bookmaker"] or str(quote.get("side") or "over").lower() != "over"):
+                    continue
+                # A bookmaker pricing "the home goalkeeper" is followed by side.
+                side = contract_side(quote)
+                if (side == row["venue"] if side else str(quote.get("player") or "") in names) and (entry[2] is None or captured > entry[2][0]):
+                    entry[2] = (captured, odds)
     for entries in waiting.values():
         for row, kickoff, last in entries:
             if last is None:
@@ -253,6 +282,12 @@ def settle(ledger, matches, forms, now):
         row.update(started_goalkeeper=keeper["name"], settled_at=PUB.fmt_dt(now))
         done += SETTLE.is_settled(row)
     return done
+
+
+def overdue(rows, now):
+    """Selections still open some days after kick-off: usually a postponed match, which is never settled by itself."""
+    late = lambda row: (PUB.parse_dt(row.get("kickoff_utc")) or now) + dt.timedelta(days=OVERDUE_DAYS) < now
+    return sum(not SETTLE.is_settled(row) and row.get("result") != "void" and late(row) for row in rows)
 
 
 def expected_goals(forms, matches, saved, now):
@@ -334,11 +369,14 @@ def main():
                    f"One 1u paper selection per goalkeeper per match: overs only, every line priced {limits['min_price']:.2f} to {limits['max_price']:.2f} "
                    f"at the highest price on the saves price board, best edge from 5%; void if the named goalkeeper does not start; real stake 0. "
                    f"Event data to {history_to}." + lines_note)
+    waiting = overdue(ledger, now)
+    if waiting:
+        explanation += f" {waiting} selection(s) still open {OVERDUE_DAYS} days after kick-off: the match is not in the event data (check for a postponement)."
     if left_out:
         explanation += " Left out: " + ", ".join(f"{name}={count}" for name, count in sorted(left_out.items())) + "."
     payload = dict(generated_at=PUB.fmt_dt(now), activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
                    model=config["model"], model_version=config["model_version"], count_gate="FROZEN 7 DEC 2026", market_gate="PAPER TRACKING",
-                   promotion_gate="PAPER ONLY", live_routing=False, prospective=summary(ledger), history_to=history_to,
+                   promotion_gate="PAPER ONLY", live_routing=False, prospective=dict(summary(ledger), overdue=waiting), history_to=history_to,
                    latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}), explanation=explanation))
     print(f"GK Saves Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(quotes)} fresh prices, "
           f"{keepers} goalkeepers priced; " + ", ".join(f"{name}={count}" for name, count in sorted(left_out.items())))

@@ -72,6 +72,20 @@ class Board(unittest.TestCase):
         self.assertEqual([(q["goalkeeper"], q["line"], q["odds"]) for q in quotes], [("Abe Away", 3.5, 1.9)])
         self.assertEqual((left_out["stale_price"], left_out["starter_not_identified"], left_out["outside_capture_window"], left_out["held_on_price_board"]), (1, 1, 1, 1))
 
+    def test_a_bet365_price_the_first_model_holds_as_unverified_is_not_read(self):
+        # v1 keeps such rows on its board but will not bet them (6 Nov 2026 line labels); neither does this tracker.
+        quotes, left_out = T.fresh_board([board("Abe Away", "away", 3.5, 2.8, book="Bet365"), board("Abe Away", "away", 3.5, 2.6)], CONFIG, NOW)
+        self.assertEqual(([q["bookmaker"] for q in quotes], left_out["held_on_price_board"]), (["Grosvenor"], 1))
+
+    def test_a_line_the_bookmaker_no_longer_lists_is_not_read(self):
+        # The board keeps a line's last row after the bookmaker drops it; only that bookmaker's latest read of the match counts.
+        rows = [board("Abe Away", "away", 3.5, 2.8, minutes_ago=20), board("Abe Away", "away", 4.5, 2.9, minutes_ago=140),
+                board("Hal Home", "home", 1.5, 2.1, minutes_ago=21), board("Abe Away", "away", 4.5, 2.7, minutes_ago=140, book="Sisal IT")]
+        quotes, left_out = T.fresh_board(rows, CONFIG, NOW)
+        self.assertEqual(sorted((q["bookmaker"], q["goalkeeper"], q["line"]) for q in quotes),
+                         [("Grosvenor", "Abe Away", 3.5), ("Grosvenor", "Hal Home", 1.5), ("Sisal IT", "Abe Away", 4.5)])
+        self.assertEqual(left_out["line_no_longer_offered"], 1)
+
     def test_a_league_outside_the_registered_five_is_left_out(self):
         quotes, left_out = T.fresh_board([dict(board("Abe Away", "away", 3.5, 1.9), league="eredivisie")], CONFIG, NOW)
         self.assertEqual((quotes, left_out["league_not_registered"]), ([], 1))
@@ -138,7 +152,7 @@ class Registering(unittest.TestCase):
 
     def test_a_keeper_already_registered_under_another_spelling_is_not_registered_twice(self):
         ledger, _ = T.register([], scored([board("Abe Away", "away", 3.5, 2.80)])[0], CONFIG, NOW)
-        again, newer = T.register(ledger, scored([board("A. Away", "away", 3.5, 2.90, book="Bet365")])[0], CONFIG, NOW + timedelta(minutes=30))
+        again, newer = T.register(ledger, scored([board("A. Away", "away", 3.5, 2.90, book="Sisal IT")])[0], CONFIG, NOW + timedelta(minutes=30))
         self.assertEqual((len(again), newer), (1, []))
 
     def test_a_different_keeper_named_later_for_the_same_club_is_a_new_selection(self):
@@ -173,10 +187,25 @@ class Following(unittest.TestCase):
         self.assertAlmostEqual(float(ledger[0]["published_to_close_clv"]), 2.80 / 2.20 - 1, places=5)
 
     def test_a_bookmaker_naming_the_keeper_is_followed_by_name(self):
-        ledger = self.bet(book="Bet365")
-        T.follow_closing(ledger, [history_price("Abe Away", 3.5, 2.50, 200, book="Bet365", source="bet365_display:reference"),
-                                  history_price("Hal Home", 3.5, 1.60, 20, book="Bet365", source="bet365_display:reference")], KICK + timedelta(hours=1))
+        ledger = self.bet(book="Bet365Test")
+        T.follow_closing(ledger, [history_price("Abe Away", 3.5, 2.50, 200, book="Bet365Test", source="display:reference"),
+                                  history_price("Hal Home", 3.5, 1.60, 20, book="Bet365Test", source="display:reference")], KICK + timedelta(hours=1))
         self.assertEqual((float(ledger[0]["closing_odds"]), ledger[0]["true_close"]), (2.50, "false"))
+
+    def test_the_other_keeper_is_not_followed_when_his_first_name_is_this_keeper_surname(self):
+        # Moritz Nicolas and Nicolas Kristof kept goal against each other on 5 Sep 2026.
+        ledger = T.register([], scored([board("Moritz Nicolas", "away", 3.5, 2.80, book="Bet365Test")])[0], CONFIG, NOW)[0]
+        named = lambda player, odds, minutes: history_price(player, 3.5, odds, minutes, book="Bet365Test", source="display:reference")
+        T.follow_closing(ledger, [named("Moritz Nicolas", 2.60, 40), named("Nicolas Kristof", 1.40, 10)], KICK + timedelta(hours=1))
+        self.assertEqual(float(ledger[0]["closing_odds"]), 2.60)
+        # a longer spelling is still followed when it is the only name in that match it can mean
+        ledger = T.register([], scored([board("Abe Away", "away", 3.5, 2.80, book="Bet365Test")])[0], CONFIG, NOW)[0]
+        T.follow_closing(ledger, [named("Abe Away Junior", 2.50, 30), named("Hal Home", 1.50, 10)], KICK + timedelta(hours=1))
+        self.assertEqual(float(ledger[0]["closing_odds"]), 2.50)
+        # two names in the match that it could mean: no closing price rather than a guess
+        ledger = T.register([], scored([board("Abe Away", "away", 3.5, 2.80, book="Bet365Test")])[0], CONFIG, NOW)[0]
+        T.follow_closing(ledger, [named("Abe Away Junior", 2.50, 30), named("Away Zed", 1.50, 10)], KICK + timedelta(hours=1))
+        self.assertFalse(ledger[0].get("closing_odds"))
 
     def test_nothing_is_followed_before_kick_off(self):
         ledger = self.bet()
@@ -227,6 +256,13 @@ class Record(unittest.TestCase):
         self.assertAlmostEqual(record["pnl_units"], 0.4)
         self.assertAlmostEqual(record["roi"], 0.2)
         self.assertEqual((record["true_close_count"], record["mean_clv"]), (1, 0.05))
+
+
+class Overdue(unittest.TestCase):
+    def test_a_bet_still_open_three_days_after_kick_off_is_counted_as_overdue(self):
+        rows = [{"result": "pending", "kickoff_utc": "2026-12-08T15:00:00Z"}, {"result": "pending", "kickoff_utc": "2026-12-11T15:00:00Z"},
+                {"result": "won", "kickoff_utc": "2026-12-01T15:00:00Z"}, {"result": "void", "kickoff_utc": "2026-12-01T15:00:00Z"}]
+        self.assertEqual(T.overdue(rows, NOW), 1)
 
 
 class Alerts(unittest.TestCase):
