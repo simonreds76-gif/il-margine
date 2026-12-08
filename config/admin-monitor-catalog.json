@@ -308,6 +308,20 @@
     "kind": "report"
   },
   {
+    "id": "gk-fable-record",
+    "label": "GK Saves Fable 5.2 · tracked selections",
+    "group": "Football models",
+    "file": "data/goalkeeper-saves/gk-saves-fable-shadow.csv",
+    "kind": "ledger"
+  },
+  {
+    "id": "gk-fable-candidates",
+    "label": "GK Saves Fable 5.2 · price scan",
+    "group": "Football models",
+    "file": "data/goalkeeper-saves/gk-saves-fable-candidates.csv",
+    "kind": "candidates"
+  },
+  {
     "id": "goalscorer-board",
     "label": "Goalscorer · signals, lineups and health",
     "group": "Football models",

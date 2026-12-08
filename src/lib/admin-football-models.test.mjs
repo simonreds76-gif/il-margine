@@ -1,18 +1,49 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { footballPaperModels, withoutRetired } from "./admin-football-models.ts";
+import { footballPaperModels, lineRoleSplit, withoutRetired } from "./admin-football-models.ts";
 import { monitorFamilies } from "./monitor-families.ts";
 import { monitorModels } from "./admin-monitor-display.ts";
 
 const catalog = JSON.parse(readFileSync(new URL("../../config/admin-monitor-catalog.json", import.meta.url), "utf8"));
 const row = (id, group = "Football research") => ({ id, name: id, group });
 
-test("the admin page lists the two Fable paper models with their own records", () => {
+test("the admin page lists the three Fable paper models with their own records", () => {
   assert.deepEqual(footballPaperModels.map(m => [m.id, m.name, m.status, m.ledger]), [
     ["team_shots_fable", "Shots Fable 5.2", "data/football-form/shots-fable-status.json", "data/football-form/shots-fable-shadow.csv"],
     ["corners_fable", "Corners Fable 5.2", "data/football-form/corners-fable-status.json", "data/football-form/corners-fable-shadow.csv"],
+    ["gk_fable", "GK Saves Fable 5.2", "data/goalkeeper-saves/gk-saves-fable-status.json", "data/goalkeeper-saves/gk-saves-fable-shadow.csv"],
   ]);
+});
+
+test("GK Saves Fable sits beside GK Saves v1 under Goalkeeper saves", () => {
+  const families = monitorFamilies([row("gk"), row("gk_fable"), row("team_shots_fable")]);
+  const ids = Object.fromEntries(families.map(f => [f.id, f.rows.map(r => r.id)]));
+  assert.deepEqual(ids.keepers, ["gk", "gk_fable"]);
+  assert.deepEqual(ids.shots, ["team_shots_fable"]);
+});
+
+test("the signals desk opens the GK Saves Fable record from the goalkeeper files", () => {
+  const model = monitorModels.find(m => m.id === "saves-fable");
+  assert.equal(model.name, "GK Saves Fable 5.2");
+  assert.deepEqual(model.views.map(v => v[0]), ["gk-fable-record", "gk-fable-candidates"]);
+  assert.deepEqual(model.views.map(([view]) => catalog.find(v => v.id === view)?.file),
+    ["data/goalkeeper-saves/gk-saves-fable-shadow.csv", "data/goalkeeper-saves/gk-saves-fable-candidates.csv"]);
+  assert.equal(monitorModels.find(m => m.id === "saves").views[0][0], "gk-record");   // GK Saves v1 keeps its own record
+});
+
+test("a card can show the record on main lines and on other lines", () => {
+  const role = (signals, settled, pnl_units, roi) => ({ signals, settled, pnl_units, roi });
+  assert.deepEqual(lineRoleSplit({ line_roles: { main: role(5, 4, 1.2, 0.3), other: role(2, 1, -1, -1) } }),
+    ["Main line: 5 selections, 4 settled, +1.20u, ROI +30.0%", "Other lines: 2 selections, 1 settled, -1.00u, ROI -100.0%"]);
+  assert.deepEqual(lineRoleSplit({ line_roles: { main: role(1, 0, 0, null), other: role(0, 0, 0, null) } }),
+    ["Main line: 1 selection, 0 settled", "Other lines: 0 selections, 0 settled"]);
+});
+
+test("no split is shown without one in the report or before any selection", () => {
+  assert.equal(lineRoleSplit({ signals: 3, settled: 1 }), null);                    // goalkeeper saves: overs only, no main line
+  assert.equal(lineRoleSplit({ line_roles: { main: { signals: 0 }, other: { signals: 0 } } }), null);
+  assert.equal(lineRoleSplit(null), null);
 });
 
 test("replaced football models come off the admin page", () => {

@@ -4,7 +4,7 @@ import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { propsBreakdowns, footballModel } from "@/lib/monitor-breakdowns";
 import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
 import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
-import { footballPaperModels, withoutRetired } from "@/lib/admin-football-models";
+import { footballPaperModels, lineRoleSplit, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
 
 /** Authenticated, read-only, compact hosted queries. Canonical football reader reused; no background refresh or model execution. */
@@ -54,6 +54,7 @@ export async function readAdminModels() {
     if (!statusRaw) return; // A model that has not run yet has no card; never invent a zero record.
     const status = parse(statusRaw);
     const fresh = footballModel(m.id, m.name, status.prospective, status.generated_at, ledger, m.note);
+    fresh.row.lines = lineRoleSplit(status.prospective);
     rows.push(fresh.row);
     histories[m.id] = fresh.history;
   });
