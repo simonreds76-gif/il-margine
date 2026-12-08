@@ -81,7 +81,7 @@ class Forecasts(unittest.TestCase):
         rows, _ = price(fx)
         row = next(r for r in rows if r["player_name"] == "H Player10")
         self.assertEqual(row["lineup_fingerprint"], BOARD.fingerprint(fx))
-        self.assertEqual((row["method"], row["allocation_status"], row["trust_tier"]), ("model", "confirmed_roster", "T1"))
+        self.assertEqual((row["method"], row["allocation_status"], row["trust_tier"]), ("model", "expected_roster", "T1"))   # no second source yet
         self.assertEqual((row["home_team"], row["away_team"], row["player_team"], row["match_date"]), ("Harbour Town FC", "Avon Town", "Harbour Town FC", "2026-12-12"))
         self.assertEqual(row["model_version"], B.MODEL_VERSION)
         self.assertEqual(row["input_through"], "2026-11-12")
@@ -90,6 +90,12 @@ class Forecasts(unittest.TestCase):
     def test_an_expected_eleven_is_marked_expected(self):
         rows, _ = price(fixture("predicted"))
         self.assertEqual({r["allocation_status"] for r in rows}, {"expected_roster"})
+
+    def test_a_confirmed_eleven_is_marked_confirmed_only_when_the_team_sheet_agrees(self):
+        status = lambda sheets: {r["allocation_status"] for r in B.forecast_many([("epl", fixture())], history(), LINES, NOW, None, sheets)[0][0]}
+        self.assertEqual(status(sheet()), {"confirmed_roster"})
+        self.assertEqual(status(None), {"expected_roster"})                                              # only our own source has it
+        self.assertEqual(status(sheet(home_names={9: "Somebody Else"}, home_ids={9: "p_other"})), {"expected_roster"})   # the two differ
 
     def test_the_usual_taker_carries_most_of_the_penalty_part(self):
         rows, _ = price(fixture())

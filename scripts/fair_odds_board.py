@@ -9,6 +9,8 @@ import unicodedata
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+from collections import Counter
+import lineup_cross_check as CHECK
 from goalscorer_penalty_utils import penalty_transfer_info, best_name_match
 
 from player_name_matching import fold_name_text
@@ -20,6 +22,7 @@ BOARD_MODEL_FILE = 'data/goalscorer/board-model.json'
 NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
 # Every bookmaker's latest real price, carried from run to run (see hold_quotes).
 HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
+SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
 
 def norm(value):
     value = fold_name_text(value)
@@ -77,6 +80,15 @@ def instant(value):
 
 def fixture_key(f):
     return (str(f.get('match_date',''))[:10],norm(f.get('home_team')),norm(f.get('away_team')))
+
+def fixture_id(league, f):
+    return f'{league}-{f.get("fotmob_match_id") or "-".join(fixture_key(f))}'
+
+def board_confirmed_ids(root=ROOT):
+    """Fixtures our own line-up source calls confirmed, whatever the second source says."""
+    return {fixture_id(league,f) for league in LEAGUES
+            for f in read_json(root/'data/goalscorer'/f"{'' if league=='serie-a' else league+'-'}confirmed-lineups.json").get('fixtures',[])
+            if f.get('lineup_type')=='standard'}
 
 def confirmed_signatures(path):
     return {fixture_key(f):fingerprint(f) for f in read_json(path).get('fixtures',[]) if f.get('lineup_type')=='standard'}
@@ -167,6 +179,8 @@ def build_board(root=ROOT, now=None):
                 norm(row.get('canonical_player_name') or row.get('player_name')))
     raw_quotes=latest_bookmaker_quotes(root,now)
     switched=(read_json(root/BOARD_MODEL_FILE) or {}).get('model')=='goalscorer_v3'
+    # A line-up reads "confirmed" only when our own source and PitchAPI's team sheet agree (lineup_cross_check.py).
+    sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE)); verdicts=Counter(); unmatched=0
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
         lineup_payload=read_json(root/'data/goalscorer'/f'{prefix}confirmed-lineups.json')
@@ -295,10 +309,13 @@ def build_board(root=ROOT, now=None):
                     substitutes=f.get(side+'_subs',[]),activePenaltyTaker=duty.get('active_taker') or None,
                     penaltyInheritedFrom=duty.get('inherited_from') if duty.get('penalty_transfer') else None,
                     lineupComplete=len(players)==11 and len({norm(p['name']) for p in players})==11))
-            fixtures.append(dict(id=f'{league}-{f.get("fotmob_match_id") or "-".join(fixture_key(f))}',league=league,competition=label,
+            sheet=CHECK.sheet_for(sheets,league,f); verdict=CHECK.compare(f,sheet); verdicts[verdict]+=1
+            if verdict==CHECK.DIFFERENT: unmatched+=CHECK.differing(f,sheet)
+            fixtures.append(dict(id=fixture_id(league,f),league=league,competition=label,
                 kickoffUtc=kickoff.isoformat(),date=kickoff.astimezone(ZoneInfo('Europe/London')).date().isoformat(),
-                lineupStatus='confirmed' if f.get('lineup_type')=='standard' else 'expected' if f.get('lineup_type')=='predicted' else 'pending',
+                lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if f.get('lineup_type') in ('standard','predicted') else 'pending',
                 lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams))
+    if fixtures: print(CHECK.summary(verdicts,unmatched))
     return dict(schemaVersion=1,generatedAt=now.isoformat(),referenceBookmaker='Bet365',
                 leaguesCovered=list(LEAGUES.values()),fixtures=sorted(fixtures,key=lambda f:f['kickoffUtc']))
 
@@ -308,6 +325,9 @@ def record_daily_board(payload, root=ROOT):
     These are unit-stake evaluation records, not recommendations or placed bets.
     They stay separate from the previous top-five selection policy.
     """
+    # Recorded as before, on our own source's confirmed line-up: the cross-check changes what the board shows,
+    # not which comparisons are recorded (a player who does not start is void at settlement).
+    official=board_confirmed_ids(root)
     for league in LEAGUES:
         path=root/'data/goalscorer'/f'fair-odds-daily-{league}.csv'
         rows=[]
@@ -316,7 +336,7 @@ def record_daily_board(payload, root=ROOT):
         seen={(r['date'],r['match'],r['team'],r['player']) for r in rows}
         added=0
         for f in payload['fixtures']:
-            if f['league']!=league or f['lineupStatus']!='confirmed': continue
+            if f['league']!=league or not (f['lineupStatus']=='confirmed' or f['id'] in official): continue
             for team in f['teams']:
                 if not team['lineupComplete']: continue
                 for p in team['players']:

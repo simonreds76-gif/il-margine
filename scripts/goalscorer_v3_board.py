@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_odds_board as BOARD
 import goalscorer_v3 as L
+import lineup_cross_check as CHECK
 import pitchapi_store as STORE
 import shots_fable as LINES
 from goalscorer_penalty_utils import HIERARCHY_SLOTS, best_name_match
@@ -145,14 +146,15 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
         sides[side] = dict(tid=tid, starters=starters, subs=[])
     match_id = "upcoming|" + "|".join([league, str(fixture["match_date"])[:10], home, away])
     return dict(id=match_id, league=league, date=str(fixture["match_date"])[:10], future=True, lines=(goals[0], goals[1]),
-                home=sides["home"], away=sides["away"], pens=[], goalmin=[]), ""
+                home=sides["home"], away=sides["away"], pens=[], goalmin=[], lineup_check=CHECK.compare(fixture, sheet or None)), ""
 
 
 def _rows(fixture, upcoming, priced, matches, now):
     """The engine's prices for one fixture as board forecast rows."""
     history = _played(matches)
     through = max((match["date"] for match in matches), default="")
-    status = "confirmed_roster" if fixture.get("lineup_type") == "standard" else "expected_roster"
+    # Confirmed only when our own line-up source and PitchAPI's team sheet agree (lineup_cross_check.py).
+    status = "confirmed_roster" if upcoming.get("lineup_check") == CHECK.AGREED else "expected_roster"
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     known = {player["pid"]: player["known"] for side in ("home", "away") for player in upcoming[side]["starters"]}
     named = {player["pid"] for side in ("home", "away") for player in upcoming[side]["starters"] if "pen_order" in player}
