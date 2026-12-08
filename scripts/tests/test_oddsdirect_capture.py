@@ -61,44 +61,46 @@ def run(feed, out, now, **limits):
 
 
 class Slots(unittest.TestCase):
-    def test_one_save_a_day_earlier_in_the_week_from_six_in_the_morning(self):
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(4, 12)))          # more than seven days ahead
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(8, 5, 30)))       # too early in the day
+    """Three saves a match: early in the week, the evening before, the morning of the match. One extra after line-ups."""
+
+    def test_one_early_save_when_player_prices_go_up_about_five_days_ahead(self):
+        self.assertIsNone(capture.slot_due(KICKOFF, [], at(7, 12)))           # more than five days ahead
+        self.assertIsNone(capture.slot_due(KICKOFF, [], at(8, 5, 30)))        # too early in the day
         self.assertEqual(capture.slot_due(KICKOFF, [], at(8, 6, 15)), "early")
-        self.assertIsNone(capture.slot_due(KICKOFF, [taken(at(8, 6, 15), "early")], at(8, 18)))
-        self.assertEqual(capture.slot_due(KICKOFF, [taken(at(8, 6, 15), "early")], at(9, 6, 15)), "early")
+        full = taken(at(8, 6, 15), "early", keys=("match_result", "player_shots"))
+        self.assertIsNone(capture.slot_due(KICKOFF, [full], at(8, 18)))
+        self.assertIsNone(capture.slot_due(KICKOFF, [full], at(9, 6, 15)))    # once is enough when the player prices were there
+        thin = taken(at(8, 6, 15), "early", keys=("match_result",))
+        self.assertIsNone(capture.slot_due(KICKOFF, [thin], at(8, 18)))
+        self.assertEqual(capture.slot_due(KICKOFF, [thin], at(9, 6, 15)), "early")   # not up yet: one more look the next day
 
-    def test_opening_save_from_the_evening_before_and_a_morning_one_only_if_the_count_markets_were_missing(self):
-        self.assertEqual(capture.slot_due(KICKOFF, [taken(at(11, 6, 10), "early")], at(11, 19, 39)), "open")
-        self.assertIsNone(capture.slot_due(KICKOFF, [taken(at(11, 19, 39), "open")], at(12, 9, 40)))
-        thin = taken(at(11, 19, 39), "open", keys=("match_result", "player_shots"))
-        self.assertIsNone(capture.slot_due(KICKOFF, [thin], at(12, 9, 10)))
-        self.assertEqual(capture.slot_due(KICKOFF, [thin], at(12, 9, 40)), "morning")
-        self.assertIsNone(capture.slot_due(KICKOFF, [thin, taken(at(12, 9, 40), "morning")], at(12, 11, 40)))
-        self.assertEqual(capture.slot_due(KICKOFF, [], at(12, 11, 40)), "open")   # the evening was missed: still owed
+    def test_one_save_the_evening_before_in_the_hours_a_model_scan_will_find_it_fresh(self):
+        early = [taken(at(8, 6, 15), "early", keys=("player_shots",))]
+        self.assertIsNone(capture.slot_due(KICKOFF, early, at(11, 16, 54)))
+        self.assertEqual(capture.slot_due(KICKOFF, early, at(11, 17, 9)), "open")
+        self.assertEqual(capture.slot_due(KICKOFF, early, at(11, 21, 54)), "open")
+        self.assertIsNone(capture.slot_due(KICKOFF, early, at(11, 22, 9)))    # the model scans stop for the night
+        self.assertIsNone(capture.slot_due(KICKOFF, early, at(12, 3, 9)))
+        self.assertIsNone(capture.slot_due(KICKOFF, early + [taken(at(11, 17, 9), "open")], at(11, 19, 39)))
 
-    def test_opening_saves_wait_for_the_hours_when_a_model_scan_will_still_find_them_fresh(self):
-        # The model scans run from about 09:54 to 21:54 UTC and take no price older than three hours.
-        self.assertEqual(capture.slot_due(KICKOFF, [], at(11, 21, 54)), "open")
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(11, 22, 9)))
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(12, 3, 9)))
-        self.assertIsNone(capture.slot_due(KICKOFF, [], at(12, 6, 39)))
-        self.assertEqual(capture.slot_due(KICKOFF, [], at(12, 6, 54)), "open")
-        night = datetime(2026, 12, 12, 2, 0, tzinfo=UTC)                          # a kick-off in the night still gets its last saves
-        self.assertEqual(capture.slot_due(night, [], night - timedelta(minutes=66)), "lineups")
-        self.assertEqual(capture.slot_due(night, [], night - timedelta(minutes=6)), "final")
+    def test_one_save_on_the_morning_of_the_match_whatever_was_saved_before(self):
+        done = [taken(at(11, 17, 9), "open")]
+        self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 7, 24)))
+        self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 7, 39)), "morning")
+        self.assertEqual(capture.slot_due(KICKOFF, [], at(12, 11, 40)), "morning")
+        self.assertIsNone(capture.slot_due(KICKOFF, done + [taken(at(12, 7, 39), "morning")], at(12, 11, 40)))
+        self.assertIsNone(capture.slot_due(KICKOFF, [], at(12, 13, 35)))      # inside 90 minutes the morning save is no longer owed
 
-    def test_line_ups_and_last_minutes_saves_and_nothing_once_the_match_is_about_to_start(self):
-        done = [taken(at(11, 19, 39), "open")]
-        self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 13, 35)))
+    def test_one_extra_after_line_ups_and_no_closing_save(self):
+        done = [taken(at(12, 7, 39), "morning")]
         self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 13, 54)), "lineups")
-        done.append(taken(at(12, 13, 54), "lineups"))
-        self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 14, 9)))
-        self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 14, 24)))
-        self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 14, 54)), "final")
-        self.assertIsNone(capture.slot_due(KICKOFF, done + [taken(at(12, 14, 54), "final")], at(12, 14, 56)))
-        self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 14, 59)))    # inside two minutes: could be in play
+        self.assertEqual(capture.slot_due(KICKOFF, done, at(12, 14, 24)), "lineups")
+        self.assertIsNone(capture.slot_due(KICKOFF, done + [taken(at(12, 13, 54), "lineups")], at(12, 14, 9)))
+        for minute in (39, 54, 59):                                           # the last half hour: closing prices are not collected
+            self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 14, minute)))
         self.assertIsNone(capture.slot_due(KICKOFF, done, at(12, 15, 9)))
+        night = datetime(2026, 12, 12, 2, 0, tzinfo=UTC)
+        self.assertEqual(capture.slot_due(night, [], night - timedelta(minutes=66)), "lineups")
 
 
 class Run(unittest.TestCase):
@@ -180,16 +182,27 @@ class Run(unittest.TestCase):
             report = run(Feed(), out, at(9, 6, 39), daily_budget=50, monthly_budget=4)
             self.assertEqual((report["stopped"], report["requests"]), ("monthly budget", 1))
 
-    def test_line_ups_and_last_minutes_come_before_everything_else(self):
+    def test_the_match_day_morning_save_comes_first(self):
         with tempfile.TemporaryDirectory() as out:
             fixtures = [{"fixture_id": 501, "name": "Fulham v Brentford", "kickoff": "2026-12-12T15:00:00Z", "status": "scheduled"},
-                        {"fixture_id": 504, "name": "Leeds v Everton", "kickoff": "2026-12-13T14:00:00Z", "status": "unknown"}]
-            run(Feed(fixtures=fixtures), out, at(11, 19, 39))                # the first its opening save, the second its daily one
+                        {"fixture_id": 504, "name": "Leeds v Everton", "kickoff": "2026-12-12T09:15:00Z", "status": "unknown"}]
+            self.assertEqual(run(Feed(fixtures=fixtures), out, at(11, 19, 39))["slots"], {"open": 2})
             feed = Feed(fixtures=fixtures)
-            report = run(feed, out, at(12, 13, 54), max_requests=2)
+            report = run(feed, out, at(12, 8, 9), max_requests=2)            # 501 owes its morning save, 504 its line-ups extra
             self.assertEqual([path for path, _ in feed.asked], ["/football/fixtures/501/odds"] * 2)
-            self.assertEqual(report["slots"], {"lineups": 1})
-            self.assertEqual(report["stopped"], "cap")                       # the other match's daily save waits for a later run
+            self.assertEqual(report["slots"], {"morning": 1})
+            self.assertEqual(report["stopped"], "cap")
+
+    def test_an_answer_that_was_started_is_finished_even_when_the_allowance_runs_low(self):
+        with tempfile.TemporaryDirectory() as out:
+            run(Feed(), out, at(11, 16, 39))
+            report = run(Feed(left=1), out, at(11, 17, 9))                   # the first page leaves 0; the second page is still read
+            self.assertEqual((report["requests"], report["saved"], report["allowance_left"]), (2, 1, -1))
+
+    def test_early_saves_are_not_held_back_by_default(self):
+        with tempfile.TemporaryDirectory() as out:
+            report = run(Feed(left=14), out, at(8, 6, 39))                   # the lists leave 12 of the allowance
+            self.assertEqual((report["saved"], report["slots"]), (1, {"early": 1}))
 
     def test_daily_saves_leave_part_of_the_allowance_for_match_day_saves(self):
         with tempfile.TemporaryDirectory() as out:
