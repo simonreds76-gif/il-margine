@@ -14,3 +14,7 @@ export function emptyBoardMessage({ totalFixtures, search, xiOnly, league }: {
   if (totalFixtures === 0 && league === "all") return NO_LEAGUE_MATCHES_MESSAGE;
   return "No fixtures in this selection.";
 }
+
+export const BETWEEN_ROUNDS_TEXT =
+  `Fair Odds Lab prices anytime goalscorers in the ${LAB_LEAGUES.slice(0, -1).join(", ")} and ${LAB_LEAGUES[LAB_LEAGUES.length - 1]}. ` +
+  "The board opens again with the next round's line-ups and UK prices.";

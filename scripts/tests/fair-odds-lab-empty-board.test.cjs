@@ -22,3 +22,11 @@ test('filters that hide fixtures keep their own wording', () => {
   assert.equal(emptyBoardMessage({ totalFixtures: 4, search: '', xiOnly: true, league: 'all' }), 'No line-ups are in for this selection yet.');
   assert.equal(emptyBoardMessage({ totalFixtures: 4, search: '', xiOnly: false, league: 'epl' }), 'No fixtures in this selection.');
 });
+
+test('between-rounds card text names the five leagues and stays short', () => {
+  const text = mod.exports.BETWEEN_ROUNDS_TEXT;
+  assert.equal(typeof text, 'string');
+  for (const league of ['Premier League', 'Serie A', 'La Liga', 'Bundesliga', 'Ligue 1']) assert.ok(text.includes(league), league);
+  assert.ok(text.length < 200, 'one short paragraph');
+  assert.doesNotMatch(text, /—/);
+});
