@@ -132,10 +132,68 @@ class Forecasts(unittest.TestCase):
         fx["home_players"] = fx["home_players"][:10]
         self.assertEqual(price(fx), ([], "incomplete_lineup"))
 
-    def test_an_unknown_club_is_not_priced(self):
-        fx = fixture()
+    def test_an_unknown_club_with_an_unknown_eleven_is_not_priced(self):
+        fx = fixture(home_names=[f"Stranger Number{i}" for i in range(11)])
         fx["home_team"] = "Somewhere Else"
         self.assertEqual(price(fx), ([], "club_not_recognised"))
+
+    def test_a_club_spelt_unlike_our_match_data_is_found_by_its_eleven(self):
+        fx = fixture()
+        fx["home_team"] = "Somewhere Else"                       # the name fits no club, the eleven is Harbour Town's
+        rows, reason = price(fx)
+        self.assertEqual((len(rows), reason), (20, ""))
+        self.assertEqual({r["player_team"] for r in rows}, {"Somewhere Else", "Avon Town"})
+        self.assertFalse(next(r for r in rows if r["player_name"] == "H Player10")["limited_data"])
+
+    def test_an_eleven_that_fits_the_opponent_is_not_taken_for_the_unknown_club(self):
+        fx = fixture(home_names=[f"A Player{i}" for i in range(11)])
+        fx["home_team"] = "Somewhere Else"
+        self.assertEqual(price(fx), ([], "club_not_recognised"))
+
+    def test_a_league_with_no_match_data_is_its_own_reason(self):
+        elsewhere = [dict(match, league="serie-a") for match in history()]
+        self.assertEqual(price(fixture(), matches=elsewhere), ([], "no_league_history"))
+
+
+class Freshness(unittest.TestCase):
+    """Each price says how far its club's match data goes and when the club last played, so the page can tell
+    a current price from one made without the latest match."""
+
+    def rows(self, last_played):
+        rows, _ = B.forecast_many([("epl", fixture())], history(), LINES, NOW, None, None, last_played)
+        return {r["player_name"]: r for r in rows[0]}
+
+    def test_data_that_holds_the_clubs_last_match_is_current(self):
+        row = self.rows({("epl", "H"): "2026-11-12", ("epl", "A"): "2026-11-12"})["H Player10"]
+        self.assertEqual((row["input_through"], row["latest_club_match"], row["history_checked_at"]), ("2026-11-12", "2026-11-12", "2026-12-12T10:00:00Z"))
+
+    def test_a_match_played_since_shows_as_newer_than_the_data(self):
+        rows = self.rows({("epl", "H"): "2026-11-12", ("epl", "A"): "2026-12-09"})
+        self.assertEqual((rows["A Player10"]["input_through"], rows["A Player10"]["latest_club_match"]), ("2026-11-12", "2026-12-09"))
+        self.assertEqual(rows["H Player10"]["latest_club_match"], "2026-11-12")      # the other club is not held back by it
+
+    def test_the_same_match_dated_a_day_apart_by_the_two_sources_is_not_a_missing_match(self):
+        self.assertEqual(self.rows({("epl", "H"): "2026-11-13"})["H Player10"]["latest_club_match"], "2026-11-12")
+
+    def test_a_club_whose_last_match_is_unknown_is_left_unverified(self):
+        row = self.rows({})["H Player10"]
+        self.assertEqual((row["input_through"], row["latest_club_match"]), ("2026-11-12", None))
+
+    def test_the_through_date_is_the_clubs_own_last_match_not_the_newest_match_anywhere(self):
+        matches = history() + [played("late", "2026-11-30", home="X", away="Y")]
+        rows, _ = B.forecast_many([("epl", fixture())], matches, LINES, NOW, None, None, {})
+        self.assertEqual({r["input_through"] for r in rows[0]}, {"2026-11-12"})
+
+    def test_last_played_comes_from_the_scans_fixture_list(self):
+        names = {"epl": {"H": "Harbour Town", "A": "Avon Town"}}
+        row = lambda event, kickoff, captured, home="Harbour Town FC", away="Avon Town": dict(
+            event_id=event, kickoff_at=kickoff, captured_at=captured, competition="Premier League", home_team=home, away_team=away, market="MATCH_ODDS")
+        rows = [row("1", "2026-12-05T15:00:00Z", "2026-12-04T10:00:00Z"),
+                row("2", "2026-12-09T19:45:00Z", "2026-12-08T10:00:00Z", home="Avon Town", away="Other Club"),
+                row("2", "2026-12-16T19:45:00Z", "2026-12-09T12:00:00Z", home="Avon Town", away="Other Club"),     # moved: the later listing counts
+                row("3", "2026-12-12T08:30:00Z", "2026-12-11T10:00:00Z"),                                           # kicked off under two and a half hours ago
+                dict(row("4", "2026-12-11T15:00:00Z", "2026-12-10T10:00:00Z"), competition="FA Cup")]
+        self.assertEqual(B.last_played(rows, names, NOW), {("epl", "H"): "2026-12-05", ("epl", "A"): "2026-12-05"})
 
     def test_same_price_as_the_engine_gives_for_that_eleven(self):
         rows, _ = price(fixture())
@@ -199,7 +257,7 @@ class Board(unittest.TestCase):
         rows, _ = price(fx)
         return [dict(row, probability=0.5, model_version="old_model") for row in rows]
 
-    def build(self, fx, old=None, new=None, switched=False):
+    def build(self, fx, old=None, new=None, switched=False, unpriced=None, quotes=None):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             league = root / "data/goalscorer/epl"
@@ -208,7 +266,9 @@ class Board(unittest.TestCase):
             if old is not None:
                 (league / "fair-odds-player-forecasts.json").write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": old}))
             if new is not None:
-                (league / B.PREVIEW_FILE).write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": new}))
+                (league / B.PREVIEW_FILE).write_text(json.dumps({"generated_at": "2026-12-12T10:00:00Z", "players": new, "unpriced": unpriced or []}))
+            if quotes:
+                (root / "data/goalscorer/bet365-latest-quotes.json").write_text(json.dumps({"quotes": quotes}))
             if switched:
                 (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
             board = BOARD.build_board(root, NOW)
@@ -238,10 +298,49 @@ class Board(unittest.TestCase):
         players = self.build(fx, old=self.old_rows(fx), new=new, switched=False)
         self.assertEqual({p["modelVersion"] for p in players.values() if p["modelProbability"]}, {"old_model"})
 
-    def test_a_fixture_the_new_model_has_not_priced_keeps_the_old_price(self):
+    def test_a_fixture_the_new_model_has_not_priced_shows_no_old_price(self):
         fx = fixture()
-        players = self.build(fx, old=self.old_rows(fx), new=[], switched=True)
-        self.assertEqual(players["H Player10"]["modelVersion"], "old_model")
+        quote = dict(match_date="2026-12-12", home_team=fx["home_team"], away_team=fx["away_team"], player_team=fx["home_team"], player_name="H Player10",
+                     bookmaker="Bet365", odds_decimal=2.5, captured_at="2026-12-12T09:30:00Z")
+        missing = [dict(match_date="2026-12-12", home_team=fx["home_team"], away_team=fx["away_team"], reason="no_match_odds_yet")]
+        players = self.build(fx, old=self.old_rows(fx), new=[], switched=True, unpriced=missing, quotes=[quote])
+        striker = players["H Player10"]
+        self.assertEqual((striker["modelProbability"], striker["fairOdds"], striker["modelVersion"]), (None, None, None))
+        self.assertEqual((striker["pricingStatus"], striker["pricingReason"]), ("awaiting_model", "Model price not available: no match odds for this fixture yet."))
+        self.assertEqual((striker["bookmakerOdds"], len(striker["atgPrices"])), (2.5, 1))      # the line-up and the bookmaker prices are still shown
+        self.assertEqual(len(players), 22)
+
+    def test_with_no_reason_on_file_the_missing_price_is_still_marked_not_available(self):
+        fx = fixture()
+        players = self.build(fx, old=self.old_rows(fx), new=None, switched=True)
+        self.assertEqual((players["H Player10"]["modelProbability"], players["H Player10"]["pricingReason"]), (None, "Model price not available for this line-up yet."))
+
+    def test_the_board_carries_how_current_the_models_match_data_is(self):
+        fx = fixture()
+        new, _ = B.forecast_many([("epl", fx)], history(), LINES, NOW, None, None, {("epl", "H"): "2026-11-12"})
+        striker = self.build(fx, new=new[0], switched=True)["H Player10"]
+        self.assertEqual((striker["inputThrough"], striker["latestClubMatch"], striker["historyCheckedAt"]), ("2026-11-12", "2026-11-12", "2026-12-12T10:00:00Z"))
+
+    def test_the_totals_say_why_fixtures_have_no_model_price(self):
+        fx = fixture()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "data/goalscorer/epl").mkdir(parents=True)
+            (root / "data/goalscorer/epl-confirmed-lineups.json").write_text(json.dumps({"fixtures": [fx]}))
+            (root / "data/goalscorer/epl" / B.PREVIEW_FILE).write_text(json.dumps({"players": [], "unpriced": [
+                dict(match_date="2026-12-12", home_team=fx["home_team"], away_team=fx["away_team"], reason="club_not_recognised")]}))
+            (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
+            totals = BOARD.model_totals(BOARD.build_board(root, NOW))
+        self.assertEqual(totals, dict(fixtures=1, fixtures_priced=0, players_priced=0, players_on_limited_history=0, players_without_history=0,
+                                      old_model_rows=0, not_priced={"club not matched": 1}))
+
+    def test_a_board_on_the_new_model_adds_nothing_to_the_old_models_daily_record(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "data/goalscorer").mkdir(parents=True)
+            self.assertTrue(BOARD.records_daily_comparisons(root))
+            (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
+            self.assertFalse(BOARD.records_daily_comparisons(root))
 
     def test_a_fixture_priced_by_the_new_model_never_mixes_in_old_prices(self):
         fx = fixture()
@@ -250,6 +349,70 @@ class Board(unittest.TestCase):
         players = self.build(fx, old=self.old_rows(fx), new=new, switched=True)
         self.assertIsNone(players["H Player10"]["modelProbability"])
         self.assertEqual(players["H Player9"]["modelVersion"], B.MODEL_VERSION)
+
+
+def pending(fx):
+    """The same fixture before any line-up is out."""
+    return dict(fx, lineup_type="pending", home_players=[], away_players=[], home_starters=[], away_starters=[])
+
+
+class Projected(unittest.TestCase):
+    """Before the team sheets are out, each club is priced on the eleven it started in its last league match."""
+
+    def test_a_club_with_no_line_up_yet_takes_its_last_league_eleven(self):
+        matches = history()
+        matches[-1]["home"]["starters"][10] = dict(matches[-1]["home"]["starters"][10], pid="H99", name="Late Striker")
+        fx, sources = B.project([("epl", pending(fixture()))], matches)[0]
+        self.assertEqual(fx["home_players"][0], "H Player0")
+        self.assertEqual(fx["home_players"][10], "Late Striker")
+        self.assertEqual((fx["home_starters"][0]["role_group"], fx["home_starters"][10]["role_group"]), ("GK", "FWD"))
+        self.assertEqual((fx["lineup_type"], sources), ("predicted", {"home": "last_league_eleven", "away": "last_league_eleven"}))
+
+    def test_a_published_line_up_is_never_replaced(self):
+        fx = fixture()
+        self.assertEqual(B.project([("epl", fx)], history())[0], (fx, {}))
+
+    def test_a_club_we_cannot_find_is_left_as_it_is(self):
+        fx = dict(pending(fixture()), home_team="Somewhere Else")
+        self.assertNotIn("home", B.project([("epl", fx)], history())[0][1])
+
+    def test_only_matches_before_the_fixture_count(self):
+        matches = history() + [played("after", "2026-12-20")]
+        matches[-1]["home"]["starters"][10] = dict(matches[-1]["home"]["starters"][10], name="From The Future")
+        fx, _ = B.project([("epl", pending(fixture()))], matches)[0]
+        self.assertNotIn("From The Future", fx["home_players"])
+
+    def test_the_projected_fixture_is_priced_and_shown_as_expected_on_the_board(self):
+        fx = pending(fixture())
+        projected, sources = B.project([("epl", fx)], history())[0]
+        rows, reason = price(projected)
+        self.assertEqual((len(rows), reason, {r["allocation_status"] for r in rows}), (20, "", {"expected_roster"}))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "data/goalscorer/epl").mkdir(parents=True)
+            (root / "data/goalscorer/epl-confirmed-lineups.json").write_text(json.dumps({"fixtures": [fx]}))
+            (root / "data/goalscorer/epl" / B.PREVIEW_FILE).write_text(json.dumps({"players": rows, "projected": [B.projection_entry(projected, sources)]}))
+            (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
+            board = BOARD.build_board(root, NOW)
+        match = board["fixtures"][0]
+        self.assertEqual((match["lineupStatus"], match["lineupSource"], match["modelNotPriced"]), ("expected", "last_league_eleven", None))
+        striker = next(p for t in match["teams"] for p in t["players"] if p["name"] == "H Player10")
+        self.assertEqual(striker["modelVersion"], B.MODEL_VERSION)
+        self.assertEqual(sum(len(t["players"]) for t in match["teams"]), 22)
+
+    def test_once_the_real_line_up_is_out_the_projection_is_ignored(self):
+        fx = fixture("predicted", home_names=[f"H Player{i}" for i in range(10)] + ["Brand New Striker"])
+        projected, sources = B.project([("epl", pending(fx))], history())[0]
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "data/goalscorer/epl").mkdir(parents=True)
+            (root / "data/goalscorer/epl-confirmed-lineups.json").write_text(json.dumps({"fixtures": [fx]}))
+            (root / "data/goalscorer/epl" / B.PREVIEW_FILE).write_text(json.dumps({"players": price(projected)[0], "projected": [B.projection_entry(projected, sources)]}))
+            (root / "data/goalscorer/board-model.json").write_text(json.dumps({"model": "goalscorer_v3"}))
+            match = BOARD.build_board(root, NOW)["fixtures"][0]
+        self.assertIsNone(match["lineupSource"])
+        self.assertIn("Brand New Striker", [p["name"] for p in match["teams"][0]["players"]])
+        self.assertIsNone(next(p for p in match["teams"][0]["players"] if p["name"] == "H Player9")["modelProbability"])   # the projected XI's price is not reused for the real one
 
 
 if __name__ == "__main__":

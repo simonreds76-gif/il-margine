@@ -19,7 +19,7 @@ spec.loader.exec_module(LIVE)
 
 
 class RosterIntegrationTests(unittest.TestCase):
-    def run_model(self, selected, *, missing=False, predicted=False, duplicate=False, reserve_role=None, new_starter=False, starter_role='FW'):
+    def run_model(self, selected, *, missing=False, predicted=False, duplicate=False, reserve_role=None, new_starter=False, starter_role='FW', new_model_board=False):
         names = ['Alden', 'Barton', 'Corbett', 'Dawson', 'Elwood', 'Fenton', 'Granger',
                  'Hawthorne', 'Irvine', 'Jarvis', 'Kendall', 'Linton']
         players = {side:[side+' '+name for name in names] for side in ('Home', 'Away')}
@@ -62,10 +62,20 @@ class RosterIntegrationTests(unittest.TestCase):
                   '--penalty-hierarchy',str(folder/'empty.json'),
                   '--penalty-baseline-evidence',str(folder/'empty.json'),
                   '--penalty-baseline-overrides',str(folder/'empty.json')]
-            with patch.object(sys,'argv',argv),patch.object(LIVE,'write_outputs') as write,contextlib.redirect_stdout(io.StringIO()):
+            # These tests read the previous model's board forecasts, which are only written while the board is not
+            # on the new model; the repository's own switch must not decide what is under test.
+            with patch.object(sys,'argv',argv),patch.object(LIVE,'write_outputs') as write,contextlib.redirect_stdout(io.StringIO()), \
+                    patch('fair_odds_board.board_uses_new_model',return_value=new_model_board):
                 LIVE.main()
+            if new_model_board:
+                self.last_forecasts=None if not (folder/'output/fair-odds-player-forecasts.json').exists() else 'written'
+                return write.call_args.args[0]
             self.last_forecasts=json.loads((folder/'output/fair-odds-player-forecasts.json').read_text())['players']
             return write.call_args.args[0]
+
+    def test_a_board_on_the_new_model_no_longer_gets_the_previous_models_forecast_file(self):
+        self.run_model([10], new_model_board=True)
+        self.assertIsNone(self.last_forecasts)
 
     def test_removing_quotes_cannot_inflate_probability_or_emit_unquoted_players(self):
         full=self.run_model(range(1,12))

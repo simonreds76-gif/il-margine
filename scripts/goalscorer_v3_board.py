@@ -28,8 +28,11 @@ MODEL_VERSION = "goalscorer_v3_board_20261207"
 LEAGUES = ("epl", "serie-a", "la-liga", "bundesliga", "ligue-1")
 PREVIEW_FILE = "fair-odds-player-forecasts-v3.json"
 SHEETS_FILE = "data/goalscorer/pitchapi-upcoming-lineups.json"   # written by pitchapi_upcoming_lineups.py
-BASE_ROLE = {"DEF": "CB", "MID": "CM", "FWD": "ST"}     # a starter with no history takes the base role of his line
+BASE_ROLE = {"DEF": "CB", "MID": "CM", "FWD": "ST"}
+LINE_OF = {"GK": "GK", "CB": "DEF", "FB": "DEF", "DM": "MID", "CM": "MID", "WM": "MID", "AM": "MID", "W": "FWD", "ST": "FWD"}     # a starter with no history takes the base role of his line
 LIMITED_MINUTES = 450                                    # under five full matches of history: shown, no value gap
+ELEVEN_FITS = 6                                          # starters a club's squad must hold to be taken for a club its name did not find
+PLAYED_AFTER = dt.timedelta(hours=2, minutes=30)         # a match is over, and due in the match data, this long after kick-off
 
 
 def usual_roles(matches, day, half=120):
@@ -65,6 +68,78 @@ def find_player(name, squad):
     return hits[0] if len(hits) == 1 else None
 
 
+def club_by_eleven(names, squads, taken=None):
+    """The one club whose squad holds most of this eleven, for a club name our match data spells unlike the line-up file."""
+    found = sorted(((sum(find_player(name, squad) is not None for name in names), tid) for tid, squad in squads.items() if tid != taken), reverse=True)
+    if found and found[0][0] >= ELEVEN_FITS and (len(found) == 1 or found[1][0] < ELEVEN_FITS):
+        return found[0][1]
+    return None
+
+
+def project(fixtures, matches):
+    """[(fixture, {side: source})] for [(league, fixture)]: a side whose line-up is not out takes the eleven its club
+    started in its last league match before the fixture, goalkeeper first. A published side is never replaced."""
+    out = []
+    for league, fixture in fixtures:
+        missing = [side for side in ("home", "away") if len(fixture.get(side + "_players") or []) != 11]
+        own = [m for m in matches if m.get("league") == league and m["date"] < str(fixture.get("match_date"))[:10]]
+        names = {m[side]["tid"]: m[side]["name"] for m in own for side in ("home", "away")}
+        filled, sources = dict(fixture), {}
+        for side in missing:
+            tid = LINES.team_id(fixture.get(side + "_team", ""), names)
+            last = max((m for m in own if tid in (m["home"]["tid"], m["away"]["tid"])), key=lambda m: (m["date"], m["id"]), default=None)
+            if not tid or not last:
+                continue
+            eleven = last["home" if last["home"]["tid"] == tid else "away"]["starters"]
+            eleven = sorted(eleven, key=lambda p: p["role"] != "GK")
+            if len(eleven) != 11:
+                continue
+            filled[side + "_players"] = [p["name"] for p in eleven]
+            filled[side + "_starters"] = [dict(name=p["name"], role_group=LINE_OF.get(p["role"], "MID")) for p in eleven]
+            sources[side] = "last_league_eleven"
+        if not sources:
+            out.append((fixture, {}))
+            continue
+        if len(sources) == len(missing):
+            filled["lineup_type"] = fixture.get("lineup_type") if len(missing) < 2 and fixture.get("lineup_type") != "pending" else "predicted"
+        out.append((filled, sources))
+    return out
+
+
+def projection_entry(fixture, sources):
+    """What the board needs to show a projected eleven: the fixture, both sides' names and lines, and where they came from."""
+    keys = ("match_date", "kickoff_utc", "home_team", "away_team", "lineup_type", "home_players", "away_players", "home_starters", "away_starters")
+    return dict({key: fixture.get(key) for key in keys}, lineup_source=sources)
+
+
+def last_played(rows, names_by_league, now):
+    """{(league, club id): the date of the club's last finished league match} from the scans' saved price rows.
+
+    Those rows list every league fixture with its kick-off, whether or not our match data has it yet. A fixture
+    moved to another day is read from its latest listing."""
+    listed = {}
+    for row in rows:
+        league = LINES.COMPETITIONS.get(row.get("competition"))
+        captured, kickoff = LINES._moment(row.get("captured_at")), LINES._moment(row.get("kickoff_at"))
+        if not league or not captured or not kickoff:
+            continue
+        key = (league, row.get("event_id") or (row.get("home_team"), row.get("away_team"), str(row.get("match_date"))[:10]))
+        if key not in listed or captured > listed[key][0]:
+            listed[key] = (captured, kickoff, row.get("home_team"), row.get("away_team"))
+    out, ids = {}, {}
+    for (league, _), (_, kickoff, home, away) in listed.items():
+        if kickoff + PLAYED_AFTER > now:
+            continue
+        day = kickoff.date().isoformat()
+        for name in (home, away):
+            if (league, name) not in ids:
+                ids[(league, name)] = LINES.team_id(name or "", names_by_league.get(league, {}))
+            tid = ids[(league, name)]
+            if tid and day > out.get((league, tid), ""):
+                out[(league, tid)] = day
+    return out
+
+
 def _played(matches):
     """{player: [appearances, minutes]} over starts and substitute appearances."""
     out = defaultdict(lambda: [0, 0.0])
@@ -97,15 +172,23 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
     if any(len(fixture.get(side + "_players") or []) != 11 for side in ("home", "away")):
         return None, "incomplete_lineup"
     own = [match for match in matches if match.get("league") == league]
+    if not own:
+        return None, "no_league_history"
     names = {match[side]["tid"]: match[side]["name"] for match in own for side in ("home", "away")}
     home, away = LINES.team_id(fixture.get("home_team", ""), names), LINES.team_id(fixture.get("away_team", ""), names)
+    clubs = squads(matches)
+    if not home or not away:
+        # The name fits no club in our match data: the eleven itself says which club of the league it is.
+        league_squads = {tid: clubs.get(tid, {}) for tid in names}
+        home = home or club_by_eleven(fixture["home_players"], league_squads, away)
+        away = away or club_by_eleven(fixture["away_players"], league_squads, home)
     if not home or not away or home == away:
         return None, "club_not_recognised"
     goals = lines.get((league, home, away))
     if not goals:
         return None, "no_match_odds_yet"
     day = dt.date.fromisoformat(str(fixture["match_date"])[:10]).toordinal()
-    roles, clubs = usual_roles(matches, day), squads(matches)
+    roles = usual_roles(matches, day)
     everyone = {pid: name for squad in clubs.values() for pid, name in squad.items()}
     sides = {}
     sheet = (sheets or {}).get((league, home, away)) or {}
@@ -149,10 +232,24 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
                 home=sides["home"], away=sides["away"], pens=[], goalmin=[], lineup_check=CHECK.compare(fixture, sheet or None)), ""
 
 
-def _rows(fixture, upcoming, priced, matches, now):
+def _latest_club_match(through, scheduled):
+    """What the page compares with the data's own last date: the club's last played match, or None when unknown.
+
+    The two sources can date one match a day apart, and a club never plays twice in two days, so a listed match
+    no more than a day after the data's last one is that same match."""
+    if not through or not scheduled:
+        return None
+    gap = dt.date.fromisoformat(scheduled).toordinal() - dt.date.fromisoformat(through).toordinal()
+    return through if gap <= 1 else scheduled
+
+
+def _rows(fixture, upcoming, priced, matches, now, last_played=None):
     """The engine's prices for one fixture as board forecast rows."""
     history = _played(matches)
-    through = max((match["date"] for match in matches), default="")
+    through = {}                    # each club's own last match in the data, not the newest match anywhere
+    for match in matches:
+        for side in ("home", "away"):
+            through[match[side]["tid"]] = max(through.get(match[side]["tid"], ""), match["date"])
     # Confirmed only when our own line-up source and PitchAPI's team sheet agree (lineup_cross_check.py).
     status = "confirmed_roster" if upcoming.get("lineup_check") == CHECK.AGREED else "expected_roster"
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -169,7 +266,9 @@ def _rows(fixture, upcoming, priced, matches, now):
             non_pen_lambda=price["lam"] - price["lam_pen"], penalty_lambda=price["lam_pen"],
             rate_basis="player_history" if seen else "role_baseline", limited_data=minutes < LIMITED_MINUTES,
             history_matches=seen, history_minutes=float(minutes), method="model", expected_minutes=round(price["m"] * 90, 1),
-            input_through=through, allocation_status=status, trust_tier="T1", context_only_prior=False,
+            input_through=through.get(price["team"], ""), history_checked_at=stamp,
+            latest_club_match=_latest_club_match(through.get(price["team"], ""), (last_played or {}).get((upcoming["league"], price["team"]))),
+            allocation_status=status, trust_tier="T1", context_only_prior=False,
             lineup_fingerprint=BOARD.fingerprint(fixture), generated_at=stamp, model_version=MODEL_VERSION,
             role=price["role"], position_basis=basis.get(price["pid"], ""), team_expected_goals=round(price["G"], 3), goal_share=round(price["share"], 4),
             penalty_basis="club_taker_list" if price["pid"] in named else "penalty_record" if price.get("pen_rank") is not None else "",
@@ -177,10 +276,11 @@ def _rows(fixture, upcoming, priced, matches, now):
     return rows
 
 
-def forecast_many(fixtures, matches, lines, now, takers=None, sheets=None):
+def forecast_many(fixtures, matches, lines, now, takers=None, sheets=None, last_played=None):
     """[(league, fixture)] in; ({index: rows}, {index: why not}) out. One walk through the history prices them all.
 
-    `takers` is {league: our penalty taker list} and `sheets` PitchAPI's team sheets; see `upcoming_match`."""
+    `takers` is {league: our penalty taker list} and `sheets` PitchAPI's team sheets; see `upcoming_match`.
+    `last_played` is {(league, club id): date of the club's last finished league match}; see `last_played`."""
     earlier = lambda fixture: [match for match in matches if match["date"] < str(fixture["match_date"])[:10]]
     ready, skipped = {}, {}
     for index, (league, fixture) in enumerate(fixtures):
@@ -202,7 +302,7 @@ def forecast_many(fixtures, matches, lines, now, takers=None, sheets=None):
                 mine = [price for price in L.run(only + [upcoming], L.BOARD_VERSION) if price["fixture"] == upcoming["id"]]
             else:
                 mine = priced[upcoming["id"]]
-            out[index] = _rows(fixtures[index][1], upcoming, mine, earlier(fixtures[index][1]), now)
+            out[index] = _rows(fixtures[index][1], upcoming, mine, earlier(fixtures[index][1]), now, last_played)
     return out, skipped
 
 
@@ -223,9 +323,24 @@ def load_history(root=ROOT):
     return matches
 
 
-def match_lines(root, matches, now, fetch=LINES.fetch_csv):
+def club_names(matches):
+    """{league: {club id: name}} over the match data."""
+    return {league: {m[side]["tid"]: m[side]["name"] for m in matches if m.get("league") == league for side in ("home", "away")} for league in LEAGUES}
+
+
+def saved_price_rows(root):
+    """The scans' saved match result and goals price rows: every league fixture with its kick-off."""
+    saved = []
+    for name in ("football-1x2-odds-history.csv", "football-goals-odds-history.csv"):
+        path = root / "data/football-form" / name
+        if path.exists():
+            saved += BOARD.csv.DictReader(path.open(encoding="utf-8-sig", newline=""))
+    return saved
+
+
+def match_lines(root, matches, now, fetch=LINES.fetch_csv, saved=None):
     """{(league, home id, away id): (home goals, away goals, source)}: the scans' own prices first, the public file behind."""
-    names = {league: {m[side]["tid"]: m[side]["name"] for m in matches if m.get("league") == league for side in ("home", "away")} for league in LEAGUES}
+    names = club_names(matches)
     lines = {}
     try:
         cache = root / "data/football-form/shots-fable-line-names.json"
@@ -233,12 +348,7 @@ def match_lines(root, matches, now, fetch=LINES.fetch_csv):
         lines.update(LINES.upcoming_goals(fetch("fixtures.csv"), learned))
     except Exception:      # the public file being away must not stop the run
         pass
-    saved = []
-    for name in ("football-1x2-odds-history.csv", "football-goals-odds-history.csv"):
-        path = root / "data/football-form" / name
-        if path.exists():
-            saved += BOARD.csv.DictReader(path.open(encoding="utf-8-sig", newline=""))
-    lines.update(LINES.live_goals(saved, names, now))
+    lines.update(LINES.live_goals(saved_price_rows(root) if saved is None else saved, names, now))
     return lines
 
 
@@ -278,10 +388,17 @@ def main():
             raise SystemExit("--now is for dry runs only")
         now = dt.datetime.fromisoformat(args.now.replace("Z", "+00:00"))
     matches = load_history()
-    fixtures = lineup_fixtures(ROOT, now)
+    matches_in = lineup_fixtures(ROOT, now)
+    projected = project(matches_in, matches)
+    fixtures = [(league, filled) for (league, _), (filled, _) in zip(matches_in, projected)]
     sheets = by_clubs(BOARD.read_json(ROOT / SHEETS_FILE, {}))
-    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now), now, taker_lists(ROOT), sheets)
-    by_league = defaultdict(list)
+    saved = saved_price_rows(ROOT)
+    rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now, saved=saved), now, taker_lists(ROOT), sheets,
+                                  last_played(saved, club_names(matches), now))
+    by_league, unpriced, projections = defaultdict(list), defaultdict(list), defaultdict(list)
+    for (league, _), (filled, sources) in zip(matches_in, projected):
+        if sources:
+            projections[league].append(projection_entry(filled, sources))
     for index, (league, fixture) in enumerate(fixtures):
         label = f"{league}: {fixture.get('home_team')} v {fixture.get('away_team')}"
         if index in rows:
@@ -291,6 +408,15 @@ def main():
             print(f"{label}: {len(rows[index])} priced, {placed} with the team sheet's position, {limited} on limited history")
         else:
             print(f"{label}: not priced ({skipped[index]})")
+            unpriced[league].append(dict(match_date=str(fixture.get("match_date"))[:10], home_team=fixture.get("home_team"),
+                                         away_team=fixture.get("away_team"), reason=skipped[index]))
+    priced = [row for league_rows in by_league.values() for row in league_rows]
+    print("New model totals: " + json.dumps(dict(
+        fixtures=len(fixtures), fixtures_priced=len(rows), not_priced=dict(Counter(skipped.values())), players_priced=len(priced), fixtures_on_a_projected_eleven=sum(len(v) for v in projections.values()),
+        players_without_history=sum(row["rate_basis"] == "role_baseline" for row in priced),
+        players_on_limited_history=sum(row["limited_data"] for row in priced),
+        players_whose_club_data_is_behind=sum(bool(row["latest_club_match"]) and row["latest_club_match"] > row["input_through"] for row in priced),
+        players_whose_last_match_is_unknown=sum(row["latest_club_match"] is None for row in priced)), sort_keys=True))
     if args.dry_run:
         return
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -301,9 +427,11 @@ def main():
         # Prices made before a kick-off stay as they were once the match has started.
         kept = [row for row in previous if (row["match_date"], row["home_team"], row["away_team"]) not in fresh
                 and row["match_date"] >= (now - dt.timedelta(days=3)).date().isoformat()]
-        if by_league[league] or kept:
+        if by_league[league] or kept or unpriced[league] or projections[league] or path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(json.dumps(dict(generated_at=stamp, model_version=MODEL_VERSION, players=kept + by_league[league]),
+            # `unpriced` tells the board why a fixture has no model price, so it never falls back to another model's.
+            path.write_text(json.dumps(dict(generated_at=stamp, model_version=MODEL_VERSION, players=kept + by_league[league], unpriced=unpriced[league],
+                                       projected=projections[league]),
                                        ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
