@@ -60,6 +60,15 @@ class Names(unittest.TestCase):
         self.assertIsNone(S.team_id("Manchester", self.NAMES))
         self.assertIsNone(S.team_id("Madrid", self.NAMES))
 
+    def test_bookmaker_spellings_the_word_match_cannot_settle_use_the_shared_club_key(self):
+        # Until 8 Dec 2026 these six clubs were never recognised, so no match of theirs was priced.
+        names = {"b1": "Bayern München", "b2": "1. FC Köln", "s1": "Espanyol", "s2": "Barcelona", "s3": "Real Betis", "s4": "Sevilla",
+                 "f1": "Rennes", "i1": "Inter", "i2": "Milan"}
+        for spelling, club in (("Bayern Munich", "b1"), ("1. FC Cologne", "b2"), ("Espanyol Barcelona", "s1"), ("Real Betis Seville", "s3"),
+                               ("Stade Rennais FC", "f1"), ("Inter Milano", "i1"), ("FC Barcelona", "s2"), ("AC Milan", "i2"), ("Sevilla FC", "s4")):
+            self.assertEqual(S.team_id(spelling, names), club, spelling)
+        self.assertIsNone(S.team_id("Rovers United", names))
+
     def test_line_file_names_are_learned_from_played_matches(self):
         matches = [dict(m, date=f"2025-09-{7 * i + 1:02d}") for i, m in enumerate(season(3))]   # a week apart
         rows = [{"Date": f"{m['date'][8:]}/{m['date'][5:7]}/{m['date'][:4]}", "HomeTeam": "Home T", "AwayTeam": "Away Utd", "FTHG": "1", "FTAG": "0"} for m in matches]

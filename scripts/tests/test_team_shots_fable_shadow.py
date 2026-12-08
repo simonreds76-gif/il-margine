@@ -69,6 +69,26 @@ class Tracker(unittest.TestCase):
         self.assertEqual(new2, [])
         self.assertEqual([(r["selection"], r["book_odds"]) for r in ledger2], [(r["selection"], r["book_odds"]) for r in ledger])
 
+    def test_both_teams_of_a_match_register_and_the_alert_list_is_what_was_saved(self):
+        rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9), pair("Away United", 8.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
+        ledger, new = T.register([], rows, CONFIG, NOW)
+        self.assertEqual(sorted(r["team"] for r in ledger), ["Away United", "Home Town FC"])
+        self.assertEqual(sorted(r["pick_id"] for r in new), sorted(r["pick_id"] for r in ledger))
+        again, newer = T.register(ledger, rows, CONFIG, NOW + timedelta(hours=1))
+        self.assertEqual((len(again), newer), (2, []))
+
+    def test_a_match_moved_to_another_day_is_not_a_second_selection_for_the_same_team(self):
+        lg = {"epl": league()}
+        rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], lg, GOALS, CONFIG)
+        ledger, _ = T.register([], rows, CONFIG, NOW)
+        moved = pair("Home Town FC", 12.5, 1.9, 1.9)
+        for side in moved.values():
+            side.update(kickoff=KICK + timedelta(days=3), kickoff_at="2026-12-15T15:00:00Z")
+        later, _ = T.score_pairs([moved, dict(pair("Away United", 8.5, 1.9, 1.9))], lg, GOALS, CONFIG)
+        ledger2, new2 = T.register(ledger, later, CONFIG, NOW + timedelta(hours=1))
+        self.assertEqual([r["team"] for r in new2], ["Away United"])
+        self.assertEqual(len(ledger2), 2)
+
     def test_nothing_registers_before_activation_or_after_kick_off(self):
         rows, _ = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, GOALS, CONFIG)
         self.assertEqual(T.register([], rows, CONFIG, datetime(2026, 12, 1, tzinfo=timezone.utc))[1], [])

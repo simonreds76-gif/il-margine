@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 import shots_fable as MODEL
+from football_fixture_identity import archive_index
 
 
 def module(name, filename):
@@ -162,21 +163,30 @@ def other_lines(top, priced, main_keys, config):
     return rows
 
 
+def _team_fixture_keys(row):
+    """The fixture's lasting identities (a moved date is the same fixture) for this team."""
+    return {(*fixture, key(row.get("team"))) for fixture in archive_index(ROOT).keys(row)}
+
+
 def register(existing, candidates, config, now):
-    """Add at most one new selection per team and match; what is already registered never changes."""
+    """Add at most one new selection per team and match; what is already registered never changes.
+
+    Both teams of a match can hold a selection. The saved ledger and the list returned for the alert are the
+    same rows: until 8 Dec 2026 the ledger kept one selection per match while the alert went out for both."""
     if config["status"] != "ACTIVE_SHADOW" or now < PUB.parse_dt(config["activated_at"]):
         return list(existing), []
     scope = lambda row: row.get("team_scope") or "|".join(str(row.get("pick_id", "")).split("|")[1:6])
     taken = {scope(row) for row in existing}
+    held = set().union(*(_team_fixture_keys(row) for row in existing))
     best = {}
     for row in candidates:
-        if row["blocked_reason"] or PUB.parse_dt(row["kickoff_utc"]) <= now or scope(row) in taken:
+        if row["blocked_reason"] or PUB.parse_dt(row["kickoff_utc"]) <= now or scope(row) in taken or _team_fixture_keys(row) & held:
             continue
         if scope(row) not in best or float(row["edge"]) > float(best[scope(row)]["edge"]):
             best[scope(row)] = row
     fresh = sorted(best.values(), key=lambda row: (row["kickoff_utc"], row["pick_id"]))
     V.stamp_publications(existing, fresh, now)
-    return V.merge_shadow_ledger(existing, fresh), fresh
+    return sorted([*existing, *fresh], key=lambda row: (row.get("kickoff_utc", ""), row.get("pick_id", ""))), fresh
 
 
 def expected_goals_for_fixtures(leagues, matches, fetch=MODEL.fetch_csv):
