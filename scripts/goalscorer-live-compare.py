@@ -2566,11 +2566,16 @@ def main() -> None:
     print(f"  Average EV:           {stats['avg_ev']:.4f}")
 
     write_outputs(results, penalty_context_rows, fixture_health_rows, stats, args.out_dir, compared_at, args.league)
-    board_path = Path(args.out_dir) / "fair-odds-player-forecasts.json"
-    board_path.parent.mkdir(parents=True, exist_ok=True)
-    from fair_odds_board import read_json, retain_prematch_forecasts
-    board_forecasts = retain_prematch_forecasts(read_json(board_path).get('players', []), board_forecasts, lineup_map.values())
-    board_path.write_text(json.dumps({"generated_at": compared_at, "players": board_forecasts}, ensure_ascii=False), encoding="utf-8")
+    from fair_odds_board import board_uses_new_model, read_json, retain_prematch_forecasts
+    if board_uses_new_model():
+        # The board is priced by the new model only: the previous model's board forecasts are no longer written.
+        # The file saved before the switch stays as it is.
+        print("  Previous model's board forecasts: not written (the board reads the new goalscorer model).")
+    else:
+        board_path = Path(args.out_dir) / "fair-odds-player-forecasts.json"
+        board_path.parent.mkdir(parents=True, exist_ok=True)
+        board_forecasts = retain_prematch_forecasts(read_json(board_path).get('players', []), board_forecasts, lineup_map.values())
+        board_path.write_text(json.dumps({"generated_at": compared_at, "players": board_forecasts}, ensure_ascii=False), encoding="utf-8")
     print("\n  Done.\n")
 
 

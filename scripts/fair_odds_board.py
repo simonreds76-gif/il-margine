@@ -1,6 +1,7 @@
 """Daily comparison snapshots. No synthetic quotes, selections or network calls."""
 from __future__ import annotations
 import csv
+from collections import Counter
 import hashlib
 import json
 import math
@@ -24,6 +25,15 @@ NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
 HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
 SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
 
+# Why the new model has no price for a fixture: (the label in the run's totals, what the page says).
+NOT_PRICED = {
+    'incomplete_lineup': ('line-up not complete', 'Model price not available: the line-up is not complete yet.'),
+    'club_not_recognised': ('club not matched', "Model price not available: the club could not be matched to the model's match data."),
+    'no_match_odds_yet': ('no match odds', 'Model price not available: no match odds for this fixture yet.'),
+    'no_league_history': ('no league level', 'Model price not available: no match data for this league yet.'),
+}
+NO_PRICE_YET = ('no price yet', 'Model price not available for this line-up yet.')
+
 def norm(value):
     value = fold_name_text(value)
     return ''.join(c for c in unicodedata.normalize('NFKD', str(value or '')).lower() if c.isalnum())
@@ -31,6 +41,14 @@ def norm(value):
 def old_signals_retired(root=None):
     """True once the owner has retired the previous goalscorer model's picks: its record stays, nothing new is issued."""
     return (read_json((root or ROOT)/BOARD_MODEL_FILE) or {}).get('old_model_signals')=='retired'
+
+def board_uses_new_model(root=None):
+    """True once the public board is priced by the new goalscorer model only."""
+    return (read_json((root or ROOT)/BOARD_MODEL_FILE) or {}).get('model')=='goalscorer_v3'
+
+def records_daily_comparisons(root=None):
+    """The daily comparison files are the previous model's record. A board on the new model adds nothing to them."""
+    return not board_uses_new_model(root)
 
 def fingerprint(fixture):
     content = [fixture.get('lineup_type','')]
@@ -178,24 +196,22 @@ def build_board(root=ROOT, now=None):
                 norm(team_key(row.get('away_team') or '')), norm(team_key(row.get('player_team') or '')),
                 norm(row.get('canonical_player_name') or row.get('player_name')))
     raw_quotes=latest_bookmaker_quotes(root,now)
-    switched=(read_json(root/BOARD_MODEL_FILE) or {}).get('model')=='goalscorer_v3'
+    switched=board_uses_new_model(root)
     # A line-up reads "confirmed" only when our own source and PitchAPI's team sheet agree (lineup_cross_check.py).
     sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE)); verdicts=Counter(); unmatched=0
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
         lineup_payload=read_json(root/'data/goalscorer'/f'{prefix}confirmed-lineups.json')
         out=root/'data/goalscorer'/(league if league!='serie-a' else '')
-        forecast_payload=read_json(out/'fair-odds-player-forecasts.json')
+        # A switched board reads the new model's file only. A fixture it could not price shows its line-up and
+        # bookmaker prices with the model price marked not available: never another model's price.
+        forecast_payload=read_json(out/(NEW_MODEL_FILE if switched else 'fair-odds-player-forecasts.json'))
         forecasts={}
         for r in forecast_payload.get('players',[]):
             forecasts[price_key(r)]=r
-        if switched:
-            # The new model's rows replace a fixture whole, so one fixture never shows two models. A fixture it
-            # has not priced yet keeps the old rows.
-            new_rows=(read_json(out/NEW_MODEL_FILE) or {}).get('players',[])
-            priced={price_key(r)[:3] for r in new_rows}
-            forecasts={k:v for k,v in forecasts.items() if k[:3] not in priced}
-            for r in new_rows: forecasts[price_key(r)]=r
+        not_priced={price_key(r)[:3]:r.get('reason') for r in forecast_payload.get('unpriced',[])} if switched else {}
+        # Before a club's line-up is out the new model prices the eleven it started in its last league match.
+        projected={price_key(r)[:3]:r for r in forecast_payload.get('projected',[])} if switched else {}
         # The latest real quote of every bookmaker, kept apart: {bookmaker: {price key: row}}.
         quotes={}
         def keep(r):
@@ -213,6 +229,14 @@ def build_board(root=ROOT, now=None):
         hierarchy=read_json(root/'data/goalscorer'/f'{league}-penalty-takers.json')
         hierarchy={norm(k):v for k,v in hierarchy.items() if isinstance(v,dict)}
         for f in lineup_payload.get('fixtures',[]):
+            projection=projected.get(price_key(f)[:3])
+            source=None
+            if projection:
+                missing=[side for side in ('home','away') if len(f.get(side+'_players') or [])!=11]
+                if missing and all(side in (projection.get('lineup_source') or {}) for side in missing):
+                    f=dict(f,lineup_type=f.get('lineup_type') if len(missing)<2 and f.get('lineup_type')!='pending' else 'predicted',
+                           **{side+key:projection[side+key] for side in missing for key in ('_players','_starters')})
+                    source=projection['lineup_source'][missing[0]] if len(missing)==2 else 'partly_'+projection['lineup_source'][missing[0]]
             kickoff=instant(f.get('kickoff_utc'))
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
             # The API supplies fixture-wide scorer names without player_team.
@@ -281,6 +305,7 @@ def build_board(root=ROOT, now=None):
                     model_time=instant(model.get('generated_at') or forecast_payload.get('generated_at'))
                     if model_time and model_time>=kickoff: p=None
                     reason = None if p else ('Goalkeepers are not priced by this outfield model.' if e.get('role_group')=='GK' else
+                        NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[1] if switched and not model else
                         'Player history could not be matched.' if not model else
                         'The squad could not be fully resolved.' if model.get('allocation_status')=='incomplete_roster' else
                         'Waiting for a forecast matching the latest lineup.')
@@ -296,6 +321,9 @@ def build_board(root=ROOT, now=None):
                         penaltyInheritedFrom=duty.get('inherited_from') if active and duty.get('penalty_transfer') else None,
                         modelVersion=model.get('model_version'),modelGeneratedAt=model_time.isoformat() if model_time else None,
                         inputThrough=model.get('input_through') if p else None,
+                        # The new model's own data check: its club's last played match, and when that was checked.
+                        latestClubMatch=model.get('latest_club_match') if p else None,
+                        historyCheckedAt=model.get('history_checked_at') if p else None,
                         pricingStatus=('limited_data' if limited else 'available') if p else 'goalkeeper_unpriced' if e.get('role_group')=='GK' else 'awaiting_model',
                         pricingReason=('Estimate uses limited player history or a positional baseline; no value gap is published.' if limited and p else reason),
                         bookmakerStatus='quoted' if odds else 'not_in_feed',
@@ -311,13 +339,26 @@ def build_board(root=ROOT, now=None):
                     lineupComplete=len(players)==11 and len({norm(p['name']) for p in players})==11))
             sheet=CHECK.sheet_for(sheets,league,f); verdict=CHECK.compare(f,sheet); verdicts[verdict]+=1
             if verdict==CHECK.DIFFERENT: unmatched+=CHECK.differing(f,sheet)
+            has_price=any(player['modelProbability'] for team in teams for player in team['players'])
             fixtures.append(dict(id=fixture_id(league,f),league=league,competition=label,
+                lineupSource=source,
+                modelNotPriced=None if has_price else NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[0],
                 kickoffUtc=kickoff.isoformat(),date=kickoff.astimezone(ZoneInfo('Europe/London')).date().isoformat(),
                 lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if f.get('lineup_type') in ('standard','predicted') else 'pending',
                 lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams))
     if fixtures: print(CHECK.summary(verdicts,unmatched))
     return dict(schemaVersion=1,generatedAt=now.isoformat(),referenceBookmaker='Bet365',
                 leaguesCovered=list(LEAGUES.values()),fixtures=sorted(fixtures,key=lambda f:f['kickoffUtc']))
+
+def model_totals(payload):
+    """What the run log says about the board's model prices: how many, from which model, and why any are missing."""
+    fixtures=payload['fixtures']
+    priced=[p for f in fixtures for t in f['teams'] for p in t['players'] if p.get('modelProbability')]
+    return dict(fixtures=len(fixtures),fixtures_priced=sum(not f.get('modelNotPriced') for f in fixtures),players_priced=len(priced),
+        players_on_limited_history=sum(p.get('pricingStatus')=='limited_data' for p in priced),
+        players_without_history=sum(p.get('rateBasis')=='role_baseline' for p in priced),
+        old_model_rows=sum(not str(p.get('modelVersion') or '').startswith('goalscorer_v3') for p in priced),
+        not_priced=dict(Counter(f['modelNotPriced'] for f in fixtures if f.get('modelNotPriced'))))
 
 def record_daily_board(payload, root=ROOT):
     """Freeze the first fresh official comparison per player, including negative EV.
@@ -366,10 +407,11 @@ def write_board(output=None, record=True):
     now=datetime.now(timezone.utc)
     hold_quotes(ROOT,now)
     payload=build_board(now=now)
-    if record: record_daily_board(payload)
+    if record and records_daily_comparisons(ROOT): record_daily_board(payload)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(payload,ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     print(f'Daily Lab: {len(payload["fixtures"])} fixtures -> {output}')
+    print('Model prices: '+json.dumps(dict(model_totals(payload),new_model_only=board_uses_new_model(ROOT)),sort_keys=True))
     for f in payload['fixtures']:
         players=[p for t in f['teams'] for p in t['players']]
         priced=sum(p['bookmakerOdds'] is not None for p in players)
