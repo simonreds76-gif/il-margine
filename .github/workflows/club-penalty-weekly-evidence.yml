@@ -53,6 +53,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/penalty_weekly.py
+            /scripts/pitchapi_store.py
             /scripts/tests/test_penalty_weekly.py
 
       - uses: actions/setup-python@v6

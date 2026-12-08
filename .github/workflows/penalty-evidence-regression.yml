@@ -42,6 +42,7 @@ jobs:
             scripts/penalty_review_hot.py
             scripts/penalty_scan_clock.py
             scripts/penalty_weekly.py
+            scripts/pitchapi_store.py
             scripts/penalty_match_reports.py
             scripts/check_completed_count_inputs.py
             scripts/tests/test_completed_count_inputs.py
