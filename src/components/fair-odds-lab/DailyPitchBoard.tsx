@@ -40,7 +40,7 @@ function assess(p: LabPlayer, f: LabFixture, now: number) {
 function LineupChip({ fixture, started }: { fixture: LabFixture; started: boolean }) {
   const state = started ? "started" : fixture.lineupStatus === "confirmed" ? "confirmed" : hasXI(fixture) ? "expected" : "pending";
   return <span className="lb-chip" data-state={state}>{state === "started" ? "Kicked off · pre-match prices" : state === "confirmed" ? "Confirmed XIs"
-    : state === "expected" ? "Expected XIs" : "XIs pending"}</span>;
+    : state === "expected" ? (fixture.lineupSource === "last_league_eleven" ? "Projected XIs · last league line-ups" : "Expected XIs") : "XIs pending"}</span>;
 }
 
 function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixture: LabFixture; team: LabTeam; side: number; player: LabPlayer; now: number; close: () => void }) {

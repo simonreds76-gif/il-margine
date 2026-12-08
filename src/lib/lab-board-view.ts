@@ -3,6 +3,7 @@ import type { DailyBoard, LabBoardView, LabFixture, LabPlayer, LabTeam } from "@
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
 import { anytimePrices } from "./football-uk-prices";
+import { boardHistory } from "@/components/fair-odds-lab/board-history";
 import { boardOffers } from "./board-prices";
 import { fixtureScorerPrices } from "./fixture-scorer-prices";
 import { latestPlayedLeagueDate, researchPlayer, type ResearchPlayerMatch } from "./football-research";
@@ -60,6 +61,11 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
         const spot = positioned ? placed.get(ids[i])! : null;
         const probability = p.modelProbability;
         const unique = keys.filter(k => k === researchNameKey(p.name)).length === 1;
+        // The new model's prices are checked against its own match data; other models keep the research check.
+        const history = boardHistory(p, {
+          latestLeagueAppearance: latestPlayedLeagueDate(profile?.matches ?? [], Math.min(asOf, kickoff)) ?? p.latestLeagueAppearance ?? null,
+          historyVerifiedAt: record?.verifiedThrough ?? null,
+        });
         return {
           id: p.id, name: p.name, role: p.role || profile?.position || null, number: p.number ?? null,
           form: profile ? formSummary(domestic ? profile.matches : (cups?.players[profile.slug] ?? []).filter(m => researchNameKey(m.competition) === researchNameKey(f.competition)), Math.min(asOf, kickoff)) : null,
@@ -69,8 +75,8 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
           fair: probability !== null && probability > 0 && probability < 1 ? 1 / probability : null,
           fairAt: p.modelGeneratedAt, fairSnapshotAt: source.generatedAt, limited: p.pricingStatus === "limited_data",
           fairStatus: p.pricingReason || undefined, inputThrough: p.inputThrough ?? null,
-          latestLeagueAppearance: latestPlayedLeagueDate(profile?.matches ?? [], Math.min(asOf, kickoff)) ?? p.latestLeagueAppearance ?? null,
-          historyVerifiedAt: record?.verifiedThrough ?? null, atgPrices: anytimePrices(offers),
+          latestLeagueAppearance: history.latestLeagueAppearance,
+          historyVerifiedAt: history.historyVerifiedAt, atgPrices: anytimePrices(offers),
           // The guide is authoritative. A forecast that credits someone else with penalties cannot support a comparison.
           // Skipped when the guide itself could not be read: that is not evidence against the forecast.
           heldReason: guides && p.penaltyActive && guide?.name !== p.name ? unsupportedPenalty : null,
@@ -88,7 +94,7 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
       };
     });
     return { id: f.id, href: labFixtureHref(f), league: f.league, competition: f.competition, date: f.date, kickoffUtc: f.kickoffUtc,
-      lineupStatus: f.lineupStatus, lineupObservedAt: f.lineupObservedAt, lineupChangedAt: f.lineupChangedAt, teams };
+      lineupStatus: f.lineupStatus, lineupSource: f.lineupSource ?? null, lineupObservedAt: f.lineupObservedAt, lineupChangedAt: f.lineupChangedAt, teams };
   }));
   // Kick-off order first; the client groups by date and competition without reordering matches.
   fixtures.sort((a, b) => Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc) || a.competition.localeCompare(b.competition) || a.teams[0].name.localeCompare(b.teams[0].name));

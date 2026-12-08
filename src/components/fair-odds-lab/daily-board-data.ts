@@ -4,6 +4,8 @@ export type BoardPlayer = {
   bookmakerOdds: number | null; priceCapturedAt: string | null; expectedMinutes: number | null;
   modelGeneratedAt: string | null; modelVersion: string | null; pricingStatus: string; inputThrough?: string | null;
   latestLeagueAppearance?: string | null; historyVerifiedAt?: string | null;
+  /** New model only: its club's last played league match, and when the board run checked it. */
+  latestClubMatch?: string | null; historyCheckedAt?: string | null;
   pricingReason?: string | null; bookmakerReason?: string | null; bookmakerStatus?: string; historyMatches?: number | null; rateBasis?: string | null;
   atgPrices?: {bookmaker:string; decimal:number; capturedAt:string}[];
   penaltyActive: boolean; penaltyInheritedFrom: string | null;
@@ -11,7 +13,9 @@ export type BoardPlayer = {
 export type BoardTeam = { name: string; formation: string; players: BoardPlayer[]; substitutes: string[]; primaryColor?: string; secondaryColor?: string; logoPath?: string;
   lineupComplete: boolean; activePenaltyTaker: string | null; penaltyInheritedFrom: string | null };
 export type BoardFixture = { id: string; league: string; competition: string; date: string; kickoffUtc: string;
-  lineupStatus: "expected" | "confirmed" | "pending"; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: BoardTeam[] };
+  lineupStatus: "expected" | "confirmed" | "pending"; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: BoardTeam[];
+  /** "last_league_eleven" when no line-up is out yet and the eleven is the club's last league start. */
+  lineupSource?: string | null };
 export type DailyBoard = { schemaVersion: number; generatedAt: string | null; fixtures: BoardFixture[]; leaguesCovered: string[] };
 
 /** The reader's view of the board: the same player shape, pricing contract and penalty context as the fixture page. */
@@ -23,7 +27,7 @@ export type LabTeam = Omit<import("./TacticalPitch").PitchSide, "players"> & {
 };
 export type LabFixture = {
   id: string; href: string; league: string; competition: string; date: string; kickoffUtc: string;
-  lineupStatus: BoardFixture["lineupStatus"]; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: LabTeam[];
+  lineupStatus: BoardFixture["lineupStatus"]; lineupSource?: string | null; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: LabTeam[];
 };
 export type LabBoardView = { generatedAt: string | null; signalsIssuedAt: string | null; fixtures: LabFixture[] };
 export const emptyBoard: DailyBoard ={ schemaVersion: 1, generatedAt: null, fixtures: [], leaguesCovered: [] };
