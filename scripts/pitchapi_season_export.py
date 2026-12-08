@@ -6,6 +6,8 @@ split by month on the first run and the single file is removed. A match already 
 never requested again, so a daily run costs three requests per newly played match. A match whose stat lines
 came without minutes also keeps its substitutions, and is asked for again while it is less than three days old.
 
+Penalty shots keep their added minutes (90+4 is min 90, add 4); matches saved before that are looked up once.
+
 The run fails loudly when the saved matches fall behind the played ones: a finished match that kicked off more
 than 36 hours ago with no saved data, or the feed refusing or failing. Never prints the key.
 """
@@ -72,6 +74,15 @@ def stat_line(row):
     return flat
 
 
+def shot_row(s):
+    """One shot in compact form. A shot in added time also keeps its added minutes (90+4: min 90, add 4)."""
+    row = dict(p=s["player"]["id"], team=s["team_id"], xg=s.get("expected_goals"), xgot=s.get("expected_goals_on_target"),
+               sit=s.get("situation"), ev=s.get("event_type"), min=s.get("minute"), own=bool(s.get("is_own_goal")))
+    if s.get("minute_added"):
+        row["add"] = s["minute_added"]
+    return row
+
+
 def compact(match, players, shots, lineups):
     def squad(side):
         s = (lineups or {}).get(side) or {}
@@ -84,9 +95,7 @@ def compact(match, players, shots, lineups):
         home=dict(id=match["home_team"]["id"], name=match["home_team"]["name"], score=match.get("score_home")),
         away=dict(id=match["away_team"]["id"], name=match["away_team"]["name"], score=match.get("score_away")),
         players=[dict(id=r["player"]["id"], name=r["player"]["name"], team=r["team_id"], s=stat_line(r)) for r in rows],
-        shots=[dict(p=s["player"]["id"], team=s["team_id"], xg=s.get("expected_goals"), xgot=s.get("expected_goals_on_target"),
-                    sit=s.get("situation"), ev=s.get("event_type"), min=s.get("minute"), own=bool(s.get("is_own_goal")))
-               for period in (shots or {}).get("periods") or [] for s in period.get("shots") or []],
+        shots=[shot_row(s) for period in (shots or {}).get("periods") or [] for s in period.get("shots") or []],
         lineups=dict(home=squad("home"), away=squad("away")))
 
 
@@ -175,12 +184,47 @@ def export_league(feed, league, folder, now, season=None):
     return late
 
 
+def backfill_added_time(feed, league, folder, now, season=None):
+    """Matches saved before added minutes were kept: ask once for the shots of each match with a penalty at
+    minute 45 or 90 and copy the added minutes onto its penalties (0 when there were none). Returns matches fixed."""
+    path = folder / (f"{league}-{season.replace('/', '-')}.json.gz" if season else f"{league}.json.gz")
+    saved = STORE.read(path)
+    store = saved.get("matches", {})
+    owed = lambda m: any(s.get("sit") == "Penalty" and s.get("min") in (45, 90) and "add" not in s for s in m.get("shots") or [])
+    fixed, months = 0, set()
+    try:
+        for identity, match in sorted(store.items()):
+            if not owed(match):
+                continue
+            fresh = [shot_row(s) for period in (feed.get(f"/matches/{identity}/shots") or {}).get("periods") or []
+                     for s in period.get("shots") or []]
+            for shot in match["shots"]:
+                if shot.get("sit") != "Penalty" or "add" in shot:
+                    continue
+                same = [f for f in fresh if f["sit"] == "Penalty" and (f["p"], f["team"], f["min"], f["ev"]) ==
+                        (shot["p"], shot["team"], shot["min"], shot["ev"])]
+                shot["add"] = same[0].get("add", 0) if len(same) == 1 else 0
+            months.add(STORE.month_of(match))
+            fixed += 1
+    finally:
+        if months:
+            header = {key: value for key, value in saved.items() if key != "matches"}
+            if path.is_file():
+                STORE.write(path, header, store)
+                path.unlink()
+            else:
+                STORE.write(path, header, store, months)
+    print(f"{league}: added minutes looked up for {fixed} saved matches with a penalty at 45 or 90")
+    return fixed
+
+
 def run_export(feed, leagues, folder, now, season=None):
     """Save every league. Returns None, or the one-line reason the job must fail (totals only)."""
     late, stopped = {}, None
     for league in leagues:
         try:
             late[league] = export_league(feed, league, folder, now, season=season)
+            backfill_added_time(feed, league, folder, now, season=season)      # free once every old match is done
         except Stop as exc:
             stopped = str(exc)
             break

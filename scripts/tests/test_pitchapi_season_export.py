@@ -22,6 +22,7 @@ class Answers:
     """Stands in for the HTTP session: fixed answers, counts every request."""
     def __init__(self, match_status="finished"):
         self.calls, self.params, self.headers, self.status, self.minutes, self.no_data = [], [], {}, match_status, 90, False
+        self.pen_minute, self.pen_added = 28, {}
         self.match = dict(id="m1", time_utc="2026-12-04T19:30:00Z", date="2026-12-04", status=match_status,
                           home_team=dict(id="tH", name="Home"), away_team=dict(id="tA", name="Away"), score_home=2, score_away=1)
 
@@ -42,7 +43,7 @@ class Answers:
         elif path.endswith("/shots"):
             data = dict(match_id="m1", periods=[dict(period="FirstHalf", shots=[dict(
                 id="s1", player=dict(id="h9", name="Player h9"), team_id="tH", expected_goals=0.79, expected_goals_on_target=0.9,
-                situation="Penalty", event_type="Goal", minute=28)])])
+                situation="Penalty", event_type="Goal", minute=self.pen_minute, **self.pen_added)])])
         else:
             side = lambda t: dict(formation="4-3-3", confirmed=True, lineup_type="standard",
                                   starters=[dict(player_id=f"{t}{i}", name=f"Player {t}{i}", position_id=i, shirt_number=str(i)) for i in range(11)], subs=[])
@@ -151,6 +152,64 @@ class SeasonExportTests(unittest.TestCase):
             self.run_once(http, folder, now="2026-12-07T06:31:00+00:00")
             self.assertEqual(sorted(self.saved(folder)["matches"]), ["m1", "m2", "m_0", "m_1", "m_2"])
             self.assertEqual({name: (Path(folder) / "epl" / name).read_bytes() for name in earlier}, earlier)
+
+
+class AddedTimeTests(unittest.TestCase):
+    """A penalty in added time keeps its added minutes (90+4 is saved as min 90, add 4)."""
+
+    def run_once(self, http, folder, now="2026-12-05T16:00:00+00:00"):
+        feed = export.Feed("secret", 50, http=http, pause=lambda _: None)
+        export.export_league(feed, "epl", Path(folder), now)
+        return feed
+
+    def penalty(self, folder):
+        return STORE.read(Path(folder) / "epl.json.gz")["matches"]["m1"]["shots"][0]
+
+    def test_a_new_match_keeps_the_added_minutes_of_its_penalty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.pen_minute, http.pen_added = 90, {"minute_added": 4}
+            self.run_once(http, folder)
+            self.assertEqual((self.penalty(folder)["min"], self.penalty(folder)["add"]), (90, 4))
+
+    def test_a_shot_in_normal_time_carries_no_added_minutes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.run_once(Answers(), folder)
+            self.assertNotIn("add", self.penalty(folder))
+
+    def test_matches_saved_before_are_asked_once_for_the_added_minutes_of_a_penalty_at_45_or_90(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.pen_minute = 90
+            self.run_once(http, folder)                                   # saved the old way: no added minutes
+            self.assertNotIn("add", self.penalty(folder))
+            http.pen_added = {"minute_added": 4}
+            feed = export.Feed("secret", 50, http=http, pause=lambda _: None)
+            self.assertEqual(export.backfill_added_time(feed, "epl", Path(folder), "2026-12-08T12:00:00+00:00"), 1)
+            self.assertEqual(http.calls[-1], "/matches/m1/shots")
+            self.assertEqual(self.penalty(folder)["add"], 4)
+            before = len(http.calls)
+            self.assertEqual(export.backfill_added_time(feed, "epl", Path(folder), "2026-12-08T12:00:00+00:00"), 0)
+            self.assertEqual(len(http.calls), before)                     # never asked twice
+
+    def test_the_daily_export_does_the_lookup_by_itself(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.pen_minute = 90
+            self.run_once(http, folder)
+            http.pen_added = {"minute_added": 7}
+            export.run_export(export.Feed("secret", 50, http=http, pause=lambda _: None), ["epl"], Path(folder), "2026-12-08T12:00:00+00:00")
+            self.assertEqual(self.penalty(folder)["add"], 7)
+
+    def test_a_penalty_at_90_with_no_added_minutes_is_marked_so_it_is_not_asked_again(self):
+        with tempfile.TemporaryDirectory() as folder:
+            http = Answers()
+            http.pen_minute = 90
+            self.run_once(http, folder)
+            feed = export.Feed("secret", 50, http=http, pause=lambda _: None)
+            export.backfill_added_time(feed, "epl", Path(folder), "2026-12-08T12:00:00+00:00")
+            self.assertEqual(self.penalty(folder)["add"], 0)
+            self.assertEqual(STORE.read(Path(folder) / "epl.json.gz")["matches"]["m1"]["shots"][0]["min"], 90)
 
 
 class FallingBehindTests(unittest.TestCase):
