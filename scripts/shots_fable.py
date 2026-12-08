@@ -18,6 +18,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
+from football_team_names import football_form_team_key as club_key
+
 LEAGUES = {"epl": "E0", "serie-a": "I1", "la-liga": "SP1", "bundesliga": "D1", "ligue-1": "F1"}
 LINES_URL = "https://www.football-data.co.uk/"
 STOP = {"fc", "cf", "afc", "ac", "as", "ss", "sc", "us", "rc", "rcd", "cd", "ud", "sv", "vfl", "vfb", "tsg", "fsv", "ogc", "aj", "de",
@@ -250,7 +252,11 @@ def team_id(name: str, names: dict[str, str]):
     if len(exact) == 1:
         return exact[0]
     hits = [tid for tid, saved in names.items() if alike(saved, name)]
-    return hits[0] if len(hits) == 1 else None
+    if len(hits) == 1:
+        return hits[0]
+    # Spellings the word match cannot settle (Bayern Munich, Inter Milano, Espanyol Barcelona): the shared club key.
+    same = [tid for tid, saved in names.items() if club_key(saved) == club_key(name)]
+    return same[0] if len(same) == 1 else None
 
 
 def _near(day: str):
