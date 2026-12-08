@@ -245,6 +245,35 @@ jobs:
           python scripts/pitchapi_upcoming_lineups.py || echo "::warning::PitchAPI team sheets were not refreshed this run."
           python scripts/goalscorer_v3_board.py || echo "::warning::New goalscorer prices were not written this run."
 
+      # Bet365 anytime scorer prices, read by the separate Bet365 price capture job into the private copy. Only its
+      # small scorers file is fetched (the latest price of each player, nothing else) and it is moved out of the
+      # workspace, so nothing else from the private copy can be committed here. A failure never stops the run.
+      - name: Fetch the latest Bet365 scorer prices
+        if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .bet365-scorers
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/oddsdirect-bet365/state/scorers.json
+      - name: Add the Bet365 scorer prices to the board's bookmaker prices
+        if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
+        continue-on-error: true
+        shell: bash
+        run: |
+          if [ -f .bet365-scorers/prices/oddsdirect-bet365/state/scorers.json ]; then
+            mv .bet365-scorers/prices/oddsdirect-bet365/state/scorers.json "$RUNNER_TEMP/bet365-scorers.json"
+          else
+            echo "::warning::No Bet365 scorer prices file this run; the board shows the other bookmakers only."
+          fi
+          rm -rf .bet365-scorers
+          if [ -f "$RUNNER_TEMP/bet365-scorers.json" ] && [ -f scripts/oddsdirect_scorer_prices.py ]; then
+            python scripts/oddsdirect_scorer_prices.py --file "$RUNNER_TEMP/bet365-scorers.json" || echo "::warning::Bet365 scorer prices were not added this run."
+          fi
+
       - name: Load the site's saved player portrait indexes
         uses: actions/checkout@v5
         continue-on-error: true
