@@ -15,7 +15,7 @@ def event(kind,ident,scored=False):
     return {'id':ident,'type':{'text':kind},'scoringPlay':scored,'team':{'id':'2'},
             'participants':[{'athlete':{'displayName':'A Taker'}}],'clock':{'displayValue':"90'+4'"}}
 
-class Weekly(unittest.TestCase):
+class Base(unittest.TestCase):
     def setUp(self):
         self.folder=tempfile.TemporaryDirectory()
         self.addCleanup(self.folder.cleanup)
@@ -38,6 +38,8 @@ class Weekly(unittest.TestCase):
         if path=='scoreboard':
             return {'leagues':[{'slug':LEAGUES[l]}],'events':[self.e] if l=='epl' else []}
         return {'header':{'id':'1','league':{'slug':LEAGUES[l]},'competitions':[self.comp]},'keyEvents':self.events}
+
+class Weekly(Base):
     def audit(self,known=None):
         return reconcile(self.config,[DAY],known or {},self.read,datetime(2026,12,1,tzinfo=timezone.utc))
     def test_existing_miss_verified_with_full_clock(self):
@@ -150,5 +152,69 @@ class Weekly(unittest.TestCase):
                 main()
             self.assertEqual(len(audit.call_args.args[1]),3)
             self.assertEqual(output.read_text().strip(),'publish='+str(not verify).lower())
+
+
+class SavedMatches(Base):
+    """The saved PitchAPI matches are read first; the old match report only for what they lack."""
+    def setUp(self):
+        super().setUp()
+        self.asked=[]
+        self.match={'id':'m_1','status':'finished','date':'2026-11-29','time_utc':'2026-11-29T14:00:00Z',
+                    'home':{'id':'tH','name':'Home FC','score':0},'away':{'id':'tA','name':'Away','score':0},
+                    'players':[{'id':'p1','name':'A Taker','team':'tA'},{'id':'p2','name':'Other Man','team':'tH'}],
+                    'shots':[{'p':'p2','team':'tH','sit':'RegularPlay','ev':'Miss','min':12,'own':False},
+                             {'p':'p1','team':'tA','sit':'Penalty','ev':'AttemptSaved','min':90,'own':False}]}
+    def read(self,l,path,params):
+        self.asked.append(path)
+        return super().read(l,path,params)
+    def audit(self,known=None,saved=None):
+        self.sources={}
+        saved={'epl':[self.match]} if saved is None else saved
+        return reconcile(self.config,[DAY],known or {},self.read,datetime(2026,12,1,tzinfo=timezone.utc),saved=saved,sources=self.sources)
+    def test_a_penalty_the_saved_match_agrees_on_needs_no_match_report(self):
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
+        self.assertNotIn('summary',self.asked)
+        self.assertEqual(self.sources,{'saved':1})
+    def test_a_fixture_with_no_penalty_in_either_is_verified_from_the_saved_match(self):
+        self.save([]);self.match['shots'].pop()
+        self.events=[event('Kickoff','1'),event('End Regular Time','3')]
+        self.assertEqual(self.audit(),(1,0,0,[],[]))
+        self.assertNotIn('summary',self.asked)
+    def test_a_match_not_saved_yet_falls_back_to_the_match_report(self):
+        self.assertEqual(self.audit(saved={}),(1,1,0,[],[]))
+        self.assertIn('summary',self.asked)
+        self.assertEqual(self.sources,{'not_saved':1})
+    def test_a_difference_is_checked_again_with_the_match_report_before_anything_is_reported(self):
+        self.match['players'][0]['name']='A. Taker Jr'               # the saved match spells the taker another way
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
+        self.assertEqual(self.sources,{'rechecked':1})
+        self.save([])                                                # a penalty the saved review lacks is still reported
+        with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit()
+        self.save([self.row]);self.match['shots'].pop()              # the saved match lacks one the report and the review have
+        self.assertEqual(self.audit(),(1,1,0,[],[]))
+        self.assertEqual(self.sources,{'rechecked':1})
+    def test_the_wrong_outcome_in_the_saved_review_is_still_caught(self):
+        row=json.loads(json.dumps(self.row));row['event_evidence'][0]['event_result']='scored';self.save([row])
+        with self.assertRaisesRegex(ValueError,'Penalty discrepancy'):self.audit()
+    def test_a_saved_match_that_cannot_be_trusted_is_not_used(self):
+        for change in ({'time_utc':'2026-11-29T16:30:00Z'},                          # another kick-off
+                       {'home':{'id':'tH','name':'Home FC','score':1}},             # another score
+                       {'away':{'id':'tA','name':'Somewhere Else','score':0}},      # another club
+                       {'shots':[]},                                                 # no shots saved
+                       {'status':'live'}):
+            self.asked=[]
+            self.assertEqual(self.audit(saved={'epl':[dict(self.match,**change)]}),(1,1,0,[],[]),change)
+            self.assertIn('summary',self.asked,change)
+        scored=deepcopy(self.match);scored['shots'][0]['ev']='Goal'                  # a goal the score does not have
+        self.assertEqual(self.audit(saved={'epl':[scored]}),(1,1,0,[],[]))
+        self.assertEqual(self.sources,{'not_saved':1})
+    def test_saved_matches_are_read_from_month_files(self):
+        import pitchapi_store as STORE
+        from penalty_weekly import saved_matches
+        folder=Path(self.folder.name)/'pitchapi'
+        STORE.write(folder/'epl.json.gz',{'league':'epl'},{'m_1':self.match})
+        found=saved_matches(folder)
+        self.assertEqual([m['id'] for m in found['epl']],['m_1'])
+        self.assertEqual(found['serie-a'],[])
 
 if __name__=='__main__':unittest.main()

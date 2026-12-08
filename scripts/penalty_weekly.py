@@ -1,4 +1,12 @@
-"""Run the weekly review, or independently reconcile saved incidents without publishing."""
+"""Run the weekly review, or independently reconcile saved incidents without publishing.
+
+Results and penalty events of a completed fixture are read from the saved PitchAPI matches first (taker, minute,
+scored or missed). The old match report is asked only for what those lack: a fixture not saved yet, one that
+cannot be told apart for sure, and any fixture where the saved match and the saved review differ, which is
+checked again before anything is reported. The calendar (which fixtures are finished, in play or still to
+come) stays on the old source: only finished matches are saved. The saved matches carry no added time, so
+that part of the minute is compared only when the old report is used.
+"""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -12,10 +20,16 @@ from zoneinfo import ZoneInfo
 
 import requests
 
+try:
+    import pitchapi_store as STORE      # kept next to this file; without it every fixture uses the old report
+except ImportError:
+    STORE = None
+
 LEAGUES = {'serie-a':'ita.1', 'epl':'eng.1', 'la-liga':'esp.1', 'bundesliga':'ger.1', 'ligue-1':'fra.1'}
 UK = ZoneInfo('Europe/London')
 LIVE_PHASES = {'STATUS_FIRST_HALF', 'STATUS_HALFTIME', 'STATUS_SECOND_HALF', 'STATUS_IN_PROGRESS'}
 KICKOFF_GRACE = timedelta(minutes=60)
+CLUB_WORDS = {'fc','cf','afc','ac','as','ss','sc','us','rc','rcd','cd','ud','sv','vfl','vfb','tsg','fsv','ogc','aj','de','club','calcio'}
 
 def require(condition, message):
     if not condition:
@@ -98,7 +112,56 @@ def match_incidents(league, event, read):
     require(goals==sum(int(t['score']) for t in sides.values()), 'Incomplete scoring timeline')
     return incidents
 
-def reconcile(config, dates, known, read=read_feed, now=None):
+def saved_matches(folder):
+    """{league: [saved match]} from the PitchAPI season files (month files, or an old single file)."""
+    if STORE is None:
+        return {}
+    return {league: list((STORE.read(Path(folder) / (league + '.json.gz')) or {}).get('matches', {}).values()) for league in LEAGUES}
+
+def words(name):
+    return set(normalized(name).split()) - CLUB_WORDS
+
+def saved_incidents(league, event, saved):
+    """The penalties of a completed fixture from its saved PitchAPI match, as {(side, taker, minute, result): n}.
+    None when the match is not saved or cannot be trusted as the same, complete match."""
+    try:
+        teams = participants(event['competitions'][0])
+        kickoff = datetime.fromisoformat(event['date'].replace('Z', '+00:00'))
+        found = []
+        for match in (saved or {}).get(league) or []:
+            if (match.get('status') == 'finished' and match.get('time_utc')
+                    and datetime.fromisoformat(str(match['time_utc']).replace('Z', '+00:00')) == kickoff
+                    and all(str(match[s].get('score')) == str(teams[s].get('score'))
+                            and words(match[s]['name']) & {w for alias in aliases(teams[s]['team']) for w in alias.split()}
+                            for s in ('home', 'away'))):
+                found.append(match)
+        if len(found) != 1:
+            return None
+        match, = found
+        shots = match.get('shots') or []
+        goals = sum(shot.get('ev') == 'Goal' for shot in shots)
+        if not shots or goals != sum(int(match[s]['score']) for s in ('home', 'away')):
+            return None
+        names = {player['id']: player['name'] for player in match.get('players') or []}
+        sides = {match['home']['id']: 'home', match['away']['id']: 'away'}
+        incidents = Counter()
+        for shot in shots:
+            if shot.get('sit') != 'Penalty' or shot.get('own'):
+                continue
+            incidents[(sides[shot['team']], normalized(names[shot['p']]), int(shot['min']),
+                       'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
+        return incidents
+    except (KeyError, TypeError, ValueError):
+        return None
+
+def without_added_time(incidents):
+    plain = Counter()
+    for (side, taker, minute, _added, result), number in incidents.items():
+        plain[(side, taker, minute, result)] += number
+    return plain
+
+def reconcile(config, dates, known, read=read_feed, now=None, saved=None, sources=None):
+    """saved: {league: [saved PitchAPI match]}; sources: a dict that receives how each fixture was checked."""
     now = now or datetime.now(timezone.utc)
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs=[(l,d) for l in LEAGUES for d in dates]
@@ -128,7 +191,6 @@ def reconcile(config, dates, known, read=read_feed, now=None):
                 live.append(f"{league} {e['name']}")
             else:
                 raise ValueError('Unverified fixture status: '+e['name'])
-        reports=list(pool.map(lambda pair:match_incidents(*pair,read),completed))
     for league in LEAGUES:
         queue=json.loads(config[league]['output_json'].read_text(encoding='utf-8-sig'))
         require(queue['league']==league and isinstance(queue['rows'],list), 'Invalid saved queue')
@@ -169,6 +231,19 @@ def reconcile(config, dates, known, read=read_feed, now=None):
             holds[f['league'],candidates[0]['id']]=(Counter(tuple(p) for p in f.get('observed_penalties') or []),
                                                      f['evidence_case'].get('reason') or f.get('reason',''),
                                                      f['evidence_case'].get('first_observed',''))
+    used=Counter()
+    def report(pair):
+        league,e=pair
+        mine=saved_incidents(league,e,saved) if saved else None
+        if mine is not None and mine==without_added_time(expected[league,e['id']]):
+            used['saved']+=1
+            return expected[league,e['id']]
+        # Not saved yet, or the saved match and the saved review differ: the old match report decides.
+        used['not_saved' if mine is None else 'rechecked']+=1
+        return match_incidents(league,e,read)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        reports=list(pool.map(report,completed))
+    if sources is not None: sources.update(used)
     gaps=[]
     held=[]
     for (league,e),report in zip(completed,reports):
@@ -205,8 +280,10 @@ def main():
     today = datetime.now(UK).date()
     dates = [(today - timedelta(days=offset)).strftime('%Y%m%d') for offset in range(args.days_back, -1, -1)]
     ledger = json.loads((folder / 'penalty-hot-capture-state.json').read_bytes())
+    sources = {}
     try:
-        matches, pens, future, live, held = reconcile(config, dates, ledger['fixtures'])
+        matches, pens, future, live, held = reconcile(config, dates, ledger['fixtures'], saved=saved_matches(folder / 'pitchapi'),
+                                                      sources=sources)
     except ValueError as exc:
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as out:
@@ -214,6 +291,10 @@ def main():
         raise
     message = (f'Checked {pens} penalty attempts across {matches} completed fixtures. '
                f'{future} fixtures were scheduled for later.')
+    if isinstance(sources, dict) and sources:
+        message += (f"\n\n{sources.get('saved', 0)} fixtures were checked against the saved PitchAPI matches, "
+                    f"{sources.get('not_saved', 0)} against the old match report because they are not saved yet, "
+                    f"{sources.get('rechecked', 0)} checked again with it because the two differed.")
     if live:
         message += '\n\nLive fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
     if held:
