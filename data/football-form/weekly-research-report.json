@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T09:19:07Z",
+  "generated_at": "2026-12-08T22:35:28Z",
   "team_shots_v3_ema20": {
     "label": "Team Shots V3 EMA20 Research",
     "model": "canonical_form_v3_ema20_nb",
@@ -78,12 +78,12 @@
       ]
     },
     "clv": {
-      "published_picks": 82,
-      "settled": 82,
+      "published_picks": 77,
+      "settled": 77,
       "pnl_units": 10.927,
-      "avg_published_to_close_clv": 0.003038841463414634,
-      "avg_model_to_close_clv": 0.20923268292682928,
-      "positive_clv_share": 0.024390243902439025,
+      "avg_published_to_close_clv": 0.003236168831168831,
+      "avg_model_to_close_clv": 0.20067028571428575,
+      "positive_clv_share": 0.025974025974025976,
       "sample_state": "actionable",
       "pause_rule_fired": false
     }
@@ -179,7 +179,7 @@
     }
   },
   "football_counts_vnext": {
-    "generated_at": "2026-12-02T09:19:05Z",
+    "generated_at": "2026-12-08T22:35:25Z",
     "team_shots_v4": {
       "count_gate": "PASS",
       "prospective_status": "AUTHORIZED_SHADOW",
@@ -192,19 +192,19 @@
           "cases": [],
           "historical_records_unchanged": true
         },
-        "signals": 63,
-        "settled": 60,
-        "pending": 3,
-        "pnl_units": -11.184,
-        "roi": -0.1864,
-        "true_close_n": 13,
-        "true_close_coverage": 0.216667,
-        "mean_true_close_clv": 0.011194,
+        "signals": 82,
+        "settled": 82,
+        "pending": 0,
+        "pnl_units": -15.058,
+        "roi": -0.183634,
+        "true_close_n": 21,
+        "true_close_coverage": 0.256098,
+        "mean_true_close_clv": 0.017458,
         "side_counts": {
-          "under": 40,
-          "over": 23
+          "under": 47,
+          "over": 35
         },
-        "dominant_side_share": 0.634921
+        "dominant_side_share": 0.573171
       },
       "input_cohorts": {
         "before_xg_gap": {
@@ -255,23 +255,23 @@
             "cases": [],
             "historical_records_unchanged": true
           },
-          "signals": 34,
-          "settled": 31,
-          "pending": 3,
-          "pnl_units": 2.755,
-          "roi": 0.088871,
-          "true_close_n": 6,
-          "true_close_coverage": 0.193548,
-          "mean_true_close_clv": -0.001636,
+          "signals": 53,
+          "settled": 53,
+          "pending": 0,
+          "pnl_units": -1.119,
+          "roi": -0.021113,
+          "true_close_n": 14,
+          "true_close_coverage": 0.264151,
+          "mean_true_close_clv": 0.015092,
           "side_counts": {
-            "under": 18,
-            "over": 16
+            "under": 25,
+            "over": 28
           },
-          "dominant_side_share": 0.529412
+          "dominant_side_share": 0.528302
         }
       },
       "input_review_deadline": "2026-11-30T23:59:59Z",
-      "after_deadline_rows_excluded_from_promotion": 2,
+      "after_deadline_rows_excluded_from_promotion": 21,
       "promotion_evidence": {
         "reconciliation": {
           "excluded_pick_ids": [],
@@ -280,12 +280,12 @@
           "historical_records_unchanged": true
         },
         "signals": 32,
-        "settled": 31,
-        "pending": 1,
-        "pnl_units": 2.755,
-        "roi": 0.088871,
+        "settled": 32,
+        "pending": 0,
+        "pnl_units": 1.755,
+        "roi": 0.054844,
         "true_close_n": 6,
-        "true_close_coverage": 0.193548,
+        "true_close_coverage": 0.1875,
         "mean_true_close_clv": -0.001636,
         "side_counts": {
           "under": 17,
@@ -316,20 +316,21 @@
         "dominant_side_share": 0.928571
       },
       "latest_scan": {
-        "state": "NO_EDGE_AFTER_UNLOCK",
-        "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 31 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 · 2026-12-02T09:14:21.670341+00:00. Completed-fixture coverage checked at 2026-12-02T05:51:09.240929+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 300). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+        "state": "ELIGIBLE_CANDIDATES_PRESENT",
+        "explanation": "At least one candidate passed every locked shadow gate. Input cohorts kept separate. Before 30 October 2026: 9 settled, 30 October 2026 to input repair: 20 settled, Prospective repaired inputs: 53 settled. Promotion review uses repaired inputs only; original records remain intact. Inputs: shots-input-integrity-20261113-v1 · 2026-12-08T21:54:18.778999+00:00. Completed-fixture coverage checked at 2026-12-08T20:31:47.555260+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 360). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
         "scored_rows": 58,
-        "scored_fixtures": 11,
-        "eligible_rows": 0,
-        "eligible_fixtures": 0,
-        "blocked_rows": 58,
+        "scored_fixtures": 1,
+        "eligible_rows": 2,
+        "eligible_fixtures": 1,
+        "blocked_rows": 56,
         "blocker_rows": {
-          "edge_below_3pct": 57,
-          "price_not_fresh_10m": 58,
-          "price_older_than_3h": 18
+          "better_fresh_price_available": 4,
+          "edge_below_3pct": 56,
+          "price_not_fresh_10m": 16,
+          "price_older_than_3h": 16
         },
         "edge_pass_but_warmup_blocked_fixtures": 0,
-        "matchday_min": 12,
+        "matchday_min": 15,
         "matchday_max": 15,
         "next_unlock": null,
         "operational_alert_required": false,
@@ -345,20 +346,20 @@
       },
       "promotion_gate": "BLOCKED",
       "input_health": {
-        "generated_at": "2026-12-02T09:13:28Z",
+        "generated_at": "2026-12-07T19:56:52Z",
         "status": "OK",
         "missing_history": [],
-        "scored_fixtures": 11
+        "scored_fixtures": 1
       },
       "input_integrity": {
         "policy": "shots-input-integrity-20261113-v1",
-        "generated_at": "2026-12-02T09:14:21.670341+00:00",
-        "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
+        "generated_at": "2026-12-08T21:54:18.778999+00:00",
+        "base_sha256": "d3dc1a4edc477c445f8f25bdce8ff363ee3be3dcfb0e3a8790c28dc6927aa692",
         "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-        "source_rows": 44372,
-        "prediction_rows": 44366,
-        "latest_result_date": "2026-12-01",
-        "recent_missing_xg_team_rows": 300,
+        "source_rows": 44490,
+        "prediction_rows": 44484,
+        "latest_result_date": "2026-12-07",
+        "recent_missing_xg_team_rows": 360,
         "applied_corrections": [
           {
             "fixture": [
@@ -400,7 +401,7 @@
             "reason": "awarded_match_missing_counts_not_zero"
           }
         ],
-        "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
+        "check_observed_at": "2026-12-08T20:31:47.555260+00:00",
         "blocked_leagues": {},
         "missing_completed": [],
         "historical_records_changed": false,
@@ -457,19 +458,19 @@
           ],
           "historical_records_unchanged": true
         },
-        "signals": 274,
-        "settled": 254,
-        "pending": 20,
-        "pnl_units": -29.573,
-        "roi": -0.116429,
+        "signals": 309,
+        "settled": 299,
+        "pending": 10,
+        "pnl_units": -56.341,
+        "roi": -0.188431,
         "true_close_n": 73,
-        "true_close_coverage": 0.287402,
+        "true_close_coverage": 0.244147,
         "mean_true_close_clv": 0.008838,
         "side_counts": {
-          "over": 60,
-          "under": 214
+          "over": 72,
+          "under": 237
         },
-        "dominant_side_share": 0.781022
+        "dominant_side_share": 0.76699
       },
       "warmup_tracking": {
         "reconciliation": {
@@ -528,21 +529,22 @@
         "dominant_side_share": 0.777778
       },
       "latest_scan": {
-        "state": "NO_EDGE_AFTER_UNLOCK",
-        "explanation": "Current market rows were scored after the warm-up window, but no candidate passed every selection gate.",
-        "scored_rows": 708,
-        "scored_fixtures": 38,
-        "eligible_rows": 0,
-        "eligible_fixtures": 0,
-        "blocked_rows": 708,
+        "state": "ELIGIBLE_CANDIDATES_PRESENT",
+        "explanation": "At least one candidate passed every locked shadow gate.",
+        "scored_rows": 296,
+        "scored_fixtures": 25,
+        "eligible_rows": 5,
+        "eligible_fixtures": 1,
+        "blocked_rows": 291,
         "blocker_rows": {
-          "edge_below_3pct": 645,
-          "price_not_fresh_10m": 708,
-          "price_older_than_3h": 332
+          "better_fresh_price_available": 18,
+          "edge_below_3pct": 249,
+          "price_not_fresh_10m": 256,
+          "price_older_than_3h": 256
         },
         "edge_pass_but_warmup_blocked_fixtures": 0,
-        "matchday_min": 12,
-        "matchday_max": 15,
+        "matchday_min": 13,
+        "matchday_max": 16,
         "next_unlock": null,
         "operational_alert_required": false,
         "operational_alert_code": null
@@ -569,6 +571,121 @@
       "11.5",
       "12.5"
     ]
+  },
+  "shots_fable": {
+    "generated_at": "2026-12-08T21:54:20Z",
+    "activated_at": "2026-12-07T16:30:00+00:00",
+    "status": "ACTIVE_SHADOW",
+    "display_name": "Shots Fable 5.2",
+    "model": "shots_fable_5_2",
+    "model_version": "shots-fable-5.2-20261207",
+    "count_gate": "FROZEN 7 DEC 2026",
+    "market_gate": "PAPER TRACKING",
+    "promotion_gate": "PAPER ONLY",
+    "live_routing": false,
+    "prospective": {
+      "signals": 1,
+      "settled": 1,
+      "void": 0,
+      "pending": 0,
+      "wins": 1,
+      "losses": 0,
+      "pnl_units": 0.727,
+      "roi": 0.727,
+      "true_close_count": 1,
+      "mean_clv": 0.0,
+      "line_roles": {
+        "main": {
+          "signals": 1,
+          "settled": 1,
+          "void": 0,
+          "pending": 0,
+          "wins": 1,
+          "losses": 0,
+          "pnl_units": 0.727,
+          "roi": 0.727,
+          "true_close_count": 1,
+          "mean_clv": 0.0
+        },
+        "other": {
+          "signals": 0,
+          "settled": 0,
+          "void": 0,
+          "pending": 0,
+          "wins": 0,
+          "losses": 0,
+          "pnl_units": 0,
+          "roi": null,
+          "true_close_count": 0,
+          "mean_clv": null
+        }
+      }
+    },
+    "history_to": "2026-12-07",
+    "latest_scan": {
+      "scored_rows": 0,
+      "scored_fixtures": 0,
+      "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-07. Left out: outside_capture_window=12, stale_price=8."
+    }
+  },
+  "corners_fable": {
+    "generated_at": "2026-12-08T21:54:27Z",
+    "activated_at": "2026-12-07T21:30:00+00:00",
+    "status": "ACTIVE_SHADOW",
+    "display_name": "Corners Fable 5.2",
+    "model": "corners_fable_5_2",
+    "model_version": "corners-fable-5.2-20261207",
+    "count_gate": "FROZEN 7 DEC 2026",
+    "market_gate": "PAPER TRACKING",
+    "promotion_gate": "PAPER ONLY",
+    "live_routing": false,
+    "prospective": {
+      "signals": 1,
+      "settled": 0,
+      "void": 0,
+      "pending": 1,
+      "wins": 0,
+      "losses": 0,
+      "pushes": 0,
+      "pnl_units": 0,
+      "roi": null,
+      "true_close_count": 0,
+      "mean_clv": null,
+      "line_roles": {
+        "main": {
+          "signals": 0,
+          "settled": 0,
+          "void": 0,
+          "pending": 0,
+          "wins": 0,
+          "losses": 0,
+          "pushes": 0,
+          "pnl_units": 0,
+          "roi": null,
+          "true_close_count": 0,
+          "mean_clv": null
+        },
+        "other": {
+          "signals": 1,
+          "settled": 0,
+          "void": 0,
+          "pending": 1,
+          "wins": 0,
+          "losses": 0,
+          "pushes": 0,
+          "pnl_units": 0,
+          "roi": null,
+          "true_close_count": 0,
+          "mean_clv": null
+        }
+      }
+    },
+    "history_to": "2026-12-07",
+    "latest_scan": {
+      "scored_rows": 12,
+      "scored_fixtures": 2,
+      "explanation": "20 fresh prices on 2 priced fixtures; 12 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi; real stake 0. Corner and shot history to 2026-12-07 (5 league(s) downloaded). Match odds: 48 fixtures from this scan's own prices, 0 from the public file. Left out: outside_capture_window=536, stale_price=1222."
+    }
   },
   "api_football_counts": {
     "health": {
@@ -667,24 +784,24 @@
       },
       "database_writes": 0,
       "errors": [
-        "fixtures epl 2026-12-02: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-12-02: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-12-02: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-12-02: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-12-02: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures epl 2026-12-01: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-12-01: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-12-01: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-12-01: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-12-01: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures epl 2026-11-30: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures serie-a 2026-11-30: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures la-liga 2026-11-30: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures bundesliga 2026-11-30: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
-        "fixtures ligue-1 2026-11-30: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}"
+        "fixtures epl 2026-12-08: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-08: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-08: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-08: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-08: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures epl 2026-12-07: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-07: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-07: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-07: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-07: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures epl 2026-12-06: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures serie-a 2026-12-06: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures la-liga 2026-12-06: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures bundesliga 2026-12-06: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}",
+        "fixtures ligue-1 2026-12-06: {'plan': 'Free plans do not have access to this season, try from 2022 to 2024.'}"
       ],
       "fixtures_discovered": 0,
-      "generated_at": "2026-12-02T05:51:44Z",
+      "generated_at": "2026-12-08T20:32:21Z",
       "latest_fixture_date": null,
       "max_requests": 30,
       "new_rows": 0,
@@ -744,12 +861,12 @@
           "within_one_pct": 0.0
         }
       },
-      "generated_at": "2026-12-02T09:14:34Z",
+      "generated_at": "2026-12-08T22:30:32Z",
       "latest_api_fixture_date": null,
       "match_rate_pct": 0.0,
       "matched_fixtures": 0,
       "model_use": "diagnostic_only_until_definitions_and_coverage_are_accepted",
-      "reference_rows": 4100,
+      "reference_rows": 4160,
       "status": "no_overlap"
     }
   },
@@ -767,7 +884,7 @@
         "opening_1x2_closeness_vs_total_fouls_correlation": 0.20236620673672806,
         "total_shots_vs_total_fouls_correlation": -0.1826485756525495
       },
-      "generated_at": "2026-12-02T09:14:34Z",
+      "generated_at": "2026-12-08T22:30:32Z",
       "leg_structure": {
         "bundesliga": {
           "alpha_away_after_raw_frailty": 0.005185795899176435,
@@ -1432,7 +1549,7 @@
           "validation_matches": 1734
         }
       ],
-      "generated_at": "2026-12-02T09:14:56Z",
+      "generated_at": "2026-12-08T22:30:53Z",
       "market_gate": "BLOCKED_TEAM_FOULS_NOT_OBSERVED",
       "registered": {
         "ema_decay": 0.93,
@@ -1817,7 +1934,7 @@
           "validation_matches": 1734
         }
       ],
-      "generated_at": "2026-12-02T09:14:59Z",
+      "generated_at": "2026-12-08T22:30:56Z",
       "market_gate": "BLOCKED_TEAM_FOULS_NOT_OBSERVED",
       "registered": {
         "distribution": "poisson",
@@ -1866,7 +1983,7 @@
         "passed": false,
         "within_one_pct": 98.38709677419355
       },
-      "generated_at": "2026-12-02T09:14:59Z",
+      "generated_at": "2026-12-08T22:30:57Z",
       "requirements": {
         "independent_sources_required": [
           "api-football",
@@ -1888,12 +2005,12 @@
       "player_count_history": "STALE"
     },
     "reason": "elo_refresh_writer_and_cutoff_not_verified",
-    "run_id": "86e071f1887442f1ae6e031771f77784",
-    "status": "MISSING",
+    "run_id": "f509f74d2cc74925bdbd0c28e4535568",
+    "status": "ELO_LINEAGE_UNVERIFIED",
     "version": "tennis-input-health-v1",
-    "elo_rows": 499,
+    "elo_rows": 786,
     "retention": "Lossless gzip; at most 128 MiB / 10000 captures. On capacity limit health warns; pricing continues. No automatic deletion.",
-    "checked_at": "2026-12-01T22:59:57.412997+00:00",
+    "checked_at": "2026-12-08T10:26:28.471219+00:00",
     "elo_lineage": "UNVERIFIED",
     "elo_sources": {
       "live": {
@@ -1907,35 +2024,35 @@
           "role": "paper_comparison_only",
           "tour": "ATP",
           "state": "CURRENT",
-          "raw_sha256": "3b1d4f76bd54628824e0badc5622a99259be25afcdbbb51b703c59ad70ed3a62",
-          "observed_at": "2026-12-01T10:27:25.101644+00:00",
-          "mapped_players": 525,
-          "source_players": 556,
-          "last_attempt_at": "2026-12-01T10:27:24.715104+00:00",
-          "snapshot_sha256": "8ce217ceaad9b0a7c515fdec88825e391b2a3f11ff81373d12fdd3a9e9d975b3",
+          "raw_sha256": "b86ab666b7deeb9176e0e0256088ee79aead1b8f2a1e7f41fc71e61ca6397763",
+          "observed_at": "2026-12-08T10:25:13.274272+00:00",
+          "mapped_players": 538,
+          "source_players": 571,
+          "last_attempt_at": "2026-12-08T10:25:12.970172+00:00",
+          "snapshot_sha256": "ff86c8eac1b6329d6dda135ae795a974cc9a242e117df3775ce592b478c2dff6",
           "source_age_days": 1,
-          "publication_date": "2026-11-30",
+          "publication_date": "2026-12-07",
           "integrity_verified": true,
           "last_attempt_state": "VALIDATED",
           "live_ratings_changed": false,
-          "unresolved_source_identities": 31
+          "unresolved_source_identities": 33
         },
         "WTA": {
           "role": "paper_comparison_only",
           "tour": "WTA",
           "state": "CURRENT",
-          "raw_sha256": "fcddacfadc024858b522fb44e5ba04a881ffb2ec02c734b2b56ec79f7f27db0d",
-          "observed_at": "2026-12-01T10:27:27.075996+00:00",
-          "mapped_players": 460,
-          "source_players": 498,
-          "last_attempt_at": "2026-12-01T10:27:26.828105+00:00",
-          "snapshot_sha256": "f69bd6244caaccd20544300f0ad6b9b5a4abed12769271cd1b0cab15368c8cb8",
+          "raw_sha256": "fe351403fdb118b29d3322795980542a4feb83482230bd36a14b72689e05bef4",
+          "observed_at": "2026-12-08T10:25:15.156835+00:00",
+          "mapped_players": 522,
+          "source_players": 569,
+          "last_attempt_at": "2026-12-08T10:25:14.920002+00:00",
+          "snapshot_sha256": "d5fd027815a6b0eefc34a73fef82a93f7557f82f99ae631e68b1b6f4c67370b5",
           "source_age_days": 1,
-          "publication_date": "2026-11-30",
+          "publication_date": "2026-12-07",
           "integrity_verified": true,
           "last_attempt_state": "VALIDATED",
           "live_ratings_changed": false,
-          "unresolved_source_identities": 38
+          "unresolved_source_identities": 47
         }
       },
       "native_adult_research": {
@@ -1949,135 +2066,23 @@
           "within_day": "same_pre_day_ratings",
           "surface_policy": "separate observed indoor; no hard-to-indoor substitution"
         },
-        "checked_at": "2026-12-01T22:59:39.579992+00:00",
+        "checked_at": "2026-12-08T10:26:22.032046+00:00",
         "limitation": "Restored adult ITF source; not promoted and not proof of live source freshness.",
-        "rating_rows": 118054,
+        "rating_rows": 118144,
         "followup_scope": "current active fixture gaps; recomputed on every health observation",
-        "as_of_exclusive": "2026-12-01",
+        "as_of_exclusive": "2026-12-08",
         "changed_exports": [],
-        "history_matches": 985416,
-        "candidate_sha256": "b4d991e969a6b54f67605810645704ccefd4ef3ca5aba90a82800946d122336f",
+        "history_matches": 986487,
+        "candidate_sha256": "4eab5a45c6e60a299f3ae53805606d4cd28515d69399facb305b2acf8063099b",
         "integrity_verified": true,
         "live_ratings_changed": false,
-        "latest_available_result": "2026-11-30",
-        "missing_player_followup": [
-          {
-            "name": "Luka Talan Lopatic",
-            "I.hard": {
-              "elo": 1510.730660363564,
-              "surface": "I.hard",
-              "player_id": 100847,
-              "match_count": 3,
-              "latest_result": "2026-11-30"
-            },
-            "Overall": {
-              "elo": 1742.164383822571,
-              "surface": "Overall",
-              "player_id": 100847,
-              "match_count": 84,
-              "latest_result": "2026-11-30"
-            },
-            "ratings": {
-              "I.hard": {
-                "elo": 1510.730660363564,
-                "surface": "I.hard",
-                "player_id": 100847,
-                "match_count": 3,
-                "latest_result": "2026-11-30"
-              },
-              "Overall": {
-                "elo": 1742.164383822571,
-                "surface": "Overall",
-                "player_id": 100847,
-                "match_count": 84,
-                "latest_result": "2026-11-30"
-              }
-            },
-            "player_id": 100847,
-            "history_quality": {
-              "I.hard": "THIN_HISTORY",
-              "Overall": "OBSERVED_HISTORY"
-            },
-            "required_surfaces": [
-              "I.hard"
-            ]
-          },
-          {
-            "name": "Nikita Bilozertsev",
-            "I.hard": {
-              "elo": 1534.919502291178,
-              "surface": "I.hard",
-              "player_id": 109204,
-              "match_count": 5,
-              "latest_result": "2026-11-30"
-            },
-            "Overall": {
-              "elo": 1765.2093596529255,
-              "surface": "Overall",
-              "player_id": 109204,
-              "match_count": 75,
-              "latest_result": "2026-11-30"
-            },
-            "ratings": {
-              "I.hard": {
-                "elo": 1534.919502291178,
-                "surface": "I.hard",
-                "player_id": 109204,
-                "match_count": 5,
-                "latest_result": "2026-11-30"
-              },
-              "Overall": {
-                "elo": 1765.2093596529255,
-                "surface": "Overall",
-                "player_id": 109204,
-                "match_count": 75,
-                "latest_result": "2026-11-30"
-              }
-            },
-            "player_id": 109204,
-            "history_quality": {
-              "I.hard": "THIN_HISTORY",
-              "Overall": "OBSERVED_HISTORY"
-            },
-            "required_surfaces": [
-              "I.hard"
-            ]
-          },
-          {
-            "name": "Benjamin Perez",
-            "I.hard": null,
-            "Overall": {
-              "elo": 1541.0490400349427,
-              "surface": "Overall",
-              "player_id": 116321,
-              "match_count": 15,
-              "latest_result": "2026-08-18"
-            },
-            "ratings": {
-              "Hard": null,
-              "Overall": {
-                "elo": 1541.0490400349427,
-                "surface": "Overall",
-                "player_id": 116321,
-                "match_count": 15,
-                "latest_result": "2026-08-18"
-              }
-            },
-            "player_id": 116321,
-            "history_quality": {
-              "Hard": "NO_VALIDATED_HISTORY",
-              "Overall": "OBSERVED_HISTORY"
-            },
-            "required_surfaces": [
-              "Hard"
-            ]
-          }
-        ]
+        "latest_available_result": "2026-12-07",
+        "missing_player_followup": []
       }
     },
     "capture_note": "Bracketing observations, not an atomic trace of engine reads. No historical vintage reconstructed.",
-    "elo_coverage": "MISSING",
-    "fixture_count": 54,
+    "elo_coverage": "COMPLETE",
+    "fixture_count": 91,
     "affected_paths": [
       "ATP match odds",
       "derived handicaps",
@@ -2087,104 +2092,40 @@
       "Hardcourt Scout"
     ],
     "interpretation": "Fresh quotes do not certify rating freshness. Old timestamps alone do not prove unchanged values.",
-    "elo_content_sha256": "cea7b810fc3127f5313039df5ebbf4ff5d98829b5ed57e2295e80a01840deff7",
-    "active_elo_coverage": "MISSING",
-    "missing_elo_players": [
-      {
-        "name": "Luka Talan Lopatic",
-        "player_id": 100847,
-        "assessments": {
-          "I.hard": {
-            "state": "LIVE_GAP_WITH_RECONSTRUCTED_HISTORY",
-            "live_changed": false,
-            "published_kind": null,
-            "published_value": null,
-            "reconstructed_rating": 1510.730660363564,
-            "validated_match_count": 3,
-            "history_as_of_exclusive": "2026-12-01",
-            "latest_validated_result": "2026-11-30",
-            "reconstructed_rating_role": "research_only_not_a_live_replacement"
-          }
-        },
-        "missing_surfaces": [
-          "I.hard"
-        ],
-        "available_in_verified_published_snapshot": false
-      },
-      {
-        "name": "Nikita Bilozertsev",
-        "player_id": 109204,
-        "assessments": {
-          "I.hard": {
-            "state": "LIVE_GAP_WITH_RECONSTRUCTED_HISTORY",
-            "live_changed": false,
-            "published_kind": null,
-            "published_value": null,
-            "reconstructed_rating": 1534.919502291178,
-            "validated_match_count": 5,
-            "history_as_of_exclusive": "2026-12-01",
-            "latest_validated_result": "2026-11-30",
-            "reconstructed_rating_role": "research_only_not_a_live_replacement"
-          }
-        },
-        "missing_surfaces": [
-          "I.hard"
-        ],
-        "available_in_verified_published_snapshot": false
-      },
-      {
-        "name": "Benjamin Perez",
-        "player_id": 116321,
-        "assessments": {
-          "Hard": {
-            "state": "NO_VALIDATED_SURFACE_HISTORY",
-            "live_changed": false,
-            "published_kind": null,
-            "published_value": null,
-            "reconstructed_rating": null,
-            "validated_match_count": 0,
-            "history_as_of_exclusive": "2026-12-01",
-            "latest_validated_result": null,
-            "reconstructed_rating_role": "research_only_not_a_live_replacement"
-          }
-        },
-        "missing_surfaces": [
-          "Hard"
-        ],
-        "available_in_verified_published_snapshot": false
-      }
-    ],
-    "stored_input_status": "MISSING",
-    "active_fixture_count": 54,
-    "stored_forecast_count": 54,
-    "zero_match_count_rows": 180,
-    "elo_newest_row_timestamp": "2026-02-27T21:08:24.362639+00:00",
-    "elo_oldest_row_timestamp": "2026-02-26T12:38:11.2222+00:00",
+    "elo_content_sha256": "7689871236e62e2fb84f41131f20fbad880e99922bca5862a6b007f4ddfab8a2",
+    "active_elo_coverage": "COMPLETE",
+    "missing_elo_players": [],
+    "stored_input_status": "ELO_LINEAGE_UNVERIFIED",
+    "active_fixture_count": 91,
+    "stored_forecast_count": 79,
+    "zero_match_count_rows": 350,
+    "elo_newest_row_timestamp": "2026-02-27T21:08:25.872937+00:00",
+    "elo_oldest_row_timestamp": "2026-02-26T12:38:09.575924+00:00",
     "published_overall_parity": {
       "interpretation": "Content comparison only; mixed legacy origin prevents inferring a last refresh date.",
-      "compared_players": 45,
-      "different_players": 45,
-      "max_absolute_difference": 417.39999999999986
+      "compared_players": 93,
+      "different_players": 93,
+      "max_absolute_difference": 526.7
     },
     "active_schedule_available": true,
-    "fixtures_with_missing_elo": 2,
+    "fixtures_with_missing_elo": 0,
     "pricing_and_stakes_changed": false,
-    "unpriced_export_candidates": 0,
-    "active_fixtures_missing_elo": 2,
+    "unpriced_export_candidates": 12,
+    "active_fixtures_missing_elo": 0,
     "scheduled_export_exclusions": {
       "invalid_player_id": 0,
-      "identified_doubles": 46,
-      "named_draw_placeholder": 10,
-      "self_pair_draw_placeholder": 355
+      "identified_doubles": 47,
+      "named_draw_placeholder": 9,
+      "self_pair_draw_placeholder": 312
     },
     "missing_input_classification": {
       "history_unverified": 0,
-      "no_validated_surface_history": 1,
-      "live_gap_with_reconstructed_history": 2
+      "no_validated_surface_history": 0,
+      "live_gap_with_reconstructed_history": 0
     },
-    "stored_forecasts_missing_elo": 2,
+    "stored_forecasts_missing_elo": 0,
     "unpriced_candidates_missing_elo": 0,
-    "fixtures_with_missing_v2_profile": 3,
+    "fixtures_with_missing_v2_profile": 4,
     "unchanged_content_interpretation": "Observation only; original Elo writer schedule is unknown. No automatic policy action.",
     "timestamp_is_verified_refresh_cutoff": false,
     "inactive_stored_forecasts_missing_elo": 0,
@@ -2314,7 +2255,7 @@
         "signals": 236,
         "pnl_units": 21.37,
         "as_of_date": "2026-10-18",
-        "generated_at": "2026-12-01T22:53:39+00:00",
+        "generated_at": "2026-12-07T22:43:16+00:00",
         "staked_units": 270.0,
         "evidence_period": "clean"
       },
@@ -2328,7 +2269,7 @@
         "signals": 16,
         "pnl_units": -4.526,
         "as_of_date": "2026-07-24",
-        "generated_at": "2026-12-01T22:53:42+00:00",
+        "generated_at": "2026-12-07T22:43:18+00:00",
         "staked_units": 28.0,
         "evidence_period": "clean"
       },
@@ -2342,7 +2283,7 @@
         "signals": 33,
         "pnl_units": -8.03,
         "as_of_date": "2026-07-13",
-        "generated_at": "2026-12-01T22:53:42+00:00",
+        "generated_at": "2026-12-07T22:43:19+00:00",
         "staked_units": 33.0,
         "evidence_period": "clean"
       },
@@ -2356,7 +2297,7 @@
         "signals": 17,
         "pnl_units": -3.114,
         "as_of_date": "2026-06-24",
-        "generated_at": "2026-12-01T22:53:42+00:00",
+        "generated_at": "2026-12-07T22:43:18+00:00",
         "staked_units": 17.0,
         "evidence_period": "clean"
       },
@@ -2375,27 +2316,27 @@
         "signals": 48,
         "pnl_units": 0.798,
         "as_of_date": "2026-09-30",
-        "generated_at": "2026-12-01T22:53:40+00:00",
+        "generated_at": "2026-12-07T22:43:17+00:00",
         "staked_units": 92.0,
         "evidence_period": "clean"
       },
       "challenger": {
         "clv": {
-          "rows": 83,
-          "avg_clv_pct": 0.0129,
-          "positive_clv_pct": 31.33
+          "rows": 86,
+          "avg_clv_pct": 0.0005,
+          "positive_clv_pct": 30.23
         },
-        "wins": 60,
-        "losses": 93,
+        "wins": 61,
+        "losses": 97,
         "status": "OK",
-        "pending": 3,
-        "roi_pct": -12.351,
-        "settled": 157,
-        "signals": 160,
-        "pnl_units": -18.897,
-        "as_of_date": "2026-12-01",
-        "generated_at": "2026-12-01T22:53:41+00:00",
-        "staked_units": 153.0,
+        "pending": 5,
+        "roi_pct": -13.6247,
+        "settled": 162,
+        "signals": 167,
+        "pnl_units": -21.527,
+        "as_of_date": "2026-12-07",
+        "generated_at": "2026-12-07T22:43:17+00:00",
+        "staked_units": 158.0,
         "evidence_period": "clean"
       },
       "volume_200": {
@@ -2413,7 +2354,7 @@
         "signals": 125,
         "pnl_units": -1.22,
         "as_of_date": "2026-10-06",
-        "generated_at": "2026-12-01T22:53:39+00:00",
+        "generated_at": "2026-12-07T22:43:16+00:00",
         "staked_units": 119.0,
         "evidence_period": "clean"
       },
@@ -2440,8 +2381,8 @@
         "settled": 31,
         "excluded": 0,
         "pnl_units": 4.425,
-        "as_of_date": "2026-12-01",
-        "generated_at": "2026-12-01T23:01:13.555971+00:00",
+        "as_of_date": "2026-12-08",
+        "generated_at": "2026-12-08T10:29:18.852052+00:00",
         "staked_units": 15.5,
         "recent_pending": 0,
         "evidence_period": "Reconstructed model-selection history; first recorded price, 0.5u per fixture. Shared selections assigned to their existing alert lane. Not a record of confirmed Telegram delivery.",
@@ -2462,8 +2403,8 @@
         "settled": 86,
         "excluded": 0,
         "pnl_units": 6.161,
-        "as_of_date": "2026-12-01",
-        "generated_at": "2026-12-01T23:01:13.555971+00:00",
+        "as_of_date": "2026-12-08",
+        "generated_at": "2026-12-08T10:29:18.852052+00:00",
         "staked_units": 43.0,
         "recent_pending": 0,
         "evidence_period": "Reconstructed model-selection history; first recorded price, 0.5u per fixture. Shared selections assigned to their existing alert lane. Not a record of confirmed Telegram delivery.",
@@ -2476,22 +2417,22 @@
       "lanes": {
         "strict": {
           "status": "FRESH",
-          "age_days": 0.01,
-          "generated_at": "2026-12-01T22:53:39+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-07T22:43:16+00:00"
         },
         "spread_v1": {
           "status": "FRESH",
-          "age_days": 0.01,
-          "generated_at": "2026-12-01T22:53:40+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-07T22:43:17+00:00"
         },
         "volume_200": {
           "status": "FRESH",
-          "age_days": 0.01,
-          "generated_at": "2026-12-01T22:53:39+00:00"
+          "age_days": 0.49,
+          "generated_at": "2026-12-07T22:43:16+00:00"
         }
       },
       "status": "FRESH",
-      "oldest_generated_at": "2026-12-01T22:53:39+00:00"
+      "oldest_generated_at": "2026-12-07T22:43:16+00:00"
     },
     "gap_source_status": "OK",
     "gap_status": "SHADOW_ONLY_NO_LIVE_ROUTING_CHANGE",
@@ -2807,49 +2748,49 @@
     },
     "side_flip_by_surface": {
       "Clay": {
-        "wins": 100,
+        "wins": 101,
         "voids": 6,
-        "losses": 173,
-        "pending": 2,
-        "roi_pct": -3.62,
-        "settled": 279,
-        "signals": 281,
-        "clv_rows": 167,
-        "pnl_units": -9.88,
-        "avg_gap_pp": 8.54,
-        "avg_clv_pct": 0.0333,
-        "avg_value_pct": 96.7,
-        "positive_clv_pct": 33.53
+        "losses": 176,
+        "pending": 11,
+        "roi_pct": -4.04,
+        "settled": 283,
+        "signals": 294,
+        "clv_rows": 175,
+        "pnl_units": -11.18,
+        "avg_gap_pp": 8.69,
+        "avg_clv_pct": 0.0015,
+        "avg_value_pct": 98.67,
+        "positive_clv_pct": 33.14
       },
       "Hard": {
         "wins": 185,
         "voids": 7,
-        "losses": 303,
-        "pending": 11,
-        "roi_pct": -1.8,
-        "settled": 495,
-        "signals": 506,
-        "clv_rows": 261,
-        "pnl_units": -8.76,
-        "avg_gap_pp": 7.51,
-        "avg_clv_pct": 0.2166,
-        "avg_value_pct": 70.1,
-        "positive_clv_pct": 38.31
+        "losses": 306,
+        "pending": 16,
+        "roi_pct": -2.4,
+        "settled": 498,
+        "signals": 514,
+        "clv_rows": 271,
+        "pnl_units": -11.76,
+        "avg_gap_pp": 7.52,
+        "avg_clv_pct": 0.2163,
+        "avg_value_pct": 70.4,
+        "positive_clv_pct": 37.64
       },
       "I.hard": {
         "wins": 47,
-        "voids": 2,
-        "losses": 81,
-        "pending": 2,
-        "roi_pct": 3.05,
-        "settled": 130,
-        "signals": 132,
-        "clv_rows": 73,
-        "pnl_units": 3.91,
-        "avg_gap_pp": 8.42,
-        "avg_clv_pct": -0.2334,
-        "avg_value_pct": 87.96,
-        "positive_clv_pct": 27.4
+        "voids": 3,
+        "losses": 87,
+        "pending": 8,
+        "roi_pct": -1.56,
+        "settled": 137,
+        "signals": 145,
+        "clv_rows": 85,
+        "pnl_units": -2.09,
+        "avg_gap_pp": 8.84,
+        "avg_clv_pct": -0.2171,
+        "avg_value_pct": 86.44,
+        "positive_clv_pct": 24.71
       }
     }
   },
@@ -2886,7 +2827,7 @@
       "required_clv_pct": 1.0,
       "required_roi_pct": 0.0
     },
-    "generated_at": "2026-12-01T22:54:15Z",
+    "generated_at": "2026-12-08T10:28:07Z",
     "model_status": "PARTIAL_PASS",
     "model_generated_at": "2026-07-13T18:41:06.437523+00:00"
   },
@@ -2956,7 +2897,7 @@
       "mean_fixture_point_log_loss": 0.6275111184298982,
       "profit_per_settled_opportunity": 0.012888888888888901
     },
-    "as_of": "2026-12-01T22:57:25.821441+00:00",
+    "as_of": "2026-12-08T10:29:15.746088+00:00",
     "turin": [
       {
         "audit": "verified",
@@ -3215,16 +3156,16 @@
     "capture": {
       "state": "NO_ELIGIBLE_FIXTURES",
       "fixtures": [],
-      "packet_at": "2026-12-01T10:17:41.374147+00:00",
-      "checked_at": "2026-12-01T22:34:58.743889+00:00",
+      "packet_at": "2026-12-08T10:15:09.916596+00:00",
+      "checked_at": "2026-12-08T10:29:15.711601+00:00",
       "eligible_rows": 0
     },
     "editions": 0,
     "settlement": {
       "holds": {},
-      "checked_at": "2026-12-01T22:57:25.785805+00:00"
+      "checked_at": "2026-12-08T10:29:15.711601+00:00"
     },
-    "generated_at": "2026-12-01T22:57:25.785805+00:00",
+    "generated_at": "2026-12-08T10:29:15.711601+00:00",
     "registered_at": "2026-11-18T13:30:48.460417+00:00",
     "pending_fixtures": 0,
     "settled_fixtures": 0
@@ -3296,8 +3237,8 @@
       "added": 0,
       "state": "NO_NEW_ELIGIBLE_QUOTES",
       "reasons": {},
-      "checked_at": "2026-12-01T10:29:12.604968+00:00",
-      "comparison": "D:\\IlMargine\\il-margine\\data\\tennis-props\\comparison-2026-12-01.csv"
+      "checked_at": "2026-12-08T10:27:36.417507+00:00",
+      "comparison": "D:\\IlMargine\\il-margine\\data\\tennis-props\\comparison-2026-12-08.csv"
     },
     "dispersion": {
       "id": "ace-compass-mean-dispersion-v1",
@@ -3362,7 +3303,7 @@
         "added": 0,
         "state": "NO_NEW_VERIFIED_QUOTES",
         "reasons": {},
-        "checked_at": "2026-12-01T10:29:12.604968+00:00",
+        "checked_at": "2026-12-08T10:27:36.417507+00:00",
         "comparison_rows": 0,
         "fresh_player_offers": 0
       },
@@ -4153,7 +4094,7 @@
         "captured_at": "2026-11-02T10:36:11.287107+00:00"
       }
     ],
-    "generated_at": "2026-12-01T22:54:44.472858+00:00",
+    "generated_at": "2026-12-08T10:28:27.073877+00:00",
     "registered_at": "2026-10-24T17:01:12.539482+00:00",
     "next_review_at": 100,
     "pending_quotes": 12,
@@ -4189,7 +4130,7 @@
       "state": "WAITING_FOR_FRESH_PRICED_FIXTURES",
       "counts": {},
       "decisions": [],
-      "checked_at": "2026-12-01T22:56:18.514968+00:00",
+      "checked_at": "2026-12-07T22:46:31.312615+00:00",
       "actual_stake": 0,
       "scope_fixtures": 0,
       "fresh_price_rows": 0
@@ -4330,7 +4271,7 @@
     "quarantined": 0,
     "stake_units": 5,
     "actual_stake": 0,
-    "generated_at": "2026-12-01T22:56:18.514968+00:00",
+    "generated_at": "2026-12-07T22:46:31.312615+00:00",
     "registered_at": "2026-10-31T11:38:19.528453+00:00",
     "paired_accuracy": {
       "model": {
@@ -4395,7 +4336,7 @@
       "state": "WAITING_FOR_FRESH_PRICED_FIXTURES",
       "counts": {},
       "decisions": [],
-      "checked_at": "2026-12-01T22:55:59.033573+00:00",
+      "checked_at": "2026-12-08T10:15:09.916596+00:00",
       "actual_stake": 0,
       "scope_fixtures": 0,
       "fresh_price_rows": 0
@@ -4728,7 +4669,7 @@
     "category_mix": {
       "ATP250": 12
     },
-    "generated_at": "2026-12-01T22:55:59.033573+00:00",
+    "generated_at": "2026-12-08T10:15:09.916596+00:00",
     "max_drawdown": 0,
     "registered_at": "2026-11-11T12:03:54.007337+00:00",
     "paired_accuracy": {
@@ -7568,7 +7509,7 @@
       "ambiguous_or_conflicting": 16,
       "unmapped_unique_identity": 4453
     },
-    "generated_at": "2026-12-01T22:55:24.149419+00:00",
+    "generated_at": "2026-12-07T22:44:52.705344+00:00",
     "last_capture": "2026-11-03T23:30:38.100879+00:00",
     "quote_health": {
       "verified": 11,
@@ -11310,7 +11251,7 @@
       }
     ],
     "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-    "generated_at": "2026-12-01T22:55:02.249773+00:00",
+    "generated_at": "2026-12-08T10:28:36.352218+00:00",
     "registered_at": "2026-10-27T17:21:26.662203+00:00",
     "format_results": {
       "3": {
@@ -11377,19 +11318,21 @@
       "capture": {
         "added": 0,
         "state": "READY",
-        "editions": [],
+        "editions": [
+          "22333"
+        ],
         "manifest": {
           "data\\oncourt\\courts.csv": "8307c5764d802621c8dbf972e80809d120287ff2c57258cc340e4863ee72e2ed",
-          "data\\oncourt\\stat_atp.csv": "345a20727ec153c4e619ab93caf474f5ce4697c9b5bba3b1a89a8e2757788992",
-          "data\\oncourt\\games_atp.csv": "367470e101eb1af2136d02d3080e313bdb0171f90f42489756a881b80a3f5a77",
-          "data\\oncourt\\today_atp.csv": "67d06217646fff661dd956b75088d27aafc8e4cbdcfd85c124b900b754271060",
-          "data\\oncourt\\tours_atp.csv": "76780d34c302a1ca621a914ca7dbc71754f299e00a2aa716dd037aec9f9da945",
-          "data\\oncourt\\players_atp.csv": "ef16fc00ba7d3d203ec2ed424db7486b7a7e69983ea16e98c58de4b25c031a4d",
+          "data\\oncourt\\stat_atp.csv": "7244927820177afac5a51a13b4853a0f3719e77033d73d1c3f0dc638e5cd159a",
+          "data\\oncourt\\games_atp.csv": "a8290cbfa547221e1d0b26f6f2a8a28bf1923edd5ce431c062f2de9baf7fa311",
+          "data\\oncourt\\today_atp.csv": "5d5b40180bf71400292208db61e99007fd6930498edba2e923b59b1a8bb3b635",
+          "data\\oncourt\\tours_atp.csv": "6f4d884933e74ceff6d2a0fdd8fe9f8026ddf56b1f76c2a67dec258997c2a975",
+          "data\\oncourt\\players_atp.csv": "24bfda12075d5547156d1d6c000d2ef5d3b242181ef2566e45f90b3b1a32f634",
           "data\\tennis-props\\slam-venue-factors.csv": "cac9783aab7a2e098c163a9146eb2e183737b90231beea7c6a7efe7dcdd4e5dc",
           "data\\tennis-props\\tour-surface-baselines.csv": "28e5f7145cf19a3b5d5083d9c91726f1624c827d18c359dbdb191476145b281a"
         },
-        "checked_at": "2026-12-01T22:50:23.544237+00:00",
-        "prepared_at": "2026-12-01T22:50:23.544237+00:00",
+        "checked_at": "2026-12-08T10:18:06.710840+00:00",
+        "prepared_at": "2026-12-08T10:18:06.710840+00:00",
         "evidence_rows": 284,
         "source_revision": {
           "id": "singles-evidence-scope-20261028",
@@ -11406,7 +11349,9 @@
           "unfinished_or_invalid_score": 744
         },
         "missing_fixtures": [],
-        "missing_by_edition": {},
+        "missing_by_edition": {
+          "22333": 0
+        },
         "excluded_doubles_by_edition": {},
         "observation_amendment_sha256": null
       },
@@ -11608,7 +11553,7 @@
             }
           ],
           "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-          "generated_at": "2026-12-01T22:55:02.249773+00:00",
+          "generated_at": "2026-12-08T10:28:36.352218+00:00",
           "registered_at": "2026-10-27T17:21:26.662203+00:00",
           "format_results": {
             "3": {
@@ -11844,7 +11789,7 @@
             }
           ],
           "ledger_head": "380f4f67816c3f9950e1a43f4eff736abd41bd8a203e7f64e31722d1f29ad97f",
-          "generated_at": "2026-12-01T22:55:02.249773+00:00",
+          "generated_at": "2026-12-08T10:28:36.352218+00:00",
           "registered_at": "2026-10-27T17:21:26.662203+00:00",
           "format_results": {
             "3": {
@@ -11944,7 +11889,7 @@
     "capture": {
       "status": "CAPTURING",
       "forecasts": 32,
-      "checked_at": "2026-12-01T23:00:41.253205+00:00",
+      "checked_at": "2026-12-08T10:27:09.863621+00:00",
       "exclusions": {
         "STALE_OR_STARTED": 148,
         "PRE_ACTIVATION_QUOTE": 92
@@ -11968,11 +11913,11 @@
         "parity_different_prefer_sackmann": 2
       },
       "inputs": {
-        "stat": "345a20727ec153c4e619ab93caf474f5ce4697c9b5bba3b1a89a8e2757788992",
-        "games": "367470e101eb1af2136d02d3080e313bdb0171f90f42489756a881b80a3f5a77",
-        "tours": "76780d34c302a1ca621a914ca7dbc71754f299e00a2aa716dd037aec9f9da945",
+        "stat": "7244927820177afac5a51a13b4853a0f3719e77033d73d1c3f0dc638e5cd159a",
+        "games": "a8290cbfa547221e1d0b26f6f2a8a28bf1923edd5ce431c062f2de9baf7fa311",
+        "tours": "6f4d884933e74ceff6d2a0fdd8fe9f8026ddf56b1f76c2a67dec258997c2a975",
         "aliases": "c21c8950c695b5b9ff98d3247f924bad293a484860abc475b039326ee7988bca",
-        "players": "ef16fc00ba7d3d203ec2ed424db7486b7a7e69983ea16e98c58de4b25c031a4d",
+        "players": "24bfda12075d5547156d1d6c000d2ef5d3b242181ef2566e45f90b3b1a32f634",
         "data\\sackmann\\atp_matches_2022.csv": "503506bbcb5d0b16198d7af7d608b898d1c4b1605d03e42671e92a9da649ed66",
         "data\\sackmann\\atp_matches_2023.csv": "9b9671aa7c8156e74c2e4466675b7ed4e762bb8a58b7237a30daefd84ffceff5",
         "data\\sackmann\\atp_matches_2024.csv": "73aec32247a0db68d8aa8fd8003eefea132905177f1cb145502d9215b53311be",
@@ -11991,10 +11936,10 @@
         "unfinished_or_unsupported_score": 697
       },
       "raw_hashes": {
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\stat_atp.csv": "345a20727ec153c4e619ab93caf474f5ce4697c9b5bba3b1a89a8e2757788992",
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\games_atp.csv": "367470e101eb1af2136d02d3080e313bdb0171f90f42489756a881b80a3f5a77",
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\tours_atp.csv": "76780d34c302a1ca621a914ca7dbc71754f299e00a2aa716dd037aec9f9da945",
-        "D:\\IlMargine\\il-margine\\data\\oncourt\\players_atp.csv": "ef16fc00ba7d3d203ec2ed424db7486b7a7e69983ea16e98c58de4b25c031a4d",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\stat_atp.csv": "7244927820177afac5a51a13b4853a0f3719e77033d73d1c3f0dc638e5cd159a",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\games_atp.csv": "a8290cbfa547221e1d0b26f6f2a8a28bf1923edd5ce431c062f2de9baf7fa311",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\tours_atp.csv": "6f4d884933e74ceff6d2a0fdd8fe9f8026ddf56b1f76c2a67dec258997c2a975",
+        "D:\\IlMargine\\il-margine\\data\\oncourt\\players_atp.csv": "24bfda12075d5547156d1d6c000d2ef5d3b242181ef2566e45f90b3b1a32f634",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2022.csv": "503506bbcb5d0b16198d7af7d608b898d1c4b1605d03e42671e92a9da649ed66",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2023.csv": "9b9671aa7c8156e74c2e4466675b7ed4e762bb8a58b7237a30daefd84ffceff5",
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_2024.csv": "73aec32247a0db68d8aa8fd8003eefea132905177f1cb145502d9215b53311be",
@@ -12007,7 +11952,7 @@
         "D:\\IlMargine\\il-margine\\data\\sackmann\\atp_matches_qual_chall_2026.csv": "40714449f1cb565033e038f38b7a868cefb601861e9d1e9b48c026a5d12ec67d"
       },
       "last_result": "2026-11-14",
-      "generated_at": "2026-12-01T23:01:10.823506+00:00",
+      "generated_at": "2026-12-08T10:27:32.771116+00:00",
       "history_sha256": "b26de50c546f97bd431c2030f1a747d4b8b1962e7a774cc7467fbb0fbc9b5d41"
     },
     "records": [
@@ -14771,7 +14716,7 @@
       "UNFINISHED_CONTRACT_REVIEW": 1
     },
     "activation": "2026-11-01T16:23:43.032402+00:00",
-    "updated_at": "2026-12-01T23:01:11.040579+00:00",
+    "updated_at": "2026-12-08T10:27:32.985416+00:00",
     "calibration": {
       "C": {
         "brier": 0.24862553247834354,
@@ -15186,8 +15131,8 @@
       "state": "NO_NEW_ELIGIBLE_CONTRACTS",
       "counts": {},
       "captured": 0,
-      "checked_at": "2026-12-01T22:50:31.657148+00:00",
-      "forecast_at": "2026-12-01T22:43:52.038701+00:00",
+      "checked_at": "2026-12-08T10:18:23.351164+00:00",
+      "forecast_at": "2026-12-08T10:15:09.916596+00:00",
       "fresh_quotes": 0,
       "mapped_quotes": 0
     },
@@ -24455,7 +24400,7 @@
       "excluded": 10
     },
     "contracts": 110,
-    "updated_at": "2026-12-01T22:56:37.323623+00:00",
+    "updated_at": "2026-12-08T10:18:23.351164+00:00",
     "exploratory": {
       "arms": {
         "MJ1": {
@@ -24872,11 +24817,11 @@
       },
       "name": "ATP J1 score correction",
       "capture": {
-        "state": "AWAITING_FRESH_QUOTES",
-        "reason": "current",
+        "state": "NO_NEW_ELIGIBLE_CONTRACTS",
+        "counts": {},
         "captured": 0,
-        "checked_at": "2026-12-01T22:56:37.323623+00:00",
-        "settlement_only": true
+        "checked_at": "2026-12-08T10:18:45.814480+00:00",
+        "fresh_quotes": 0
       },
       "records": [
         {
@@ -25909,7 +25854,7 @@
       },
       "conflicts": 0,
       "contracts": 14,
-      "updated_at": "2026-12-01T22:56:37.323623+00:00",
+      "updated_at": "2026-12-08T10:18:45.814480+00:00",
       "uncertainty": "Descriptive 95% normal intervals across independent fixtures; small samples are inconclusive.",
       "actual_stake": 0,
       "registered_at": "2026-11-10T17:26:15.265499+00:00",
@@ -25945,10 +25890,10 @@
     "operational": {
       "state": "VERIFIED",
       "conflicts": 0,
-      "checked_at": "2026-12-01T22:56:37.323623+00:00",
+      "checked_at": "2026-12-08T10:18:23.351164+00:00",
       "manifest_sha256": "1cdd1d1906f8bb56d2e4c10cd7c1aa68cf040595ff97ca2a8f9d91e6b60a0540",
       "retained_fixtures": 4,
-      "retained_evidence_packets": 43
+      "retained_evidence_packets": 51
     },
     "actual_stake": 0,
     "registered_at": "2026-11-01T21:05:40.946823+00:00",
@@ -26108,7 +26053,7 @@
     },
     "capture": {
       "captured": 0,
-      "checked_at": "2026-12-02T09:14:25.055205+00:00",
+      "checked_at": "2026-12-07T19:57:24.339536+00:00",
       "counts": {},
       "state": "NO_NEW_ELIGIBLE_CONTRACTS"
     },
@@ -26157,7 +26102,7 @@
     "registered_at": "2026-11-10T17:20:47.882372+00:00",
     "settled_fixtures": 0,
     "uncertainty": "Descriptive 95% normal intervals across independent fixtures; small samples are inconclusive.",
-    "updated_at": "2026-12-02T09:14:25.055205+00:00"
+    "updated_at": "2026-12-07T19:57:24.339536+00:00"
   },
   "tennis_rate_trend": {
     "model": "rate-trend-prospective-v1",
@@ -26212,7 +26157,7 @@
         },
         "pending": 12,
         "settled": 3104,
-        "age_days": 87,
+        "age_days": 93,
         "candidate": {
           "bets": 231,
           "wins": 48,
@@ -26305,7 +26250,7 @@
         },
         "pending": 10,
         "settled": 3380,
-        "age_days": 87,
+        "age_days": 93,
         "candidate": {
           "bets": 520,
           "wins": 168,
@@ -26356,11 +26301,11 @@
     },
     "freshness": {
       "status": "FRESH",
-      "age_days": 0.01,
-      "generated_at": "2026-12-01T22:53:43.273620+00:00"
+      "age_days": 0.0,
+      "generated_at": "2026-12-08T10:27:44.813636+00:00"
     },
     "config_hash": "28f35b5a1c2b16cdd8c3ad1cbafe83787ddfdd193f4cc453491f6466d5d81912",
-    "generated_at": "2026-12-01T22:53:43.273620+00:00",
+    "generated_at": "2026-12-08T10:27:44.813636+00:00",
     "quote_cohorts": {
       "two_way": {
         "aces": {
@@ -26387,7 +26332,7 @@
           },
           "pending": 0,
           "settled": 99,
-          "age_days": 87,
+          "age_days": 93,
           "candidate": {
             "bets": 63,
             "wins": 33,
@@ -26438,7 +26383,7 @@
           },
           "pending": 0,
           "settled": 96,
-          "age_days": 87,
+          "age_days": 93,
           "candidate": {
             "bets": 64,
             "wins": 37,
@@ -26512,7 +26457,7 @@
           },
           "pending": 12,
           "settled": 3005,
-          "age_days": 62,
+          "age_days": 68,
           "candidate": {
             "bets": 168,
             "wins": 15,
@@ -26605,7 +26550,7 @@
           },
           "pending": 10,
           "settled": 3284,
-          "age_days": 62,
+          "age_days": 68,
           "candidate": {
             "bets": 456,
             "wins": 131,
@@ -26704,7 +26649,7 @@
           },
           "pending": 0,
           "settled": 1144,
-          "age_days": 87,
+          "age_days": 93,
           "candidate": {
             "bets": 123,
             "wins": 32,
@@ -26797,7 +26742,7 @@
           },
           "pending": 0,
           "settled": 1345,
-          "age_days": 87,
+          "age_days": 93,
           "candidate": {
             "bets": 201,
             "wins": 73,
@@ -26892,7 +26837,7 @@
           },
           "pending": 0,
           "settled": 1560,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 71,
             "wins": 9,
@@ -26985,7 +26930,7 @@
           },
           "pending": 10,
           "settled": 1804,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 259,
             "wins": 82,
@@ -27080,7 +27025,7 @@
           },
           "pending": 12,
           "settled": 128,
-          "age_days": 30,
+          "age_days": 37,
           "candidate": {
             "bets": 11,
             "wins": 3,
@@ -27166,7 +27111,7 @@
           },
           "pending": 0,
           "settled": 34,
-          "age_days": 29,
+          "age_days": 36,
           "candidate": {
             "bets": 6,
             "wins": 1,
@@ -27254,7 +27199,7 @@
           },
           "pending": 0,
           "settled": 272,
-          "age_days": 26,
+          "age_days": 32,
           "candidate": {
             "bets": 26,
             "wins": 4,
@@ -27347,7 +27292,7 @@
           },
           "pending": 0,
           "settled": 197,
-          "age_days": 22,
+          "age_days": 28,
           "candidate": {
             "bets": 54,
             "wins": 12,
@@ -27479,11 +27424,11 @@
         "added": 0,
         "state": "NO_NEW_ELIGIBLE_PAIRS",
         "reasons": {},
-        "checked_at": "2026-12-01T22:50:29.957088+00:00"
+        "checked_at": "2026-12-08T10:18:21.509194+00:00"
       },
       "fixtures": 0,
       "void_offers": 0,
-      "generated_at": "2026-12-01T22:54:44.456909+00:00",
+      "generated_at": "2026-12-08T10:28:27.060118+00:00",
       "pending_offers": 0,
       "settled_fixtures": 0
     },
@@ -27549,7 +27494,7 @@
         "overdue": 0,
         "pending": 0,
         "settled": 159,
-        "age_days": 55,
+        "age_days": 61,
         "candidate": {
           "bets": 12,
           "wins": 2,
@@ -27643,7 +27588,7 @@
         "overdue": 0,
         "pending": 0,
         "settled": 173,
-        "age_days": 55,
+        "age_days": 61,
         "candidate": {
           "bets": 40,
           "wins": 7,
@@ -28723,7 +28668,7 @@
     ],
     "config_hash": "2a0130a79ff868a21f36abfbf51682144992558103b64899ae214729a78de633",
     "ledger_head": "53fbdbdd4d4bb83697899def91c2b87750a205662591783cbe2cb396da22932b",
-    "generated_at": "2026-12-01T22:53:43.273620+00:00",
+    "generated_at": "2026-12-08T10:27:44.813636+00:00",
     "quote_cohorts": {
       "two_way": {
         "aces": {
@@ -28843,7 +28788,7 @@
           },
           "pending": 0,
           "settled": 159,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 12,
             "wins": 2,
@@ -28929,7 +28874,7 @@
           },
           "pending": 0,
           "settled": 173,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 40,
             "wins": 7,
@@ -29030,7 +28975,7 @@
           },
           "pending": 0,
           "settled": 159,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 12,
             "wins": 2,
@@ -29116,7 +29061,7 @@
           },
           "pending": 0,
           "settled": 173,
-          "age_days": 55,
+          "age_days": 61,
           "candidate": {
             "bets": 40,
             "wins": 7,
@@ -29220,7 +29165,7 @@
             },
             "pending": 0,
             "settled": 159,
-            "age_days": 55,
+            "age_days": 61,
             "candidate": {
               "bets": 12,
               "wins": 2,
@@ -29306,7 +29251,7 @@
             },
             "pending": 0,
             "settled": 173,
-            "age_days": 55,
+            "age_days": 61,
             "candidate": {
               "bets": 41,
               "wins": 7,
@@ -30381,7 +30326,7 @@
           }
         ],
         "config_hash": "190de593f4a85e44ce9e02cc265923eb665f8bd6b8306bdf953f02a9b5ca3966",
-        "generated_at": "2026-12-01T22:53:43.273620+00:00",
+        "generated_at": "2026-12-08T10:27:44.813636+00:00",
         "quote_cohorts": {
           "two_way": {
             "aces": {
@@ -30501,7 +30446,7 @@
               },
               "pending": 0,
               "settled": 159,
-              "age_days": 55,
+              "age_days": 61,
               "candidate": {
                 "bets": 12,
                 "wins": 2,
@@ -30587,7 +30532,7 @@
               },
               "pending": 0,
               "settled": 173,
-              "age_days": 55,
+              "age_days": 61,
               "candidate": {
                 "bets": 41,
                 "wins": 7,
@@ -30686,7 +30631,7 @@
               },
               "pending": 0,
               "settled": 159,
-              "age_days": 55,
+              "age_days": 61,
               "candidate": {
                 "bets": 12,
                 "wins": 2,
@@ -30772,7 +30717,7 @@
               },
               "pending": 0,
               "settled": 173,
-              "age_days": 55,
+              "age_days": 61,
               "candidate": {
                 "bets": 41,
                 "wins": 7,
@@ -30875,7 +30820,7 @@
             },
             "pending": 0,
             "settled": 571,
-            "age_days": 62,
+            "age_days": 68,
             "candidate": {
               "bets": 36,
               "wins": 10,
@@ -30968,7 +30913,7 @@
             },
             "pending": 0,
             "settled": 643,
-            "age_days": 62,
+            "age_days": 68,
             "candidate": {
               "bets": 57,
               "wins": 14,
@@ -32175,7 +32120,7 @@
           }
         ],
         "config_hash": "82a9d822d2a17fdb9acf88db8779d0d4648fc28679a4d28fa290a358ecd13294",
-        "generated_at": "2026-12-01T22:53:43.273620+00:00",
+        "generated_at": "2026-12-08T10:27:44.813636+00:00",
         "quote_cohorts": {
           "two_way": {
             "aces": {
@@ -32295,7 +32240,7 @@
               },
               "pending": 0,
               "settled": 571,
-              "age_days": 62,
+              "age_days": 68,
               "candidate": {
                 "bets": 36,
                 "wins": 10,
@@ -32388,7 +32333,7 @@
               },
               "pending": 0,
               "settled": 643,
-              "age_days": 62,
+              "age_days": 68,
               "candidate": {
                 "bets": 57,
                 "wins": 14,
@@ -32487,7 +32432,7 @@
               },
               "pending": 0,
               "settled": 571,
-              "age_days": 62,
+              "age_days": 68,
               "candidate": {
                 "bets": 36,
                 "wins": 10,
@@ -32580,7 +32525,7 @@
               },
               "pending": 0,
               "settled": 643,
-              "age_days": 62,
+              "age_days": 68,
               "candidate": {
                 "bets": 57,
                 "wins": 14,
@@ -32641,16 +32586,16 @@
       "settlement_only": true
     },
     "candidate_description": "Identical models with the full OnCourt input refresh; no recent-rate multiplier.",
-    "reporting_generated_at": "2026-12-01T22:54:21.142539+00:00",
+    "reporting_generated_at": "2026-12-08T10:28:11.675579+00:00",
     "implementation_revision": "same-event-phase-reference-v2"
   },
   "tennis_context_forward": {
     "capture": {
       "status": "WAITING_FOR_FRESH_ELIGIBLE_FORECAST",
       "captured": 0,
-      "checked_at": "2026-12-01T22:45:32.632331+00:00",
+      "checked_at": "2026-12-08T10:16:26.176450+00:00",
       "exclusions": {
-        "outside_frozen_profile": 54
+        "outside_frozen_profile": 79
       },
       "actual_stake": 0,
       "required_input_contract": "oncourt-surface-points-20261007-v1"
@@ -32684,7 +32629,7 @@
     },
     "registered": 61,
     "actual_stake": 0,
-    "generated_at": "2026-12-01T22:54:22.022999+00:00",
+    "generated_at": "2026-12-08T10:28:12.432982+00:00",
     "paired_scores": {
       "control": {
         "n": 58,
@@ -32793,7 +32738,7 @@
     "excluded_fixtures": 3,
     "closing_price_status": "NOT_COLLECTED",
     "independent_fixtures": 61,
-    "result_source_sha256": "367470e101eb1af2136d02d3080e313bdb0171f90f42489756a881b80a3f5a77",
+    "result_source_sha256": "a8290cbfa547221e1d0b26f6f2a8a28bf1923edd5ce431c062f2de9baf7fa311",
     "active_input_contract": "oncourt-surface-points-20261007-v1",
     "historical_replay_bets": 69,
     "review_milestones_reached": [
@@ -32811,29 +32756,28 @@
     "historical_replay_included": false,
     "next_review_at_settled_fixtures": 100
   },
-  "challenger_qualifying_source_summary": "Challenger qualifying Elo · paper | 114 forecast fixtures, 40 priced, 38 settled.\nIndoor issued: 0W/0L, +0.00u/0u, ROI —, 0 open. Brier 0.2348, log loss 0.6601.\nIndoor native: 0W/0L, +0.00u/0u, ROI —, 0 open. Brier 0.2277, log loss 0.6475.\nOutdoor issued: 0W/1L, -1.00u/1u, ROI -100.0%, 0 open. Brier 0.1867, log loss 0.5591.\nOutdoor native: 0W/1L, -1.00u/1u, ROI -100.0%, 0 open. Brier 0.1633, log loss 0.5086.",
+  "challenger_qualifying_source_summary": "Challenger qualifying Elo · paper | 181 forecast fixtures, 68 priced, 64 settled.\nIndoor issued: 0W/0L, +0.00u/0u, ROI —, 0 open. Brier 0.2331, log loss 0.6599.\nIndoor native: 0W/0L, +0.00u/0u, ROI —, 0 open. Brier 0.2204, log loss 0.6324.\nOutdoor issued: 0W/1L, -1.00u/1u, ROI -100.0%, 0 open. Brier 0.2099, log loss 0.6109.\nOutdoor native: 0W/1L, -1.00u/1u, ROI -100.0%, 0 open. Brier 0.1823, log loss 0.5515.",
   "tennis_hardcourt_scout": {
     "name": "Hardcourt Scout",
     "void": 1,
     "wins": 3,
     "losses": 5,
     "capture": {
-      "state": "CAPTURED",
+      "state": "WAITING_FOR_ELIGIBLE_FIXTURES",
       "reason": "Current input revision: refreshed-context-20261024. Prior original: 0W/1L, -1.00u on 1u, kept separately. ",
-      "captured": 1,
+      "captured": 0,
       "selected": 0,
-      "checked_at": "2026-12-01T22:41:15.887446+00:00",
+      "checked_at": "2026-12-08T10:29:00.964726+00:00",
       "exclusions": {
-        "captured": 1,
-        "outside_scope": 29,
-        "already_recorded": 1,
-        "no_bookmaker_quote_in_saved_window": 22,
+        "outside_scope": 56,
+        "already_recorded": 15,
+        "no_bookmaker_quote_in_saved_window": 7,
         "scheduled_start_passed_not_prematch": 1
       },
       "actual_stake": 0
     },
     "overdue": 0,
-    "pending": 0,
+    "pending": 1,
     "roi_pct": -0.7500000000000007,
     "settled": 8,
     "version": "hardcourt-scout-v1",
@@ -32841,6 +32785,26 @@
     "pnl_units": -0.06000000000000005,
     "as_of_date": "2026-11-30",
     "selections": [
+      {
+        "won": null,
+        "odds": 2.37,
+        "score": null,
+        "ev_pct": 13.499300000000014,
+        "player": "Karim Bennani",
+        "reason": null,
+        "status": "pending",
+        "kickoff": "2026-12-07T10:00:00Z",
+        "opponent": "Giles Hussey",
+        "pnl_units": null,
+        "tournament": "Monastir 3 Challenger",
+        "captured_at": "2026-12-06T22:38:08.542770+00:00",
+        "fixture_key": "22223|4|71188|95483",
+        "paper_stake": 1,
+        "probability": 0.4789,
+        "result_date": null,
+        "actual_stake": 0,
+        "input_revision": "refreshed-context-20261024"
+      },
       {
         "won": true,
         "odds": 2.32,
@@ -33026,10 +32990,10 @@
     "stake_units": 8,
     "timing_note": "Pre scheduled kickoff only; actual first serve and fill limits unverified.",
     "actual_stake": 0,
-    "generated_at": "2026-12-01T22:54:37.066266+00:00",
+    "generated_at": "2026-12-08T10:29:06.732238+00:00",
     "registered_at": "2026-10-13T20:51:52.920988+00:00",
     "next_review_at": 50,
-    "recent_pending": 0,
+    "recent_pending": 1,
     "evidence_period": "prospective paper only; 2026 historical replay excluded",
     "input_revisions": {
       "original": {
@@ -33048,25 +33012,25 @@
         "void": 1,
         "wins": 3,
         "losses": 5,
-        "pending": 0,
+        "pending": 1,
         "roi_pct": -0.7500000000000007,
         "settled": 8,
         "pnl_units": -0.06000000000000005,
         "stake_units": 8,
         "effective_at": "2026-10-24T10:28:59.048850+00:00",
-        "registered_fixtures": 370
+        "registered_fixtures": 426
       }
     },
     "paired_accuracy": {
       "market": {
-        "n": 349,
-        "brier": 0.2029054090405275,
-        "log_loss": 0.5873396618317145
+        "n": 383,
+        "brier": 0.1969026271157715,
+        "log_loss": 0.5737391196222834
       },
       "baseline": {
-        "n": 349,
-        "brier": 0.2441056321489971,
-        "log_loss": 0.6829163254723142
+        "n": 383,
+        "brier": 0.24331348968668406,
+        "log_loss": 0.6810957659436869
       }
     },
     "fable_comparison": {
@@ -33199,11 +33163,29 @@
           "wins": 3,
           "losses": 4,
           "overdue": 0,
-          "pending": 0,
+          "pending": 1,
           "roi_pct": 13.428571428571429,
           "settled": 7,
           "pnl_units": 0.94,
           "selections": [
+            {
+              "won": null,
+              "odds": 2.37,
+              "score": null,
+              "player": "Karim Bennani",
+              "reason": null,
+              "source": "correction",
+              "status": "pending",
+              "kickoff": "2026-12-07T10:00:00Z",
+              "opponent": "Giles Hussey",
+              "pnl_units": null,
+              "tournament": "Monastir 3 Challenger",
+              "captured_at": "2026-12-06T22:38:08.542770+00:00",
+              "fixture_key": "22223|4|71188|95483",
+              "paper_stake": 1,
+              "probability": 0.4789,
+              "actual_stake": 0
+            },
             {
               "won": true,
               "odds": 2.32,
@@ -33333,7 +33315,7 @@
           ],
           "quarantined": 0,
           "stake_units": 7,
-          "selections_total": 7
+          "selections_total": 8
         }
       },
       "note": "Frozen coefficients; 1u paper selections. Same captured Pinnacle prices and exact outcomes. Missing history uses baseline; source/code failures remain unavailable. No alerts or automatic promotion.",
@@ -33342,17 +33324,18 @@
         "state": "CAPTURED",
         "version": "fable-opposition-20261029-v1",
         "coverage": {
-          "baseline_fallback": 1
+          "correction": 9
         },
-        "checked_at": "2026-12-01T22:41:15.887446+00:00",
+        "checked_at": "2026-12-08T10:12:56.429615+00:00",
         "actual_stake": 0,
-        "source_as_of": "2026-12-01",
-        "history_matches": 985417
+        "source_as_of": "2026-12-08",
+        "history_matches": 986488,
+        "last_checked_at": "2026-12-08T10:29:00.964726+00:00"
       },
       "version": "fable-opposition-20261029-v1",
       "accuracy": {
         "fable": {
-          "n": 320,
+          "n": 354,
           "bins": [
             {
               "n": 2,
@@ -33362,60 +33345,60 @@
               "predicted": 0.055832540162521066
             },
             {
-              "n": 12,
+              "n": 14,
               "to": 0.2,
               "from": 0.1,
-              "observed": 0.4166666666666667,
-              "predicted": 0.1495923721098393
+              "observed": 0.5,
+              "predicted": 0.14988098345818418
             },
             {
-              "n": 41,
+              "n": 47,
               "to": 0.3,
               "from": 0.2,
-              "observed": 0.4146341463414634,
-              "predicted": 0.25569034337844393
+              "observed": 0.3829787234042553,
+              "predicted": 0.2586214617539498
             },
             {
-              "n": 46,
+              "n": 50,
               "to": 0.4,
               "from": 0.3,
               "observed": 0.5,
-              "predicted": 0.35467480172849714
+              "predicted": 0.3543135758864729
             },
             {
-              "n": 52,
+              "n": 57,
               "to": 0.5,
               "from": 0.4,
-              "observed": 0.4423076923076923,
-              "predicted": 0.452055889636091
+              "observed": 0.45614035087719296,
+              "predicted": 0.45087417159690407
             },
             {
-              "n": 64,
+              "n": 70,
               "to": 0.6,
               "from": 0.5,
-              "observed": 0.625,
-              "predicted": 0.5542163042868062
+              "observed": 0.5857142857142857,
+              "predicted": 0.5535452749328585
             },
             {
-              "n": 40,
+              "n": 47,
               "to": 0.7,
               "from": 0.6,
-              "observed": 0.725,
-              "predicted": 0.6496172383223602
+              "observed": 0.7659574468085106,
+              "predicted": 0.6508136702552332
             },
             {
-              "n": 40,
+              "n": 41,
               "to": 0.8,
               "from": 0.7,
-              "observed": 0.55,
-              "predicted": 0.7378759463471259
+              "observed": 0.5365853658536586,
+              "predicted": 0.7379624526050018
             },
             {
-              "n": 19,
+              "n": 22,
               "to": 0.9,
               "from": 0.8,
-              "observed": 0.5789473684210527,
-              "predicted": 0.8353935510356209
+              "observed": 0.5909090909090909,
+              "predicted": 0.8340279195537772
             },
             {
               "n": 4,
@@ -33425,92 +33408,92 @@
               "predicted": 0.9126102705119705
             }
           ],
-          "brier": 0.26053135627409213,
-          "log_loss": 0.7319769137466836,
-          "mean_probability": 0.5084516068050207,
-          "observed_win_rate": 0.540625
+          "brier": 0.2592082782024545,
+          "log_loss": 0.7289221368544034,
+          "mean_probability": 0.5067023778046739,
+          "observed_win_rate": 0.53954802259887
         },
         "market": {
-          "n": 320,
+          "n": 354,
           "bins": [
             {
-              "n": 9,
+              "n": 10,
               "to": 0.1,
               "from": 0.0,
-              "observed": 0.1111111111111111,
-              "predicted": 0.0804066298814084
+              "observed": 0.1,
+              "predicted": 0.07819043193503436
             },
             {
-              "n": 14,
+              "n": 15,
               "to": 0.2,
               "from": 0.1,
-              "observed": 0.21428571428571427,
-              "predicted": 0.1544002210378139
+              "observed": 0.2,
+              "predicted": 0.156069509083608
             },
             {
-              "n": 30,
+              "n": 33,
               "to": 0.3,
               "from": 0.2,
-              "observed": 0.23333333333333334,
-              "predicted": 0.24990437235838772
-            },
-            {
-              "n": 51,
-              "to": 0.4,
-              "from": 0.3,
-              "observed": 0.47058823529411764,
-              "predicted": 0.353356520822345
-            },
-            {
-              "n": 44,
-              "to": 0.5,
-              "from": 0.4,
-              "observed": 0.4772727272727273,
-              "predicted": 0.44411448408669985
+              "observed": 0.21212121212121213,
+              "predicted": 0.25073204518563436
             },
             {
               "n": 56,
+              "to": 0.4,
+              "from": 0.3,
+              "observed": 0.44642857142857145,
+              "predicted": 0.3549562064825921
+            },
+            {
+              "n": 46,
+              "to": 0.5,
+              "from": 0.4,
+              "observed": 0.45652173913043476,
+              "predicted": 0.442973103794994
+            },
+            {
+              "n": 61,
               "to": 0.6,
               "from": 0.5,
-              "observed": 0.5178571428571429,
-              "predicted": 0.5465560211911452
+              "observed": 0.5081967213114754,
+              "predicted": 0.5470641944358143
             },
             {
-              "n": 47,
+              "n": 54,
               "to": 0.7,
               "from": 0.6,
-              "observed": 0.574468085106383,
-              "predicted": 0.653444655639518
+              "observed": 0.5925925925925926,
+              "predicted": 0.6549246459695269
             },
             {
-              "n": 32,
+              "n": 37,
               "to": 0.8,
               "from": 0.7,
-              "observed": 0.78125,
-              "predicted": 0.7402982388419481
+              "observed": 0.8108108108108109,
+              "predicted": 0.7435291783406814
             },
             {
-              "n": 28,
+              "n": 31,
               "to": 0.9,
               "from": 0.8,
-              "observed": 0.9642857142857143,
-              "predicted": 0.8420848911499813
+              "observed": 0.967741935483871,
+              "predicted": 0.842129029097643
             },
             {
-              "n": 9,
+              "n": 11,
               "to": 1.0,
               "from": 0.9,
               "observed": 1.0,
-              "predicted": 0.923672773490221
+              "predicted": 0.9274890492957488
             }
           ],
-          "brier": 0.20516070368439757,
-          "log_loss": 0.591278402161057,
-          "mean_probability": 0.5151394542321356,
-          "observed_win_rate": 0.540625
+          "brier": 0.1984495582180893,
+          "log_loss": 0.5761853941457751,
+          "mean_probability": 0.520359380141666,
+          "observed_win_rate": 0.53954802259887
         },
         "baseline": {
-          "n": 320,
+          "n": 354,
           "bins": [
             {
               "n": 22,
@@ -33520,39 +33503,39 @@
               "predicted": 0.25951363636363634
             },
             {
-              "n": 51,
+              "n": 60,
               "to": 0.4,
               "from": 0.3,
-              "observed": 0.43137254901960786,
-              "predicted": 0.3554745098039216
-            },
-            {
-              "n": 73,
-              "to": 0.5,
-              "from": 0.4,
-              "observed": 0.4794520547945205,
-              "predicted": 0.4498136986301369
+              "observed": 0.43333333333333335,
+              "predicted": 0.35568666666666665
             },
             {
               "n": 80,
+              "to": 0.5,
+              "from": 0.4,
+              "observed": 0.4625,
+              "predicted": 0.44975875
+            },
+            {
+              "n": 90,
               "to": 0.6,
               "from": 0.5,
               "observed": 0.6,
-              "predicted": 0.555735
+              "predicted": 0.5548288888888889
             },
             {
-              "n": 69,
+              "n": 76,
               "to": 0.7,
               "from": 0.6,
-              "observed": 0.6521739130434783,
-              "predicted": 0.6407826086956522
+              "observed": 0.6578947368421053,
+              "predicted": 0.6411434210526316
             },
             {
-              "n": 21,
+              "n": 22,
               "to": 0.8,
               "from": 0.7,
-              "observed": 0.5238095238095238,
-              "predicted": 0.743704761904762
+              "observed": 0.5454545454545454,
+              "predicted": 0.7451681818181818
             },
             {
               "n": 4,
@@ -33562,22 +33545,750 @@
               "predicted": 0.800975
             }
           ],
-          "brier": 0.2450898905,
-          "log_loss": 0.6847778464442846,
-          "mean_probability": 0.513029375,
-          "observed_win_rate": 0.540625
+          "brier": 0.24413832172316383,
+          "log_loss": 0.6826293548835183,
+          "mean_probability": 0.5121194915254237,
+          "observed_win_rate": 0.53954802259887
         }
       },
       "coverage": {
-        "correction": 319,
+        "correction": 375,
         "unavailable": 2,
         "baseline_fallback": 19,
-        "since_registration": 340
+        "since_registration": 396
       },
       "fixtures": [
         {
-          "source": "baseline_fallback",
+          "source": "correction",
           "status": "pending",
+          "kickoff": "2026-12-09T08:00:00Z",
+          "players": [
+            "Jacopo Berrettini",
+            "Pavel Lagutin"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|5|116729|46422",
+          "fable_probability": 0.2945774197597266,
+          "baseline_probability": 0.2692
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-09T02:00:00Z",
+          "players": [
+            "Moerani Bouzige",
+            "Ognjen Milic"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|5|103193|50146",
+          "fable_probability": 0.07440642549321907,
+          "baseline_probability": 0.2694
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-09T02:00:00Z",
+          "players": [
+            "Matthew Dellavedova",
+            "Pierre Delage"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|5|40795|50119",
+          "fable_probability": 0.1366772648312987,
+          "baseline_probability": 0.6396
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T15:15:00Z",
+          "players": [
+            "Alberto Barroso Campos",
+            "Gilles Arnaud Bailly"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|31335|92054",
+          "fable_probability": 0.3872351880224208,
+          "baseline_probability": 0.3598
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T13:45:00Z",
+          "players": [
+            "Lorenzo Carboni",
+            "Filip Misolic"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|100196|51417",
+          "fable_probability": 0.11598734726629227,
+          "baseline_probability": 0.3526
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T12:15:00Z",
+          "players": [
+            "Daniel Jade",
+            "Florian Broska"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|108518|45938",
+          "fable_probability": 0.21077376567210998,
+          "baseline_probability": 0.372
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T12:15:00Z",
+          "players": [
+            "Giorgio Tabacco",
+            "Robin Bertrand"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|83555|84710",
+          "fable_probability": 0.7127348675603716,
+          "baseline_probability": 0.5372
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T10:45:00Z",
+          "players": [
+            "Felix Balshaw",
+            "Luca Potenza"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|106767|54365",
+          "fable_probability": 0.7470264189556096,
+          "baseline_probability": 0.6909
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T10:45:00Z",
+          "players": [
+            "Oleksandr Ovcharenko",
+            "Fausto Tabacco"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|58432|70909",
+          "fable_probability": 0.5707930451776254,
+          "baseline_probability": 0.5653
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-08T03:00:00Z",
+          "players": [
+            "Matthew Dellavedova",
+            "Amit Vales"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|40795|86599",
+          "fable_probability": 0.13632628118950704,
+          "baseline_probability": 0.5345
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-08T03:00:00Z",
+          "players": [
+            "Hiroki Moriya",
+            "Florent Bax"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|11521|54208",
+          "fable_probability": 0.4253460798188107,
+          "baseline_probability": 0.4646
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-08T03:00:00Z",
+          "players": [
+            "Naoya Honda",
+            "Koki Matsuda"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|97989|99982",
+          "fable_probability": 0.3552027256642449,
+          "baseline_probability": 0.5449
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-08T03:00:00Z",
+          "players": [
+            "Spencer Johnson",
+            "Marat Sharipov"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|111370|80183",
+          "fable_probability": 0.56037303882044,
+          "baseline_probability": 0.455
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T13:30:00Z",
+          "players": [
+            "Benjamin Willwerth",
+            "Tiago Pereira"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|114184|92649",
+          "fable_probability": 0.807761722035092,
+          "baseline_probability": 0.3896
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:20:00Z",
+          "players": [
+            "Romain Faucon",
+            "Pavel Lagutin"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|116729|84352",
+          "fable_probability": 0.40181895178549015,
+          "baseline_probability": 0.4048
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:20:00Z",
+          "players": [
+            "Zangar Nurlanuly",
+            "Jacopo Berrettini"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|116980|46422",
+          "fable_probability": 0.5863073988639407,
+          "baseline_probability": 0.6223
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:20:00Z",
+          "players": [
+            "Petr Bar Biryukov",
+            "Semen Pankin"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|59353|85308",
+          "fable_probability": 0.24867469024967293,
+          "baseline_probability": 0.3108
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:00:00Z",
+          "players": [
+            "Luca Potenza",
+            "Billy Blaydes"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|3|54365|87769",
+          "fable_probability": 0.40488739836031756,
+          "baseline_probability": 0.3254
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:00:00Z",
+          "players": [
+            "Federico Iannaccone",
+            "Alberto Barroso Campos"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|3|31335|51966",
+          "fable_probability": 0.5091711561389781,
+          "baseline_probability": 0.5488
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T12:00:00Z",
+          "players": [
+            "Daniel Jade",
+            "Stefano D'Agostino"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|3|108518|68702",
+          "fable_probability": 0.4613952762611051,
+          "baseline_probability": 0.5425
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-07T10:00:00Z",
+          "players": [
+            "Giles Hussey",
+            "Karim Bennani"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|71188|95483",
+          "fable_probability": 0.3541953174758522,
+          "baseline_probability": 0.5211
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-07T10:00:00Z",
+          "players": [
+            "Sergi Perez Contri",
+            "John Echeverria"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|32910|57038",
+          "fable_probability": 0.4320254471917886,
+          "baseline_probability": 0.4353
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-07T10:00:00Z",
+          "players": [
+            "Ioannis Xilas",
+            "Juan Cruz Martin Manzano"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|78052|94958",
+          "fable_probability": 0.3322159214860858,
+          "baseline_probability": 0.4308
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-07T10:00:00Z",
+          "players": [
+            "Aziz Ouakaa",
+            "Rocco Piatti"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|45300|81961",
+          "fable_probability": 0.6300858910432208,
+          "baseline_probability": 0.6253
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-07T09:00:00Z",
+          "players": [
+            "Yannik Kelm",
+            "Roberto Carballes Baena"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|4|21506|88931",
+          "fable_probability": 0.2844963341558836,
+          "baseline_probability": 0.399
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T07:40:00Z",
+          "players": [
+            "Pierre Delage",
+            "James Van Herzeele"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|50119|94959",
+          "fable_probability": 0.676984975554864,
+          "baseline_probability": 0.5623
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T07:40:00Z",
+          "players": [
+            "Thijs Boogaard",
+            "Maximus Jones"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|103054|82696",
+          "fable_probability": 0.5260115430833606,
+          "baseline_probability": 0.5955
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T06:00:00Z",
+          "players": [
+            "Ognjen Milic",
+            "Robert Strombachs"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|103193|64479",
+          "fable_probability": 0.8663810638538246,
+          "baseline_probability": 0.6014
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-07T06:00:00Z",
+          "players": [
+            "Karan Singh",
+            "Moerani Bouzige"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|50146|86083",
+          "fable_probability": 0.5401698421070404,
+          "baseline_probability": 0.5702
+        },
+        {
+          "source": "correction",
+          "status": "void",
+          "kickoff": "2026-12-07T05:30:00Z",
+          "players": [
+            "Markus Malaszszak",
+            "Yasutaka Uchiyama"
+          ],
+          "tournament": "Nonthaburi 3 Challenger",
+          "fixture_key": "22331|4|16996|88903",
+          "fable_probability": 0.33654609619480375,
+          "baseline_probability": 0.5212
+        },
+        {
+          "source": "correction",
+          "status": "void",
+          "kickoff": "2026-12-06T16:00:00Z",
+          "players": [
+            "Alberto Barroso Campos",
+            "Kasra Rahmani"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|1|101054|31335",
+          "fable_probability": 0.49836355708221697,
+          "baseline_probability": 0.4028
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-06T16:00:00Z",
+          "players": [
+            "Louis Allen",
+            "Stefano D'Agostino"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|1|68702|80942",
+          "fable_probability": 0.2945035874549218,
+          "baseline_probability": 0.366
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-06T14:00:00Z",
+          "players": [
+            "Billy Blaydes",
+            "Giulio Perego"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|1|82282|87769",
+          "fable_probability": 0.4994738137210753,
+          "baseline_probability": 0.4135
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-06T14:00:00Z",
+          "players": [
+            "Daniel Jade",
+            "Adam Nagoudi"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|1|108518|41298",
+          "fable_probability": 0.6905362598542558,
+          "baseline_probability": 0.6598
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-06T12:00:00Z",
+          "players": [
+            "Lorenzo Carboni",
+            "Pietro Marino"
+          ],
+          "tournament": "Monastir 3 Challenger",
+          "fixture_key": "22223|1|100196|80018",
+          "fable_probability": 0.28559708989904736,
+          "baseline_probability": 0.3974
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-05T18:00:00Z",
+          "players": [
+            "Carlos Maria Zarate",
+            "Nicolas Kicker"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|10|109920|18648",
+          "fable_probability": 0.2561325895632813,
+          "baseline_probability": 0.4779
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-05T16:00:00Z",
+          "players": [
+            "Federico Agustin Gomez",
+            "Gonzalo Villanueva"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|10|24841|35376",
+          "fable_probability": 0.8019939746173874,
+          "baseline_probability": 0.671
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-04T11:00:00Z",
+          "players": [
+            "Filip Misolic",
+            "Hazem Naw"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|9|43196|51417",
+          "fable_probability": 0.6333608352938372,
+          "baseline_probability": 0.5258
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-04T11:00:00Z",
+          "players": [
+            "Peter Makk",
+            "Adrian Oetzbach"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|9|37199|51963",
+          "fable_probability": 0.6097452706058636,
+          "baseline_probability": 0.6372
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-04T09:00:00Z",
+          "players": [
+            "Ryan Peniston",
+            "Pavlos Tsitsipas"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|5|29459|90932",
+          "fable_probability": 0.6750191713450757,
+          "baseline_probability": 0.5454
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-04T09:00:00Z",
+          "players": [
+            "Viktor Durasovic",
+            "Svyatoslav Gulin"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|9|28685|91530",
+          "fable_probability": 0.32957335165638285,
+          "baseline_probability": 0.3524
+        },
+        {
+          "source": "correction",
+          "status": "void",
+          "kickoff": "2026-12-04T09:00:00Z",
+          "players": [
+            "Oleksii Krutykh",
+            "Alexander Vasilev"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|5|56420|95477",
+          "fable_probability": 0.6336182925547402,
+          "baseline_probability": 0.5654
+        },
+        {
+          "source": "correction",
+          "status": "void",
+          "kickoff": "2026-12-04T07:30:00Z",
+          "players": [
+            "Leo Raquillet",
+            "Ioannis Kountourakis"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|4|68530|91861",
+          "fable_probability": 0.5093149492148259,
+          "baseline_probability": 0.5802
+        },
+        {
+          "source": "correction",
+          "status": "void",
+          "kickoff": "2026-12-03T18:30:00Z",
+          "players": [
+            "Axel Nefve",
+            "Matias Soto"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|5|49999|58609",
+          "fable_probability": 0.6785766199433694,
+          "baseline_probability": 0.4706
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-03T17:00:00Z",
+          "players": [
+            "Ivan Dreycopp",
+            "Lucio Ratti"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|5|86278|91721",
+          "fable_probability": 0.29015389844721606,
+          "baseline_probability": 0.4532
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-03T15:00:00Z",
+          "players": [
+            "Federico Agustin Gomez",
+            "Javier Barranco Cosano"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|5|35376|38273",
+          "fable_probability": 0.5562927919307428,
+          "baseline_probability": 0.5289
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-03T11:00:00Z",
+          "players": [
+            "Anton Arzhankin",
+            "Marwan Ehab"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|5|121188|123831",
+          "fable_probability": 0.6683889247557092,
+          "baseline_probability": 0.7759
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-03T11:00:00Z",
+          "players": [
+            "Giles Hussey",
+            "Leo Borg"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|5|71188|83696",
+          "fable_probability": 0.7414227029200362,
+          "baseline_probability": 0.6591
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-02T17:00:00Z",
+          "players": [
+            "Gonzalo Villanueva",
+            "Maxime Janvier"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|5|24841|28895",
+          "fable_probability": 0.3893443373652617,
+          "baseline_probability": 0.4753
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-02T15:00:00Z",
+          "players": [
+            "Carlos Maria Zarate",
+            "Matt Kuhar"
+          ],
+          "tournament": "Temuco Challenger",
+          "fixture_key": "22216|5|109920|44250",
+          "fable_probability": 0.16689902190699948,
+          "baseline_probability": 0.3556
+        },
+        {
+          "source": "correction",
+          "status": "quarantined",
+          "kickoff": "2026-12-02T13:00:00Z",
+          "players": [
+            "Imanol Lopez Morillo",
+            "Alejo Sanchez Quilez"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|4|50391|98265",
+          "fable_probability": 0.30555369693846324,
+          "baseline_probability": 0.3637
+        },
+        {
+          "source": "correction",
+          "status": "quarantined",
+          "kickoff": "2026-12-02T11:30:00Z",
+          "players": [
+            "Lorenzo Angelini",
+            "Jiri Cizek"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|4|87431|94087",
+          "fable_probability": 0.575596942895178,
+          "baseline_probability": 0.5281
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-02T11:00:00Z",
+          "players": [
+            "Karim Bennani",
+            "Filip Misolic"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|5|51417|95483",
+          "fable_probability": 0.34912022579113416,
+          "baseline_probability": 0.5219
+        },
+        {
+          "source": "correction",
+          "status": "pending",
+          "kickoff": "2026-12-02T11:00:00Z",
+          "players": [
+            "Leo Raquillet",
+            "Yshai Oliel"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|4|41747|91861",
+          "fable_probability": 0.3571623212337411,
+          "baseline_probability": 0.4775
+        },
+        {
+          "source": "correction",
+          "status": "settled",
+          "kickoff": "2026-12-02T11:00:00Z",
+          "players": [
+            "Jelle Sels",
+            "Hazem Naw"
+          ],
+          "tournament": "Soma Bay Challenger",
+          "fixture_key": "22219|5|21524|43196",
+          "fable_probability": 0.2968427683052992,
+          "baseline_probability": 0.3822
+        },
+        {
+          "source": "correction",
+          "status": "quarantined",
+          "kickoff": "2026-12-02T11:00:00Z",
+          "players": [
+            "Benjamin Pietri",
+            "Luca Castagnola"
+          ],
+          "tournament": "Hersonissos 5 Challenger",
+          "fixture_key": "22218|4|40820|81959",
+          "fable_probability": 0.6364026682673195,
+          "baseline_probability": 0.596
+        },
+        {
+          "source": "baseline_fallback",
+          "status": "settled",
           "kickoff": "2026-12-01T23:00:00Z",
           "players": [
             "Nicolas Kicker",
@@ -33629,7 +34340,7 @@
         },
         {
           "source": "correction",
-          "status": "pending",
+          "status": "settled",
           "kickoff": "2026-12-01T15:00:00Z",
           "players": [
             "Federico Agustin Gomez",
@@ -34146,734 +34857,6 @@
           "fixture_key": "22322|12|78284|92059",
           "fable_probability": 0.5784614161140603,
           "baseline_probability": 0.5527
-        },
-        {
-          "source": "baseline_fallback",
-          "status": "settled",
-          "kickoff": "2026-11-29T15:05:00Z",
-          "players": [
-            "Mario Andre Galarraga",
-            "Boris Arias"
-          ],
-          "tournament": "Temuco Challenger",
-          "fixture_key": "22216|1|18527|89268",
-          "fable_probability": 0.78,
-          "baseline_probability": 0.78
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T15:05:00Z",
-          "players": [
-            "Diego Ortiz Gamonal",
-            "Ivan Dreycopp"
-          ],
-          "tournament": "Temuco Challenger",
-          "fixture_key": "22216|1|86278|89842",
-          "fable_probability": 0.3056554928393654,
-          "baseline_probability": 0.3948
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T15:00:00Z",
-          "players": [
-            "Brian Dal Zilio",
-            "Christopher Papa"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|108599|76042",
-          "fable_probability": 0.3546731653182731,
-          "baseline_probability": 0.4369
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T15:00:00Z",
-          "players": [
-            "Atharva Sharma",
-            "Egor Agafonov"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|70867|76725",
-          "fable_probability": 0.159376286763068,
-          "baseline_probability": 0.3659
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T13:00:00Z",
-          "players": [
-            "Marwan Ehab",
-            "Karim Ibrahim"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|123831|77559",
-          "fable_probability": 0.5211858332816518,
-          "baseline_probability": 0.5764
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T13:00:00Z",
-          "players": [
-            "Iiro Vasa",
-            "Anton Chekhov"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|14194|80220",
-          "fable_probability": 0.4313676247983441,
-          "baseline_probability": 0.5255
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T12:00:00Z",
-          "players": [
-            "Gabriele Volpi",
-            "Matteo Fondriest"
-          ],
-          "tournament": "Hersonissos 5 Challenger",
-          "fixture_key": "22218|1|36316|90391",
-          "fable_probability": 0.4848153591080227,
-          "baseline_probability": 0.5183
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T12:00:00Z",
-          "players": [
-            "Miles Jones",
-            "Ander Tarrio Ponte"
-          ],
-          "tournament": "Hersonissos 5 Challenger",
-          "fixture_key": "22218|1|62180|97176",
-          "fable_probability": 0.7126648594334286,
-          "baseline_probability": 0.6417
-        },
-        {
-          "source": "baseline_fallback",
-          "status": "settled",
-          "kickoff": "2026-11-29T12:00:00Z",
-          "players": [
-            "Leo Raquillet",
-            "Mark Whitehouse"
-          ],
-          "tournament": "Hersonissos 5 Challenger",
-          "fixture_key": "22218|1|29773|91861",
-          "fable_probability": 0.4747,
-          "baseline_probability": 0.4747
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T11:00:00Z",
-          "players": [
-            "Filippo Francesco Garbero",
-            "Liam Hignett"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|112188|73607",
-          "fable_probability": 0.651854994191919,
-          "baseline_probability": 0.6095
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T11:00:00Z",
-          "players": [
-            "Gabriel Debru",
-            "Giorgio Tabacco"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|12|84710|85523",
-          "fable_probability": 0.574510854581544,
-          "baseline_probability": 0.475
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T11:00:00Z",
-          "players": [
-            "Evangelos Kypriotis",
-            "Jacopo Bilardo"
-          ],
-          "tournament": "Hersonissos 5 Challenger",
-          "fixture_key": "22218|1|82589|94989",
-          "fable_probability": 0.35918268901042594,
-          "baseline_probability": 0.4397
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T11:00:00Z",
-          "players": [
-            "Maxim Zhukov",
-            "Pablo Aunion"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|106588|90178",
-          "fable_probability": 0.6438895217841355,
-          "baseline_probability": 0.4793
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T11:00:00Z",
-          "players": [
-            "Matteo Sciahbasi",
-            "Simone Agostini"
-          ],
-          "tournament": "Soma Bay Challenger",
-          "fixture_key": "22219|1|105356|71812",
-          "fable_probability": 0.5327533536013018,
-          "baseline_probability": 0.6222
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T10:00:00Z",
-          "players": [
-            "Hayato Matsuoka",
-            "Masamichi Imamura"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|12|42990|95461",
-          "fable_probability": 0.6789348081408441,
-          "baseline_probability": 0.6072
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-29T00:30:00Z",
-          "players": [
-            "Dane Sweeny",
-            "Tristan Schoolkate"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|12|56590|67986",
-          "fable_probability": 0.5485470592102933,
-          "baseline_probability": 0.5629
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-28T16:00:00Z",
-          "players": [
-            "Luis Carlos Alvarez",
-            "Lucas Andrade Da Silva"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|10|105210|92059",
-          "fable_probability": 0.4797563853673372,
-          "baseline_probability": 0.5955
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-28T12:00:00Z",
-          "players": [
-            "Semen Pankin",
-            "Giorgio Tabacco"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|10|59353|84710",
-          "fable_probability": 0.5745884281489511,
-          "baseline_probability": 0.5362
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T16:00:00Z",
-          "players": [
-            "Luis Carlos Alvarez",
-            "Axel Nefve"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|9|49999|92059",
-          "fable_probability": 0.6040312904672267,
-          "baseline_probability": 0.6609
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T12:00:00Z",
-          "players": [
-            "Federico Bondioli",
-            "Semen Pankin"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|9|59353|92247",
-          "fable_probability": 0.10249463132218314,
-          "baseline_probability": 0.2996
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T12:00:00Z",
-          "players": [
-            "Giorgio Tabacco",
-            "Yannik Kelm"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|9|84710|88931",
-          "fable_probability": 0.5636289710775856,
-          "baseline_probability": 0.5269
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T11:00:00Z",
-          "players": [
-            "Gilles Arnaud Bailly",
-            "Benjamin Pietri"
-          ],
-          "tournament": "Hersonissos 4 Challenger",
-          "fixture_key": "22213|9|40820|92054",
-          "fable_probability": 0.5895811356159514,
-          "baseline_probability": 0.5506
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T10:30:00Z",
-          "players": [
-            "Gabriel Ghetu",
-            "Andres Martin"
-          ],
-          "tournament": "Hersonissos 4 Challenger",
-          "fixture_key": "22213|9|103575|79066",
-          "fable_probability": 0.709895816326328,
-          "baseline_probability": 0.4407
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T10:00:00Z",
-          "players": [
-            "Kimmer Coppejans",
-            "Dali Blanch"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|9|23298|78285",
-          "fable_probability": 0.8328091602544292,
-          "baseline_probability": 0.6118
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T10:00:00Z",
-          "players": [
-            "Pedro Vives Marcos",
-            "Gabriel Debru"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|9|50511|85523",
-          "fable_probability": 0.44802268657503663,
-          "baseline_probability": 0.5225
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T09:00:00Z",
-          "players": [
-            "Alejo Sanchez Quilez",
-            "Philip Henning"
-          ],
-          "tournament": "Hersonissos 4 Challenger",
-          "fixture_key": "22213|9|58005|98265",
-          "fable_probability": 0.7048893820649181,
-          "baseline_probability": 0.4056
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T03:30:00Z",
-          "players": [
-            "Omar Jasika",
-            "Alex Bolt"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|9|19689|26965",
-          "fable_probability": 0.17559596829503,
-          "baseline_probability": 0.455
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T02:00:00Z",
-          "players": [
-            "Rio Noguchi",
-            "Hayato Matsuoka"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|9|50143|95461",
-          "fable_probability": 0.6311357718630122,
-          "baseline_probability": 0.5902
-        },
-        {
-          "source": "correction",
-          "status": "void",
-          "kickoff": "2026-11-27T02:00:00Z",
-          "players": [
-            "Yuta Shimizu",
-            "Naoya Honda"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|9|48871|99982",
-          "fable_probability": 0.4782987071546257,
-          "baseline_probability": 0.4381
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T01:00:00Z",
-          "players": [
-            "Kaichi Uchida",
-            "Ognjen Milic"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|9|103193|22269",
-          "fable_probability": 0.21375180863772936,
-          "baseline_probability": 0.2277
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T01:00:00Z",
-          "players": [
-            "Masamichi Imamura",
-            "David Jorda Sanchis"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|9|18669|42990",
-          "fable_probability": 0.4527698092434042,
-          "baseline_probability": 0.5491
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T00:30:00Z",
-          "players": [
-            "Dane Sweeny",
-            "Carl Emil Overbeck"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|9|56590|81153",
-          "fable_probability": 0.8140083653427438,
-          "baseline_probability": 0.6694
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-27T00:30:00Z",
-          "players": [
-            "Christian Langmo",
-            "Matthew Dellavedova"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|9|30954|40795",
-          "fable_probability": 0.7480617794521679,
-          "baseline_probability": 0.464
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T23:30:00Z",
-          "players": [
-            "Moerani Bouzige",
-            "Tristan Schoolkate"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|9|50146|67986",
-          "fable_probability": 0.10236697249090071,
-          "baseline_probability": 0.2441
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T18:00:00Z",
-          "players": [
-            "Timo Legout",
-            "Karl Poling"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|44252|78284",
-          "fable_probability": 0.8441858712309489,
-          "baseline_probability": 0.7684
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T16:00:00Z",
-          "players": [
-            "Axel Nefve",
-            "Benjamin Willwerth"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|114184|49999",
-          "fable_probability": 0.39726087344032845,
-          "baseline_probability": 0.5338
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T16:00:00Z",
-          "players": [
-            "Juan Sebastian Gomez",
-            "Luis Carlos Alvarez"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|12276|92059",
-          "fable_probability": 0.42125778612428527,
-          "baseline_probability": 0.3692
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T16:00:00Z",
-          "players": [
-            "Samuel Heredia",
-            "Amit Vales"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|86599|90968",
-          "fable_probability": 0.5540356835957726,
-          "baseline_probability": 0.4291
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T12:00:00Z",
-          "players": [
-            "Yannik Kelm",
-            "Filippo Romano"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|5|88931|90774",
-          "fable_probability": 0.5351054150800802,
-          "baseline_probability": 0.5238
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T11:00:00Z",
-          "players": [
-            "Ryan Peniston",
-            "Ioannis Xilas"
-          ],
-          "tournament": "Hersonissos 4 Challenger",
-          "fixture_key": "22213|5|29459|78052",
-          "fable_probability": 0.554104861667172,
-          "baseline_probability": 0.4411
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T03:30:00Z",
-          "players": [
-            "Rio Noguchi",
-            "Benjamin Hassan"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|5|32887|50143",
-          "fable_probability": 0.6483994230441068,
-          "baseline_probability": 0.6756
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T03:30:00Z",
-          "players": [
-            "Derek Pham",
-            "Alex Bolt"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|5|19689|83310",
-          "fable_probability": 0.2462837635310625,
-          "baseline_probability": 0.451
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T03:30:00Z",
-          "players": [
-            "Naoya Honda",
-            "Yusuke Takahashi"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|5|29943|99982",
-          "fable_probability": 0.33525514068929385,
-          "baseline_probability": 0.5442
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T02:00:00Z",
-          "players": [
-            "Yuta Shimizu",
-            "Luca Staeheli"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|5|48871|59487",
-          "fable_probability": 0.3284060805014591,
-          "baseline_probability": 0.3795
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T02:00:00Z",
-          "players": [
-            "Kokoro Isomura",
-            "Hayato Matsuoka"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|5|84556|95461",
-          "fable_probability": 0.20184534898305556,
-          "baseline_probability": 0.2723
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T02:00:00Z",
-          "players": [
-            "Dane Sweeny",
-            "Hayden Jones"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|5|56590|91677",
-          "fable_probability": 0.7362720905056908,
-          "baseline_probability": 0.7837
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T00:30:00Z",
-          "players": [
-            "Lucas Andrade Da Silva",
-            "Diego Duran"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|105210|81417",
-          "fable_probability": 0.6640218622539636,
-          "baseline_probability": 0.5938
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-26T00:30:00Z",
-          "players": [
-            "Omar Jasika",
-            "Li Tu"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|5|22710|26965",
-          "fable_probability": 0.2789261035633938,
-          "baseline_probability": 0.5253
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T17:30:00Z",
-          "players": [
-            "Blaise Bicknell",
-            "Theodore Dean"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|111791|75024",
-          "fable_probability": 0.22585958190423056,
-          "baseline_probability": 0.5401
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T16:00:00Z",
-          "players": [
-            "Joaquin Guilleme",
-            "Luciano Emanuel Ambrogi"
-          ],
-          "tournament": "San Salvador Challenger",
-          "fixture_key": "22322|5|115390|81995",
-          "fable_probability": 0.7420804084444704,
-          "baseline_probability": 0.7552
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T12:00:00Z",
-          "players": [
-            "Kimmer Coppejans",
-            "Branko Djuric"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|5|23298|80945",
-          "fable_probability": 0.565005711444442,
-          "baseline_probability": 0.5851
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T11:00:00Z",
-          "players": [
-            "Juan Cruz Martin Manzano",
-            "Andres Martin"
-          ],
-          "tournament": "Hersonissos 4 Challenger",
-          "fixture_key": "22213|5|79066|94958",
-          "fable_probability": 0.723157944226951,
-          "baseline_probability": 0.4893
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T10:00:00Z",
-          "players": [
-            "Leo Borg",
-            "Dali Blanch"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|5|78285|83696",
-          "fable_probability": 0.45183782473846196,
-          "baseline_probability": 0.4311
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T10:00:00Z",
-          "players": [
-            "Robert Strombachs",
-            "Gabriel Debru"
-          ],
-          "tournament": "Monastir 2 Challenger",
-          "fixture_key": "22214|5|64479|85523",
-          "fable_probability": 0.20070898883127333,
-          "baseline_probability": 0.3508
-        },
-        {
-          "source": "correction",
-          "status": "void",
-          "kickoff": "2026-11-25T04:00:00Z",
-          "players": [
-            "Kasidit Samrej",
-            "Ognjen Milic"
-          ],
-          "tournament": "Yokohama Challenger",
-          "fixture_key": "22212|5|103193|55656",
-          "fable_probability": 0.1415390716443036,
-          "baseline_probability": 0.2952
-        },
-        {
-          "source": "correction",
-          "status": "settled",
-          "kickoff": "2026-11-25T00:30:00Z",
-          "players": [
-            "Anton Shepp",
-            "Moerani Bouzige"
-          ],
-          "tournament": "Playford Challenger",
-          "fixture_key": "22211|5|50146|82975",
-          "fable_probability": 0.8849465145346135,
-          "baseline_probability": 0.7809
         }
       ],
       "actual_stake": 0,
@@ -34882,12 +34865,12 @@
         50,
         100
       ],
-      "paired_settled_fixtures": 320,
+      "paired_settled_fixtures": 354,
       "historical_replay_included": false
     },
-    "selections_total": 9,
-    "settled_fixtures": 349,
-    "latest_signal_date": "2026-11-30T10:14:25.739751+00:00",
+    "selections_total": 10,
+    "settled_fixtures": 383,
+    "latest_signal_date": "2026-12-06T22:38:08.542770+00:00",
     "archived_selections": [
       {
         "won": false,
@@ -34911,21 +34894,59 @@
       }
     ],
     "paper_stake_per_bet": 1,
-    "registered_fixtures": 370,
+    "registered_fixtures": 426,
     "closing_price_status": "NOT_VERIFIED",
-    "result_source_sha256": "367470e101eb1af2136d02d3080e313bdb0171f90f42489756a881b80a3f5a77",
+    "result_source_sha256": "a8290cbfa547221e1d0b26f6f2a8a28bf1923edd5ce431c062f2de9baf7fa311",
     "selection_exclusions": {
-      "side_flip": 31,
-      "market_gap": 43,
-      "edge_outside_10_15": 104,
+      "side_flip": 34,
+      "market_gap": 48,
+      "edge_outside_10_15": 114,
       "model_short_favourite": 4,
-      "confidence_or_coverage": 210,
-      "market_short_favourite": 39
+      "confidence_or_coverage": 244,
+      "market_short_favourite": 42
     },
     "active_input_revision": "refreshed-context-20261024",
+    "nonplayed_settlements": {
+      "22216|5|49999|58609": {
+        "date": "2026-12-03",
+        "score": "w/o",
+        "reason": "verified_native_walkover",
+        "source": {
+          "date": "2026-12-03",
+          "result": "w/o",
+          "status": "walkover",
+          "tour_id": "22216",
+          "loser_id": "49999",
+          "round_id": "5",
+          "winner_id": "58609",
+          "date_source": "match"
+        },
+        "status": "void",
+        "fixture_key": "22216|5|49999|58609",
+        "source_hash": "89ebe91fc6b88abce2de54ee45b2a832785b31c68b9fb43660d004e6f17f88d9"
+      },
+      "22218|5|56420|95477": {
+        "date": "2026-12-04",
+        "score": "w/o",
+        "reason": "verified_native_walkover",
+        "source": {
+          "date": "2026-12-04",
+          "result": "w/o",
+          "status": "walkover",
+          "tour_id": "22218",
+          "loser_id": "95477",
+          "round_id": "5",
+          "winner_id": "56420",
+          "date_source": "match"
+        },
+        "status": "void",
+        "fixture_key": "22218|5|56420|95477",
+        "source_hash": "514ce088a1c1aa9b58b2b88cf86ebb90619ef7580e25ee56a03a197afdf91ea7"
+      }
+    },
     "review_milestones_reached": [],
     "historical_replay_included": false,
-    "lifetime_registered_fixtures": 441
+    "lifetime_registered_fixtures": 497
   },
   "tennis_astrissimo": {
     "name": "Astrissimo",
@@ -34937,9 +34958,9 @@
     "capture": {
       "state": "WAITING_FOR_FRESH_ELIGIBLE_FORECAST",
       "counts": {
-        "outside_ATP_main_draw": 54
+        "outside_ATP_main_draw": 79
       },
-      "checked_at": "2026-12-01T22:45:46.453936+00:00",
+      "checked_at": "2026-12-08T10:16:33.373661+00:00",
       "actual_stake": 0
     },
     "overdue": 0,
@@ -34989,7 +35010,7 @@
     "quarantined": 0,
     "stake_units": 1,
     "actual_stake": 0,
-    "generated_at": "2026-12-01T22:57:48.723547+00:00",
+    "generated_at": "2026-12-08T10:28:16.710264+00:00",
     "paired_scores": {
       "model": {
         "n": 208,
@@ -35209,18 +35230,18 @@
         "version": "paired-market-offset-20260930-v2",
         "evaluation": "New cohort only. Compare matched probabilities with market and controls. Review 50/150 settled fixtures; no automatic promotion.",
         "forward_evidence": {
-          "contracts": 840,
-          "settled_contracts": 814,
-          "paired_contracts": 677,
-          "paired_fixtures": 270,
+          "contracts": 1968,
+          "settled_contracts": 842,
+          "paired_contracts": 705,
+          "paired_fixtures": 282,
           "conflicting_results": 0,
           "models": {
             "ema20_v3": {
-              "brier": 0.26392731657724144,
-              "log_loss": 0.7234052344655215,
-              "market_brier": 0.24913127390803208,
-              "mean_error": -0.18056747728540834,
-              "absolute_error": 4.128507336826844,
+              "brier": 0.26311679211167033,
+              "log_loss": 0.7216951200032824,
+              "market_brier": 0.2490391558429835,
+              "mean_error": -0.17038589386198963,
+              "absolute_error": 4.102936547511444,
               "profit_history": {
                 "days": [
                   {
@@ -35384,32 +35405,38 @@
                     "profit": 1.6666,
                     "cumulative": -25.368,
                     "settled": 2
+                  },
+                  {
+                    "date": "2026-12-02",
+                    "profit": 0.3757,
+                    "cumulative": -24.9923,
+                    "settled": 7
                   }
                 ],
-                "profit": -25.368,
-                "settled": 197,
+                "profit": -24.9923,
+                "settled": 204,
                 "omitted": 0,
                 "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
               },
               "hypothetical_selections": {
-                "settled": 197,
-                "wins": 93,
-                "losses": 104,
-                "pnl_units": -25.36799999999998,
-                "roi": -0.12877157360406083,
-                "stake_units": 197,
-                "pending": 7,
-                "overdue": 0,
+                "settled": 204,
+                "wins": 97,
+                "losses": 107,
+                "pnl_units": -24.99229999999998,
+                "roi": -0.12251127450980381,
+                "stake_units": 204,
+                "pending": 48,
+                "overdue": 27,
                 "unavailable_contracts": 137,
                 "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
               }
             },
             "v4": {
-              "brier": 0.2515183647219117,
-              "log_loss": 0.6962281251575034,
-              "market_brier": 0.24913127390803208,
-              "mean_error": -0.14216184141975305,
-              "absolute_error": 4.11447925191358,
+              "brier": 0.25114684411243376,
+              "log_loss": 0.6954817682009363,
+              "market_brier": 0.2490391558429835,
+              "mean_error": -0.13361453611111107,
+              "absolute_error": 4.089505404314421,
               "profit_history": {
                 "days": [
                   {
@@ -35495,32 +35522,38 @@
                     "profit": -3.0,
                     "cumulative": -10.4304,
                     "settled": 3
+                  },
+                  {
+                    "date": "2026-12-02",
+                    "profit": -1.0,
+                    "cumulative": -11.4304,
+                    "settled": 1
                   }
                 ],
-                "profit": -10.4304,
-                "settled": 25,
+                "profit": -11.4304,
+                "settled": 26,
                 "omitted": 0,
                 "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
               },
               "hypothetical_selections": {
-                "settled": 25,
+                "settled": 26,
                 "wins": 8,
-                "losses": 17,
-                "pnl_units": -10.430400000000002,
-                "roi": -0.4172160000000001,
-                "stake_units": 25,
-                "pending": 1,
-                "overdue": 0,
+                "losses": 18,
+                "pnl_units": -11.430400000000002,
+                "roi": -0.4396307692307693,
+                "stake_units": 26,
+                "pending": 6,
+                "overdue": 3,
                 "unavailable_contracts": 137,
                 "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
               }
             },
             "opponent": {
-              "brier": 0.2497601078600064,
-              "log_loss": 0.6926563505832942,
-              "market_brier": 0.24913127390803208,
-              "mean_error": -0.24239732574074072,
-              "absolute_error": 3.9705173282098767,
+              "brier": 0.24959140956926412,
+              "log_loss": 0.6923196056828406,
+              "market_brier": 0.2490391558429835,
+              "mean_error": -0.23050393362884158,
+              "absolute_error": 3.94325334143026,
               "profit_history": {
                 "days": [
                   {
@@ -35654,32 +35687,38 @@
                     "profit": 0.6666,
                     "cumulative": -6.0565,
                     "settled": 3
+                  },
+                  {
+                    "date": "2026-12-02",
+                    "profit": -0.1667,
+                    "cumulative": -6.2232,
+                    "settled": 2
                   }
                 ],
-                "profit": -6.0565,
-                "settled": 111,
+                "profit": -6.2232,
+                "settled": 113,
                 "omitted": 0,
                 "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
               },
               "hypothetical_selections": {
-                "settled": 111,
-                "wins": 57,
-                "losses": 54,
-                "pnl_units": -6.056500000000003,
-                "roi": -0.05456306306306309,
-                "stake_units": 111,
-                "pending": 2,
-                "overdue": 0,
+                "settled": 113,
+                "wins": 58,
+                "losses": 55,
+                "pnl_units": -6.223200000000004,
+                "roi": -0.05507256637168145,
+                "stake_units": 113,
+                "pending": 31,
+                "overdue": 17,
                 "unavailable_contracts": 19,
                 "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
               }
             },
             "shots_market_offset_v1": {
-              "brier": 0.24891444894555562,
-              "log_loss": 0.6909621323856481,
-              "market_brier": 0.24913127390803208,
-              "mean_error": -0.24239732574074072,
-              "absolute_error": 3.9705173282098767,
+              "brier": 0.24890456842986428,
+              "log_loss": 0.6909442519911524,
+              "market_brier": 0.2490391558429835,
+              "mean_error": -0.23050393362884158,
+              "absolute_error": 3.94325334143026,
               "profit_history": {
                 "days": [
                   {
@@ -35815,15 +35854,15 @@
                 "pnl_units": 3.8007000000000004,
                 "roi": 0.08262391304347827,
                 "stake_units": 46,
-                "pending": 0,
-                "overdue": 0,
+                "pending": 27,
+                "overdue": 13,
                 "unavailable_contracts": 19,
                 "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
               }
             }
           },
           "real_stake_units": 0,
-          "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 · 2026-12-02T09:14:21.670341+00:00. Completed-fixture coverage checked at 2026-12-02T05:51:09.240929+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 300). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
+          "interpretation": "Same-contract first quotes; scores averaged within fixture. Research only. No automatic promotion. Identity repairs registered 28 October 2026; inspect cohort breakdown for consistent-input comparisons. INVESTIGATE DATA: 2 retained contracts have a verified count discrepancy. Historical figures remain as recorded pending a separate settlement amendment; they are not promotion evidence. Inputs: shots-input-integrity-20261113-v1 · 2026-12-07T19:57:21.133627+00:00. Completed-fixture coverage checked at 2026-12-07T17:54:18.117460+00:00; results after that check await the next refresh. Missing xG uses observed pairs only; fewer than 5 pairs in the last 10 uses the existing neutral quality factor (recent missing team rows: 392). Earlier forecasts, outcomes and ROI retained as issued; corrected inputs apply to new forecasts only.",
           "statshub_status": "NOT_CONNECTED",
           "clv_status": "NOT_YET_MEASURED",
           "review_milestones_fixtures": [
@@ -35833,13 +35872,13 @@
           "automatic_promotion": false,
           "input_integrity": {
             "policy": "shots-input-integrity-20261113-v1",
-            "generated_at": "2026-12-02T09:14:21.670341+00:00",
-            "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
+            "generated_at": "2026-12-07T19:57:21.133627+00:00",
+            "base_sha256": "d27282318e3a8de96a663ea28463de2cd97c96357fd89ea1e090b21c73e9358c",
             "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-            "source_rows": 44372,
-            "prediction_rows": 44366,
-            "latest_result_date": "2026-12-01",
-            "recent_missing_xg_team_rows": 300,
+            "source_rows": 44484,
+            "prediction_rows": 44478,
+            "latest_result_date": "2026-12-06",
+            "recent_missing_xg_team_rows": 392,
             "applied_corrections": [
               {
                 "fixture": [
@@ -35881,7 +35920,7 @@
                 "reason": "awarded_match_missing_counts_not_zero"
               }
             ],
-            "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
+            "check_observed_at": "2026-12-07T17:54:18.117460+00:00",
             "blocked_leagues": {},
             "missing_completed": [],
             "historical_records_changed": false,
@@ -35894,14 +35933,14 @@
           "model_fingerprint": "de9c6c8250e8ac5456d72bcf3075020c734fe7b67e63dd37ea9a0c0fcea8e446",
           "calibration_sha256": "f71d594b44547143d84646514ef32e688cf1160bff8f9072fc41e0bae13391bd",
           "preserved_prior_cohort_contracts": 569,
-          "generated_at": "2026-12-02T09:14:25Z",
+          "generated_at": "2026-12-07T19:57:24Z",
           "new_contracts": 0,
           "scan_exclusions": {
-            "stale_price": 56
+            "stale_price": 72
           },
-          "latest_archived_capture": "2026-12-02T07:16:10.300827+00:00",
-          "latest_result_date": "2026-12-01",
-          "raw_upcoming_rows": 264,
+          "latest_archived_capture": "2026-12-07T19:56:21.913848+00:00",
+          "latest_result_date": "2026-12-06",
+          "raw_upcoming_rows": 180,
           "status": "COLLECTING",
           "cohorts": {
             "paired-market-offset-20260930-v2": {
@@ -36612,18 +36651,18 @@
               "automatic_promotion": false
             },
             "paired-market-offset-20261113-input-v6": {
-              "contracts": 271,
-              "settled_contracts": 245,
-              "paired_contracts": 245,
-              "paired_fixtures": 96,
+              "contracts": 1399,
+              "settled_contracts": 273,
+              "paired_contracts": 273,
+              "paired_fixtures": 108,
               "conflicting_results": 0,
               "models": {
                 "ema20_v3": {
-                  "brier": 0.2596488899164996,
-                  "log_loss": 0.7147166384835791,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.4384389140886279,
-                  "absolute_error": 4.190553112136806,
+                  "brier": 0.2580079012187018,
+                  "log_loss": 0.7112167391635039,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.3832012866160102,
+                  "absolute_error": 4.1168909650010415,
                   "profit_history": {
                     "days": [
                       {
@@ -36673,32 +36712,38 @@
                         "profit": 1.6666,
                         "cumulative": -5.3123,
                         "settled": 2
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": 0.3757,
+                        "cumulative": -4.9366,
+                        "settled": 7
                       }
                     ],
-                    "profit": -5.3123,
-                    "settled": 75,
+                    "profit": -4.9366,
+                    "settled": 82,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 75,
-                    "wins": 38,
-                    "losses": 37,
-                    "pnl_units": -5.312300000000004,
-                    "roi": -0.07083066666666672,
-                    "stake_units": 75,
-                    "pending": 7,
-                    "overdue": 0,
+                    "settled": 82,
+                    "wins": 42,
+                    "losses": 40,
+                    "pnl_units": -4.936600000000005,
+                    "roi": -0.0602024390243903,
+                    "stake_units": 82,
+                    "pending": 48,
+                    "overdue": 27,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "v4": {
-                  "brier": 0.24978077060396423,
-                  "log_loss": 0.6927431957338592,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.4384389194444444,
-                  "absolute_error": 4.1905531104166664,
+                  "brier": 0.24900375502565494,
+                  "log_loss": 0.6911815891721165,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.3832012802469135,
+                  "absolute_error": 4.116890968518518,
                   "profit_history": {
                     "days": [
                       {
@@ -36730,32 +36775,38 @@
                         "profit": -3.0,
                         "cumulative": -2.7303,
                         "settled": 3
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": -1.0,
+                        "cumulative": -3.7303,
+                        "settled": 1
                       }
                     ],
-                    "profit": -2.7303,
-                    "settled": 10,
+                    "profit": -3.7303,
+                    "settled": 11,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 10,
+                    "settled": 11,
                     "wins": 4,
-                    "losses": 6,
-                    "pnl_units": -2.7302999999999997,
-                    "roi": -0.27303,
-                    "stake_units": 10,
-                    "pending": 1,
-                    "overdue": 0,
+                    "losses": 7,
+                    "pnl_units": -3.7302999999999997,
+                    "roi": -0.3391181818181818,
+                    "stake_units": 11,
+                    "pending": 6,
+                    "overdue": 3,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "opponent": {
-                  "brier": 0.24599862686333923,
-                  "log_loss": 0.6851343106619663,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.5283448623263889,
-                  "absolute_error": 4.0410794578125,
+                  "brier": 0.2459760792149196,
+                  "log_loss": 0.6850908145242626,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.46551794552469133,
+                  "absolute_error": 3.962049922376543,
                   "profit_history": {
                     "days": [
                       {
@@ -36805,32 +36856,38 @@
                         "profit": 0.6666,
                         "cumulative": 1.2757,
                         "settled": 3
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": -0.1667,
+                        "cumulative": 1.109,
+                        "settled": 2
                       }
                     ],
-                    "profit": 1.2757,
-                    "settled": 32,
+                    "profit": 1.109,
+                    "settled": 34,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 32,
-                    "wins": 18,
-                    "losses": 14,
-                    "pnl_units": 1.2757,
-                    "roi": 0.039865625,
-                    "stake_units": 32,
-                    "pending": 2,
-                    "overdue": 0,
+                    "settled": 34,
+                    "wins": 19,
+                    "losses": 15,
+                    "pnl_units": 1.109,
+                    "roi": 0.03261764705882353,
+                    "stake_units": 34,
+                    "pending": 31,
+                    "overdue": 17,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "shots_market_offset_v1": {
-                  "brier": 0.24533592467288126,
-                  "log_loss": 0.6837846918795722,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.5283448623263889,
-                  "absolute_error": 4.0410794578125,
+                  "brier": 0.245707739356651,
+                  "log_loss": 0.6845354975723976,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.46551794552469133,
+                  "absolute_error": 3.962049922376543,
                   "profit_history": {
                     "days": [
                       {
@@ -36888,8 +36945,8 @@
                     "pnl_units": 2.7061,
                     "roi": 0.22550833333333334,
                     "stake_units": 12,
-                    "pending": 0,
-                    "overdue": 0,
+                    "pending": 27,
+                    "overdue": 13,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
@@ -36910,7 +36967,7 @@
           "capture_status": "ACTIVE",
           "capture_error": null,
           "settlement_source": "exact_fixture_base_and_verified_snapshots",
-          "snapshot_settlement_contracts": 814,
+          "snapshot_settlement_contracts": 842,
           "input_cohorts": {
             "before_xg_gap": {
               "contracts": 380,
@@ -37515,18 +37572,18 @@
               "label": "30 October 2026 to input repair"
             },
             "repaired_inputs": {
-              "contracts": 271,
-              "settled_contracts": 245,
-              "paired_contracts": 245,
-              "paired_fixtures": 96,
+              "contracts": 1399,
+              "settled_contracts": 273,
+              "paired_contracts": 273,
+              "paired_fixtures": 108,
               "conflicting_results": 0,
               "models": {
                 "ema20_v3": {
-                  "brier": 0.2596488899164996,
-                  "log_loss": 0.7147166384835791,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.4384389140886279,
-                  "absolute_error": 4.190553112136806,
+                  "brier": 0.2580079012187018,
+                  "log_loss": 0.7112167391635039,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.3832012866160102,
+                  "absolute_error": 4.1168909650010415,
                   "profit_history": {
                     "days": [
                       {
@@ -37576,32 +37633,38 @@
                         "profit": 1.6666,
                         "cumulative": -5.3123,
                         "settled": 2
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": 0.3757,
+                        "cumulative": -4.9366,
+                        "settled": 7
                       }
                     ],
-                    "profit": -5.3123,
-                    "settled": 75,
+                    "profit": -4.9366,
+                    "settled": 82,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 75,
-                    "wins": 38,
-                    "losses": 37,
-                    "pnl_units": -5.312300000000004,
-                    "roi": -0.07083066666666672,
-                    "stake_units": 75,
-                    "pending": 7,
-                    "overdue": 0,
+                    "settled": 82,
+                    "wins": 42,
+                    "losses": 40,
+                    "pnl_units": -4.936600000000005,
+                    "roi": -0.0602024390243903,
+                    "stake_units": 82,
+                    "pending": 48,
+                    "overdue": 27,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "v4": {
-                  "brier": 0.24978077060396423,
-                  "log_loss": 0.6927431957338592,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.4384389194444444,
-                  "absolute_error": 4.1905531104166664,
+                  "brier": 0.24900375502565494,
+                  "log_loss": 0.6911815891721165,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.3832012802469135,
+                  "absolute_error": 4.116890968518518,
                   "profit_history": {
                     "days": [
                       {
@@ -37633,32 +37696,38 @@
                         "profit": -3.0,
                         "cumulative": -2.7303,
                         "settled": 3
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": -1.0,
+                        "cumulative": -3.7303,
+                        "settled": 1
                       }
                     ],
-                    "profit": -2.7303,
-                    "settled": 10,
+                    "profit": -3.7303,
+                    "settled": 11,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 10,
+                    "settled": 11,
                     "wins": 4,
-                    "losses": 6,
-                    "pnl_units": -2.7302999999999997,
-                    "roi": -0.27303,
-                    "stake_units": 10,
-                    "pending": 1,
-                    "overdue": 0,
+                    "losses": 7,
+                    "pnl_units": -3.7302999999999997,
+                    "roi": -0.3391181818181818,
+                    "stake_units": 11,
+                    "pending": 6,
+                    "overdue": 3,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "opponent": {
-                  "brier": 0.24599862686333923,
-                  "log_loss": 0.6851343106619663,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.5283448623263889,
-                  "absolute_error": 4.0410794578125,
+                  "brier": 0.2459760792149196,
+                  "log_loss": 0.6850908145242626,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.46551794552469133,
+                  "absolute_error": 3.962049922376543,
                   "profit_history": {
                     "days": [
                       {
@@ -37708,32 +37777,38 @@
                         "profit": 0.6666,
                         "cumulative": 1.2757,
                         "settled": 3
+                      },
+                      {
+                        "date": "2026-12-02",
+                        "profit": -0.1667,
+                        "cumulative": 1.109,
+                        "settled": 2
                       }
                     ],
-                    "profit": 1.2757,
-                    "settled": 32,
+                    "profit": 1.109,
+                    "settled": 34,
                     "omitted": 0,
                     "note": "All retained forward input versions. Match dates; flat 1u paper selections only."
                   },
                   "hypothetical_selections": {
-                    "settled": 32,
-                    "wins": 18,
-                    "losses": 14,
-                    "pnl_units": 1.2757,
-                    "roi": 0.039865625,
-                    "stake_units": 32,
-                    "pending": 2,
-                    "overdue": 0,
+                    "settled": 34,
+                    "wins": 19,
+                    "losses": 15,
+                    "pnl_units": 1.109,
+                    "roi": 0.03261764705882353,
+                    "stake_units": 34,
+                    "pending": 31,
+                    "overdue": 17,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
                 },
                 "shots_market_offset_v1": {
-                  "brier": 0.24533592467288126,
-                  "log_loss": 0.6837846918795722,
-                  "market_brier": 0.2473035665971454,
-                  "mean_error": -0.5283448623263889,
-                  "absolute_error": 4.0410794578125,
+                  "brier": 0.245707739356651,
+                  "log_loss": 0.6845354975723976,
+                  "market_brier": 0.2472661146840615,
+                  "mean_error": -0.46551794552469133,
+                  "absolute_error": 3.962049922376543,
                   "profit_history": {
                     "days": [
                       {
@@ -37791,8 +37866,8 @@
                     "pnl_units": 2.7061,
                     "roi": 0.22550833333333334,
                     "stake_units": 12,
-                    "pending": 0,
-                    "overdue": 0,
+                    "pending": 27,
+                    "overdue": 13,
                     "unavailable_contracts": 0,
                     "note": "Selection cohorts can differ; compare forecast scores on the paired cohort above."
                   }
@@ -37838,7 +37913,7 @@
           "strength_comparison": {
             "name": "Team Shots strength correction",
             "registered_at": "2026-11-10T17:20:47.882372+00:00",
-            "updated_at": "2026-12-02T09:14:25.055205+00:00",
+            "updated_at": "2026-12-07T19:57:24.339536+00:00",
             "protocol": {
               "actual_stake": 0,
               "alerts": false,
@@ -37872,7 +37947,7 @@
             "historical_replay_included": false,
             "capture": {
               "captured": 0,
-              "checked_at": "2026-12-02T09:14:25.055205+00:00",
+              "checked_at": "2026-12-07T19:57:24.339536+00:00",
               "counts": {},
               "state": "NO_NEW_ELIGIBLE_CONTRACTS"
             },
@@ -38100,7 +38175,7 @@
         "evaluation": "Manual review after 150 settled fixtures and eight weeks; assess calibration, ROI, positive CLV and at least 70% true-close coverage.",
         "family": "football_counts",
         "forward_evidence": {
-          "generated_at": "2026-12-02T09:13:35Z",
+          "generated_at": "2026-12-07T19:56:58Z",
           "activated_at": "2026-09-12T21:09:03.018654+00:00",
           "status": "ACTIVE_SHADOW",
           "count_gate": "FIXED CANDIDATE",
@@ -38108,98 +38183,98 @@
           "promotion_gate": "BLOCKED",
           "live_routing": false,
           "prospective": {
-            "signals": 162,
-            "settled": 159,
-            "pending": 2,
-            "pnl_units": -18.683999999999997,
-            "roi": -0.11750943396226414,
+            "signals": 200,
+            "settled": 161,
+            "pending": 38,
+            "pnl_units": -18.851,
+            "roi": -0.11708695652173913,
             "void": 1,
-            "wins": 75,
-            "losses": 84,
+            "wins": 76,
+            "losses": 85,
             "true_close_count": 41,
             "mean_clv": 0.014667609756097561
           },
           "latest_scan": {
-            "scored_rows": 40,
-            "scored_fixtures": 10,
-            "explanation": "20 fresh paired contracts; 40 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=169. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 35 settled. Promotion review uses repaired inputs only; original records remain intact."
+            "scored_rows": 38,
+            "scored_fixtures": 1,
+            "explanation": "19 fresh paired contracts; 38 sides scored. One fixed 1u hypothetical selection per fixture; real stake 0. Excluded archive rows: stale_price=93. Input cohorts kept separate. Before 30 October 2026: 98 settled, 30 October 2026 to input repair: 26 settled, Prospective repaired inputs: 37 settled. Promotion review uses repaired inputs only; original records remain intact."
           },
           "settled_this_run": 0,
           "result_source": {
             "bundesliga": {
               "football_data_latest": "2026-11-29",
-              "lag_days": 3,
+              "lag_days": 7,
               "football_data_count": 99,
               "fotmob_count": 0,
               "fotmob_latest": null,
               "api_football_count": 0,
               "api_football_latest": null,
-              "api_football_requests_used": 0,
-              "api_football_requests_remaining_after_league": 10,
+              "api_football_requests_used": 3,
+              "api_football_requests_remaining_after_league": 7,
               "api_football_error": null,
               "api_football_max_requests": 10,
-              "snapshot_date": "2026-12-02",
-              "snapshot_path": "data/results-snapshot/2026-12-02.json"
+              "snapshot_date": "2026-12-06",
+              "snapshot_path": "data/results-snapshot/2026-12-06.json"
             },
             "epl": {
-              "football_data_latest": "2026-11-29",
+              "football_data_latest": "2026-12-03",
               "lag_days": 3,
-              "football_data_count": 120,
-              "fotmob_count": 0,
-              "fotmob_latest": null,
-              "api_football_count": 0,
-              "api_football_latest": null,
-              "api_football_requests_used": 5,
-              "api_football_requests_remaining_after_league": 5,
-              "api_football_error": null,
-              "api_football_max_requests": 10,
-              "snapshot_date": "2026-12-02",
-              "snapshot_path": "data/results-snapshot/2026-12-02.json"
-            },
-            "la-liga": {
-              "football_data_latest": "2026-11-30",
-              "lag_days": 2,
-              "football_data_count": 139,
-              "fotmob_count": 0,
-              "fotmob_latest": null,
-              "api_football_count": 0,
-              "api_football_latest": null,
-              "api_football_requests_used": 2,
-              "api_football_requests_remaining_after_league": 3,
-              "api_football_error": null,
-              "api_football_max_requests": 5,
-              "snapshot_date": "2026-12-02",
-              "snapshot_path": "data/results-snapshot/2026-12-02.json"
-            },
-            "ligue-1": {
-              "football_data_latest": "2026-11-29",
-              "lag_days": 3,
-              "football_data_count": 108,
-              "fotmob_count": 0,
-              "fotmob_latest": null,
-              "api_football_count": 0,
-              "api_football_latest": null,
-              "api_football_requests_used": 0,
-              "api_football_requests_remaining_after_league": 3,
-              "api_football_error": null,
-              "api_football_max_requests": 10,
-              "snapshot_date": "2026-12-02",
-              "snapshot_path": "data/results-snapshot/2026-12-02.json"
-            },
-            "serie-a": {
-              "football_data_latest": "2026-11-30",
-              "lag_days": 2,
               "football_data_count": 130,
               "fotmob_count": 0,
               "fotmob_latest": null,
               "api_football_count": 0,
               "api_football_latest": null,
               "api_football_requests_used": 3,
+              "api_football_requests_remaining_after_league": 4,
+              "api_football_error": null,
+              "api_football_max_requests": 7,
+              "snapshot_date": "2026-12-06",
+              "snapshot_path": "data/results-snapshot/2026-12-06.json"
+            },
+            "la-liga": {
+              "football_data_latest": "2026-12-02",
+              "lag_days": 4,
+              "football_data_count": 141,
+              "fotmob_count": 0,
+              "fotmob_latest": null,
+              "api_football_count": 0,
+              "api_football_latest": null,
+              "api_football_requests_used": 4,
               "api_football_requests_remaining_after_league": 0,
               "api_football_error": null,
-              "api_football_max_requests": 3,
-              "snapshot_date": "2026-12-02",
-              "snapshot_path": "data/results-snapshot/2026-12-02.json"
+              "api_football_max_requests": 4,
+              "snapshot_date": "2026-12-06",
+              "snapshot_path": "data/results-snapshot/2026-12-06.json"
+            },
+            "ligue-1": {
+              "football_data_latest": "2026-11-29",
+              "lag_days": 7,
+              "football_data_count": 108,
+              "fotmob_count": 0,
+              "fotmob_latest": null,
+              "api_football_count": 0,
+              "api_football_latest": null,
+              "api_football_requests_used": 0,
+              "api_football_requests_remaining_after_league": 0,
+              "api_football_error": null,
+              "api_football_max_requests": 10,
+              "snapshot_date": "2026-12-06",
+              "snapshot_path": "data/results-snapshot/2026-12-06.json"
+            },
+            "serie-a": {
+              "football_data_latest": "2026-11-30",
+              "lag_days": 6,
+              "football_data_count": 130,
+              "fotmob_count": 0,
+              "fotmob_latest": null,
+              "api_football_count": 0,
+              "api_football_latest": null,
+              "api_football_requests_used": 0,
+              "api_football_requests_remaining_after_league": 0,
+              "api_football_error": null,
+              "api_football_max_requests": 10,
+              "snapshot_date": "2026-12-06",
+              "snapshot_path": "data/results-snapshot/2026-12-06.json"
             }
           },
           "review_policy": "Review after 150 settled fixtures and at least 8 weeks; require positive ROI, at least 70% true closing coverage, positive mean CLV and calibration review. Manual promotion only.",
@@ -38225,28 +38300,28 @@
               "roi": -0.20823076923076922
             },
             "repaired_inputs": {
-              "signals": 37,
-              "settled": 35,
+              "signals": 75,
+              "settled": 37,
               "void": 0,
-              "pending": 2,
-              "wins": 19,
-              "losses": 16,
-              "pnl_units": 0.10600000000000032,
-              "roi": 0.0030285714285714378
+              "pending": 38,
+              "wins": 20,
+              "losses": 17,
+              "pnl_units": -0.06099999999999972,
+              "roi": -0.001648648648648641
             }
           },
           "review_status": "COLLECTING_FIXED_POLICY",
           "promotion_evidence_scope": "repaired_inputs_only; earlier records retained separately",
-          "age_days": 80,
+          "age_days": 85,
           "input_integrity": {
             "policy": "shots-input-integrity-20261113-v1",
-            "generated_at": "2026-12-02T09:13:35.740688+00:00",
-            "base_sha256": "8fc9ff87a26aa885e588544fadce1a48cceaa5150deb8c867618f0f8c2ca9bd5",
+            "generated_at": "2026-12-07T19:56:58.044283+00:00",
+            "base_sha256": "d27282318e3a8de96a663ea28463de2cd97c96357fd89ea1e090b21c73e9358c",
             "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-            "source_rows": 44372,
-            "prediction_rows": 44366,
-            "latest_result_date": "2026-12-01",
-            "recent_missing_xg_team_rows": 300,
+            "source_rows": 44484,
+            "prediction_rows": 44478,
+            "latest_result_date": "2026-12-06",
+            "recent_missing_xg_team_rows": 392,
             "applied_corrections": [
               {
                 "fixture": [
@@ -38288,7 +38363,7 @@
                 "reason": "awarded_match_missing_counts_not_zero"
               }
             ],
-            "check_observed_at": "2026-12-02T05:51:09.240929+00:00",
+            "check_observed_at": "2026-12-07T17:54:18.117460+00:00",
             "blocked_leagues": {},
             "missing_completed": [],
             "historical_records_changed": false,
@@ -38388,7 +38463,7 @@
     "clv_mean_pct": 0.8696282352941176,
     "count_mae_v3": null,
     "count_mae_v4": null,
-    "generated_at": "2026-12-01T22:53:43+00:00",
+    "generated_at": "2026-12-08T10:27:44+00:00",
     "rows_pending": 6,
     "rows_settled": 558,
     "count_bias_v3": null,
@@ -38670,7 +38745,7 @@
     "rows_pending": 31,
     "rows_settled": 884,
     "rows_registered": 1067,
-    "generated_at_utc": "2026-12-01T22:54:15+00:00",
+    "generated_at_utc": "2026-12-08T10:28:07+00:00",
     "player_count_mae": 3.232377519379845,
     "rows_quarantined": 104,
     "rows_quote_ready": 631,
@@ -39572,34 +39647,34 @@
         "Bet365": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:03Z",
+          "checked_at": "2026-12-07T10:19:02Z",
           "error_types": [],
           "named_ace_milestones_10_plus": 0
         },
         "Sisal IT": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:02.701493+00:00",
+          "checked_at": "2026-12-07T10:19:02.138958+00:00",
           "error_types": []
         },
         "Grosvenor": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:01.793277+00:00",
+          "checked_at": "2026-12-07T10:19:01.306669+00:00",
           "error_types": []
         }
       },
       "excluded": {},
-      "checked_at": "2026-12-01T10:23:17.132951+00:00",
+      "checked_at": "2026-12-07T10:20:12.096650+00:00",
       "native_edition_alias_candidates": 0
     },
     "version": "most-aces-fixed-reference-v1",
     "settlement": {
       "held": {},
-      "checked_at": "2026-12-01T22:53:43.273620+00:00",
+      "checked_at": "2026-12-08T10:27:44.813636+00:00",
       "newly_settled": 0
     },
-    "generated_at": "2026-12-01T22:53:43.273620+00:00",
+    "generated_at": "2026-12-08T10:27:44.813636+00:00",
     "real_stake_units": 0
   },
   "tennis_most_aces_single": {
@@ -40549,33 +40624,33 @@
         "Bet365": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:03Z",
+          "checked_at": "2026-12-07T10:19:02Z",
           "error_types": [],
           "named_ace_milestones_10_plus": 0
         },
         "Sisal IT": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:02.701493+00:00",
+          "checked_at": "2026-12-07T10:19:02.138958+00:00",
           "error_types": []
         },
         "Grosvenor": {
           "quotes": 0,
           "status": "NO_VERIFIED_MARKETS",
-          "checked_at": "2026-12-01T10:22:01.793277+00:00",
+          "checked_at": "2026-12-07T10:19:01.306669+00:00",
           "error_types": []
         }
       },
       "excluded": {},
-      "checked_at": "2026-12-01T10:23:17.200747+00:00"
+      "checked_at": "2026-12-07T10:20:12.177146+00:00"
     },
     "version": "most-aces-single-book-v1",
     "settlement": {
       "held": {},
-      "checked_at": "2026-12-01T22:53:43.273620+00:00",
+      "checked_at": "2026-12-08T10:27:44.813636+00:00",
       "newly_settled": 0
     },
-    "generated_at": "2026-12-01T22:53:43.273620+00:00",
+    "generated_at": "2026-12-08T10:27:44.813636+00:00",
     "real_stake_units": 0,
     "aggregate_eligible": false
   },
@@ -40790,13 +40865,13 @@
       "positive_pct": 30.23
     },
     "feed": {
-      "state": "NO_ELIGIBLE_PROPS_FIXTURES",
+      "state": "CORE_RUN_FAILED",
       "line_rows": 0,
       "matched_rows": 0,
       "two_way_rows": 0,
       "match_rate_pct": null,
       "over_only_rows": 0,
-      "top_shadow_blocker": "none",
+      "top_shadow_blocker": "current_pairing_projection_check",
       "public_bettable_rows": 0
     },
     "lane": "aces_dfs_canonical_shadow",
@@ -40842,9 +40917,9 @@
         "observed_pp": 11.344568718412818
       },
       "pipeline_health": {
-        "pass": true,
-        "state": "NO_ELIGIBLE_PROPS_FIXTURES",
-        "structural_error": false
+        "pass": false,
+        "state": "CORE_RUN_FAILED",
+        "structural_error": true
       },
       "price_integrity": {
         "pass": false,
@@ -40875,7 +40950,8 @@
       "settled sample 282/300",
       "Slam coverage 1/2",
       "CLV sample 172/300",
-      "one-sided price feed (0 two-way rows)"
+      "one-sided price feed (0 two-way rows)",
+      "pipeline health CORE_RUN_FAILED"
     ],
     "by_market": [
       {
@@ -40912,9 +40988,10 @@
       "clv_coverage",
       "positive_clv",
       "calibration_gap",
-      "price_integrity"
+      "price_integrity",
+      "pipeline_health"
     ],
-    "generated_at": "2026-12-01T23:01:15Z",
+    "generated_at": "2026-12-08T10:29:20Z",
     "staked_units": 282.0,
     "settled_slams": [
       "US Open"
@@ -40926,8 +41003,8 @@
   "tennis_evidence_source": {
     "status": "FRESH",
     "source": "supabase",
-    "generated_at": "2026-12-01T23:01:18Z",
-    "age_days": 0.43,
+    "generated_at": "2026-12-08T10:29:22Z",
+    "age_days": 0.5,
     "error": ""
   },
   "goalscorer_v2": {
@@ -40935,7 +41012,7 @@
     "variant": "v2_minutes_absolute_share_repair",
     "parity_decision": "PASS",
     "parity_max_delta_pp": 0.004699999999999999,
-    "signals": 106,
+    "signals": 111,
     "matched_closes": 0,
     "true_closes": 0,
     "clv_coverage_pct": 0.0,
@@ -40967,15 +41044,15 @@
       "no settled extreme-gap rows"
     ],
     "ledger": {
-      "registered": 106,
-      "settled": 101,
-      "pending": 5,
-      "wins": 25,
-      "losses": 73,
+      "registered": 111,
+      "settled": 105,
+      "pending": 6,
+      "wins": 27,
+      "losses": 75,
       "pushes_or_voids": 3,
-      "pnl_units": -15.645,
-      "staked_units": 101.0,
-      "roi_pct": -15.49
+      "pnl_units": -11.845,
+      "staked_units": 105.0,
+      "roi_pct": -11.28
     },
     "extreme_gap_quarantine": {
       "registered": 0,
@@ -41056,49 +41133,9 @@
       ]
     },
     "freshness": {
-      "generated_at": "2026-11-22T16:39:44Z",
-      "age_days": 9.69,
-      "status": "STALE"
-    }
-  },
-  "assist_value_v1": {
-    "label": "Assist Value V1 Research",
-    "lane_status": "FROZEN_RESEARCH",
-    "reactivation_ready": false,
-    "decision": "KEEP_FROZEN_MARKET_EVIDENCE",
-    "backtest_status": "PASS",
-    "test_rows": 44739,
-    "test_brier": 0.05555855525042199,
-    "settlement_status": "FAIL",
-    "settlement_agreement_pct": 0.0,
-    "market_status": "FAIL",
-    "market_rows": 1305,
-    "market_calendar_span_days": 8,
-    "prospective_target": 100,
-    "prospective": {
-      "registered": 0,
-      "settled": 0,
-      "pending": 0,
-      "wins": 0,
-      "losses": 0,
-      "pushes_or_voids": 0,
-      "pnl_units": 0,
-      "staked_units": 0,
-      "roi_pct": null
-    },
-    "freshness": {
-      "generated_at": "2026-12-02T09:18:55Z",
-      "age_days": 0.0,
+      "generated_at": "2026-12-08T20:51:19+00:00",
+      "age_days": 0.07,
       "status": "FRESH"
-    },
-    "automation": {
-      "capture_schedule": "Friday-Sunday 07:10 UTC, August-May",
-      "captures_per_week": 3,
-      "max_paid_api_calls_per_run": 10,
-      "max_paid_api_calls_per_week": 30,
-      "database_reads_per_capture": 0,
-      "database_writes_per_capture": 0,
-      "lineup_refresh_reuses_captured_prices": true
     }
   },
   "goalkeeper_saves_v1": {
@@ -41107,12 +41144,10 @@
       "actual_stake": 0,
       "auto_promote": false,
       "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
-      "exclusions": {
-        "starter_unavailable": 92
-      },
+      "exclusions": {},
       "forecast_fixtures": 216,
       "forecast_keepers": 442,
-      "generated_at": "2026-12-02T07:16:51.627362+00:00",
+      "generated_at": "2026-12-08T21:54:15.577729+00:00",
       "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
       "name": "Keeper Watch v1",
       "new_forecasts": 0,
@@ -42857,13 +42892,10 @@
         }
       },
       "fixtures": 0,
-      "generated_at": "2026-12-02T07:16:51.825744+00:00",
+      "generated_at": "2026-12-08T21:54:15.685589+00:00",
       "holds": {},
       "paired_settled_fixtures": 0,
-      "scan_exclusions": {
-        "ineligible_contract_or_input": 91,
-        "superseded_book_board": 1
-      },
+      "scan_exclusions": {},
       "start_at": "2026-11-17T18:55:00+00:00",
       "status": "AWAITING_FIRST_VERIFIED_BOARD"
     },
@@ -42872,31 +42904,31 @@
     "model_samples": 38426,
     "market_status": "OVER_ONLY_GOALKEEPER_SAVE_PRICES_RETURNED",
     "over_lines": 10,
-    "capture_status": "CAPTURED",
-    "capture_checked_at": "2026-12-02T07:16:13Z",
-    "prospective_generated_at": "2026-12-02T07:16:50Z",
-    "capture_events_selected": 10,
-    "capture_events_with_lines": 10,
-    "capture_three_way_events": 10,
-    "capture_rows_observed": 91,
+    "capture_status": "PARTIAL_CAPTURE_FAILURE",
+    "capture_checked_at": "2026-12-08T21:54:12Z",
+    "prospective_generated_at": "2026-12-08T21:54:14Z",
+    "capture_events_selected": 0,
+    "capture_events_with_lines": 0,
+    "capture_three_way_events": 0,
+    "capture_rows_observed": 0,
     "prospective_status": "SIGNALS_COLLECTING",
-    "priced_lines": 92,
+    "priced_lines": 0,
     "eligible_lines": 0,
     "provisional_lines": 0,
     "candidate_board_preserved": false,
     "blocker_counts": {},
-    "signals": 134,
-    "pending": 15,
-    "settled": 113,
-    "roi": 0.246126,
-    "clv": 0.045156,
-    "clv_matched": 38,
-    "true_close_coverage": 0.336283,
+    "signals": 143,
+    "pending": 5,
+    "settled": 132,
+    "roi": 0.245698,
+    "clv": 0.047229,
+    "clv_matched": 43,
+    "true_close_coverage": 0.325758,
     "promotion_gate": "BLOCKED",
     "sellable": false
   },
   "automation_budget": {
-    "generated_at": "2026-12-02T09:12:37Z",
+    "generated_at": "2026-12-08T22:30:07Z",
     "workflow_directory": ".effective-default-branch/.github/workflows",
     "status": "PASS",
     "errors": [],
@@ -42943,8 +42975,8 @@
         "effective_from": "2026-07-26",
         "source": "https://docs.odds-api.io/changelog#free-tier-changes",
         "max_requests_in_one_hour": 62,
-        "max_requests_in_one_day": 480,
-        "max_requests_per_week": 3320,
+        "max_requests_in_one_day": 298,
+        "max_requests_per_week": 2046,
         "status": "PASS"
       },
       "api_football": {
@@ -43080,9 +43112,9 @@
         ],
         "season_gate": "from 2026-08-01",
         "database_mode": "none",
-        "runs_per_week_max": 105,
+        "runs_per_week_max": 7,
         "provider_requests_per_week_max": {
-          "odds_api_io": 1652,
+          "odds_api_io": 378,
           "api_football": 630
         },
         "db_reads_per_week_max": 0,
@@ -43150,6 +43182,18 @@
         "runs_per_week_max": 1,
         "provider_requests_per_week_max": {},
         "db_reads_per_week_max": 6,
+        "db_writes_per_week_max": 0
+      },
+      {
+        "file": "match-archive-backup.yml",
+        "models": [
+          "match_archive_copy"
+        ],
+        "season_gate": "always; copies only files not yet in the private copy",
+        "database_mode": "private object storage, read only; writes go to a separate private repository",
+        "runs_per_week_max": 7,
+        "provider_requests_per_week_max": {},
+        "db_reads_per_week_max": 0,
         "db_writes_per_week_max": 0
       }
     ],
@@ -43224,9 +43268,7 @@
   },
   "status": {
     "pause_required": false,
-    "stale_models": [
-      "goalscorer_v2"
-    ],
+    "stale_models": [],
     "read": "observe_live_sample"
   }
 }
