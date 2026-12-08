@@ -285,6 +285,9 @@ jobs:
           # Corners Fable 5.2 paper tracker, under the same rule: its own
           # ledger, best price among the saved bookmakers, never blocking.
           python scripts/corners-fable-shadow.py || echo "::warning::Corners Fable 5.2 tracker did not complete this run."
+          # GK Saves Fable 5.2 paper tracker, beside GK Saves v1 and never changing it. It reads the
+          # price board v1 saved earlier in this run; same rule: its own ledger, never blocking.
+          python scripts/gk-saves-fable-shadow.py || echo "::warning::GK Saves Fable 5.2 tracker did not complete this run."
           python scripts/team-shots-live-snapshot.py
           python scripts/corners-live-snapshot.py
 
@@ -352,7 +355,9 @@ jobs:
           for fable in data/football-form/shots-fable-shadow.csv data/football-form/shots-fable-candidates.csv \
             data/football-form/shots-fable-status.json data/football-form/shots-fable-line-names.json \
             data/football-form/corners-fable-shadow.csv data/football-form/corners-fable-candidates.csv \
-            data/football-form/corners-fable-status.json data/corners-ou/fable-history; do
+            data/football-form/corners-fable-status.json data/corners-ou/fable-history \
+            data/goalkeeper-saves/gk-saves-fable-shadow.csv data/goalkeeper-saves/gk-saves-fable-candidates.csv \
+            data/goalkeeper-saves/gk-saves-fable-status.json; do
             if [[ -e "$fable" ]]; then
               git add -f "$fable"
             fi
@@ -413,6 +418,14 @@ jobs:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
         run: python scripts/corners-fable-shadow.py --notify
+
+      - name: Notify newly committed GK Saves Fable selections
+        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python scripts/gk-saves-fable-shadow.py --notify
 
       - name: Notify newly committed GK signals
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true'
