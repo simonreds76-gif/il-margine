@@ -214,3 +214,22 @@
 .lb-form dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; }
 .lb-form dt, .lb-form p { color: #b5c1d1; font-size: .775rem; }
 .lb-form dd { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Between rounds: shown when no top-five league fixtures are upcoming. */
+#lab-board .lb-between { position:relative; overflow:hidden; margin:22px 0 0; padding:clamp(22px,4vw,44px) clamp(18px,4vw,48px); border:1px solid #2c5a4b; border-radius:16px; text-align:center;
+  background:radial-gradient(120% 140% at 50% -20%, #173f34 0%, #121820 55%, var(--surface) 100%); }
+#lab-board .lb-between::before { content:""; position:absolute; inset:0; pointer-events:none; opacity:.08;
+  background:repeating-linear-gradient(90deg, transparent 0 59px, #78e5ba 59px 60px), repeating-linear-gradient(0deg, transparent 0 59px, #78e5ba 59px 60px); }
+#lab-board .lb-between > * { position:relative; }
+#lab-board .lb-between-crests { display:flex; flex-wrap:wrap; justify-content:center; gap:10px 14px; margin:0 0 22px; padding:0; list-style:none; }
+#lab-board .lb-between-crests li { display:grid; justify-items:center; gap:6px; width:86px; }
+#lab-board .lb-between-crests img { width:48px; height:48px; padding:6px; border-radius:14px; background:#f1f4f6; object-fit:contain; box-shadow:0 6px 18px #0007; }
+#lab-board .lb-between-crests span { font-size:11px; font-weight:650; color:var(--muted); line-height:1.25; }
+#lab-board .lb-between-kicker { margin:0; font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); }
+#lab-board .lb-between h2 { margin:6px auto 0; max-width:28ch; font-size:clamp(1.45rem,3.2vw,2rem); font-weight:760; letter-spacing:-.035em; line-height:1.15; color:var(--ink); }
+#lab-board .lb-between p:not(.lb-between-kicker) { margin:12px auto 0; max-width:56ch; font-size:15px; line-height:1.6; color:#c4ccd6; }
+#lab-board .lb-between-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:22px; }
+#lab-board .lb-between-actions a { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border:1px solid var(--line); border-radius:12px; background:#0f141b; color:var(--ink); font-weight:680; text-decoration:none; }
+#lab-board .lb-between-actions a:hover { border-color:var(--accent); }
+#lab-board .lb-between-actions .lb-between-primary { border-color:var(--accent); background:#163e35; color:#e9fff6; }
+@media (max-width:480px) { #lab-board .lb-between-crests { gap:8px 6px; flex-wrap:nowrap; } #lab-board .lb-between-crests li { width:56px; } #lab-board .lb-between-crests img { width:40px; height:40px; padding:5px; border-radius:12px; } #lab-board .lb-between-crests span { font-size:10px; } }

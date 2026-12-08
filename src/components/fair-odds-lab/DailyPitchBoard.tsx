@@ -14,7 +14,7 @@ import { ScorerPricingClock } from "./ScorerPricingClock";
 import { evTone, isScorerKeeper, reviewEvPercent, scorerComparison, scorerVerdict, signedMetric, snapshotMaxAge } from "./scorer-comparison";
 import { FixturePitch, PitchKey } from "./TacticalPitch";
 import "./lab-board.css";
-import { emptyBoardMessage } from "./empty-board-copy";
+import { BETWEEN_ROUNDS_TEXT, emptyBoardMessage } from "./empty-board-copy";
 
 const london = "Europe/London";
 const timeFormatter = new Intl.DateTimeFormat("en-GB", { timeZone: london, hour: "2-digit", minute: "2-digit" });
@@ -253,6 +253,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
     else if (window.matchMedia("(max-width: 900px)").matches) requestAnimationFrame(() => document.getElementById("lab-fixture")?.scrollIntoView({ block: "start" }));
   }
 
+  const offSeason = !preview && !overdue && !refreshFailed && board.fixtures.every(f => f.date < today);
   return <div id="lab-board"><div className="lb-wrap">
     <PageHeading eyebrow="Anytime goalscorer · line-ups, UK prices and our fair odds" title="Fair Odds Lab" icon="lab" parent={{ href: "/tools", label: "Betting tools" }}>
       <p>Pick a fixture to see the starting XI, the best UK bookmaker price on each scorer and our fair odds beside it.</p>
@@ -262,6 +263,17 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       : overdue ? "The latest update is overdue. Line-ups and last prices stay open, but comparisons are held until the next update."
       : "The latest update could not be loaded. Showing the last available line-ups and prices."}</p>}
 
+    {offSeason ? <section id="lab-between" className="lb-between" aria-labelledby="lab-between-title">
+      <ul className="lb-between-crests" aria-label="Leagues covered">{competitions.map(([id, name]) => <li key={id}>
+        <Image unoptimized src={`/league-logos/${id}.png`} width={40} height={40} alt="" /><span>{name}</span></li>)}</ul>
+      <p className="lb-between-kicker">Between rounds</p>
+      <h2 id="lab-between-title">No league matches in the next few days</h2>
+      <p>{BETWEEN_ROUNDS_TEXT}</p>
+      <div className="lb-between-actions">
+        <a className="lb-between-primary" href="#lab-hits">See the latest winners <span aria-hidden="true">↓</span></a>
+        <Link prefetch={false} href="/resources/fair-odds-lab-explained">How the Lab works <span aria-hidden="true">→</span></Link>
+      </div>
+    </section> : <>
     <div className="lb-filters">
       <div className="lb-dates" role="group" aria-label="Match date">
         {upcomingDates.map(d => { const list = board.fixtures.filter(f => inScope(f, d));
@@ -332,6 +344,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       <p className="lb-smallprint">{signalled.length > 0 ? `${plural(signalled.length, "published signal")} on these fixtures, marked “Signal”. ` : `No published signal covers these fixtures${valid(board.signalsIssuedAt) ? `; the signal file was last issued ${stamp(board.signalsIssuedAt)}` : ""}. `}
         A price above our fair is a model comparison, not a tip: EV = bookmaker odds ÷ our fair odds − 1. Expected starters can change.</p>
     </section>
+    </>}
 
     {hits}
 
