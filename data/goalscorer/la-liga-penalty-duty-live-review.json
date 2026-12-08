@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T23:48:28.795673+00:00",
+  "generated_at": "2026-12-08T07:09:34.546944+00:00",
   "league": "la-liga",
-  "row_count": 7,
+  "row_count": 6,
   "rows": [
     {
       "date": "2026-12-06",
@@ -430,79 +430,6 @@
           "competitive": true,
           "finished": true,
           "match": "Barcelona vs Atlético Madrid",
-          "event_result": "scored"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-29",
-      "league": "la-liga",
-      "review_source": "fotmob_live",
-      "match": "Celta Vigo vs Villarreal",
-      "team": "Villarreal",
-      "opponent": "Celta Vigo",
-      "actual_taker": "Georges Mikautadze",
-      "actual_role_pre_match": "secondary",
-      "penalties_attempted": 1,
-      "penalties_scored": 1,
-      "distinct_takers_in_match": 1,
-      "minute": "3",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Gerard Moreno",
-      "secondary_pre_match": "Georges Mikautadze",
-      "tertiary_pre_match": "Pape Gueye",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "expected_backup_held",
-      "review_priority": "low",
-      "editorial_note": "Georges Mikautadze took 1 penalty attempt and scored for Villarreal vs Celta Vigo. Primary pre-match: Gerard Moreno (unknown). Secondary pre-match: Georges Mikautadze (unknown). Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
-      "context_generated_at": "2026-09-19",
-      "context_source_path": "data/goalscorer/la-liga-penalty-takers.json",
-      "actual_taker_match_status": "Yes - started, off 74'",
-      "primary_on_pitch_at_penalty": "No - bench, on 86'",
-      "secondary_on_pitch_at_penalty": "Yes - started, off 74'",
-      "tertiary_on_pitch_at_penalty": "Yes - started",
-      "actual_taker_on_pitch_at_penalty": "Yes - started, off 74'",
-      "event_evidence": [
-        {
-          "id": "fotmob|la-liga|5868142|3003494035",
-          "source_event_id": "3003494035",
-          "match_id": "5868142",
-          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5868142",
-          "observed_at": "2026-11-30T21:41:52+00:00",
-          "event_date": "2026-11-29",
-          "season": "2026/27",
-          "team": "Villarreal",
-          "taker": "Georges Mikautadze",
-          "primary": "Gerard Moreno",
-          "primary_on_pitch": false,
-          "on_pitch_proof": {
-            "player": "Gerard Moreno",
-            "minute": 3,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": 246438,
-            "bucket": "subs",
-            "substitutions": [
-              {
-                "type": "subin",
-                "time": 86,
-                "added_time": 0
-              }
-            ],
-            "events": [],
-            "reason": "not_on_pitch"
-          },
-          "minute": 3,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Celta Vigo vs Villarreal",
           "event_result": "scored"
         }
       ]
