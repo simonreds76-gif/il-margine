@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T20:37:18Z",
+  "generated_at": "2026-12-08T22:28:28Z",
   "sources": {
     "Bet365": {
       "status": "SOURCE_FAILED",
       "quotes": 0,
-      "checked_at": "2026-12-08T20:37:18Z",
+      "checked_at": "2026-12-08T22:28:28Z",
       "error_types": [
         "MOVIODDS_MAIN_LINES_ONLY"
       ],
@@ -15,13 +15,13 @@
     "Grosvenor": {
       "status": "NO_VERIFIED_MARKETS",
       "quotes": 0,
-      "checked_at": "2026-12-08T20:37:13.508438+00:00",
+      "checked_at": "2026-12-08T22:28:23.585362+00:00",
       "error_types": []
     },
     "Sisal IT": {
-      "status": "NO_VERIFIED_MARKETS",
-      "quotes": 0,
-      "checked_at": "2026-12-08T20:37:18.485738+00:00",
+      "status": "QUOTES_CAPTURED",
+      "quotes": 4,
+      "checked_at": "2026-12-08T22:28:28.325990+00:00",
       "error_types": []
     }
   },
@@ -32,7 +32,7 @@
     },
     "most_aces": {
       "name": "betmgm-most-aces-1x2-2026-12-08.csv",
-      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+      "sha256": "af14da41bc9ab780ae682f8cb200ff353a15c7e01ade229d1731fae800e7f813"
     },
     "most_df": {
       "name": "most-df-1x2-2026-12-08.csv",
