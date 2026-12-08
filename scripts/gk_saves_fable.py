@@ -16,6 +16,7 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
+import pitchapi_store as STORE
 import shots_fable as SHOTS
 
 
@@ -27,11 +28,9 @@ def load_league(folder: Path, league: str) -> list[dict]:
     """Finished matches of last season and this one, oldest first: per side its saved shots, all shots and starting keeper."""
     out = []
     for name in (f"{league}-2025-2026.json.gz", f"{league}.json.gz"):
-        path = Path(folder) / name
-        if not path.exists():
+        raw = STORE.read(Path(folder) / name)      # month files, or the old single file
+        if not raw:
             continue
-        with gzip.open(path) as handle:
-            raw = json.load(handle)
         for match in raw["matches"].values():
             if match.get("status") != "finished":
                 continue
