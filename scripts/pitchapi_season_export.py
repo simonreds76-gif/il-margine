@@ -1,13 +1,15 @@
 """Save every played league match of the current season from PitchAPI, once, in a compact form.
 
-One gzip JSON file per league under the given folder. A match already saved with a final score is never
-requested again, so a daily run costs three requests per newly played match. A match whose stat lines came
-without minutes also keeps its substitutions, and is asked for again while it is less than three days old.
-Never prints the key.
+One folder per league season under the given folder, with one gzip JSON file per calendar month
+(pitchapi_store.py), so a newly played match rewrites only its own month. A season still held in one file is
+split by month on the first run and the single file is removed. A match already saved with a final score is
+never requested again, so a daily run costs three requests per newly played match. A match whose stat lines
+came without minutes also keeps its substitutions, and is asked for again while it is less than three days old.
+
+The run fails loudly when the saved matches fall behind the played ones: a finished match that kicked off more
+than 36 hours ago with no saved data, or the feed refusing or failing. Never prints the key.
 """
 import argparse
-import gzip
-import json
 import os
 import re
 import sys
@@ -17,9 +19,13 @@ from pathlib import Path
 
 import requests
 
+import pitchapi_store as STORE
+
 BASE = "https://api.pitchapi.dev/v1"
 LEAGUES = {"epl": "l_4WFCIZ", "serie-a": "l_0ALvwF", "la-liga": "l_0ErfuF", "bundesliga": "l_1Isor4", "ligue-1": "l_3FJFUl"}
 KEY_NAMES = ("PITCHAPI_API_KEY", "PITCHAPI_KEY")
+BEHIND_HOURS = 36
+OWN_CAP = "request allowance for this run is spent"
 
 
 class Stop(RuntimeError):
@@ -35,7 +41,7 @@ class Feed:
     def get(self, path, **params):
         for attempt in range(4):
             if self.used >= self.limit:
-                raise Stop("request allowance for this run is spent")
+                raise Stop(OWN_CAP)
             self.used += 1
             r = self.http.get(BASE + path, params=params or None, timeout=30)
             if r.status_code in (429, 500, 502, 503, 504):
@@ -111,30 +117,28 @@ def match_events(data):
                  p=(e.get("player") or {}).get("id"), on=(e.get("sub_in_player") or {}).get("id")) for e in rows]
 
 
-def read(path):
-    if not path.exists():
-        return {}
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
-
-
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
-    with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as handle:
-        handle.write(data)
+def behind(match, saved, now, hours=BEHIND_HOURS):
+    """True for a finished match that kicked off more than this many hours ago and has no saved data."""
+    if match.get("status") != "finished" or (saved and (saved.get("shots") or saved.get("players"))):
+        return False
+    try:
+        kickoff = datetime.fromisoformat(str(match.get("time_utc")).replace("Z", "+00:00"))
+        return datetime.fromisoformat(now) - kickoff > timedelta(hours=hours)
+    except (TypeError, ValueError):
+        return False
 
 
 def export_league(feed, league, folder, now, season=None):
-    """Save one league. With a season such as 2025/2026, that season is saved in its own file."""
+    """Save one league and return how many finished matches are behind. With a season such as 2025/2026,
+    that season is saved in its own folder."""
     asked = dict(status="played", season=season) if season else dict(status="played")
     listing = feed.get(f"/leagues/{LEAGUES[league]}/matches", **asked)
     matches = listing if isinstance(listing, list) else (listing or {}).get("matches") or []
     path = folder / (f"{league}-{season.replace('/', '-')}.json.gz" if season else f"{league}.json.gz")
     season = ((listing or {}).get("season") if isinstance(listing, dict) else None) or season
-    saved = read(path)
+    saved = STORE.read(path)            # the month files, and a season still in one file
     store = saved.get("matches", {})
-    added = 0
+    added, months = 0, set()
     try:
         for match in sorted(matches, key=lambda m: str(m.get("time_utc") or "")):
             before = store.get(match["id"])
@@ -152,17 +156,43 @@ def export_league(feed, league, folder, now, season=None):
             if minutes_missing(entry) and "events" not in entry:
                 entry = dict(entry, events=match_events(feed.get(f"/matches/{match['id']}/events")))
             if entry != before:
+                months.update({STORE.month_of(entry)} | ({STORE.month_of(before)} if before else set()))
                 store[match["id"]] = entry
                 added += 1
     finally:
-        if added or not path.exists():
-            write(path, dict(league=league, league_id=LEAGUES[league], season=season, exported_at=now, matches=store))
+        header = dict(league=league, league_id=LEAGUES[league], season=season, exported_at=now)
+        if path.is_file():              # a season still in one file: split it by month once, then the single file goes
+            STORE.write(path, header, store)
+            path.unlink()
+        elif months:
+            STORE.write(path, header, store, months)
     done = sum(complete(m) for m in store.values())
     last = max((str(m.get("time_utc") or "") for m in store.values()), default="")
     waiting = sum(minutes_missing(m) for m in store.values())
+    late = sum(behind(match, store.get(match["id"]), now) for match in matches)
     print(f"{league}: {len(matches)} played in the feed, {len(store)} saved ({done} complete, {waiting} without minutes), "
-          f"{added} new or updated, latest {last[:10]}")
-    return added
+          f"{added} new or updated, latest {last[:10]}, {late} older than {BEHIND_HOURS} hours with no saved data")
+    return late
+
+
+def run_export(feed, leagues, folder, now, season=None):
+    """Save every league. Returns None, or the one-line reason the job must fail (totals only)."""
+    late, stopped = {}, None
+    for league in leagues:
+        try:
+            late[league] = export_league(feed, league, folder, now, season=season)
+        except Stop as exc:
+            stopped = str(exc)
+            break
+    print(f"requests used: {feed.used} of {feed.limit}" + (f"; stopped early: {stopped}" if stopped else ""))
+    total = sum(late.values())
+    if total:
+        detail = ", ".join(f"{league} {number}" for league, number in late.items() if number)
+        return (f"PitchAPI season export: {total} finished match{'es' if total != 1 else ''} older than {BEHIND_HOURS} hours "
+                f"{'have' if total != 1 else 'has'} no saved data ({detail}).")
+    if stopped and stopped != OWN_CAP:
+        return f"PitchAPI season export stopped early: {stopped}."
+    return None
 
 
 def main():
@@ -171,6 +201,7 @@ def main():
     parser.add_argument("--max-requests", type=int, default=2500)
     parser.add_argument("--league", nargs="+", default=list(LEAGUES))
     parser.add_argument("--season", default="", help="an earlier season, for example 2025/2026; empty for the current one")
+    parser.add_argument("--problem-file", type=Path, help="where to write the reason when the job fails, for the alert")
     args = parser.parse_args()
     key = next((os.environ[n].strip() for n in KEY_NAMES if os.environ.get(n, "").strip()), "")
     if not key:
@@ -180,14 +211,12 @@ def main():
         sys.exit("Season must look like 2025/2026")
     feed = Feed(key, args.max_requests)
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
-    stopped = None
-    for league in args.league:
-        try:
-            export_league(feed, league, args.out, now, season=season)
-        except Stop as exc:
-            stopped = str(exc)
-            break
-    print(f"requests used: {feed.used} of {args.max_requests}" + (f"; stopped early: {stopped}" if stopped else ""))
+    problem = run_export(feed, args.league, args.out, now, season=season)
+    if problem:
+        if args.problem_file:
+            args.problem_file.write_text(problem + "\n", "utf-8")
+        print(f"::error::{problem}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":

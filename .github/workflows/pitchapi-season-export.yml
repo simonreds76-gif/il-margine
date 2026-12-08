@@ -3,7 +3,9 @@ run-name: PitchAPI season export
 on:
   # The new models read this shot history, so it is saved by itself twice a day: after the 06:30 and 23:30
   # ticks of the quarter-hourly clock that is started from outside GitHub. It commits only when a newly
-  # played match was saved.
+  # played match was saved, and then only that month's file of the league changes (one file per month).
+  # The job fails and sends the operations alert when saved matches fall behind played ones: a finished
+  # match older than 36 hours with no saved data, or the feed refusing or failing.
   workflow_run:
     workflows: ['Private tennis price moves']
     types: [completed]
@@ -49,7 +51,9 @@ jobs:
           path: .football-feed
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/pitchapi_season_export.py
+          sparse-checkout: |
+            /scripts/pitchapi_season_export.py
+            /scripts/pitchapi_store.py
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -59,8 +63,12 @@ jobs:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
           MAX_REQUESTS: ${{ inputs.max_requests || '2500' }}
           SEASON: ${{ inputs.season }}
-        run: python .football-feed/scripts/pitchapi_season_export.py --out data/goalscorer/pitchapi --max-requests "$MAX_REQUESTS" --season "$SEASON"
+        run: |
+          python .football-feed/scripts/pitchapi_season_export.py --out data/goalscorer/pitchapi --max-requests "$MAX_REQUESTS" \
+            --season "$SEASON" --problem-file "$RUNNER_TEMP/export-problem.txt"
       - name: Commit and push the saved matches
+        # Also when the step above failed: what was saved before the failure is kept.
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
@@ -71,3 +79,26 @@ jobs:
           fi
           git commit -m "data: PitchAPI season export"
           bash scripts/ci-safe-push.sh golden-with-speed-insights
+      - name: Telegram failure alert
+        if: failure()
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+          RUN_URL: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os, pathlib, urllib.request
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'export-problem.txt'
+          reason = path.read_text('utf-8').strip() if path.exists() else 'The job failed before finishing. Check the workflow log.'
+          text = 'Saved league matches are falling behind.\n' + reason[:600] + '\n' + os.environ['RUN_URL']
+          token, chat = os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN'), os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID')
+          if not token or not chat:
+              raise SystemExit('Telegram alert credentials missing')
+          try:
+              req = urllib.request.Request('https://api.telegram.org/bot' + token + '/sendMessage',
+                    data=json.dumps({'chat_id': chat, 'text': text}).encode(), headers={'Content-Type': 'application/json'})
+              with urllib.request.urlopen(req, timeout=20) as response:
+                  if not json.load(response).get('ok'): raise ValueError()
+          except Exception:
+              raise SystemExit('Telegram delivery failed; credential details withheld') from None
+          PY

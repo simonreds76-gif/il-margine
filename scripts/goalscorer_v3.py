@@ -11,6 +11,8 @@ BOARD_VERSION = dict(FROZEN_PRIMARY, pens=True, t1=0.9, fin_pool=120, fin_roles=
 import bisect, csv, datetime as dt, gzip, json, math
 from collections import defaultdict, Counter
 
+import pitchapi_store as STORE
+
 LEAGUES = {"epl": "E0", "serie-a": "I1", "la-liga": "SP1", "bundesliga": "D1", "ligue-1": "F1"}
 ROLES = ["CB", "FB", "WM", "DM", "CM", "W", "AM", "ST"]
 
@@ -115,7 +117,9 @@ def line_goals(row, closing=False):
 
 # ---------- data ----------
 def load_season(path, league=""):
-    raw = json.load(gzip.open(path))
+    raw = STORE.read(path)                         # month files, or the old single file at this path
+    if not raw:
+        raise FileNotFoundError(path)
     out = []
     for m in raw["matches"].values():
         if m.get("status") != "finished" or not m.get("lineups"):

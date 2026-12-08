@@ -190,7 +190,7 @@ def load(pitch, lines):
     for league, code in V3.LEAGUES.items():
         old = V3.load_season(pitch / f"{league}-2025-2026.json.gz", league)
         V3.attach_lines(old, lines / f"2526-{code}.csv")
-        raw = json.load(gzip.open(pitch / f"{league}.json.gz"))
+        raw = V3.STORE.read(pitch / f"{league}.json.gz")
         held = {mid for mid, m in raw["matches"].items() if any(p.get("s") and p["s"].get("minutes_played") is None for p in m["players"])}
         new = [m for m in V3.load_season(pitch / f"{league}.json.gz", league) if m["id"] not in held]
         V3.attach_lines(new, lines / f"2627-{code}.csv")
