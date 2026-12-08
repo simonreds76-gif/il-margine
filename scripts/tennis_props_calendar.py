@@ -35,6 +35,9 @@ import runpy
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+# Sister modules live beside this file, however the gate is started.
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 MAIN_DRAW_ROUND = 4
 OFF_SEASON_MESSAGE = 'off-season: nothing to refresh'
 SOURCE_NOTE = 'OnCourt export: tours_, today_ and games_ files (data/oncourt)'
