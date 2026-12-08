@@ -153,6 +153,7 @@ jobs:
             scripts/penalty_review_hot.py
             scripts/penalty_match_reports.py
             scripts/penalty_weekly.py
+            scripts/pitchapi_store.py
             scripts/tests/test_penalty_review_hot.py
             scripts/tests/test_penalty_match_reports.py
           sparse-checkout-cone-mode: false
