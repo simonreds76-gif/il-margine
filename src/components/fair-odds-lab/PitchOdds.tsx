@@ -26,7 +26,7 @@ export function PitchBookLine({ bookName, logo, odds }: { bookName: string | nul
 /** Sits BELOW the name: our fair odds, then a signed EV only when the comparison is valid and current. */
 export function PitchFairLine({ fair, ev }: { fair: number | null; ev: number | null }) {
   return <span className={styles.below}>
-    <span className={styles.fairLine}><span>Our fair</span> <b>{fair === null ? "—" : fair.toFixed(2)}</b></span>
+    <span className={styles.fairLine}><span className={styles.fairLabel}><span className={styles.fairOur}>Our </span>fair</span> <b>{fair === null ? "—" : fair.toFixed(2)}</b></span>
     {ev !== null && <span className={styles.evLine} data-tone={evTone(ev)}>{signedMetric(ev, "%")}</span>}
   </span>;
 }

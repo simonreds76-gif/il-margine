@@ -195,3 +195,10 @@
  .marker {min-height:46px;}
  .penalty { left:calc(50% + 7px); width:16px; height:16px; top:0; }
 }
+/* Phones: on the tight 4- and 5-player rows "Our fair 12.97" broke over two lines. Keep it on one line as "Fair 12.97"; the key above the pitch still explains it. */
+@media(max-width:760px) {
+ .placed .fairLine {flex-wrap:nowrap;white-space:nowrap;gap:0 2px;}
+ .placed .fairOur {display:none;}
+ .placed .fairLabel {text-transform:capitalize;}
+ .placed .bookLine {gap:3px;}
+}
