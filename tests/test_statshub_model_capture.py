@@ -122,6 +122,20 @@ class Capture(unittest.TestCase):
         _, state, receipt = C.capture(Api(refuse="getFixturesByDate"), state, NOW + timedelta(minutes=25))
         self.assertEqual(len(C.report_for_lab(receipt, state)["fixtures"]), 2)   # kept from the first run
 
+    def test_rows_with_a_day_and_month_are_read_too(self):
+        class Dated(Api):
+            def read(self, name, args):
+                if name == "getFixturesByDate" and args["competitionId"] == C.LEAGUES["serie-a"]:
+                    self.calls.append((name, args))
+                    return {"fixturesSummary": "Serie A (Italy) [competitionId serie-a-italy.17atem7]:\n"
+                                               "- Fri 11 Dec 19:45 Udinese v Frosinone (id udinese-v-frosinone.1ymvpqc)\n"
+                                               "- Sat 12 Dec 14:00 Roma v Lazio (id roma-v-lazio.1)"}
+                return super().read(name, args)
+        matches = C.fixtures(C.Reader(Dated(), 0), NOW)
+        udinese = next(m for m in matches if m["id"] == "udinese-v-frosinone.1ymvpqc")
+        self.assertEqual((udinese["kickoff"], udinese["home"], udinese["league"]), ("2026-12-11T19:45:00Z", "Udinese", "serie-a"))
+        self.assertIn("roma-v-lazio.1", [m["id"] for m in matches])
+
     def test_files_are_written_gzipped_and_state_as_plain_json(self):
         files, _, _ = C.capture(Api(), {}, NOW)
         with tempfile.TemporaryDirectory() as folder:

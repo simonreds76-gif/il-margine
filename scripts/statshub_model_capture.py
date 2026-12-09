@@ -38,7 +38,7 @@ REPORT_PREFIX = "model-capture/v1"
 LAB_NAMES = {"epl": "Premier League", "serie-a": "Serie A", "la-liga": "La Liga", "bundesliga": "Bundesliga",
              "ligue-1": "Ligue 1"}   # the Fair Odds Lab's own league names (lab_public_profiles.LEAGUE)
 DAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
-ROW = re.compile(r"^- (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d\d):(\d\d) (.+?) v (.+?) \(id ([^)\s]+)\)")
+ROW = re.compile(r"^- (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (?:\d{1,2} [A-Z][a-z]{2} )?(\d\d):(\d\d) (.+?) v (.+?) \(id ([^)\s]+)\)")
 
 
 class Stop(Exception):
