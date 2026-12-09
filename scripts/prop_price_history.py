@@ -69,7 +69,7 @@ def write(path, value):
 def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, daily_budget=250):
     """The provider shows only its hourly allowance, so the day's total spent here is counted in a small ledger."""
     wanted = [name.strip() for name in books.split(",") if name.strip()]
-    report = {"requests": 0, "matches_saved": 0, "matches_unavailable": 0, "matches_listed": 0, "stopped": "finished", "allowance_left": None}
+    report = {"requests": 0, "matches_saved": 0, "matches_unavailable": 0, "matches_listed": 0, "listings_missing": 0, "stopped": "finished", "allowance_left": None}
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
     ledger_path = out / "_usage.json"
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
@@ -85,7 +85,7 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
         status, body, remaining = get(path, **params)
         report["allowance_left"] = remaining
         if status == 404 and missing_ok:
-            # The provider has no history for this one match; it must never block every match after it.
+            # The provider has nothing filed for this one match or league name; it must never block the rest.
             return None, remaining is not None and remaining <= reserve
         if status != 200:
             raise Stop(f"refused (HTTP {status})")
@@ -100,16 +100,22 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
                 begin, end, closed = window(label, now)
                 low = False
                 if not saved.get("listed"):
-                    rows = []
+                    rows, answered = [], False
                     for slug in slugs:
-                        rows, low = ask("/historical/events", sport="football", league=slug, **{"from": stamp(begin), "to": stamp(end)})
-                        rows = rows if isinstance(rows, list) else (rows or {}).get("data") or (rows or {}).get("events") or []
+                        # A league name the provider does not know answers 404: try the next name, never stop the run.
+                        body, low = ask("/historical/events", missing_ok=True, sport="football", league=slug,
+                                        **{"from": stamp(begin), "to": stamp(end)})
+                        answered = answered or body is not None
+                        rows = body if isinstance(body, list) else (body or {}).get("data") or (body or {}).get("events") or []
                         if rows or low:
                             break
                     for row in rows:
                         saved["events"].setdefault(str(row["id"]), {"id": row["id"], "date": row.get("date"), "home": row.get("home"),
                                                                     "away": row.get("away"), "books": {}, "asked": []})
-                    saved["listed"] = closed
+                    if answered:
+                        saved["listed"] = closed
+                    else:
+                        report["listings_missing"] += 1   # no list this time: asked again next run
                     report["matches_listed"] += len(rows)
                     write(path, saved)
                     if low:
