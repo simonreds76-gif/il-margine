@@ -226,6 +226,12 @@ try {
     Log "Current season refresh: $seasonLabel"
     Log "Leagues:               $($leagues -join ', ')"
 
+    Log "---- Fetching recent FotMob match detail ----"
+    & $pythonExe scripts\fotmob-fetch-match-detail.py --league $leagues --days-back 3 2>&1 | ForEach-Object { Log $_ }
+    if ($LASTEXITCODE -ne 0) {
+        Log "WARNING: FotMob match detail fetch failed (exit $LASTEXITCODE) - continuing with existing local detail."
+    }
+
     $understatRefreshLeagues = Get-UnderstatRefreshLeagues -LeagueNames $leagues -RequiredLogs $requiredPlayerLogs -MaxAgeHours $understatMaxAgeHours
     if ($understatRefreshLeagues.Count -gt 0) {
         Log ("Refreshing Understat only for stale leagues: {0}" -f ($understatRefreshLeagues -join ", "))

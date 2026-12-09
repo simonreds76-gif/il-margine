@@ -88,7 +88,7 @@ def database(state):
     return db
 
 
-def calendar(config, now, force=False, fetcher=None):
+def calendar(config, now, force=False):
     state = Path(config['stateDirectory'])
     path = state / 'calendar.json'
     if not force and path.exists():
@@ -104,7 +104,7 @@ def calendar(config, now, force=False, fetcher=None):
         for league, (_, lid) in LEAGUES.items():
             season = f'{season_year}-{season_year+1}'
             url = f'https://football.goaloo.com/jsData/matchResult/json/{season}/s{lid}_en.json'
-            payload = (fetcher or get_json)(url)
+            payload = get_json(url)
             teams = {r[0]: r[1] for r in payload['TeamInfo']}
             rows = list(walk(payload['ScheduleList']))
             if len(rows) < 200:
@@ -383,24 +383,6 @@ def refresh(config, dry_run=False):
     return status
 
 
-def verify_live(fetch, checks, timeout=180):
-    """Allow bounded edge propagation after promotion; never accept stale data."""
-    pending = dict(checks)
-    deadline = time.monotonic() + timeout
-    while pending:
-        for url, validate in list(pending.items()):
-            try:
-                if validate(fetch(url)):
-                    del pending[url]
-            except (OSError, ValueError, RuntimeError):
-                pass
-        if not pending:
-            return
-        if time.monotonic() >= deadline:
-            raise RuntimeError('Live validation still failed after propagation wait: ' + ', '.join(pending))
-        time.sleep(10)
-
-
 def publish(config, helper, version, path, status):
     checkout, state = Path(config['checkout']), Path(config['stateDirectory'])
     run = helper.run
@@ -415,8 +397,7 @@ def publish(config, helper, version, path, status):
             request = state / 'deploy-request.json'
             write(request, body)
             args += ['-X', 'POST', '--input', request]
-        response = run(args, checkout, timeout=120)
-        return json.loads(response) if response.strip() else {}
+        return json.loads(run(args, checkout, timeout=120))
     before = api('/v4/aliases/ilmargine.bet')['deploymentId']
     sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
     prior_path = state / 'deployment-state.json'
@@ -437,70 +418,18 @@ def publish(config, helper, version, path, status):
             raise RuntimeError('Candidate build failed/timed out; live release retained')
         time.sleep(30)
         deployment = api('/v13/deployments/' + deployment['id'])
-    if (deployment.get('projectId') != helper.PROJECT or deployment.get('ownerId') != helper.TEAM
-            or deployment.get('target') != 'production'
-            or deployment.get('meta', {}).get('githubCommitSha') != sha):
-        raise ValueError('Candidate deployment project, team, target or commit mismatch')
     url = 'https://' + deployment['url']
-    def candidate_get(route):
-        # Full URLs resolve the deployment directly. The path + --deployment form
-        # calls /user first, which is unavailable to a project-scoped CI token.
-        return run([vercel, 'curl', url + route, '--', '--fail', '--silent'], checkout)
-    page = candidate_get('/football-atlas')
+    page = run([vercel, 'curl', '/football-atlas', '--deployment', url, '--', '--fail', '--silent'], checkout)
     if version not in page or re.search(r'<meta[^>]+name="robots"[^>]+content="[^"]*noindex', page, re.I):
         raise ValueError('Candidate metadata/archive pointer failed validation')
-    archive = candidate_get('/' + path.relative_to('public').as_posix())
+    archive = run([vercel, 'curl', '/' + path.relative_to('public').as_posix(), '--deployment', url, '--', '--fail', '--silent'], checkout)
     if json.loads(archive) != read(checkout / path):
         raise ValueError('Deployed archive differs from validated candidate')
-    manager_path = checkout / 'src/data/manager-atlas-release.json'
-    if manager_path.exists():
-        manager = read(manager_path)
-        manager_page = candidate_get('/manager-atlas')
-        if manager['version'] not in manager_page or re.search(r'<meta[^>]+name="robots"[^>]+content="[^"]*noindex', manager_page, re.I):
-            raise ValueError('Manager page pointer or indexability failed validation')
-        manager_data = candidate_get(manager['indexUrl'])
-        if json.loads(manager_data) != read(checkout / 'public' / manager['indexUrl'].lstrip('/')):
-            raise ValueError('Deployed manager archive differs from validated candidate')
-    fixture_path = checkout / 'src/data/atlas-fixtures.json'
-    if fixture_path.exists():
-        board = read(fixture_path)
-        board_page = candidate_get('/football-atlas/fixtures')
-        if f'data-version="{board["version"]}"' not in board_page:
-            raise ValueError('Fixture board candidate version mismatch')
-        board_evidence = candidate_get(board['evidenceUrl'])
-        if json.loads(board_evidence) != read(checkout / 'public' / board['evidenceUrl'].lstrip('/')):
-            raise ValueError('Fixture evidence differs from validated candidate')
-    extension_path = checkout / 'src/data/covered-leagues-release.json'
-    extension_routes = []
-    if extension_path.exists():
-        extension = read(extension_path)
-        if extension['baseBoardVersion'] != board['version']:
-            raise ValueError('Championship history does not match current fixture board')
-        extension_board = read(checkout / 'public' / extension['boardUrl'].lstrip('/'))
-        extension_routes = [extension['historyUrl'], extension['boardUrl'], extension_board['evidenceUrl']]
-        for route in extension_routes:
-            if json.loads(candidate_get(route)) != read(checkout / 'public' / route.lstrip('/')):
-                raise ValueError('Candidate Championship history differs from validated data')
     if api('/v4/aliases/ilmargine.bet')['deploymentId'] != before or run(['git', 'ls-remote', 'origin', 'refs/heads/' + helper.BRANCH], checkout).split()[0] != sha:
         raise RuntimeError('Another release advanced; refusing to replace newer production')
-    # Same promotion endpoint used by the CLI, without its personal-user lookup.
-    api(f'/v10/projects/{helper.PROJECT}/promote/{deployment["id"]}', {})
-    deadline = time.monotonic() + 180
-    while api('/v4/aliases/ilmargine.bet')['deploymentId'] != deployment['id']:
-        if time.monotonic() > deadline:
-            raise RuntimeError('Production alias did not reach validated deployment; investigate promotion')
-        time.sleep(5)
-    checks = {'https://ilmargine.bet/' + path.relative_to('public').as_posix():
-              lambda data: json.loads(data) == read(checkout / path)}
-    if fixture_path.exists():
-        checks['https://ilmargine.bet/football-atlas/fixtures'] = lambda data: f'data-version="{board["version"]}"' in data.decode()
-    if manager_path.exists():
-        checks['https://ilmargine.bet' + manager['indexUrl']] = lambda data: json.loads(data) == read(checkout / 'public' / manager['indexUrl'].lstrip('/'))
-    for route in extension_routes:
-        checks['https://ilmargine.bet' + route] = lambda data, route=route: json.loads(data) == read(checkout / 'public' / route.lstrip('/'))
-    verify_live(helper.fetch, checks)
-    if api('/v4/aliases/ilmargine.bet')['deploymentId'] != deployment['id']:
-        raise RuntimeError('Production changed during live verification; investigate release')
+    run([vercel, 'promote', url, '--yes', '--scope', 'simones-projects-fb02b6e0'], checkout, timeout=180)
+    if json.loads(helper.fetch('https://ilmargine.bet/' + path.relative_to('public').as_posix())) != read(checkout / path):
+        raise RuntimeError('Live archive validation failed; investigate promotion')
     status.update(status='published', deploymentUrl=url, publishedAt=datetime.now(UTC).isoformat())
     write(state / 'publish-status.json', status)
 

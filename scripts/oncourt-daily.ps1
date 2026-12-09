@@ -1,12 +1,13 @@
 # Il Margine - Daily Scheduled Task (runs nightly at 22:30)
 # Fast nightly path: extract -> current schedule sync -> odds/props/signals -> settlement.
-# Slow model-prior refreshes (extended stats, CPI and spread refits) run weekly.
+# CPI and spread refits run weekly; player profiles refresh before daily pricing.
 
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $root
 . (Join-Path $root "scripts\use-local-python.ps1") -RepoRoot $root
 . (Join-Path $root "scripts\tennis-priority.ps1")
+. (Join-Path $root "scripts\tennis-log.ps1")
 . (Join-Path $root "scripts\_lib\run_status.ps1")
 . (Join-Path $root "scripts\_lib\tennis_props_season.ps1")
 
@@ -18,7 +19,7 @@ $logFile = Join-Path $dataDir "oncourt-daily.log"
 
 # Nightly pricing only needs current players/tours/schedule in Supabase.
 # Fresh local games/stat CSVs remain available to settlement; the Sunday
-# weekly task owns historical uploads and slow player-profile rebuilds.
+# weekly task owns historical uploads; daily pricing refreshes player profiles.
 $syncArgs = @("--quick")
 $syncLabel = ($syncArgs -join " ")
 # Enable trimmed shadow profile by default for scheduled runs (override with env if needed)
@@ -71,7 +72,7 @@ $volumeCfg = Get-VolumeShadowConfig $volumeMode
 function Log($msg) {
     $line = "$(Get-Date -Format 'HH:mm:ss') $msg"
     Write-Host $line
-    Add-Content -Path $logFile -Value $line
+    Write-TennisLogLine -Path $logFile -Line $line | Out-Null
 }
 
 function Invoke-LoggedProcess {
@@ -88,10 +89,13 @@ function Invoke-LoggedProcess {
     if ($TimeoutSeconds -le 0) { $TimeoutSeconds = 1800 }
     $runtimeLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Label))
     $runtimeScript = [IO.Path]::GetFileName($ArgumentList[0])
-    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds
+    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds --owner-pid $PID
     if ($LASTEXITCODE -ne 0) { throw "Could not record start of $Label" }
     $runtimeExit = 1
+    $previousRuntimeParent = $env:TENNIS_RUNTIME_PARENT_TOKEN
     try {
+        # Children share this exact deadline and leave time for durable receipts.
+        $env:TENNIS_RUNTIME_PARENT_TOKEN = "$runtimeToken"
         $proc = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -NoNewWindow -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
         # Windows PowerShell only preserves ExitCode reliably if the process handle is opened.
         $null = $proc.Handle
@@ -135,6 +139,7 @@ function Invoke-LoggedProcess {
         $runtimeExit = $proc.ExitCode
         return $proc.ExitCode
     } finally {
+        $env:TENNIS_RUNTIME_PARENT_TOKEN = $previousRuntimeParent
         & python scripts/tennis_runtime_health.py finish --token $runtimeToken --exit-code $runtimeExit | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Could not record completion of $Label" }
         Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
@@ -186,14 +191,19 @@ function Set-RunStatusFailure([string]$Type, [string]$Message) {
     $script:runStatusErrorMessage = $Message
 }
 
-$lockHandle = Enter-TennisPriorityLock -RootPath $root
+try { $lockHandle = Enter-TennisPriorityLock -RootPath $root }
+catch {
+    & python scripts/tennis_refresh_freshness.py lock-skip --pipeline oncourt-daily
+    throw
+}
 if ($null -eq $lockHandle) {
     Log "Another tennis automation run stayed active for 30 minutes; exiting."
+    & python scripts/tennis_refresh_freshness.py lock-skip --pipeline oncourt-daily
     exit 0
 }
 
 $runStatus = Start-RunStatus -Pipeline "oncourt-daily" -Trigger "schedule"
-$env:TENNIS_RUNTIME_RUN_ID = [guid]::NewGuid().ToString()
+$env:TENNIS_RUNTIME_RUN_ID = $runStatus.RunId
 $runStatusFinal = "failed"
 $runStatusErrorRecord = $null
 $runStatusErrorType = $null
@@ -231,9 +241,9 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
-# Extended 12m/36m profiles are slow-moving model priors. Rebuilding them here
-# added up to 15 minutes and frequently timed out; Sunday weekly owns the job.
-Log "=== Step 3/10: Extended player stats skipped (weekly refresh) ==="
+# Daily odds refresh rebuilds the unchanged profiles, uploads only changed rows,
+# and verifies readback before pricing; weekly full refresh remains available.
+Log "=== Step 3/10: Player profiles handled by verified daily odds prerequisite ==="
 
 # Step 4: Refresh TennisExplorer injured/returning CSV
 Log "=== Step 4/10: Refresh injured players list (TennisExplorer) ==="
@@ -253,6 +263,9 @@ Log "=== Step 6a/10: Append Pinnacle history capture (daily) ==="
 if ($LASTEXITCODE -ne 0) {
     Log "WARNING: Pinnacle history append failed (exit $LASTEXITCODE), continuing..."
 }
+try {
+    $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py", "--prices-only") -Label "Challenger qualifying paired prices" -TimeoutSeconds 45
+} catch { Log "WARNING: Challenger qualifying price check unavailable" }
 
 # Step 6: Pinnacle odds + fair odds
 Log "=== Step 6/10: Pinnacle odds + fair odds ==="
@@ -271,14 +284,23 @@ if (-not $step6Synced) {
     exit 1
 }
 
-Log "=== Step 6c/10: Tennis aces/DF research board ==="
-# Between seasons no main-tour matches are played or scheduled: nothing to
-# refresh. Board and v4 paper alerts stay as they are; no failure is raised.
-$propsSeason = Get-TennisPropsSeason $root (Get-Date).ToString("yyyy-MM-dd") 3
-if (Test-TennisPropsOffSeason $propsSeason) {
-    Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
+$propsDate = Get-Date -Format "yyyy-MM-dd"
+$propsSeason = Get-TennisPropsSeason $root $propsDate 3
+$propsOffSeason = Test-TennisPropsOffSeason $propsSeason
+if ($propsOffSeason) {
+    Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
+    $tennisPropsCaptureExit = 0
+    $tennisPropsCoreExit = 0
+    $tennisPropsExit = 0
 } else {
-    $tennisPropsExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
+    Log "=== Step 6c/10: Tennis aces/DF research board ==="
+    # One existing nightly run, two independently bounded phases. Network capture
+    # must not consume the historical report's runtime allowance. Same requests,
+    # same refresh date and models; the core phase explicitly skips recapture.
+    $propsCaptureReceipt = "data/tennis-props/inbox/nightly-capture-$propsDate.json"
+    $tennisPropsCaptureExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--capture-only", "--days-ahead", "3", "--max-events", "128") -Label "nightly tennis props price capture" -TimeoutSeconds 540 -Attempts 1
+    $tennisPropsCoreExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--skip-odds", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
+    $tennisPropsExit = if ($tennisPropsCaptureExit -ne 0) { $tennisPropsCaptureExit } else { $tennisPropsCoreExit }
     if ($tennisPropsExit -ne 0) {
         Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"
         Set-RunStatusFailure "TennisPropsFailed" "tennis props aces/DF board failed/timed out (exit $tennisPropsExit)"
@@ -467,6 +489,10 @@ try {
     if ($nativeEloExit -ne 0) { Log "WARNING: native Elo research source needs review; live ratings unchanged" }
     $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_input_health.py", "--phase", "standalone") -Label "Elo coverage after research source refresh" -TimeoutSeconds 45
 } catch { Log "WARNING: native Elo source process error; live ratings unchanged" }
+try {
+    $qualPaperExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py") -Label "Challenger qualifying source comparison" -TimeoutSeconds 180
+    if ($qualPaperExit -ne 0) { Log "WARNING: Challenger qualifying paper evidence needs review" }
+} catch { Log "WARNING: Challenger qualifying paper observer unavailable" }
 # Outcomes from saved raw BP quotes, no new prices or notifications.
 try {
     $bpEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_breakpoint_results.py") -Label "Break-point exact-result evidence" -TimeoutSeconds 90

@@ -119,6 +119,10 @@ try {
         exit 1
     }
 
+    try {
+        & python scripts\challenger_qualifying_source.py --prices-only 2>&1 | ForEach-Object { Log $_ }
+        if ($LASTEXITCODE -ne 0) { Log "WARNING: Challenger qualifying paper price check unavailable" }
+    } catch { Log "WARNING: Challenger qualifying paper price check unavailable" }
     $asOf = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
     $directScript = Join-Path $root "scripts\tennis-props-scrape-bet365-direct.py"
     if (Test-Path $directScript) {
