@@ -13,10 +13,17 @@ Budget (MoviOdds free plan: 5,000 requests a month, 30 a minute, shared with kee
 A price's time is MoviOdds' last poll of the market (group_status["45"].polled_at), not when we asked. A failed or
 refused request changes nothing: the saved prices stay and the board falls back to them.
 
+Bet365 player prop prices come back in the same per-match reads (shots, shots on target, fouls, tackles, keeper
+saves and more). When MOVIODDS_PROP_SNAPSHOT_DIR is set, each read's player prop prices are also saved there, one
+small gzip file per read, for our own prop models and their closing-price checks. That folder is the private
+archive copy, never the public site. It costs no extra requests, and a snapshot that cannot be written never
+touches the scorer prices.
+
     python scripts/moviodds_scorer_prices.py      # needs MOVIODDS_API_KEY; without it, does nothing
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import sys
@@ -36,6 +43,10 @@ DAILY_CAP, RUN_CAP = 110, 12
 WINDOW = timedelta(days=3)
 FAR_EVERY, NEAR_EVERY, NEAR = timedelta(hours=12), timedelta(hours=2), timedelta(hours=12)
 SLACK = timedelta(minutes=5)   # the hourly job does not start on the exact minute
+PROP_GROUPS = {"45": "Goalscorers", "50921": "Shots", "50538": "Shots On Target", "177727": "Headed Shots on Target",
+               "177759": "Fouls Committed", "177868": "To Be Fouled", "50922": "Tackles", "177703": "Goalkeeper Saves",
+               "177704": "Score or Assist", "177882": "Score or Assist", "50530": "Team Shots on Target"}
+PROP_FIELDS = ["group_id", "side", "line", "team", "handicap", "label", "odds", "price_ts", "sel_id", "suspended"]
 OUR_LEAGUES = {"england-premier-league": "epl", "italy-serie-a": "serie-a", "spain-la-liga": "la-liga",
                "germany-bundesliga": "bundesliga", "france-ligue-1": "ligue-1"}
 
@@ -92,6 +103,42 @@ def anytime_rows(data, match, fixture, now, expected_fixture=None):
     return rows
 
 
+def prop_snapshot(data, league, fixture, now, expected_fixture=None):
+    """The player prop prices in one per-match read, with each market's poll time; None when the read is off."""
+    if not isinstance(data, dict) or data.get("site") != "com":
+        return None
+    if expected_fixture is not None and str(data.get("fixture")) != str(expected_fixture):
+        return None
+    status = data.get("group_status") or {}
+    quotes, groups = [], {}
+    for q in data.get("quotes") or []:
+        gid = str(q.get("group_id")) if isinstance(q, dict) else ""
+        if gid not in PROP_GROUPS or (expected_fixture is not None and str(q.get("fixture_id")) != str(expected_fixture)):
+            continue
+        odds = q.get("odds_dec")
+        if isinstance(odds, bool) or not isinstance(odds, (int, float)) or not odds > 1:
+            continue
+        quotes.append([gid, q.get("side"), q.get("line"), q.get("n2"), q.get("handicap"), q.get("label"), float(odds),
+                       q.get("ts"), q.get("sel_id"), bool(q.get("suspended"))])
+        if gid not in groups:
+            polled = instant((status.get(gid) or {}).get("polled_at"))
+            groups[gid] = dict(name=q.get("group_name") or PROP_GROUPS[gid], polled_at=stamp(polled) if polled else None,
+                               stale=bool((status.get(gid) or {}).get("stale")))
+    return dict(schemaVersion=1, bookmaker="Bet365", source="moviodds", read_at=stamp(now), server_time=data.get("server_time"),
+                fixture_id=str(data.get("fixture")), league=league, match_date=str(fixture.get("match_date"))[:10],
+                kickoff_utc=fixture.get("kickoff_utc") or "", home_team=fixture.get("home_team") or "",
+                away_team=fixture.get("away_team") or "", groups=groups, fields=PROP_FIELDS, quotes=quotes)
+
+
+def save_snapshot(snap, folder):
+    when = snap["read_at"]
+    path = Path(folder) / when[:10] / f"{snap['league']}-{snap['fixture_id']}-{when[11:19].replace(':', '')}.json.gz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(snap, handle, ensure_ascii=False, separators=(",", ":"))
+    return path
+
+
 def merge(rows, root, now):
     """Keep one latest Bet365 price per player; never replace a newer price with an older one."""
     target = root / BOARD_QUOTES
@@ -123,11 +170,12 @@ def live_fetch(path, params):
     return download_response("https://moviodds.com" + path, params, allow_main=path == "/odds")
 
 
-def collect(root=ROOT, now=None, fetch=None, key_present=None):
+def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
     now = now or datetime.now(timezone.utc)
     fetch = fetch or live_fetch
     key_present = bool(os.environ.get("MOVIODDS_API_KEY")) if key_present is None else key_present
-    receipt = dict(source=SOURCE, requests=0, matches_read=0, prices=0, left_out={})
+    props_dir = props_dir if props_dir is not None else (os.environ.get("MOVIODDS_PROP_SNAPSHOT_DIR") or None)
+    receipt = dict(source=SOURCE, requests=0, matches_read=0, prices=0, left_out={}, prop_snapshots=0, prop_quotes=0)
     if not key_present:
         return dict(receipt, status="NO_KEY")
     state_path = root / STATE_FILE
@@ -183,6 +231,15 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None):
             if not found:
                 receipt["left_out"]["no_usable_scorer_prices"] = receipt["left_out"].get("no_usable_scorer_prices", 0) + 1
             rows += found
+            if props_dir:
+                try:
+                    snap = prop_snapshot(data, league, f, now, expected_fixture=entry["id"])
+                    if snap and snap["quotes"]:
+                        save_snapshot(snap, props_dir)
+                        receipt["prop_snapshots"] += 1
+                        receipt["prop_quotes"] += len(snap["quotes"])
+                except Exception as error:   # the private copy is extra: it never stops the scorer prices
+                    receipt["prop_snapshot_error"] = type(error).__name__
     except Exception as error:   # a refused or failed request must never touch the saved prices
         status = "ERROR"
         receipt["error"] = getattr(error, "reason", type(error).__name__)

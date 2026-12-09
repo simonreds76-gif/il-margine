@@ -1,4 +1,5 @@
 """Bet365 anytime-scorer prices from MoviOdds for the Fair Odds Lab board."""
+import gzip
 import json
 import sys
 import tempfile
@@ -156,6 +157,76 @@ class CollectTests(Base):
         M.collect(self.root, NOW + timedelta(hours=12), fetch=Fake(), key_present=True)
         jatta = [q for q in self.saved() if q["player_name"] == "Bakery Jatta"]
         self.assertEqual([q["odds_decimal"] for q in jatta], [6.0])
+
+
+def prop(group, name, side, line, odds, team="Hamburg", **extra):
+    row = dict(fixture_id="204738380", group_id=group, group_name=name, market_id=group, sel_id=group + line[:3],
+               side=side, line=line, odds_dec=odds, ts="2026-12-09T12:23:42.455885185Z")
+    if team:
+        row["n2"] = team
+    row.update(extra)
+    return row
+
+
+def with_props(**kw):
+    data = response(**kw)
+    data["group_status"].update({"50921": {"polled_at": "2026-12-09T14:38:45.734387093Z"},
+                                 "177868": {"polled_at": "2026-12-09T13:47:48.696202697Z", "stale": True},
+                                 "10111": {"polled_at": "2026-12-09T14:00:00Z"}})
+    data["quotes"] += [prop("50921", "Shots", "3+", "Edin Dzeko", 1.727, team="Schalke"),
+                       prop("177868", "To Be Fouled", "2+", "Albert Gronbaek", 2.25, suspended=True),
+                       prop("177703", "Goalkeeper Saves", "3+", "Loris Karius", 1.83, team=None, handicap="2.5"),
+                       prop("10111", "Goals Odd/Even", None, "", 1.825, team=None, label="Even")]
+    return data
+
+
+class PropSnapshotTests(Base):
+    """Bet365 player prop prices kept from the same MoviOdds reads, for our own models: no extra requests."""
+
+    def read(self, path):
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def test_only_player_prop_groups_are_kept_with_each_market_poll_time(self):
+        snap = M.prop_snapshot(with_props(), "bundesliga", self.fixture, NOW, expected_fixture="204738380")
+        self.assertEqual(snap["read_at"], "2026-12-09T14:41:00Z")
+        self.assertEqual((snap["bookmaker"], snap["fixture_id"], snap["home_team"], snap["kickoff_utc"]),
+                         ("Bet365", "204738380", "Hamburger SV", "2026-12-11T19:30:00+00:00"))
+        rows = [dict(zip(snap["fields"], q)) for q in snap["quotes"]]
+        self.assertEqual(sorted({r["group_id"] for r in rows}), ["177703", "177868", "45", "50921"])
+        dzeko = next(r for r in rows if r["line"] == "Edin Dzeko")
+        self.assertEqual((dzeko["side"], dzeko["team"], dzeko["odds"], dzeko["suspended"]), ("3+", "Schalke", 1.727, False))
+        self.assertTrue(next(r for r in rows if r["line"] == "Albert Gronbaek")["suspended"])
+        self.assertEqual(next(r for r in rows if r["line"] == "Loris Karius")["handicap"], "2.5")
+        self.assertEqual(snap["groups"]["177868"], {"name": "To Be Fouled", "polled_at": "2026-12-09T13:47:48Z", "stale": True})
+        self.assertNotIn("10111", snap["groups"])
+
+    def test_wrong_fixture_or_board_gives_no_snapshot(self):
+        for bad in (with_props(fixture="1"), with_props(site="com.au"), None, []):
+            self.assertIsNone(M.prop_snapshot(bad, "bundesliga", self.fixture, NOW, expected_fixture="204738380"))
+
+    def test_each_read_is_saved_once_privately_at_no_extra_cost(self):
+        fake = Fake(quotes=with_props())
+        out = self.root / "private/props"
+        receipt = M.collect(self.root, NOW, fetch=fake, key_present=True, props_dir=out)
+        self.assertEqual([c[0] for c in fake.calls], ["/odds", "/quotes"])
+        files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.json.gz"))
+        self.assertEqual(files, ["2026-12-09/bundesliga-204738380-144100.json.gz"])
+        self.assertEqual(len(self.read(out / files[0])["quotes"]), 7)
+        self.assertEqual((receipt["prop_snapshots"], receipt["prop_quotes"], receipt["prices"]), (1, 7, 2))
+
+    def test_without_a_private_folder_nothing_is_written(self):
+        receipt = M.collect(self.root, NOW, fetch=Fake(quotes=with_props()), key_present=True)
+        self.assertEqual(receipt["prop_snapshots"], 0)
+        self.assertEqual(list(self.root.rglob("*.json.gz")), [])
+
+    def test_a_snapshot_that_cannot_be_written_never_touches_the_scorer_prices(self):
+        blocked = self.root / "blocked"
+        blocked.write_text("not a folder")
+        receipt = M.collect(self.root, NOW, fetch=Fake(quotes=with_props()), key_present=True, props_dir=blocked)
+        self.assertEqual((receipt["status"], receipt["prices"], receipt["prop_snapshots"]), ("OK", 2, 0))
+        self.assertIn("prop_snapshot_error", receipt)
+        self.assertEqual(sorted(q["player_name"] for q in self.saved()), ["Bakery Jatta", "Moussa Sylla"])
 
 
 if __name__ == "__main__":
