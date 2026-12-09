@@ -8,6 +8,7 @@ $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 Set-Location $root
 . (Join-Path $root "scripts\use-local-python.ps1") -RepoRoot $root
 . (Join-Path $root "scripts\tennis-priority.ps1")
+. (Join-Path $root "scripts\tennis-log.ps1")
 . (Join-Path $root "scripts\_lib\run_status.ps1")
 . (Join-Path $root "scripts\_lib\tennis_props_season.ps1")
 
@@ -18,7 +19,7 @@ $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 $logFile = Join-Path $dataDir $(if ($OnDemand) { "tennis-on-demand.log" } else { "oncourt-am-refresh.log" })
 $manualRequest = if ($OnDemand) { Get-TennisPriorityRequest $root } else { $null }
 if ($OnDemand -and $null -eq $manualRequest) { throw "No valid on-demand request; refusing an untracked run." }
-Write-TennisManualProgress $root $manualRequest "waiting_for_lock" "Waiting for the current shared-file operation to finish; historical reports yield between steps."
+Write-TennisManualProgress $root $manualRequest "waiting_for_lock" "Waiting for another data update to finish before reading OnCourt. Your refresh will start automatically."
 
 if ([string]::IsNullOrWhiteSpace($env:STRICT_POLICY_VOLUME_MODE)) { $env:STRICT_POLICY_VOLUME_MODE = "volume_200" }
 $volumeMode = "$env:STRICT_POLICY_VOLUME_MODE".ToLower()
@@ -76,7 +77,7 @@ $volumeCfg = Get-VolumeShadowConfig $volumeMode
 function Log($msg) {
     $line = "$(Get-Date -Format 'HH:mm:ss') $msg"
     Write-Host $line
-    Add-Content -Path $logFile -Value $line
+    Write-TennisLogLine -Path $logFile -Line $line | Out-Null
 }
 
 function Invoke-LoggedProcess {
@@ -96,7 +97,10 @@ function Invoke-LoggedProcess {
     $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds
     if ($LASTEXITCODE -ne 0) { throw "Could not record start of $Label" }
     $runtimeExit = 1
+    $previousRuntimeParent = $env:TENNIS_RUNTIME_PARENT_TOKEN
     try {
+        # Children share this exact deadline and leave time for durable receipts.
+        $env:TENNIS_RUNTIME_PARENT_TOKEN = "$runtimeToken"
         $proc = Start-Process -FilePath $FilePath -ArgumentList $ArgumentList -NoNewWindow -PassThru -RedirectStandardOutput $stdoutPath -RedirectStandardError $stderrPath
         # Windows PowerShell only preserves ExitCode reliably if the process handle is opened.
         $null = $proc.Handle
@@ -140,6 +144,7 @@ function Invoke-LoggedProcess {
         $runtimeExit = $proc.ExitCode
         return $proc.ExitCode
     } finally {
+        $env:TENNIS_RUNTIME_PARENT_TOKEN = $previousRuntimeParent
         & python scripts/tennis_runtime_health.py finish --token $runtimeToken --exit-code $runtimeExit | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "Could not record completion of $Label" }
         Remove-Item -LiteralPath $stdoutPath, $stderrPath -Force -ErrorAction SilentlyContinue
@@ -152,9 +157,14 @@ function Set-RunStatusFailure([string]$Type, [string]$Message) {
     $script:runStatusErrorMessage = $Message
 }
 
-$lockHandle = Enter-TennisPriorityLock -RootPath $root -Priority:$OnDemand
+try { $lockHandle = Enter-TennisPriorityLock -RootPath $root -Priority:$OnDemand }
+catch {
+    & python scripts/tennis_refresh_freshness.py lock-skip --pipeline oncourt-am-refresh
+    throw
+}
 if ($null -eq $lockHandle) {
     Log "Another tennis automation run stayed active for 15 minutes; exiting."
+    & python scripts/tennis_refresh_freshness.py lock-skip --pipeline oncourt-am-refresh
     exit 0
 }
 
@@ -415,14 +425,15 @@ try {
         Log "WARNING: daily tennis Telegram digest failed/timed out (exit $digestExit); signal generation remains valid."
     }
 
-    # Between seasons no main-tour matches are played or scheduled: the props
-    # step has nothing to refresh. Board and v4 paper alerts stay as they are.
     $propsSeason = Get-TennisPropsSeason $root $refreshDate 3
     $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
     if ($propsOffSeason) {
-        Log "=== Step 8/8: Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled; next: ATP $($propsSeason.tours.atp.history_gap.next_tournament.date), WTA $($propsSeason.tours.wta.history_gap.next_tournament.date)). Props board and v4 paper alerts left unchanged. ==="
-        Write-TennisManualProgress $root $manualRequest "props" "Tennis props: off-season, nothing to refresh."
-        $tennisPropsCaptureExit = 0; $tennisPropsBoardExit = 0; $tennisPropsCompareExit = 0; $propsDigestExit = 0
+        Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
+        $tennisPropsCaptureExit = 0
+        $hostedCaptureExit = 0
+        $tennisPropsBoardExit = 0
+        $tennisPropsCompareExit = 0
+        $propsDigestExit = 0
     } else {
         Write-TennisManualProgress $root $manualRequest "props" "Match prices and signals ready. Capturing fresh aces/double-fault prices and projections." @{ oncourt_database_updated_at = $sourceDatabaseUpdatedAt; oncourt_extracted_at = $oncourtExtractedAt; signal_generation_completed_at = $signalGeneratedAt; odds_not_before = $refreshStartedAt }
         Log "=== Step 8a/8: Capture tennis props prices ==="
@@ -499,7 +510,9 @@ try {
         if ($paperSignalsExit -ne 0) { throw "v4 new-selection check failed." }
         $receipts = @()
         if (-not $NoTelegram) {
-            foreach ($receiptPath in @($matchReceiptPath, $propsReceiptPath)) {
+            $receiptPaths = @($matchReceiptPath)
+            if (-not $propsOffSeason) { $receiptPaths += $propsReceiptPath }
+            foreach ($receiptPath in $receiptPaths) {
                 $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
                 if ([datetime]::Parse($receipt.checked_at).ToUniversalTime() -lt [datetime]::Parse($refreshStartedAt).ToUniversalTime()) { throw "Stale Telegram receipt" }
                 $receipts += $receipt
@@ -570,6 +583,10 @@ try {
         if ($nativeEloExit -ne 0) { Log "WARNING: native Elo research source needs review; live ratings unchanged" }
         $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_input_health.py", "--phase", "standalone") -Label "Elo coverage after research source refresh" -TimeoutSeconds 45
     } catch { Log "WARNING: native Elo source process error; live ratings unchanged" }
+    try {
+        $qualPaperExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py") -Label "Challenger qualifying source comparison" -TimeoutSeconds 180
+        if ($qualPaperExit -ne 0) { Log "WARNING: Challenger qualifying paper evidence needs review" }
+    } catch { Log "WARNING: Challenger qualifying paper observer unavailable" }
     # Outcomes from saved raw BP quotes, no new prices or notifications.
     try {
         $bpEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_breakpoint_results.py") -Label "Break-point exact-result evidence" -TimeoutSeconds 90
@@ -583,8 +600,12 @@ try {
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     # Capture the frozen paper comparison after alerts. The on-demand path has
     # already returned above; no new schedule or live prediction is introduced.
-    $compassCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_ace_compass.py", "--comparison", (Join-Path $root "data\tennis-props\comparison-$refreshDate.csv")) -Label "Ace Compass native-fixture paper capture" -TimeoutSeconds 240
-    if ($compassCaptureExit -ne 0) { Set-RunStatusFailure "AceCompassCaptureFailed" "Frozen Ace Compass paper capture needs attention; live pricing is unchanged." }
+    $compassCaptureExit = 0
+    if (-not $propsOffSeason) {
+        $compassCaptureExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_ace_compass.py", "--comparison", (Join-Path $root "data\tennis-props\comparison-$refreshDate.csv")) -Label "Ace Compass native-fixture paper capture" -TimeoutSeconds 240
+        if ($compassCaptureExit -ne 0) { Set-RunStatusFailure "AceCompassCaptureFailed" "Frozen Ace Compass paper capture needs attention; live pricing is unchanged." }
+    }
+
     $settlementEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-settle-model-evidence.py") -Label "saved model evidence settlement" -TimeoutSeconds 300
     if ($settlementEvidenceExit -ne 0) { Set-RunStatusFailure "TennisEvidenceSettlementFailed" "Saved tennis model evidence did not settle successfully." }
 
@@ -594,7 +615,10 @@ try {
     # v4 evidence must refresh before its daily summary and selection checks.
     Log "=== Post-step: v4 paper reporting after settlement ==="
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
-    if (-not $NoTelegram) {
+    if ($propsOffSeason) {
+        $paperSummaryExit = 0
+        $paperSignalsExit = 0
+    } elseif (-not $NoTelegram) {
         $paperSummaryExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--paper-summary-only") -Label "v4 daily evidence summary" -TimeoutSeconds 90
         $paperSignalsExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--date", $refreshDate, "--paper-signals-only", "--refresh-started-at", $refreshStartedAt) -Label "v4 fresh paper selections" -TimeoutSeconds 90
         if ($paperSummaryExit -ne 0 -or $paperSignalsExit -ne 0) { Log "WARNING: v4 paper reporting failed; existing relay dedup permits a safe retry." }
@@ -607,6 +631,9 @@ try {
     if ($LASTEXITCODE -ne 0) {
         Log "WARNING: Pinnacle history append failed (exit $LASTEXITCODE), continuing..."
     }
+    try {
+        $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\challenger_qualifying_source.py", "--prices-only") -Label "Challenger qualifying paired prices" -TimeoutSeconds 45
+    } catch { Log "WARNING: Challenger qualifying price check unavailable" }
 
     Exit-TaskLock $lockHandle
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
@@ -626,7 +653,18 @@ try {
         Log "=== Post-step: validated Return Atlas refresh ==="
         $atlasExit = Invoke-LoggedProcess -FilePath "C:\Python314\python.exe" -ArgumentList @($atlasRunnerPath, "--config", $atlasConfigPath) -Label "Return Atlas automatic publication" -TimeoutSeconds 3600
         if ($atlasExit -ne 0) {
-            Set-RunStatusFailure "ReturnAtlasRefreshFailed" "Return Atlas refresh failed; inspect D:\IlMargine\return-atlas-automation\status.json."
+            $atlasFailureType = "ReturnAtlasRefreshFailed"
+            $atlasFailureMessage = "Return Atlas publication failed; inspect D:\IlMargine\return-atlas-automation\status.json."
+            try {
+                $atlasStatus = Get-Content -LiteralPath "D:\IlMargine\return-atlas-automation\status.json" -Raw | ConvertFrom-Json
+                if ($atlasStatus.errorType -eq "PublicationAuthRequired") {
+                    $atlasFailureType = "ReturnAtlasAuthRequired"
+                    $atlasFailureMessage = "Return Atlas publication requires Vercel CLI sign-in on this PC. Do not rerun pricing or signals to retry publication."
+                }
+            } catch { Log "WARNING: Could not read the detailed Atlas publication status." }
+            if ([string]::IsNullOrWhiteSpace($runStatusErrorType)) {
+                Set-RunStatusFailure $atlasFailureType $atlasFailureMessage
+            }
             Log "WARNING: Return Atlas refresh failed (exit $atlasExit); the last validated public archive is retained."
         }
     }
@@ -635,7 +673,7 @@ try {
     Log "  AM Tennis Refresh finished at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
     Log "============================================"
     & python scripts/tennis_runtime_health.py check --run-id $env:TENNIS_RUNTIME_RUN_ID | ForEach-Object { Log $_ }
-    if ($LASTEXITCODE -ne 0) { Set-RunStatusFailure "TennisStepFailed" "A tennis step failed or exceeded its deadline; see runtime health." }
+    if ($LASTEXITCODE -ne 0 -and [string]::IsNullOrWhiteSpace($runStatusErrorType)) { Set-RunStatusFailure "TennisStepFailed" "A tennis step failed or exceeded its deadline; see runtime health." }
     if ([string]::IsNullOrWhiteSpace($runStatusErrorType)) {
         $runStatusFinal = "ok"
         $runStatusErrorMessage = $null
