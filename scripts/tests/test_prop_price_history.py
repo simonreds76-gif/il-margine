@@ -116,3 +116,57 @@ class PriceHistory(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MissingMatch(Provider):
+    """The provider has no history for match 11 and answers 404 for it."""
+    def __call__(self, path, **params):
+        if path == "/historical/odds" and params["eventId"] == 11:
+            self.calls.append((path, dict(params)))
+            self.remaining -= 1
+            return 404, {"error": "not found"}, self.remaining
+        return super().__call__(path, **params)
+
+
+class NoHistoryForOneMatch(unittest.TestCase):
+    def test_one_match_without_history_is_skipped_and_never_blocks_the_rest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            provider = MissingMatch()
+            report = run(provider, folder)
+            self.assertEqual(report["stopped"], "finished")
+            self.assertEqual(report["matches_saved"], 2)
+            self.assertEqual(report["matches_unavailable"], 1)
+            january = saved(folder, "2026-01")
+            self.assertEqual(january["events"]["11"]["books"], {})
+            self.assertEqual(sorted(january["events"]["11"]["unavailable"]), ["Paddy Power", "Sisal IT"])
+            self.assertEqual(sorted(january["events"]["12"]["books"]), ["Paddy Power", "Sisal IT"])
+            provider.calls.clear()
+            run(provider, folder)
+            self.assertNotIn(11, [c[1].get("eventId") for c in provider.calls])
+
+    def test_other_refusals_still_stop_the_run(self):
+        class Refusing(Provider):
+            def __call__(self, path, **params):
+                if path == "/historical/odds":
+                    self.calls.append((path, dict(params)))
+                    return 429, None, self.remaining
+                return super().__call__(path, **params)
+        with tempfile.TemporaryDirectory() as folder:
+            report = run(Refusing(), folder)
+            self.assertEqual(report["stopped"], "refused (HTTP 429)")
+            # The run starts with the newest month: its match is left to be asked again next time.
+            self.assertEqual(saved(folder, "2026-02")["events"]["21"]["asked"], [])
+
+
+class RecentMatchWaits(unittest.TestCase):
+    def test_a_match_played_in_the_last_36_hours_is_not_asked_yet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            provider = Provider()
+            provider.events["2026-02"].append({"id": 22, "home": "B", "away": "D", "date": "2026-02-09T20:00:00Z"})
+            run(provider, folder)
+            self.assertNotIn(22, [c[1].get("eventId") for c in provider.calls])
+            february = saved(folder, "2026-02")["events"]["22"]
+            self.assertEqual((february["asked"], february.get("unavailable")), ([], None))
+            provider.calls.clear()
+            run(provider, folder, now=datetime(2026, 2, 11, 12, 0, tzinfo=timezone.utc))
+            self.assertIn(22, [c[1].get("eventId") for c in provider.calls])
