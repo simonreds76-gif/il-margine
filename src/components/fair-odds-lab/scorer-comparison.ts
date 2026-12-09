@@ -1,4 +1,5 @@
-export const priceMaxAge = 65 * 60_000;
+// Anytime-scorer odds rarely shorten fast: a price collected after the XI was set stays usable until kickoff, for up to 36 hours.
+export const priceMaxAge = 36 * 60 * 60_000;
 // Allow the daily match archive to finish its morning run.
 export const historyMaxAge = 30 * 60 * 60_000;
 export const snapshotMaxAge = 90 * 60_000;

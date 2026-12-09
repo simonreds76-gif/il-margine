@@ -15,7 +15,8 @@ test("ATG value compares unrounded model probability with the same bookmaker pri
   assert.equal(scorerComparison(model,time,price(4,"14:50")).edge.ev,0);
 });
 test("use the best fresh book; keep historical odds visible when every book is stale", () => {
-  const old = price(6,"13:54"), fresh = price(5,"13:55","Sky Bet");
+  // "old" was collected before the XI changed at 13:00, so it no longer counts.
+  const old = price(6,"12:59"), fresh = price(5,"13:55","Sky Bet");
   assert.deepEqual(scorerComparison({...model,atgPrices:[old,fresh]},time).quote,fresh);
   const expired = scorerComparison({...model,atgPrices:[old]},time);
   assert.equal(expired.edge,null);
@@ -80,4 +81,19 @@ test("keeper positions and EV signs have consistent presentation", () => {
   assert.equal(evTone(51),"positive");
   assert.equal(evTone(0),undefined);
   assert.equal(evTone(undefined),undefined);
+});
+
+test("a goalscorer price collected after the XI was set stays usable for up to 36 hours before kickoff", () => {
+  const day = (d, hhmm) => "2026-12-0" + d + "T" + hhmm + ":00Z";
+  const t = { now:Date.parse(day(3,"15:00")), kickoff:Date.parse(day(3,"19:30")), changed:Date.parse(day(2,"01:00")) };
+  const held = { bookmaker:"Bet365", decimal:5, capturedAt:day(3,"06:08") };          // 9 hours old
+  const r = scorerComparison({...model, atgPrices:[held]}, t);
+  assert.equal(r.priceFresh, true);
+  assert.equal(r.edge.ev, 25);
+  const dayOld = { bookmaker:"Bet365", decimal:5, capturedAt:day(2,"03:00") };        // 36 hours old
+  assert.equal(scorerComparison({...model, atgPrices:[dayOld]}, t).priceFresh, true);
+  const tooOld = { bookmaker:"Bet365", decimal:5, capturedAt:day(2,"02:59") };        // just over 36 hours
+  assert.equal(scorerComparison({...model, atgPrices:[tooOld]}, t).priceFresh, false);
+  const beforeXi = { bookmaker:"Bet365", decimal:5, capturedAt:day(2,"00:59") };      // before the XI changed
+  assert.equal(scorerComparison({...model, atgPrices:[beforeXi]}, t).priceFresh, false);
 });
