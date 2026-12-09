@@ -2,8 +2,8 @@ name: Private morning StatsHub model capture
 run-name: ${{ inputs.clock_label || 'Private morning StatsHub model capture' }}
 # Replaces the old player fouls and bookings searches and their Telegram digest (9 Dec 2026). Each morning it saves,
 # privately, what our own prop models need from StatsHub: opening prices (best price and bookmaker) for shots, shots
-# on target, fouls, fouls won and tackles; every match's total cards line; and named referees. It uses at most 200 of
-# StatsHub's 300 daily reads and leaves 80 for the Fair Odds Lab odds capture (lab-prices below). Script:
+# on target, fouls, fouls won and tackles; every match's total cards line; and named referees. Props come first: it may
+# use up to 280 of StatsHub's 300 daily reads, and the Fair Odds Lab odds capture (lab-prices below) gets what is left. Script:
 # scripts/statshub_model_capture.py. The hosted clock (scripts/referee_booking_clock.py) re-runs it if it did not finish.
 on:
   pull_request:

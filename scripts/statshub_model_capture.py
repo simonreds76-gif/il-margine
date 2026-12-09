@@ -6,9 +6,10 @@ Each morning, for the top 5 leagues' matches in the next 3 days:
 - the bookmakers' total cards line for every match (one read covers them all);
 - the referee, once StatsHub names him, for matches inside the next 48 hours (one read per match, once).
 
-StatsHub allows 300 MCP reads a day on this account (connector "Limits" text, saved 3 Dec 2026). This capture
-takes at most CAPTURE_CAP of them, leaving LAB_SHARE for the Fair Odds Lab bookmaker odds and a small spare. The
-day's reads are written to a private report that the lab capture reads before spending its own share.
+StatsHub allows 300 MCP reads a day on this account (connector "Limits" text, saved 3 Dec 2026). Player props come
+first (9 Dec 2026: the Fair Odds Lab is public research, not our edge): this capture may use up to CAPTURE_CAP, and
+the Lab's goalscorer odds only get what is left (at most 80). The day's reads go into a private report that the Lab
+capture reads before spending anything.
 
 Files go to --out (the private archive copy): openers/<day>/<league>-<match>.json.gz, cards/<day>-<HHMM>.json.gz,
 referees.json and state.json.
@@ -29,8 +30,8 @@ UK = ZoneInfo("Europe/London")
 LEAGUES = {"epl": "premier-league.0z9xjh1", "serie-a": "serie-a.17atem7", "la-liga": "laliga.1ddpw68",
            "bundesliga": "bundesliga.19a8rva", "ligue-1": "ligue-1.13zyav8"}
 STATS = ["shots", "shotsOnTarget", "fouls", "foulsWon", "tackles"]
-DAILY_LIMIT, LAB_SHARE, SPARE = 300, 80, 20
-CAPTURE_CAP = DAILY_LIMIT - LAB_SHARE - SPARE
+DAILY_LIMIT, SPARE = 300, 20
+CAPTURE_CAP = DAILY_LIMIT - SPARE
 PAGE = 40
 REFEREE_WINDOW = timedelta(hours=48)
 REPORT_PREFIX = "model-capture/v1"
