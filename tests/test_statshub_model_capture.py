@@ -122,8 +122,9 @@ class Capture(unittest.TestCase):
                 self.assertEqual(len(json.load(handle)["rows"]), 45)
             self.assertIn("opened", json.loads((Path(folder) / "state.json").read_text()))
 
-    def test_the_share_leaves_the_lab_and_a_spare_inside_statshubs_300(self):
-        self.assertEqual(C.CAPTURE_CAP + C.LAB_SHARE + C.SPARE, 300)
+    def test_props_come_first_the_lab_only_gets_what_is_left_inside_statshubs_300(self):
+        self.assertEqual(C.CAPTURE_CAP + C.SPARE, 300)
+        self.assertEqual(C.CAPTURE_CAP, 280)
 
 
 if __name__ == "__main__":
