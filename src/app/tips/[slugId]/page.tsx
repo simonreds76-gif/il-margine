@@ -7,7 +7,7 @@ import { slugifyTip, parseTipSlugId } from "@/lib/slugify";
 import { tipShareDetails } from "@/lib/tip-share";
 import BookmakerLogo from "@/components/BookmakerLogo";
 import TipPortraits from "@/components/TipPortraits";
-import { getTipArtwork } from "@/lib/tip-artwork";
+import { getPropFixtureBadges, getTipArtwork } from "@/lib/tip-artwork";
 import MarketBadge from "@/components/MarketBadge";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import TipPageTracker from "@/components/TipPageTracker";
@@ -181,7 +181,10 @@ export default async function TipPage({ params }: PageProps) {
           {heroSelection && (
             <p className="text-xl sm:text-2xl font-medium text-emerald-400 mb-3">{heroSelection}</p>
           )}
-          <p className="text-slate-500 text-base">{bet.event}</p>
+          <div className="flex items-center gap-2">
+            <TipPortraits portraits={getPropFixtureBadges(bet)} size="compact" />
+            <p className="text-slate-500 text-base">{bet.event}</p>
+          </div>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 border-t border-slate-800/70 pt-4 text-xs text-slate-500">
             {postedLabel ? (
               <span>
