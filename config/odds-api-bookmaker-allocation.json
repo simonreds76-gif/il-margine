@@ -1,17 +1,17 @@
 {
-  "verified_at": "2026-12-09",
+  "verified_at": "2026-12-10",
   "plan": "Free",
   "selected_bookmakers": [
     "Paddy Power",
-    "William Hill"
+    "Ladbrokes"
   ],
   "market_bookmakers": {
     "tennis_props": [
-      "William Hill"
+      "Ladbrokes"
     ],
     "goalkeeper_saves": [
       "Paddy Power",
-      "William Hill"
+      "Ladbrokes"
     ]
   },
   "paused_capture_bookmakers": [
@@ -22,10 +22,10 @@
     "Bet365",
     "Kambi"
   ],
-  "reason": "Paddy Power and William Hill supply football API prices (William Hill replaced Sisal IT on 9 Dec 2026 at Simone's request; the Sisal tennis aces/double-fault and Sisal 50/50 paper trackers are retired with it). William Hill also covers tennis props. Grosvenor independently supplies verified Kambi football and tennis contracts directly. Legacy removed-book arguments resolve by market scope. Keep actual bookmaker labels, original event IDs and alert deduplication; Pinnacle and model formulas are unchanged.",
+  "reason": "Paddy Power and Ladbrokes supply football API prices (Sisal IT was dropped on 9 Dec 2026 at Simone's request; Ladbrokes replaced William Hill on 10 Dec 2026 because it is the only free UK book on Odds-API.io listing anytime goalscorer and football player props; the Sisal tennis aces/double-fault and Sisal 50/50 paper trackers are retired with it). Grosvenor independently supplies verified Kambi football and tennis contracts directly. Legacy removed-book arguments resolve by market scope. Keep actual bookmaker labels, original event IDs and alert deduplication; Pinnacle and model formulas are unchanged.",
   "account_bookmakers": [
     "Paddy Power",
-    "William Hill"
+    "Ladbrokes"
   ],
   "direct_football_grosvenor": true,
   "direct_tennis_grosvenor": true,
