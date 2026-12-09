@@ -6,7 +6,7 @@ import penaltyPortraits from "../../data/goalscorer/penalty-player-portraits.jso
 import labPortraits from "../../data/goalscorer/lab-player-portraits.json";
 import { foldNameText } from "./player-name-matching";
 import { localFootballPortrait } from "./local-football-portrait";
-import { resolveTeamLogoPath } from "./team-logos";
+import { resolveTeamLogoPath, resolveVerifiedTeamLogoPath } from "./team-logos";
 import type { TipPortrait } from "./tip-artwork-types";
 
 type PickIdentity = { id?: number; market: string; category: string; event: string; player: string | null; match_date?: string | null };
@@ -34,6 +34,8 @@ function portraitLookupUrl(pick: PickIdentity): string | null {
 // Verified FotMob identities for published surname-only selections. Club context
 // prevents assigning a namesake or carrying an old club crest into another fixture.
 const footballPlayers = [
+  // FotMob profile 1051415, verified at Bristol City on 9 December 2026.
+  { name: "Jason Knight", alias: "Knight", club: "Bristol City", id: "1051415" },
   // FotMob Slavia squad 7787, verified 22 October 2026. Sabah has no squad feed.
   { name: "David Zima", alias: "Zima", club: "Slavia Prague", id: "1085401" },
   // Verified Malaga appearances and photo; absent from the provider's senior squad list.
@@ -53,6 +55,16 @@ const footballPlayers = [
 function participants(event: string): string[] {
   const parts = event.split(/\s+(?:vs?\.?|versus)\s+|\s+[–—-]\s+/i).map((part) => part.trim());
   return parts.length === 2 && parts.every(Boolean) ? parts : [];
+}
+
+export function getPropFixtureBadges(pick: PickIdentity): TipPortrait[] {
+  if (pick.market !== "props" || !pick.player?.trim()) return [];
+  const sides = participants(pick.event);
+  if (sides.length !== 2 || sides.some((club) => key(club) === key(pick.player!))) return [];
+  const badges = sides.map((name): TipPortrait => ({
+    name, src: resolveVerifiedTeamLogoPath(name, pick.category), kind: "club",
+  }));
+  return badges.every((badge) => badge.src) && badges[0].src !== badges[1].src ? badges : [];
 }
 
 function tennisPortrait(name: string): TipPortrait {
