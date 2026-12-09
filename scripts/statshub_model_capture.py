@@ -35,6 +35,8 @@ CAPTURE_CAP = DAILY_LIMIT - SPARE
 PAGE = 40
 REFEREE_WINDOW = timedelta(hours=48)
 REPORT_PREFIX = "model-capture/v1"
+LAB_NAMES = {"epl": "Premier League", "serie-a": "Serie A", "la-liga": "La Liga", "bundesliga": "Bundesliga",
+             "ligue-1": "Ligue 1"}   # the Fair Odds Lab's own league names (lab_public_profiles.LEAGUE)
 DAYS = {"Mon": 0, "Tue": 1, "Wed": 2, "Thu": 3, "Fri": 4, "Sat": 5, "Sun": 6}
 ROW = re.compile(r"^- (Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d\d):(\d\d) (.+?) v (.+?) \(id ([^)\s]+)\)")
 
@@ -109,6 +111,8 @@ def capture(api, state, now):
     files, receipt = {}, dict(openers=0, rows=0, referees=0, cards=0, stopped="finished")
     try:
         matches = fixtures(reader, now)
+        day["fixtures"] = [dict(id=f["id"], league=LAB_NAMES[f["league"]], ko=f["kickoff"], home=f["home"], away=f["away"])
+                           for f in matches]
         live = {f["id"] for f in matches}
         opened = {k: v for k, v in opened.items() if k in live or now - datetime.fromisoformat(v.replace("Z", "+00:00")) < timedelta(days=7)}
         if matches:
@@ -143,10 +147,12 @@ def capture(api, state, now):
     return files, state, receipt
 
 
-def report_for_lab(receipt):
-    """The private report the lab odds capture reads to know how much of the day's StatsHub allowance is left."""
+def report_for_lab(receipt, state):
+    """The private report the lab odds capture reads: how much of the day's StatsHub allowance is left, and the
+    day's fixtures in the lab's own format (it only prices matches listed here)."""
     refused = receipt["stopped"].startswith("StatsHub refused")
-    return dict(day=receipt["day"], reads=receipt["reads"], done=True, providerStop=receipt["stopped"] if refused else None)
+    return dict(day=receipt["day"], reads=receipt["reads"], done=True, providerStop=receipt["stopped"] if refused else None,
+                fixtures=list((state.get("day") or {}).get("fixtures") or []))
 
 
 def write(files, out):
@@ -171,7 +177,7 @@ def main():
     now = datetime.now(timezone.utc)
     files, state, receipt = capture(Provider(store), state, now)
     write(files, args.out)
-    store.put(f"{REPORT_PREFIX}/{receipt['day']}/report.json", report_for_lab(receipt))
+    store.put(f"{REPORT_PREFIX}/{receipt['day']}/report.json", report_for_lab(receipt, state))
     print("StatsHub model capture: " + json.dumps(receipt, sort_keys=True))
     if receipt["stopped"].startswith("StatsHub refused"):
         print(f"::warning::StatsHub model capture stopped: {receipt['stopped']}.")

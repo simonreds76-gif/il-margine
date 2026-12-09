@@ -111,8 +111,16 @@ class Capture(unittest.TestCase):
         self.assertEqual(receipt["stopped"], "StatsHub refused (429)")
         self.assertIn("state.json", files)
         self.assertEqual(state["opened"], {})
-        self.assertEqual(C.report_for_lab(receipt)["providerStop"], "StatsHub refused (429)")
-        self.assertIsNone(C.report_for_lab(dict(receipt, stopped="finished"))["providerStop"])
+        self.assertEqual(C.report_for_lab(receipt, state)["providerStop"], "StatsHub refused (429)")
+        self.assertIsNone(C.report_for_lab(dict(receipt, stopped="finished"), state)["providerStop"])
+
+    def test_the_lab_report_lists_the_days_fixtures_in_the_labs_own_format(self):
+        _, state, receipt = C.capture(Api(), {}, NOW)
+        report = C.report_for_lab(receipt, state)
+        self.assertEqual(report["fixtures"][0], {"id": "x-v-y.1", "league": "Premier League", "ko": "2026-12-11T20:00:00Z",
+                                                 "home": "X", "away": "Y"})
+        _, state, receipt = C.capture(Api(refuse="getFixturesByDate"), state, NOW + timedelta(minutes=25))
+        self.assertEqual(len(C.report_for_lab(receipt, state)["fixtures"]), 2)   # kept from the first run
 
     def test_files_are_written_gzipped_and_state_as_plain_json(self):
         files, _, _ = C.capture(Api(), {}, NOW)
