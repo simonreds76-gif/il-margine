@@ -1,0 +1,162 @@
+"""Bet365 anytime-scorer prices from MoviOdds for the Fair Odds Lab board."""
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import moviodds_scorer_prices as M
+
+NOW = datetime(2026, 12, 9, 14, 41, tzinfo=timezone.utc)
+KICKOFF = "2026-12-11T19:30:00Z"
+
+
+def quote(line, team, odds, side="Anytime", **extra):
+    row = dict(fixture_id="204738380", group_id="45", group_name="Goalscorers", market_id="64" if side == "Anytime" else "45",
+               sel_id="1", side=side, line=line, odds_dec=odds, ts="2026-12-09T05:04:51Z")
+    if team:
+        row["n2"] = team
+    row.update(extra)
+    return row
+
+
+def response(fixture="204738380", site="com", polled="2026-12-09T14:38:45.734387093Z"):
+    return dict(site=site, fixture=fixture, source="cache", server_time="2026-12-09T14:40:56Z",
+                group_status={"45": {"polled_at": polled}},
+                quotes=[quote("Bakery Jatta", "Hamburg", 5.5), quote("Moussa Sylla", "Schalke", 3.25),
+                        quote("Patson Daka", "Hamburg", 7.5, side="First"),
+                        quote("No Goalscorer", None, 0, suspended=True),
+                        quote("Suspended Man", "Hamburg", 4.0, suspended=True)])
+
+
+LISTING = dict(site="com", matches=[
+    dict(id="204738380", sport="soccer", league="Germany Bundesliga I", home="Hamburg", away="Schalke",
+         kickoff_utc=KICKOFF, in_play=False),
+    dict(id="999", sport="soccer", league="Germany Bundesliga I", home="Mainz", away="Stuttgart",
+         kickoff_utc="2026-12-13T14:30:00Z", in_play=False)])
+
+
+class Fake:
+    """Stands in for the two MoviOdds calls; counts every request."""
+    def __init__(self, quotes=None, listing=LISTING, fail=None):
+        self.calls, self.quotes, self.listing, self.fail = [], quotes or response(), listing, fail
+
+    def __call__(self, path, params):
+        self.calls.append((path, dict(params)))
+        if self.fail:
+            raise self.fail
+        return self.listing if path == "/odds" else self.quotes
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "data/goalscorer").mkdir(parents=True)
+        self.fixture = dict(match_date="2026-12-11", kickoff_utc="2026-12-11T19:30:00+00:00",
+                            home_team="Hamburger SV", away_team="FC Schalke 04")
+        (self.root / "data/goalscorer/bundesliga-confirmed-lineups.json").write_text(json.dumps({"fixtures": [self.fixture]}))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def saved(self):
+        return json.loads((self.root / M.BOARD_QUOTES).read_text())["quotes"]
+
+
+class ParseTests(Base):
+    def test_only_live_anytime_prices_with_the_market_poll_time(self):
+        rows = M.anytime_rows(response(), dict(home="Hamburg", away="Schalke", kickoff=KICKOFF), self.fixture, NOW)
+        self.assertEqual([(r["player_name"], r["player_team"], r["odds_decimal"]) for r in rows],
+                         [("Bakery Jatta", "Hamburger SV", 5.5), ("Moussa Sylla", "FC Schalke 04", 3.25)])
+        self.assertEqual({r["captured_at"] for r in rows}, {"2026-12-09T14:38:45Z"})
+        self.assertEqual({(r["bookmaker"], r["source"], r["market"]) for r in rows},
+                         {("Bet365", "moviodds_bet365", "anytime_goalscorer")})
+
+    def test_wrong_fixture_wrong_board_or_impossible_poll_is_refused(self):
+        match = dict(home="Hamburg", away="Schalke", kickoff=KICKOFF)
+        for bad in (response(fixture="1"), response(site="com.au"), response(polled="2026-12-11T20:00:00Z"),
+                    response(polled="2026-12-09T15:30:00Z"), response(polled=None)):
+            with self.subTest(bad=bad["fixture"] + bad["site"] + str(bad["group_status"]["45"]["polled_at"])):
+                self.assertEqual(M.anytime_rows(bad, match, self.fixture, NOW, expected_fixture="204738380"), [])
+
+
+class ScheduleTests(unittest.TestCase):
+    def test_twice_a_day_until_match_day_then_every_two_hours(self):
+        k = NOW + timedelta(days=2)
+        self.assertTrue(M.due(k, None, NOW))
+        self.assertFalse(M.due(k, NOW - timedelta(hours=11), NOW))
+        self.assertTrue(M.due(k, NOW - timedelta(hours=12), NOW))
+        near = NOW + timedelta(hours=10)
+        self.assertFalse(M.due(near, NOW - timedelta(minutes=100), NOW))
+        self.assertTrue(M.due(near, NOW - timedelta(hours=2), NOW))
+
+    def test_never_after_kickoff_or_more_than_three_days_out(self):
+        self.assertFalse(M.due(NOW - timedelta(minutes=1), None, NOW))
+        self.assertFalse(M.due(NOW + timedelta(days=3, minutes=1), None, NOW))
+
+
+class CollectTests(Base):
+    def test_one_listing_then_one_request_per_due_match_and_the_board_file_gets_the_prices(self):
+        fake = Fake()
+        receipt = M.collect(self.root, NOW, fetch=fake, key_present=True)
+        self.assertEqual([c[0] for c in fake.calls], ["/odds", "/quotes"])
+        self.assertEqual(fake.calls[1][1], {"fi": "204738380", "site": "com"})
+        self.assertEqual(receipt["status"], "OK")
+        self.assertEqual(receipt["prices"], 2)
+        self.assertEqual(sorted(q["player_name"] for q in self.saved()), ["Bakery Jatta", "Moussa Sylla"])
+
+    def test_a_second_run_soon_after_spends_nothing(self):
+        M.collect(self.root, NOW, fetch=Fake(), key_present=True)
+        fake = Fake()
+        receipt = M.collect(self.root, NOW + timedelta(minutes=30), fetch=fake, key_present=True)
+        self.assertEqual(fake.calls, [])
+        self.assertEqual(receipt["status"], "NOTHING_DUE")
+
+    def test_the_known_match_id_is_reused_so_the_listing_is_not_repeated(self):
+        M.collect(self.root, NOW, fetch=Fake(), key_present=True)
+        fake = Fake()
+        M.collect(self.root, NOW + timedelta(hours=12), fetch=fake, key_present=True)
+        self.assertEqual([c[0] for c in fake.calls], ["/quotes"])
+
+    def test_daily_cap_stops_requests(self):
+        state = {"day": {"date": NOW.date().isoformat(), "requests": M.DAILY_CAP}}
+        (self.root / M.STATE_FILE).write_text(json.dumps(state))
+        fake = Fake()
+        receipt = M.collect(self.root, NOW, fetch=fake, key_present=True)
+        self.assertEqual(fake.calls, [])
+        self.assertEqual(receipt["status"], "DAILY_CAP_REACHED")
+
+    def test_without_a_key_nothing_is_requested_and_nothing_breaks(self):
+        fake = Fake()
+        self.assertEqual(M.collect(self.root, NOW, fetch=fake, key_present=False)["status"], "NO_KEY")
+        self.assertEqual(fake.calls, [])
+
+    def test_a_failed_request_keeps_the_saved_prices(self):
+        old = dict(match_date="2026-12-11", home_team="Hamburger SV", away_team="FC Schalke 04", player_team="Hamburger SV",
+                   player_name="Bakery Jatta", bookmaker="Bet365", odds_decimal=5.0, captured_at="2026-12-09T06:08:00Z",
+                   source="oddsdirect_bet365", market="anytime_goalscorer")
+        (self.root / M.BOARD_QUOTES).write_text(json.dumps({"quotes": [old]}))
+        receipt = M.collect(self.root, NOW, fetch=Fake(fail=RuntimeError("down")), key_present=True)
+        self.assertEqual(receipt["status"], "ERROR")
+        self.assertEqual(self.saved(), [old])
+
+    def test_newer_moviodds_price_replaces_the_overnight_one_but_never_the_reverse(self):
+        old = dict(match_date="2026-12-11", home_team="Hamburger SV", away_team="FC Schalke 04", player_team="Hamburger SV",
+                   player_name="Bakery Jatta", bookmaker="Bet365", odds_decimal=5.0, captured_at="2026-12-09T06:08:00Z",
+                   source="oddsdirect_bet365", market="anytime_goalscorer")
+        (self.root / M.BOARD_QUOTES).write_text(json.dumps({"quotes": [old]}))
+        M.collect(self.root, NOW, fetch=Fake(), key_present=True)
+        jatta = [q for q in self.saved() if q["player_name"] == "Bakery Jatta"]
+        self.assertEqual([(q["odds_decimal"], q["source"]) for q in jatta], [(5.5, "moviodds_bet365")])
+        newer = dict(old, odds_decimal=6.0, captured_at="2026-12-09T15:00:00Z")
+        (self.root / M.BOARD_QUOTES).write_text(json.dumps({"quotes": [newer]}))
+        M.collect(self.root, NOW + timedelta(hours=12), fetch=Fake(), key_present=True)
+        jatta = [q for q in self.saved() if q["player_name"] == "Bakery Jatta"]
+        self.assertEqual([q["odds_decimal"] for q in jatta], [6.0])
+
+
+if __name__ == "__main__":
+    unittest.main()

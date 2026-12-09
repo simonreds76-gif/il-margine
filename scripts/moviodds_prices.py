@@ -70,7 +70,8 @@ def download(sport, get=None, groups=None, *, site='com'):
     return download_response(URL, params, get)
 
 
-def download_response(url, params, get=None):
+def download_response(url, params, get=None, *, allow_main=False):
+    """allow_main: accept a main-lines-only board (used only to look up fixture IDs, never prices)."""
     headers = request_headers(url, params)
     response = (get or requests.get)(url, params=params, headers=headers,
                                     timeout=(5, 20), stream=True, allow_redirects=False)
@@ -86,7 +87,7 @@ def download_response(url, params, get=None):
         data = json.loads(body)
         if not isinstance(data, dict):
             raise ValueError('Invalid MoviOdds response')
-        if data.get('markets') == 'main':
+        if data.get('markets') == 'main' and not allow_main:
             raise AccessFailure('MOVIODDS_MAIN_LINES_ONLY', 200)
         # The unqualified endpoint is the Australian board. Never silently
         # accept it when a caller explicitly requests Bet365.com prices.

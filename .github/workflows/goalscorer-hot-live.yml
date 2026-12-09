@@ -59,6 +59,14 @@ jobs:
             echo "SUPABASE_DB_URL=${{ secrets.SUPABASE_DB_URL }}" >> .env.local
           fi
 
+      - name: Bet365 scorer prices from MoviOdds
+        # Twice a day per board match, every 2 hours in the last 12 hours; does nothing without the key.
+        if: github.event.schedule != '40 10-22 * * *'
+        continue-on-error: true
+        env:
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+        run: python scripts/moviodds_scorer_prices.py
+
       - name: Run hosted hot live poll
         env:
           ASSIST_VALUE_SHADOW_ENABLED: ${{ vars.ASSIST_VALUE_SHADOW_ENABLED }}
