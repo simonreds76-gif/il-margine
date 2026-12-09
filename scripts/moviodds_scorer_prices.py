@@ -193,8 +193,25 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None):
     return dict(receipt, prices=len(rows), status=status)
 
 
+def warning_for(receipt):
+    """A GitHub warning line for a run that needs a person (the ops alerts send these to Telegram), else None."""
+    status = receipt.get("status")
+    if status == "ERROR":
+        return f"::warning::MoviOdds refused or failed this run ({receipt.get('error') or 'unknown'}); Bet365 scorer odds not refreshed."
+    if status == "DAILY_CAP_REACHED":
+        return "::warning::MoviOdds daily cap reached; Bet365 scorer odds wait until tomorrow."
+    if status == "NO_KEY":
+        return "::warning::There is no MoviOdds key in this job; Bet365 scorer odds not refreshed."
+    if receipt.get("prop_snapshot_error"):
+        return f"::warning::Bet365 prop odds from MoviOdds were not saved this run ({receipt['prop_snapshot_error']})."
+    return None
+
+
 def main():
-    print("Bet365 scorer prices (MoviOdds): " + json.dumps(collect(), sort_keys=True))
+    receipt = collect()
+    print("Bet365 scorer prices (MoviOdds): " + json.dumps(receipt, sort_keys=True))
+    if warning_for(receipt):
+        print(warning_for(receipt))
 
 
 if __name__ == "__main__":

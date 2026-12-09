@@ -1,0 +1,91 @@
+"""Telegram alerts for problems that GitHub runs only show as warnings (a dead key, MoviOdds, prop odds saves)."""
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import ops_run_alerts as A
+import moviodds_scorer_prices as M
+
+NOW = datetime(2026, 12, 9, 18, 40, tzinfo=timezone.utc)
+HOT = "goalscorer-hot-live.yml"
+
+
+def run(run_id, minutes_ago, conclusion="success", workflow=HOT):
+    ended = NOW - timedelta(minutes=minutes_ago)
+    return dict(id=run_id, workflow=workflow, conclusion=conclusion, status="completed",
+                updated_at=ended.strftime("%Y-%m-%dT%H:%M:%SZ"), html_url=f"https://github.com/x/runs/{run_id}")
+
+
+def warn(text):
+    return dict(annotation_level="warning", message=text)
+
+
+PITCH = warn("PitchAPI refused the key (HTTP 401); team sheets not refreshed. Replace the key.")
+
+
+class Alerts(unittest.TestCase):
+    def check(self, runs, notes, state=None):
+        return A.find_alerts(runs, notes, NOW, state or {})
+
+    def test_a_watched_warning_in_a_new_run_is_sent_once(self):
+        alerts, state = self.check([run(1, 10)], {1: [PITCH]})
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("PitchAPI refused the key", alerts[0])
+        self.assertIn("Hourly goalscorer job", alerts[0])
+        self.assertIn("18:30 UK", alerts[0])
+        self.assertIn("https://github.com/x/runs/1", alerts[0])
+        again, _ = self.check([run(1, 10)], {1: [PITCH]}, state)
+        self.assertEqual(again, [])
+
+    def test_unrelated_warnings_and_notices_are_ignored(self):
+        alerts, _ = self.check([run(1, 10)], {1: [warn("Node.js 20 actions are deprecated"),
+                                                  dict(annotation_level="notice", message="MoviOdds fine")]})
+        self.assertEqual(alerts, [])
+
+    def test_a_failed_run_is_sent(self):
+        alerts, _ = self.check([run(1, 10, conclusion="failure")], {1: []})
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("failed", alerts[0])
+
+    def test_on_a_first_check_older_runs_are_not_replayed(self):
+        alerts, _ = self.check([run(1, 5 * 60)], {1: [PITCH]})
+        self.assertFalse(any("PitchAPI" in a for a in alerts))
+
+    def test_the_same_warning_in_later_runs_is_not_sent_again_the_same_day(self):
+        alerts, state = self.check([run(1, 50)], {1: [PITCH]})
+        again, state = self.check([run(1, 50), run(2, 20)], {2: [PITCH]}, state)
+        self.assertEqual((len(alerts), again), (1, []))
+        later = A.find_alerts([run(3, 5)], {3: [PITCH]}, NOW + timedelta(hours=13), state)[0]
+        self.assertEqual(len([a for a in later if "PitchAPI" in a]), 1)
+
+    def test_a_job_that_stopped_running_is_sent_once_until_it_runs_again(self):
+        runs = [run(1, 4 * 60), run(2, 10, conclusion="skipped")]
+        alerts, state = self.check(runs, {})
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("has not run for 4 hours", alerts[0])
+        again, state = self.check(runs, {}, state)
+        self.assertEqual(again, [])
+        back, state = self.check(runs + [run(3, 5)], {3: []}, state)
+        self.assertEqual(back, [])
+        self.assertEqual(state["stale"], {})
+
+    def test_messages_have_no_em_dashes(self):
+        alerts, _ = self.check([run(1, 10, conclusion="failure"), run(2, 9)], {2: [PITCH]})
+        self.assertTrue(alerts and all("—" not in a for a in alerts))
+
+
+class MoviOddsWarnings(unittest.TestCase):
+    def test_a_refused_or_capped_read_prints_a_warning_the_alerts_can_see(self):
+        self.assertIn("MoviOdds", M.warning_for(dict(status="ERROR", error="HTTP 429")))
+        self.assertIn("HTTP 429", M.warning_for(dict(status="ERROR", error="HTTP 429")))
+        self.assertIn("daily cap", M.warning_for(dict(status="DAILY_CAP_REACHED")))
+        self.assertIn("not saved", M.warning_for(dict(status="OK", prop_snapshot_error="OSError")))
+        self.assertIn("no MoviOdds key", M.warning_for(dict(status="NO_KEY")))
+        for fine in ("OK", "NOTHING_DUE"):
+            self.assertIsNone(M.warning_for(dict(status=fine)))
+
+
+if __name__ == "__main__":
+    unittest.main()
