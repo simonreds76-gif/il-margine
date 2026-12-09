@@ -1,0 +1,57 @@
+name: Ops run alerts
+run-name: Ops run alerts
+# Sends a Telegram message (existing ops bot) for problems that the watched jobs only show as warnings inside a
+# green run: PitchAPI refusing the key, MoviOdds refused or capped, Bet365 prop odds not saved, prop odds history
+# stopped; plus failed runs and a job that has not run for 3 hours. Script: golden scripts/ops_run_alerts.py.
+on:
+  workflow_run:
+    workflows: ['Goalscorer Hot Live Poll', 'Prop price history']
+    types: [completed]
+  schedule:
+    - cron: '47 */2 * * *'   # backup, so a job that stops altogether is still noticed
+  workflow_dispatch:
+permissions:
+  actions: read
+  checks: read
+  contents: read
+concurrency:
+  group: ops-run-alerts
+  cancel-in-progress: false
+jobs:
+  alerts:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Restore what was already sent
+        uses: actions/cache/restore@v4
+        with:
+          path: .ops-run-alerts
+          key: ops-run-alerts-${{ github.run_id }}
+          restore-keys: ops-run-alerts-
+      - name: Check the latest runs and send alerts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          mkdir -p .ops-run-alerts
+          if [ -f scripts/ops_run_alerts.py ]; then
+            python scripts/ops_run_alerts.py --state .ops-run-alerts/state.json
+          else
+            echo "scripts/ops_run_alerts.py is not on golden yet."
+          fi
+      - name: Remember what was sent
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .ops-run-alerts
+          key: ops-run-alerts-${{ github.run_id }}

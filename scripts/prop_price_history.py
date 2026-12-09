@@ -171,6 +171,12 @@ def provider(key, pause=time.sleep):
     return get
 
 
+def warning_for(report):
+    """A GitHub warning line when a refusal stopped the run (the ops alerts send it to Telegram), else None."""
+    stopped = str(report.get("stopped") or "")
+    return f"::warning::Prop price history stopped: {stopped}. Saved matches are safe." if stopped.startswith("refused") else None
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
@@ -192,6 +198,8 @@ def main():
     held = sum(len(read(path)["events"]) for path in args.out.glob("*/*.json.gz"))
     priced = sum(1 for path in args.out.glob("*/*.json.gz") for event in read(path)["events"].values() if event["books"])
     print(json.dumps({**report, "matches_held": held, "matches_with_prices": priced}))
+    if warning_for(report):
+        print(warning_for(report))
 
 
 if __name__ == "__main__":

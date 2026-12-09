@@ -207,5 +207,15 @@ class MissingListing(unittest.TestCase):
                 self.assertFalse(json.load(handle).get("listed"))     # asked again on the next run
 
 
+class StopWarning(unittest.TestCase):
+    """A run stopped by a refusal prints a warning line, which the ops alerts send to Telegram."""
+
+    def test_a_refusal_gives_a_warning_and_normal_stops_do_not(self):
+        self.assertEqual(history.warning_for({"stopped": "refused (HTTP 404)"}),
+                         "::warning::Prop price history stopped: refused (HTTP 404). Saved matches are safe.")
+        for fine in ("finished", "allowance", "cap", "daily budget"):
+            self.assertIsNone(history.warning_for({"stopped": fine}))
+
+
 if __name__ == "__main__":
     unittest.main()
