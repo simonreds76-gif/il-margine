@@ -206,10 +206,23 @@ class DailyBoardTests(unittest.TestCase):
         path.write_text(json.dumps({'quotes':kept}))
         (self.base/'goalscorer-odds-history.csv').unlink()
         self.assertEqual(self.board()['teams'][1]['players'][1]['bookmakerOdds'],8)
+        # Two hours later the match has kicked off, so the held price is no longer current.
         self.now+=timedelta(hours=2)
         p=self.board()['teams'][1]['players'][1]
         self.assertEqual(p['bookmakerOdds'],8)
         self.assertFalse(p['priceFresh'])
+    def test_goalscorer_price_is_held_for_36_hours_after_the_xi_was_set(self):
+        # Scorer odds rarely shorten fast: a price collected after the XI changed stays usable until kickoff, for up to 36 hours.
+        self.fixture.update(kickoff_utc='2026-09-10T19:00:00Z',changed_at='2026-09-08T01:00:00Z')
+        self.quote.update(captured_at='2026-09-08T06:08:00Z')
+        self.now=datetime(2026,9,8,15,tzinfo=timezone.utc)
+        p=self.board()['teams'][0]['players'][1]
+        self.assertTrue(p['priceFresh']);self.assertIsNotNone(p['gapPp'])
+        self.now=datetime(2026,9,9,18,9,tzinfo=timezone.utc)   # 36 hours and 1 minute after capture
+        self.assertFalse(self.board()['teams'][0]['players'][1]['priceFresh'])
+        self.now=datetime(2026,9,8,15,tzinfo=timezone.utc)
+        self.fixture.update(changed_at='2026-09-08T07:00:00Z')  # the XI changed after the price
+        self.assertFalse(self.board()['teams'][0]['players'][1]['priceFresh'])
     def test_persisted_quotes_reject_invalid_future_and_expired_rows(self):
         from fair_odds_board import latest_bookmaker_quotes
         rows=[dict(self.quote,bookmaker=''),dict(self.quote,odds_decimal='NaN'),

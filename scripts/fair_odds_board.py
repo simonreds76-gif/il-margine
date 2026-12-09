@@ -23,6 +23,8 @@ BOARD_MODEL_FILE = 'data/goalscorer/board-model.json'
 NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
 # Every bookmaker's latest real price, carried from run to run (see hold_quotes).
 HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
+# Anytime-scorer odds rarely shorten fast: a price collected after the XI was set stays usable until kickoff, for up to 36 hours.
+PRICE_HOLD=timedelta(hours=36)
 SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
 
 # Why the new model has no price for a fixture: (the label in the run's totals, what the page says).
@@ -301,7 +303,7 @@ def build_board(root=ROOT, now=None):
                     if odds is not None and odds<=1: odds=None
                     capture=instant(quote.get('captured_at'))
                     changed=instant(f.get('changed_at'))
-                    fresh=bool(capture and timedelta(0)<=now-capture<=timedelta(minutes=65) and (not changed or capture>=changed))
+                    fresh=bool(capture and timedelta(0)<=now-capture<=PRICE_HOLD and now<kickoff and (not changed or capture>=changed))
                     model_time=instant(model.get('generated_at') or forecast_payload.get('generated_at'))
                     if model_time and model_time>=kickoff: p=None
                     reason = None if p else ('Goalkeepers are not priced by this outfield model.' if e.get('role_group')=='GK' else
