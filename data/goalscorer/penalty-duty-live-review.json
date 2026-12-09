@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T21:57:28.373012+00:00",
+  "generated_at": "2026-12-09T10:25:33.672265+00:00",
   "league": "serie-a",
-  "row_count": 4,
+  "row_count": 3,
   "rows": [
     {
       "date": "2026-12-06",
@@ -233,79 +233,6 @@
           "competitive": true,
           "finished": true,
           "match": "Bologna vs AS Roma",
-          "event_result": "missed"
-        }
-      ]
-    },
-    {
-      "date": "2026-11-30",
-      "league": "serie-a",
-      "review_source": "fotmob_live",
-      "match": "Lecce vs Atalanta",
-      "team": "Atalanta",
-      "opponent": "Lecce",
-      "actual_taker": "Franck Kessié",
-      "actual_role_pre_match": "primary",
-      "penalties_attempted": 1,
-      "penalties_scored": 0,
-      "distinct_takers_in_match": 1,
-      "minute": "78",
-      "event_type": "Miss",
-      "event_result": "missed",
-      "primary_pre_match": "Franck Kessié",
-      "secondary_pre_match": "Éderson",
-      "tertiary_pre_match": "Gianluca Scamacca",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "primary_held",
-      "review_priority": "low",
-      "editorial_note": "Franck Kessié took 1 penalty attempt and missed for Atalanta vs Lecce. Primary pre-match: Franck Kessié (unknown). Secondary pre-match: Éderson (unknown). No hierarchy change implied from this event.",
-      "context_generated_at": "2026-10-25T20:13:18.376Z",
-      "context_source_path": "admin_penalty_state:editorial",
-      "actual_taker_match_status": "Yes - started, off 90'",
-      "primary_on_pitch_at_penalty": "Yes - started, off 90'",
-      "secondary_on_pitch_at_penalty": "No - bench, on 90'",
-      "tertiary_on_pitch_at_penalty": "No - bench",
-      "actual_taker_on_pitch_at_penalty": "Yes - started, off 90'",
-      "event_evidence": [
-        {
-          "id": "fotmob|serie-a|5749765|3003947639",
-          "source_event_id": "3003947639",
-          "match_id": "5749765",
-          "source_url": "https://www.fotmob.com/api/data/matchDetails?matchId=5749765",
-          "observed_at": "2026-11-30T21:41:43+00:00",
-          "event_date": "2026-11-30",
-          "season": "2026/27",
-          "team": "Atalanta",
-          "taker": "Franck Kessié",
-          "primary": "Franck Kessié",
-          "primary_on_pitch": true,
-          "on_pitch_proof": {
-            "player": "Franck Kessié",
-            "minute": 78,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": 579747,
-            "bucket": "starters",
-            "substitutions": [
-              {
-                "type": "subout",
-                "time": 90,
-                "added_time": 0
-              }
-            ],
-            "events": [],
-            "reason": "on_pitch"
-          },
-          "minute": 78,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Lecce vs Atalanta",
           "event_result": "missed"
         }
       ]
