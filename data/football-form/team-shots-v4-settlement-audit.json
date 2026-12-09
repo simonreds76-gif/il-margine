@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-08T20:33:24Z",
+  "run_at": "2026-12-09T09:57:01Z",
   "model": "team-shots-v4-shadow",
   "total_bets": 96,
   "settled_this_run": 0,
@@ -15,7 +15,7 @@
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 2,
+      "lag_days": 3,
       "football_data_count": 108,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -25,12 +25,12 @@
       "api_football_requests_remaining_after_league": 9,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-08",
-      "snapshot_path": "data/results-snapshot/2026-12-08.json"
+      "snapshot_date": "2026-12-09",
+      "snapshot_path": "data/results-snapshot/2026-12-09.json"
     },
     "epl": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 2,
+      "lag_days": 3,
       "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -40,12 +40,12 @@
       "api_football_requests_remaining_after_league": 8,
       "api_football_error": null,
       "api_football_max_requests": 9,
-      "snapshot_date": "2026-12-08",
-      "snapshot_path": "data/results-snapshot/2026-12-08.json"
+      "snapshot_date": "2026-12-09",
+      "snapshot_path": "data/results-snapshot/2026-12-09.json"
     },
     "la-liga": {
       "football_data_latest": "2026-12-07",
-      "lag_days": 1,
+      "lag_days": 2,
       "football_data_count": 151,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -55,12 +55,12 @@
       "api_football_requests_remaining_after_league": 6,
       "api_football_error": null,
       "api_football_max_requests": 8,
-      "snapshot_date": "2026-12-08",
-      "snapshot_path": "data/results-snapshot/2026-12-08.json"
+      "snapshot_date": "2026-12-09",
+      "snapshot_path": "data/results-snapshot/2026-12-09.json"
     },
     "ligue-1": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 2,
+      "lag_days": 3,
       "football_data_count": 117,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -70,12 +70,12 @@
       "api_football_requests_remaining_after_league": 6,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-08",
-      "snapshot_path": "data/results-snapshot/2026-12-08.json"
+      "snapshot_date": "2026-12-09",
+      "snapshot_path": "data/results-snapshot/2026-12-09.json"
     },
     "serie-a": {
       "football_data_latest": "2026-12-07",
-      "lag_days": 1,
+      "lag_days": 2,
       "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
@@ -85,8 +85,8 @@
       "api_football_requests_remaining_after_league": 5,
       "api_football_error": null,
       "api_football_max_requests": 6,
-      "snapshot_date": "2026-12-08",
-      "snapshot_path": "data/results-snapshot/2026-12-08.json"
+      "snapshot_date": "2026-12-09",
+      "snapshot_path": "data/results-snapshot/2026-12-09.json"
     }
   },
   "stale_rows": [],
