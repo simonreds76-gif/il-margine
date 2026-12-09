@@ -12,7 +12,7 @@ on:
       books:
         description: Bookmakers to read (exact names, comma separated; must be the plan's chosen pair)
         type: string
-        default: 'Paddy Power,Sisal IT'
+        default: 'Paddy Power'
       max_requests:
         description: Most requests this run may spend
         type: string
@@ -64,7 +64,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
-          BOOKS: ${{ inputs.books || 'Paddy Power,Sisal IT' }}
+          BOOKS: ${{ inputs.books || 'Paddy Power' }}
           MAX_REQUESTS: ${{ inputs.max_requests || '50' }}
           RESERVE: ${{ inputs.reserve || '45' }}
           LEAGUES: ${{ inputs.leagues || 'epl serie-a la-liga bundesliga ligue-1' }}

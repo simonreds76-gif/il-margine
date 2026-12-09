@@ -21,6 +21,17 @@ LEAGUES = {"epl": ["england-premier-league"], "serie-a": ["italy-serie-a"],
            "bundesliga": ["germany-bundesliga"], "ligue-1": ["france-ligue-1"]}
 
 
+SETTLE = timedelta(hours=36)
+
+
+def parse(value):
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return moment if moment.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
 class Stop(Exception):
     """The run has to end now; the reason is the message."""
 
@@ -58,14 +69,14 @@ def write(path, value):
 def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, daily_budget=250):
     """The provider shows only its hourly allowance, so the day's total spent here is counted in a small ledger."""
     wanted = [name.strip() for name in books.split(",") if name.strip()]
-    report = {"requests": 0, "matches_saved": 0, "matches_listed": 0, "stopped": "finished", "allowance_left": None}
+    report = {"requests": 0, "matches_saved": 0, "matches_unavailable": 0, "matches_listed": 0, "stopped": "finished", "allowance_left": None}
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
     ledger_path = out / "_usage.json"
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
     day = now.strftime("%Y-%m-%d")
     spent_before = int(ledger["days"].get(day, 0))
 
-    def ask(path, **params):
+    def ask(path, missing_ok=False, **params):
         if report["requests"] >= max_requests:
             raise Stop("cap")
         if spent_before + report["requests"] >= daily_budget:
@@ -73,6 +84,9 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
         report["requests"] += 1
         status, body, remaining = get(path, **params)
         report["allowance_left"] = remaining
+        if status == 404 and missing_ok:
+            # The provider has no history for this one match; it must never block every match after it.
+            return None, remaining is not None and remaining <= reserve
         if status != 200:
             raise Stop(f"refused (HTTP {status})")
         return body, remaining is not None and remaining <= reserve
@@ -107,12 +121,19 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
                         missing = [name for name in wanted if name not in event["asked"]]
                         if not missing:
                             continue
-                        body, low = ask("/historical/odds", eventId=event["id"], bookmakers=",".join(missing))
-                        for name, markets in ((body or {}).get("bookmakers") or {}).items():
-                            event["books"][name] = markets
+                        played = parse(event.get("date"))
+                        if played and now - played < SETTLE:
+                            continue   # too recent: the provider may not have filed its history yet
+                        body, low = ask("/historical/odds", missing_ok=True, eventId=event["id"], bookmakers=",".join(missing))
+                        if body is None:
+                            event["unavailable"] = sorted(set(event.get("unavailable", [])) | set(missing))
+                            report["matches_unavailable"] += 1
+                        else:
+                            for name, markets in ((body or {}).get("bookmakers") or {}).items():
+                                event["books"][name] = markets
+                            report["matches_saved"] += 1
                         event["asked"] = event["asked"] + missing
                         changed += 1
-                        report["matches_saved"] += 1
                         if low:
                             raise Stop("allowance")
                 finally:
