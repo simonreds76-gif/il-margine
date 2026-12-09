@@ -274,6 +274,19 @@ jobs:
             python scripts/oddsdirect_scorer_prices.py --file "$RUNNER_TEMP/bet365-scorers.json" || echo "::warning::Bet365 scorer prices were not added this run."
           fi
 
+      # Bet365 anytime scorer prices during the day, from MoviOdds (golden scripts/moviodds_scorer_prices.py): board
+      # matches in the next 3 days, twice a day, then every 2 hours in the last 12 hours; at most 12 requests a run
+      # and 110 a day. Skipped on line-up-only slots. A newer price wins; a failure changes nothing.
+      - name: Refresh Bet365 scorer prices from MoviOdds
+        if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true') && !(inputs.lineups_only || github.event.schedule == '40 10-22 * * *' || endsWith(inputs.clock_slot, ':40:00+00:00'))"
+        continue-on-error: true
+        env:
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+        run: |
+          if [ -f scripts/moviodds_scorer_prices.py ]; then
+            python scripts/moviodds_scorer_prices.py || echo "::warning::MoviOdds Bet365 scorer prices were not refreshed this run."
+          fi
+
       - name: Load the site's saved player portrait indexes
         uses: actions/checkout@v5
         continue-on-error: true
