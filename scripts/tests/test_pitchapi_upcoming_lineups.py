@@ -144,5 +144,41 @@ class Reasons(unittest.TestCase):
         self.assertEqual(self.why(), [])
 
 
+class Reply:
+    def __init__(self, status, body=None):
+        self.status_code, self.body = status, body
+
+    def json(self):
+        return self.body
+
+
+class Session:
+    def __init__(self, status, body=None):
+        self.headers, self.status, self.body = {}, status, body
+
+    def get(self, url, params=None, timeout=None):
+        return Reply(self.status, self.body)
+
+
+class RefusedKey(unittest.TestCase):
+    """A dead key must be said out loud, not read as 'no team sheet yet' (5 to 9 Dec 2026 went unnoticed)."""
+
+    def test_a_refused_key_is_reported_as_a_warning(self):
+        for status in (401, 403):
+            call = F.default_get({"PITCHAPI_API_KEY": "k"}, session=Session(status, {"error": "UNAUTHORIZED"}))
+            self.assertIsNone(call("/leagues/x/matches"))
+            self.assertEqual(F.refusal_note(call), f"::warning::PitchAPI refused the key (HTTP {status}); team sheets not refreshed. Replace the key.")
+
+    def test_a_working_key_gives_no_warning(self):
+        call = F.default_get({"PITCHAPI_API_KEY": "k"}, session=Session(200, {"data": []}))
+        self.assertEqual(call("/leagues/x/matches"), [])
+        self.assertIsNone(F.refusal_note(call))
+
+    def test_a_missing_sheet_is_not_a_refused_key(self):
+        call = F.default_get({"PITCHAPI_API_KEY": "k"}, session=Session(404))
+        self.assertIsNone(call("/matches/m_1/lineups"))
+        self.assertIsNone(F.refusal_note(call))
+
+
 if __name__ == "__main__":
     unittest.main()

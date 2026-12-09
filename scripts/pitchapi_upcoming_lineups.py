@@ -27,19 +27,30 @@ KICKOFF_SLACK = dt.timedelta(minutes=5)
 WINDOW, REFRESH, LATE = dt.timedelta(hours=30), dt.timedelta(hours=3), dt.timedelta(minutes=100)
 
 
-def default_get():
-    key = next((os.environ[name] for name in KEY_NAMES if os.environ.get(name)), None)
+def default_get(environ=None, session=None):
+    environ = os.environ if environ is None else environ
+    key = next((environ[name] for name in KEY_NAMES if environ.get(name)), None)
     if not key:
         return None
-    import requests
-    http = requests.Session()
-    http.headers.update({"X-API-KEY": key, "Accept": "application/json", "User-Agent": "il-margine-lineups/1"})
+    if session is None:
+        import requests
+        session = requests.Session()
+    session.headers.update({"X-API-KEY": key, "Accept": "application/json", "User-Agent": "il-margine-lineups/1"})
 
     def get(path, **params):
-        reply = http.get(BASE + path, params=params or None, timeout=10)
+        reply = session.get(BASE + path, params=params or None, timeout=10)
+        if reply.status_code in (401, 403):
+            get.refused = reply.status_code      # a dead key, not a missing sheet: main() says so out loud
         body = reply.json() if reply.status_code == 200 else None
         return body.get("data") if isinstance(body, dict) else None
+    get.refused = None
     return get
+
+
+def refusal_note(get):
+    """A GitHub warning when PitchAPI refused the key this run, else None."""
+    status = getattr(get, "refused", None)
+    return f"::warning::PitchAPI refused the key (HTTP {status}); team sheets not refreshed. Replace the key." if status else None
 
 
 def _pid(player):
@@ -149,6 +160,8 @@ def main():
         print(f"{entry['league']}: {entry['home_team']} v {entry['away_team']}: home {entry['home']['type']}, away {entry['away']['type']}, "
               f"positions on {placed} of 22, club ids {'present' if entry['home']['team_id'] and entry['away']['team_id'] else 'MISSING'}")
     print(f"{len(entries)} of {len(fixtures)} upcoming fixtures have a PitchAPI team sheet")
+    if refusal_note(get):
+        print(refusal_note(get))
     if entries:
         path.write_text(json.dumps(dict(fetched_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), fixtures=entries), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0
