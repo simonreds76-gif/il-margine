@@ -114,8 +114,6 @@ class PriceHistory(unittest.TestCase):
             self.assertEqual(third["requests"], 3)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class MissingMatch(Provider):
@@ -170,3 +168,44 @@ class RecentMatchWaits(unittest.TestCase):
             provider.calls.clear()
             run(provider, folder, now=datetime(2026, 2, 11, 12, 0, tzinfo=timezone.utc))
             self.assertIn(22, [c[1].get("eventId") for c in provider.calls])
+
+
+class MissingListing(unittest.TestCase):
+    """A league name the provider does not know answers 404 to the match list."""
+
+    class Unknown(Provider):
+        def __init__(self, unknown, **kw):
+            super().__init__(**kw)
+            self.unknown = set(unknown)
+
+        def __call__(self, path, **params):
+            if path == "/historical/events" and params["league"] in self.unknown:
+                self.calls.append((path, dict(params)))
+                self.remaining -= 1
+                return 404, {"error": "not found"}, self.remaining
+            return super().__call__(path, **params)
+
+    def test_an_unknown_league_name_is_skipped_and_the_next_name_is_tried(self):
+        with tempfile.TemporaryDirectory() as folder:
+            provider = self.Unknown({"spain-la-liga"})
+            report = history.download(provider, Path(folder), ["la-liga"], "Paddy Power", start="2026-02", now=NOW,
+                                      max_requests=50, reserve=10)
+            self.assertEqual(report["stopped"], "finished")
+            self.assertEqual([c[1]["league"] for c in provider.calls if c[0] == "/historical/events"],
+                             ["spain-la-liga", "spain-laliga"])
+            self.assertEqual(report["matches_saved"], 1)
+
+    def test_a_league_with_no_list_never_blocks_the_other_leagues_and_is_tried_again_next_time(self):
+        with tempfile.TemporaryDirectory() as folder:
+            provider = self.Unknown({"england-premier-league"})
+            report = history.download(provider, Path(folder), ["epl", "serie-a"], "Paddy Power", start="2026-01", now=NOW,
+                                      max_requests=50, reserve=10)
+            self.assertEqual(report["stopped"], "finished")
+            self.assertEqual(report["listings_missing"], 2)
+            self.assertEqual(report["matches_saved"], 3)          # serie-a's three matches
+            with gzip.open(Path(folder) / "epl" / "2026-01.json.gz", "rt", encoding="utf-8") as handle:
+                self.assertFalse(json.load(handle).get("listed"))     # asked again on the next run
+
+
+if __name__ == "__main__":
+    unittest.main()
