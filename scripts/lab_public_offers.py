@@ -10,15 +10,15 @@ from soccer_data_feed import dt
 from statshub_daily_io import RemoteError, ToolUnavailable
 
 BOOKING_PREFIX="referee-bookings/v1"
+CAPTURE_PREFIX="model-capture/v1"   # written by scripts/statshub_model_capture.py
 OFFERS_PREFIX="fair-odds-lab/v1/market-captures"
 DAILY_CAP=300
 SPARE=20
 
 
-def available(report, delivery, day):
-    if not report or report.get("day")!=day or report.get("preview") is not False or report.get("providerStop"):return 0
-    if (not report.get("lookupRecovery",{}).get("done") or not report.get("foulFollowup")
-            or not report.get("foulsChecked") or (delivery or {}).get("state")!="sent"):return 0
+def available(report, day):
+    """The lab's share of StatsHub's 300 daily reads: what the morning model capture left, at most 80."""
+    if not report or report.get("day")!=day or report.get("done") is not True or report.get("providerStop"):return 0
     used=report.get("reads")
     return min(80,max(0,DAILY_CAP-SPARE-used)) if type(used) is int and used>=0 else 0
 
@@ -58,9 +58,8 @@ def player_prices(raw,club,panel,aliases):
 
 def get_offers(store, api, board, clubs, registry, panel, now):
     day=now.date().isoformat()
-    prefix=f"{BOOKING_PREFIX}/{day}"
-    report=store.get(prefix+"/report.json")
-    limit=available(report,store.get(prefix+"/delivery.json"),day)
+    report=store.get(f"{CAPTURE_PREFIX}/{day}/report.json")
+    limit=available(report,day)
     if not limit:return [],0,0
     known={(f["league"],dt(f["kickoffUtc"]),tuple(t["name"] for t in f["teams"])) for f in board["fixtures"]}
     lookup=defaultdict(set);valid_names={}

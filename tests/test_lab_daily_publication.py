@@ -46,15 +46,15 @@ class PublicationChecks(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "after publication time"):
                     run(folder, prices=True, now=started)
 
-    def test_booking_budget_is_reserved_until_final_recovery(self):
+    def test_lab_odds_get_what_the_morning_model_capture_left_of_statshubs_300(self):
         day="2026-12-04"
-        done=dict(day=day,preview=False,providerStop=None,lookupRecovery=dict(done=True),
-                  foulFollowup=True,foulsChecked=True,reads=273)
-        delivered=dict(state="sent")
-        self.assertEqual(available(done,delivered,day),7)
-        for change in [dict(reads=288),dict(reads=None),dict(lookupRecovery={}),dict(foulFollowup=False),
-                       dict(preview=True),dict(day="2026-12-03"),dict(providerStop="provider allowance reached")]:
-            self.assertEqual(available(dict(done,**change),delivered,day),0)
+        done=dict(day=day,reads=200,done=True,providerStop=None)
+        self.assertEqual(available(done,day),80)
+        self.assertEqual(available(dict(done,reads=273),day),7)
+        for change in [dict(reads=288),dict(reads=None),dict(done=False),dict(day="2026-12-03"),
+                       dict(providerStop="StatsHub refused (429)")]:
+            self.assertEqual(available(dict(done,**change),day),0)
+        self.assertEqual(available(None,day),0)
 
     def test_exact_club_player_line_book_and_alias_conflict(self):
         panel=dict(bookmakers={"Bet365":"bet365","Betfred":"betfred"},aliases={"Bet 365":"Bet365"})

@@ -1,4 +1,4 @@
-"""Recover the private booking digest from the independently hosted quarter-hour clock."""
+"""Re-run the morning StatsHub model capture from the independently hosted quarter-hour clock if it did not finish."""
 import argparse
 from datetime import datetime, time, timezone
 import json
@@ -14,13 +14,13 @@ WORKFLOW = "referee-booking-scan.yml"
 BUCKET = "statshub-daily-private"
 
 
-def read_object(day, name):
+def read_object(path):
     base = os.environ["SUPABASE_URL"].rstrip("/")
     host = urlsplit(base)
     if host.scheme != "https" or not (host.hostname or "").endswith(".supabase.co") or host.path:
         raise ValueError("Unexpected private storage origin")
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-    url = f"{base}/storage/v1/object/authenticated/{BUCKET}/referee-bookings/v1/{day}/{name}"
+    url = f"{base}/storage/v1/object/authenticated/{BUCKET}/{path}"
     request = Request(url, headers={"apikey": key, "Authorization": "Bearer " + key})
     try:
         with urlopen(request, timeout=12) as reply:
@@ -31,19 +31,6 @@ def read_object(day, name):
             if str(body.get("statusCode")) == "404" or body.get("error") in ("not_found", "NoSuchKey"):
                 return None
         raise RuntimeError(f"Private receipt check failed ({error.code})") from None
-
-
-def phase(now, receipt, recovery):
-    hour = now.astimezone(UK).time()
-    if not time(9, 5) <= hour < time(13):
-        return "outside"
-    if receipt is None:
-        return "first"
-    if receipt.get("state") != "sent":
-        return "unconfirmed"
-    if hour < time(9, 30) or (recovery or {}).get("lookupRecovery", {}).get("done"):
-        return "covered"
-    return "followup"
 
 
 def dispatch_state(runs, marker):
@@ -64,16 +51,12 @@ def check(now, dispatch=None):
     day = str(local.date())
     if not time(9, 5) <= local.time() < time(13):
         return "outside UK recovery window"
-    receipt = read_object(day, "delivery.json")
-    followup = None
-    if receipt and receipt.get("state") == "sent" and local.time() >= time(9, 30):
-        report = read_object(day, "report.json")
-        if not report or report.get("day") != day or report.get("preview") or type(report.get("screenVersion")) is not int:
-            raise RuntimeError("Delivered edition has no matching private screening report")
-        followup = read_object(day, f"booking-v{report['screenVersion']}-lookup-recovery.json")
-    stage = phase(now, receipt, followup)
-    if stage == "covered":
-        return "private delivery covered"
+    report = read_object(f"model-capture/v1/{day}/report.json")
+    if report and report.get("day") == day and report.get("done") is True:
+        return "model capture covered"
+    if local.time() < time(9, 30):
+        return "first run still due"            # the 09:00 and 09:25 scheduled runs come first
+    stage = "capture"
     repo = os.environ["GITHUB_REPOSITORY"]
     endpoint = f"repos/{repo}/actions/workflows/{WORKFLOW}"
     if json.loads(gh("api", endpoint))["state"] != "active":
@@ -85,8 +68,6 @@ def check(now, dispatch=None):
     state = dispatch_state(runs["workflow_runs"], marker)
     if state == "worker active":
         return state
-    if stage == "unconfirmed":
-        raise RuntimeError("An existing Telegram claim needs reconciliation; refusing a second send")
     if state == "retry limit":
         if time(12, 45) <= local.time():
             raise RuntimeError("Booking deadline missed after two recovery attempts")
