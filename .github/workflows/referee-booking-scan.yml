@@ -1,11 +1,16 @@
-name: Private daily referee booking watch
-run-name: ${{ inputs.clock_label || 'Private daily referee booking watch' }}
+name: Private morning StatsHub model capture
+run-name: ${{ inputs.clock_label || 'Private morning StatsHub model capture' }}
+# Replaces the old player fouls and bookings searches and their Telegram digest (9 Dec 2026). Each morning it saves,
+# privately, what our own prop models need from StatsHub: opening prices (best price and bookmaker) for shots, shots
+# on target, fouls, fouls won and tackles; every match's total cards line; and named referees. It uses at most 200 of
+# StatsHub's 300 daily reads and leaves 80 for the Fair Odds Lab odds capture (lab-prices below). Script:
+# scripts/statshub_model_capture.py. The hosted clock (scripts/referee_booking_clock.py) re-runs it if it did not finish.
 on:
   pull_request:
     paths:
       - '.github/workflows/referee-booking-scan.yml'
-      - 'scripts/referee_booking_scan.py'
-      - 'tests/test_referee_booking_scan.py'
+      - 'scripts/statshub_model_capture.py'
+      - 'tests/test_statshub_model_capture.py'
   schedule:
     - cron: '0,25 9 * * *'
       timezone: Europe/London
@@ -16,19 +21,9 @@ on:
         required: false
         type: string
       deliver_today:
-        description: Recover today's private digest using the existing delivery receipt
+        description: Also run the Fair Odds Lab odds capture after this run
         type: boolean
         default: false
-      edition:
-        description: Rehearsal date (YYYY-MM-DD), defaults to today in London
-        required: false
-        type: string
-  push:
-    branches: [codex/referee-booking-shortlist-20261127]
-    paths:
-      - '.github/workflows/referee-booking-scan.yml'
-      - 'scripts/referee_booking_scan.py'
-      - 'tests/test_referee_booking_scan.py'
 permissions:
   contents: read
 concurrency:
@@ -47,16 +42,14 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/referee_booking_scan.py
+            /scripts/statshub_model_capture.py
             /scripts/statshub_daily_io.py
-            /scripts/statshub_daily_contracts.py
-            /scripts/johnny_cards_calendar.py
-            /tests/test_referee_booking_scan.py
+            /tests/test_statshub_model_capture.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet requests cryptography
-      - run: python -m unittest discover -s tests -p test_referee_booking_scan.py
+      - run: python -m unittest discover -s tests -p test_statshub_model_capture.py
   lab-prices:
     needs: watch
     if: >-
@@ -84,40 +77,41 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /scripts/referee_booking_scan.py
+            /scripts/statshub_model_capture.py
             /scripts/statshub_daily_io.py
-            /scripts/statshub_daily_contracts.py
-            /scripts/johnny_cards_calendar.py
-            /tests/test_referee_booking_scan.py
+            /tests/test_statshub_model_capture.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet requests cryptography
-      - run: python -m unittest discover -s tests -p test_referee_booking_scan.py
-      - name: Screen upcoming senior fixtures and save the private report
+      - run: python -m unittest discover -s tests -p test_statshub_model_capture.py
+      - name: Open the private copy (model capture folder only)
+        uses: actions/checkout@v4
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/statshub-model-capture/
+      - name: Capture opening prices, cards lines and referees from StatsHub
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           STATSHUB_DAILY_AUTH: ${{ secrets.STATSHUB_DAILY_AUTH }}
-          LIVE_EDITION: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.deliver_today) }}
-          EVENT: ${{ github.event_name }}
-          EDITION: ${{ inputs.edition }}
+        run: python scripts/statshub_model_capture.py --out archive-copy/prices/statshub-model-capture
+      - name: Save the private copy
+        if: always()
+        working-directory: archive-copy
         shell: bash
         run: |
-          if [ "$LIVE_EDITION" = true ]; then
-            if [ -n "$EDITION" ]; then echo "Recovery uses the current UK date"; exit 1; fi
-            python scripts/referee_booking_scan.py scan
-          else
-            if [ "$EVENT" = push ]; then EDITION=$(TZ=Europe/London date -d tomorrow +%F); fi
-            args=(preview)
-            if [ -n "$EDITION" ]; then args+=(--day "$EDITION"); fi
-            python scripts/referee_booking_scan.py "${args[@]}"
-          fi
-      - name: Deliver one private Telegram digest
-        if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.deliver_today)
-        env:
-          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: python scripts/referee_booking_scan.py deliver
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/statshub-model-capture
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "StatsHub model capture $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::StatsHub model capture could not be saved to the private copy."
+          exit 1

@@ -1,0 +1,130 @@
+"""Morning StatsHub capture for our prop models: opening prices, cards lines and referees, inside the day's share."""
+import gzip
+import json
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import statshub_model_capture as C
+
+NOW = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)     # a Thursday
+
+
+class Api:
+    """Stands in for StatsHub: one EPL Saturday match with props on two pages, one Friday match with none yet."""
+
+    def __init__(self, props=None, referee=True, refuse=None):
+        self.calls, self.refuse, self.referee = [], refuse, referee
+        self.props = props if props is not None else {"fulham-v-brentford.0eqvpgz": 45, "x-v-y.1": 0}
+
+    def read(self, name, args):
+        self.calls.append((name, args))
+        if self.refuse and name == self.refuse:
+            error = RuntimeError("limited")
+            error.status_code = 429
+            raise error
+        if name == "getFixturesByDate":
+            if args["competitionId"] != C.LEAGUES["epl"]:
+                return {"fixturesSummary": ""}
+            return {"fixturesSummary": "Premier League (England) [competitionId premier-league-england.0z9xjh1]:\n"
+                                       "- Sat 15:00 Fulham v Brentford (id fulham-v-brentford.0eqvpgz)\n"
+                                       "- Fri 20:00 X v Y (id x-v-y.1) | lineups none\n"
+                                       "- Thu 08:00 Early v Gone (id early-v-gone.2)"}
+        if name == "getMatchOdds":
+            return {"markets": [{"matchId": m, "line": 4.5} for m in args["matchIds"]]}
+        if name == "getMatchDetails":
+            return {"data": {"referees": {"id": "r1", "name": "Ref One"} if self.referee else {}}}
+        if name == "getPropScreener":
+            total = self.props.get(args["games"][0], 0)
+            start = (args["page"] - 1) * args["pageSize"]
+            rows = [dict(playerId=f"p{i}", playerName=f"P{i}", statType="fouls", line=0.5, oddsType="over", bestOdds=1.5,
+                         bestBookmakerName="Bet365", matchup="text", matchId=args["games"][0])
+                    for i in range(start, min(total, start + args["pageSize"]))]
+            return {"data": rows, "pagination": {"totalPages": -(-total // args["pageSize"]), "totalCount": total}}
+        raise AssertionError(name)
+
+
+def names(api, tool):
+    return [a for n, a in api.calls if n == tool]
+
+
+class Capture(unittest.TestCase):
+    def test_a_new_match_is_saved_once_with_every_page_best_price_and_bookmaker(self):
+        api = Api()
+        files, state, receipt = C.capture(api, {}, NOW)
+        opener = files["openers/2026-12-12/epl-fulham-v-brentford.0eqvpgz.json.gz"]
+        self.assertEqual(len(opener["rows"]), 45)
+        self.assertEqual((opener["rows"][0]["bestOdds"], opener["rows"][0]["bestBookmakerName"]), (1.5, "Bet365"))
+        self.assertNotIn("matchup", opener["rows"][0])
+        self.assertEqual(names(api, "getPropScreener")[0]["statTypes"], ["shots", "shotsOnTarget", "fouls", "foulsWon", "tackles"])
+        self.assertEqual(receipt["openers"], 1)
+        again = Api()
+        C.capture(again, state, NOW + timedelta(hours=1))
+        self.assertNotIn("fulham-v-brentford.0eqvpgz", [a["games"][0] for a in names(again, "getPropScreener")])
+
+    def test_a_match_with_no_props_listed_yet_is_tried_again_next_run(self):
+        files, state, _ = C.capture(Api(), {}, NOW)
+        self.assertNotIn("x-v-y.1", state["opened"])
+        later = Api(props={"x-v-y.1": 3, "fulham-v-brentford.0eqvpgz": 45})
+        files, state, _ = C.capture(later, state, NOW + timedelta(days=1))
+        self.assertIn("openers/2026-12-11/epl-x-v-y.1.json.gz", files)
+
+    def test_started_matches_are_left_out_and_the_soonest_comes_first(self):
+        api = Api()
+        C.capture(api, {}, NOW)
+        self.assertEqual([a["games"][0] for a in names(api, "getPropScreener")][:1], ["x-v-y.1"])
+        self.assertNotIn("early-v-gone.2", json.dumps(api.calls))
+
+    def test_one_read_gives_every_matchs_cards_line(self):
+        api = Api()
+        files, _, receipt = C.capture(api, {}, NOW)
+        self.assertEqual(names(api, "getMatchOdds"), [{"matchIds": ["x-v-y.1", "fulham-v-brentford.0eqvpgz"]}])
+        self.assertIn("cards/2026-12-10-0900.json.gz", files)
+
+    def test_the_referee_is_read_once_inside_48_hours_and_only_saved_when_named(self):
+        api = Api(referee=False)
+        _, state, _ = C.capture(api, {}, NOW)
+        self.assertEqual([a["matchId"] for a in names(api, "getMatchDetails")], ["x-v-y.1"])   # Saturday is 54 hours away
+        self.assertEqual(state["referees"], {})
+        named = Api()
+        files, state, _ = C.capture(named, state, NOW + timedelta(hours=2))
+        self.assertEqual(state["referees"]["x-v-y.1"]["name"], "Ref One")
+        once = Api()
+        C.capture(once, state, NOW + timedelta(hours=3))
+        self.assertNotIn("x-v-y.1", [a["matchId"] for a in names(once, "getMatchDetails")])
+
+    def test_the_days_share_is_never_exceeded_and_starts_again_next_day(self):
+        state = {"day": {"date": "2026-12-10", "reads": C.CAPTURE_CAP - 3}}
+        api = Api()
+        _, state, receipt = C.capture(api, state, NOW)
+        self.assertEqual(len(api.calls), 3)
+        self.assertEqual((receipt["reads"], receipt["stopped"]), (C.CAPTURE_CAP, "daily share used"))
+        tomorrow = Api()
+        _, _, receipt = C.capture(tomorrow, state, NOW + timedelta(days=1))
+        self.assertGreater(len(tomorrow.calls), 3)
+
+    def test_a_refusal_stops_cleanly_keeps_what_was_read_and_tells_the_lab(self):
+        files, state, receipt = C.capture(Api(refuse="getPropScreener"), {}, NOW)
+        self.assertEqual(receipt["stopped"], "StatsHub refused (429)")
+        self.assertIn("state.json", files)
+        self.assertEqual(state["opened"], {})
+        self.assertEqual(C.report_for_lab(receipt)["providerStop"], "StatsHub refused (429)")
+        self.assertIsNone(C.report_for_lab(dict(receipt, stopped="finished"))["providerStop"])
+
+    def test_files_are_written_gzipped_and_state_as_plain_json(self):
+        files, _, _ = C.capture(Api(), {}, NOW)
+        with tempfile.TemporaryDirectory() as folder:
+            C.write(files, folder)
+            with gzip.open(Path(folder) / "openers/2026-12-12/epl-fulham-v-brentford.0eqvpgz.json.gz", "rt") as handle:
+                self.assertEqual(len(json.load(handle)["rows"]), 45)
+            self.assertIn("opened", json.loads((Path(folder) / "state.json").read_text()))
+
+    def test_the_share_leaves_the_lab_and_a_spare_inside_statshubs_300(self):
+        self.assertEqual(C.CAPTURE_CAP + C.LAB_SHARE + C.SPARE, 300)
+
+
+if __name__ == "__main__":
+    unittest.main()
