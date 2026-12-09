@@ -14,7 +14,7 @@ A price's time is MoviOdds' last poll of the market (group_status["45"].polled_a
 refused request changes nothing: the saved prices stay and the board falls back to them.
 
 Bet365 player prop prices come back in the same per-match reads (shots, shots on target, fouls, tackles, keeper
-saves and more). When MOVIODDS_PROP_SNAPSHOT_DIR is set, each read's player prop prices are also saved there, one
+saves and more), with Bet365's match markets (result, goals lines, shots lines, corners, cards). When MOVIODDS_PROP_SNAPSHOT_DIR is set, each read's player prop prices are also saved there, one
 small gzip file per read, for our own prop models and their closing-price checks. That folder is the private
 archive copy, never the public site. It costs no extra requests, and a snapshot that cannot be written never
 touches the scorer prices.
@@ -46,6 +46,13 @@ SLACK = timedelta(minutes=5)   # the hourly job does not start on the exact minu
 PROP_GROUPS = {"45": "Goalscorers", "50921": "Shots", "50538": "Shots On Target", "177727": "Headed Shots on Target",
                "177759": "Fouls Committed", "177868": "To Be Fouled", "50922": "Tackles", "177703": "Goalkeeper Saves",
                "177704": "Score or Assist", "177882": "Score or Assist", "50530": "Team Shots on Target"}
+# Bet365 match markets from the same reads, for the prop models' match context: result and handicap (who has the
+# ball), goals lines (team expected goals), match and team shots lines, corners; plus any cards or bookings market.
+MATCH_GROUPS = {"40": "Full Time Result", "981": "Goals Over/Under", "10202": "Alternative Total Goals",
+                "10127": "Team Total Goals", "10150": "Both Teams To Score", "938": "Asian Handicap",
+                "50138": "Alternative Asian Handicap", "50528": "Match Shots", "50527": "Match Shots on Target",
+                "50532": "Team Shots", "760": "Corners", "50441": "Total Corners"}
+CARD_WORDS = ("card", "booking")
 PROP_FIELDS = ["group_id", "side", "line", "team", "handicap", "label", "odds", "price_ts", "sel_id", "suspended"]
 OUR_LEAGUES = {"england-premier-league": "epl", "italy-serie-a": "serie-a", "spain-la-liga": "la-liga",
                "germany-bundesliga": "bundesliga", "france-ligue-1": "ligue-1"}
@@ -113,7 +120,9 @@ def prop_snapshot(data, league, fixture, now, expected_fixture=None):
     quotes, groups = [], {}
     for q in data.get("quotes") or []:
         gid = str(q.get("group_id")) if isinstance(q, dict) else ""
-        if gid not in PROP_GROUPS or (expected_fixture is not None and str(q.get("fixture_id")) != str(expected_fixture)):
+        name = str(q.get("group_name") or "") if isinstance(q, dict) else ""
+        wanted = gid in PROP_GROUPS or gid in MATCH_GROUPS or any(w in name.lower() for w in CARD_WORDS)
+        if not wanted or (expected_fixture is not None and str(q.get("fixture_id")) != str(expected_fixture)):
             continue
         odds = q.get("odds_dec")
         if isinstance(odds, bool) or not isinstance(odds, (int, float)) or not odds > 1:
@@ -122,7 +131,7 @@ def prop_snapshot(data, league, fixture, now, expected_fixture=None):
                        q.get("ts"), q.get("sel_id"), bool(q.get("suspended"))])
         if gid not in groups:
             polled = instant((status.get(gid) or {}).get("polled_at"))
-            groups[gid] = dict(name=q.get("group_name") or PROP_GROUPS[gid], polled_at=stamp(polled) if polled else None,
+            groups[gid] = dict(name=name or PROP_GROUPS.get(gid) or MATCH_GROUPS.get(gid, ""), polled_at=stamp(polled) if polled else None,
                                stale=bool((status.get(gid) or {}).get("stale")))
     return dict(schemaVersion=1, bookmaker="Bet365", source="moviodds", read_at=stamp(now), server_time=data.get("server_time"),
                 fixture_id=str(data.get("fixture")), league=league, match_date=str(fixture.get("match_date"))[:10],

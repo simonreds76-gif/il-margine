@@ -229,5 +229,23 @@ class PropSnapshotTests(Base):
         self.assertEqual(sorted(q["player_name"] for q in self.saved()), ["Bakery Jatta", "Moussa Sylla"])
 
 
+class MatchMarketTests(Base):
+    """Bet365's match markets ride in the same reads: kept for the prop models' match context, at no extra cost."""
+
+    def test_match_result_goals_shots_and_cards_markets_are_kept_too(self):
+        data = with_props()
+        data["group_status"].update({g: {"polled_at": "2026-12-09T14:35:48Z"} for g in ("40", "981", "50527", "99001", "10519")})
+        data["quotes"] += [prop("40", "Full Time Result", "Hamburg", "", 2.1, team=None, label="Hamburg"),
+                           prop("981", "Goals Over/Under", "Over", "2.5", 1.8, team=None, handicap="2.5"),
+                           prop("50527", "Match Shots on Target", "Over", "8.5", 1.9, team=None, handicap="8.5"),
+                           prop("99001", "Match Bookings", "Over", "40", 1.83, team=None),
+                           prop("10519", "First Match Corner", "Hamburg", "", 1.9, team=None)]
+        snap = M.prop_snapshot(data, "bundesliga", self.fixture, NOW, expected_fixture="204738380")
+        kept = {q[0] for q in snap["quotes"]}
+        self.assertTrue({"40", "981", "50527", "99001"} <= kept)
+        self.assertNotIn("10519", kept)
+        self.assertEqual(snap["groups"]["99001"]["name"], "Match Bookings")
+
+
 if __name__ == "__main__":
     unittest.main()
