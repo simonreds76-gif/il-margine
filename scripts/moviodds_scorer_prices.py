@@ -1,0 +1,201 @@
+"""Bet365 anytime-scorer prices for the Fair Odds Lab board, read from MoviOdds during the day.
+
+The overnight Bet365 capture (oddsdirect_scorer_prices.py) gives one Bet365 price per player each night. This
+collector refreshes those prices from MoviOdds' per-match Bet365 board (group 45 "Goalscorers", side "Anytime")
+and writes them into the same saved Bet365 file the board already reads, so the board needs no change.
+
+Budget (MoviOdds free plan: 5,000 requests a month, 30 a minute, shared with keeper saves, shots and corners):
+- only matches on the board in the next 3 days;
+- each match twice a day, then every 2 hours in the last 12 hours before kickoff;
+- one listing request only when a due match has no known MoviOdds ID yet;
+- at most RUN_CAP requests a run and DAILY_CAP a day.
+
+A price's time is MoviOdds' last poll of the market (group_status["45"].polled_at), not when we asked. A failed or
+refused request changes nothing: the saved prices stay and the board falls back to them.
+
+    python scripts/moviodds_scorer_prices.py      # needs MOVIODDS_API_KEY; without it, does nothing
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fair_odds_board as BOARD
+import oddsdirect_scorer_prices as OVERNIGHT
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = "moviodds_bet365"
+BOARD_QUOTES = OVERNIGHT.QUOTES_FILE
+STATE_FILE = "data/goalscorer/moviodds-scorer-state.json"
+GROUP, SIDE = "45", "Anytime"
+DAILY_CAP, RUN_CAP = 110, 12
+WINDOW = timedelta(days=3)
+FAR_EVERY, NEAR_EVERY, NEAR = timedelta(hours=12), timedelta(hours=2), timedelta(hours=12)
+SLACK = timedelta(minutes=5)   # the hourly job does not start on the exact minute
+OUR_LEAGUES = {"england-premier-league": "epl", "italy-serie-a": "serie-a", "spain-la-liga": "la-liga",
+               "germany-bundesliga": "bundesliga", "france-ligue-1": "ligue-1"}
+
+
+def instant(value):
+    """UTC time from MoviOdds' stamps, which can carry nanoseconds."""
+    text = str(value or "").replace("Z", "+00:00")
+    if "." in text:
+        head, tail = text.split(".", 1)
+        n = len(tail) - len(tail.lstrip("0123456789"))
+        text = head + "." + tail[:min(n, 6)] + tail[n:]
+    return BOARD.instant(text)
+
+
+def stamp(moment):
+    return moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def due(kickoff, last, now):
+    """Is a fresh read of this match due now?"""
+    if not kickoff or kickoff <= now or kickoff - now > WINDOW:
+        return False
+    every = NEAR_EVERY if kickoff - now <= NEAR else FAR_EVERY
+    return last is None or now - last >= every - SLACK
+
+
+def anytime_rows(data, match, fixture, now, expected_fixture=None):
+    """Board quote rows from one MoviOdds per-match response; [] when anything about the response is off."""
+    if not isinstance(data, dict) or data.get("site") != "com":
+        return []
+    if expected_fixture is not None and str(data.get("fixture")) != str(expected_fixture):
+        return []
+    polled = instant(((data.get("group_status") or {}).get(GROUP) or {}).get("polled_at"))
+    kickoff = BOARD.instant(fixture.get("kickoff_utc"))
+    if not polled or not kickoff or polled > now + timedelta(minutes=1) or polled >= kickoff:
+        return []
+    club = {"home": fixture.get("home_team") or "", "away": fixture.get("away_team") or ""}
+    rows = []
+    for q in data.get("quotes") or []:
+        if not isinstance(q, dict) or str(q.get("group_id")) != GROUP or q.get("side") != SIDE or q.get("suspended"):
+            continue
+        if expected_fixture is not None and str(q.get("fixture_id")) != str(expected_fixture):
+            continue
+        name, odds = str(q.get("line") or "").strip(), q.get("odds_dec")
+        if not name or isinstance(odds, bool) or not isinstance(odds, (int, float)) or not odds > 1:
+            continue
+        team = q.get("n2")
+        side = ("home" if OVERNIGHT.same_club(club["home"], team) or OVERNIGHT.same_club(match.get("home"), team) else
+                "away" if OVERNIGHT.same_club(club["away"], team) or OVERNIGHT.same_club(match.get("away"), team) else "")
+        rows.append(dict(match_date=str(fixture.get("match_date"))[:10], home_team=club["home"], away_team=club["away"],
+                         player_team=club.get(side, ""), player_name=name, canonical_player_name="", bookmaker="Bet365",
+                         odds_decimal=float(odds), captured_at=stamp(polled), kickoff_at=fixture.get("kickoff_utc") or "",
+                         source=SOURCE, market="anytime_goalscorer"))
+    return rows
+
+
+def merge(rows, root, now):
+    """Keep one latest Bet365 price per player; never replace a newer price with an older one."""
+    target = root / BOARD_QUOTES
+    key = lambda q: tuple(BOARD.norm(q.get(k)) for k in ("bookmaker", "match_date", "home_team", "away_team", "player_team", "player_name"))
+    oldest = (now - timedelta(days=1)).date().isoformat()
+    saved = {key(q): q for q in BOARD.read_json(target, {}).get("quotes", []) if isinstance(q, dict) and str(q.get("match_date") or "") >= oldest}
+    for row in rows:
+        old = BOARD.instant((saved.get(key(row)) or {}).get("captured_at"))
+        if not old or BOARD.instant(row["captured_at"]) >= old:
+            saved[key(row)] = row
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(dict(schemaVersion=1, quotes=[saved[k] for k in sorted(saved)]), ensure_ascii=False,
+                                 separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def board_matches(root, now):
+    """(league, line-up fixture, our key) for every board match kicking off in the next 3 days."""
+    found = []
+    for league in OUR_LEAGUES.values():
+        for f in OVERNIGHT.lineup_fixtures(root, league):
+            kickoff = BOARD.instant(f.get("kickoff_utc"))
+            if kickoff and now < kickoff <= now + WINDOW:
+                found.append((league, f, "|".join([league, str(f.get("match_date"))[:10], f.get("home_team") or "", f.get("away_team") or ""])))
+    return sorted(found, key=lambda item: item[1].get("kickoff_utc") or "")
+
+
+def live_fetch(path, params):
+    from moviodds_prices import download_response
+    return download_response("https://moviodds.com" + path, params, allow_main=path == "/odds")
+
+
+def collect(root=ROOT, now=None, fetch=None, key_present=None):
+    now = now or datetime.now(timezone.utc)
+    fetch = fetch or live_fetch
+    key_present = bool(os.environ.get("MOVIODDS_API_KEY")) if key_present is None else key_present
+    receipt = dict(source=SOURCE, requests=0, matches_read=0, prices=0, left_out={})
+    if not key_present:
+        return dict(receipt, status="NO_KEY")
+    state_path = root / STATE_FILE
+    state = BOARD.read_json(state_path, {}) or {}
+    matches = state.setdefault("matches", {})
+    day = state.setdefault("day", {})
+    if day.get("date") != now.date().isoformat():
+        day.update(date=now.date().isoformat(), requests=0)
+    board = board_matches(root, now)
+    for k in [k for k in matches if k not in {b[2] for b in board}]:
+        del matches[k]                       # finished or no longer on the board
+    pending = [b for b in board if due(BOARD.instant(b[1].get("kickoff_utc")), instant((matches.get(b[2]) or {}).get("last_request")), now)]
+    if not pending:
+        return dict(receipt, status="NOTHING_DUE")
+    budget = min(RUN_CAP, DAILY_CAP - int(day.get("requests") or 0))
+    if budget <= 0:
+        return dict(receipt, status="DAILY_CAP_REACHED")
+    rows, status = [], "OK"
+
+    def spend():
+        nonlocal budget
+        budget -= 1
+        receipt["requests"] += 1
+        day["requests"] = int(day.get("requests") or 0) + 1
+
+    try:
+        if any(not (matches.get(b[2]) or {}).get("id") for b in pending):
+            spend()
+            listing = fetch("/odds", {"sport": "soccer", "site": "com"})
+            from moviodds_prices import LEAGUES
+            for m in (listing or {}).get("matches") or []:
+                league = OUR_LEAGUES.get(LEAGUES.get(m.get("league"))) if isinstance(m, dict) else None
+                if not league or m.get("in_play") is not False:
+                    continue
+                ours = [b for b in board if b[0] == league]
+                f = OVERNIGHT.find_fixture(dict(kickoff=m.get("kickoff_utc"), home=m.get("home"), away=m.get("away")), [b[1] for b in ours])
+                for b in ours:
+                    if b[1] is f:
+                        matches.setdefault(b[2], {}).update(id=str(m.get("id")), home=m.get("home"), away=m.get("away"))
+        for league, f, k in pending:
+            entry = matches.get(k) or {}
+            if not entry.get("id"):
+                receipt["left_out"]["not_found_on_moviodds"] = receipt["left_out"].get("not_found_on_moviodds", 0) + 1
+                continue
+            if budget <= 0:
+                receipt["left_out"]["over_budget"] = receipt["left_out"].get("over_budget", 0) + 1
+                continue
+            spend()
+            data = fetch("/quotes", {"fi": entry["id"], "site": "com"})
+            entry["last_request"] = stamp(now)
+            found = anytime_rows(data, dict(home=entry.get("home"), away=entry.get("away")), f, now, expected_fixture=entry["id"])
+            receipt["matches_read"] += 1
+            if not found:
+                receipt["left_out"]["no_usable_scorer_prices"] = receipt["left_out"].get("no_usable_scorer_prices", 0) + 1
+            rows += found
+    except Exception as error:   # a refused or failed request must never touch the saved prices
+        status = "ERROR"
+        receipt["error"] = getattr(error, "reason", type(error).__name__)
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(state, sort_keys=True, indent=1) + "\n", encoding="utf-8")
+    if rows:
+        merge(rows, root, now)
+    return dict(receipt, prices=len(rows), status=status)
+
+
+def main():
+    print("Bet365 scorer prices (MoviOdds): " + json.dumps(collect(), sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
