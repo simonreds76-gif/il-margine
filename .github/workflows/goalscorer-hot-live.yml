@@ -277,15 +277,55 @@ jobs:
       # Bet365 anytime scorer prices during the day, from MoviOdds (golden scripts/moviodds_scorer_prices.py): board
       # matches in the next 3 days, twice a day, then every 2 hours in the last 12 hours; at most 12 requests a run
       # and 110 a day. Skipped on line-up-only slots. A newer price wins; a failure changes nothing.
+      # The same reads also carry Bet365's player props (shots, shots on target, fouls, tackles, keeper saves...):
+      # they are written outside the workspace, so they can never be committed to this public repo.
       - name: Refresh Bet365 scorer prices from MoviOdds
+        id: moviodds
         if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true') && !(inputs.lineups_only || github.event.schedule == '40 10-22 * * *' || endsWith(inputs.clock_slot, ':40:00+00:00'))"
         continue-on-error: true
         env:
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+          MOVIODDS_PROP_SNAPSHOT_DIR: ${{ runner.temp }}/bet365-props
         run: |
           if [ -f scripts/moviodds_scorer_prices.py ]; then
             python scripts/moviodds_scorer_prices.py || echo "::warning::MoviOdds Bet365 scorer prices were not refreshed this run."
           fi
+          count=$(find "$MOVIODDS_PROP_SNAPSHOT_DIR" -name '*.json.gz' 2>/dev/null | wc -l)
+          echo "prop_files=$count" >> "$GITHUB_OUTPUT"
+
+      # Bet365 player prop prices go only to the private copy (prices/moviodds-bet365-props/<day>/), for our own prop
+      # models and closing-price checks. Only that folder is checked out, and it is removed afterwards.
+      - name: Open the private copy for Bet365 player prop prices
+        if: steps.moviodds.outputs.prop_files != '' && steps.moviodds.outputs.prop_files != '0'
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .bet365-props-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/moviodds-bet365-props/
+      - name: Save Bet365 player prop prices privately
+        if: steps.moviodds.outputs.prop_files != '' && steps.moviodds.outputs.prop_files != '0'
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .bet365-props-archive' EXIT
+          [ -d .bet365-props-archive/.git ] || { echo "::warning::Private copy not opened; Bet365 prop prices not saved."; exit 0; }
+          mkdir -p .bet365-props-archive/prices/moviodds-bet365-props
+          cp -r "$RUNNER_TEMP/bet365-props/." .bet365-props-archive/prices/moviodds-bet365-props/
+          cd .bet365-props-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/moviodds-bet365-props
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Bet365 prop prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then echo "Saved ${{ steps.moviodds.outputs.prop_files }} Bet365 prop reads."; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::warning::Bet365 prop prices could not be pushed to the private copy this run."
 
       - name: Load the site's saved player portrait indexes
         uses: actions/checkout@v5
