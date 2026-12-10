@@ -28,7 +28,7 @@ on:
       leagues:
         description: Leagues to read (space separated)
         type: string
-        default: 'epl serie-a la-liga bundesliga ligue-1'
+        default: 'bundesliga ligue-1 epl serie-a la-liga'
 permissions:
   contents: read
 concurrency:
@@ -67,7 +67,7 @@ jobs:
           BOOKS: ${{ inputs.books || 'Paddy Power,Ladbrokes' }}
           MAX_REQUESTS: ${{ inputs.max_requests || '50' }}
           RESERVE: ${{ inputs.reserve || '45' }}
-          LEAGUES: ${{ inputs.leagues || 'epl serie-a la-liga bundesliga ligue-1' }}
+          LEAGUES: ${{ inputs.leagues || 'bundesliga ligue-1 epl serie-a la-liga' }}
           DAILY_BUDGET: ${{ inputs.daily_budget || '250' }}
         run: |
           read -r -a leagues <<< "$LEAGUES"
