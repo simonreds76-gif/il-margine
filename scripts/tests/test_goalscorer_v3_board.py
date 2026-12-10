@@ -68,6 +68,26 @@ class Names(unittest.TestCase):
     def test_two_possible_players_means_no_match(self):
         self.assertIsNone(B.find_player("Silva", {"p1": "Bernardo Silva", "p2": "David Silva"}))
 
+    def test_a_longer_form_of_the_name_finds_the_player_in_his_own_club(self):
+        # The line-up file writes "Cristian Cásseres Jr." and "Enzo Tchato Mbiayi"; the match data has the short form.
+        self.assertEqual(B.find_player("Cristian Cásseres Jr.", {"p1": "Cristian Cásseres", "p2": "Yann Gboho"}, own_club=True), "p1")
+        self.assertEqual(B.find_player("Enzo Tchato", {"p1": "Enzo Tchato Mbiayi", "p2": "Wisdom Amey"}, own_club=True), "p1")
+
+    def test_a_longer_form_is_not_trusted_outside_his_own_club(self):
+        self.assertIsNone(B.find_player("Cristian Cásseres Jr.", {"p1": "Cristian Cásseres", "p2": "Yann Gboho"}))
+
+    def test_a_longer_form_that_fits_two_club_mates_means_no_match(self):
+        self.assertIsNone(B.find_player("Enzo Tchato Mbiayi", {"p1": "Enzo Tchato", "p2": "Enzo Tchato Mbiayi Junior"}, own_club=True))
+
+    def test_a_single_name_is_never_stretched_to_a_longer_one(self):
+        self.assertIsNone(B.find_player("Rodrigo", {"p1": "Rodrigo Mora", "p2": "Pedro Porro"}, own_club=True))
+
+    def test_a_starter_listed_under_a_longer_name_keeps_his_history(self):
+        names = [f"H Player{i}" for i in range(10)] + ["H Player10 Jr."]
+        rows, _ = price(fixture(home_names=names))
+        row = next(r for r in rows if r["player_name"] == "H Player10 Jr.")
+        self.assertEqual((row["rate_basis"], row["source_player_id"], row["limited_data"]), ("player_history", "H10", False))
+
 
 class Forecasts(unittest.TestCase):
     def test_every_outfield_starter_is_priced_and_goalkeepers_are_not(self):
