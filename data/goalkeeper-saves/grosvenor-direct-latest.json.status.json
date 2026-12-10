@@ -1,15 +1,37 @@
 {
-  "captured_at": "2026-12-10T19:54:09+00:00",
+  "captured_at": "2026-12-10T21:54:12+00:00",
   "bookmaker": "Grosvenor",
-  "requests": 6,
-  "matched": 3,
-  "rows": 183,
-  "errors": [],
-  "missing": [],
+  "requests": 4,
+  "matched": 0,
+  "rows": 0,
+  "errors": [
+    "catalog:france-ligue-1:HTTPError",
+    "catalog:germany-bundesliga:HTTPError",
+    "catalog:italy-serie-a:HTTPError",
+    "catalog:spain-la-liga:HTTPError"
+  ],
+  "missing": [
+    {
+      "id": "72478772",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72513374",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72036348",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "71945486",
+      "reason": "no_exact_fixture"
+    }
+  ],
   "deferred": [],
   "headed_goal_research": {
     "price_or_status_changes": 0,
-    "current_quotes": 12,
+    "current_quotes": 0,
     "mapped_quotes": 0,
     "rules": "unverified",
     "paper_selections": 0

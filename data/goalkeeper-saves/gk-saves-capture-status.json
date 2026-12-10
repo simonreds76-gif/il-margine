@@ -8,10 +8,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 2,
+      "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 5
+      "status": "NO_SAVE_MARKETS",
+      "unnamed_or_team_lines": 0
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -20,7 +20,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 3,
+      "events_with_any_market": 4,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -56,36 +56,63 @@
     }
   },
   "capture_errors": [
+    "catalog:france-ligue-1:HTTPError",
+    "catalog:germany-bundesliga:HTTPError",
+    "catalog:italy-serie-a:HTTPError",
+    "catalog:spain-la-liga:HTTPError",
     "MOVIODDS_MAIN_LINES_ONLY"
   ],
   "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "deferred": [],
-    "errors": [],
+    "errors": [
+      "catalog:france-ligue-1:HTTPError",
+      "catalog:germany-bundesliga:HTTPError",
+      "catalog:italy-serie-a:HTTPError",
+      "catalog:spain-la-liga:HTTPError"
+    ],
     "headed_goal_research": {
-      "current_quotes": 12,
+      "current_quotes": 0,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 3,
-    "missing": [],
-    "requests": 6,
-    "rows": 183
+    "matched": 0,
+    "missing": [
+      {
+        "id": "72478772",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513374",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72036348",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "71945486",
+        "reason": "no_exact_fixture"
+      }
+    ],
+    "requests": 4,
+    "rows": 0
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945486": "2026-12-10T19:54:09Z",
-    "72036348": "2026-12-10T19:54:09Z",
-    "72513374": "2026-12-10T19:54:09Z"
+    "71945486": "2026-12-10T21:54:12Z",
+    "72036348": "2026-12-10T21:54:12Z",
+    "72478772": "2026-12-10T21:54:12Z",
+    "72513374": "2026-12-10T21:54:12Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 3,
-  "events_supported": 3,
-  "events_with_lines": 2,
-  "generated_at": "2026-12-10T19:54:09Z",
+  "events_selected": 4,
+  "events_supported": 4,
+  "events_with_lines": 0,
+  "generated_at": "2026-12-10T21:54:12Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -95,28 +122,27 @@
   "league_coverage": {
     "bundesliga": {
       "selected": 1,
-      "with_prices": 1
+      "with_prices": 0
     },
     "epl": {
       "selected": 0,
       "with_prices": 0
     },
     "la-liga": {
-      "selected": 0,
+      "selected": 1,
       "with_prices": 0
     },
     "ligue-1": {
       "selected": 1,
-      "with_prices": 1
+      "with_prices": 0
     },
     "serie-a": {
       "selected": 1,
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 197,
+  "market_inventory_rows_added": 232,
   "market_names_observed": [
-    "Anytime Assist",
     "Anytime Goalscorer",
     "Bookings Totals",
     "Bookings Totals Away",
@@ -136,8 +162,6 @@
     "European Handicap",
     "First Goalscorer",
     "First Team To Score",
-    "Goalkeeper Saves Away",
-    "Goalkeeper Saves Home",
     "Half Time / Full Time",
     "ML",
     "ML 2H",
@@ -147,6 +171,7 @@
     "Player Offsides",
     "Player Shots",
     "Player Shots on Target",
+    "Player Tackles",
     "Player To Assist",
     "Player To Be Fouled",
     "Player To Score or Assist",
@@ -171,7 +196,7 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-10T19:54:11.999660+00:00",
+    "received_at": "2026-12-10T21:54:13.625844+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -181,9 +206,16 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 5,
-  "rows_observed": 5,
+  "rows_added": 0,
+  "rows_observed": 0,
   "selected_events": [
+    {
+      "away": "Sevilla FC",
+      "competition": "Spain - LaLiga",
+      "home": "Elche CF",
+      "id": 72478772,
+      "kickoff_at": "2026-12-11T20:00:00Z"
+    },
     {
       "away": "Schalke 04",
       "competition": "Germany - Bundesliga",
@@ -207,5 +239,5 @@
     }
   ],
   "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 2
+  "three_way_events": 0
 }
