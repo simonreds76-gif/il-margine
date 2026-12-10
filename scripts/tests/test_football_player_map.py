@@ -198,7 +198,7 @@ class PlayerMap(unittest.TestCase):
         self.assertEqual(self.snapshot(), before)
 
     def test_review_resolution_is_durable_idempotent_and_excludes_only_resolved_items(self):
-        self.lineup(3, "2026-02-10", [None], team=88)
+        self.lineup(3, "2026-02-10", [None, 806], team=88)
         self.build()
         review = self.read("review")
         review["legacy"] = {"kind": "external"}
@@ -236,6 +236,43 @@ class PlayerMap(unittest.TestCase):
         repeat, updates = players.read_evidence(folder, feb | {("2026-01-09", 101, "IMC-00001", "squad list")})
         self.assertEqual(sorted(sightings[101]), sorted(repeat[101]))
         self.assertEqual(updates, {})
+
+    def test_malformed_pointer_preserves_cached_sheet_and_unverifiable_migration_publishes_nothing(self):
+        self.lineup(5, "2026-03-03", [901])
+        self.build()
+        previous = self.read("players")
+        self.put("match-evidence-v1/fixtures/5/current.json", {})
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(self.build()["held_fixtures"], 1)
+        self.assertEqual(previous, self.read("players"))
+        (self.root / "identity/verified-lineups.json.gz").unlink()
+        before = self.snapshot()
+        with contextlib.redirect_stderr(io.StringIO()) as log, self.assertRaises(ValueError):
+            self.build()
+        self.assertIn("malformed", log.getvalue())
+        self.assertEqual(before, self.snapshot())
+
+    def test_corrected_private_identifiers_close_only_their_open_review_items(self):
+        self.lineup(11, "2026-02-10", [None, 901], team=88)
+        self.assertEqual(self.build()["review_items"], 2)
+        self.lineup(11, "2026-02-10", [902, 901], team=88)
+        self.assertEqual(self.build()["review_items"], 1)
+        clubs = self.read("clubs")
+        clubs["IMC-00004"] = {"id": "IMC-00004", "ids": {"feed": 88}, "national": False}
+        self.put("identity/clubs.json", clubs)
+        self.assertEqual(self.build()["review_items"], 0)
+        self.assertEqual({r["status"] for r in self.read("review").values()}, {"resolved"})
+
+    def test_compaction_cannot_silently_confirm_a_midmonth_club_conflict(self):
+        self.squad(10, "2026-01-01", 101)
+        self.build()
+        self.squad(10, "2026-01-15", 101)
+        self.build()
+        self.squad(10, "2026-01-31", 101)
+        self.lineup(12, "2026-01-16", [101])
+        self.build()
+        self.assertTrue(any(r["kind"] == "club-conflict" for r in self.read("review").values()))
+        self.assertTrue(all(spell["status"] == "review" for spell in self.read("players")["IMP-000001"]["clubs"]))
 
     def test_corrected_confirmed_sheet_keeps_the_native_id_and_closes_superseded_evidence_for_review(self):
         self.lineup(1, "2026-02-10", [700])
