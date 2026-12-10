@@ -1,6 +1,5 @@
 import "server-only";
-import penaltyPortraits from "../../data/goalscorer/penalty-player-portraits.json";
-import { foldNameText } from "@/lib/player-name-matching";
+import clubBadges from "../data/club-badges.json";
 import { correctFootballClubNames } from "@/lib/football-club-names";
 import { localFootballPortrait } from "./local-football-portrait";
 
@@ -208,7 +207,6 @@ export const CLUB_LEAGUES: ClubLeagueConfig[] = [
   },
 ];
 
-const EMPTY_LOGO_MANIFEST: LogoManifest = { leagues: {} };
 
 function repairMojibake(value: string): string {
   if (!value) return value;
@@ -329,10 +327,6 @@ async function readJson<T>(relativePath: KnownProjectFile): Promise<T> {
   return JSON.parse(raw) as T;
 }
 
-async function readLogoManifest(): Promise<LogoManifest> {
-  return readJson<LogoManifest>("data/goalscorer/team-logo-map.json").catch(() => EMPTY_LOGO_MANIFEST);
-}
-
 function asTeamRow(value: PenaltyTeamRow | PenaltyFileMeta | undefined): PenaltyTeamRow {
   return value && typeof value === "object" ? (value as PenaltyTeamRow) : {};
 }
@@ -434,6 +428,7 @@ function mapTeam(
     if (!isVerifiedTaker(candidate)) break;
     verifiedNames.push(candidate);
   }
+  const logoPath = findLogoPath(league.key, teamName, manifest);
   const hierarchyDepth = verifiedNames.length as 0 | 1 | 2 | 3;
 
   return {
@@ -450,16 +445,7 @@ function mapTeam(
     secondary: verifiedNames[1] ?? "",
     tertiary: verifiedNames[2] ?? "",
     verifiedNames,
-    portraitUrls: verifiedNames.map(name => {
-      const local = localFootballPortrait(name, [team]);
-      if (local) return local.src;
-      const key = foldNameText(name).toLowerCase().replace(/[^a-z0-9]/g, "");
-      const clubKey = foldNameText(team).toLowerCase().replace(/[^a-z0-9]/g, "");
-      const portraits = penaltyPortraits as Record<string, string>;
-      const id = portraits[`${league.key}|${clubKey}|${key}`] || portraits[key];
-      return id ? `https://images.fotmob.com/image_resources/playerimages/${id}.png`
-        : isArchived ? null : `/api/penalty-portrait/${league.key}/${slug}/${key}`;
-    }),
+    portraitUrls: verifiedNames.map(name => localFootballPortrait(name, [team])?.src ?? (logoPath || null)),
     hierarchyDepth,
     hierarchyStatus: isArchived ? "confirmed" : entry.hierarchy_status ?? (entry.primary ? "probable" : "unknown"),
     primaryConfidence: entry.confidence?.primary ?? (entry.primary ? "medium" : "low"),
@@ -481,7 +467,7 @@ function mapTeam(
     evidenceUpdates,
     seasonLabel: isArchived ? CLUB_PENALTY_PREVIOUS_SEASON : CLUB_PENALTY_SEASON,
     seasonStatus: isArchived ? "archived" : clubPenaltySeason.status,
-    logoPath: findLogoPath(league.key, teamName, manifest),
+    logoPath,
     initials: buildInitials(team),
     relativeUrl,
     absoluteUrl: `${BASE_URL}${relativeUrl}`,
@@ -495,7 +481,7 @@ export function getClubPenaltySeason(): ClubPenaltySeason {
 // React cache deduplicates metadata/page reads within a render only. A later
 // request still reads current files, preserving local edits and invalidation.
 export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> => {
-  const [logoManifest, overrides] = await Promise.all([readLogoManifest(), readPenaltyOverrides()]);
+  const overrides = await readPenaltyOverrides();
   return Promise.all(
     CLUB_LEAGUES.map(async (league) => {
       const [penaltyFile, archiveFile] = await Promise.all([
@@ -522,12 +508,12 @@ export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> 
       const phase = startDate && Date.now() >= Date.parse(`${startDate}T00:00:00Z`) ? "live" : "preseason";
       const teams = Object.entries(penaltyFile)
         .filter(([teamName]) => !teamName.startsWith("_"))
-        .map(([teamName, entry]) => mapTeam(league, teamName, entry, logoManifest, { leagueCheckedAt: boardCheckedAt }))
+        .map(([teamName, entry]) => mapTeam(league, teamName, entry, clubBadges, { leagueCheckedAt: boardCheckedAt }))
         .sort((left, right) => left.team.localeCompare(right.team, "en"));
       const archivedNames = new Set((meta.relegated ?? []).map((row) => cleanClubPenaltyText(row.team)));
       const archivedTeams = Object.entries(archiveFile)
         .filter(([teamName]) => archivedNames.has(cleanClubPenaltyText(teamName)))
-        .map(([teamName, entry]) => mapTeam(league, teamName, entry, logoManifest, { archived: true }))
+        .map(([teamName, entry]) => mapTeam(league, teamName, entry, clubBadges, { archived: true }))
         .sort((left, right) => left.team.localeCompare(right.team, "en"));
       return {
         ...league,

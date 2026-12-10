@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BRANCH = 'codex/fair-odds-daily-pitch-20260908'
 TEAM = 'team_UgA9caW5xCBxDyssrOuTQz7S'
 PROJECT = 'prj_OnvAAAzkpLa5N9uZI3Iy2mwEj6IL'
-DATA = 'src/data/penalty-news.json'
+DATA = 'data/penalty-news/articles.json'
 CHECKPOINT = 'data/penalty-news/capture-state.json'
 PUBLICATION_PREFIX = 'codex/penalty-news-publish-'
 

@@ -1,7 +1,6 @@
 import { getClubPenaltyTeam } from "@/lib/club-penalty-takers";
 import { foldNameText } from "@/lib/player-name-matching";
 import { localFootballPortrait } from "@/lib/local-football-portrait";
-import { resolveClubPlayerPortrait } from "@/lib/tip-portrait-resolver";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
@@ -14,10 +13,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ lea
   try {
     const team = await getClubPenaltyTeam(league, club);
     const name = team && !team.isArchived ? team.verifiedNames.find((name) => foldNameText(name).toLowerCase().replace(/[^a-z0-9]/g, "") === player) : null;
-    // Only published, current takers can trigger a cached squad lookup.
     const local = name && team ? localFootballPortrait(name, [team.team]) : null;
-    const portrait = !local && name && team ? await resolveClubPlayerPortrait(team.team, league, name) : null;
-    const location = local?.src ?? (portrait ? `https://images.fotmob.com/image_resources/playerimages/${portrait.id}.png` : null);
+    const location = local?.src ?? (name && team?.logoPath.startsWith("/team-logos/") ? team.logoPath : null);
     if (location) return new Response(null, { status: 307, headers: {
       Location: location,
       "Cache-Control": "public, max-age=300, s-maxage=21600",

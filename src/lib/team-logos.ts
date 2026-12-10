@@ -1,13 +1,11 @@
-import teamLogoManifest from "../../data/goalscorer/team-logo-map.json";
-import europeanLogos from "../../data/team-logos/europe.json";
+import teamLogoManifest from "../data/club-badges.json";
+import europeanLogos from "../data/european-club-badges.json";
 import squadCrests from "../data/football-squad-crests.json";
 import { foldNameText } from "./player-name-matching";
 import { correctFootballClubNames } from "./football-club-names";
 
 type TeamEntry = {
-  team_key?: string;
-  fotmob_name?: string;
-  fotmob_short_name?: string;
+  aliases: string[];
   logo_path?: string;
 };
 
@@ -156,7 +154,7 @@ const MANIFEST_LOGOS: LogoRow[] = (() => {
 
     for (const [displayName, team] of Object.entries(league.teams ?? {})) {
       if (!team.logo_path) continue;
-      const aliases = [displayName, team.team_key, team.fotmob_name, team.fotmob_short_name]
+      const aliases = [displayName, ...team.aliases]
         .filter(Boolean)
         .map((value) => normalizeText(value as string))
         .filter((value, index, all) => value.length >= 2 && all.indexOf(value) === index);

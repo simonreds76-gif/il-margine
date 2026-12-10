@@ -1,5 +1,6 @@
 'use client';
 
+import { managerPhoto } from "@/lib/manager-photo";
 import Image from 'next/image';
 import ResearchIcon from '@/components/ResearchIcon';
 import H2HRecord from '@/components/H2HRecord';
@@ -54,7 +55,7 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
       <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{clubSlug ? <Link className="fm-club-profile" prefetch={false} href={'/football-atlas/clubs/' + clubSlug} aria-label={'Explore ' + club.name + ' season profile'}>{club.name}<span aria-hidden="true"> ↗</span></Link> : club.name}</strong>
       <span><span className="sr-only">Manager: </span>{club.manager?.name ?? 'Manager to be confirmed'}{club.manager?.status === 'unmatched' && <small>Archive identity pending</small>}</span>
     </span>
-    <Photo src={club.manager?.portrait ?? null} manager />
+    <Photo src={managerPhoto(club.manager?.portrait)} manager />
   </span>;
 }
 

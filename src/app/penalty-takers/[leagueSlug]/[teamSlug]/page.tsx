@@ -9,7 +9,7 @@ import ClubPenaltyLog from "@/components/ClubPenaltyLog";
 import ClubPenaltyNextFixture from "@/components/ClubPenaltyNextFixture";
 import { isPenaltyGrowthPage, clubFixtureLinks, sameEvidenceText } from "@/lib/penalty-growth-pilot";
 import fixtureSnapshot from "@/data/atlas-fixtures.json";
-import clubLogos from "../../../../../data/goalscorer/team-logo-map.json";
+import clubLogos from "@/data/club-badges.json";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { reviewArticle } from "@/lib/penalty-review-news";
 import { latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
@@ -176,13 +176,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       url: team.absoluteUrl,
       siteName: "Il Margine",
-      images: [{ url: `${team.absoluteUrl}/opengraph-image`, width: 1200, height: 630, alt: `${team.team} penalty taker` }],
+      images: [{ url: `${team.absoluteUrl}/opengraph-image?v=brand-text-v1`, width: 1200, height: 630, alt: `${team.team} penalty taker` }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | Il Margine`,
       description,
-      images: [`${team.absoluteUrl}/opengraph-image`],
+      images: [`${team.absoluteUrl}/opengraph-image?v=brand-text-v1`],
     },
     robots: { index: true, follow: true },
   };

@@ -198,7 +198,7 @@ export function publicPenaltyEvidenceText(value: string | undefined, fallback = 
     .replace(/\bUEFA reported\b/gi, "The match record shows")
     .replace(/\bFIFA reported\b/gi, "The match record shows")
     .replace(/\bTransfermarkt's\s+/gi, "The ")
-    .replace(/\b(?:Transfermarkt|SofaScore|Sofascore|FotMob|WhoScored|FBref|Opta|LigaInsider|fantasyfootballscout|understat|goal\.com|fantacalcio\.it|sosfanta|as\.com|futbolfantasy\.com|ligue1\.com|bundesliga\.com|kicker\.de)\b/gi, "Il Margine audit")
+    .replace(/\b(?:Transfermarkt|SofaScore|Sofascore|WhoScored|FBref|Opta|LigaInsider|fantasyfootballscout|understat|goal\.com|fantacalcio\.it|sosfanta|as\.com|futbolfantasy\.com|ligue1\.com|bundesliga\.com|kicker\.de)\b/gi, "Il Margine audit")
     .replace(/\b(?:transfermarkt_penalty_log|understat_2025_26_attempts|manual_update_[\w-]+|manual_review)\b/gi, "Il Margine audit")
     .replace(/\bsource urls?\b/gi, "evidence checks")
     .replace(/\bsources?\b/gi, "checks")

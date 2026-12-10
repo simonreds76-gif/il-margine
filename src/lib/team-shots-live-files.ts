@@ -71,8 +71,6 @@ const TEAM_SHOTS_MARKET_FILES = [
   "data/football-form/team-fouls-f2-fold-report.md",
   "data/football-form/team-fouls-definition-agreement.json",
   "data/football-form/team-fouls-definition-agreement.md",
-  "data/football-form/team-fouls-fotmob-agreement.json",
-  "data/football-form/team-fouls-fotmob-agreement.md",
   "data/football-form/weekly-research-report.json",
   "data/football-form/weekly-research-report.md",
   "data/goalkeeper-saves/gk-saves-capture-status.json",

@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { BASE_URL } from "@/lib/config";
+import { SITE_BRAND_IMAGE } from "@/lib/site-brand-image";
 import { getClubPenaltyTeam, clubPenaltyOrderStatus, clubPenaltyRankLabels } from "@/lib/club-penalty-takers";
 
 export const alt = "Club penalty taker hierarchy | Il Margine";
@@ -23,20 +23,13 @@ export default async function Image({ params }: ImageProps) {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, color: "#34d399", fontSize: 20, letterSpacing: 4, textTransform: "uppercase" }}>
               <span style={{ width: 34, height: 2, background: "#34d399" }} />
-              <span>Il Margine Intelligence</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={SITE_BRAND_IMAGE} width={245} height={59} alt="Il Margine" />
             </div>
             <span style={{ padding: "9px 16px", border: "1px solid rgba(52,211,153,.35)", borderRadius: 999, color: "#a7f3d0", fontSize: 18 }}>{team.seasonLabel}</span>
           </div>
 
           <div style={{ marginTop: 54, display: "flex", alignItems: "center", gap: 34 }}>
-            <div style={{ height: 126, width: 126, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 30, background: "#fff", border: "1px solid rgba(255,255,255,.18)" }}>
-              {team.logoPath ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={`${BASE_URL}${team.logoPath}`} alt="" width="88" height="88" style={{ objectFit: "contain" }} />
-              ) : (
-                <span style={{ fontSize: 38, fontWeight: 700, color: "#0f172a" }}>{team.initials}</span>
-              )}
-            </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
               <div style={{ color: "#94a3b8", fontSize: 24 }}>{team.leagueLabel}</div>
               <div style={{ marginTop: 6, display: "flex", fontSize: 55, lineHeight: 1.05, fontWeight: 700, letterSpacing: -1.5 }}>

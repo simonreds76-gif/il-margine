@@ -105,7 +105,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : `${fixture.seed.event} Player Props & Betting Tips - ${dateLabel}`;
   const description = previewDescription(fixture);
   const canonicalUrl = `${BASE_URL}${fixture.canonicalPath}`;
-  const imageUrl = `${canonicalUrl}/opengraph-image?v=share-v3`;
+  const imageUrl = `${canonicalUrl}/opengraph-image?v=brand-text-v1`;
 
   const social = tipShareDetails(fixture.bets);
   return {
@@ -144,7 +144,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
     : null;
   const description = previewDescription(fixture);
   const canonicalUrl = `${BASE_URL}${fixture.canonicalPath}`;
-  const imageUrl = `${canonicalUrl}/opengraph-image?v=share-v3`;
+  const imageUrl = `${canonicalUrl}/opengraph-image?v=brand-text-v1`;
   const reasoning = Array.from(
     new Set(fixture.analyses.map((entry) => entry.assessment.analysis.trim()).filter(Boolean)),
   );
