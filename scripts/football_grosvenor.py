@@ -18,6 +18,7 @@ from pathlib import Path
 
 import requests
 from football_team_names import football_form_team_key
+from shots_fable_identity_shadow import ScopedClubComparison, load_run_map
 from tennis_grosvenor import BASE, PARAMS, scaled, utc
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,8 @@ LEAGUES = {('england', 'premier_league'): 'england-premier-league',
            ('spain', 'la_liga'): 'spain-la-liga',
            ('germany', 'bundesliga'): 'germany-bundesliga',
            ('france', 'ligue_1'): 'france-ligue-1'}
+CLUB_SCOPES = {'england-premier-league': 'epl', 'italy-serie-a': 'serie-a',
+               'spain-la-liga': 'la-liga', 'germany-bundesliga': 'bundesliga', 'france-ligue-1': 'ligue-1'}
 _catalog = {}
 _attempted = set()
 _started = None
@@ -52,18 +55,29 @@ def target_competition(event):
     return {'spain-laliga': 'spain-la-liga', 'spain-la-liga-ea-sports': 'spain-la-liga'}.get(name, name)
 
 
-def matches(source, target, now):
+def _same_team(first, second):
+    return bool(first and second) and team_key(first) == team_key(second)
+
+
+class GrosvenorClubComparison(ScopedClubComparison):
+    def __init__(self, identity):
+        super().__init__(identity, _same_team)
+
+
+def matches(source, target, now, *, club_matcher=None):
     a, b = utc(source.get('start')), utc(target.get('date') or target.get('startTime'))
-    return bool(source.get('sport') == 'FOOTBALL' and source.get('state') == 'NOT_STARTED'
-                and a and b and a == b and a > now
-                and competition(source) and competition(source) == target_competition(target)
-                and all(source.get(s+'Name') and target.get(s)
-                        and team_key(source[s+'Name']) == team_key(target[s]) for s in ('home','away')))
+    league = competition(source)
+    if not (source.get('sport') == 'FOOTBALL' and source.get('state') == 'NOT_STARTED'
+            and a and b and a == b and a > now and league and league == target_competition(target)):
+        return False
+    if club_matcher is None:
+        return all(_same_team(source.get(s+'Name'), target.get(s)) for s in ('home','away'))
+    return all(club_matcher(CLUB_SCOPES[league], source.get(s+'Name'), target.get(s)) for s in ('home','away'))
 
 
-def normalize(raw, target, captured_at):
+def normalize(raw, target, captured_at, *, club_matcher=None):
     now = utc(captured_at)
-    events = [e for e in raw.get('events', []) if now and matches(e, target, now)]
+    events = [e for e in raw.get('events', []) if now and matches(e, target, now, club_matcher=club_matcher)]
     if len(events) != 1:
         return None
     event = events[0]
@@ -138,6 +152,11 @@ def capture_and_merge(payload, targets, *, now=None, cache_path=CACHE, get=None,
     if not force and not enabled():
         return payload, receipt
     now = now or datetime.now(timezone.utc)
+    path = os.environ.get("FOOTBALL_CLUB_MAP_FILE")
+    identity, problem = load_run_map(Path(path) if path else None, now)
+    club_matcher = GrosvenorClubComparison(identity) if identity is not None else None
+    if club_matcher is None:
+        print(f"::warning::Grosvenor club snapshot {problem}. Using the legacy matcher for this run.")
     get = get or requests.get
     if _started is None:
         _started = time.monotonic()
@@ -171,7 +190,7 @@ def capture_and_merge(payload, targets, *, now=None, cache_path=CACHE, get=None,
             sources.extend(e.get('event', {}) for e in _catalog[league].get('events', []))
         for target in targets:
             eid = str(target.get('id') or '')
-            candidates = [e for e in sources if matches(e, target, now)]
+            candidates = [e for e in sources if matches(e, target, now, club_matcher=club_matcher)]
             if len(candidates) != 1:
                 receipt['missing'].append(dict(id=eid, reason='ambiguous_fixture' if candidates else 'no_exact_fixture'))
                 continue
@@ -188,9 +207,9 @@ def capture_and_merge(payload, targets, *, now=None, cache_path=CACHE, get=None,
                     raw = fetch(f'betoffer/event/{sid}')
                     cached = dict(captured_at=now.isoformat(), source=f'{BASE}/betoffer/event/{sid}.json', data=raw)
                     cache[sid] = cached
-                normalized = normalize(cached['data'], target, cached['captured_at'])
+                normalized = normalize(cached['data'], target, cached['captured_at'], club_matcher=club_matcher)
                 # A cached prematch response must still be prematch NOW.
-                if not normalized or not matches(source, target, now):
+                if not normalized or not matches(source, target, now, club_matcher=club_matcher):
                     receipt['missing'].append(dict(id=eid, reason='invalid_event_response'))
                     continue
                 current = merged.setdefault(eid, {**target, 'bookmakers': {}})
@@ -216,6 +235,13 @@ def capture_and_merge(payload, targets, *, now=None, cache_path=CACHE, get=None,
         receipt['headed_goal_research'] = retain(cache_path.parent, research_captures, now=now, aerial=aerial)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         receipt['errors'].append(f'headed_goal_research:{type(exc).__name__}')
+    receipt["club_matcher"] = "confirmed-map" if club_matcher is not None else "legacy"
+    if club_matcher is not None:
+        receipt["club_names"] = {
+            "matched": sum(club is not None for club in club_matcher.names.values()),
+            "attempted": len(club_matcher.names),
+            "legacy_fallbacks": sum(club is None for club in club_matcher.names.values()),
+        }
     status_path = cache_path.with_suffix('.status.json')
     status_path.parent.mkdir(parents=True, exist_ok=True)
     status_path.write_text(json.dumps(dict(captured_at=now.isoformat(), **receipt), indent=2)+'\n', encoding='utf-8')
