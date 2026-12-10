@@ -198,6 +198,42 @@ class TestConsumer(unittest.TestCase):
                 self.assertEqual(bridge.clubs(feed_name),bridge.clubs(archive_name))
         self.assertNotEqual(bridge.clubs("Nice"),bridge.clubs("Lille"))
 
+    def test_fixture_and_sheet_use_confirmed_pairs_with_per_name_fallback(self):
+        m = self.m
+        known = {"epl": {"fulham": "IMC-00001", "cottagers": "IMC-00001",
+                         "bournemouth": "IMC-00002", "manchesterunited": "IMC-00003"}}
+        m.reader.club_names = known
+        m.payloads["lineups"]["lineups"]["home"]["team_name"] = "Cottagers"
+        self.assertIs(m.reader.find("epl", KICK, "Cottagers", "AFC Bournemouth"), m.doc)
+        self.assertTrue(m.reader.lineups(m.doc)["home"])
+        self.assertEqual(m.reader.club_counts["confirmed"], 4)
+        self.assertEqual(m.reader.club_counts["legacy_fallback"], 2)
+        self.assertEqual(m.reader.fallback_names, {"AFC Bournemouth"})
+        with self.assertRaises(ValueError):
+            m.reader.find("epl", KICK, "Manchester United", "AFC Bournemouth")
+        with self.assertRaises(ValueError):
+            m.reader.find("epl", KICK + timedelta(minutes=1), "Cottagers", "Bournemouth")
+
+    def test_loads_one_current_snapshot_and_warns_without_storage_details_on_bad_reads(self):
+        from unittest.mock import Mock
+        import requests
+        current = {"version": 1, "as_of": self.m.now.date().isoformat(),
+                   "clubs": {"epl": {"fulham": "IMC-00001"}}}
+        store = Mock()
+        store.get.return_value = current
+        self.assertEqual(bridge.load_club_names(store, self.m.now), current["clubs"])
+        store.get.assert_called_once_with(bridge.CLUB_SNAPSHOT)
+        for value in (None, dict(current, as_of="2026-11-01"), dict(current, as_of="2026-12-15"),
+                      dict(current, clubs={"epl": {"fulham": "arbitrary value"}})):
+            store.get.return_value = value
+            with patch("builtins.print") as log:
+                self.assertEqual(bridge.load_club_names(store, self.m.now), {})
+                self.assertIn("legacy", log.call_args.args[0])
+        store.get.side_effect = requests.RequestException("private detail")
+        with patch("builtins.print") as log:
+            self.assertEqual(bridge.load_club_names(store, self.m.now), {})
+            self.assertNotIn("private detail", log.call_args.args[0])
+
     def test_named_saves_and_goals_veto_only_proven_disagreement(self):
         m=self.m
         row=dict(team="Fulham",goalkeeper="Player 1",contract_scope="named_player")

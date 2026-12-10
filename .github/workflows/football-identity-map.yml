@@ -14,6 +14,8 @@ on:
       - scripts/football_identity_review.py
       - scripts/football_identity_notice.py
       - scripts/tests/test_football_identity_review.py
+      - scripts/tests/test_hosted_club_snapshot.py
+      - scripts/tests/test_hosted_match_consumers.py
       - .github/workflows/ops-alert-check.yml
       - scripts/test_prop_coverage.py
       - scripts/test_prop_repeated.py
@@ -100,6 +102,8 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_fixture.py
           python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
           python -m unittest discover -s scripts/tests -p test_football_identity_review.py
+          (cd scripts && python -m unittest discover -s tests -p 'test_hosted_club_snapshot.py')
+          (cd scripts && python -m unittest discover -s tests -p 'test_hosted_match_consumers.py')
 
   map:
     needs: test
@@ -180,6 +184,12 @@ jobs:
           args=()
           if [ "$WRITE_PLAYERS" = true ]; then args+=(--players); fi
           python ../scripts/football_evidence_handoff.py publish "${args[@]}"
+      - name: Publish the private hosted club snapshot
+        if: vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/football_public_export.py --archive archive-copy --publish-hosted-clubs
 
   public-export:
     needs: map

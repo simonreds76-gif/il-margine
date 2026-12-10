@@ -1,8 +1,10 @@
 """Cross-check private match evidence in the existing football jobs."""
+import atexit
 from collections import Counter
-from datetime import timedelta
+from datetime import date, timedelta, timezone
 from functools import lru_cache
 import os
+import re
 
 import requests
 
@@ -10,6 +12,7 @@ from soccer_data_feed import LEAGUES, Pending, StoppageUnread, dt, norm, opaque
 
 SIDES = ("home", "away")
 COMPETITIONS = {1: "epl", 3: "la-liga", 4: "serie-a", 5: "bundesliga", 6: "ligue-1"}
+CLUB_SNAPSHOT = "identity/hosted-clubs.json"
 HOLD = "Verified match records disagree; review required"
 BAD = (ValueError, TypeError, KeyError, IndexError, AttributeError, OverflowError, Pending, requests.RequestException)
 
@@ -45,12 +48,36 @@ def clubs(name):
     return aliases.get(key, key)
 
 
+def load_club_names(store, now):
+    try:
+        document = store.get(CLUB_SNAPSHOT)
+        if document is not None and type(document["version"]) is int and document["version"] == 1:
+            day = date.fromisoformat(document["as_of"])
+            age = (now.astimezone(timezone.utc).date() - day).days
+            names = document["clubs"]
+            if day.isoformat() == document["as_of"] and 0 <= age <= 1 and names and all(
+                league in COMPETITIONS.values() and isinstance(rows, dict) and rows and all(
+                    name and norm(name) == name and re.fullmatch(r"IMC-[0-9]{5}", value)
+                    for name, value in rows.items()
+                ) for league, rows in names.items()
+            ):
+                return names
+    except BAD:
+        pass
+    print("::warning::Hosted club snapshot unavailable, stale or invalid. Using the legacy matcher.")
+    return {}
+
+
 def session(feed):
     if os.environ.get("FOOTBALL_HOSTED_MATCH_EVIDENCE") != "1":
         return None
     if not hasattr(feed, "_hosted_match_reader"):
         from hosted_match_store import PREFIX, load_payload
-        feed._hosted_match_reader = Reader(feed.store, feed.clock, PREFIX, load_payload)
+        names = load_club_names(feed.store, feed.clock())
+        reader = Reader(feed.store, feed.clock, PREFIX, load_payload, club_names=names)
+        feed._hosted_match_reader = reader
+        if names:
+            atexit.register(reader.report_club_matches)
     return feed._hosted_match_reader
 
 
@@ -81,7 +108,7 @@ def lineup_horizon():
 
 
 class Reader:
-    def __init__(self, store, clock, prefix, load_payload):
+    def __init__(self, store, clock, prefix, load_payload, *, club_names=None):
         self.store = store
         self.clock = clock
         self.prefix = prefix.rstrip("/") + "/"
@@ -89,6 +116,27 @@ class Reader:
         self.load = load_payload
         self.payloads = {}
         self.read_error = False
+        self.club_names = club_names or {}
+        self.club_counts = Counter()
+        self.fallback_names = set()
+
+    def same_club(self, league, left, right):
+        if self.club_names:
+            names = self.club_names.get(league, {})
+            first, second = names.get(norm(left)), names.get(norm(right))
+            if first and second:
+                self.club_counts["confirmed"] += 1
+                return first == second
+            self.club_counts["legacy_fallback"] += 1
+            for name, matched in ((left, first), (right, second)):
+                if name and not matched and name not in self.fallback_names:
+                    self.fallback_names.add(name)
+                    print("legacy-fallback: " + " ".join(name.split()))
+        return clubs(left) == clubs(right)
+
+    def report_club_matches(self):
+        print(f"Hosted club comparisons: {self.club_counts['confirmed']} confirmed, "
+              f"{self.club_counts['legacy_fallback']} legacy fallback")
 
     def private_read(self, fn, *args):
         require(not self.read_error)
@@ -103,7 +151,8 @@ class Reader:
         directory = self.document(self.prefix + "calendar/" + day + ".json") or {}
         def identifies(f):
             return (COMPETITIONS.get(f.get("league_id")) == league and dt(f["event_date"]) == kickoff
-                    and (clubs(f["home_team"]), clubs(f["away_team"])) == (clubs(home), clubs(away)))
+                    and self.same_club(league, f["home_team"], home)
+                    and self.same_club(league, f["away_team"], away))
         matches = [f for f in directory.get("fixtures", []) if identifies(f)]
         require(len(matches) == 1)
         native, = matches
@@ -136,7 +185,8 @@ class Reader:
         for side in SIDES:
             squad = raw["lineups"][side]
             require(squad["team_id"] == doc["fixture"][side+"_team_id"]
-                    and clubs(squad["team_name"]) == clubs(doc["fixture"][side+"_team"]))
+                    and self.same_club(COMPETITIONS.get(doc["fixture"]["league_id"]),
+                                       squad["team_name"], doc["fixture"][side+"_team"]))
             starters = squad["players"]
             bench = squad.get("substitutes") or []
             require(len(starters) == 11 and sum(p.get("position") == "G" for p in starters) == 1)
@@ -399,7 +449,7 @@ def verify_selected(feed, league, f, mode, row, value, names=(), kickoff=None):
         else:
             doc = matched_final(reader, league, f)
         players = reader.verified_counts(doc)
-        sides = [s for s in SIDES if clubs(row["team"]) == clubs(doc["fixture"][s+"_team"])]
+        sides = [s for s in SIDES if reader.same_club(league, row["team"], doc["fixture"][s+"_team"])]
         require(len(sides) == 1)
         side, = sides
         roster = [p for p in players.values() if p["side"] == side]
