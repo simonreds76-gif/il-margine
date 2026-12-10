@@ -78,6 +78,30 @@ class ScorerPrices(unittest.TestCase):
         self.assertEqual(made.players()["Fulham Player9"]["bookmakerOdds"], 2.6)
         self.assertIsNone(made.players()["Fulham Player10"]["bookmakerOdds"])      # no club given and the name fits a starter on each side
 
+    def test_club_map_scopes_confirmed_matches_and_logs_legacy_for_missing_names(self):
+        from unittest.mock import patch
+        from identity_map import IdentityMap
+
+        def club(name, aliases=()):
+            return {"name": name, "country": "England", "current_league": "L", "status": "confirmed",
+                    "spellings": [{"text": a, "status": "confirmed"} for a in aliases]}
+        pack = IdentityMap({"version": 1, "players": {},
+                            "leagues": {"L":{"name":"Premier League","country":"England","status":"confirmed"}},
+                            "clubs": {"a":club("Fulham", ["New Listing"]),
+                                      "b":club("Brentford"),"c":club("Fulham Town")}})
+        matcher = scorers.ClubComparison(pack)
+        with patch("builtins.print") as log:
+            self.assertTrue(matcher("epl","Fulham","New Listing"))
+            self.assertFalse(matcher("epl","Fulham","Fulham Town"))
+            self.assertTrue(matcher("epl","Fulham","Fulham FC"))
+            self.assertTrue(matcher("epl","Fulham","Fulham FC"))
+            log.assert_called_once_with("legacy-fallback: Fulham FC")
+        made = self.root()
+        quotes, _, count = scorers.quotes({"fixtures":[entry(home="New Listing")]},
+                                         made.root, NOW, club_matcher=matcher)
+        self.assertEqual(count, 1)
+        self.assertEqual({row["home_team"] for row in quotes}, {"Fulham"})
+
     def test_a_newer_read_replaces_the_price_and_older_quotes_of_other_fixtures_stay(self):
         made = self.root()
         other = dict(match_date="2026-12-13", home_team="Leeds", away_team="Everton", player_team="Leeds", player_name="Somebody", bookmaker="Bet365",

@@ -47,6 +47,26 @@ class Matchers:
         return ids[0] if len(ids) == 1 else None
 
 
+def load_run_map(snapshot, now):
+    """Return a valid current private map and a safe fallback reason."""
+    if snapshot is None:
+        return None, "missing"
+    try:
+        identity = IdentityMap.load(snapshot)
+        raw_day = identity.data["as_of"]
+        day = date.fromisoformat(raw_day)
+        if day.isoformat() != raw_day or not identity.data["clubs"] or not identity.data["leagues"]:
+            raise ValueError("Invalid club snapshot")
+        age = (now.astimezone(timezone.utc).date() - day).days
+        if 0 <= age <= 1:
+            return identity, None
+        return None, "stale or future-dated"
+    except FileNotFoundError:
+        return None, "missing"
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, EOFError, zlib.error):
+        return None, "unreadable or invalid"
+
+
 class RunMatcher:
     """Select the name resolver once per scan and count distinct lookups."""
 
@@ -58,22 +78,11 @@ class RunMatcher:
         self.results = {}
         self.legacy_fallbacks = 0
         self.matchers = None
-        problem = "missing"
-        if snapshot is not None:
+        identity, problem = load_run_map(snapshot, now)
+        if identity is not None:
             try:
-                identity = IdentityMap.load(snapshot)
-                raw_day = identity.data["as_of"]
-                day = date.fromisoformat(raw_day)
-                if day.isoformat() != raw_day or not identity.data["clubs"] or not identity.data["leagues"]:
-                    raise ValueError("Invalid club snapshot")
-                age = (now.astimezone(timezone.utc).date() - day).days
-                if 0 <= age <= 1:
-                    self.matchers = Matchers(identity, names_by_league, roster_source=roster_source)
-                else:
-                    problem = "stale or future-dated"
-            except FileNotFoundError:
-                pass
-            except (OSError, ValueError, TypeError, AttributeError, KeyError, EOFError, zlib.error):
+                self.matchers = Matchers(identity, names_by_league, roster_source=roster_source)
+            except (TypeError, AttributeError, KeyError, ValueError):
                 problem = "unreadable or invalid"
         if self.matchers is None:
             print(f"::warning::{label} club snapshot {problem}. Using the legacy matcher for this run.")
