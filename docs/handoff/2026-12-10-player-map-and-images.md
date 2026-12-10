@@ -29,6 +29,19 @@ Simone's statement is the basis.
 
 ---
 
+## Production releases
+
+Every production deploy needs Simone's OK for that release and must come from `golden-with-speed-insights`.
+Before deploying, identify the commit serving `ilmargine.bet` and check that golden has its live data. If the
+live commit isn't golden's, dispatch **Live data to golden** on `main` and wait for it to succeed. The workflow
+runs `scripts/sync_live_data_to_golden.py` after each successful Football Atlas run and every three hours.
+Fetch golden again and verify the fixture board and release data against the live commit before deploying the
+checked golden revision. If the workflow couldn't identify the live commit or the live deployment has moved,
+repeat the check. On 10 Dec an older golden fixture board emptied the homepage fixtures.
+
+After the player map, prepare a read-only plan for Football Atlas, penalty news and the PC tennis releases to
+publish through golden. Bring that plan to Simone before changing any release job.
+
 ## Part A. What exists today
 
 ### A1. Where player and club names and ids come from
@@ -408,7 +421,9 @@ Records:
    Small separate fix, same day: correct "Fabio Viera" to "Fábio Vieira" in the 5 Dec editorial override for the
    HSV penalty guide (the Schalke matchup withholds his taker badge because of it). The spelling only; no line-up
    or penalty order change.
-2. `main`: map job, leagues and clubs only, from `registry/`. Private `identity/clubs.json`, totals in the log.
+2. `main`: map leagues and clubs from `registry/` into private `identity/leagues.json` and `identity/clubs.json`.
+   Run locally with `--dry-run` for counts. The daily private writer requires Simone's approval before setting
+   the repository variable `FOOTBALL_IDENTITY_MAP_ENABLED` to `true`.
 3. Players and club spells from `registry/` and the archive line-ups.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
