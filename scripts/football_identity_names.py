@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 
+from football_identity_review import fingerprint
 from football_team_names import football_form_team_key
 from player_name_matching import fold_name_text
 
@@ -78,7 +79,7 @@ def club_keys(name):
 
 
 class ClubNames:
-    def __init__(self, clubs, leagues, root, listings=None):
+    def __init__(self, clubs, leagues, root, listings=None, blocked=()):
         self.index = defaultdict(set)
         scopes = {v: k for k, v in LEAGUES.items()}
         # The registry keeps every league list. Its flat club record can instead name the last cup
@@ -119,6 +120,8 @@ class ClubNames:
                 self.pending.append((scope, src, alias, name, targets))
                 continue
             cid, = targets
+            if blocked and any(fingerprint(cid, "spelling", src, value, None) in blocked for value in (alias, name)):
+                continue
             for text in (name, alias):
                 self.spellings[cid].add((text, src))
                 for key in club_keys(text):

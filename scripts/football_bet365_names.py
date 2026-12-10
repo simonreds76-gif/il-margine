@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import re
 
+from football_identity_review import disputed_keys, fingerprint
 from football_identity_names import ClubNames, folded, valid_text
 from football_pitchapi_map import PlayerIndex
 from oddsdirect_capture import COMPETITIONS
@@ -116,7 +117,8 @@ def review_key(kind, fixture, *fields):
 
 def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_of, problems=()):
     player_names, club_names = Spellings(people), Spellings(clubs)
-    club_index = ClubNames(clubs, leagues, root, listings)
+    blocked = disputed_keys(review)
+    club_index = ClubNames(clubs, leagues, root, listings, blocked)
     players = PlayerIndex(people, clubs, {}, review)
     names_by_club = defaultdict(set)
     for club, name in players.by_name:
@@ -163,6 +165,8 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
         for side in ("home", "away"):
             candidates = club_index.find(scope, game[side])
             sides[side] = {key for key in candidates if clubs[key].get("status") == "confirmed"}
+            if blocked and any(fingerprint(k, "spelling", SOURCE, game[side], None) in blocked for k in sides[side]):
+                sides[side] = set()
         same_club = bool(sides["home"] & sides["away"])
         for side, choices in sides.items():
             if not same_club and len(choices) == 1:

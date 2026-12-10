@@ -171,3 +171,135 @@ class IdentityReview(unittest.TestCase):
         job=next(j for j in ops["jobs"].values() if "football_identity_notice.py" in str(j))
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",job["if"])
         self.assertIn("OPS_ALERT_TELEGRAM_BOT_TOKEN",str(job))
+
+    def test_malformed_bet365_row_with_a_trustworthy_kickoff_can_still_be_urgent(self):
+        self.write(self.archive/"prices/oddsdirect-bet365/state/scorers.json",{
+            "source":"oddsdirect_bet365", "bookmaker":"Bet365","market":"anytime_goalscorer",
+            "fixtures":[{"fixture_id":"bad","kickoff":SOON,"players":None}]})
+        self.review={"bad":{"kind":"bet365-fixture","fixture":"bad","reason":"bad-fixture"}}
+        self.assertEqual(len(notice.due(self.reports()[0],NOW)),1)
+
+    def test_held_spelling_on_a_bet365_board_stays_urgent_if_the_source_link_was_withdrawn(self):
+        self.games={"1":{"kickoff":SOON,"competition":"England Premier League","home":"North",
+                         "away":"Elsewhere","players":{"Alex Jones":{"home":[SOON,SOON]}}}}
+        self.clubs["IMC-00001"]["spellings"]=[source("North",rule="club-key-country-league",club=None)]
+        _,_,draw=self.reports()
+        row=next(i for i,link in enumerate(draw["links"],1) if link["spelling"]=="Alex Jones")
+        reports.record_dispute(draw,row,self.review)
+        reports.apply_disputes(self.people,self.clubs,self.review)
+        self.assertEqual(len(notice.due(self.reports()[0],NOW)),1)
+
+    def test_writer_saves_report_and_dispute_replay_drops_dependent_club_inferences(self):
+        from test_football_bet365_names import Bet365Names
+        import football_player_map as writer
+        fixture=Bet365Names()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        original=fixture.snapshot()
+        args=(fixture.archive,"2026-12-10")
+        options=dict(pitchapi_root=fixture.gold,bet365=True,report_at=NOW)
+        dry=writer.build(*args,dry_run=True,**options)
+        self.assertEqual(fixture.snapshot(),original)
+        self.assertEqual(writer.build(*args,**options),dry)
+        path=next((fixture.archive/"identity/spot-checks").glob("*.json"))
+        draw=json.loads(path.read_bytes())
+        one=next(i for i,link in enumerate(draw["links"],1) if link["entity"]=="club" and link["source"]=="bet365"
+                 and link["spelling"]=="North FC")
+        review=fixture.read("review")
+        reports.record_dispute(draw,one,review)
+        fixture.put(fixture.archive/"identity/review.json",review)
+        writer.build(*args,**options)
+        auto=[s for _,s in fixture.aliases() if s["status"] in {"confirmed","probable"}]
+        self.assertEqual(auto,[])
+        self.assertEqual(fixture.read("review-report")["open_items"],len([x for x in fixture.read("review").values()
+                                                                        if x.get("status")!="resolved"]))
+        self.assertEqual(json.loads(path.read_bytes()),draw)
+        self.assertEqual(fixture.snapshot()[Path("archive/bets/settled-history.json")],
+                         original[Path("archive/bets/settled-history.json")])
+
+    def test_doubting_pitchapi_club_id_prevents_using_it_to_link_the_team_sheet(self):
+        from test_football_pitchapi_map import PitchMap
+        fixture=PitchMap()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        fixture.run_map()
+        fixture.clubs["C1"]["status"]="confirmed"
+        links=reports.sample_population({},fixture.clubs)
+        picked=next(link for link in links.values() if link["link_kind"]=="id" and link["id"]=="C1")
+        reports.record_dispute({"week":"2026-W23","map_revision":"rev","links":[picked]},1,fixture.review)
+        fixture.run_map()
+        self.assertNotIn("pitchapi",fixture.people["P1"]["ids"])
+        self.assertEqual(fixture.people["P2"]["ids"]["pitchapi"],"p_b")
+
+    def test_hourly_notice_rechecks_manual_resolutions_since_last_report(self):
+        self.games={"1":{"kickoff":SOON}}
+        self.review={"a":{"kind":"bet365-player","fixture":"1"},"b":{"kind":"bet365-club","fixture":"1"}}
+        report,_,_=self.reports()
+        self.review["a"]["status"]="resolved"
+        self.assertEqual(len(notice.due(notice.current_report(report,self.review),NOW)),1)
+        self.review["b"]["status"]="resolved"
+        self.assertEqual(len(notice.due(notice.current_report(report,self.review),NOW)),0)
+
+    def test_held_spelling_table_entry_cannot_supply_a_club_link_on_replay(self):
+        from test_football_pitchapi_map import PitchMap
+        fixture=PitchMap()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        self.write(fixture.gold/"src/data/club-badges.json",{"leagues":{"epl":{"teams":{
+            "North":{"aliases":["Unrelated Town"]}}}}})
+        fixture.cross["epl"]["teams"]["t_h"]="Unrelated Town"
+        fixture.game["home"]["name"]="Unrelated Town"
+        fixture.run_map()
+        fixture.clubs["C1"]["status"]="confirmed"
+        picked=next(x for x in reports.sample_population({},fixture.clubs).values()
+                    if x["source"]=="club-display" and x["spelling"]=="Unrelated Town")
+        reports.record_dispute({"week":"2026-W23","map_revision":"rev","links":[picked]},1,fixture.review)
+        fixture.run_map()
+        self.assertNotIn("pitchapi",fixture.people["P1"]["ids"])
+
+    def test_london_week_rolls_over_at_local_midnight_in_summer(self):
+        self.assertEqual(self.reports(instant("2026-07-05T23:05:00Z"))[2]["week"],"2026-W28")
+
+    def test_hourly_job_restores_only_its_own_main_workflow_acknowledgements(self):
+        flow=yaml.safe_load((ROOT/".github/workflows/ops-alert-check.yml").read_text())
+        job=flow["jobs"]["identity-review"]
+        self.assertEqual(job["permissions"], {"contents":"read","actions":"read"})
+        steps=job["steps"]
+        load=next(s for s in steps if s.get("uses","").startswith("actions/download-artifact"))
+        save=next(s for s in steps if s.get("uses","").startswith("actions/upload-artifact"))
+        self.assertEqual(load["with"]["name"],save["with"]["name"])
+        self.assertTrue(save["with"]["path"].endswith("/receipt.json"))
+        self.assertIn("steps.notice.outputs.sent",save["if"])
+        lookup=next(s["with"]["script"] for s in steps if s.get("uses","").startswith("actions/github-script"))
+        for field in ("workflow_id","head_branch","workflow_dispatch","schedule"):
+            self.assertIn(field,lookup)
+
+    def test_receipt_lookup_uses_the_artifacts_api_and_ignores_foreign_workflows(self):
+        import subprocess
+        flow=yaml.safe_load((ROOT/".github/workflows/ops-alert-check.yml").read_text())
+        steps=flow["jobs"]["identity-review"]["steps"]
+        lookup=next(s["with"]["script"] for s in steps if s.get("uses","").startswith("actions/github-script"))
+        harness="""
+const repo = {owner:"owner", repo:"repo"};
+const base = {full_name:"owner/repo"};
+const actions = {
+  getWorkflow: async () => ({data:{id:7}}),
+  listArtifactsForRepo: async () => ({data:{artifacts:[{workflow_run:{id:4,head_branch:"main"}},
+                                                       {workflow_run:{id:5,head_branch:"main"}}]}}),
+  getWorkflowRun: async ({run_id}) => ({data:{id:run_id,workflow_id:run_id===4?8:7,event:"schedule",
+                                              head_repository:base,repository:base}})
+};
+const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+new AsyncFunction("github","context","core",process.argv[1])({rest:{actions}},{repo},
+    {setOutput:(key,value)=>process.stdout.write(key+"="+value)}).catch(()=>process.exit(1));
+"""
+        result=subprocess.run(["node","-e",harness,lookup],capture_output=True,text=True)
+        self.assertEqual((result.returncode,result.stdout),(0,"run_id=5"))
+
+    def test_earlier_source_spelling_shows_dated_club_context_without_backdating_membership(self):
+        self.row["spellings"][1].update(last_seen="2026-01-01",first_seen="2025-12-03",club=None)
+        draw=self.reports()[2]
+        link=next(r for r in draw["links"] if r["link_kind"]=="spelling" and r["source"]=="pitchapi")
+        self.assertEqual((link["club"],link["club_context"],link["club_as_of"]),
+                         ("North","latest-confirmed-spell","2026-12-08"))
+        self.assertEqual(link["last_seen"],"2026-01-01")

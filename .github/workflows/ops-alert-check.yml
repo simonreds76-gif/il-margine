@@ -10,12 +10,11 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ops-alert-check
-  cancel-in-progress: true
-
 jobs:
   alert-check:
+    concurrency:
+      group: ops-alert-check
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -73,3 +72,93 @@ jobs:
 
       - name: Check run_status alert views
         run: python scripts/ops-alert-check.py
+
+  identity-review:
+    permissions:
+      contents: read
+      actions: read
+    concurrency:
+      group: ops-identity-review-notice
+      cancel-in-progress: false
+    if: github.ref == 'refs/heads/main' && vars.FOOTBALL_IDENTITY_MAP_ENABLED == 'true' && vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_identity_notice.py
+            /scripts/football_identity_review.py
+      - name: Read the private review schedule
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          persist-credentials: false
+          ref: main
+          path: private-report
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /identity/review-report.json
+            /identity/review.json
+      - name: Read the existing ops sender
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: ops
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Find the latest acknowledged notice
+        id: prior
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const repo = context.repo;
+            const actions = github.rest.actions;
+            const workflow = await actions.getWorkflow({...repo, workflow_id: "ops-alert-check.yml"});
+            const query = {...repo, name: "football-identity-notice-receipt", per_page: 100};
+            for (let page = 1; ; page++) {
+              const {data} = await actions.listArtifactsForRepo({...query, page});
+              for (const artifact of data.artifacts) {
+                if (artifact.expired || artifact.workflow_run?.head_branch !== "main") continue;
+                const {data: run} = await actions.getWorkflowRun({...repo, run_id: artifact.workflow_run.id});
+                if (run.workflow_id === workflow.data.id && ["schedule", "workflow_dispatch"].includes(run.event)
+                    && run.head_repository?.full_name === run.repository.full_name) {
+                  core.setOutput("run_id", String(run.id));
+                  return;
+                }
+              }
+              if (data.artifacts.length < query.per_page) return;
+            }
+      - name: Restore acknowledged notice fingerprints
+        if: steps.prior.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: football-identity-notice-receipt
+          path: ${{ runner.temp }}/identity-notice
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.prior.outputs.run_id }}
+      - name: Check the next 48 hours
+        id: notice
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: >-
+          python scripts/football_identity_notice.py
+          --report private-report/identity/review-report.json
+          --review private-report/identity/review.json
+          --receipt "$RUNNER_TEMP/identity-notice/receipt.json"
+          --ops-sender ops/scripts/ops-alert-check.py
+      - name: Save acknowledged notice fingerprints
+        if: steps.notice.outputs.sent == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: football-identity-notice-receipt
+          path: ${{ runner.temp }}/identity-notice/receipt.json
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
