@@ -1,7 +1,7 @@
 # Hand-off for Codex: one map of players and clubs, and the images (10 Dec 2026)
 
 Written by Claude for Simone, 10 Dec 2026, 09:45 UK (GMT). Codex builds from this. Part A says what exists today,
-with file paths. Part B is the spec. Part C is the order of work. Part D lists the questions only Simone can answer.
+with file paths. Part B is the spec. Part C is the order of work. Part D records Simone's answers (10 Dec) and the questions left for Codex.
 
 Branches: `main` holds workflows and job tooling. `golden-with-speed-insights` ("golden") holds model code, data
 and the site. The private repo `il-margine-match-archive` holds the match archive copy, the image copy and private
@@ -24,7 +24,8 @@ Codex should confirm them from inside a workflow before step 1.
 
 Note on the on-demand images: Simone decided on 8 Dec that photos outside the top five leagues and World Cup squads
 are fetched on demand from the feed's public image service and cached, not saved in our copy. Simone says the
-feed clearly allows this. Claude did not check the feed's terms; Simone's statement is the basis.
+feed clearly allows this, and he confirmed it in writing on 10 Dec. Claude did not check the feed's terms;
+Simone's statement is the basis.
 
 ---
 
@@ -307,15 +308,21 @@ On-demand route for everything else, `src/app/api/img/[kind]/[id]/[size]/route.t
   `NEXT_PUBLIC_`), fetches server-side with a 4 second timeout and a 2 MB limit, accepts only png, webp, jpeg.
 - Returns the image bytes itself, resized to the size asked. Never a redirect, so the browser never sees the feed's
   address; upstream headers are dropped.
-- Cache on success: `Cache-Control: public, max-age=31536000, immutable` (the `?v=` version changes the address
-  when a photo changes).
+- Cache on success: short in browsers, long on the CDN, so a takedown can actually remove a photo (a browser that
+  holds a photo for a year cannot be reached). `Cache-Control: public, max-age=86400` (browsers: one day) and
+  `CDN-Cache-Control: public, max-age=31536000` (Vercel's CDN: one year, purged on a takedown). The `?v=` version
+  changes the address when a photo changes. The same headers apply to the saved thumbnails.
 - When the feed has no image (the same missing-image signal the backup job reads) or fails: the placeholder, with
   `Cache-Control: public, max-age=3600, s-maxage=86400`, so the feed is asked again the next day, not on every view.
 - Blocked ids (takedowns): the placeholder, always.
 - Not saved into our copy (Simone, 8 Dec).
+- No daily cap on fetches (Simone, 10 Dec). The route only accepts ids in our map and each photo is fetched about
+  once a year thanks to the CDN, so a cap would only hide photos. Instead a safety brake: if more than half of the
+  last 50 fetches fail, the route serves the placeholder for one hour without asking the feed.
 
 Takedowns: adding an id to the takedown list sets `blocked` in the export, removes the saved thumbnails, bumps the
-version, and purges the cached route address on Vercel. Codex to confirm the Vercel purge method for one address.
+version, and purges the cached addresses on Vercel's CDN. Browsers drop the photo within a day (the browser cache
+above). Codex to confirm the Vercel purge method for one address.
 
 ### B7. Tests Codex writes first
 
@@ -327,6 +334,10 @@ Map job (Python, `main`):
 - a spelling with two candidates goes to review and is not linked;
 - an admin decision overrides the automatic match; `decisions.jsonl` is only appended;
 - regression: the six clubs of 8 Dec, the seven of 5 Dec and the ten of 5 Dec all resolve to one club each;
+- regression, player with a typo: "Fabio Viera" at Hamburger SV (the HSV penalty guide spelling, from a 5 Dec
+  editorial override) must not be linked silently and must not be lost: it goes to review with Fábio Vieira (the
+  match records' spelling, same club) as the top candidate, and an admin decision links it. Folding accents alone
+  does not catch it (Viera is missing an i), which is why review exists;
 - every PitchAPI crosswalk entry maps to exactly one player id;
 - the public export contains no feed id, no feed address, no feed name and no price (scan the output);
 - the log prints totals only (scan for names and digits runs that look like ids).
@@ -336,7 +347,7 @@ Site (golden):
 - the route refuses unknown ids and sizes; never redirects; response holds no feed address in headers or body;
   sets the cache headers above; placeholder on a missing image, a timeout, a wrong type, a too-large body;
 - a repo-wide test fails if `fotmob` appears in `src/`, `next.config.ts` or any image map used by the site;
-- the share pictures (`opengraph-image.tsx`) contain no player photo;
+- the share pictures (`opengraph-image.tsx`) contain no player photo and no club badge;
 - no component builds an image address outside `identity-images.ts` (scan for `/players/football/`,
   `/team-logos/`, `http` in `src` attributes).
 
@@ -350,7 +361,11 @@ Records:
 
 1. Stop loading FotMob on the site: remove the FotMob addresses in `tip-artwork.ts`, `club-penalty-takers.ts`,
    `api/penalty-portrait`, `tip-share-image.tsx` and the `next.config.ts` host; fall back to the club badge. Remove
-   player photos from the share pictures. Add the "no fotmob" scan test.
+   all player photos and club badges from the share pictures (our logo and text only). Add the "no fotmob" scan
+   test. Keep the earlier photo archive on the site for now (D1).
+   Small separate fix, same day: correct "Fabio Viera" to "Fábio Vieira" in the 5 Dec editorial override for the
+   HSV penalty guide (the Schalke matchup withholds his taker badge because of it). The spelling only; no line-up
+   or penalty order change.
 2. `main`: map job, leagues and clubs only, from `registry/`. Private `identity/clubs.json`, totals in the log.
 3. Players and club spells from `registry/` and the archive line-ups.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
@@ -358,12 +373,13 @@ Records:
    5a. Review report and the Telegram line. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
    `src/lib/identity-map.ts`).
-7. Thumbnails from the saved copy under our ids, uploaded to the storage chosen in D2, with a manifest.
+7. Thumbnails from the saved copy under our ids, uploaded to the storage agreed from Codex's answer to D2, with a
+   manifest.
 8. `imageFor`, the placeholder files, then the route; switch `ClubCrest`, `HitPortrait`, board portraits, tip
    artwork and the model monitor one at a time.
 9. Badges and review tags on `/admin/models` and the signals desk.
 10. Retire the earlier photo archive from the site (`public/players/football/`, its three index files) and the
-    FotMob-keyed maps, once step 8 shows our images for the same players. Timing per D1.
+    FotMob-keyed maps, once step 8 shows our images for the same players (Simone, 10 Dec: once covered).
 11. Move each matcher onto the map, one per pull request, with a shadow run that shows old and new give the same
     answer on saved data before switching: `shots_fable.team_id`, `corners_fable`, `gk_saves_fable`,
     `oddsdirect_scorer_prices.same_club`, `football_grosvenor.team_key`, `fair_odds_board` and
@@ -373,20 +389,23 @@ Records:
 
 ---
 
-## Part D. Questions only Simone can answer
+## Part D. Simone's answers (10 Dec) and questions for Codex
 
-1. The earlier photo archive on the site (5,025 photos in `public/players/football/`): remove it at step 1 and show
-   club badges until our own images are in (my weighting 35%), or remove it at step 10 when our images cover the
-   same players (65%)? The Rules forbid seeding from it either way.
-2. Where should the saved thumbnails live for the site? Vercel Blob (55%: same host as the site, no repo growth),
-   Supabase Storage (30%: the store we already use), or a folder in golden named by our ids (15%: simplest, but
-   images from the feed would sit in the public repo).
-3. Is the next-day retry on a missing on-demand photo right, or should a missing photo be asked again less often
-   (for example weekly, like the backup job)?
-4. Share pictures for tips: club badges only, or no images at all?
-5. Who decides review items day to day: you on `/admin/identity`, or should Codex link `probable` matches for
-   models automatically and only ask you about `review` ones (my weighting 70% for the second)?
-6. Does the image route need a daily cap on new fetches from the feed (Vercel usage and the feed's tolerance), and
-   if so what number?
-7. Please confirm the 8 Dec decision on on-demand photos in writing for the record, as Claude did not read the
-   feed's terms.
+Decided:
+1. The earlier photo archive (5,025 photos in `public/players/football/`) stays on the site until our own images
+   cover the same players, then goes (step 10). Nothing is seeded from it.
+4. Share pictures for tips: no player photos and no club badges, only our logo and text. Claude's recommendation,
+   because the Rules say images are never used in social posts and a share picture is one.
+5. `probable` matches are linked automatically for the models; Simone decides only the `review` items. Codex to
+   say if he sees a reason not to.
+6. No daily cap on on-demand fetches; the safety brake in B6 instead.
+7. Confirmed in writing: the feed's public image service may be used on demand and cached (Simone, 10 Dec).
+   Claude did not read the feed's terms.
+
+Codex, please answer before building the steps they affect:
+2. Where should the saved thumbnails live for the site? Claude's weighting: Vercel Blob 55% (same host as the
+   site, no repo growth), Supabase Storage 30% (the store we already use), a folder in golden named by our ids 15%
+   (simplest, but images from the feed would sit in the public repo). Give your view and cost.
+3. When the on-demand route finds no photo, how often should it ask the feed again? Simone leans weekly, like the
+   backup job. B6 says one day for now; change it if you agree with weekly.
+5. Any reason not to link `probable` matches automatically for the models?
