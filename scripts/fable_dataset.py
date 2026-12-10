@@ -125,7 +125,7 @@ def pitchapi_requests(golden, clubs, as_of):
     by_source = {r["ids"]["pitchapi"]: cid for cid, r in clubs.items()
                  if r["ids"].get("pitchapi") and r.get("links", {}).get("pitchapi", {}).get("status") in {"confirmed", "probable"}}
     requests = set()
-    for _, _, _, game, sides in pitch_games(golden, as_of[:10]):
+    for _, _, _, game, sides in pitch_games(golden, as_of[:10], require_saved=False):
         if not any((sides.get(s) or {}).get("confirmed") is True for s in ("home", "away")):
             continue
         home, away = (by_source.get(game[s].get("team_id") or game[s].get("id")) for s in ("home", "away"))
@@ -133,6 +133,17 @@ def pitchapi_requests(golden, clubs, as_of):
         if kickoff and home and away and home != away:
             requests.add((kickoff, home, away))
     return requests
+
+
+def split_native_fixtures(captured, boards_and_quotes):
+    priced, pitch_only = [], {}
+    for fixture in captured:
+        if (fixture["kickoff"], fixture["home"], fixture["away"]) in boards_and_quotes:
+            priced.append(fixture)
+        else:
+            # A current unverified sheet must shadow an older priced copy for the same native ID.
+            pitch_only[fixture["id"]] = fixture
+    return priced, pitch_only
 
 
 def native_data(source, archive, by_club, by_player, requests, coverage_requests, data, feed):
@@ -326,13 +337,7 @@ def build(args,folder):
         pitch_requests = pitchapi_requests(args.golden, clubs, args.as_of)
         captured = native_data(src, archive, by_club, by_player, requests, coverage_requests | pitch_requests,
                                db, args.native_source)
-    boards_and_quotes = requests | coverage_requests
-    fixtures, pitch_only = [], {}
-    for fixture in captured:
-        if (fixture["kickoff"], fixture["home"], fixture["away"]) in boards_and_quotes:
-            fixtures.append(fixture)
-        elif fixture.get("sheet"):
-            pitch_only[fixture["id"]] = fixture
+    fixtures, pitch_only = split_native_fixtures(captured, requests | coverage_requests)
     if (archive/PROJECTION).exists():
         from football_prop_inputs import remap
         old=load_projection(archive)

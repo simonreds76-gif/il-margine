@@ -33,12 +33,12 @@ def bridge_claims(crosswalk):
     return by_pitch, by_log, clean, names
 
 
-def games(root, as_of):
+def games(root, as_of, *, require_saved=True):
     folder = root / "data/goalscorer/pitchapi"
     files = [path for path in sorted(folder.glob("*/*.json.gz"))
              if re.fullmatch(r"[0-9]{4}-[0-9]{2}\.json\.gz", path.name)
              and re.sub(r"-[0-9]{4}-[0-9]{4}$", "", path.parent.name) in LEAGUES]
-    if not files:
+    if require_saved and not files:
         raise ValueError("Missing saved PitchAPI sheets")
     for path in files:
         scope = re.sub(r"-[0-9]{4}-[0-9]{4}$", "", path.parent.name)

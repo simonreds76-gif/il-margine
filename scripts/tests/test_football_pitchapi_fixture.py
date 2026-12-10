@@ -110,6 +110,19 @@ class FixtureLinks(unittest.TestCase):
         self.check_rule("confirmed", "fixture-name-shirt")
 
 
+    def test_partial_golden_checkout_still_allows_the_existing_price_build(self):
+        from fable_dataset import pitchapi_requests
+        clubs = {"C1":{"ids":{"pitchapi":"t1"},"links":{"pitchapi":{"status":"probable"}}}}
+        self.assertEqual(pitchapi_requests(self.root, clubs, "2026-06-03"), set())
+
+    def test_currently_unverified_pc_fixture_supersedes_the_older_priced_sheet(self):
+        from fable_dataset import split_native_fixtures
+        row = {"id":"41", "home":"C1", "away":"C2", "kickoff":self.time, "sheet":None}
+        board = dict(row, id="42", kickoff="2026-06-03T13:00:00Z")
+        priced, extra = split_native_fixtures([row, board], {(board["kickoff"], "C1", "C2")})
+        self.assertEqual(priced, [board])
+        self.assertEqual(extra, {"41":row})
+
     def test_confirmation_uses_real_sheet_shirt_or_position(self):
         self.native()
         self.check_rule("confirmed", "fixture-name-shirt")
