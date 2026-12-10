@@ -14,6 +14,12 @@ export function safeTennisPortraitSource(src, sha256) {
 }
 const sanitise = row => ({ ...row, src: safeTennisPortraitSource(row.src, row.sha256) });
 const merged = new Map(catalogue.map(row => [words(row.name), sanitise(row)]));
+// Explicit editorial fallbacks for archive players without an ID-linked photo.
+// Use exact full names; a surname alone must never resolve to a namesake.
+export function resolveAtlasPortraitFallback(name) {
+  const row = merged.get(words(name));
+  return row?.atlasFallback === true ? row.src : null;
+}
 for (const row of recovered) {
   // An absent/null legacy photo must not mask a verified Challenger portrait.
   // Never replace an existing verified portrait or expand surname matching.
