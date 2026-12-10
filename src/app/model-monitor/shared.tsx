@@ -1,3 +1,4 @@
+import { footballArtwork } from "@/lib/football-identity-artwork";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -199,6 +200,8 @@ export function findTeamLogoPath(leagueValue: string | null | undefined, teamVal
   const leagueKey = resolveLeagueKey(leagueValue);
   const team = cleanText(teamValue);
   if (!leagueKey || !team) return "";
+  const mapped=footballArtwork({kind:"club",name:team,league:leagueKey,size:64});
+  if(mapped!==undefined)return mapped??"";
   const teams = LOGO_MANIFEST.leagues?.[leagueKey]?.teams ?? {};
   if (teams[team]?.logo_path) return cleanText(teams[team].logo_path);
   const canonicalTeam = canonicalizeTeamKey(team);
@@ -235,7 +238,7 @@ function TeamLogo({
       style={{ width: size, height: size }}
     >
       {logoPath ? (
-        <Image src={logoPath} alt={cleanText(team) || "team"} width={size} height={size} className="h-full w-full object-contain" />
+        <Image unoptimized src={logoPath} alt={cleanText(team) || "team"} width={size} height={size} className="h-full w-full object-contain" />
       ) : (
         fallback.slice(0, 2)
       )}
@@ -260,7 +263,7 @@ export function LeagueLabel({
     <span className={cn("inline-flex items-center gap-2", className)}>
       {meta ? (
         <span className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700/70 bg-white/95 p-1">
-          <Image src={meta.logoPath} alt={`${text} logo`} width={iconSize} height={iconSize} className="object-contain" />
+          <Image unoptimized src={footballArtwork({kind:"league",name:meta.label,league:league||label,size:64}) ?? meta.logoPath} alt={`${text} logo`} width={iconSize} height={iconSize} className="object-contain" />
         </span>
       ) : null}
       <span>{text}</span>

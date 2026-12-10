@@ -1,5 +1,6 @@
 import "server-only";
-import type { DailyBoard, LabBoardView, LabFixture, LabPlayer, LabTeam } from "@/components/fair-odds-lab/daily-board-data";
+import { footballArtwork } from "./football-identity-artwork";
+import { competitions, type DailyBoard, type LabBoardView, type LabFixture, type LabPlayer, type LabTeam } from "@/components/fair-odds-lab/daily-board-data";
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
 import { anytimePrices } from "./football-uk-prices";
@@ -77,7 +78,7 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
         return {
           id: p.id, name: p.name, role: p.role || profile?.position || null, number: p.number ?? null,
           form: profile ? formSummary(domestic ? profile.matches : (cups?.players[profile.slug] ?? []).filter(m => researchNameKey(m.competition) === researchNameKey(f.competition)), Math.min(asOf, kickoff)) : null,
-          image: localFootballPortrait(p.name, [team.name])?.src ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl! : null),
+          image: footballArtwork({kind:"player",name:p.name,clubs:[team.name],date:f.kickoffUtc,league:f.league,size:96}) ?? localFootballPortrait(p.name, [team.name])?.src ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl! : null),
           row: spot?.row ?? (boardPlaced ? p.lineIndex! : null), slot: spot?.slot ?? (boardPlaced ? p.slotIndex! : null), line: Number.isInteger(p.lineIndex) ? p.lineIndex! : null,
           expectedMinutes: p.expectedMinutes,
           fair: probability !== null && probability > 0 && probability < 1 ? 1 / probability : null,
@@ -106,5 +107,8 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
   }));
   // Kick-off order first; the client groups by date and competition without reordering matches.
   fixtures.sort((a, b) => Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc) || a.competition.localeCompare(b.competition) || a.teams[0].name.localeCompare(b.teams[0].name));
-  return { generatedAt: source.generatedAt, signalsIssuedAt: signals.issuedAt, fixtures };
+  const leagueImages = Object.fromEntries(competitions.map(([league, name]) => [
+    league, footballArtwork({ kind: "league", name, league, size: 64 }) ?? "/league-logos/" + league + ".png",
+  ]));
+  return { leagueImages, generatedAt: source.generatedAt, signalsIssuedAt: signals.issuedAt, fixtures };
 }

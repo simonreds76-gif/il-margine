@@ -76,6 +76,7 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
+    "/*": ["./data/identity/map.json.gz"],
     "/football-atlas/clubs/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
     "/fair-odds-lab/match/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
     "/api/fair-odds": [

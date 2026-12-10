@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import PageHeading from "@/components/PageHeading";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { ClubCrest } from "./ClubCrest";
-import { isDailyBoard, type LabBoardView, type LabFixture, type LabPlayer, type LabTeam } from "./daily-board-data";
+import { competitions, isDailyBoard, type LabBoardView, type LabFixture, type LabPlayer, type LabTeam } from "./daily-board-data";
 import { BookMark } from "./PitchOdds";
 import { PenaltyPanel } from "./PenaltyPanel";
 import { ScorerPricingClock } from "./ScorerPricingClock";
@@ -25,7 +25,6 @@ const dateOnly = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "shor
 const valid = (s?: string | null): s is string => !!s && Number.isFinite(Date.parse(s));
 const clock = (s?: string | null) => valid(s) ? timeFormatter.format(new Date(s)) : "—";
 const stamp = (s?: string | null) => valid(s) ? stampFormatter.format(new Date(s)) + " UK" : "not recorded";
-const competitions = [["epl", "Premier League"], ["serie-a", "Serie A"], ["la-liga", "La Liga"], ["bundesliga", "Bundesliga"], ["ligue-1", "Ligue 1"]];
 const fold = (value: string) => value.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const slugOf = (f: LabFixture) => f.href.split("/").pop()!;
 const hasXI = (f: LabFixture) => f.lineupStatus !== "pending" && f.teams.every(t => t.players.length === 11);
@@ -265,7 +264,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
 
     {offSeason ? <section id="lab-between" className="lb-between" aria-labelledby="lab-between-title">
       <ul className="lb-between-crests" aria-label="Leagues covered">{competitions.map(([id, name]) => <li key={id}>
-        <Image unoptimized src={`/league-logos/${id}.png`} width={40} height={40} alt="" /><span>{name}</span></li>)}</ul>
+        <Image unoptimized src={board.leagueImages[id]} width={40} height={40} alt="" /><span>{name}</span></li>)}</ul>
       <p className="lb-between-kicker">Between rounds</p>
       <h2 id="lab-between-title">No league matches in the next few days</h2>
       <p>{BETWEEN_ROUNDS_TEXT}</p>
@@ -284,7 +283,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
       <div className="lb-comps" role="group" aria-label="Competition">
         {[["all", "All competitions"], ...competitions].map(([id, name]) => { const count = board.fixtures.filter(f => inScope(f, activeDate, id)).length;
           return <button key={id} type="button" aria-pressed={league === id} disabled={id !== "all" && count === 0 && league !== id} onClick={() => filter({ league: id })}>
-            {id !== "all" && <Image unoptimized src={`/league-logos/${id}.png`} width={20} height={20} alt="" />}{name}<small>{count}</small></button>; })}
+            {id !== "all" && <Image unoptimized src={board.leagueImages[id]} width={20} height={20} alt="" />}{name}<small>{count}</small></button>; })}
       </div>
       <div className="lb-tools">
         <label className="lb-search"><span>Find a team or player</span><input type="search" value={query} placeholder="Leverkusen, Kane…"
@@ -301,7 +300,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
           {(search || xiOnly || league !== "all") && <button type="button" onClick={() => { setQuery(""); setXiOnly(false); filter({ league: "all" }); }}>Show every fixture</button>}</p>}
         {groups.map((group, i) => <section key={group.key} aria-label={`${group.competition}, ${dateName(group.date)}`}>
           {(i === 0 || groups[i - 1].date !== group.date) && activeDate === "all" && <h3 className="lb-rail-date">{dateName(group.date)}</h3>}
-          <h4><Image unoptimized src={`/league-logos/${group.league}.png`} width={18} height={18} alt="" />{group.competition}</h4>
+          <h4><Image unoptimized src={board.leagueImages[group.league] ?? "/images/placeholder-shield.svg"} width={18} height={18} alt="" />{group.competition}</h4>
           <ul>{group.fixtures.map(f => { const mine = rows.filter(r => r.f === f), named = hasXI(f);
             return <li key={f.id}><a href={`?fixture=${slugOf(f)}`} aria-current={current?.id === f.id ? "true" : undefined} data-pending={!named || undefined}
               onClick={e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); open(f, null); }}>

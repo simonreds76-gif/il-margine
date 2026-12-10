@@ -1,3 +1,4 @@
+import { footballArtwork } from "./football-identity-artwork";
 import thumbnails from "./team-logo-thumbnails.json";
 import { resolveVerifiedTeamLogoPath } from "./team-logos";
 
@@ -10,6 +11,11 @@ const thumbs = thumbnails as Record<string, string>;
  * registry file itself. Never a constructed path and never a partial-name match: no crest beats a wrong one.
  */
 export function labCrest(league: string | null | undefined, names: (string | null | undefined)[], supplied?: string | null): string | null {
+  for (const name of names) {
+    if (!name) continue;
+    const src=footballArtwork({kind:"club",name,league,size:128});
+    if(src!==undefined)return src;
+  }
   const found = [
     supplied?.startsWith("/team-logos/") ? supplied : null,
     ...names.map(name => resolveVerifiedTeamLogoPath(name, league)),

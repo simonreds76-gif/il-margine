@@ -1,3 +1,4 @@
+import type { ImageMeta } from "./identity-image-params";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -8,6 +9,7 @@ type Status = "confirmed" | "probable" | "review";
 type Mode = "confirmed-only" | "live";
 type Spell = {club: string; from: string; to: string | null; status: Status};
 type Entity = {
+  image?: ImageMeta;
   name?: string | null; short_name?: string | null; status: Status; merged_into?: string;
   country?: string | null; current_league?: string | null; leagues_seen?: string[]; clubs?: Spell[];
   ids?: Record<string,{value: string; status: Status}>;
@@ -66,12 +68,27 @@ export class IdentityMap {
     return new IdentityMap(JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")));
   }
 
+  image(kind:Kind,id:string):ImageMeta|null {
+    const records=this.data[kind];
+    const row=Object.hasOwn(records,id) ? records[id] : null;
+    if(!row || row.status!=="confirmed" || row.merged_into || !row.image)return null;
+    return kind==="clubs" ? {...row.image,label:row.name??""} : row.image;
+  }
+
   lookupPublic(query: Query): Result | null {
     return this.lookup({...query,mode:"confirmed-only"});
   }
 
   lookup(q: Query): Result | null {
-    const {kind,club,date} = q;
+    return this.lookupScoped(q,q.club ? [q.club] : []);
+  }
+
+  lookupFixturePlayer(name:string,date:string,clubs:readonly string[]):Result|null {
+    return this.lookupScoped({kind:"players",name,date,mode:"confirmed-only"},clubs);
+  }
+
+  private lookupScoped(q:Query,clubs:readonly string[]):Result|null {
+    const {kind,date} = q;
     const mode=q.mode ?? "confirmed-only";
     if (!kinds.includes(kind) || !["confirmed-only","live"].includes(mode)) return null;
     const fields=(["id","source_id","name"] as const).filter(k=>q[k]);
@@ -79,7 +96,7 @@ export class IdentityMap {
     const field=fields[0], source=q.source ?? "", value=q[field]!;
     if ((field==="id" && source) || (field==="source_id" && !source)) return null;
     const dated=kind==="players" && field==="name";
-    if (dated && (!club || !dateOK(date))) return null;
+    if (dated && (!clubs.length || !dateOK(date))) return null;
     let candidates: Candidate[]=field==="id" ? [{id:value,status:"confirmed"}] :
       this.index.get(JSON.stringify([kind,field,source,field==="name" ? fold(value) : String(value)])) ?? [];
     if (!candidates.length && kind==="clubs" && field==="name" && (q.league || q.country))
@@ -87,7 +104,7 @@ export class IdentityMap {
     const hits=new Map<string,Status>();
     const confirmedDisplay=new Set<string>();
     for (const candidate of candidates) {
-      if (candidate.club && candidate.club!==club) continue;
+      if (candidate.club && !clubs.includes(candidate.club)) continue;
       let {id,status}=candidate;
       let r: Entity|undefined = Object.hasOwn(this.data[kind],id) ? this.data[kind][id] : undefined;
       const seen=new Set<string>();
@@ -101,7 +118,7 @@ export class IdentityMap {
       }
       if (!r) continue;
       if (dated) {
-        const spells=(r.clubs ?? []).filter(s=>s.club===club && s.from<=date! && (!s.to || date!<=s.to));
+        const spells=(r.clubs ?? []).filter(s=>clubs.includes(s.club) && (!candidate.club || candidate.club===s.club) && s.from<=date! && (!s.to || date!<=s.to));
         if (!spells.length) continue;
         status=combine(status,...spells.map(s=>s.status));
       }

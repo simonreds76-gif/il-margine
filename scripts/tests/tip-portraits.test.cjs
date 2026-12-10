@@ -24,6 +24,7 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
     const module = {exports:{}}; cache.set(file,module);
     const code = ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText;
     const req = (id) => {
+      if(id.endsWith('/football-identity-artwork')) return {footballArtwork:()=>undefined}; // pre-export legacy picks
       if(id === 'server-only') return {};
       if(id === '../data/football-squad-portraits.json' && !savedSquads) return [];
       if(id === 'node:crypto' || id === 'crypto') return require(id);

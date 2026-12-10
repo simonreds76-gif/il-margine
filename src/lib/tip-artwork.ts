@@ -1,4 +1,5 @@
 import "server-only";
+import { footballArtwork } from "./football-identity-artwork";
 import { tennisTeamFlag } from "./tennis-team-flags";
 import { resolveTennisPortrait } from "./tennis-portrait.mjs";
 import { foldNameText } from "./player-name-matching";
@@ -36,12 +37,17 @@ function participants(event: string): string[] {
   return parts.length === 2 && parts.every(Boolean) ? parts : [];
 }
 
+function tipClub(name:string,league:string,legacy: (name:string,league:string)=>string|null = resolveVerifiedTeamLogoPath) {
+  const mapped=footballArtwork({kind:"club",name,league,size:128});
+  return mapped===undefined?legacy(name,league):mapped;
+}
+
 export function getPropFixtureBadges(pick: PickIdentity): TipPortrait[] {
   if (pick.market !== "props" || !pick.player?.trim()) return [];
   const sides = participants(pick.event);
   if (sides.length !== 2 || sides.some((club) => key(club) === key(pick.player!))) return [];
   const badges = sides.map((name): TipPortrait => ({
-    name, src: resolveVerifiedTeamLogoPath(name, pick.category), kind: "club",
+    name, src: tipClub(name,pick.category), kind: "club",
   }));
   return badges.every((badge) => badge.src) && badges[0].src !== badges[1].src ? badges : [];
 }
@@ -70,9 +76,11 @@ export function getTipArtwork(pick: PickIdentity): TipPortrait[] {
     return sides.map((name) => tennisPortrait(useCurrentAtpShorthand ? currentAtpPortraitAliases[key(name)] ?? name : name));
   }
   const name = pick.player?.trim();
-  const clubPortraits = sides.map((club): TipPortrait => ({ name: club, src: resolveTeamLogoPath(club, pick.category), kind: "club" }));
+  const clubPortraits = sides.map((club): TipPortrait => ({ name: club, src: tipClub(club,pick.category,resolveTeamLogoPath), kind: "club" }));
   if (!name || sides.some((club) => key(club) === key(name))) return clubPortraits;
 
+  const mapped=footballArtwork({kind:"player",name,clubs:sides,date:pick.match_date,league:pick.category,size:256});
+  if(mapped!==undefined)return [{name,src:mapped,kind:"player"}];
   const local = localFootballPlayer(name, sides);
   if (local) {
     const badge = resolveVerifiedTeamLogoPath(local.clubs[0], pick.category);

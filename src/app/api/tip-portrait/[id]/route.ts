@@ -1,3 +1,4 @@
+import { isIdentityImage } from "@/lib/identity-image-params";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { getTipArtwork } from "@/lib/tip-artwork";
@@ -7,10 +8,10 @@ export const maxDuration = 15;
 
 const readPick = (id: number) => unstable_cache(async () => {
   const { data, error } = await getSupabaseAdmin().from("bets")
-    .select("market, category, event, player").eq("id", id).maybeSingle();
+    .select("market, category, event, player, match_date").eq("id", id).maybeSingle();
   if (error) throw new Error("Pick lookup unavailable");
   return data;
-}, ["tip-portrait-pick-v2", String(id)], { revalidate: 60, tags: [`tip-portrait:${id}`] })();
+}, ["tip-portrait-pick-v3", String(id)], { revalidate: 60, tags: [`tip-portrait:${id}`] })();
 
 function portraitRedirect(source: string, request: Request) {
   const width = new URL(request.url).searchParams.get("thumb");
@@ -31,6 +32,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const pick = await readPick(Number(id));
     const artwork = pick?.market !== "tennis" && pick?.player ? getTipArtwork(pick) : [];
     const source = artwork.length === 1 ? artwork[0].src : null;
+    if(source && (isIdentityImage(source,"player") || isIdentityImage(source,"club") || source==="/images/placeholder-player.svg"))return new Response(null,{status:307,headers:{Location:source,"Cache-Control":"no-store"}});
     if (source?.startsWith("/players/football/") || source?.startsWith("/team-logos/")) {
       return portraitRedirect(source, request);
     }
