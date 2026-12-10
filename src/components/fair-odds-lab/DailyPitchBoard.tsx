@@ -353,6 +353,7 @@ export function DailyPitchBoard({ board, boardUrl, asOf, preview = false, hits }
         <li><strong>Above the player</strong> is the best last-recorded UK bookmaker price. <strong>Below the name</strong> is our fair: the odds our model gives that player to score if they start.</li>
         <li><strong>EV</strong> appears only when both numbers are current for this exact XI: a price under 65 minutes old, a forecast issued after the last line-up change and a verified player history. Green is above our fair, red below.</li>
         <li><strong>Held</strong> means one of those checks failed. We keep both numbers and say which check, and any gap is labelled descriptive.</li>
+        <li><strong>Above 10.00</strong> we show both prices but no value gap. In our tests against closing prices, the model’s gaps at long odds did not hold up.</li>
         <li><strong>Signal</strong> marks a row from our published signal file. Nothing else on this page is a signal.</li>
         <li><strong>P</strong> is the club’s first-choice penalty taker from our guide; <strong>P2</strong> or <strong>P3</strong> is the highest listed taker who starts. We never promote a player the guide does not list.</li>
       </ul>

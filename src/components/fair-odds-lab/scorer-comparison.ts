@@ -5,6 +5,10 @@ export const historyMaxAge = 30 * 60 * 60_000;
 export const snapshotMaxAge = 90 * 60_000;
 // Presentation guidance only. All eligible odds still use the same EV calculation.
 export const reviewEvPercent = 50;
+// No value gap is shown against a price above this. In the 10 Dec 2026 test against Paddy Power closing prices
+// (docs/research/goalscorer-price-test-20261210.md) the model's gaps at longer odds lost clearly.
+export const valueMaxOdds = 10;
+export const longOddsReason = "No value gap is shown at odds above 10.00";
 
 export type ScorerOdds = { decimal: number; bookmaker: string; capturedAt: string };
 /** A row of the signal publication, matched to this exact fixture and player. Never derived from a price gap. */
@@ -79,11 +83,12 @@ export function scorerComparison(player: ScorerProfile, time: ComparisonTime, si
   else if (fair === null) reason = player.fairStatus || "No model price for this XI";
   else if (player.heldReason) reason = player.heldReason;
   else if (!quote) reason = "No recorded UK odds";
+  else if (quote.decimal > valueMaxOdds) reason = longOddsReason;
   else if (!fresh) reason = "Bookmaker odds need rechecking";
   else if (!snapshotCurrent) reason = "Model needs updating";
   const edge = !reason && quote && fair !== null ? scorerEdge(1 / fair, quote.decimal) : null;
   // Arithmetic only: the two displayed numbers, whether or not they are a valid current comparison.
-  const priceGap = quote && displayFair !== null ? priceGapPercent(quote.decimal, displayFair) : null;
+  const priceGap = quote && quote.decimal <= valueMaxOdds && displayFair !== null ? priceGapPercent(quote.decimal, displayFair) : null;
   return { quote, fair, displayFair, edge, reason, historyBehind, historyUnverified, priceFresh: Boolean(fresh), priceGap };
 }
 

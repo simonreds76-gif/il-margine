@@ -97,3 +97,26 @@ test("a goalscorer price collected after the XI was set stays usable for up to 3
   const beforeXi = { bookmaker:"Bet365", decimal:5, capturedAt:day(2,"00:59") };      // before the XI changed
   assert.equal(scorerComparison({...model, atgPrices:[beforeXi]}, t).priceFresh, false);
 });
+
+test("no value gap of any kind is shown when the best price is above 10.00", () => {
+  const { valueMaxOdds, scorerVerdict } = require("../../src/components/fair-odds-lab/scorer-comparison.ts");
+  assert.equal(valueMaxOdds, 10);
+  const longShot = {...model, fair:8};
+  // Exactly 10.00 is still compared: 10 / 8 - 1 = +25%.
+  assert.equal(scorerComparison({...longShot, atgPrices:[price(10,"14:48")]}, time).edge.ev, 25);
+  const held = scorerComparison({...longShot, atgPrices:[price(10.5,"14:48")]}, time);
+  assert.equal(held.edge, null);
+  assert.equal(held.priceGap, null);                       // not even the descriptive gap
+  assert.match(held.reason, /above 10\.00/);
+  assert.equal(held.quote.decimal, 10.5);                  // both numbers stay on show
+  assert.equal(held.displayFair, 8);
+  assert.equal(scorerVerdict(held).tier, "none");
+  // The same rule for one bookmaker's own row.
+  assert.equal(scorerComparison(longShot, time, price(12,"14:50","Paddy Power")).edge, null);
+  // The comparison is with the best price: one book above 10.00 holds it even when another is below.
+  const two = scorerComparison({...longShot, atgPrices:[price(11,"14:48","Paddy Power"), price(9.5,"14:48")]}, time);
+  assert.equal(two.edge, null);
+  assert.equal(two.quote.decimal, 11);
+  // A stale price above 10.00 shows no descriptive gap either.
+  assert.equal(scorerComparison({...longShot, atgPrices:[price(11,"12:59")]}, time).priceGap, null);
+});
