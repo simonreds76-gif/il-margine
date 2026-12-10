@@ -529,13 +529,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Alfonso Herrero",
+        "Jose Salinas",
+        "Ángel Recio",
+        "Einar Galilea",
+        "Carlos Puga",
+        "Izan Merino",
+        "David Larrubia",
+        "Dani Lorenzo",
+        "Pablo Martínez",
+        "Ramón Enríquez",
+        "Adrián Niño"
+      ],
+      "away_players": [
+        "Joan García",
+        "Pau Cubarsí",
+        "Gerard Martín",
+        "Eric García",
+        "Jules Koundé",
+        "Fermín López",
+        "Raphinha",
+        "Rodri",
+        "Anthony Gordon",
+        "Karim Adeyemi",
+        "Gabriel Jesus"
+      ],
+      "home_starters": [
+        {
+          "name": "Alfonso Herrero",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jose Salinas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d1c1144d2ff96ec34e08db8f"
+        },
+        {
+          "name": "Ángel Recio",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "877dae3d0a67351e0b4d78fb"
+        },
+        {
+          "name": "Einar Galilea",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "76d22a9f2050fe1d30f273c0"
+        },
+        {
+          "name": "Carlos Puga",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "329a6fc88c512f9fe17a275c"
+        },
+        {
+          "name": "Izan Merino",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7112fd89e767caf359503ce2"
+        },
+        {
+          "name": "David Larrubia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0d17619ee3f2e907eddce410"
+        },
+        {
+          "name": "Dani Lorenzo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cc5758f83be970cc95ac442f"
+        },
+        {
+          "name": "Pablo Martínez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3d5d5d3e6cd0c1e4dd97e379"
+        },
+        {
+          "name": "Ramón Enríquez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8a1f2e0c496157758dc90e6c"
+        },
+        {
+          "name": "Adrián Niño",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "741ba1dd192faf7b24106ffd"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Joan García",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Pau Cubarsí",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0663bb1a2a44fbe59bc8f255"
+        },
+        {
+          "name": "Gerard Martín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a2b327ee19c975f2e35ec27"
+        },
+        {
+          "name": "Eric García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "88eb961beddfc131295f7c37"
+        },
+        {
+          "name": "Jules Koundé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "50e23a5388b0041f405b0ca8"
+        },
+        {
+          "name": "Fermín López",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9f3027bea81892d389723b7c"
+        },
+        {
+          "name": "Raphinha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f4d47ca1e45e555c921b90"
+        },
+        {
+          "name": "Rodri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2a24715846114a748aecaf2f"
+        },
+        {
+          "name": "Anthony Gordon",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2671e3e47842a85a9b5b99d8"
+        },
+        {
+          "name": "Karim Adeyemi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a76faaa776c4c4431508a0cd"
+        },
+        {
+          "name": "Gabriel Jesus",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "be5cbeb845bcd1a83faf88ef"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-2aa6b75ed01e83318ad92bc0",
@@ -543,8 +787,10 @@
       "kickoff_utc": "2026-12-12T17:30:00+00:00",
       "home_team": "Málaga",
       "away_team": "Barcelona",
-      "observed_at": "2026-12-09T06:44:26.227804+00:00",
-      "changed_at": "2026-12-09T06:44:26.227804+00:00"
+      "observed_at": "2026-12-10T17:33:05.997154+00:00",
+      "changed_at": "2026-12-10T17:33:05.997154+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
