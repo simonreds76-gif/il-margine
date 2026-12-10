@@ -163,6 +163,17 @@
       ]
     },
     {
+      "file": "live-data-to-golden.yml",
+      "models": ["operations_health"],
+      "season_gate": "always",
+      "database_mode": "none",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "17 */3 * * *", "request_caps": {}}
+      ]
+    },
+    {
       "file": "ops-run-alerts.yml",
       "models": ["operations_health"],
       "season_gate": "always",
