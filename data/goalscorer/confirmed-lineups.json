@@ -529,13 +529,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Jean Butez",
+        "Jacobo Ramón",
+        "Yan Couto",
+        "Marc Oliver Kempf",
+        "Álex Valle",
+        "Lucas Da Cunha",
+        "Nico Paz",
+        "Anastasios Douvikas",
+        "Máximo Perrone",
+        "Jayden Addai",
+        "Mattia Liberali"
+      ],
+      "away_players": [
+        "Łukasz Skorupski",
+        "Nicolò Casale",
+        "Arthur Theate",
+        "Torbjørn Heggem",
+        "Juan Miranda",
+        "Nadir Zortea",
+        "Lewis Ferguson",
+        "Tommaso Pobega",
+        "Jens Odgaard",
+        "Roberto Piccoli",
+        "Federico Bernardeschi"
+      ],
+      "home_starters": [
+        {
+          "name": "Jean Butez",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jacobo Ramón",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b4528b073a7bfdcc2cb40220"
+        },
+        {
+          "name": "Yan Couto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ddffe7cf202fc2c21f49cbf3"
+        },
+        {
+          "name": "Marc Oliver Kempf",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "44af2cda8a29dd9366fd328e"
+        },
+        {
+          "name": "Álex Valle",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d0eb795c8c08c3e6d1a5e64e"
+        },
+        {
+          "name": "Lucas Da Cunha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "12dc1d27a99be8cbbb8069d3"
+        },
+        {
+          "name": "Nico Paz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "147a415bb81a878a712cc7af"
+        },
+        {
+          "name": "Anastasios Douvikas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62269685fe8881256bd4a824"
+        },
+        {
+          "name": "Máximo Perrone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d018081ef8f450ce3550a910"
+        },
+        {
+          "name": "Jayden Addai",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a00f93f39009ee81f3e129c5"
+        },
+        {
+          "name": "Mattia Liberali",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d825eef18e3f1e3df840eb7c"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Łukasz Skorupski",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nicolò Casale",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fa7db7a12cdb730edeb39ec4"
+        },
+        {
+          "name": "Arthur Theate",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e61383434acefabdf1cf4319"
+        },
+        {
+          "name": "Torbjørn Heggem",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7d685a48ad5b4332da018afe"
+        },
+        {
+          "name": "Juan Miranda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fecf9b81206da523b1666e12"
+        },
+        {
+          "name": "Nadir Zortea",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f6b4d6358aae3213ec6db4c6"
+        },
+        {
+          "name": "Lewis Ferguson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec8acb005d7f432a70a59bcb"
+        },
+        {
+          "name": "Tommaso Pobega",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9c1c29acc23ac06c5df58df6"
+        },
+        {
+          "name": "Jens Odgaard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec96d558476f83310e23482a"
+        },
+        {
+          "name": "Roberto Piccoli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cb8c581c33196c4a28a186fc"
+        },
+        {
+          "name": "Federico Bernardeschi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20670838cf9aa3c9df454779"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-2d42b6f3ba85139df1f9d704",
@@ -543,8 +787,10 @@
       "kickoff_utc": "2026-12-12T19:45:00+00:00",
       "home_team": "Como",
       "away_team": "Bologna",
-      "observed_at": "2026-12-09T06:44:16.981412+00:00",
-      "changed_at": "2026-12-09T06:44:16.981412+00:00"
+      "observed_at": "2026-12-10T20:25:32.159019+00:00",
+      "changed_at": "2026-12-10T20:25:32.159019+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
