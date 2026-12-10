@@ -14,6 +14,8 @@ class PublicExportTest(unittest.TestCase):
                 spellings=[{"text":"Fabio","source":"paddy-power","status":"probable","club":club,"support_fixtures":["PRIVATE"]},
                            {"text":"Private spelling","source":"feed","status":"confirmed"}],
                 image={"blocked":True,"saved":True,"version":"abcdef123456","url":"https://private.invalid/87"})
+            for source in ("bet365", "statshub", "sisal"):
+                player["spellings"].append(dict(player["spellings"][0],source=source))
             for k,doc in [("players",{pid:player}),("clubs",{club:dict(id=club,ids={"feed":77},name="Bodø/Glimt",short_name="Bodø\tGlimt",status="confirmed")}),("leagues",{"IML-0001":dict(id="IML-0001",ids={"feed":51},name="League",status="confirmed")})]:
                 (src/(k+".json")).write_text(json.dumps(doc),encoding="utf-8")
             (root/"registry").mkdir()
@@ -21,14 +23,14 @@ class PublicExportTest(unittest.TestCase):
             out=root/"public/map.json.gz"; export_map(root,out); first=out.read_bytes(); export_map(root,out)
             self.assertEqual(first,out.read_bytes())
             raw=gzip.decompress(first).decode()
-            for bad in ("8746210","price","date_of_birth","2001-05-30","private.invalid","Private spelling","PRIVATE","statshub","9.91"):
+            for bad in ("8746210","price","date_of_birth","2001-05-30","private.invalid","Private spelling","PRIVATE","statshub","paddy-power","bet365","sisal","9.91"):
                 self.assertNotIn(bad,raw)
             row=json.loads(raw)["players"][pid]
             self.assertEqual(json.loads(raw)["clubs"][club]["short_name"],"Bodø Glimt")
             self.assertEqual(json.loads(raw)["clubs"][club]["leagues_seen"],["IML-0001"])
             self.assertEqual(row["ids"]["pitchapi"],{"value":"p_abc","status":"probable"})
             self.assertEqual(row["ids"]["logs"]["status"],"review")
-            self.assertEqual(row["spellings"][0]["club"],club)
+            self.assertEqual(row["spellings"],[{"club":club,"text":"Fabio","status":"probable"}])
             self.assertEqual(row["image"],{"saved":False,"version":None,"blocked":True})
             with self.assertRaises(ValueError):
                 export_map(root,out,private_origin="https://api.vieira.example")
@@ -38,7 +40,12 @@ class PublicExportTest(unittest.TestCase):
             (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
             export_map(root,out)
             first=out.read_bytes()
-            self.assertEqual(json.loads(gzip.decompress(first))["players"][pid]["spellings"][-1]["status"],"review")
+            public=json.loads(gzip.decompress(first))["players"][pid]["spellings"]
+            self.assertEqual(next(s for s in public if s["text"]=="F. Vieira"),{"text":"F. Vieira","status":"review"})
+            player["spellings"].reverse()
+            (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
+            export_map(root,out)
+            self.assertEqual(out.read_bytes(),first)
             player["name"]="https://private.invalid/87"
             (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
             with self.assertRaises(ValueError):export_map(root,out)
