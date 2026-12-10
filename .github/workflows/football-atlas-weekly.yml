@@ -98,8 +98,25 @@ jobs:
           test -f "$RUNNER_TEMP/championship-extension/ledger.json"
           echo "CHAMPIONSHIP_CHECKPOINT=$RUNNER_TEMP/championship-extension/ledger.json" >> "$GITHUB_ENV"
 
+      # goaloo refuses GitHub's servers (HTTP 403, 10 Dec 2026) but answers from the PC, which saves the five league
+      # calendars to the private copy (calendars/goaloo/). Used only when goaloo refuses, and only if under 36 hours old.
+      - name: Open the PC's goaloo calendar copies
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .goaloo-calendars
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /calendars/goaloo/
+      - name: Keep the calendar copies outside the publication checkout
+        run: |
+          if [ -d .goaloo-calendars/calendars/goaloo ]; then mv .goaloo-calendars/calendars/goaloo "$RUNNER_TEMP/goaloo-calendars"; fi
+          rm -rf .goaloo-calendars
       - name: Download, reconcile and update Atlas
         env:
+          GOALOO_CALENDAR_DIR: ${{ runner.temp }}/goaloo-calendars
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ runner.temp }}/football-feed/scripts
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
