@@ -11857,84 +11857,6 @@
       "payload_sha256": "fb7acb9388493b444de9b61722be624aef623f368ab26499bb6160c63765b57c",
       "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
-    "Grosvenor:1028072806:2725325963:4442168382": {
-      "key": "Grosvenor:1028072806:2725325963:4442168382",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72221470",
-      "source_event_id": "1028072806",
-      "source_offer_id": "2725325963",
-      "source_outcome_id": "4442168382",
-      "source_participant_id": "1030388150",
-      "source_team_reference": 1000010221,
-      "home": "Newcastle United",
-      "away": "Sunderland AFC",
-      "kickoff": "2026-12-06T14:00:00Z",
-      "player": "Timur Tutierov",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 12.0,
-      "source_updated_at": "2026-12-03T08:37:23Z",
-      "captured_at": "2026-12-03T10:20:14.799110+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072806.json",
-      "raw_offer": {
-        "id": 2725325963,
-        "closed": "2026-12-06T14:00:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028072806,
-        "outcomes": [
-          {
-            "id": 4442168382,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 12000,
-            "line": 1000,
-            "participant": "Timur Tutierov",
-            "type": "OT_YES",
-            "betOfferId": 2725325963,
-            "changedDate": "2026-12-03T08:37:23Z",
-            "participantId": 1030388150,
-            "oddsFractional": "11/1",
-            "oddsAmerican": "1100",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000010221,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-03T10:20:14.799110+00:00",
-      "last_seen_at": "2026-12-03T10:20:14.799110+00:00",
-      "last_checked_at": "2026-12-06T00:34:31+00:00",
-      "payload_sha256": "9940f070fc6fed47399568d060aa8c0c461a578180389d4fc947a9b1163dc9a0",
-      "last_price_fingerprint": "15e6f8aa080cebcb2a53c886402737275038509ed6084a89c2976551c6e58f14"
-    },
     "Grosvenor:1028072806:2725325965:4442168386": {
       "key": "Grosvenor:1028072806:2725325965:4442168386",
       "bookmaker": "Grosvenor",
@@ -13650,84 +13572,6 @@
       "last_checked_at": "2026-12-06T00:34:31+00:00",
       "payload_sha256": "c5d6fd3e46182a21238829f0a9a8e4fbac291f77f9830e23d593b04c39e5d0fc",
       "last_price_fingerprint": "27ab2b923dd3ad52b98526365d79e0d43be8aeefe4b3eff2180932f32cacfe2b"
-    },
-    "Grosvenor:1028072808:2725343083:4442161985": {
-      "key": "Grosvenor:1028072808:2725343083:4442161985",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72221474",
-      "source_event_id": "1028072808",
-      "source_offer_id": "2725343083",
-      "source_outcome_id": "4442161985",
-      "source_participant_id": "1008108473",
-      "source_team_reference": 1000000083,
-      "home": "Tottenham Hotspur",
-      "away": "Arsenal FC",
-      "kickoff": "2026-12-06T16:30:00Z",
-      "player": "Mathys Tel",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 15.0,
-      "source_updated_at": "2026-12-03T08:37:37Z",
-      "captured_at": "2026-12-03T10:20:14.799110+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072808.json",
-      "raw_offer": {
-        "id": 2725343083,
-        "closed": "2026-12-06T16:30:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028072808,
-        "outcomes": [
-          {
-            "id": 4442161985,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 15000,
-            "line": 1000,
-            "participant": "Mathys Tel",
-            "type": "OT_YES",
-            "betOfferId": 2725343083,
-            "changedDate": "2026-12-03T08:37:37Z",
-            "participantId": 1008108473,
-            "oddsFractional": "14/1",
-            "oddsAmerican": "1400",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000083,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-03T10:20:14.799110+00:00",
-      "last_seen_at": "2026-12-03T10:20:14.799110+00:00",
-      "last_checked_at": "2026-12-06T00:34:31+00:00",
-      "payload_sha256": "2f2532fefc16c3fe46b2285da99c1a38a9be994a9b536c5ec5e69fa070e4e182",
-      "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028072808:2725354569:4442188448": {
       "key": "Grosvenor:1028072808:2725354569:4442188448",
@@ -19656,84 +19500,6 @@
       "last_checked_at": "2026-12-04T18:21:44+00:00",
       "payload_sha256": "a18d32ef58079bb9eebcdbd70b2ba7bd4be48a5c4822002f2d4b5111dd38350a",
       "last_price_fingerprint": "0dc588be56b88a26a388e2cd08b8f3048513003f37885de3ca5e5eaa21b5a589"
-    },
-    "Grosvenor:1028209160:2724681175:4440049884": {
-      "key": "Grosvenor:1028209160:2724681175:4440049884",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72478746",
-      "source_event_id": "1028209160",
-      "source_offer_id": "2724681175",
-      "source_outcome_id": "4440049884",
-      "source_participant_id": "1004917369",
-      "source_team_reference": 1000000164,
-      "home": "Deportivo Alaves",
-      "away": "Espanyol Barcelona",
-      "kickoff": "2026-12-04T20:00:00Z",
-      "player": "Edu Expósito",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 15.0,
-      "source_updated_at": "2026-12-01T19:35:17Z",
-      "captured_at": "2026-12-03T10:20:21.245919+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209160.json",
-      "raw_offer": {
-        "id": 2724681175,
-        "closed": "2026-12-04T20:00:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028209160,
-        "outcomes": [
-          {
-            "id": 4440049884,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 15000,
-            "line": 1000,
-            "participant": "Edu Expósito",
-            "type": "OT_YES",
-            "betOfferId": 2724681175,
-            "changedDate": "2026-12-01T19:35:17Z",
-            "participantId": 1004917369,
-            "oddsFractional": "14/1",
-            "oddsAmerican": "1400",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000164,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-03T10:20:21.245919+00:00",
-      "last_seen_at": "2026-12-03T10:20:21.245919+00:00",
-      "last_checked_at": "2026-12-04T18:21:44+00:00",
-      "payload_sha256": "8bbe12b19bf63104c11b90f43f3fa2583c234777e5faa9c84c60f0cd94a31ac1",
-      "last_price_fingerprint": "7a962e7f7935fa825d4d23adbf20752a2a5775e60e112a07dcd5419cafc0c872"
     },
     "Grosvenor:1028230622:2721651164:4430741182": {
       "key": "Grosvenor:1028230622:2721651164:4430741182",
@@ -89037,6 +88803,6 @@
     }
   },
   "player_registry": {},
-  "generated_at": "2026-12-10T10:02:31.828633+00:00",
+  "generated_at": "2026-12-10T11:54:31+00:00",
   "purpose": "Headed goal quotes only; NOT headed shot on target. Settlement rules unverified. No model, bets or alerts."
 }
