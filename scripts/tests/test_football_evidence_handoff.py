@@ -2,6 +2,7 @@ import gzip
 import hashlib
 import importlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -15,7 +16,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def git(path, *args):
-    return subprocess.check_output(["git", "-C", path, *args], stderr=subprocess.PIPE)
+    return subprocess.check_output(["git", "-C", path, *args])
 
 
 class Handoff(unittest.TestCase):
@@ -104,6 +105,44 @@ class Handoff(unittest.TestCase):
         self.handoff.receive(self.archive)
         self.assertEqual((self.archive/"identity/prop-name-evidence.json.gz").read_bytes(),newest)
 
+    def test_unchanged_newer_build_prevents_late_older_upload(self):
+        self.stage()
+        self.handoff.receive(self.archive)
+        applied = (self.archive / "identity/pc-evidence-receipt.json").read_bytes()
+        original = self.payload
+        blob = self.handoff.INBOX + ":prop-name-evidence.json.gz"
+        original_blob = git(self.remote, "rev-parse", blob)
+        self.save(day=12)
+        self.assertFalse(self.stage())
+        self.assertFalse(self.handoff.receive(self.archive))
+        self.assertEqual(applied, (self.archive / "identity/pc-evidence-receipt.json").read_bytes())
+        self.fixture["id"] = "stale"
+        self.save(day=11)
+        self.assertFalse(self.stage())
+        self.assertEqual(git(self.remote, "rev-parse", blob), original_blob)
+        self.assertEqual(git(self.remote, "show", blob), original)
+
+    def test_resend_verifies_completed_build_and_main_provenance_first(self):
+        import fable_dataset as dataset
+        from types import SimpleNamespace
+        opts = SimpleNamespace(archive=self.archive, warehouse=self.root / "db", native_source="test",
+                               folder=self.folder.resolve(), require_main="b"*40)
+        report = json.loads((self.folder / "report.json").read_bytes())
+        report["private_archive"] = "c"*40
+        (self.folder / "report.json").write_text(json.dumps(report))
+        with patch.object(dataset, "BUILD_SCRATCH", self.root), patch.object(dataset, "checked_main_revision") as main, patch.object(dataset, "verify_build") as verify, \
+                patch.object(dataset, "revision", return_value="c"*40), patch.object(subprocess,"run") as ancestor, \
+                patch.object(dataset, "send_evidence") as send:
+            verify.side_effect = ValueError("invalid build")
+            with self.assertRaises(ValueError):
+                dataset.resend_verified(opts)
+            send.assert_not_called()
+            verify.side_effect = None
+            dataset.resend_verified(opts)
+            self.assertTrue(main.called)
+            self.assertIn("--is-ancestor", ancestor.call_args.args[0])
+            send.assert_called_once_with(opts.folder, dataset.BUILD_SCRATCH, retry=True)
+
     def test_rejected_archive_commit_replays_against_winning_data_before_atomic_push(self):
         self.stage()
         for name in ("user.name","user.email"):
@@ -150,7 +189,7 @@ class Handoff(unittest.TestCase):
         args=["fable_dataset", "--archive",str(self.archive),"--golden",str(self.root),
               "--snapshots",str(self.root),"--warehouse",str(self.root/"db"),"--out",str(out),
               "--native-source","test","--require-main","a"*40]
-        with patch.object(sys,"argv",args), patch.object(dataset,"BUILD_SCRATCH",self.root), \
+        with patch.object(dataset.os, "environ", os.environ.copy()), patch.object(sys,"argv",args), patch.object(dataset,"BUILD_SCRATCH",self.root), \
                 patch.object(dataset,"checked_main_revision"), patch.object(dataset,"build",return_value={"sources":[]}), \
                 patch.object(dataset,"verify_build") as verify, patch.object(dataset,"send_evidence") as send:
             verify.side_effect=ValueError("bad outcomes")
