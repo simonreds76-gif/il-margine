@@ -1,4 +1,5 @@
 import contextlib
+import gzip
 import io
 import json
 import sys
@@ -144,17 +145,97 @@ class PlayerMap(unittest.TestCase):
         self.assertEqual(people["IMP-000003"]["clubs"], [])
         self.assertEqual({r["kind"] for r in self.read("review").values()}, {"unknown-club", "missing-player-id"})
 
-    def test_future_lineup_is_not_a_spell_and_corrupt_confirmed_body_cannot_partially_publish(self):
-        self.lineup(1, "2026-12-01", [900])
+    def test_bad_sheet_is_quarantined_as_a_unit_with_safe_diagnostics_and_retried(self):
+        self.lineup(346729, "2026-02-10", [801], bench=[802])
+        self.lineup(346730, "2026-02-11", [805])
+        current = self.root / "match-evidence-v1/fixtures/346729/current.json"
+        pointer = json.loads(current.read_bytes())
+        pointer["fixture"]["away_team_id"] = "sensitive-marker"
+        current.write_text(json.dumps(pointer))
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            report = self.build()
+        self.assertEqual(report["confirmed_lineups"], 1)
+        self.assertEqual(report["held_fixtures"], 1)
+        self.assertEqual({r["ids"]["feed"] for r in self.read("players").values()}, {101, 102, 805})
+        self.assertEqual(self.read("players")["IMP-000002"]["clubs"][0]["last_seen"], "2026-02-11")
+        item = self.read("review")["bad-sheet/346729"]
+        self.assertEqual(item["fixture"], 346729)
+        self.assertIn(item["reference"], log.getvalue())
+        self.assertIn("team mismatch", log.getvalue())
+        self.assertNotIn("346729", log.getvalue())
+        self.assertNotIn("sensitive-marker", log.getvalue())
+        pointer["fixture"]["away_team_id"] = 20
+        current.write_text(json.dumps(pointer))
+        self.assertEqual(self.build()["review_items"], 0)
+        self.assertEqual(self.read("review")["bad-sheet/346729"]["status"], "resolved")
+        self.assertIn(801, {r["ids"]["feed"] for r in self.read("players").values()})
+
+    def test_future_and_corrupt_sheet_keep_prior_verified_evidence(self):
+        self.lineup(27, "2026-12-01", [900])
         self.assertEqual(self.build()["players"], 2)
+        self.build(day="2027-01-01")
+        before = self.read("players")
         path = next((self.root / "match-evidence-v1/bodies").glob("*/*.json"))
         obj = json.loads(path.read_bytes())
         obj["sha256"] = "0" * 64
         path.write_text(json.dumps(obj))
+        log = io.StringIO()
+        with contextlib.redirect_stderr(log):
+            report = self.build(day="2027-01-02")
+        self.assertEqual(report["held_fixtures"], 1)
+        self.assertEqual(report["confirmed_lineups"], 0)
+        self.assertEqual(self.read("players"), before)
+        self.assertIn("checksum mismatch", log.getvalue())
+        self.assertEqual(report["review_items"], 1)
+
+    def test_a_shared_registry_failure_is_still_fatal_and_publishes_nothing(self):
+        self.build()
+        self.put("registry/state.json", {})
         before = self.snapshot()
-        with self.assertRaises(ValueError):
-            self.build(day="2027-01-01")
+        with self.assertRaises(KeyError):
+            self.build()
         self.assertEqual(self.snapshot(), before)
+
+    def test_review_resolution_is_durable_idempotent_and_excludes_only_resolved_items(self):
+        self.lineup(3, "2026-02-10", [None], team=88)
+        self.build()
+        review = self.read("review")
+        review["legacy"] = {"kind": "external"}
+        self.put("identity/review.json", review)
+        original = self.snapshot()
+        key = "unknown-club/88"
+        with patch.object(sys, "argv", ["map", "--archive", str(self.root), "--resolve-review", key]), contextlib.redirect_stdout(io.StringIO()):
+            players.main()
+            first = self.read("review")[key]
+            players.main()
+        self.assertEqual(first, self.read("review")[key])
+        self.assertEqual(first["status"], "resolved")
+        self.assertIn("resolved_at", first)
+        self.assertEqual({p for p, b in self.snapshot().items() if original.get(p) != b}, {Path("identity/review.json")})
+        self.assertEqual(self.build()["review_items"], 2)
+        self.assertEqual(self.read("review")[key], first)
+
+    def test_monthly_journal_migrates_old_files_and_bounds_each_group_to_observed_endpoints(self):
+        folder = self.root / "identity/club-observations"
+        folder.mkdir(parents=True)
+        old = [["2026-01-" + f"{n:02d}", 101, "IMC-00001", "squad list"] for n in range(1, 31)]
+        old += [["2026-01-15", 101, "IMC-00002", "squad list"]]
+        jan = folder / "2026-01.json.gz"
+        jan.write_bytes(gzip.compress(json.dumps(old).encode()))
+        feb = {("2026-02-01", 101, "IMC-00001", "squad list"),
+               ("2026-02-04", 101, "IMC-00001", "line-up")}
+        sightings, updates = players.read_evidence(folder, feb)
+        self.assertIn(jan, updates)
+        self.assertEqual(sorted(sightings[101]), [
+            ("2026-01-01", "IMC-00001", "squad list"), ("2026-01-15", "IMC-00002", "squad list"),
+            ("2026-01-30", "IMC-00001", "squad list"), ("2026-02-01", "IMC-00001", "squad list"),
+            ("2026-02-04", "IMC-00001", "line-up")])
+        for path, data in updates.items():
+            path.write_bytes(data)
+        repeat, updates = players.read_evidence(folder, feb | {("2026-01-09", 101, "IMC-00001", "squad list")})
+        self.assertEqual(sorted(sightings[101]), sorted(repeat[101]))
+        self.assertEqual(updates, {})
 
     def test_corrected_confirmed_sheet_keeps_the_native_id_and_closes_superseded_evidence_for_review(self):
         self.lineup(1, "2026-02-10", [700])
