@@ -61,6 +61,55 @@ class FixtureLinks(unittest.TestCase):
         self.assertEqual((link["status"], link["rule"]), (status, rule))
         self.assertEqual((link["fixture"], link["side"], link["kickoff"]), ("41", "home", self.time))
 
+    def test_private_pc_sheet_supplies_kit_and_old_projection_keeps_name_evidence(self):
+        from football_shots_extract import verified_roster
+        body = {"event_id": 41, "lineup_status": "confirmed", "lineups": {
+            "home": {"team_id": 10, "players": self.home}, "away": {"team_id": 20, "players": self.away}}}
+        kit = {}
+        sheets = verified_roster(41, 10, 20, body, kit=kit)
+        game = {"id":"41", "kickoff":self.time, "home":"C1", "away":"C2",
+                "sheet":{"C1":sheets["home"], "C2":sheets["away"]}, "kit":{"C1":kit["home"], "C2":kit["away"]}}
+        proj = self.root/"identity/prop-name-evidence.json.gz"
+        def save():
+            proj.write_bytes(gzip.compress(json.dumps({"version":1, "names":[], "fixtures":[game]}).encode()))
+        save()
+        self.check_rule("confirmed", "fixture-name-shirt")
+        game.pop("kit")
+        save()
+        self.check_rule("probable", "fixture-name")
+
+
+    def test_rotating_source_sheet_cannot_keep_a_link_after_native_evidence_changes(self):
+        self.native()
+        self.check_rule("confirmed", "fixture-name-shirt")
+        self.game["lineups"]["home"]["starters"] = []
+        self.check_rule("confirmed", "fixture-name-shirt")
+        self.home[0]["name"] = "Jamie Brooks"
+        self.native()
+        self.assertNotIn("p1", self.run_map())
+        item = self.review["pitchapi-player/p1"]
+        self.assertEqual((item["status"], item["reason"]), ("review", "shirt-only"))
+        self.assertEqual(item["evidence"]["native_name"], "Jamie Brooks")
+
+
+    def test_private_replay_reads_confirmed_sheets_for_fixtures_without_any_price_board(self):
+        from fable_dataset import pitchapi_requests
+        self.native()
+        self.run_map()
+        clubs = json.loads((self.root/"identity/clubs.json").read_bytes())
+        self.assertEqual(pitchapi_requests(self.root, clubs, "2026-06-03"), {(self.time, "C1", "C2")})
+        game = {"id": "41", "kickoff": self.time, "home": "C1", "away": "C2",
+                "sheet": {"C1": [[101, "Álex García"]], "C2": [[102, "Sam West"]]},
+                "kit": {"C1": [["Álex García", "F", 9]], "C2": [["Sam West", "D", 9]]}}
+        proj = self.root/"identity/prop-name-evidence.json.gz"
+        proj.write_bytes(gzip.compress(json.dumps({"version":1, "names":[], "fixtures":[],
+                                                   "pitchapi_fixtures":[game]}).encode()))
+        # The PC projection supplies the only native copy in this replay.
+        (self.root/"match-evidence-v1/fixtures/41/current.json").unlink()
+        (self.root/"identity/verified-lineups.json.gz").unlink()
+        self.check_rule("confirmed", "fixture-name-shirt")
+
+
     def test_confirmation_uses_real_sheet_shirt_or_position(self):
         self.native()
         self.check_rule("confirmed", "fixture-name-shirt")
