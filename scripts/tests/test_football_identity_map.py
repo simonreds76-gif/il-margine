@@ -184,6 +184,13 @@ class Workflow(unittest.TestCase):
         self.assertEqual(job["concurrency"]["group"],"football-public-identity-export")
         writer=next(s for s in job["steps"] if "git push" in s.get("run",""))
         self.assertEqual(writer["working-directory"],"golden")
+        self.assertIn("GH_TOKEN",writer["env"])
+        script=writer["run"]
+        for before,after in (("git fetch","git checkout --detach"),("git checkout --detach","football_publication_due.py"),
+                             ("football_publication_due.py","git add"),("git add","git push")):
+            self.assertLess(script.index(before),script.index(after))
+        self.assertNotIn("--rebase",script)
+        self.assertNotIn("--force",script)
         self.assertEqual([line.strip() for line in writer["run"].splitlines() if line.strip().startswith("git add")],
                          ["git add -- data/identity/map.json.gz"])
 

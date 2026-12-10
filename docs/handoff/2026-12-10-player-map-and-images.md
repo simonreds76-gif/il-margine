@@ -528,7 +528,9 @@ Records:
    The gated public writer reads a single committed private snapshot and stages only
    `data/identity/map.json.gz` on golden. Enable `FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED`
    after the verified first private write and approval to publish. The export carries canonical IDs,
-   display names, dated club spells, approved source spellings and the status of each public link.
+   display names, dated club spells, spellings without source tags, and the status of each public link.
+   Keep spelling provenance in the private map. The public writer compares the projected content
+   with golden and allows at least 24 hours between commits that change the map.
    In both languages, load the map once. Query by canonical ID, source and source ID, or spelling.
    Player names require a club and an ISO date. Public entry points enforce confirmed evidence.
    Model lookups can explicitly select live mode. Successful results also carry the mode and
