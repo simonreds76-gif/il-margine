@@ -26,7 +26,7 @@ HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
 # Anytime-scorer odds rarely shorten fast: a price collected after the XI was set stays usable until kickoff, for up to 36 hours.
 PRICE_HOLD=timedelta(hours=36)
 SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
-# No value gap is published against a price above this (same rule as the page, scorer-comparison.ts): in the
+# No value gap is published when the bookmaker's price or our fair odds are above this (same rule as the page, scorer-comparison.ts): in the
 # 10 Dec 2026 test against Paddy Power closing prices the model's gaps at longer odds lost clearly.
 VALUE_MAX_ODDS = 10.0
 
@@ -309,7 +309,7 @@ def build_board(root=ROOT, now=None):
                     fresh=bool(capture and timedelta(0)<=now-capture<=PRICE_HOLD and now<kickoff and (not changed or capture>=changed))
                     model_time=instant(model.get('generated_at') or forecast_payload.get('generated_at'))
                     if model_time and model_time>=kickoff: p=None
-                    compared=bool(p and odds and odds<=VALUE_MAX_ODDS and fresh and kickoff>now and not limited)
+                    compared=bool(p and odds and odds<=VALUE_MAX_ODDS and 1/p<=VALUE_MAX_ODDS+1e-9 and fresh and kickoff>now and not limited)
                     reason = None if p else ('Goalkeepers are not priced by this outfield model.' if e.get('role_group')=='GK' else
                         NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[1] if switched and not model else
                         'Player history could not be matched.' if not model else
