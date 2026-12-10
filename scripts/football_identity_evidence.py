@@ -30,7 +30,7 @@ class SheetError(ValueError):
     """Only fixed, public-safe descriptions may be used as messages."""
 
 
-def verified_sheet(raw_pointer, fixture_key, bodies, as_of):
+def verified_sheet(raw_pointer, fixture_key, bodies, as_of, *, starters=None):
     try:
         pointer = json.loads(raw_pointer)
         fixture = pointer["fixture"]
@@ -54,6 +54,7 @@ def verified_sheet(raw_pointer, fixture_key, bodies, as_of):
         if ref["status"] != "confirmed" or body["lineup_status"] != "confirmed":
             raise SheetError("confirmation mismatch")
         sides = {}
+        starting = {}
         for side in ("home", "away"):
             squad = body["lineups"][side]
             team = squad["team_id"]
@@ -69,8 +70,11 @@ def verified_sheet(raw_pointer, fixture_key, bodies, as_of):
                 pid = row.get("id")
                 people.append([pid if type(pid) is int and pid > 0 else None, name, position])
             sides[side] = [team, people]
+            starting[side] = [p[:2] for p in people[:len(squad["players"])]]
         if sides["home"][0] == sides["away"][0]:
             raise SheetError("duplicate fixture team")
+        if starters is not None:
+            starters.update(starting)
         return [day, sides]
     except SheetError:
         raise

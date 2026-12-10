@@ -13,6 +13,7 @@ import zlib
 
 import football_bet365_names as bet365_names
 import football_identity_review as reporting
+import football_prop_projection as props
 from football_identity_names import ClubNames
 from football_identity_notice import due
 from football_pitchapi_map import enrich
@@ -346,6 +347,14 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
                                                           if r.get("status") != "resolved").items()))
             if not dry_run:
                 changes[journal] = packed(fixtures_seen)
+        if bet365 and (archive / props.PROJECTION).exists():
+            index = ClubNames(clubs, leagues, pitchapi_root, listings, reporting.disputed_keys(review))
+            counts, coverage = props.replay(archive, people, clubs, review, cache, as_of, index, events)
+            extra.update(counts)
+            if not dry_run:
+                changes[archive / props.COVERAGE] = packed(coverage)
+            extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
+                                                          if r.get("status") != "resolved").items()))
         reporting.apply_disputes(people, clubs, review)
         if not dry_run:
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
