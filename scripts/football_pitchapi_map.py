@@ -1,12 +1,12 @@
 """Attach reviewed log bridges and dated PitchAPI evidence to the private football map."""
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date
 from hashlib import sha256
 import gzip
 import json
 import re
 
-from football_identity_review import disputed_keys, fingerprint
+from football_identity_review import disputed_keys, fingerprint, open_by_kind
 from football_identity_names import ClubNames, LEAGUES, folded, read_optional, valid_text
 
 
@@ -57,6 +57,7 @@ def games(root, as_of):
 
 def observations(root, crosswalk, as_of):
     teams, players = defaultdict(set), defaultdict(set)
+    lineup_ids = set()
     for scope, data in crosswalk.items():
         for tid, name in data["teams"].items():
             teams[tid].add((scope, name, "", "logs"))
@@ -70,9 +71,12 @@ def observations(root, crosswalk, as_of):
                 teams[tid].add((scope, team["name"], seen, "pitchapi"))
         for side, tid in sides.items():
             sheet = lineups.get(side) or {}
+            listed = (sheet.get("starters") or []) + (sheet.get("subs") or [])
+            # A listing on either side keeps a review in scope. Matching still requires confirmation.
+            lineup_ids.update(row["id"] for row in listed if isinstance(row, dict) and row.get("id"))
             if not tid or sheet.get("confirmed") is not True:
                 continue
-            for row in sheet.get("starters", []) + sheet.get("subs", []):
+            for row in listed:
                 if row.get("id") and valid_text(row.get("name")):
                     players[row["id"]].add((tid, sides["home"], sides["away"], day, seen,
                                             row["name"], row.get("date_of_birth") or "", True))
@@ -81,7 +85,7 @@ def observations(root, crosswalk, as_of):
                     and float((row.get("s") or {}).get("minutes_played") or 0) > 0):
                 players[row["id"]].add((row["team"], sides["home"], sides["away"], day, seen,
                                         row["name"], row.get("date_of_birth") or "", False))
-    return teams, players
+    return teams, players, lineup_ids
 
 
 class Links:
@@ -242,7 +246,7 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
             by_log[old].update(item["claimants"])
     blocked_logs = {old for old, claimants in by_log.items() if len(claimants) > 1}
     clean = {pid: old for pid, old in clean.items() if old not in blocked_logs}
-    team_rows, appearances = observations(root, crosswalk, as_of)
+    team_rows, appearances, lineup_ids = observations(root, crosswalk, as_of)
     active = set()
 
     def hold(kind, value, **fields):
@@ -347,8 +351,15 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
                     rules.add(rule)
             proposals[pid] = candidates, "probable", ("name-club-date" if "name-club-date" in rules else "same-match-lineup")
     def hold_player(pid, choices):
+        key = "pitchapi-player/" + pid
+        previous = review.get(key, {}).get("candidates", [])
         hold("pitchapi-player", pid, candidates=sorted(choices))
-        item = review["pitchapi-player/" + pid]
+        item = review[key]
+        if choices:
+            item.pop("previous_candidates", None)
+        elif previous:
+            # Keep the reason for review without offering a stale candidate to the matcher.
+            item["previous_candidates"] = previous
         if pid in retained:
             item["rotated_claim"] = retained[pid][0]
         else:
@@ -386,9 +397,20 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
            row.get("links", {}).get("logs", {}).get("status") != "review" for row in people.values()):
         raise ValueError("A disputed log ID escaped review")
     for key, item in review.items():
-        if item.get("managed_by") == "pitchapi" and key not in active and item.get("status") != "resolved":
+        if item.get("managed_by") != "pitchapi" or item.get("status") == "resolved":
+            continue
+        if item["kind"] == "pitchapi-player":
+            pid = key.partition("/")[2]
+            if key in active or pid not in proposals:
+                # Rotating a fixture out of the snapshot cannot undo an earlier listing.
+                if pid in lineup_ids:
+                    item["seen_in_covered_lineup"] = True
+                in_scope = (item.get("candidates") or item.get("previous_candidates")
+                            or item.get("seen_in_covered_lineup"))
+                item["status"] = "review" if in_scope else "out-of-scope"
+                continue
+        if key not in active:
             item.update(status="resolved", resolution="source-corrected", resolved_at=as_of)
     return {"pitchapi_players_linked": len(selected), "pitchapi_clubs_linked": len(teams),
             "crosswalk_players": len(by_pitch), "crosswalk_players_linked": len(by_pitch.keys() & selected.keys()),
-            "review_by_kind": dict(sorted(Counter(item["kind"] for item in review.values()
-                                                  if item.get("status") != "resolved").items()))}
+            "review_by_kind": open_by_kind(review)}

@@ -1,6 +1,6 @@
 """Build private player identities and club spells from dated squads and confirmed match sheets."""
 import argparse
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 import gzip
 import hashlib
@@ -37,7 +37,7 @@ def resolve(item, day, resolution="source-corrected"):
 
 
 def open_count(review):
-    return sum(item.get("status") != "resolved" for item in review.values())
+    return sum(reporting.is_open(item) for item in review.values())
 
 
 def sheets(archive, cache, review, as_of, legacy):
@@ -343,8 +343,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
             journal, fixtures_seen = bet365_names.observe(archive, as_of, problems)
             extra.update(bet365_names.add_spellings(pitchapi_root, fixtures_seen, people, clubs, leagues,
                                                     listings, review, as_of, problems))
-            extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
-                                                          if r.get("status") != "resolved").items()))
+            extra["review_by_kind"] = reporting.open_by_kind(review)
             if not dry_run:
                 changes[journal] = packed(fixtures_seen)
         if bet365 and (archive / props.PROJECTION).exists():
@@ -353,8 +352,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
             extra.update(counts)
             if not dry_run:
                 changes[archive / props.COVERAGE] = packed(coverage)
-            extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
-                                                          if r.get("status") != "resolved").items()))
+            extra["review_by_kind"] = reporting.open_by_kind(review)
         reporting.apply_disputes(people, clubs, review)
         if not dry_run:
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)

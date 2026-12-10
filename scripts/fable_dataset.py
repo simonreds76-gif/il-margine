@@ -18,7 +18,7 @@ from football_identity_evidence import packed
 from fable_fouls import schema as foul_schema, write_fouls, exclude_fouls, won_gap_report
 from foul_coverage import export_coverage
 from football_identity_names import ClubNames
-from football_identity_review import disputed_keys
+from football_identity_review import disputed_keys, open_by_kind
 from football_prop_names import apply_names, exact, source_key, utc
 from football_prop_inputs import capture_rows
 from football_prop_coverage import starter_report
@@ -406,7 +406,7 @@ def build(args,folder):
                 repeated_research=rows_as_dicts(db,"select source,market,count(*) as quotes from fable_repeated_near group by 1,2"),
                 excluded_fixtures=len(excluded),
                 excluded_quotes=sum(r["removed_quotes"] for r in excluded),
-                open_reviews=dict(Counter(r["kind"] for r in review.values() if r.get("status")!="resolved")),
+                open_reviews=open_by_kind(review),
                 research=rows_as_dicts(db,"select source,market,rule,count(*) as quotes from fable_research group by 1,2,3"),
                 link_rules=rows_as_dicts(db,"select source,market,rule,count(*) as offers,count(outcome_value) as outcomes "
                                         "from offer_audit where status in ('confirmed','probable') group by 1,2,3"))

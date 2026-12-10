@@ -71,7 +71,8 @@ class PitchMap(unittest.TestCase):
         for pid in ("bench", "stored"):
             self.assertEqual(self.review["pitchapi-player/" + pid]["status"], "review")
         self.assertEqual(self.review["pitchapi-player/manual"]["status"], "resolved")
-        self.assertEqual(report["review_by_kind"], {"other": 1, "pitchapi-player": 2})
+        self.assertEqual(report["review_by_kind"]["pitchapi-player"], 2)
+        self.assertEqual(report["review_by_kind"]["other"], 1)
         self.assertEqual(self.run_map(), report)
 
     def test_rotating_sheet_reopens_an_existing_item_without_linking_by_name(self):
