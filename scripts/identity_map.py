@@ -37,7 +37,8 @@ class IdentityMap:
                 for name in (row.get("name"),row.get("short_name")):
                     if name:self.index[kind,"name","",fold(name)].append((key,"display",None))
                 for entry in row.get("spellings",[]):
-                    self.index[kind,"name",entry["source"],fold(entry["text"])].append((key,entry["status"],entry.get("club")))
+                    if entry.get("source"):
+                        self.index[kind,"name",entry["source"],fold(entry["text"])].append((key,entry["status"],entry.get("club")))
                     self.index[kind,"name","",fold(entry["text"])].append((key,entry["status"],entry.get("club")))
                 for source,entry in row.get("ids",{}).items():
                     self.index[kind,"source_id",source,entry["value"]].append((key,entry["status"],None))

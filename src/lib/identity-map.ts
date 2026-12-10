@@ -11,7 +11,7 @@ type Entity = {
   name?: string | null; short_name?: string | null; status: Status; merged_into?: string;
   country?: string | null; current_league?: string | null; leagues_seen?: string[]; clubs?: Spell[];
   ids?: Record<string,{value: string; status: Status}>;
-  spellings?: {text: string; source: string; status: Status; club?: string}[];
+  spellings?: {text: string; source?: string; status: Status; club?: string}[];
 };
 type Pack = Record<Kind,Record<string,Entity>> & {version: number};
 type Query = {kind: Kind; id?: string; name?: string; source_id?: string; source?: string;
@@ -48,7 +48,7 @@ export class IdentityMap {
       for (const name of [r.name,r.short_name]) if (name)
         add(JSON.stringify([kind,"name","",fold(name)]),{id,status:"confirmed",display:true});
       for (const s of r.spellings ?? []) {
-        add(JSON.stringify([kind,"name",s.source,fold(s.text)]),{id,status:s.status,club:s.club});
+        if (s.source) add(JSON.stringify([kind,"name",s.source,fold(s.text)]),{id,status:s.status,club:s.club});
         add(JSON.stringify([kind,"name","",fold(s.text)]),{id,status:s.status,club:s.club});
       }
       for (const [source,s] of Object.entries(r.ids ?? {}))

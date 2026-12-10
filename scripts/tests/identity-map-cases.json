@@ -41,6 +41,11 @@
         ],
         "spellings": [
           {
+            "text": "Anonymous alias",
+            "status": "confirmed",
+            "club": "IMC-00001"
+          },
+          {
             "text": "Fabio Viera",
             "source": "paddy-power",
             "club": "IMC-00001",
@@ -95,6 +100,9 @@
   },
   "cases": [
     [{"kind":"clubs","name":"Racing de Santander","league":"IML-0001","mode":"live"},"IMC-00002","probable"],
+    [{"kind":"players","name":"Anonymous alias","club":"IMC-00001","date":"2026-02-01"},"IMP-000001","confirmed"],
+    [{"kind":"players","name":"Anonymous alias","club":"IMC-00001","date":"2026-02-01","source":"bet365","mode":"live"},null],
+    [{"kind":"players","name":"Anonymous alias","club":"IMC-00001","date":"2027-02-01"},null],
     [{"kind":"clubs","name":"Racing de Santander","league":"IML-0001"},null],
     [{"kind":"clubs","name":"1. FC Cologne","country":"Germany","mode":"live"},"IMC-00003","probable"],
     [{"kind":"players","name":"Fabio Viera","club":"IMC-00001","date":"2026-02-01","mode":"live"},"IMP-000001","probable"],
