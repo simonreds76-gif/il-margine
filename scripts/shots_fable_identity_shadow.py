@@ -67,6 +67,40 @@ def load_run_map(snapshot, now):
         return None, "unreadable or invalid"
 
 
+class ScopedClubComparison:
+    def __init__(self, identity, legacy):
+        self.identity = identity
+        self.legacy = legacy
+        self.scopes = {}
+        self.names = {}
+        self.counts = Counter()
+        for name, league in shots_fable.COMPETITIONS.items():
+            country = COUNTRIES[league]
+            match = identity.lookup_public({"kind": "leagues", "name": name, "country": country})
+            if match:
+                self.scopes[league] = {"kind": "clubs", "league": match["id"], "country": country}
+
+    def resolve(self, league, name):
+        key = league, name
+        if key not in self.names:
+            scope = self.scopes.get(league)
+            match = self.identity.lookup_public(dict(scope, name=name)) if scope else None
+            self.names[key] = match["id"] if match else None
+            if not match:
+                print("legacy-fallback: " + " ".join(name.split()))
+        return self.names[key]
+
+    def __call__(self, league, ours, theirs):
+        if not all(isinstance(name, str) and name.strip() for name in (ours, theirs)):
+            return False
+        first, second = self.resolve(league, ours), self.resolve(league, theirs)
+        if first and second:
+            self.counts["confirmed"] += 1
+            return first == second
+        self.counts["legacy_fallback"] += 1
+        return self.legacy(ours, theirs)
+
+
 class RunMatcher:
     """Select the name resolver once per scan and count distinct lookups."""
 

@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import football_grosvenor as g
+from identity_map import IdentityMap
 
 def load(name):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).resolve().parents[1]/(name+'.py'))
@@ -24,6 +25,28 @@ class GrosvenorFootballTests(unittest.TestCase):
 
     def normalized(self):
         return g.normalize(self.raw,self.target,self.now.isoformat())
+
+    def test_map_keeps_exact_fixture_gates_and_uses_per_name_legacy_fallback(self):
+        event = self.raw["events"][0]
+        pack = IdentityMap({"version": 1, "players": {},
+                            "leagues": {"L":{"name":"Serie A","country":"Italy","status":"confirmed"}},
+                            "clubs": {"A":{"name":event["homeName"],"status":"confirmed","current_league":"L",
+                                           "spellings":[{"text":"New Home Name","status":"confirmed"}]}}})
+        matcher = g.GrosvenorClubComparison(pack)
+        target = dict(self.target, home="New Home Name")
+        self.assertIsNone(g.normalize(self.raw,target,self.now.isoformat()))
+        with patch("builtins.print") as log:
+            normalized = g.normalize(self.raw,target,self.now.isoformat(),club_matcher=matcher)
+            self.assertEqual(normalized["id"],self.target["id"])
+            log.assert_called_once_with("legacy-fallback: Bologna")
+            self.assertFalse(g.matches(event,dict(target,date="2026-10-28T18:30:00Z"),
+                                       self.now,club_matcher=matcher))
+            self.assertFalse(g.matches(event,dict(target,league={"slug":"italy-serie-b"}),
+                                       self.now,club_matcher=matcher))
+            self.assertFalse(g.matches(event,dict(target,home="Bologna",away="New Home Name"),
+                                       self.now,club_matcher=matcher))
+        self.assertEqual(g.normalize(self.raw,self.target,self.now.isoformat(),club_matcher=matcher),
+                         self.normalized())
 
     def test_real_contracts_and_thousandths(self):
         markets={m['name']:m for m in self.normalized()['bookmakers']['Grosvenor']}

@@ -24,7 +24,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_odds_board as BOARD
 import shots_fable as NAMES
-from shots_fable_identity_shadow import COUNTRIES, load_run_map
+from shots_fable_identity_shadow import ScopedClubComparison, load_run_map
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = "oddsdirect_bet365"
@@ -37,37 +37,9 @@ def same_club(ours, theirs):
     return bool(ours and theirs) and (NAMES.alike(ours, theirs) or NAMES.club_key(ours) == NAMES.club_key(theirs))
 
 
-class ClubComparison:
+class ClubComparison(ScopedClubComparison):
     def __init__(self, identity):
-        self.identity = identity
-        self.scopes = {}
-        self.names = {}
-        self.counts = Counter()
-        for name, league in NAMES.COMPETITIONS.items():
-            country = COUNTRIES[league]
-            match = identity.lookup_public({"kind": "leagues", "name": name, "country": country})
-            if match:
-                self.scopes[league] = {"kind": "clubs", "league": match["id"], "country": country}
-
-    def resolve(self, league, name):
-        key = league, name
-        if key not in self.names:
-            scope = self.scopes.get(league)
-            match = self.identity.lookup_public(dict(scope, name=name)) if scope else None
-            self.names[key] = match["id"] if match else None
-            if not match:
-                print("legacy-fallback: " + " ".join(name.split()))
-        return self.names[key]
-
-    def __call__(self, league, ours, theirs):
-        if not all(isinstance(name, str) and name.strip() for name in (ours, theirs)):
-            return False
-        first, second = self.resolve(league, ours), self.resolve(league, theirs)
-        if first and second:
-            self.counts["confirmed"] += 1
-            return first == second
-        self.counts["legacy_fallback"] += 1
-        return same_club(ours, theirs)
+        super().__init__(identity, same_club)
 
 
 def lineup_fixtures(root, league):
