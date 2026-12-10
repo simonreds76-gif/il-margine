@@ -75,6 +75,31 @@ class Alerts(unittest.TestCase):
         alerts, _ = self.check([run(1, 10, conclusion="failure"), run(2, 9)], {2: [PITCH]})
         self.assertTrue(alerts and all("—" not in a for a in alerts))
 
+    def test_the_hourly_job_resting_overnight_is_not_an_alert(self):
+        night = datetime(2026, 12, 10, 5, 30, tzinfo=timezone.utc)           # 05:30 UK, job last ran 01:08
+        last = dict(run(1, 0), updated_at="2026-12-10T01:08:00Z")
+        self.assertEqual(A.find_alerts([last], {}, night, {})[0], [])
+        morning = datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc)          # 2 hours into the day: still fine
+        self.assertEqual(A.find_alerts([last], {}, morning, {})[0], [])
+        late = datetime(2026, 12, 10, 10, 30, tzinfo=timezone.utc)           # 3.5 hours into the day: alert
+        self.assertIn("has not run", A.find_alerts([last], {}, late, {})[0][0])
+
+    def test_state_comes_back_from_the_newest_saved_copy(self):
+        listing = {"artifacts": [{"id": 7, "name": "ops-run-alerts-state", "expired": False, "created_at": "2026-12-10T08:00:00Z"},
+                                 {"id": 9, "name": "ops-run-alerts-state", "expired": False, "created_at": "2026-12-10T09:00:00Z"},
+                                 {"id": 11, "name": "other", "expired": False, "created_at": "2026-12-10T09:30:00Z"}]}
+        import io, zipfile
+        blob = io.BytesIO()
+        with zipfile.ZipFile(blob, "w") as z:
+            z.writestr("state.json", '{"checked_at": "2026-12-10T09:00:00Z"}')
+        calls = []
+        def get(path, raw=False):
+            calls.append(path)
+            return blob.getvalue() if raw else listing
+        self.assertEqual(A.saved_state("o/r", get), {"checked_at": "2026-12-10T09:00:00Z"})
+        self.assertIn("/repos/o/r/actions/artifacts/9/zip", calls)
+        self.assertEqual(A.saved_state("o/r", lambda p, raw=False: {"artifacts": []}), {})
+
 
 class MoviOddsWarnings(unittest.TestCase):
     def test_a_refused_or_capped_read_prints_a_warning_the_alerts_can_see(self):
