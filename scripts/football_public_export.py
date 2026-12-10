@@ -1,5 +1,6 @@
 """Project the private identity maps onto the public schema, then replace one file."""
 import argparse
+from collections import defaultdict
 from datetime import date
 import gzip
 import html
@@ -158,14 +159,78 @@ def export_map(archive,output,*,private_origin=None,clubs_only=False):
     return {kind:len(records) for kind,records in maps.items()}
 
 
+def hosted_club_snapshot(doc):
+    """Project only unique, confirmed club names within the five hosted league scopes."""
+    from football_identity_names import LEAGUES
+    from soccer_data_feed import norm
+
+    scopes = {(norm(country), norm(name)): scope for scope, (country, name) in LEAGUES.items()}
+    league_ids = {}
+    for key, league in doc["leagues"].items():
+        scope = scopes.get((norm(league.get("country")), norm(league.get("name"))))
+        if scope and league.get("status") == "confirmed" and not league.get("merged_into"):
+            if scope in league_ids.values():
+                raise ValueError("Ambiguous hosted league")
+            league_ids[key] = scope
+    entries = defaultdict(lambda: defaultdict(lambda: defaultdict(set)))
+    for key, club in doc["clubs"].items():
+        if club.get("national"):
+            continue
+        memberships = set(club.get("leagues_seen", ())) | {club.get("current_league")}
+        names = [(club.get(field), "display") for field in ("name", "short_name")]
+        names.extend((s["text"], s["status"]) for s in club.get("spellings", ()) if not s.get("club"))
+        for league_id in memberships & league_ids.keys():
+            scope = league_ids[league_id]
+            for name, evidence in names:
+                key_name = norm(name)
+                if key_name:
+                    effective = evidence if club["status"] == "confirmed" and not club.get("merged_into") else "review"
+                    entries[scope][key_name][key].add(effective)
+    clubs = {}
+    for league, aliases in entries.items():
+        selected = {}
+        for name, claims in aliases.items():
+            if len(claims) == 1:
+                (club, evidence), = claims.items()
+                if "display" in evidence or evidence == {"confirmed"}:
+                    selected[name] = club
+        if selected:
+            clubs[league] = selected
+    if not clubs:
+        raise ValueError("No confirmed hosted club names")
+    return {"version": 1, "as_of": checked_date(doc["as_of"]), "clubs": clubs}
+
+
+def publish_hosted_clubs(archive, store):
+    from hosted_match_consumers import CLUB_SNAPSHOT
+
+    with tempfile.TemporaryDirectory() as scratch:
+        path = Path(scratch) / "club-map.json.gz"
+        export_map(archive, path, clubs_only=True)
+        with gzip.open(path, "rt", encoding="utf8") as file:
+            snapshot = hosted_club_snapshot(json.load(file))
+    store.put(CLUB_SNAPSHOT, snapshot)
+    return sum(map(len, snapshot["clubs"].values()))
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archive",required=True,type=Path)
-    p.add_argument("--output",required=True,type=Path)
+    target = p.add_mutually_exclusive_group(required=True)
+    target.add_argument("--output", type=Path)
+    target.add_argument("--publish-hosted-clubs", action="store_true")
     p.add_argument("--clubs-only", action="store_true", help="prepare a dated club snapshot for a private runner")
     p.add_argument("--guard-origin",action="store_true",help="check public strings against the private connection settings")
     args=p.parse_args()
     try:
+        if args.publish_hosted_clubs:
+            import requests
+            from soccer_data_feed import PrivateStore
+            try:
+                print(f"Hosted club snapshot: {publish_hosted_clubs(args.archive, PrivateStore())} names")
+            except requests.RequestException:
+                p.exit(1, "Private hosted club snapshot publication failed.\n")
+            raise SystemExit(0)
         origin=None
         if args.guard_origin:
             import hashlib
