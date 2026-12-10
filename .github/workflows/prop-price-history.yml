@@ -64,7 +64,7 @@ jobs:
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
-          BOOKS: ${{ inputs.books || 'Paddy Power' }}
+          BOOKS: ${{ inputs.books || 'Paddy Power,Ladbrokes' }}
           MAX_REQUESTS: ${{ inputs.max_requests || '50' }}
           RESERVE: ${{ inputs.reserve || '45' }}
           LEAGUES: ${{ inputs.leagues || 'epl serie-a la-liga bundesliga ligue-1' }}

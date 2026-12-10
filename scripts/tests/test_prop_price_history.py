@@ -217,5 +217,13 @@ class StopWarning(unittest.TestCase):
             self.assertIsNone(history.warning_for({"stopped": fine}))
 
 
+class WorkflowBooks(unittest.TestCase):
+    """The hourly job reads the current odds-api.io pair: Paddy Power and Ladbrokes (10 Dec 2026)."""
+
+    def test_the_default_books_are_paddy_power_and_ladbrokes(self):
+        flow = (Path(__file__).resolve().parents[2] / ".github/workflows/prop-price-history.yml").read_text()
+        self.assertIn("inputs.books || 'Paddy Power,Ladbrokes'", flow)
+
+
 if __name__ == "__main__":
     unittest.main()
