@@ -1,13 +1,49 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), ts=require('typescript');
-require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,file);
+require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,file);
 const {imageFor, imageParams}=require('../../src/lib/identity-images.ts');
 const {imageResponse, fetchRaster, cacheHeaders}=require('../../src/lib/football-image-response.ts');
 const key='IMP-000001', ver='abc123def456';
 const query={kind:'player',id:key,size:96};
 const saved={saved:true,version:ver,blocked:false,on_demand:true};
 const missing={saved:false,version:null,blocked:false,on_demand:true};
+test('valid PNG becomes a square WebP, without upstream metadata or a redirect',async()=>{
+  const sharp=require('sharp');
+  const png=await sharp({create:{width:25,height:10,channels:4,background:'#446688'}}).png().toBuffer();
+  const cfg={origin:'https://example.invalid/img/',kind:'club',native:7};
+  const result=await fetchRaster(cfg,async(url,init)=>{
+    assert.equal(url.pathname,'/img/team/7/'); assert.equal(init.redirect,'error');assert.ok(init.signal);
+    return new Response(png,{headers:{'content-type':'image/png','x-secret':'private'}});
+  });
+  assert.equal(result.state,'ready');
+  const info=await sharp(result.bytes).metadata();
+  assert.equal(info.format,'webp');assert.equal(info.width,128);assert.equal(info.height,128);
+  for(const [mime,bytes] of [['image/jpeg',png],['image/png',Buffer.from('invalid')]]){
+    assert.equal((await fetchRaster(cfg,async()=>new Response(bytes,{headers:{'content-type':mime}}))).state,'temporary');
+  }
+});
+test('fixture artwork requires a unique confirmed player across every supplied side',()=>{
+  const {IdentityMap}=require('../../src/lib/identity-map.ts');
+  const {createRequire}=require('node:module'),filename=path.resolve(__dirname,'../../src/lib/football-identity-artwork.ts');
+  const mod={exports:{}},req=createRequire(filename);
+  const js=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  new Function('module','exports','require',js)(mod,mod.exports,id=>id==='server-only'?{}:req(id));
+  const {footballArtwork}=mod.exports;
+  const club=id=>({status:'confirmed',name:id,image:missing});
+  const person=(club,status='confirmed')=>({name:'Áda',status,clubs:[{club,from:'2026-01-01',to:null,status:'confirmed'}],image:saved});
+  const pack={version:1,clubs:{'IMC-00001':club('North'),'IMC-00002':club('South')},leagues:{},players:{[key]:person('IMC-00001')}};
+  const opts={kind:'player',name:'Ada',date:'2026-12-10',clubs:['North','South'],size:96};
+  const choose=(other={})=>footballArtwork({...opts,...other},new IdentityMap(pack));
+  assert.equal(choose(),'/api/img/player/'+key+'/96?v='+ver);
+  assert.equal(choose({date:'2025-01-01'}),'/images/placeholder-player.svg');
+  assert.equal(choose({clubs:['North','Unknown']}),'/images/placeholder-player.svg');
+  pack.players['IMP-000002']=person('IMC-00002');
+  pack.players['IMP-000003']=person('IMC-00002');
+  assert.equal(choose(),'/images/placeholder-player.svg');
+  pack.players={[key]:person('IMC-00001','probable')};
+  assert.equal(choose(),'/images/placeholder-player.svg');
+});
 test('choose versioned saved or on-demand route, blocked or unknown always neutral',()=>{
   assert.deepEqual(imageFor(query,saved),{src:'/api/img/player/IMP-000001/96?v='+ver,placeholder:false});
   assert.equal(imageFor(query,missing).src,'/api/img/player/IMP-000001/96?v=1');
