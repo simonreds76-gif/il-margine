@@ -124,6 +124,9 @@ class Bucket:
                 offset += len(rows)
         return objects
 
+    def remove(self, keys):
+        self.request("DELETE", "object/" + self.name, stage="takedown-remove", json={"prefixes": keys})
+
     def read(self, key):
         return self.request("GET", f"object/authenticated/{self.name}/{quote(key)}", stage="read", binary=True)
 

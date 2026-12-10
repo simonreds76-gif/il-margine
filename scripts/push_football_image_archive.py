@@ -9,7 +9,7 @@ import time
 # Both stages read the registry and identity maps for image scope and takedowns.
 SCOPE_INPUTS = ("registry/state.json", "registry/teams.json", "registry/squads",
                 "registry/worldcup", "identity/leagues.json", "identity/clubs.json",
-                "identity/players.json")
+                "identity/players.json", "identity/takedowns.json")
 
 
 def git(repo, *args):

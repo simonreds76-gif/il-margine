@@ -121,9 +121,16 @@ def exported(maps,kind,key,item):
 def export_map(archive,output,*,private_origin=None,clubs_only=False):
     maps = {kind: {} if clubs_only and kind == "players" else
             json.loads((archive/"identity"/(kind+".json")).read_bytes()) for kind in KINDS}
+    blocks = {}
+    if not clubs_only:
+        from football_image_takedowns import archive_blocks
+
+        blocks = archive_blocks(archive)
     doc={"version":1}
     for kind,records in maps.items():
         doc[kind]={key:exported(maps,kind,key,item) for key,item in records.items()}
+        for key in records.keys() & blocks.keys():
+            doc[kind][key]["image"] = {"blocked": True, "saved": False, "version": blocks[key]}
     listings=json.loads((archive/"registry/state.json").read_bytes())["teams"]
     clubs={r["ids"]["feed"]:key for key,r in maps["clubs"].items() if "feed" in r.get("ids",{})}
     for league,r in sorted(maps["leagues"].items()):

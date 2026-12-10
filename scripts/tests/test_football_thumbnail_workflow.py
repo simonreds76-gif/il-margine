@@ -25,8 +25,10 @@ class ThumbnailWorkflow(unittest.TestCase):
         self.assertIn("steps.upload.outcome",commit["if"])
         self.assertEqual(commit["working-directory"],"archive-copy")
         self.assertEqual([x.strip() for x in commit["run"].splitlines() if x.strip().startswith("git add")],
-                         ["git add -- images/thumbnails.json images/thumbnail-partials.json identity/players.json identity/clubs.json identity/leagues.json"])
+                         ["git add -- images/thumbnails.json images/thumbnail-partials.json identity/players.json identity/clubs.json identity/leagues.json identity/takedowns.json"])
         self.assertIn("push_football_image_archive.py thumbnails",commit["run"])
         self.assertNotIn("--rebase",commit["run"])
+        sync = next(s for s in job["steps"] if "football_image_takedowns.py --archive" in s.get("run", ""))
+        self.assertLess(job["steps"].index(sync), job["steps"].index(upload))
         self.assertLess(job["steps"].index(upload),job["steps"].index(commit))
         self.assertNotIn("FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED",str(job))
