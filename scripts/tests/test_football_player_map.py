@@ -13,6 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 import football_player_map as players
+import football_identity_evidence as evidence
 from hosted_match_store import save_observation
 
 
@@ -189,6 +190,17 @@ class PlayerMap(unittest.TestCase):
         self.assertIn("checksum mismatch", log.getvalue())
         self.assertEqual(report["review_items"], 1)
 
+    def test_quarantine_never_logs_untrusted_private_review_text(self):
+        self.lineup(91201, "2026-03-03", [901])
+        self.put("match-evidence-v1/fixtures/91201/current.json", {})
+        self.put("identity/review.json", {"bad-sheet/91201": {"kind": "bad-sheet", "fixture": 91201,
+                                                            "reference": "private-marker"}})
+        with contextlib.redirect_stderr(io.StringIO()) as log:
+            self.assertEqual(self.build()["held_fixtures"], 1)
+        self.assertNotIn("private-marker", log.getvalue())
+        self.assertNotIn("91201", log.getvalue())
+        self.assertRegex(self.read("review")["bad-sheet/91201"]["reference"], r"^FS-[a-f0-9]{16}$")
+
     def test_a_shared_registry_failure_is_still_fatal_and_publishes_nothing(self):
         self.build()
         self.put("registry/state.json", {})
@@ -273,6 +285,27 @@ class PlayerMap(unittest.TestCase):
         self.build()
         self.assertTrue(any(r["kind"] == "club-conflict" for r in self.read("review").values()))
         self.assertTrue(all(spell["status"] == "review" for spell in self.read("players")["IMP-000001"]["clubs"]))
+
+    def test_daily_refresh_skips_closed_months_and_backfill_rebuilds_the_same_history_as_a_cold_replay(self):
+        self.squad(10, "2026-01-29", 101)
+        self.build(day="2026-01-31")
+        self.squad(20, "2026-02-05", 101)
+        self.build(day="2026-02-06")
+        self.squad(20, "2026-02-08", 101)
+        with patch.object(evidence, "load_month", wraps=evidence.load_month) as reads:
+            self.build(day="2026-02-09")
+            self.assertNotIn("2026-01", [args.args[1] for args in reads.call_args_list])
+        spells = self.read("players")["IMP-000001"]["clubs"]
+        self.assertEqual(spells[0]["to"], "2026-02-04")
+        self.assertEqual([row["status"] for row in spells], ["review", "review"])
+        self.lineup(17, "2026-01-31", [101])
+        with patch.object(evidence, "load_month", wraps=evidence.load_month) as reads:
+            self.build(day="2026-02-09")
+            self.assertIn("2026-01", [args.args[1] for args in reads.call_args_list])
+        expected = self.snapshot()
+        (self.root / "identity/club-replay.json.gz").unlink()
+        self.build(day="2026-02-09")
+        self.assertEqual(self.snapshot(), expected)
 
     def test_corrected_confirmed_sheet_keeps_the_native_id_and_closes_superseded_evidence_for_review(self):
         self.lineup(1, "2026-02-10", [700])
