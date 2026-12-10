@@ -5,6 +5,7 @@ on:
     paths:
       - scripts/football_identity_map.py
       - scripts/football_player_map.py
+      - scripts/football_identity_evidence.py
       - scripts/hosted_match_store.py
       - scripts/tests/test_football_player_map.py
       - scripts/football_squad_registry.py
@@ -87,11 +88,14 @@ jobs:
           /match-evidence-v1/fixtures/*/current.json
           /match-evidence-v1/bodies/*/*.json
           /identity/players.json
+          /identity/club-replay.json.gz
+          /identity/verified-lineups.json.gz
           /identity/review.json
           /identity/club-observations/
           PATHS
           python ../scripts/football_player_map.py --archive .
-          git add -- identity/players.json identity/review.json
+          git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
+          if [ -f identity/club-replay.json.gz ]; then git add -- identity/club-replay.json.gz; fi
           if [ -d identity/club-observations ]; then git add -- identity/club-observations; fi
       - name: Save the staged identity maps together
         working-directory: archive-copy

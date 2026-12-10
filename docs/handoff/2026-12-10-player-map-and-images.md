@@ -427,9 +427,25 @@ Records:
 3. Players and club spells from `registry/` and the archive line-ups.
    The private player writer requires separate approval to set `FOOTBALL_IDENTITY_PLAYERS_ENABLED=true`.
    It writes `identity/players.json`, holds doubtful evidence in `identity/review.json` and keeps dated squad
-   sightings in `identity/club-observations/` as squads refresh. It replays the current confirmed match sheets
-   and labels disputed spells for review. To see counts offline, run
-   `python scripts/football_player_map.py --archive <private-checkout> --dry-run`.
+   sightings in `identity/club-observations/`. Each monthly file retains the first and last observed dates for
+   each player, club and source. Single dates appear once. The writer migrates older files on the next run and
+   holds uncertain club overlaps for review. A rolling checkpoint carries the closed months' spells and
+   the 14-day conflict window into the active month. A month change, a changed historical journal or new
+   backdated evidence rebuilds it. Confirmed match sheets still contribute their actual dates.
+   To see counts offline, run `python scripts/football_player_map.py --archive <private-checkout> --dry-run`.
+
+   To close a fixed item, run `python scripts/football_player_map.py --archive <private-checkout> --resolve-review <key>`
+   using its key from the private review file. Commit the updated `identity/review.json` to the private archive.
+   Rerunning the command preserves the resolution date. Resolved items retain their history and drop out of
+   `review_items`. Corrected missing player IDs, newly mapped clubs and repaired sheets close automatically.
+   A manual resolution acknowledges the review item. It never promotes a disputed model link.
+
+   A bad sheet produces a safe fixture reference and a reason in the job log. Find the reference in
+   `identity/review.json` for the private fixture ID. The printed index is one-based in the sorted union of
+   fixture directory names with current pointers and the keys in `identity/verified-lineups.json.gz` at that revision.
+   The writer retains the last verified sheet for that fixture, or skips a new fixture. If a legacy player map
+   has no verified checkpoint yet, a bad sheet prevents publication until repaired. Shared registry, journal
+   and storage failures also stop publication.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
