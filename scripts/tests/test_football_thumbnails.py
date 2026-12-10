@@ -70,6 +70,55 @@ class Thumbnails(unittest.TestCase):
     def sync(self):
         return synchronize(self.root,self.store,self.alerts.append)
 
+    def test_real_writers_preserve_each_others_player_fields(self):
+        from football_player_map import build
+
+        def read(name):
+            return json.loads((self.root / name).read_bytes())
+
+        def writer_fields(rows):
+            return {key: {k: v for k, v in row.items() if k != "image"} for key, row in rows.items()}
+
+        path = "identity/players.json"
+        club_path = "identity/clubs.json"
+        clubs = read(club_path)
+        clubs["IMC-00010"]["national"] = False
+        put(self.root / club_path, clubs)
+        state = read("registry/state.json")
+        state["squads"] = {"10": "2026-12-01T08:00:00Z"}
+        put(self.root / "registry/state.json", state)
+        registry = {"3": {"name": "Alex Jones", "date_of_birth": "2000-01-01", "position": "FW"},
+                    "5": {"name": "Sam West", "position": "MF"}}
+        put(self.root / "registry/players.json", registry)
+        saved, blocked = "IMP-000003", "IMP-000005"
+        players = read(path)
+        players[saved]["ids"]["logs"] = "101"
+        players[saved]["links"] = {"logs": {"status": "confirmed", "rule": "admin"}}
+        players[saved]["spellings"] = [{"text": "A. Jones", "source": "logs", "status": "confirmed"}]
+        put(self.root / path, players)
+
+        build(self.root, "2026-12-09")
+        before = read(path)
+        self.assertEqual(before[saved]["clubs"][0]["club"], "IMC-00010")
+        self.assertEqual(before[saved]["image"]["saved"], False)
+        self.sync()
+        after = read(path)
+        self.assertEqual(writer_fields(after), writer_fields(before))
+        version = read("images/thumbnails.json")[saved]["version"]
+        self.assertRegex(version, r"^[0-9a-f]{12}$")
+        self.assertEqual(after[saved]["image"], {"saved": True, "version": version, "blocked": False})
+        self.assertEqual(after[blocked]["image"], {"saved": False, "version": None, "blocked": True})
+
+        registry["3"]["position"] = "MF"
+        put(self.root / "registry/players.json", registry)
+        build(self.root, "2026-12-10")
+        refreshed = read(path)
+        self.assertEqual((refreshed[saved]["position"], refreshed[saved]["updated"]), ("MF", "2026-12-10"))
+        self.assertEqual({k: r["image"] for k, r in refreshed.items()}, {k: r["image"] for k, r in after.items()})
+        self.sync()
+        self.assertEqual(read(path), refreshed)
+
+
     def test_complete_pairs_and_scope_retry(self):
         self.store.fail_at=1
         with self.assertRaises(RuntimeError): self.sync()
