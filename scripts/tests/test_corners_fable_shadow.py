@@ -68,6 +68,46 @@ class Quotes(unittest.TestCase):
 
 
 class Scoring(unittest.TestCase):
+    def test_confirmed_snapshot_drives_both_corners_inputs_and_fallback_uses_legacy(self):
+        import gzip
+        import json
+        from unittest.mock import patch
+
+        roster = forms()
+        pack = {"version": 1, "as_of": "2026-12-11", "players": {},
+                "leagues": {"L": {"name": "Premier League", "country": "England", "status": "confirmed"}},
+                "clubs": {"C1": {"name": "Harbour Town", "current_league": "L", "status": "confirmed",
+                                 "spellings": [{"text": "New Harbour", "status": "confirmed"},
+                                               {"text": "Harbour Town FC", "status": "probable"}]},
+                          "C2": {"name": "Avon Rovers", "current_league": "L", "status": "confirmed"}}}
+        with tempfile.TemporaryDirectory() as temp:
+            snapshot = Path(temp)/"clubs.json.gz"
+            snapshot.write_bytes(gzip.compress(json.dumps(pack).encode()))
+            matcher = T.club_matcher(roster, NOW, snapshot)
+            quotes, _ = T.latest_quotes([price("Bet365", 9.5, side, 1.9, home="New Harbour")
+                                         for side in ("over", "under")], CONFIG, NOW)
+            odds = [price("Bet365", 0, side, value, market="MATCH_ODDS", home="New Harbour")
+                    for side, value in (("home", 1.8), ("draw", 4.2), ("away", 5.5))]
+            odds += [price("Bet365", 2.5, side, value, market="MATCH_GOALS", home="New Harbour")
+                     for side, value in (("over", 1.8), ("under", 2.1))]
+            with patch.object(T.SHOTS, "team_id", side_effect=AssertionError("Legacy resolver used")):
+                goals, _ = T.expected_goals(roster, odds, NOW, fetch=lambda _: [], team_matcher=matcher)
+                self.assertEqual(set(goals), set(GOALS))
+                candidates, _ = T.score(quotes, roster, goals, CONFIG, team_matcher=matcher)
+                self.assertEqual(len(candidates), 2)
+            with patch("builtins.print") as warning:
+                self.assertEqual(matcher("epl", "Harbour Town FC"), "epl|Harbour Town")
+                warning.assert_called_once_with("legacy-fallback: Harbour Town FC")
+            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 3, "lookups": 3,
+                                                "legacy_fallbacks": 1})
+            for age, file, warning in ((0, snapshot.parent/"missing", "missing"), (3, snapshot, "stale")):
+                with patch("builtins.print") as log:
+                    fallback = T.club_matcher(roster, NOW + timedelta(days=age), file)
+                    self.assertEqual(fallback("epl", "Harbour Town FC"), "epl|Harbour Town")
+                    self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1, "legacy_fallbacks": 0})
+                    log.assert_called_once()
+                    self.assertIn(f"Corners Fable club snapshot {warning}", log.call_args.args[0])
+
     def test_each_bookmaker_main_line_is_priced_on_both_sides(self):
         rows = [price("Bet365", 9.5, "over", 1.90), price("Bet365", 9.5, "under", 1.90), price("Bet365", 10.5, "over", 2.60), price("Bet365", 10.5, "under", 1.50)]
         candidates, _ = scored(rows)

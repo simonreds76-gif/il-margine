@@ -294,7 +294,8 @@ def main():
     candidates, skipped = score_pairs(pairs, leagues, goals, config, latest, team_matcher=matcher)
     club_matches = matcher.counts()
     print(f"Shots Fable club matching ({club_matches['source']}): "
-          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched")
+          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched; "
+          f"{club_matches['legacy_fallbacks']} per-name legacy fallbacks")
     rejected.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     ledger, _, _ = OPP.track(ledger, odds, config)
