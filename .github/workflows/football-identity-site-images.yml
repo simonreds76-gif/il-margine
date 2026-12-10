@@ -64,7 +64,7 @@ jobs:
           PGHOST: localhost
           PGUSER: postgres
         run: |
-          psql -v ON_ERROR_STOP=1 -c 'create role anon' -c 'create role authenticated' -c 'create role service_role'
+          psql -v ON_ERROR_STOP=1 -c 'create role anon' -c 'create role authenticated' -c 'create role service_role bypassrls'
           psql -v ON_ERROR_STOP=1 -f db/migrations/20261210_football_image_retry.sql -f scripts/tests/football-image-schema.sql -f scripts/tests/football-image-retry.sql
       - name: Test takedown blocks against disposable PostgreSQL
         env:
