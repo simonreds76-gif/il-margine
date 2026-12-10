@@ -117,6 +117,7 @@ jobs:
       - name: Download, reconcile and update Atlas
         env:
           GOALOO_CALENDAR_DIR: ${{ runner.temp }}/goaloo-calendars
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ runner.temp }}/football-feed/scripts
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
@@ -238,6 +239,7 @@ jobs:
       - name: Refresh separate Championship database checkpoint
         env:
           GOALOO_CALENDAR_DIR: ${{ runner.temp }}/goaloo-calendars
+          FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           ATLAS_BASE_SCRIPTS: ${{ github.workspace }}/scripts
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

@@ -30,5 +30,12 @@ class Workflow(unittest.TestCase):
         self.assertIn("Open the PC's goaloo calendar copies (Championship)", [s.get("name") for s in steps])
 
 
+    def test_both_atlas_steps_get_the_football_data_token(self):
+        jobs = yaml.safe_load(FLOW.read_text())["jobs"]
+        steps = {s.get("name"): s for job in jobs.values() for s in job.get("steps", [])}
+        for name in ("Download, reconcile and update Atlas", "Refresh separate Championship database checkpoint"):
+            self.assertEqual(steps[name]["env"]["FOOTBALL_DATA_TOKEN"], "${{ secrets.FOOTBALL_DATA_TOKEN }}")
+
+
 if __name__ == "__main__":
     unittest.main()
