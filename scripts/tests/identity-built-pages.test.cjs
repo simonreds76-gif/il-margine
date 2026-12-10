@@ -9,7 +9,7 @@ assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname));
 const shield = "/images/placeholder-shield.svg",
   player = "/images/placeholder-player.svg";
 const pages = [
-  ["/", null],
+  ["/", player],
   ["/player-props", player],
   ["/tips/derby-county-vs-bristol-city-betting-tip-1440", player],
   [
@@ -19,9 +19,9 @@ const pages = [
   ["/fair-odds-lab", shield],
   ["/fair-odds-lab/match/2026-12-03-epl-tottenham-hotspur-fulham", player],
   ["/football-atlas/clubs/arsenal", player],
-  ["/model-monitor/corners", null],
-  ["/model-monitor/team-shots", null],
-  ["/model-monitor/gk-saves", null],
+  ["/model-monitor/corners", shield],
+  ["/model-monitor/team-shots", shield],
+  ["/model-monitor/gk-saves", shield],
   ["/model-monitor/goalscorer", shield],
   ["/model-monitor/goalscorer/lineups", shield],
 ];
@@ -33,7 +33,7 @@ for (const [route, expected] of pages)
     });
     assert.equal(r.status, 200, route);
     const page = await r.text();
-    assert.match(page, /<main[\s>]/);
+    assert.ok(page.startsWith("<!DOCTYPE html>"), route + " HTML response");
     assert.doesNotMatch(
       page,
       /__next_error__|NEXT_HTTP_ERROR_FALLBACK;500|Application error: a server-side exception/,
@@ -44,8 +44,31 @@ for (const [route, expected] of pages)
     assert.ok(
       srcs.every((src) => !decodeURIComponent(src).includes("/api/img/")),
     );
-    if (expected)
-      assert.ok(page.includes(expected), route + " missing " + expected);
+    if (route === "/") {
+      // The homepage renders today's lead sport. Football rows also travel in
+      // its initial payload when the visible lead selection is tennis.
+      assert.ok(
+        page.includes(player),
+        "missing football placeholder in the home payload",
+      );
+      const response = await fetch(
+        new URL("/api/public-record?scope=home", base),
+      );
+      assert.equal(response.status, 200);
+      const { recent, pending } = await response.json();
+      assert.ok(
+        [...recent, ...pending].some(
+          (bet) =>
+            bet.market === "props" &&
+            bet.artwork?.some((portrait) => portrait.src === player),
+        ),
+      );
+    } else {
+      assert.ok(
+        srcs.some((src) => decodeURIComponent(src).includes(expected)),
+        route + " did not render " + expected,
+      );
+    }
     t.diagnostic(
       "player silhouettes " +
         (page.split(player).length - 1) +
