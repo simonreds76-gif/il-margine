@@ -2,6 +2,7 @@
 import argparse
 from datetime import date
 import gzip
+import html
 import json
 import os
 from pathlib import Path
@@ -9,10 +10,12 @@ import re
 import tempfile
 from urllib.parse import urlsplit
 
+from player_name_matching import fold_name_text
+
 KINDS = {"players":r"IMP-[0-9]{6}", "clubs":r"IMC-[0-9]{5}", "leagues":r"IML-[0-9]{4}"}
 SOURCES = {"bet365","paddy-power","statshub","pitchapi","logs","goalscorer","penalty-names","settlement",
            "european-display","fixture-names","club-display","site-names","form","archive-names",
-           "site-corrections","player-names","sisal","grosvenor","kambi","fair-odds-lab","fable","admin"}
+           "site-corrections","player-names","sisal","grosvenor","kambi","fair-odds-lab","fable","admin","fixture-club-name"}
 UNSAFE_TEXT = re.compile(r"[\\@:\x00-\x1f<>]|//|(?:^|\s)/|/\.|\b\w+\.(?:com|net|org|io|app|co|bet)\b|\d{4}-\d{2}-\d{2}",re.I)
 
 
@@ -80,7 +83,7 @@ def exported(maps,kind,key,item):
             evidence={spelling["status"],status(parent.get("status"))}
             spelling["status"]="review" if "review" in evidence else "probable" if "probable" in evidence else "confirmed"
         if s.get("rule") in {"admin","manual","verified-sheet","dated-registry","repeated-near-match",
-                             "name-club-date","spelling-table","club-key-country-league"}:
+                             "name-club-date","spelling-table","club-key-country-league","verified-club-spelling"}:
             spelling["rule"]=s["rule"]
         if s.get("club"):
             spelling["club"]=reference("clubs",s["club"])
@@ -90,7 +93,14 @@ def exported(maps,kind,key,item):
         # Only public fields determine uniqueness and ordering.
         key_fields = ("text", "club", "status", "rule", "first_seen", "last_seen")
         spellings[tuple(spelling.get(k, "") for k in key_fields)] = spelling
-    row["spellings"] = [spellings[k] for k in sorted(spellings)]
+    public_spellings = [spellings[k] for k in sorted(spellings)]
+    if kind == "clubs":
+        def name_key(s):
+            return " ".join(fold_name_text(html.escape(s["text"], quote=False)).lower().split())
+        proved = {name_key(s) for s in public_spellings
+                  if s.get("rule") == "verified-club-spelling" and s["status"] == "confirmed"}
+        public_spellings = [s for s in public_spellings if s["status"] != "probable" or name_key(s) not in proved]
+    row["spellings"] = public_spellings
     if kind=="players":
         row["clubs"]=[]
         for spell in item.get("clubs",[]):

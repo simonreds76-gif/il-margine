@@ -40,6 +40,8 @@ on:
       - scripts/football_bet365_names.py
       - scripts/oddsdirect_capture.py
       - scripts/tests/test_football_bet365_names.py
+      - scripts/football_club_fixture_spellings.py
+      - scripts/tests/test_football_club_fixture_spellings.py
       - scripts/football_pitchapi_map.py
       - scripts/football_pitchapi_fixture.py
       - scripts/tests/test_football_pitchapi_fixture.py
@@ -93,6 +95,7 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           (cd scripts && python -m unittest test_football_public_export test_football_publication_due test_football_private_image_index)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
+          python -m unittest discover -s scripts/tests -p test_football_club_fixture_spellings.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_fixture.py
           python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
@@ -127,6 +130,9 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /data/team-shots/team-shots-odds-history.csv
+            /data/football-form/football-1x2-odds-history.csv
+            /data/football-form/football-goals-odds-history.csv
             /data/goalscorer/pitchapi/crosswalk.json
             /data/goalscorer/pitchapi/*/*.json.gz
             /data/goalscorer/pitchapi-upcoming-lineups.json

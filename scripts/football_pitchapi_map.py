@@ -3,12 +3,14 @@ from collections import Counter, defaultdict
 from datetime import date
 from hashlib import sha256
 import gzip
+from itertools import chain
 import json
 import re
 
 from football_pitchapi_fixture import propose, number, position, rotated_observation
 from football_prop_names import fixture_index, utc
 from football_identity_review import disputed_keys, fingerprint, open_by_kind
+import football_club_fixture_spellings as fixture_spellings
 from football_identity_names import ClubNames, LEAGUES, folded, read_optional, valid_text
 
 
@@ -321,6 +323,31 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
     for cid, pairs in club_names.spellings.items():
         for name, src in pairs:
             club_links.spelling(cid, src, name, as_of, "probable", "spelling-table", undated=True)
+    confirmed_teams = {cid for cid, _ in teams.values()
+                       if clubs[cid].get("status") == "confirmed" and not clubs[cid].get("merged_into")
+                       and clubs[cid]["links"]["pitchapi"]["status"] == "confirmed"
+                       and fingerprint(cid, "id", "pitchapi", str(clubs[cid]["ids"]["pitchapi"])) not in blocked}
+    recorded_names = (
+        (cid, name) for cid, row in clubs.items()
+        for name in (row.get("name"), row.get("short_name"),
+                     *(s["text"] for s in row["spellings"] if s.get("status") == "confirmed"))
+    )
+    pitchapi_names = ((cid, name) for tid, (cid, _) in teams.items()
+                      for _, name, _, source in team_rows[tid] if source == "pitchapi")
+    spelling_proofs = fixture_spellings.proofs(
+        fixture_spellings.saved_rows(root), catalog, confirmed_teams, club_names.find,
+        known_names=chain(recorded_names, pitchapi_names),
+    )
+    fixture_days = {fixture["id"]: kickoff[:10] for (kickoff, _, _), fixture in catalog.items()
+                    if kickoff and fixture.get("id")}
+    for (cid, name), fixtures in sorted(spelling_proofs.items()):
+        source = fixture_spellings.SOURCE
+        if fingerprint(cid, "spelling", source, name, None) in blocked:
+            continue
+        days = [fixture_days[ref] for ref in fixtures]
+        for day in (min(days), max(days)):
+            club_links.spelling(cid, source, name, day, "confirmed", fixture_spellings.RULE)
+        club_links.names[cid, source, name]["fixtures"] = list(fixtures)
     club_links.finish()
 
     person_links = Links(people)
@@ -467,5 +494,7 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
             item.update(status="resolved", resolution="source-corrected", resolved_at=as_of)
     return {"pitchapi_players_linked": len(selected), "pitchapi_clubs_linked": len(teams),
             "pitchapi_clubs_confirmed_by_fixture": confirmed_clubs,
+            "club_spellings_confirmed_by_fixture": sum(
+                source == fixture_spellings.SOURCE for _, source, _ in club_links.names),
             "crosswalk_players": len(by_pitch), "crosswalk_players_linked": len(by_pitch.keys() & selected.keys()),
             "review_by_kind": open_by_kind(review)}
