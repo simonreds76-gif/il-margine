@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 import gk_saves_fable as MODEL
+from shots_fable_identity_shadow import RunMatcher
 import shots_fable as SHOTS
 from football_fixture_identity import archive_index
 from goalkeeper_quote_integrity import current_quote_issue
@@ -116,7 +117,7 @@ def fresh_board(rows, config, now):
     return quotes, left_out
 
 
-def score(quotes, forms, goals, config):
+def score(quotes, forms, goals, config, *, team_matcher=None):
     """Every offered line inside the price range, at its highest price, priced by the frozen model. Returns (candidate rows, reasons skipped)."""
     candidates, skipped = [], Counter()
     params, limits = config["parameters"], config["other_lines"]
@@ -126,7 +127,11 @@ def score(quotes, forms, goals, config):
         if form is None:
             skipped["league_not_registered"] += 1
             continue
-        home, away = SHOTS.team_id(quote["home_team"], form.names), SHOTS.team_id(quote["away_team"], form.names)
+        names = (quote["home_team"], quote["away_team"])
+        if team_matcher is None:
+            home, away = (SHOTS.team_id(name, form.names) for name in names)
+        else:
+            home, away = (team_matcher(quote["league_slug"], name) for name in names)
         if not home or not away or home == away:
             skipped["club_not_recognised"] += 1
             continue
@@ -290,14 +295,15 @@ def overdue(rows, now):
     return sum(not SETTLE.is_settled(row) and row.get("result") != "void" and late(row) for row in rows)
 
 
-def expected_goals(forms, matches, saved, now):
+def expected_goals(forms, matches, saved, now, *, team_matcher=None):
     """{(league, home id, away id): (home goals, away goals, source time)}: the scans' own prices first, the public file behind."""
     public, note = {}, ""
     try:
         public, _ = SHOTS_TRACKER.expected_goals_for_fixtures(forms, matches)
     except Exception as problem:  # the public file being away must not stop the run
         note = f" Public match-odds file unavailable ({type(problem).__name__})."
-    live = SHOTS.live_goals(saved, {league: form.names for league, form in forms.items()}, now)
+    live = SHOTS.live_goals(saved, {league: form.names for league, form in forms.items()}, now,
+                            team_matcher=team_matcher)
     note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(public) - set(live))} from the public file."
     return {**public, **live}, note
 
@@ -352,11 +358,18 @@ def main():
     params = config["parameters"]
     matches = {league: MODEL.load_league(HISTORY, league) for league in config["allowed_leagues"]}
     forms = {league: MODEL.Form(rows, params["k"], params["half_life_days"]) for league, rows in matches.items() if rows}
+    path = os.environ.get("FOOTBALL_CLUB_MAP_FILE")
+    matcher = RunMatcher({league: form.names for league, form in forms.items()}, now,
+                         Path(path) if path else None, label="GK Saves Fable")
     goals, lines_note = {}, ""
     if quotes:
         saved = [row for path in (MATCH_ODDS, MATCH_GOALS) if path.exists() for row in PUB.load_csv(path)]
-        goals, lines_note = expected_goals(forms, matches, saved, now)
-    candidates, skipped = score(quotes, forms, goals, config)
+        goals, lines_note = expected_goals(forms, matches, saved, now, team_matcher=matcher)
+    candidates, skipped = score(quotes, forms, goals, config, team_matcher=matcher)
+    club_matches = matcher.counts()
+    print(f"GK Saves Fable club matching ({club_matches['source']}): "
+          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched; "
+          f"{club_matches['legacy_fallbacks']} per-name legacy fallbacks")
     left_out.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     if any(not row.get("closing_odds") for row in ledger):
@@ -377,7 +390,8 @@ def main():
     payload = dict(generated_at=PUB.fmt_dt(now), activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
                    model=config["model"], model_version=config["model_version"], count_gate="FROZEN 7 DEC 2026", market_gate="PAPER TRACKING",
                    promotion_gate="PAPER ONLY", live_routing=False, prospective=dict(summary(ledger), overdue=waiting), history_to=history_to,
-                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}), explanation=explanation))
+                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}),
+                                      club_matching=club_matches, explanation=explanation))
     print(f"GK Saves Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(quotes)} fresh prices, "
           f"{keepers} goalkeepers priced; " + ", ".join(f"{name}={count}" for name, count in sorted(left_out.items())))
     if args.dry_run:

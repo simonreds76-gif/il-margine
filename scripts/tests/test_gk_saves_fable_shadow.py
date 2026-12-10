@@ -92,6 +92,49 @@ class Board(unittest.TestCase):
 
 
 class Scoring(unittest.TestCase):
+    def test_confirmed_map_and_per_name_fallback_price_the_existing_goalkeeper(self):
+        from unittest.mock import patch
+
+        roster = forms()
+        pack = {"version": 1, "as_of": "2026-12-11", "players": {},
+                "leagues": {"L": {"name": "Premier League", "country": "England", "status": "confirmed"}},
+                "clubs": {
+                    "C1": {"name": "New Harbour", "current_league": "L", "status": "confirmed",
+                           "ids": {"pitchapi": {"value": "H", "status": "confirmed"}}},
+                    "C2": {"name": "Avon Rovers", "current_league": "L", "status": "confirmed",
+                           "ids": {"pitchapi": {"value": "A", "status": "confirmed"}}}}}
+        with tempfile.TemporaryDirectory() as temp:
+            snapshot = Path(temp)/"map.json.gz"
+            snapshot.write_bytes(gzip.compress(json.dumps(pack).encode()))
+            matcher = T.RunMatcher({"epl": roster["epl"].names}, NOW, snapshot, label="GK Saves Fable")
+            quotes, _ = T.fresh_board([board("Abe Away", "away", 3.5, 2.1, home="New Harbour")], CONFIG, NOW)
+            def price(market, side, odds, line=""):
+                return {"competition": "Premier League", "market": market, "side": side, "line": line,
+                        "bookmaker": "Grosvenor", "odds_decimal": odds, "home_team": "New Harbour",
+                        "away_team": "Avon Rovers", "captured_at": NOW.isoformat(), "kickoff_at": KICK.isoformat()}
+            saved = [price("MATCH_ODDS", "home", "1.8"), price("MATCH_ODDS", "draw", "4.2"),
+                     price("MATCH_ODDS", "away", "5.5"), price("MATCH_GOALS", "over", "1.8", "2.5"),
+                     price("MATCH_GOALS", "under", "2.1", "2.5")]
+            with patch.object(T.SHOTS_TRACKER, "expected_goals_for_fixtures", return_value=({}, {})):
+                goals, _ = T.expected_goals(roster, {}, saved, NOW, team_matcher=matcher)
+            self.assertEqual(set(goals), set(GOALS))
+            rows, _ = T.score(quotes, roster, goals, CONFIG, team_matcher=matcher)
+            self.assertEqual([r["goalkeeper"] for r in rows], ["Abe Away"])
+            legacy_quotes, _ = T.fresh_board([board("Abe Away", "away", 3.5, 2.1)], CONFIG, NOW)
+            with patch("builtins.print") as log:
+                rows, _ = T.score(legacy_quotes, roster, goals, CONFIG, team_matcher=matcher)
+                self.assertEqual([r["goalkeeper"] for r in rows], ["Abe Away"])
+                log.assert_called_once_with("legacy-fallback: Harbour Town FC")
+            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 3, "lookups": 3,
+                                                "legacy_fallbacks": 1})
+            with patch("builtins.print") as log:
+                missing = T.RunMatcher({"epl": roster["epl"].names}, NOW, snapshot.parent/"missing",
+                                       label="GK Saves Fable")
+                rows, _ = T.score(legacy_quotes, roster, goals, CONFIG, team_matcher=missing)
+                self.assertEqual([r["goalkeeper"] for r in rows], ["Abe Away"])
+                log.assert_called_once()
+                self.assertIn("GK Saves Fable club snapshot missing", log.call_args.args[0])
+
     def test_the_away_keeper_is_priced_on_the_home_side_shots_by_the_frozen_model(self):
         candidates, _ = scored([board("Abe Away", "away", 3.5, 2.10)])
         self.assertEqual(len(candidates), 1)
