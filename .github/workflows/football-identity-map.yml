@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - scripts/football_identity_map.py
+      - scripts/football_player_map.py
+      - scripts/hosted_match_store.py
+      - scripts/tests/test_football_player_map.py
       - scripts/football_squad_registry.py
       - scripts/tests/test_football_identity_map.py
       - .github/workflows/football-identity-map.yml
@@ -32,7 +35,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet requests PyYAML
-      - run: python -m unittest discover -s scripts/tests -p test_football_identity_map.py
+      - run: |
+          python -m unittest discover -s scripts/tests -p test_football_identity_map.py
+          python -m unittest discover -s scripts/tests -p test_football_player_map.py
 
   map:
     needs: test
@@ -72,12 +77,28 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet requests
       - run: python scripts/football_identity_map.py --archive archive-copy
-      - name: Save league and club IDs together
+      - name: Build and stage player identities and dated club spells
+        if: vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
+        working-directory: archive-copy
+        run: |
+          git sparse-checkout add --stdin <<'PATHS'
+          /registry/players.json
+          /registry/squads/*.json
+          /match-evidence-v1/fixtures/*/current.json
+          /match-evidence-v1/bodies/*/*.json
+          /identity/players.json
+          /identity/review.json
+          /identity/club-observations/
+          PATHS
+          python ../scripts/football_player_map.py --archive .
+          git add -- identity/players.json identity/review.json
+          if [ -d identity/club-observations ]; then git add -- identity/club-observations; fi
+      - name: Save the staged identity maps together
         working-directory: archive-copy
         run: |
           git add -- identity/leagues.json identity/clubs.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet -m "Update league and club identities"
+          git commit --quiet -m "Update football identity maps"
           git push --quiet origin HEAD:main

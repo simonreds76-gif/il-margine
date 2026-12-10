@@ -425,6 +425,11 @@ Records:
    Run locally with `--dry-run` for counts. The daily private writer requires Simone's approval before setting
    the repository variable `FOOTBALL_IDENTITY_MAP_ENABLED` to `true`.
 3. Players and club spells from `registry/` and the archive line-ups.
+   The private player writer requires separate approval to set `FOOTBALL_IDENTITY_PLAYERS_ENABLED=true`.
+   It writes `identity/players.json`, holds doubtful evidence in `identity/review.json` and keeps dated squad
+   sightings in `identity/club-observations/` as squads refresh. It replays the current confirmed match sheets
+   and labels disputed spells for review. To see counts offline, run
+   `python scripts/football_player_map.py --archive <private-checkout> --dry-run`.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
