@@ -351,11 +351,13 @@ class Workflow(unittest.TestCase):
         jobs = flow["jobs"]
         self.assertIn("test_football_player_map.py", str(jobs["test"]["steps"]))
         steps = jobs["map"]["steps"]
-        player_steps = [s for s in steps if "football_player_map.py" in s.get("run", "") or
-                        "git add -- identity/players.json" in s.get("run", "")]
+        player_steps = [s for s in steps if "replay_football_players.sh" in s.get("run", "")]
+        replay = (ROOT/"scripts/replay_football_players.sh").read_text()
+        self.assertIn("football_player_map.py", replay)
+        self.assertIn("git add -- identity/players.json", replay)
         self.assertTrue(player_steps)
         for step in player_steps:
             self.assertIn("vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'", step["if"])
         all_runs = [s.get("run", "") for s in steps]
-        self.assertLess(next(i for i, r in enumerate(all_runs) if "git add -- identity/players.json" in r),
-                        next(i for i, r in enumerate(all_runs) if "git push" in r))
+        self.assertLess(next(i for i, r in enumerate(all_runs) if "replay_football_players.sh" in r),
+                        next(i for i, r in enumerate(all_runs) if "football_evidence_handoff.py publish" in r))

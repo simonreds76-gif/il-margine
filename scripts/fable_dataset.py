@@ -11,10 +11,12 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import zlib
 
 from football_identity_evidence import packed
+from football_evidence_handoff import send_evidence
 from fable_fouls import schema as foul_schema, write_fouls, exclude_fouls, won_gap_report
 from foul_coverage import export_coverage
 from football_identity_names import ClubNames
@@ -483,6 +485,30 @@ def checked_main_revision(repo, expected):
     return head
 
 
+def verify_build(folder, args):
+    scripts = Path(__file__).resolve().parent
+    for module, inputs in (("verify_delivery", []), ("verify_outfield", [args.archive.resolve()]),
+                           ("verify_foul_sources", [args.warehouse.resolve(), args.native_source])):
+        subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "fable_checks." + module, folder.resolve(), *inputs],
+                       cwd=scripts, check=True)
+
+
+def resend_verified(args):
+    repo = Path(__file__).resolve().parents[1]
+    checked_main_revision(repo, args.require_main)
+    report = json.loads((args.folder / "report.json").read_bytes())
+    producer = report.get("source_main_commit")
+    if not isinstance(producer, str) or len(producer) != 40 or any(c not in "0123456789abcdef" for c in producer):
+        raise ValueError("The completed build requires a full source commit")
+    subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", producer, args.require_main], check=True)
+    if revision(args.archive) != report["private_archive"]:
+        raise ValueError("Use the same private archive revision as the completed build")
+    verify_build(args.folder, args)
+    checked_main_revision(repo, args.require_main)
+    BUILD_SCRATCH.mkdir(parents=True, exist_ok=True)
+    send_evidence(args.folder, BUILD_SCRATCH, retry=True)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for opt in ("archive","golden","snapshots","warehouse","out"):
@@ -507,8 +533,10 @@ def main():
         folder=Path(tmp)/"result"
         folder.mkdir()
         report=build(args,folder)
+        verify_build(folder, args)
         checked_main_revision(repo, args.require_main)
         folder.rename(args.out)
+    send_evidence(args.out, BUILD_SCRATCH)
     print(json.dumps(report["sources"]))
 
 

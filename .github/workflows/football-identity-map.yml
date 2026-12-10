@@ -25,6 +25,9 @@ on:
       - scripts/football_prop_projection.py
       - scripts/football_shots_extract.py
       - scripts/fable_dataset.py
+      - scripts/football_evidence_handoff.py
+      - scripts/replay_football_players.sh
+      - scripts/tests/test_football_evidence_handoff.py
       - scripts/fable_fouls.py
       - scripts/foul_coverage.py
       - 'scripts/fable_checks/**'
@@ -56,6 +59,11 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch:
+    inputs:
+      pc_evidence:
+        description: Replay the latest private PC evidence
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,6 +86,7 @@ jobs:
       - run: python -m pip install --quiet requests PyYAML
       - run: |
           (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop test_prop_coverage test_shots_research test_prop_repeated)
+          python -B -m unittest discover -s scripts/tests -p test_football_evidence_handoff.py
           (cd scripts && python -E -s -B -m unittest discover -s fable_checks)
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           (cd scripts && python -m unittest test_football_public_export test_football_publication_due)
@@ -99,7 +108,7 @@ jobs:
       group: match-archive-backup
       cancel-in-progress: false
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -150,47 +159,23 @@ jobs:
         if: vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
         working-directory: archive-copy
         run: |
-          git sparse-checkout add --stdin <<'PATHS'
-          /prices/oddsdirect-bet365/state/scorers.json
-          /identity/prop-name-evidence.json.gz
-          /identity/prop-starter-coverage.json.gz
-          /identity/bet365-scorer-evidence.json.gz
-          /registry/players.json
-          /registry/squads/*.json
-          /match-evidence-v1/fixtures/*/current.json
-          /match-evidence-v1/bodies/*/*.json
-          /identity/players.json
-          /identity/club-replay.json.gz
-          /identity/verified-lineups.json.gz
-          /identity/review.json
-          /identity/review-report.json
-          /identity/spot-checks/
-          /identity/club-observations/
-          PATHS
-          if [ -f identity/prop-name-evidence.json.gz ]; then
-            git sparse-checkout add '/prices/odds-api-io/*/*.json.gz'
-          fi
-          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers --review-report
-          if [ -f identity/prop-starter-coverage.json.gz ]; then git add -- identity/prop-starter-coverage.json.gz; fi
-          git add -- identity/review-report.json identity/spot-checks/
-          git add -- identity/bet365-scorer-evidence.json.gz
-          git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
-          if [ -f identity/club-replay.json.gz ]; then git add -- identity/club-replay.json.gz; fi
-          if [ -d identity/club-observations ]; then git add -- identity/club-observations; fi
+          bash ../scripts/replay_football_players.sh
       - name: Save the staged identity maps together
         working-directory: archive-copy
+        env:
+          WRITE_PLAYERS: ${{ vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED }}
         run: |
           git add -- identity/leagues.json identity/clubs.json
-          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --quiet -m "Update football identity maps"
-          git push --quiet origin HEAD:main
+          args=()
+          if [ "$WRITE_PLAYERS" = true ]; then args+=(--players); fi
+          python ../scripts/football_evidence_handoff.py publish "${args[@]}"
 
   public-export:
     needs: map
     if: >-
-      github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/main' && !inputs.pc_evidence &&
       vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true' &&
       vars.FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED == 'true'
     permissions:
