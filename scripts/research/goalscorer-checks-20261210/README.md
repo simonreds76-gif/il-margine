@@ -11,3 +11,9 @@ Nothing here is run by a scheduled job or read by the site.
 
 `<old files>` is `data/goalscorer` as it stood at commit 8b1fa59e2c (4 Dec 2026, 17:27 GMT): the four line-up
 files, the old model's forecast files, the four live comparison files and the penalty taker lists.
+
+Second price test (`docs/research/goalscorer-price-test-20261210.md`), totals only:
+
+    python scorer_price_test_second_run.py <main branch scripts> <pitchapi folder> <lines folder> <archive prices/odds-api-io> out.json
+
+`<lines folder>` holds the football-data files named as the registered test expects (`2526-E0.csv` ... `2627-F1.csv`).
