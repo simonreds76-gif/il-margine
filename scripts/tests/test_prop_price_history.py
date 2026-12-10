@@ -224,6 +224,14 @@ class WorkflowBooks(unittest.TestCase):
         flow = (Path(__file__).resolve().parents[2] / ".github/workflows/prop-price-history.yml").read_text()
         self.assertIn("inputs.books || 'Paddy Power,Ladbrokes'", flow)
 
+    def test_bundesliga_and_ligue_1_are_filled_before_the_ladbrokes_backfill(self):
+        # Each Bundesliga or Ligue 1 match costs one request for both books; the other three leagues only
+        # still need Ladbrokes, so the two missing leagues go first (10 Dec 2026).
+        flow = (Path(__file__).resolve().parents[2] / ".github/workflows/prop-price-history.yml").read_text()
+        order = "bundesliga ligue-1 epl serie-a la-liga"
+        self.assertIn(f"inputs.leagues || '{order}'", flow)
+        self.assertIn(f"default: '{order}'", flow)
+
 
 if __name__ == "__main__":
     unittest.main()
