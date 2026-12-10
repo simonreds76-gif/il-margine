@@ -287,6 +287,7 @@ test("GET revalidates the private index, serves the saved object or a shared ras
       headers = new Headers(init.headers);
     calls.push({ path: u.pathname, host: u.host, headers });
     if (u.host === "service.example") {
+      if (u.pathname === "/rest/v1/football_image_takedowns") return Response.json([]);
       if (u.pathname.endsWith("/image-ids.json")) {
         if (failIndex) return new Response(null, { status: 503 });
         if (headers.get("if-none-match") === etag)
@@ -307,6 +308,15 @@ test("GET revalidates the private index, serves the saved object or a shared ras
         headers: { "content-type": "image/png", "x-private": "only-upstream" },
       });
     throw Error("Unexpected request");
+  });
+  const previous = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY];
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://service.example";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "local-test";
+  t.after(() => {
+    for (const [i, name] of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].entries()) {
+      if (previous[i] === undefined) delete process.env[name];
+      else process.env[name] = previous[i];
+    }
   });
   const requireForRoute = (id) => {
     if (id === "next/cache")
@@ -385,4 +395,58 @@ test("GET revalidates the private index, serves the saved object or a shared ras
     "public, max-age=0",
   );
   assert.equal(calls.filter((c) => c.host === "upstream.example").length, 1);
+});
+
+test("a fresh takedown wins over old saved versions and a fetch already in flight", async () => {
+  for (const startBlocked of [true, false]) {
+    let blocked = startBlocked;
+    let saves = 0;
+    const svc = {
+      ...deps(saved),
+      blocked: async () => blocked,
+      saved: async () => {
+        saves += 1;
+        blocked = true;
+        return Uint8Array.from([1, 2, 3]);
+      },
+    };
+    const response = await imageResponse(query, ver, svc);
+    assert.equal(response.headers.get("content-type"), "image/svg+xml");
+    assert.equal(saves, startBlocked ? 0 : 1);
+  }
+});
+
+test("photo success tags every size by the same identity, while a failed block check serves a placeholder", async () => {
+  const svc = { ...deps(saved), saved: async () => Uint8Array.from([1, 2, 3]) };
+  for (const size of [96, 256]) {
+    const response = await imageResponse({ ...query, size }, ver, { ...svc, blocked: async () => false });
+    assert.equal(response.headers.get("vercel-cache-tag"), "football-image-" + key);
+  }
+  const failed = await imageResponse(query, ver, {
+    ...svc,
+    blocked: async () => { throw Error("storage offline"); },
+  });
+  assert.equal(failed.headers.get("content-type"), "image/svg+xml");
+});
+
+test("an admin request blocks first and retries physical cleanup after a partial failure", async () => {
+  const { takeDownImage } = require("../../src/lib/football-image-takedown.ts");
+  const stages = [];
+  let attempt = 0;
+  const service = {
+    block: async (id) => { stages.push("block:" + id); },
+    purge: async (tag) => { stages.push("purge:" + tag); },
+    remove: async (id) => {
+      stages.push("remove:" + id);
+      if (++attempt === 1) throw Error("temporary failure");
+    },
+  };
+  assert.deepEqual(await takeDownImage(key, service), { blocked: true, purged: true, removed: false });
+  assert.deepEqual(await takeDownImage(key, service), { blocked: true, purged: true, removed: true });
+  assert.deepEqual(stages, [
+    "block:" + key, "purge:football-image-" + key, "remove:" + key,
+    "block:" + key, "purge:football-image-" + key, "remove:" + key,
+  ]);
+  await assert.rejects(takeDownImage("../not-an-id", service));
+  assert.equal(stages.length, 6);
 });

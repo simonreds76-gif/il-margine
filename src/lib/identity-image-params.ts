@@ -13,6 +13,13 @@ const ids = {
   league: /^IML-\d{4}$/,
 };
 
+export function imageKindForId(id: string): ImageKind | null {
+  for (const kind of ["player", "club", "league"] as const) {
+    if (ids[kind].test(id)) return kind;
+  }
+  return null;
+}
+
 export function imageParams(
   kind: string,
   id: string,

@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 import sharp from "sharp";
+import { hasImageTakedown, imageStorage as storage } from "@/lib/football-image-storage";
+import { footballImageTag } from "@/lib/football-image-takedown";
 import { imageParams, type ImageQuery } from "@/lib/identity-images";
 import { publicImageMeta } from "@/lib/football-identity-artwork";
 import {
@@ -12,30 +14,6 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const prefix = "statshub-daily-private/football-evidence-v1/";
-async function storage(
-  path: string,
-  init: RequestInit = {},
-  allowNotModified = false,
-) {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL,
-    key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!key || !base || !base.startsWith("https://"))
-    throw Error("Storage unavailable");
-  const headers = new Headers(init.headers);
-  headers.set("apikey", key);
-  headers.set("Authorization", "Bearer " + key);
-  headers.set("Content-Type", "application/json");
-  const r = await fetch(new URL(path, base), {
-    ...init,
-    headers,
-    cache: "no-store",
-    redirect: "error",
-    signal: AbortSignal.timeout(4000),
-  });
-  if (!r.ok && !(allowNotModified && r.status === 304))
-    throw Error("Storage unavailable");
-  return r;
-}
 const privateDoc = (path: string) =>
   storage("/storage/v1/object/authenticated/" + prefix + path).then((r) =>
     r.json(),
@@ -52,7 +30,7 @@ const backend: Backend = {
   cached: (key, fill) =>
     unstable_cache(fill, ["football-image-webp-v1", key], {
       revalidate: 31536000,
-      tags: ["football-image-" + key.split("/")[0]],
+      tags: [footballImageTag(key.split("/")[0])],
     })(),
 };
 // Share a concurrent index read; subsequent requests see the latest committed takedowns.
@@ -113,6 +91,7 @@ export async function GET(
   if (!q) return notFound();
   return imageResponse(q, new URL(req.url).searchParams.get("v"), {
     meta: publicImageMeta,
+    blocked: hasImageTakedown,
     native,
     source,
     now: Date.now,
