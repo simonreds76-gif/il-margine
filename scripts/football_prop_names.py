@@ -50,11 +50,16 @@ def decide(index, game, sheet, text, stated=None):
     if sheet is not None:
         if not sheet.get(home) or not sheet.get(away):
             return None, None, "invalid-sheet"
+        if any(not valid_text(label) for club in (home, away) for _, label in sheet[club]):
+            return None, None, "invalid-sheet"
         hits = {(native, club) for club in (home, away) for native, label in sheet[club]
                 if valid_text(label) and exact(label) == name}
         if len(hits) != 1:
             return None, None, "ambiguous-sheet-name" if hits else "absent-from-sheet"
         native, club = hits.pop()
+        opposite = away if club == home else home
+        if native is not None and any(other == native for other, _ in sheet[opposite]):
+            return None, None, "invalid-sheet"
         pid = index.native.get(native)
         rule = "verified-sheet"
     else:

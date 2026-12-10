@@ -59,6 +59,12 @@ class PropNamesTest(unittest.TestCase):
         self.index=NameIndex(self.people,{(1,"H"):["2026-11-20"]})
         self.assertEqual(self.link(None)[0],"1")
 
+    def test_incomplete_or_cross_listed_sheet_cannot_prove_uniqueness(self):
+        self.sheet["A"].append([10,None])
+        self.assertIsNone(self.link(self.sheet)[0])
+        self.sheet["A"][-1]=[1,"Different spelling"]
+        self.assertIsNone(self.link(self.sheet)[0])
+
     def test_projection_replay_spot_check_and_id_collision(self):
         base = dict(source="statshub", event="e", kickoff=self.game[0], home="H", away="A")
         fixture = dict(id="3",kickoff=self.game[0],home="H",away="A",sheet=self.sheet)
