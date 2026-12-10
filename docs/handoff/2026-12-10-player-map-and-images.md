@@ -486,6 +486,18 @@ Records:
    replay the combined writer with `--review-report`, and verify the disputed and dependent links before committing
    the private map and review changes together. The original weekly draw remains the record of what Simone saw.
 
+   Paddy Power and StatsHub player props use private `identity/prop-name-evidence.json.gz`.
+   Its presence enables the combined writer to replay both sources. The PC extract supplies StatsHub
+   website snapshot names and historical verified sheets. The job also reads the current Paddy Power
+   monthly files in `prices/odds-api-io` and the latest verified archive sheets. The projection carries
+   fixture, side, source ID and spelling evidence only. Keep it in the private archive.
+
+   Match the ordered clubs and exact UTC kickoff. Search both verified teams, including substitutes,
+   for one full accent-folded spelling. A supplied club must agree. With no verified sheet, a unique
+   dated squad registration can supply the club. A missing, ambiguous or conflicting name on a verified
+   sheet remains in review. Both name-based rules produce probable links. A StatsHub player ID also
+   needs a unique owner in both directions. Held evidence is excluded from lookup and weekly sampling.
+
    5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
    `src/lib/identity-map.ts`), with confirmed-only lookup for tests and backtests.

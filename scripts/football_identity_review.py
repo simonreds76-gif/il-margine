@@ -269,6 +269,8 @@ def prepare(archive, golden, people, clubs, review, games, now, club_index=None)
                 refs.extend((ns, pid) for ns, pid in times if ns == namespace
                             and fingerprint(link["id"], "id", "pitchapi", pid) == link["key"])
         starts = set().union(*(times.get((ns, str(ref)), ()) for ns, ref in refs if ref is not None))
+        if row.get("managed_by") == "prop-names":
+            starts.update(t.isoformat() for value in row["fixtures"].values() if (t := kickoff(value)) and t >= now)
         if starts:
             scheduled[fingerprint(key)] = sorted(starts)
     path, draw = week_draw(archive, people, clubs, now)

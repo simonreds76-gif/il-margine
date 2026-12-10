@@ -50,6 +50,15 @@ class PropNamesTest(unittest.TestCase):
         self.assertIsNone(match_game(catalog, ("2026-12-01T15:00:00Z","H","A")))
         self.assertEqual(match_game(fixture_index([f, dict(f,id="4")]), self.game)["error"], "ambiguous-fixture")
 
+    def test_registry_fallback_needs_a_dated_squad_observation_in_that_spell(self):
+        self.people["1"]["clubs"][0]["how"]="line-up"
+        self.index=NameIndex(self.people)
+        self.assertIsNone(self.link(None)[0])
+        self.index=NameIndex(self.people,{(1,"H"):["2026-12-02"]})
+        self.assertIsNone(self.link(None)[0])
+        self.index=NameIndex(self.people,{(1,"H"):["2026-11-20"]})
+        self.assertEqual(self.link(None)[0],"1")
+
     def test_projection_replay_spot_check_and_id_collision(self):
         base = dict(source="statshub", event="e", kickoff=self.game[0], home="H", away="A")
         fixture = dict(id="3",kickoff=self.game[0],home="H",away="A",sheet=self.sheet)

@@ -1,0 +1,72 @@
+"""Read player spellings and the two standard shots markets in private snapshots."""
+from datetime import datetime, timezone
+from math import isfinite
+
+from football_prop_names import utc
+
+MARKETS = {"Player Shots": "shots", "Player Shots on Target": "shots_on_target"}
+PLAYER_MARKETS = set(MARKETS) | {"Anytime Goalscorer", "First Goalscorer", "Player Fouls",
+    "Player To Score or Assist", "Player to be Booked", "Player To Assist", "Player To Be Fouled",
+    "Player Tackles", "Player Headed Shots on Target incl. Substitute",
+    "Player Shots on Target Outside Box incl. Substitute"}
+HUB_MARKETS = {"shots": "shots", "onTargetScoringAttempt": "shots_on_target"}
+HUB_LEAGUES = {1: "epl", 4: "ligue-1", 33: "serie-a", 36: "la-liga", 42: "bundesliga"}
+
+
+def decimal(value):
+    try:
+        n = float(value)
+        return n if not isinstance(value, bool) and isfinite(n) else None
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def market_quotes(market):
+    stat = MARKETS.get(market.get("name"))
+    if not stat:
+        return
+    for selection in market["odds"]:
+        for direction in ("over", "under"):
+            if selection.get(direction) is not None and str(selection[direction]).strip().upper() not in {"", "N/A"}:
+                yield dict(name=selection.get("label"), market=stat, line=decimal(selection.get("hdp")),
+                           direction=direction, book="Paddy Power", price=decimal(selection[direction]),
+                           captured=utc(market.get("updatedAt")))
+
+
+def shot_counts(event, teams, row):
+    pid, tid, minutes, shots, on = (row.get(k) for k in
+        ("player_id", "team_id", "minutes_played", "total_shots", "shots_on_target"))
+    if (row.get("event_id") != event or tid not in teams or type(pid) is not int or pid <= 0
+            or any(type(v) is not int or v < 0 for v in (shots, on)) or on > shots
+            or (minutes is not None and (type(minutes) is not int or minutes < 0))):
+        return None
+    return pid, tid, minutes, shots, on
+
+
+def outcome(facts, fixture, player, team):
+    return facts.get((fixture, player, team))
+
+
+def verified_roster(event, home, away, body):
+    if body.get("event_id") != event:
+        return {}
+    if body.get("lineup_status") != "confirmed":
+        return None
+    result = {}
+    for side, tid in (("home", home), ("away", away)):
+        team = (body.get("lineups") or {}).get(side) or {}
+        if team.get("team_id") != tid or not team.get("players"):
+            return {}
+        rows = team["players"] + (team.get("substitutes") or [])
+        if any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"].strip()
+               for p in rows):
+            return {}
+        result[side] = [[p.get("id"), p["name"]] for p in rows]
+    return result
+
+
+def hub_kickoff(value):
+    try:
+        return datetime.fromtimestamp(value, timezone.utc).isoformat().replace("+00:00", "Z")
+    except (ValueError, OSError, TypeError, OverflowError):
+        return None
