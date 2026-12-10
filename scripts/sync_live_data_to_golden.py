@@ -6,8 +6,8 @@ files, so any deploy from golden put the old ones back. On 10 Dec 2026 that left
 empty (golden still had the 2 Dec board).
 
 This job asks Vercel which commit is live. If it is not golden's, every file under DATA_PATHS that the live commit
-changed more recently than golden did is copied into golden. Code is never touched, and nothing is deleted (old
-hashed archive files are small and harmless). Golden data newer than the live release is kept.
+changed more recently than golden did is copied into golden. The covered Atlas mirrors the publisher's current and previous complete releases.
+Other archives are additive. Golden data newer than the live release is kept.
 
     VERCEL_TOKEN=... python scripts/sync_live_data_to_golden.py --repo golden-checkout
 """
@@ -16,13 +16,18 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import urllib.request
 
 TEAM = "team_UgA9caW5xCBxDyssrOuTQz7S"
 PROJECT = "prj_OnvAAAzkpLa5N9uZI3Iy2mwEj6IL"
 GOLDEN = "golden-with-speed-insights"
-DATA_PATHS = ["src/data/atlas-fixtures.json", "src/data/covered-leagues-release.json",
+COVERED_DIR = "public/football-atlas/covered/"
+COVERED_MANIFEST = "src/data/covered-leagues-release.json"
+COVERED_FILE = re.compile(re.escape(COVERED_DIR) + r"(board|evidence|history)-([a-f0-9]{12})\.json")
+COVERED_KINDS = {"board", "evidence", "history"}
+DATA_PATHS = ["src/data/atlas-fixtures.json", COVERED_MANIFEST,
               "src/data/football-atlas-release.json", "src/data/manager-atlas-release.json",
               "src/data/challenger-atlas-release.json", "src/data/tennis-matchup-release.json", "src/data/penalty-news.json",
               "public/football-atlas", "public/manager-atlas", "public/tennis-matchup/data",
@@ -38,21 +43,75 @@ def changed_at(repo, ref, path):
     return int(stamp) if stamp else 0
 
 
+def covered_path(path):
+    return path == COVERED_MANIFEST or COVERED_FILE.fullmatch(path) is not None
+
+
+def covered_sync_plan(repo, live):
+    """Mirror the verified published pair without removing pending golden releases."""
+    if not git(repo, "ls-tree", "--name-only", live, "--", COVERED_MANIFEST):
+        return [], []
+    live_manifest = git(repo, "show", f"{live}:{COVERED_MANIFEST}")
+    golden_time = changed_at(repo, "HEAD", COVERED_MANIFEST)
+    live_time = changed_at(repo, live, COVERED_MANIFEST)
+    if golden_time >= live_time and (
+        not git(repo, "ls-tree", "--name-only", "HEAD", "--", COVERED_MANIFEST)
+        or git(repo, "show", f"HEAD:{COVERED_MANIFEST}") != live_manifest
+    ):
+        return [], []
+    try:
+        manifest = json.loads(live_manifest)
+        version = manifest["version"]
+        if not isinstance(version, str) or not re.fullmatch(r"[a-f0-9]{12}", version):
+            raise ValueError("invalid version")
+        if any(manifest[kind + "Url"] != f"/football-atlas/covered/{kind}-{version}.json"
+               for kind in ("board", "history")):
+            raise ValueError("inconsistent manifest")
+    except (KeyError, TypeError, ValueError):
+        print("::warning::Covered Atlas manifest is invalid. Covered sync skipped.")
+        return [], []
+
+    releases = {}
+    for path in git(repo, "ls-tree", "-r", "--name-only", live, "--", COVERED_DIR).splitlines():
+        match = COVERED_FILE.fullmatch(path)
+        if match:
+            kind, digest = match.groups()
+            releases.setdefault(digest, set()).add(kind)
+    if not (1 <= len(releases) <= 2 and version in releases
+            and all(kinds == COVERED_KINDS for kinds in releases.values())):
+        print("::warning::Live covered Atlas files do not form a complete release set. Covered sync skipped.")
+        return [], []
+    keep = [COVERED_MANIFEST, *sorted(
+        f"{COVERED_DIR}{kind}-{digest}.json" for digest in releases for kind in COVERED_KINDS
+    )]
+    take = git(repo, "diff", "--name-only", "HEAD", live, "--", *keep).splitlines()
+    if len(releases) == 1:
+        return take, []  # Initial publication has no verified previous release.
+    obsolete = [
+        path for path in git(repo, "diff", "--name-only", "--diff-filter=D", "--no-renames",
+                             "HEAD", live, "--", COVERED_DIR).splitlines()
+        if COVERED_FILE.fullmatch(path) and changed_at(repo, "HEAD", path) <= max(golden_time, live_time)
+    ]
+    return take, obsolete
+
+
 def sync(repo, live):
-    """Copy into the working tree the data files the live commit has newer than golden's HEAD. Returns their paths."""
+    """Stage newer release data and return all changed paths, including safe deletions."""
     present = [p for p in DATA_PATHS if git(repo, "ls-tree", "--name-only", live, "--", p)]
     if not present:
         return []
-    taken = []
+    taken, obsolete = covered_sync_plan(repo, live)
     for line in git(repo, "diff", "--name-status", "--no-renames", "HEAD", live, "--", *present).splitlines():
         status, path = line.split("\t", 1)
-        if status == "D":
-            continue                                    # only on golden: never deleted
+        if status == "D" or covered_path(path):
+            continue
         if changed_at(repo, live, path) > changed_at(repo, "HEAD", path):
             taken.append(path)
     if taken:
         git(repo, "checkout", live, "--", *taken)
-    return sorted(taken)
+    if obsolete:
+        git(repo, "rm", "--", *obsolete)
+    return sorted(taken + obsolete)
 
 
 def live_commit(token):
@@ -89,6 +148,7 @@ def main():
         print("  " + path)
     with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as out:
         out.write(f"files={len(taken)}\nlive={sha}\nref={ref}\n")
+        out.write(f"covered={str(any(covered_path(path) for path in taken)).lower()}\n")
 
 
 if __name__ == "__main__":

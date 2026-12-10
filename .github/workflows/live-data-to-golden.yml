@@ -2,8 +2,8 @@ name: Live data to golden
 run-name: Live data to golden
 # Data published straight to the live site from its own release branch (weekly Football Atlas fixture board and club
 # archives, the PC's Return Atlas and tennis matchup archives) is copied back into golden, so a deploy from golden never
-# brings back old data (10 Dec 2026: the homepage fixtures went empty that way). Only data folders, never code, never
-# deletes; golden data newer than the live release is kept. Script: scripts/sync_live_data_to_golden.py (main).
+# brings back old data (10 Dec 2026: the homepage fixtures went empty that way). The covered Atlas retains the
+# published pair. Golden data newer than the live release is kept. Script: scripts/sync_live_data_to_golden.py (main).
 on:
   workflow_run:
     workflows: ['Football Atlas Weekly Pinnacle']
@@ -56,8 +56,14 @@ jobs:
           git add -A src/data public
           git commit --quiet -m "data: bring live release data into golden (${{ steps.sync.outputs.ref }} ${{ steps.sync.outputs.live }})"
           for attempt in 1 2 3; do
-            if git pull --quiet --rebase origin golden-with-speed-insights && git push --quiet origin HEAD:golden-with-speed-insights; then exit 0; fi
+            # A covered retention plan must be recalculated if another writer advances golden.
+            if [[ '${{ steps.sync.outputs.covered }}' == 'true' ]] || git pull --quiet --rebase origin golden-with-speed-insights; then
+              if git push --quiet origin HEAD:golden-with-speed-insights; then exit 0; fi
+            fi
             sleep $((attempt * 15))
           done
           echo "::warning::Live data could not be saved to golden this run."
           exit 1
+      - name: Check golden static headroom
+        continue-on-error: true
+        run: node tools/scripts/check_golden_static_headroom.mjs golden
