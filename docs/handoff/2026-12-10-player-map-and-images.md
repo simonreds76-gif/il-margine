@@ -456,6 +456,14 @@ Records:
    link held for the dispute gets its earlier status back. Spellings from tables and log names keep the
    dates they were first imported, so an unchanged run rewrites nothing. Independent dated evidence can
    still match a PitchAPI player. The existing player-writer variable controls the combined private write.
+
+   For confirmed PitchAPI sheets, require an exact UTC kickoff and both clubs in home/away order.
+   Match starters and substitutes only on their own side. One full name, folded for accents and word order,
+   plus the shirt number or a known position confirms the link. A unique full name alone is probable.
+   A unique shirt plus a compatible surname or consistent initials is also probable. A shirt whose names
+   clearly disagree goes to review as `shirt-only`. Conflicting players, duplicate fixtures and competing
+   ID claims stay in review. The private link records its supporting fixture, side, names and kit evidence.
+   The PC build also supplies confirmed native sheets for covered fixtures without a price board.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
    The first source is the private Bet365 anytime-scorer snapshot from OddsDirect. Add
    `--bet365-scorers` to the combined dry-run command above and include

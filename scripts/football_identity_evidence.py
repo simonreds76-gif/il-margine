@@ -30,7 +30,7 @@ class SheetError(ValueError):
     """Only fixed, public-safe descriptions may be used as messages."""
 
 
-def verified_sheet(raw_pointer, fixture_key, bodies, as_of, *, starters=None):
+def verified_sheet(raw_pointer, fixture_key, bodies, as_of, *, starters=None, kit=None):
     try:
         pointer = json.loads(raw_pointer)
         fixture = pointer["fixture"]
@@ -69,6 +69,8 @@ def verified_sheet(raw_pointer, fixture_key, bodies, as_of, *, starters=None):
                     raise SheetError("invalid player metadata")
                 pid = row.get("id")
                 people.append([pid if type(pid) is int and pid > 0 else None, name, position])
+            if kit is not None:
+                kit[side] = [[r.get("name"), r.get("position"), r.get("jersey_number")] for r in roster]
             sides[side] = [team, people]
             starting[side] = people[:len(squad["players"])]
         if sides["home"][0] == sides["away"][0]:
