@@ -3,6 +3,33 @@ from pathlib import Path
 from football_public_export import export_map
 
 class PublicExportTest(unittest.TestCase):
+    def test_private_club_snapshot_uses_writer_date_and_requires_spelling_evidence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/"identity").mkdir()
+            (root/"registry").mkdir()
+            (root/"registry/state.json").write_text('{"teams":{}}')
+            (root/"identity/leagues.json").write_text('{}')
+            (root/"identity/review-report.json").write_text('{"as_of":"2026-12-10"}')
+            club = {"id":"IMC-00001", "name":"North", "status":"confirmed", "ids":{"pitchapi":"t_n"},
+                    "links":{"pitchapi":{"status":"confirmed"}}, "spellings":[]}
+            path = root/"identity/clubs.json"
+            out = root/"clubs.json.gz"
+            path.write_text(json.dumps({club["id"]:club}))
+            with self.assertRaises(ValueError):
+                export_map(root, out, clubs_only=True)
+            self.assertFalse(out.exists())
+            club["spellings"].append({"text":"North Town","source":"fixture-club-name",
+                                      "status":"confirmed","rule":"verified-club-spelling"})
+            (root/"identity/leagues.json").write_text(json.dumps({"IML-0001":{
+                "id":"IML-0001","name":"Premier League","country":"England","status":"confirmed"}}))
+            path.write_text(json.dumps({club["id"]:club}))
+            export_map(root, out, clubs_only=True)
+            snap = json.loads(gzip.decompress(out.read_bytes()))
+            self.assertEqual(snap["as_of"], "2026-12-10")
+            self.assertEqual(snap["players"], {})
+            self.assertEqual(snap["clubs"][club["id"]]["spellings"][0]["status"], "confirmed")
+
     def test_allowlist_weakest_evidence_and_determinism(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); src=root/"identity"; src.mkdir()

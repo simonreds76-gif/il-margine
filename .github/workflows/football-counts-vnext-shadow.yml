@@ -97,6 +97,8 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /scripts/football_public_export.py
+            /scripts/player_name_matching.py
             /scripts/football_settlement_job.py
             /scripts/football_settlement_evidence.py
             /scripts/soccer_data_feed.py
@@ -185,10 +187,9 @@ jobs:
           python scripts/api-football-source-agreement.py --allow-empty
           python scripts/fouls-definition-agreement.py --allow-empty
 
-      # Bet365 corners and team shots, read by the separate price capture job into the private copy. Only its
-      # small counts file is fetched (no player prices are in it) and it is moved out of the workspace, so
-      # nothing from the private copy can be committed here. A failure never stops the scan.
-      - name: Fetch the latest Bet365 corners and team shots
+      # Read only the Bet365 count prices and club-map inputs. The files
+      # consumed by the models live in runner temp.
+      - name: Fetch private Bet365 counts and club map inputs
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         continue-on-error: true
         uses: actions/checkout@v5
@@ -198,8 +199,13 @@ jobs:
           path: .bet365-counts
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /prices/oddsdirect-bet365/state/counts.json
-      - name: Move the Bet365 counts file out of the workspace
+          sparse-checkout: |
+            /prices/oddsdirect-bet365/state/counts.json
+            /identity/clubs.json
+            /identity/leagues.json
+            /identity/review-report.json
+            /registry/state.json
+      - name: Prepare private model inputs in runner temp
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         shell: bash
         run: |
@@ -207,6 +213,12 @@ jobs:
             mv .bet365-counts/prices/oddsdirect-bet365/state/counts.json "$RUNNER_TEMP/bet365-counts.json"
           else
             echo "::warning::No Bet365 counts file this run; corners and team shots come from the other bookmakers only."
+          fi
+          if python .football-feed/scripts/football_public_export.py --clubs-only \
+              --archive .bet365-counts --output "$RUNNER_TEMP/football-club-map.json.gz"; then
+            echo "FOOTBALL_CLUB_MAP_FILE=$RUNNER_TEMP/football-club-map.json.gz" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Private club map could not be prepared."
           fi
           rm -rf .bet365-counts
 
