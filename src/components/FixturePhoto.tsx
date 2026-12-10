@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { sitePhotoSource } from '@/lib/site-photo-source';
 import { useState, type ReactNode } from 'react';
 import { smallFixturePhoto } from '@/lib/small-fixture-photo';
 import styles from './FixturePhoto.module.css';
@@ -9,7 +10,7 @@ type Props = { src: string | null; className: string; size: number; fallback: Re
 
 // A new source remounts its loading state, so a previous failed image cannot hide it.
 export default function FixturePhoto(props: Props) {
-  const src = props.src?.replace(/^https:\/\/ilmargine\.bet\//, '/') ?? null;
+  const src = sitePhotoSource(props.src);
   return <PhotoState key={src} {...props} src={smallFixturePhoto(src)} originalSrc={src} />;
 }
 

@@ -40,5 +40,5 @@ jobs:
           name: penalty-news-preview-evidence
           path: |
             ${{ runner.temp }}/penalty-news-evidence
-            src/data/penalty-news.json
+            data/penalty-news/articles.json
           retention-days: 14

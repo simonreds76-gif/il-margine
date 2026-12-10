@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import teamLogoManifest from "../../../data/goalscorer/team-logo-map.json";
+import teamLogoManifest from "../../data/club-badges.json";
 
 export const MODEL_MONITOR_ENABLED =
   process.env.NODE_ENV !== "production" ||

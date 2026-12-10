@@ -15,7 +15,6 @@ const REVIEW_PACK_TOKEN =
 
 const REVIEW_PACKS = {
   goalscorer: [
-    "scripts/fotmob-fetch-lineups.py",
     "scripts/goalscorer_penalty_utils.py",
     "scripts/goalscorer-live-compare.py",
     "scripts/goalscorer-model.py",

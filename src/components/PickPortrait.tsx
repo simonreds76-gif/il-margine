@@ -1,4 +1,5 @@
 "use client";
+import { sitePhotoSource } from "@/lib/site-photo-source";
 import { useState } from "react";
 import type { TipPortrait } from "@/lib/tip-artwork-types";
 import styles from "./TipPortraits.module.css";
@@ -9,7 +10,7 @@ export default function PickPortrait({ portrait }: { portrait: PreparedTipPortra
   const [failed, setFailed] = useState<string[]>([]);
   const small = portrait.small;
   const smallFallback = portrait.smallFallback;
-  const src = [small, portrait.src, smallFallback, portrait.fallbackSrc].find((url) => url && !failed.includes(url));
+  const src = [small, portrait.src, smallFallback, portrait.fallbackSrc].map(sitePhotoSource).find((url) => url && !failed.includes(url));
   const isClub = portrait.kind === "club" || (src != null && (src === portrait.fallbackSrc || src === smallFallback));
   return <span className={`${styles.portrait} ${portrait.kind === "country" ? styles.flag : isClub ? styles.crest : ""}`} title={portrait.name} aria-hidden="true">
     {src ? (

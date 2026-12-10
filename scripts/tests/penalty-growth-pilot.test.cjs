@@ -17,7 +17,7 @@ function load(file, imports = {}) {
 }
 const helpers = load('src/lib/penalty-growth-pilot.ts');
 const newsHelpers = load('src/lib/penalty-news.ts');
-const news = require('../../src/data/penalty-news.json');
+const news = require('../../data/penalty-news/articles.json');
 const board = require('../../src/data/atlas-fixtures.json');
 
 test('directory shows new match reports and scopes by league before taking six', () => {
@@ -104,8 +104,8 @@ test('both clubs can take penalties in one match without leaking into the oppone
   assert.ok(elche.every(a => a.club === 'Elche'));
   assert.equal(rayo[0].player, 'Pathé Ciss');
 });
-test('existing team IDs bridge different Atlas and penalty crest paths without guessing names', () => {
-  const identities = require('../../data/goalscorer/team-logo-map.json');
+test('exact club aliases bridge different Atlas and penalty crest paths without guessing names', () => {
+  const identities = require('../../src/data/club-badges.json');
   // The public board rolls forward. Pin one fixture with two different crest paths.
   const recorded = { fixtures: [{ id: 'fm-5881229', league: 'bundesliga', kickoff: '2026-11-21T14:30:00Z',
     home: { name: 'Elversberg', providerId: '8232', crest: '/team-logos/football-atlas/elversberg.png' },
@@ -113,7 +113,7 @@ test('existing team IDs bridge different Atlas and penalty crest paths without g
   const links = helpers.clubFixtureLinks(recorded, 'bundesliga', '/team-logos/bundesliga/sv-elversberg.png', identities);
   assert.ok(links.some(f => f.id === 'fm-5881229' && f.home === 'Elversberg'));
   assert.equal(helpers.clubFixtureLinks(board, 'epl', '/team-logos/bundesliga/sv-elversberg.png', identities).length, 0);
-  const ambiguous = { leagues: { bundesliga: { teams: { a: { logo_path: 'same', fotmob_team_id: 8232 }, b: { logo_path: 'same', fotmob_team_id: 99 } } } } };
+  const ambiguous = { leagues: { bundesliga: { teams: { a: { logo_path: 'same' }, b: { logo_path: 'same' } } } } };
   assert.equal(helpers.clubFixtureLinks(board, 'bundesliga', 'same', ambiguous).length, 0);
 });
 test('next fixture disappears after kickoff, on stale evidence and on invalid/future observations', () => {

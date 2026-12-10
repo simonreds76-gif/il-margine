@@ -23,11 +23,11 @@ const api = load('src/lib/club-penalty-takers.ts', {
   '@/lib/penalty-editorial': load('src/lib/penalty-editorial.ts'),
   '@/lib/player-name-matching': load('src/lib/player-name-matching.ts'),
   '@/lib/football-club-names': load('src/lib/football-club-names.ts'),
-  '../../data/goalscorer/penalty-player-portraits.json': require('../../data/goalscorer/penalty-player-portraits.json'),
+  '../data/club-badges.json': require('../../src/data/club-badges.json'),
   '../../data/goalscorer/club-penalty-season.json': require('../../data/goalscorer/club-penalty-season.json'),
 });
 const news = load('src/lib/penalty-news.ts');
-const articles = require('../../src/data/penalty-news.json').articles;
+const articles = require('../../data/penalty-news/articles.json').articles;
 
 test('every current club has the same confidence in metadata, lead, first FAQ and directory labels', async () => {
   const leagues = await api.readClubPenaltyData();

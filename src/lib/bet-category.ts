@@ -1,4 +1,4 @@
-import teamLogoManifest from "../../data/goalscorer/team-logo-map.json";
+import teamLogoManifest from "../data/club-badges.json";
 
 type BetCategoryInput = {
   market?: string | null;
@@ -7,9 +7,7 @@ type BetCategoryInput = {
 };
 
 type TeamEntry = {
-  team_key?: string;
-  fotmob_name?: string;
-  fotmob_short_name?: string;
+  aliases: string[];
 };
 
 type LeagueEntry = {
@@ -79,7 +77,7 @@ const TEAM_ALIASES = (() => {
     if (!category) continue;
 
     for (const [displayName, team] of Object.entries(league.teams ?? {})) {
-      const candidates = [displayName, team.team_key, team.fotmob_name, team.fotmob_short_name].filter(Boolean) as string[];
+      const candidates = [displayName, ...team.aliases].filter(Boolean) as string[];
       for (const candidate of candidates) {
         const alias = normalizeText(candidate);
         if (alias.length >= 3) rows.push({ alias, category });

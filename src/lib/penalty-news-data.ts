@@ -1,5 +1,5 @@
 import "server-only";
-import news from "@/data/penalty-news.json";
+import news from "../../data/penalty-news/articles.json";
 import type { PenaltyArticle } from "./penalty-news";
 import { distinctNewsTitle } from "./penalty-news";
 import { localFootballPortrait } from "./local-football-portrait";
@@ -11,7 +11,8 @@ const articles: PenaltyArticle[] = news.articles.map(article => {
   delete publicArticle.sourceUrl;
   delete publicArticle.sourceHash;
   delete publicArticle.incident;
-  publicArticle.portrait = localFootballPortrait(article.player, [article.club])?.src ?? article.portrait;
+  publicArticle.crest = /^\/team-logos\/[a-z0-9/-]+\.(?:png|webp)$/.test(article.crest) ? article.crest : "";
+  publicArticle.portrait = localFootballPortrait(article.player, [article.club])?.src ?? publicArticle.crest;
   return { ...publicArticle, title: distinctNewsTitle(article as PenaltyArticle, news.articles as PenaltyArticle[]) } as PenaltyArticle;
 });
 export const penaltyNews = {
