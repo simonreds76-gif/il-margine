@@ -103,6 +103,9 @@ jobs:
             /scripts/hosted_match_store.py
             /scripts/hosted_match_consumers.py
             /scripts/published_team_context_job.py
+            /scripts/football_public_export.py
+            /scripts/player_name_matching.py
+            /scripts/run_scorer_club_snapshot.py
             /scripts/export_aerial_calendar.py
             /scripts/football_feed_fixtures.py
             /scripts/football_feed_consumers.py
@@ -245,9 +248,8 @@ jobs:
           python scripts/pitchapi_upcoming_lineups.py || echo "::warning::PitchAPI team sheets were not refreshed this run."
           python scripts/goalscorer_v3_board.py || echo "::warning::New goalscorer prices were not written this run."
 
-      # Bet365 anytime scorer prices, read by the separate Bet365 price capture job into the private copy. Only its
-      # small scorers file is fetched (the latest price of each player, nothing else) and it is moved out of the
-      # workspace, so nothing else from the private copy can be committed here. A failure never stops the run.
+      # Read the latest Bet365 scorer prices and private club inputs. The scorer
+      # uses a clubs-only snapshot in runner temp and keeps the legacy fallback.
       - name: Fetch the latest Bet365 scorer prices
         if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         continue-on-error: true
@@ -258,7 +260,12 @@ jobs:
           path: .bet365-scorers
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /prices/oddsdirect-bet365/state/scorers.json
+          sparse-checkout: |
+            /prices/oddsdirect-bet365/state/scorers.json
+            /identity/clubs.json
+            /identity/leagues.json
+            /identity/review-report.json
+            /registry/state.json
       - name: Add the Bet365 scorer prices to the board's bookmaker prices
         if: "!inputs.penalty_only && !inputs.evidence_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         continue-on-error: true
@@ -269,9 +276,16 @@ jobs:
           else
             echo "::warning::No Bet365 scorer prices file this run; the board shows the other bookmakers only."
           fi
+          if [ -f "$RUNNER_TEMP/bet365-scorers.json" ]; then
+            python .football-feed/scripts/football_public_export.py --clubs-only \
+              --archive .bet365-scorers --output "$RUNNER_TEMP/goalscorer-club-map.json.gz" \
+              || echo "::warning::Private scorer club snapshot could not be prepared."
+          fi
           rm -rf .bet365-scorers
           if [ -f "$RUNNER_TEMP/bet365-scorers.json" ] && [ -f scripts/oddsdirect_scorer_prices.py ]; then
-            python scripts/oddsdirect_scorer_prices.py --file "$RUNNER_TEMP/bet365-scorers.json" || echo "::warning::Bet365 scorer prices were not added this run."
+            python .football-feed/scripts/run_scorer_club_snapshot.py \
+              --prices "$RUNNER_TEMP/bet365-scorers.json" --snapshot "$RUNNER_TEMP/goalscorer-club-map.json.gz" \
+              || echo "::warning::Bet365 scorer prices were not added this run."
           fi
 
       # Bet365 anytime scorer prices during the day, from MoviOdds (golden scripts/moviodds_scorer_prices.py): board
