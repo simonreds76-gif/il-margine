@@ -262,7 +262,7 @@ def collect(old, manifest, state, now, api):
                 if attempt == 2:
                     raise
                 time.sleep(2 ** attempt)
-    fixtures = legacy.calendar(config, now, force=True, fetcher=calendar_fetch)
+    fixtures = legacy.calendar(config, now, force=True, fetcher=legacy.calendar_fetcher(primary=calendar_fetch))
     if os.environ.get("FOOTBALL_SHARED_FEED") == "1":
         from football_feed_fixtures import reconcile_results
         fixtures = reconcile_results(fixtures, aliases, old["teams"], now)

@@ -74,6 +74,34 @@ def get_json(url):
         return json.load(response)
 
 
+CALENDAR_COPY_HOURS = 36
+
+
+def calendar_fetcher(primary=None, folder=None, now=None):
+    """goaloo first; if it refuses (it blocks cloud servers, 10 Dec 2026), the calendar copy the PC saves under
+    GOALOO_CALENDAR_DIR/<season>/<file> as {savedAt, url, payload}, if under CALENDAR_COPY_HOURS old."""
+    primary = primary or get_json
+    folder = folder if folder is not None else os.environ.get('GOALOO_CALENDAR_DIR') or None
+
+    def fetch(url):
+        try:
+            return primary(url)
+        except Exception as error:
+            if not folder:
+                raise
+            season, name = url.rstrip('/').split('/')[-2:]
+            path = Path(folder) / season / name
+            if not path.exists():
+                raise
+            saved = read(path)
+            age = (now or datetime.now(UTC)) - dt(saved['savedAt'])
+            if age > timedelta(hours=CALENDAR_COPY_HOURS):
+                raise RuntimeError(f'goaloo refused ({type(error).__name__}) and the PC copy of {name} is {age} old') from error
+            print(f'goaloo refused ({type(error).__name__}); using the PC copy of {season}/{name} saved {saved["savedAt"]}')
+            return saved['payload']
+    return fetch
+
+
 def database(state):
     db = sqlite3.connect(state / 'archive.sqlite', timeout=30)
     db.row_factory = sqlite3.Row
@@ -104,7 +132,7 @@ def calendar(config, now, force=False, fetcher=None):
         for league, (_, lid) in LEAGUES.items():
             season = f'{season_year}-{season_year+1}'
             url = f'https://football.goaloo.com/jsData/matchResult/json/{season}/s{lid}_en.json'
-            payload = (fetcher or get_json)(url)
+            payload = (fetcher or calendar_fetcher())(url)
             teams = {r[0]: r[1] for r in payload['TeamInfo']}
             rows = list(walk(payload['ScheduleList']))
             if len(rows) < 200:
