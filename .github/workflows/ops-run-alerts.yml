@@ -2,7 +2,8 @@ name: Ops run alerts
 run-name: Ops run alerts
 # Sends a Telegram message (existing ops bot) for problems that the watched jobs only show as warnings inside a
 # green run: PitchAPI refusing the key, MoviOdds refused or capped, Bet365 prop odds not saved, prop odds history
-# stopped; plus failed runs and a job that has not run for 3 hours. Script: golden scripts/ops_run_alerts.py.
+# stopped; plus failed runs and a job that has not run for 3 hours in its working hours. Script: golden
+# scripts/ops_run_alerts.py. What was already sent is saved as an artifact and read back from the newest one.
 on:
   workflow_run:
     workflows: ['Goalscorer Hot Live Poll', 'Prop price history']
@@ -33,12 +34,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Restore what was already sent
-        uses: actions/cache/restore@v4
-        with:
-          path: .ops-run-alerts
-          key: ops-run-alerts-${{ github.run_id }}
-          restore-keys: ops-run-alerts-
       - name: Check the latest runs and send alerts
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -53,7 +48,9 @@ jobs:
           fi
       - name: Remember what was sent
         if: always()
-        uses: actions/cache/save@v4
+        uses: actions/upload-artifact@v4
         with:
-          path: .ops-run-alerts
-          key: ops-run-alerts-${{ github.run_id }}
+          name: ops-run-alerts-state
+          path: .ops-run-alerts/state.json
+          retention-days: 7
+          if-no-files-found: ignore

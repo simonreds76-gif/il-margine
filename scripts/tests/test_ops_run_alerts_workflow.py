@@ -23,10 +23,12 @@ class Workflow(unittest.TestCase):
     def test_skipped_runs_do_not_start_it(self):
         self.assertIn("skipped", self.flow["jobs"]["alerts"]["if"])
 
-    def test_its_memory_is_restored_and_saved_in_the_cache(self):
+    def test_its_memory_is_saved_as_an_artifact_not_the_cache(self):
         uses = [s.get("uses", "") for s in self.steps]
-        self.assertTrue(any(u.startswith("actions/cache/restore") for u in uses))
-        self.assertTrue(any(u.startswith("actions/cache/save") for u in uses))
+        self.assertFalse(any(u.startswith("actions/cache") for u in uses))
+        save = next(s for s in self.steps if s.get("uses", "").startswith("actions/upload-artifact"))
+        self.assertEqual(save["with"]["name"], "ops-run-alerts-state")
+        self.assertEqual(save["if"], "always()")
         run = next(s for s in self.steps if "ops_run_alerts.py" in s.get("run", ""))
         self.assertEqual(run["env"]["OPS_ALERT_TELEGRAM_CHAT_ID"], "${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}")
 
