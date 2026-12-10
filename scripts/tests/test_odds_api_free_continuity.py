@@ -21,21 +21,21 @@ class FreeContinuity(unittest.TestCase):
     def test_legacy_workflow_never_requests_removed_book(self):
         # Legacy defaults ("Paddy Power,Kambi", Bet365, empty) ask for the whole approved pair in one request.
         for requested in ('Bet365', 'Bet365,Kambi', 'bet365', 'Paddy Power,Kambi', ''):
-            self.assertEqual(selected_bookmakers(requested), 'Paddy Power,William Hill')
+            self.assertEqual(selected_bookmakers(requested), 'Paddy Power,Ladbrokes')
         self.assertEqual(selected_bookmakers('Paddy Power'), 'Paddy Power')
 
     def test_selected_subset_and_unapproved_book(self):
-        self.assertEqual(selected_bookmakers('Kambi'), 'Paddy Power,William Hill')
-        self.assertEqual(selected_bookmakers('William Hill'), 'William Hill')
+        self.assertEqual(selected_bookmakers('Kambi'), 'Paddy Power,Ladbrokes')
+        self.assertEqual(selected_bookmakers('Ladbrokes'), 'Ladbrokes')
         with self.assertRaises(ValueError):
             selected_bookmakers('Sisal IT')
 
     def test_goalkeeper_saves_ask_both_books_in_the_same_request(self):
         for requested in ('Paddy Power,Kambi', 'Bet365', ''):
-            self.assertEqual(selected_bookmakers(requested, scope='goalkeeper_saves'), 'Paddy Power,William Hill')
+            self.assertEqual(selected_bookmakers(requested, scope='goalkeeper_saves'), 'Paddy Power,Ladbrokes')
 
     def test_tennis_props_moved_from_sisal_to_william_hill(self):
-        self.assertEqual(selected_bookmakers('Sisal IT,Kambi', scope='tennis_props'), 'William Hill')
+        self.assertEqual(selected_bookmakers('Sisal IT,Kambi', scope='tennis_props'), 'Ladbrokes')
 
     def test_missing_or_empty_allocation_does_not_auto_select(self):
         with tempfile.TemporaryDirectory() as folder:
