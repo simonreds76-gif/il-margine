@@ -56,6 +56,20 @@ class IdentityReview(unittest.TestCase):
     def reports(self, now=NOW):
         return reports.prepare(self.archive, self.gold, self.people, self.clubs, self.review, self.games, now)
 
+    def test_out_of_scope_is_excluded_from_totals_report_and_pending_notice(self):
+        from football_player_map import open_count
+        key = "pitchapi-player/p_one"
+        self.review = {key: {"kind": "pitchapi-player", "status": "out-of-scope"},
+                       "collision": {"kind": "pitchapi-old-log-collision", "claimants": ["p_one"]}}
+        report, _, _ = self.reports()
+        self.assertEqual(open_count(self.review), 1)
+        self.assertEqual(report["open_items"], 1)
+        self.assertEqual(report["open_by_kind"], {"pitchapi-old-log-collision": 1})
+        keys = [reports.fingerprint(k) for k in self.review]
+        stale = {"scheduled": {k: [SOON] for k in keys}}
+        self.assertEqual(notice.current_report(stale, self.review)["scheduled"], {keys[1]: [SOON]})
+
+
     def test_next_48_hours_checks_all_fixtures_counts_each_open_decision_once(self):
         self.games = {"1":{"kickoff":SOON}, "2":{"kickoff":LATER}, "3":{"kickoff":"2026-12-12T12:00:00Z"},
                       "past":{"kickoff":"2026-12-10T11:59:59Z"}, "4":{"kickoff":"2026-12-12T12:00:01Z"}}
