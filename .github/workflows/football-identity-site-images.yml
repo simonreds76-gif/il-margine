@@ -16,6 +16,10 @@ on:
       - 'scripts/tests/identity-image*'
       - 'scripts/tests/football-image-retry.sql'
       - 'db/migrations/20261210_football_image_retry.sql'
+      - 'src/app/api/admin/football-image-takedowns/**'
+      - 'db/migrations/20261211_football_image_takedowns.sql'
+      - 'scripts/tests/football-image-takedown*.sql'
+      - '.github/workflows/supabase-schema-maintenance.yml'
       - '.github/workflows/football-identity-site-images.yml'
 
 permissions:
@@ -43,6 +47,7 @@ jobs:
           sparse-checkout: |
             /*.json
             /next.config.ts
+            /.github/workflows/supabase-schema-maintenance.yml
             /scripts/scope-identity-traces.mjs
             src
             scripts/tests
@@ -61,3 +66,11 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create role anon' -c 'create role authenticated' -c 'create role service_role'
           psql -v ON_ERROR_STOP=1 -f db/migrations/20261210_football_image_retry.sql -f scripts/tests/football-image-schema.sql -f scripts/tests/football-image-retry.sql
+      - name: Test takedown blocks against disposable PostgreSQL
+        env:
+          PGHOST: localhost
+          PGUSER: postgres
+        run: |
+          psql -X -v ON_ERROR_STOP=1 --single-transaction -f db/migrations/20261211_football_image_takedowns.sql -f scripts/tests/football-image-takedown-schema.sql
+          PGOPTIONS='-c default_transaction_read_only=on' psql -X -v ON_ERROR_STOP=1 -f scripts/tests/football-image-takedown-schema.sql
+          psql -X -v ON_ERROR_STOP=1 -f scripts/tests/football-image-takedown.sql
