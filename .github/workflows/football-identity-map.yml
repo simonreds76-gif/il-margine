@@ -5,6 +5,10 @@ on:
     paths:
       - scripts/football_identity_map.py
       - scripts/football_player_map.py
+      - scripts/football_identity_review.py
+      - scripts/football_identity_notice.py
+      - scripts/tests/test_football_identity_review.py
+      - .github/workflows/ops-alert-check.yml
       - scripts/football_bet365_names.py
       - scripts/oddsdirect_capture.py
       - scripts/tests/test_football_bet365_names.py
@@ -52,6 +56,7 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
           python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
+          python -m unittest discover -s scripts/tests -p test_football_identity_review.py
 
   map:
     needs: test
@@ -127,9 +132,12 @@ jobs:
           /identity/club-replay.json.gz
           /identity/verified-lineups.json.gz
           /identity/review.json
+          /identity/review-report.json
+          /identity/spot-checks/
           /identity/club-observations/
           PATHS
-          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers
+          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers --review-report
+          git add -- identity/review-report.json identity/spot-checks/
           git add -- identity/bet365-scorer-evidence.json.gz
           git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
           if [ -f identity/club-replay.json.gz ]; then git add -- identity/club-replay.json.gz; fi

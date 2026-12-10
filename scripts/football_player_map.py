@@ -12,6 +12,9 @@ import re
 import zlib
 
 import football_bet365_names as bet365_names
+import football_identity_review as reporting
+from football_identity_names import ClubNames
+from football_identity_notice import due
 from football_pitchapi_map import enrich
 from football_identity_map import extend_map, read_json
 from football_identity_evidence import ArchivedBodies, SheetError, packed, read_evidence, utc_day, verified_sheet
@@ -301,7 +304,9 @@ def daily_evidence(folder, events, cutoff, by_feed, review):
     return sightings, states, changes
 
 
-def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
+def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, report_at=None):
+    if report_at is not None and not bet365:
+        raise ValueError("Reporting requires the combined private writer")
     if bet365 and pitchapi_root is None:
         raise ValueError("Missing golden spelling tables")
     identity = archive / "identity"
@@ -327,6 +332,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
         spells, _, _ = fold_spells(row["id"], sightings.get(pid, []), review, states.get(row["id"]))
         row["clubs"] = keep_prior_spells(row["id"], row.get("clubs", []), spells, review)
     extra = {}
+    fixtures_seen = {}
     if pitchapi_root is not None:
         listings = read_json(archive / "registry/state.json").get("teams", {})
         leagues = read_json(identity / "leagues.json")
@@ -340,6 +346,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
                                                           if r.get("status") != "resolved").items()))
             if not dry_run:
                 changes[journal] = packed(fixtures_seen)
+        reporting.apply_disputes(people, clubs, review)
         if not dry_run:
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                                 + "\n").encode("utf-8")
@@ -350,6 +357,16 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
         row.setdefault("created", as_of)
         if row != before.get(key):
             row["updated"] = as_of
+    if report_at is not None:
+        club_index = ClubNames(clubs, leagues, pitchapi_root, listings, reporting.disputed_keys(review))
+        report, sample_path, draw = reporting.prepare(archive, pitchapi_root, people, clubs, review,
+                                                      fixtures_seen, report_at, club_index)
+        extra.update(upcoming_review_items=len(due(report, report_at)), weekly_eligible=draw["eligible"],
+                     weekly_sample=len(draw["links"]))
+        if not dry_run:
+            changes[identity / "review-report.json"] = map_bytes(report)
+            if not sample_path.exists():
+                changes[sample_path] = map_bytes(draw)
     if not dry_run:
         if not cache_path.exists() or cache != saved_cache:
             changes[cache_path] = packed(cache)
@@ -387,14 +404,37 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--pitchapi-root", type=Path, help="golden checkout containing the saved sheets and spellings")
+    parser.add_argument("--review-report", action="store_true", help="build the private review report and weekly draw")
+    parser.add_argument("--hold-sample", nargs=2, metavar=("ISO_WEEK", "ROW"),
+                        help="hold the automatic link identified by its one-based row in a saved private draw")
     parser.add_argument("--bet365-scorers", action="store_true", help="include the saved private scorer spellings")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--resolve-review", metavar="PRIVATE_KEY", help="resolve one item in the private review file")
     args = parser.parse_args()
     try:
-        day = datetime.now(timezone.utc).date().isoformat()
-        if args.resolve_review is None:
-            report = build(args.archive, day, args.dry_run, args.pitchapi_root, bet365=args.bet365_scorers)
+        now = datetime.now(timezone.utc)
+        day = now.date().isoformat()
+        if args.hold_sample:
+            week, number = args.hold_sample
+            if not re.fullmatch(r"[0-9]{4}-W[0-9]{2}", week):
+                raise ValueError("Invalid weekly sample")
+            folder = args.archive / "identity"
+            draw = read_json(folder / "spot-checks" / (week + ".json"))
+            if draw["week"] != week:
+                raise ValueError("Invalid weekly sample")
+            review = read_json(folder / "review.json")
+            reporting.record_dispute(draw, int(number), review)
+            players, clubs = (read_json(folder / name) for name in ("players.json", "clubs.json"))
+            reporting.apply_disputes(players, clubs, review)
+            if not args.dry_run:
+                replace_file(folder / "review.json", map_bytes(review))
+                replace_file(folder / "players.json", map_bytes(players))
+                replace_file(folder / "clubs.json", (json.dumps(clubs, sort_keys=True, indent=2, ensure_ascii=False)
+                                                      + "\n").encode())
+            report = {"review_items": open_count(review)}
+        elif args.resolve_review is None:
+            report = build(args.archive, day, args.dry_run, args.pitchapi_root, bet365=args.bet365_scorers,
+                           report_at=now if args.review_report else None)
         else:
             report = resolve_review(args.archive, args.resolve_review, day, args.dry_run)
     except (KeyError, OSError, ValueError, TypeError, AttributeError, EOFError, zlib.error):

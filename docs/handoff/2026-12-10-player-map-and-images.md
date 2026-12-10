@@ -468,7 +468,25 @@ Records:
    A wrong snapshot file stops the run. A malformed fixture row or name is skipped and held as a
    `bet365-fixture` review item (reference and reason only), and the saved evidence for that fixture stays. Similar names at
    the dated club can be suggested for review. The player writer variable controls the private write.
-   5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
+   5a. Add `--review-report` to the combined `--bet365-scorers` replay. The gated daily writer saves
+   `identity/review-report.json` and the week's private `identity/spot-checks/YYYY-Www.json` with the maps.
+   The report counts open decisions by kind. Each decision lists its known future kickoff times under an opaque key.
+   The hourly Ops Alert Check checks every attached fixture against the next 48 hours, including the endpoints,
+   and rechecks `review.json` for manual resolutions. It sends one aggregate line when a new decision or fixture
+   enters the window. Its seven-day delivery receipt contains only fingerprints.
+
+   The first daily write of the London ISO week freezes a uniform draw of up to ten distinct automatic ID or
+   spelling links and a SHA-256 revision of the player and club maps that produced them. The Monday 09:00
+   spot-check reads the saved rows in order. An absent report means the draw is unavailable. A published empty
+   report means no links qualified. When source spelling or club/date context is unavailable, show that explicitly.
+
+   To flag a wrong row in a private checkout, run
+   `python scripts/football_player_map.py --archive <private-checkout> --hold-sample YYYY-Www ROW` using the
+   saved one-based row number. `--dry-run` previews the hold. Add a failing regression, tighten the relevant rule,
+   replay the combined writer with `--review-report`, and verify the disputed and dependent links before committing
+   the private map and review changes together. The original weekly draw remains the record of what Simone saw.
+
+   5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
    `src/lib/identity-map.ts`), with confirmed-only lookup for tests and backtests.
 7. Apply the B6 saving scope to the backup and uploader. Upload eligible thumbnails under our ids to private

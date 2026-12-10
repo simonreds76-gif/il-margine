@@ -6,6 +6,7 @@ import gzip
 import json
 import re
 
+from football_identity_review import disputed_keys, fingerprint
 from football_identity_names import ClubNames, LEAGUES, folded, read_optional, valid_text
 
 
@@ -142,7 +143,7 @@ class Links:
             self.rows[key]["spellings"].append(item)
 
 
-def select_links(proposals, links, source, pending):
+def select_links(proposals, links, source, pending, blocked=()):
     """Enforce uniqueness in both directions before mutating any ID."""
     reverse = defaultdict(set)
     for value, (choices, _, _) in proposals.items():
@@ -154,6 +155,8 @@ def select_links(proposals, links, source, pending):
             key, = choices
             occupied = links.rows[key]["ids"].get(source)
             existing = links.owner[source, value]
+            if not existing and blocked and fingerprint(key, "id", source, str(value)) in blocked:
+                continue
             if ((occupied is None or str(occupied) == value) and (not existing or existing == {key})
                     and (reverse[key] == {value} or (existing == {key} and occupied is not None))
                     and status in {"confirmed", "probable"}):
@@ -260,8 +263,9 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
         if pid not in clean and not any(len(by_log[old]) > 1 for old in old_ids):
             hold("pitchapi-log-bridge", pid, candidates=sorted(old_ids))
 
+    blocked = disputed_keys(review)
     club_links = Links(clubs)
-    club_names = ClubNames(clubs, leagues, root, listings)
+    club_names = ClubNames(clubs, leagues, root, listings, blocked)
     for scope, source, alias, target, candidates in club_names.pending:
         ref = sha256(json.dumps([scope, source, alias, target]).encode()).hexdigest()[:24]
         hold("club-spelling", ref, source=source, text=alias, target=target, league=scope,
@@ -274,7 +278,7 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
             candidates = set().union(*(club_names.find(scope, name) for scope, name, _, _ in rows if scope in LEAGUES))
             proposals[tid] = candidates, "probable", "club-key-country-league"
     teams = select_links(proposals, club_links, "pitchapi",
-                         lambda tid, c: hold("pitchapi-club", tid, candidates=sorted(c)))
+                         lambda tid, c: hold("pitchapi-club", tid, candidates=sorted(c)), blocked)
     for tid, (cid, status) in teams.items():
         for scope, name, seen, src in team_rows[tid]:
             if valid_text(name):
@@ -349,7 +353,7 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
             item["rotated_claim"] = retained[pid][0]
         else:
             item.pop("rotated_claim", None)
-    selected = select_links(proposals, person_links, "pitchapi", hold_player)
+    selected = select_links(proposals, person_links, "pitchapi", hold_player, blocked)
     for item_key, spelling in person_links.prior.items():
         key, source, text = item_key
         pid = people[key]["ids"].get("pitchapi")
