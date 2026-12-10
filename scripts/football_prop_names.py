@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 
 from football_identity_names import valid_text
 from football_identity_review import disputed_keys, fingerprint
+from football_prop_repeated import corroborate
 from player_name_matching import fold_name_text
 
 
@@ -27,7 +28,9 @@ class NameIndex:
         self.dated = defaultdict(list)
         for pid, row in people.items():
             usable = row.get("status") == "confirmed" and not row.get("merged_into")
-            self.native[row["ids"].get("feed")] = pid if usable else None
+            native = row["ids"].get("feed")
+            if native is not None:
+                self.native[native] = pid if usable and native not in self.native else None
             # Do not bootstrap from either bookmaker's own probable spellings.
             names = {exact(n) for n in [row.get("name")] + [
                 s["text"] for s in row.get("spellings", []) if s.get("status") == "confirmed"
@@ -133,6 +136,7 @@ def apply_names(people, review, names, fixtures, day, squad_dates=None):
                 claims[source, sid].add(pid)
                 ids_by_person[pid].add(sid)
         results.append(dict(row, player=pid, linked_club=club, reason=rule, fixture=fixture.get("id")))
+    corroborate(people, results, catalog, index.native, blocked, exact)
     active = {}
     links = {}
     for r in results:
@@ -156,8 +160,12 @@ def apply_names(people, review, names, fixtures, day, squad_dates=None):
                                                    last_seen=date, rule=r["reason"]))
                 link["first_seen"] = min(link["first_seen"], date)
                 link["last_seen"] = max(link["last_seen"], date)
+                if r["reason"] == "repeated-near-match":
+                    link.update(support_fixtures=r["support_fixtures"],qualified_at=r["qualified_at"])
                 if link["rule"] != r["reason"]:
-                    link["rule"] = "dated-registry"
+                    # Per-offer evidence stays distinct. Keep the weaker rule on a mixed spelling.
+                    rules = {link["rule"],r["reason"]}
+                    link["rule"] = "dated-registry" if "dated-registry" in rules else "repeated-near-match"
                 if source == "statshub" and sid and source not in people[pid]["ids"]:
                     people[pid]["ids"] = dict(people[pid]["ids"], statshub=sid)
                     people[pid]["links"] = {**people[pid].get("links", {}), source:{

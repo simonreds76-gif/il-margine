@@ -26,7 +26,7 @@ class CoverageTest(unittest.TestCase):
         self.people = {str(i):person(i,n) for i,n in enumerate(("unused","Ána Méndez","Dan Grey","Joe Cole","Sub"),0)}
         self.sheet = {"H":[[1,"Ána Méndez"],[2,"Dan Grey"],[4,"Sub"]],"A":[[3,"Joe Cole"]]}
         self.game = dict(id="88",home="H",away="A",kickoff=KICK,sheet=self.sheet,
-                         starters={"H":self.sheet["H"][:2],"A":self.sheet["A"]})
+                         starters={"H":[[*p,"M"] for p in self.sheet["H"][:2]],"A":[[*p,"D"] for p in self.sheet["A"]]})
         self.review = {}
 
     def test_absent_names_counted_even_when_used_as_suggestions(self):
@@ -68,7 +68,7 @@ class CoverageTest(unittest.TestCase):
             "away":dict(team_id=2,players=[dict(id=6,name="Visitor")])})
         starters={}
         sheet=verified_roster(9,1,2,raw,starters=starters)
-        self.assertEqual(starters["home"],[[4,"Starter"]])
+        self.assertEqual(starters["home"],[[4,"Starter",None]])
         self.assertEqual(len(sheet["home"]),2)
         from football_prop_projection import archive_fixtures
         with TemporaryDirectory() as tmp:
@@ -79,7 +79,7 @@ class CoverageTest(unittest.TestCase):
                               lineup_stages={"confirmed":{"status":"confirmed"}})))
             with patch("football_identity_evidence.load_payload",return_value=raw):
                 result,=archive_fixtures(root,[],{1:"H",2:"A"},{},{})
-            self.assertEqual(result["starters"],{"H":[[4,"Starter"]],"A":[[6,"Visitor"]]})
+            self.assertEqual(result["starters"],{"H":[[4,"Starter",None]],"A":[[6,"Visitor",None]]})
             self.assertEqual(len(result["sheet"]["H"]),2)
 
     def test_missing_starters_grouped_and_suggestions_are_fixture_local(self):

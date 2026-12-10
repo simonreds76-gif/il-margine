@@ -7,7 +7,7 @@ from football_identity_evidence import ArchivedBodies, SheetError, load_month, v
 from football_prop_inputs import paddy_rows, remap
 from football_prop_coverage import starter_report
 
-from football_prop_names import apply_names, source_key, utc
+from football_prop_names import apply_names, exact, source_key, utc
 
 PROJECTION = "identity/prop-name-evidence.json.gz"
 COVERAGE = "identity/prop-starter-coverage.json.gz"
@@ -69,7 +69,30 @@ def archive_fixtures(archive, saved, by_native, cache, review):
         elif unchanged and old.get("sheet") == row["sheet"] and not row.get("error"):
             row["starters"] = old.get("starters")
         fixtures[key] = row
+        if unchanged and old.get("native_sheet_ids") and not row.get("error"):
+            row["native_sheet_ids"] = old["native_sheet_ids"]
+    for fixture in fixtures.values():
+        restore_sheet_ids(fixture)
     return list(fixtures.values())
+
+
+def restore_sheet_ids(fixture):
+    """Fill only uniquely named, ID-less rows on the same ordered fixture."""
+    proof = fixture.get("native_sheet_ids")
+    sheet = fixture.get("sheet")
+    if not proof or not sheet or fixture.get("error"):
+        return
+    occurrences = Counter(exact(label) for side in sheet.values() for _, label in side)
+    present = {native for side in sheet.values() for native,_ in side if native is not None}
+    claims = Counter(native for side in proof.values() for native,_ in side)
+    labels = Counter(exact(label) for side in proof.values() for _,label in side)
+    replacements = {(club,exact(label)):native for club,side in proof.items() for native,label in side
+                    if type(native) is int and native>0 and occurrences[exact(label)]==labels[exact(label)]==1
+                    and native not in present and claims[native]==1}
+    for field in ("sheet","starters"):
+        if fixture.get(field):
+            fixture[field] = {club:[[replacements.get((club,exact(r[1]))) if r[0] is None else r[0],*r[1:]]
+                                    for r in side] for club,side in fixture[field].items()}
 
 
 def current_names(archive, saved, club, boards=None):
@@ -129,4 +152,5 @@ def replay(archive, people, clubs, review, cache, day, club_index, incoming):
     for source,n in coverage["absent_names_by_source"].items():
         counts[source.replace("-","_")+"_absent"] = n
     counts.update({"paddy_" + k:v for k,v in coverage["totals"].items()})
+    counts["paddy_repeated_near_rows"] = sum(r["reason"]=="repeated-near-match" for r in results)
     return counts, coverage
