@@ -165,11 +165,13 @@ class Bet365Names(unittest.TestCase):
     def test_workflow_gates_the_import_and_stages_only_identity_evidence(self):
         flow = yaml.safe_load((ROOT/".github/workflows/football-identity-map.yml").read_text())
         steps = flow["jobs"]["map"]["steps"]
-        step = next(s for s in steps if "--bet365-scorers" in s.get("run",""))
+        step = next(s for s in steps if "replay_football_players.sh" in s.get("run",""))
+        replay = (ROOT/"scripts/replay_football_players.sh").read_text()
+        self.assertIn("--bet365-scorers",replay)
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",step["if"])
-        self.assertIn("/prices/oddsdirect-bet365/state/scorers.json",step["run"])
-        self.assertIn("identity/bet365-scorer-evidence.json.gz",step["run"])
-        self.assertNotIn("git add -- prices",step["run"])
+        self.assertIn("/prices/oddsdirect-bet365/state/scorers.json",replay)
+        self.assertIn("identity/bet365-scorer-evidence.json.gz",replay)
+        self.assertNotIn("git add -- prices",replay)
         self.assertIn("test_football_bet365_names.py",str(flow["jobs"]["test"]))
 
     def test_hsv_typo_is_only_a_review_suggestion_for_the_club_on_the_fixture_date(self):

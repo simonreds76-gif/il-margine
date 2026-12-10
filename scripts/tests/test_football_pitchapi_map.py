@@ -211,7 +211,8 @@ class PitchMap(unittest.TestCase):
         golden=next(s for s in steps if s.get("with",{}).get("ref")=="golden-with-speed-insights")
         self.assertFalse(golden["with"]["persist-credentials"])
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",golden["if"])
-        build=next(s for s in steps if "--pitchapi-root" in s.get("run",""))
+        build=next(s for s in steps if "replay_football_players.sh" in s.get("run",""))
+        self.assertIn("--pitchapi-root", (ROOT/"scripts/replay_football_players.sh").read_text())
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",build["if"])
         self.assertIn("test_football_pitchapi_map.py",str(flow["jobs"]["test"]))
 

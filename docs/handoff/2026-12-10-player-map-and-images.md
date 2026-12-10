@@ -500,6 +500,20 @@ Records:
    monthly files in `prices/odds-api-io` and the latest verified archive sheets. The projection carries
    fixture, starter roles, side, source IDs, spelling evidence and shots-market availability. Keep it in the private archive.
 
+   Each successful PC build from merged main runs the delivery, outfield and foul checks. It copies
+   changed price-free evidence and its SHA-256 receipt to the private archive's `pc-football-evidence`
+   branch. Only the receipt advances when a later build has identical bytes. A change requests the
+   hosted player writer on main. The next scheduled writer also checks for pending evidence.
+   The writer verifies the checksum under the shared archive lock and commits the file, receipt and
+   replayed maps together. If another writer wins the push, it replays from the new archive tip.
+   The PC build saves the verified dataset with `evidence_handoff` set to `pending` in `report.json`.
+   A successful replay request sets it to `sent`. It becomes `unchanged` when the inbox needs no update.
+   A transfer failure leaves the verified build successful and prints the resend command.
+   From a clean, freshly fetched main checkout,
+   run `python -E -s -B scripts/football_evidence_handoff.py resend <output> --require-main <main SHA>
+   --archive <original archive checkout> --warehouse <original database> --native-source <source>`
+   to repeat the checks and request the hosted replay.
+
    Match the ordered clubs and exact UTC kickoff. Search both verified teams, including substitutes,
    for one full accent-folded spelling. A supplied club must agree. With no verified sheet, a unique
    dated squad registration can supply the club. An absent name on a verified sheet increments the source's

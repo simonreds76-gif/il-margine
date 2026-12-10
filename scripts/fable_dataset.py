@@ -11,10 +11,12 @@ import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import sys
 import tempfile
 import zlib
 
 from football_identity_evidence import packed
+from football_evidence_handoff import send_evidence
 from fable_fouls import schema as foul_schema, write_fouls, exclude_fouls, won_gap_report
 from foul_coverage import export_coverage
 from football_identity_names import ClubNames
@@ -483,6 +485,40 @@ def checked_main_revision(repo, expected):
     return head
 
 
+def verify_build(folder, args):
+    scripts = Path(__file__).resolve().parent
+    for module, inputs in (("verify_delivery", []), ("verify_outfield", [args.archive.resolve()]),
+                           ("verify_foul_sources", [args.warehouse.resolve(), args.native_source])):
+        subprocess.run([sys.executable, "-E", "-s", "-B", "-m", "fable_checks." + module, folder.resolve(), *inputs],
+                       cwd=scripts, check=True)
+
+
+def save_handoff_status(folder, report, status):
+    # Keep the previous complete report readable if the process stops during the write.
+    with tempfile.TemporaryDirectory(dir=folder, prefix=".handoff-") as temp:
+        updated = Path(temp) / "report.json"
+        updated.write_text(json.dumps(dict(report, evidence_handoff=status), indent=2), encoding="utf-8")
+        updated.replace(folder / "report.json")
+
+
+def resend_verified(args):
+    repo = Path(__file__).resolve().parents[1]
+    checked_main_revision(repo, args.require_main)
+    report = json.loads((args.folder / "report.json").read_bytes())
+    producer = report.get("source_main_commit")
+    if not isinstance(producer, str) or len(producer) != 40 or any(c not in "0123456789abcdef" for c in producer):
+        raise ValueError("The completed build requires a full source commit")
+    subprocess.run(["git", "-C", repo, "merge-base", "--is-ancestor", producer, args.require_main], check=True)
+    if revision(args.archive) != report["private_archive"]:
+        raise ValueError("Use the same private archive revision as the completed build")
+    verify_build(args.folder, args)
+    checked_main_revision(repo, args.require_main)
+    BUILD_SCRATCH.mkdir(parents=True, exist_ok=True)
+    save_handoff_status(args.folder, report, "pending")
+    status = send_evidence(args.folder, BUILD_SCRATCH, retry=True)
+    save_handoff_status(args.folder, report, status)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for opt in ("archive","golden","snapshots","warehouse","out"):
@@ -507,8 +543,20 @@ def main():
         folder=Path(tmp)/"result"
         folder.mkdir()
         report=build(args,folder)
+        verify_build(folder, args)
         checked_main_revision(repo, args.require_main)
+        save_handoff_status(folder, report, "pending")
         folder.rename(args.out)
+    try:
+        status = send_evidence(args.out, BUILD_SCRATCH)
+    except Exception as exc:
+        print(f"WARNING: The verified Friday dataset was saved. Its evidence handoff is pending ({type(exc).__name__})."
+              "\nTo resend, run this in the Friday build's PowerShell session from the merged-main scripts directory:"
+              "\n& $python -E -s -B football_evidence_handoff.py resend $outputFolder --archive $archive "
+              "--warehouse $warehouse --require-main $codeSha --native-source (Read-Host 'Original native source')",
+              file=sys.stderr)
+    else:
+        save_handoff_status(args.out, report, status)
     print(json.dumps(report["sources"]))
 
 

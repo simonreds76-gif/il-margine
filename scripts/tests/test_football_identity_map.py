@@ -209,7 +209,7 @@ class Workflow(unittest.TestCase):
         checkouts = [s for s in job["steps"] if s.get("with", {}).get("repository")]
         self.assertEqual(len(checkouts), 1)
         self.assertEqual(checkouts[0]["with"]["repository"], "simonreds76-gif/il-margine-match-archive")
-        writer = next(s for s in job["steps"] if "git push" in s.get("run", ""))
+        writer = next(s for s in job["steps"] if "football_evidence_handoff.py publish" in s.get("run", ""))
         self.assertEqual(writer["working-directory"], checkouts[0]["with"]["path"])
         adds = [line.strip() for line in writer["run"].splitlines() if line.strip().startswith("git add ")]
         self.assertEqual(adds, ["git add -- identity/leagues.json identity/clubs.json"])

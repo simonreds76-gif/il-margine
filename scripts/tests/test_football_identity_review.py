@@ -176,10 +176,12 @@ class IdentityReview(unittest.TestCase):
     def test_workflow_gates_report_private_draw_and_existing_ops_alert(self):
         workflow=ROOT/".github/workflows"
         build=yaml.safe_load((workflow/"football-identity-map.yml").read_text())
-        step=next(s for s in build["jobs"]["map"]["steps"] if "--review-report" in s.get("run",""))
+        step=next(s for s in build["jobs"]["map"]["steps"] if "replay_football_players.sh" in s.get("run",""))
+        replay=(ROOT/"scripts/replay_football_players.sh").read_text()
+        self.assertIn("--review-report",replay)
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",step["if"])
-        self.assertIn("/identity/spot-checks/",step["run"])
-        self.assertIn("identity/review-report.json",step["run"])
+        self.assertIn("/identity/spot-checks/",replay)
+        self.assertIn("identity/review-report.json",replay)
         self.assertIn("test_football_identity_review.py",str(build["jobs"]["test"]))
         ops=yaml.safe_load((workflow/"ops-alert-check.yml").read_text())
         job=next(j for j in ops["jobs"].values() if "football_identity_notice.py" in str(j))
