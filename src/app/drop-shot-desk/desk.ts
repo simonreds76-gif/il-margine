@@ -179,7 +179,23 @@ export function paper(m: Move): number | null {
   return o === "won" ? m.new - 1 : o === "lost" ? -1 : o === "void" ? 0 : null;
 }
 
-type Timed = { start: string; activeUntil?: string; result?: string };
+type Timed = { start: string; activeUntil?: string; referenceUntil?: string; result?: string };
+
+/** A historical quote can remain on display until scheduled start, never as open. */
+export function verifiedPreMatchReference(start: string, verifiedUntil: string | undefined, observed: string) {
+  const scheduled = Date.parse(start), verified = Date.parse(verifiedUntil ?? start), seen = Date.parse(observed);
+  return Number.isFinite(seen) && seen < Math.min(scheduled, verified) ? start : undefined;
+}
+
+export function isPreMatchReference(r: Timed, now: number | null) {
+  return now !== null && !!r.referenceUntil &&
+    now < Math.min(Date.parse(r.referenceUntil), Date.parse(r.start)) &&
+    outcomeOf(r.result) === "pending";
+}
+
+export function isUpcomingListing(r: Timed, now: number | null, stale: boolean) {
+  return stale ? isPreMatchReference(r, now) : isOpen(r, now);
+}
 
 /** Time in ms after which a record must not be shown as actionable; null when it is not verified available. */
 export function cutoffOf(r: Timed): number | null {

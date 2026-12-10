@@ -1,6 +1,6 @@
 import "server-only";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { SCAN_VALIDITY_MS } from "./desk";
+import { SCAN_VALIDITY_MS, verifiedPreMatchReference } from "./desk";
 import { inCircuit, type Circuit, type Move, type Fixture, type Quote, type Limit, type LimitRun } from "./types";
 
 const storage = () => getSupabaseAdmin().storage.from("tennis-price-moves-private");
@@ -137,12 +137,23 @@ function availableUntil(start: string, observed: string, now: number): string | 
   return seen <= now && now < cutoff ? new Date(cutoff).toISOString() : undefined;
 }
 
-function moveCutoff(move: Saved, event: Event | undefined, observed: string, now: number) {
+function matchingMoveEvent(move: Saved, event: Event | undefined) {
   if (!event || event.fixture !== move.fixture || Date.parse(event.start) !== Date.parse(move.start)) return;
   if(move.contract && move.contract!=="winner" && !event.contracts?.[move.contract])return;
   const same = event.home === move.player && event.away === move.opponent;
   const reversed = event.away === move.player && event.home === move.opponent;
-  if (same || reversed) return availableUntil(event.verified_until ?? event.start, observed, now);
+  if (same || reversed) return event;
+}
+
+function moveWindow(move: Saved, latest: Latest, now: number) {
+  const event = matchingMoveEvent(move, latest.events[move.event_id]);
+  if (!event || latest.guards?.[event.fixture]?.blocked ||
+      ["started", "unknown"].includes(latest.listings?.[event.id]?.play_state ?? "") ||
+      Date.parse(latest.observed) > now) return {};
+  return {
+    activeUntil: availableUntil(event.verified_until ?? event.start, latest.observed, now),
+    referenceUntil: verifiedPreMatchReference(event.start, event.verified_until, latest.observed),
+  };
 }
 
 function limitOf(raw?: RawLimit): Limit | undefined {
@@ -242,7 +253,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
         for (const id of receipt.move_ids) notified.set(id,{batchId:p.slice(11,-5),batchAt:receipt.delivered_at,
           alertedAt:receipt.delivered_at,fourPointAlert:!!b.alert_ids?.includes(id)});
       }
-      return {...b,moves:b.moves.filter(m=>keepMove(m) && (playingDay!=="upcoming" || !!moveCutoff(m,latest.events[m.event_id],latest.observed,Date.now())))};
+      return {...b,moves:b.moves.filter(m=>keepMove(m) && (playingDay!=="upcoming" || Boolean(moveWindow(m,latest,Date.now()).referenceUntil && Date.parse(m.start)>Date.now())))};
     }));
     batches.push(...past);
   }
@@ -290,7 +301,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
       fixtureLabel:m.market && m.market!=="winner" ? [m.player,m.opponent].join(" vs "):undefined,
       start:m.start,before:m.before,after:m.after,profit:outcomes[m.move_id]?.profit,
       old:m.old,new:m.new,beforeLimit,detectionLimit,quotes,limitRuns:limitsFor(quotes),...notified.get(m.move_id),
-      activeUntil: outcomes[m.move_id] ? undefined : moveCutoff(m,latest.events[m.event_id],latest.observed,now),
+      ...(outcomes[m.move_id] ? {} : moveWindow(m,latest,now)),
       result:outcomes[m.move_id]?.result??"Awaiting verified result",score:outcomes[m.move_id]?.score,notified:notified.has(m.move_id),
     };
   }));
