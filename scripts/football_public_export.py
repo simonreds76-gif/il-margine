@@ -117,8 +117,9 @@ def exported(maps,kind,key,item):
     return row
 
 
-def export_map(archive,output,*,private_origin=None):
-    maps={kind:json.loads((archive/"identity"/(kind+".json")).read_bytes()) for kind in KINDS}
+def export_map(archive,output,*,private_origin=None,clubs_only=False):
+    maps = {kind: {} if clubs_only and kind == "players" else
+            json.loads((archive/"identity"/(kind+".json")).read_bytes()) for kind in KINDS}
     doc={"version":1}
     for kind,records in maps.items():
         doc[kind]={key:exported(maps,kind,key,item) for key,item in records.items()}
@@ -130,6 +131,14 @@ def export_map(archive,output,*,private_origin=None):
             if key and not doc["clubs"][key]["national"]:
                 memberships=doc["clubs"][key].setdefault("leagues_seen",[])
                 if league not in memberships:memberships.append(league)
+    if clubs_only:
+        day = checked_date(json.loads((archive/"identity/review-report.json").read_bytes())["as_of"])
+        if not day or not doc["leagues"] or not any(
+            alias.get("rule") == "verified-club-spelling" and alias["status"] == "confirmed"
+            for club in doc["clubs"].values() for alias in club["spellings"]
+        ):
+            raise ValueError("Private club snapshot is not ready")
+        doc["as_of"] = day
     body=json.dumps(doc,ensure_ascii=False,separators=(",",":"),sort_keys=True).encode()
     if private_origin is not None:
         host=urlsplit(private_origin).hostname or ""
@@ -153,6 +162,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--archive",required=True,type=Path)
     p.add_argument("--output",required=True,type=Path)
+    p.add_argument("--clubs-only", action="store_true", help="prepare a dated club snapshot for a private runner")
     p.add_argument("--guard-origin",action="store_true",help="check public strings against the private connection settings")
     args=p.parse_args()
     try:
@@ -164,6 +174,6 @@ if __name__=="__main__":
             origin=(PrivateStore().get("published-team-xg-v1/connection.json") or {}).get("origin","").rstrip("/")
             if hashlib.sha256(origin.encode()).hexdigest()!=ORIGIN_HASH:
                 raise ValueError("Unknown source")
-        print(json.dumps(export_map(args.archive,args.output,private_origin=origin),sort_keys=True))
+        print(json.dumps(export_map(args.archive,args.output,private_origin=origin,clubs_only=args.clubs_only),sort_keys=True))
     except (OSError,ValueError,TypeError,AttributeError,KeyError):
         p.exit(1,"Public identity export failed validation.\n")
