@@ -1,0 +1,62 @@
+name: Live data to golden
+run-name: Live data to golden
+# Data published straight to the live site from its own release branch (weekly Football Atlas fixture board and club
+# archives, the PC's Return Atlas and tennis matchup archives) is copied back into golden, so a deploy from golden never
+# brings back old data (10 Dec 2026: the homepage fixtures went empty that way). Only data folders, never code, never
+# deletes; golden data newer than the live release is kept. Script: scripts/sync_live_data_to_golden.py (main).
+on:
+  workflow_run:
+    workflows: ['Football Atlas Weekly Pinnacle']
+    types: [completed]
+  schedule:
+    - cron: '17 */3 * * *'   # also catches releases made from the PC
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: live-data-to-golden
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Tools from main
+        uses: actions/checkout@v5
+        with:
+          path: tools
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Golden checkout (full history, no file contents until needed)
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: golden
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Copy newer live data into golden
+        id: sync
+        env:
+          VERCEL_TOKEN: ${{ secrets.FOOTBALL_ATLAS_VERCEL_TOKEN }}
+        run: python tools/scripts/sync_live_data_to_golden.py --repo golden
+      - name: Save to golden
+        if: steps.sync.outputs.files != '' && steps.sync.outputs.files != '0'
+        working-directory: golden
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A src/data public
+          git commit --quiet -m "data: bring live release data into golden (${{ steps.sync.outputs.ref }} ${{ steps.sync.outputs.live }})"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase origin golden-with-speed-insights && git push --quiet origin HEAD:golden-with-speed-insights; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          echo "::warning::Live data could not be saved to golden this run."
+          exit 1
