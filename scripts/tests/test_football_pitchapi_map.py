@@ -294,3 +294,39 @@ class PitchMap(unittest.TestCase):
             self.assertNotIn("logs", row["ids"])
         item = self.review["pitchapi-old-log-collision/91"]
         self.assertEqual((item["status"],item["claimants"]), ("review",["p_a","p_b"]))
+
+    def test_undated_spellings_keep_their_dates_so_a_later_unchanged_run_rewrites_nothing(self):
+        (self.base.parent/"fotmob-player-aliases.json").write_text(json.dumps({"fotmob_aliases":{"A. Jones":"Alex Jones"}}))
+        (self.gold/"scripts").mkdir()
+        (self.gold/"scripts/goalscorer-model.py").write_text("TEAM_ALIASES = {'south fc':'south'}")
+        self.run_map()
+        people, clubs = copy.deepcopy(self.people), copy.deepcopy(self.clubs)
+        sources = {s["source"] for row in [*people.values(), *clubs.values()] for s in row["spellings"]}
+        self.assertTrue({"logs", "player-names", "goalscorer", "pitchapi"} <= sources)
+        pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, self.sheets, "2026-06-09")
+        self.assertEqual(self.people, people)
+        self.assertEqual(self.clubs, clubs)
+
+    def test_a_manual_decision_settles_a_collision_once_the_crosswalk_no_longer_shows_it(self):
+        from football_player_map import resolve
+        self.people["P1"]["ids"]["logs"] = "91"
+        self.people["P1"]["links"] = {"logs":{"status":"confirmed","automatic":False,"rule":"admin"}}
+        self.people["P1"]["spellings"] = [{"text":"Alex Jones","source":"logs","status":"confirmed"}]
+        self.cross["ligue-1"] = {"players":{"p_b":{"id":"91","name":"Sam West"}}, "teams":{}, "conflicts":[]}
+        self.run_map()
+        item = self.review["pitchapi-old-log-collision/91"]
+        # While the export still shows two claimants, a manual close cannot silence the dispute.
+        resolve(item, "2026-06-02", "manual")
+        self.run_map()
+        self.assertEqual(item["status"], "review")
+        self.assertEqual(self.people["P1"]["links"]["logs"]["status"], "review")
+        del self.cross["ligue-1"]
+        self.run_map()
+        self.assertEqual(item["status"], "review")
+        resolve(item, "2026-06-02", "manual")
+        self.run_map()
+        self.assertEqual((item["status"], item["resolution"]), ("resolved", "manual"))
+        self.assertEqual(self.people["P1"]["links"]["logs"], {"status":"confirmed","automatic":False,"rule":"admin"})
+        self.assertEqual(self.people["P1"]["spellings"][0]["status"], "confirmed")
+        self.assertNotIn("held_status", self.people["P1"]["spellings"][0])
+        self.assertEqual(self.people["P1"]["ids"]["pitchapi"], "p_a")
