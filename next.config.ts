@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
+    "/admin/models": [identityPack],
+    "/api/admin/model-signals": [identityPack],
     "/": [identityPack],
     "/player-props": [identityPack],
     "/tips/*": [identityPack],
