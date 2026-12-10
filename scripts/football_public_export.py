@@ -67,11 +67,11 @@ def exported(maps,kind,key,item):
             raise ValueError("Invalid public source ID")
         ids[source]={"value":str(value),"status":status(item.get("links",{}).get(source,{}).get("status"))}
     row["ids"]=ids
-    spellings=[]
+    spellings={}
     for s in item.get("spellings",[]):
         if s.get("source") not in SOURCES or not s.get("text"):
             continue
-        spelling={"text":label(s["text"]),"source":s["source"],"status":status(s.get("status"))}
+        spelling={"text":label(s["text"]),"status":status(s.get("status"))}
         parent=item.get("links",{}).get(s["source"])
         if parent is not None:
             evidence={spelling["status"],status(parent.get("status"))}
@@ -84,8 +84,10 @@ def exported(maps,kind,key,item):
         for k in ("first_seen","last_seen"):
             if s.get(k):
                 spelling[k]=checked_date(s[k])
-        spellings.append(spelling)
-    row["spellings"]=spellings
+        # Only public fields determine uniqueness and ordering.
+        key_fields = ("text", "club", "status", "rule", "first_seen", "last_seen")
+        spellings[tuple(spelling.get(k, "") for k in key_fields)] = spelling
+    row["spellings"] = [spellings[k] for k in sorted(spellings)]
     if kind=="players":
         row["clubs"]=[]
         for spell in item.get("clubs",[]):
