@@ -21,10 +21,10 @@ settle = module('sisal_settle','tennis-props-settle-shadow.py')
 
 class SisalIntegration(unittest.TestCase):
     def test_scopes_use_verified_new_allocation(self):
-        # Sisal IT was replaced by William Hill on 9 Dec 2026.
+        # Sisal IT was dropped on 9 Dec 2026; Ladbrokes took the slot on 10 Dec 2026.
         for old in ('Bet365','Kambi','Paddy Power,Kambi',''):
-            self.assertEqual(selected_bookmakers(old),'Paddy Power,William Hill')
-            self.assertEqual(selected_bookmakers(old,scope='tennis_props'),'William Hill')
+            self.assertEqual(selected_bookmakers(old),'Paddy Power,Ladbrokes')
+            self.assertEqual(selected_bookmakers(old,scope='tennis_props'),'Ladbrokes')
 
     def test_exact_sides_prices_source(self):
         event = dict(id=75991582,home='Kym, Jerome',away='Rinderknech, Arthur',date='2026-10-27T12:10:00Z',

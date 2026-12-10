@@ -207,7 +207,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--end-date", default=date.today().isoformat())
     parser.add_argument("--days", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=ROOT / "src/data/penalty-news.json")
+    parser.add_argument("--output", type=Path, default=ROOT / "data/penalty-news/articles.json")
     parser.add_argument("--evidence-dir", type=Path, default=ROOT / "outputs/penalty-news-capture")
     parser.add_argument("--offline", action="store_true")
     parser.add_argument('--mode', choices=['daily', 'post-match'], default='daily')

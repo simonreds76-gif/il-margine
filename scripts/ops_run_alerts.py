@@ -8,7 +8,8 @@ the watched jobs and sends one Telegram message per new problem:
 - a run that failed;
 - a job that has not run for longer than it should (sent once, cleared when it runs again).
 
-A small state file (kept by the workflow's cache) remembers what was already sent.
+A small state file, saved as an artifact of each check and read back from the newest one, remembers what was
+already sent. The hourly goalscorer job rests overnight (01:30 to 07:00 UK): that is not an alert.
 
     GITHUB_TOKEN=... GITHUB_REPOSITORY=owner/repo python scripts/ops_run_alerts.py --state .ops-run-alerts/state.json
 """
@@ -19,12 +20,14 @@ import json
 import os
 import urllib.parse
 import urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 WATCH = {"goalscorer-hot-live.yml": ("Hourly goalscorer job", timedelta(hours=3)),
          "prop-price-history.yml": ("Prop odds history job", timedelta(hours=3))}
+# UK hours a job is expected to run (start, end); it rests outside them, which is not an alert. None: all day.
+ACTIVE = {"goalscorer-hot-live.yml": (time(7, 0), time(1, 30))}
 WORDS = ("PitchAPI", "MoviOdds", "Bet365 prop", "Prop price history", "prop odds")
 FIRST_LOOK, OVERLAP, REPEAT = timedelta(hours=3), timedelta(hours=6), timedelta(hours=12)
 NOT_RUN = {"skipped", "cancelled", None}
@@ -38,6 +41,19 @@ def when(text):
 
 def uk(moment):
     return moment.astimezone(UK).strftime("%H:%M UK")
+
+
+def day_start(workflow, now):
+    """When the job's current working day began (UK), or None while it is resting."""
+    window = ACTIVE.get(workflow)
+    if not window:
+        return now - timedelta(days=3650)
+    local = now.astimezone(UK)
+    start, end = window
+    begun = local.replace(hour=start.hour, minute=start.minute, second=0, microsecond=0)
+    if local.time() < end:                                 # just after midnight: yesterday's working day
+        return begun - timedelta(days=1)
+    return begun if local.time() >= start else None
 
 
 def find_alerts(runs, notes, now, state):
@@ -68,7 +84,11 @@ def find_alerts(runs, notes, now, state):
         if not [r for r in runs if r["workflow"] == workflow]:
             continue                                   # nothing fetched for it: say nothing rather than guess
         last = max(ran, key=lambda r: r["updated_at"]) if ran else None
-        age = now - when(last["updated_at"]) if last else None
+        begun = day_start(workflow, now)
+        if begun is None:                                   # resting hours: nothing to say
+            state["stale"].pop(workflow, None)
+            continue
+        age = now - max(when(last["updated_at"]), begun) if last else None
         if last and age <= gap:
             state["stale"].pop(workflow, None)
         elif state["stale"].get(workflow) != (last or {}).get("id", "none"):
@@ -81,11 +101,31 @@ def find_alerts(runs, notes, now, state):
     return alerts, state
 
 
-def github(path, token):
+def github(path, token, raw=False):
     request = urllib.request.Request("https://api.github.com" + path, headers={
         "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "il-margine-ops-alerts"})
-    with urllib.request.urlopen(request, timeout=20) as reply:
-        return json.load(reply)
+    with urllib.request.urlopen(request, timeout=30) as reply:
+        return reply.read() if raw else json.load(reply)
+
+
+STATE_NAME = "ops-run-alerts-state"
+
+
+def saved_state(repo, get):
+    """What was already sent, from the newest saved copy (an artifact of an earlier check), or {}."""
+    import io
+    import zipfile
+    try:
+        found = [a for a in get(f"/repos/{repo}/actions/artifacts?name={STATE_NAME}&per_page=20").get("artifacts", [])
+                 if a.get("name") == STATE_NAME and not a.get("expired")]
+        if not found:
+            return {}
+        newest = max(found, key=lambda a: a["created_at"])
+        with zipfile.ZipFile(io.BytesIO(get(f"/repos/{repo}/actions/artifacts/{newest['id']}/zip", raw=True))) as z:
+            return json.loads(z.read("state.json"))
+    except Exception as problem:
+        print(f"No saved state read ({type(problem).__name__}); starting fresh.")
+        return {}
 
 
 def fetch(repo, token, now, state):
@@ -127,8 +167,9 @@ def main():
     parser.add_argument("--state", type=Path, required=True)
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
-    state = json.loads(args.state.read_text()) if args.state.exists() else {}
-    runs, notes = fetch(os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"], now, state)
+    repo, token = os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_TOKEN"]
+    state = saved_state(repo, lambda path, raw=False: github(path, token, raw))
+    runs, notes = fetch(repo, token, now, state)
     alerts, state = find_alerts(runs, notes, now, state)
     bot, chat = os.environ.get("OPS_ALERT_TELEGRAM_BOT_TOKEN", "").strip(), os.environ.get("OPS_ALERT_TELEGRAM_CHAT_ID", "").strip()
     for text in alerts[:MAX_MESSAGES]:

@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       : `Player props tip: ${bet.event}. ${bet.player ? bet.player + " - " : ""}${bet.selection} at ${formatOdds(bet.odds)}. Il Margine.`;
   const url = `${BASE_URL}/tips/${canonicalSlug}`;
   const social = tipShareDetails([bet]);
-  const socialImage = `${url}/opengraph-image?v=share-v3`;
+  const socialImage = `${url}/opengraph-image?v=brand-text-v1`;
   const seoAssessment = assessTipSeoReadiness(bet);
   const canonicalUrl = seoAssessment.eligible ? `${BASE_URL}${tipPreviewPath(bet)}` : url;
 

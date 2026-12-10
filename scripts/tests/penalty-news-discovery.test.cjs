@@ -7,7 +7,7 @@ const ts = require('typescript');
 const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const root = path.resolve(__dirname, '../..');
-const source = require('../../src/data/penalty-news.json');
+const source = require('../../data/penalty-news/articles.json');
 function load(file, imports = {}) {
   const module = { exports: {} };
   const code = ts.transpileModule(fs.readFileSync(path.join(root, file), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } }).outputText;
@@ -21,7 +21,7 @@ const portraits = load('src/lib/local-football-portrait.ts', {
   './football-club-names': load('src/lib/football-club-names.ts'),
   './player-name-matching': load('src/lib/player-name-matching.ts'),
 });
-const { penaltyNews } = load('src/lib/penalty-news-data.ts', { './local-football-portrait': portraits, 'server-only': {}, '@/data/penalty-news.json': source, './penalty-news': helpers });
+const { penaltyNews } = load('src/lib/penalty-news-data.ts', { './local-football-portrait': portraits, 'server-only': {}, '../../data/penalty-news/articles.json': source, './penalty-news': helpers });
 const Link = ({ children, prefetch, ...props }) => React.createElement('a', props, children);
 const Image = ({ unoptimized, ...props }) => React.createElement('img', props);
 const shared = { 'next/link': Link, 'next/image': Image, '@/lib/penalty-news': helpers, '@/lib/penalty-news-data': { penaltyNews }, './PenaltyNews.module.css': {}, '@/components/PenaltyNews.module.css': {}, '@/components/ToolEmblem': () => null, '@/components/Footer': () => null, '@/components/PageHeading': () => null };
@@ -34,7 +34,7 @@ test('presentation preserves all source records, dates and incident evidence', (
     const original = source.articles.find(r => r.id === a.id);
     const { title, portrait, sourceUrl, sourceHash, incident, ...rest } = original;
     const { title: shown, portrait: shownPortrait, ...actual } = a;
-    assert.equal(shownPortrait, portraits.localFootballPortrait(a.player, [a.club])?.src ?? portrait);
+    assert.equal(shownPortrait, portraits.localFootballPortrait(a.player, [a.club])?.src ?? a.crest);
     assert.equal(JSON.stringify(actual), JSON.stringify(rest));
     assert.equal(a.title, helpers.distinctNewsTitle(original, source.articles));
   }

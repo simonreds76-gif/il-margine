@@ -9,7 +9,7 @@ export default function PenaltyTakerPortrait({ name, src, rank, size = "large" }
 }) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const pixels = size === "small" ? 36 : size === "medium" ? 48 : 56;
-  const valid = src && (/^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(src)
+  const valid = src && (/^\/team-logos\/[a-z0-9/-]+\.(?:png|webp)$/.test(src)
     || /^\/players\/football\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/.test(src)
     || /^\/api\/penalty-portrait\/[a-z-]+\/[a-z0-9-]+\/[a-z0-9]+$/.test(src)) && failedSrc !== src;
   const initials = name.trim().split(/\s+/).filter(Boolean).map(word => Array.from(word)[0]).filter(Boolean);

@@ -106,7 +106,7 @@ export default function AssistValueMonitorPage() {
           <SectionCard title="What We Know" subtitle="Measured evidence, not a track record.">
             <div className="space-y-3 text-sm leading-6 text-slate-300">
               <p>The three-season walk-forward probability backtest passes its locked 2025-26 holdout.</p>
-              <p>FotMob extraction accuracy and post-instrumentation settlement coverage pass independent validation.</p>
+              <p>Archived match extraction accuracy and post-instrumentation settlement coverage pass independent validation.</p>
               <p>Bet365 exposes one-sided assist prices, so implied probability still contains an unknown player-market margin.</p>
               <p>No candidates, P/L chart or ROI panel is shown because no prospective v1 evidence exists.</p>
             </div>
@@ -115,7 +115,7 @@ export default function AssistValueMonitorPage() {
           <SectionCard title="Reactivation Gates" subtitle="Every gate must pass before this lane can return.">
             <ol className="space-y-3 text-sm leading-6 text-slate-300">
               <li><span className="font-semibold text-emerald-300">PASS 1.</span> Walk-forward backtest with a locked 2025-26 holdout.</li>
-              <li><span className="font-semibold text-emerald-300">PASS 2.</span> Extraction accuracy and instrumented FotMob settlement coverage pass.</li>
+              <li><span className="font-semibold text-emerald-300">PASS 2.</span> Extraction accuracy and instrumented archived match settlement coverage pass.</li>
               <li><span className="font-semibold text-amber-300">PARTIAL 3.</span> Median-five minutes and confirmed-lineup gating are wired but need prospective validation.</li>
               <li><span className="font-semibold text-rose-300">BLOCKED 4.</span> One-sided Bet365 margin cannot yet support fair market calibration or CLV.</li>
               <li><span className="font-semibold text-rose-300">NOT STARTED 5.</span> Collect at least 100-150 prospective v1 signals with credible ROI evidence.</li>

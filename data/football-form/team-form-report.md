@@ -1,6 +1,6 @@
 # Football Team Form Layer Report
 
-Generated: 2026-12-09T09:55:15+00:00
+Generated: 2026-12-10T10:01:56+00:00
 
 ## Outputs
 
@@ -9,20 +9,20 @@ Generated: 2026-12-09T09:55:15+00:00
 
 ## Summary
 
-- Match rows: 22245
-- Team-match rows: 44490
-- Rolling-form rows: 44490
+- Match rows: 22246
+- Team-match rows: 44492
+- Rolling-form rows: 44492
 - Date range: 2014-08-08 to 2026-12-07
 - Leagues: bundesliga, epl, la-liga, ligue-1, serie-a
 - Team rows with xG: 40327 (90.6%)
-- Team rows with market 1X2 strength: 44478 (100.0%)
+- Team rows with market 1X2 strength: 44480 (100.0%)
 
 ## xG Overlay
 
 ```json
 {
-  "matched": 22245,
-  "rows": 22245,
+  "matched": 22246,
+  "rows": 22246,
   "unmatched": 0,
   "with_xg": 20170
 }
@@ -34,7 +34,7 @@ Generated: 2026-12-09T09:55:15+00:00
 | --- | ---: | ---: | ---: |
 | bundesliga | 7560 | 6472 | 85.6% |
 | epl | 9400 | 9150 | 97.3% |
-| la-liga | 9422 | 7595 | 80.6% |
+| la-liga | 9424 | 7595 | 80.6% |
 | ligue-1 | 8708 | 8220 | 94.4% |
 | serie-a | 9400 | 8890 | 94.6% |
 

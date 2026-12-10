@@ -350,7 +350,7 @@ def canonical_tournament_name(value: object) -> str | None:
         return "Umag"
     if "estoril" in lower:
         return "Estoril"
-    if "kitzbuhel" in lower or "kitzbÃ¼hel" in lower:
+    if any(form in lower for form in ("kitzbuhel", "kitzb\u00fchel", "kitzb\u00e3\u00bchel")):   # plain, accented, mis-decoded
         return "Kitzbuhel"
     if "iasi" in lower:
         return "Iasi"
