@@ -37,7 +37,45 @@ test('Private API authenticates before reads and returns identity metadata along
   fail=true;
   assert.equal((await route.GET(request('known'))).status,503);
 });
-test('Football views prefer newer scheduled files, retain newer local files and disclose cloud failures',async()=>{let auth=true,cloudMtime='2026-10-14T10:00:00Z',cloudFails=false;const catalog=[{id:'football-candidates',file:'data/candidates.csv'}];const q=()=>{let key='';return {select(){return this;},eq(_,v){key=v;return this;},abortSignal(){return this;},async single(){return key==='corners_state'?(cloudFails?{data:null,error:true}:{data:{generated_at:'cloud upload',file:{content:'cloud rows',mtime:cloudMtime}}}):{data:{generated_at:'local upload',manifest:[{id:'football-candidates',modified_at:'2026-10-13T10:00:00Z'}],content:'local rows'}};}}};const reader=load('src/lib/admin-signals-reader.ts',{'server-only':{},'@/lib/admin-auth':{isAdminSession:async()=>auth},'@/lib/supabase-server':{getSupabaseAdmin:()=>({from:q})},'@/lib/team-shots-live-files':{},'../../config/admin-monitor-catalog.json':catalog});assert.equal((await reader.readAdminSignalFile('football-candidates')).content,'cloud rows');cloudMtime='2026-10-12T10:00:00Z';assert.equal((await reader.readAdminSignalFile('football-candidates')).content,'local rows');cloudFails=true;assert.match((await reader.readAdminSignalFile('football-candidates')).warning,/could not be checked/);auth=false;await assert.rejects(reader.readAdminSignalFile('football-candidates'),/Unauthorized/);});
+test('Football views use the scheduled source, including its dated local fallback', async () => {
+  let auth=true, source='hosted', reads=0;
+  const file='data/football-form/football-counts-vnext-candidates.csv';
+  const reader=load('src/lib/admin-signals-reader.ts',{
+    'server-only':{},
+    '@/lib/admin-auth':{isAdminSession:async()=>auth},
+    '@/lib/supabase-server':{getSupabaseAdmin:()=>{throw Error('Wrong PC snapshot read');}},
+    '@/lib/corners-live-files':{},
+    '@/lib/admin-monitor-display':{},
+    '@/lib/team-shots-live-files':{
+      readTeamShotsLiveFile:async(path)=>{
+        assert.equal(path,file);
+        reads++;
+        return source==='hosted'?'hosted rows':source==='local'?'local rows':'';
+      },
+      inspectTeamShotsLiveSource:async(path)=>{
+        assert.equal(path,file);
+        return {
+          source, hostedGeneratedAt:'2026-10-14T10:00:00Z',
+          localSnapshotGeneratedAt:'2026-10-13T10:00:00Z',
+        };
+      }
+    },
+    '../../config/admin-monitor-catalog.json':[{id:'football-candidates',file}],
+  });
+  const view=()=>reader.readAdminSignalFile('football-candidates');
+  const hosted=await view();
+  assert.equal(hosted.content,'hosted rows');
+  assert.equal(hosted.generated_at,'2026-10-14T10:00:00Z');
+  source='local';
+  const local=await view();
+  assert.equal(local.content,'local rows');
+  assert.equal(local.generated_at,'2026-10-13T10:00:00Z');
+  source='missing';
+  await assert.rejects(view(),/Scheduled football record unavailable/);
+  auth=false;
+  await assert.rejects(view(),/Unauthorized/);
+  assert.equal(reads,3);
+});
 const display=load('src/lib/admin-monitor-display.ts');
 test('Selected tennis player is first with that player’s price and fair odds',()=>{const r=display.selectionCard({player1:'Opponent',player2:'Selection',side:'P2',pin_odds1:'1.5',pin_odds2:'2.9',our_odds1:'1.7',our_odds2:'2.4',value_p2:'20.83'},'tennis-strict-archive');assert.equal(r.selection,'Selection to win');assert.equal(r.opponent,'Opponent');assert.equal(r.odds,2.9);assert.equal(r.fair,2.4);assert.equal(r.ev,20.83);});
 test('Handicaps never substitute match winner fair odds',()=>{const r=display.selectionCard({player1:'A',player2:'B',side:'P2',bet_type:'spread',spread_line:'3.5',spread_odds:'1.91',our_odds2:'4.1'},'tennis-spreadv1-archive');assert.equal(r.selection,'B +3.5 games');assert.equal(r.odds,1.91);assert.equal(r.fair,null);});
@@ -45,7 +83,15 @@ test('EV scales remain correct and losing or excluded selections are explicit',(
 test('Reciprocal forecasts pair only within identical fixture context without losing rows',()=>{const rows=[{player:'A',opponent:'B',date:'2026-10-15',tournament:'One'},{player:'B',opponent:'A',date:'2026-10-15',tournament:'One'},{player:'B',opponent:'A',date:'2026-10-16',tournament:'One'},{player:'B',opponent:'A',date:'2026-10-15',tournament:'Two'}];const groups=display.forecastGroups(rows);assert.equal(groups.length,3);assert.equal(groups[0].rows.length,2);assert.equal(groups.reduce((n,g)=>n+g.rows.length,0),4);});
 test('V4 observations and football scans are not mislabelled as another model’s selections',()=>{assert.equal(display.visibleRows([{v4_signal:'false'},{v4_signal:'true'}],'aces-v4','aces4').length,1);const rows=[{model:'team_shots_v4'},{model:'corners_v3'}];assert.equal(display.visibleRows(rows,'football-candidates','shots')[0].model,'team_shots_v4');assert.equal(display.visibleRows(rows,'football-candidates','corners')[0].model,'corners_v3');});
 test('Most aces uses the three-way market, including ties, rather than match winner prices',()=>{let r=display.selectionCard({player1:'A',player2:'B',recommended_side:'P2',selected_odds:'2.5',fair_player2:'2.2',value_player2_pct:'13.64'},'most-aces-record');assert.equal(r.selection,'B · Most aces');assert.equal(r.fair,2.2);assert.equal(r.ev,13.64);r=display.selectionCard({player1:'A',player2:'B',recommended_side:'DRAW',open_draw_odds:'15',fair_draw:'12',value_draw_pct:'25'},'most-aces-record');assert.equal(r.selection,'Tie for most aces');assert.equal(r.odds,15);assert.equal(r.fair,12);});
-test('Every curated model view exists in the approved upload catalog',()=>{const catalog=JSON.parse(fs.readFileSync('config/admin-monitor-catalog.json','utf8'));for(const m of display.monitorModels)for(const [id]of m.views)assert.ok(catalog.some(v=>v.id===id),id);assert.ok(!display.monitorModels.some(m=>m.views.some(([id])=>id==='full-refresh')));});
+test('The Admin catalog identifies the DF paper report and has readable Indoor Scout labels', () => {
+  const catalog = JSON.parse(fs.readFileSync('config/admin-monitor-catalog.json', 'utf8'));
+  const labels = new Map(catalog.map(view => [view.id, view.label]));
+  assert.equal(labels.get('tennis-indoor-report'), 'Indoor Scout · ROI and capture health');
+  assert.equal(labels.get('tennis-indoor-selections'), 'Indoor Scout · paper selections and results');
+  assert.equal(labels.get('tennis-indoor-forecasts'), 'Indoor Scout · all forecasts and rejections');
+  assert.equal(labels.get('most-df-current'), 'Most double faults - paper results and coverage');
+});
+test('Every curated model view exists in the approved upload catalog',()=>{const catalog=JSON.parse(fs.readFileSync('config/admin-monitor-catalog.json','utf8'));assert.equal(catalog.find(v=>v.id==='most-df-current')?.file,'data/tennis-props/shadow/most-df-v1/report.json');for(const m of display.monitorModels)for(const [id]of m.views)assert.ok(catalog.some(v=>v.id===id),id);assert.ok(!display.monitorModels.some(m=>m.views.some(([id])=>id==='full-refresh')));});
 test('Display profit requires explicit outcome, stake and odds and never supplies a fictional stake',()=>{const won=display.selectionCard({player:'A',odds:'2.02',stake_units:'0.5',result:'win'},'tennis-strict-archive');assert.equal(won.profit,0.51);assert.equal(won.calculatedProfit,true);assert.equal(display.selectionCard({odds:'2.02',result:'win'},'tennis-strict-archive').profit,null);assert.equal(display.selectionCard({odds:'2.02',stake_units:'1',status:'pending'},'tennis-strict-archive').profit,null);assert.equal(display.selectionCard({odds:'2.02',stake_units:'1',result:'win',pnl_units:'0.8'},'tennis-strict-archive').profit,0.8);});
 test('Aces/DF record excludes service-break research while retaining the full source in diagnostics',()=>{const rows=[{market:'aces'},{market:'double_faults'},{market:'player_breaks',decision_mode:'breaks_calibration_unfiltered'}];assert.equal(display.visibleRows(rows,'props-record','props').length,2);assert.equal(display.visibleRows(rows,'props-record','reference').length,3);});
 
