@@ -28,6 +28,7 @@ import corners_fable as MODEL
 import shots_fable as SHOTS
 from football_count_results import count_result_index, exact_result
 from football_team_names import football_form_team_key as key
+from shots_fable_identity_shadow import RunMatcher
 
 
 def module(name, filename):
@@ -127,7 +128,14 @@ def _main_line(lines):
     return min(both, key=lambda line: abs(both[line]["over"]["odds"] - both[line]["under"]["odds"])) if both else None
 
 
-def score(quotes, forms, goals, config):
+def club_matcher(forms, now, snapshot):
+    names = {league: form.names for league, form in forms.items()}
+    legacy = {league: {key(name): tid for tid, name in roster.items()} for league, roster in names.items()}
+    return RunMatcher(names, now, snapshot, label="Corners Fable", roster_source=None,
+                      fallback=lambda league, name: legacy.get(league, {}).get(key(name)))
+
+
+def score(quotes, forms, goals, config, *, team_matcher=None):
     """Both sides of every bookmaker's main line, priced by the frozen model. Returns (candidate rows, reasons skipped).
 
     The line and the market's own chance come from a bookmaker quoting both sides (the first listed one when
@@ -142,8 +150,11 @@ def score(quotes, forms, goals, config):
         if form is None:
             skipped["league_not_registered"] += 1
             continue
-        clubs = {key(name): tid for tid, name in form.names.items()}
-        home, away = clubs.get(home_key), clubs.get(away_key)
+        if team_matcher is None:
+            clubs = {key(name): tid for tid, name in form.names.items()}
+            home, away = clubs.get(home_key), clubs.get(away_key)
+        else:
+            home, away = (team_matcher(league, rows[0][side]) for side in ("home_team", "away_team"))
         if not home or not away or home == away:
             skipped["club_not_recognised"] += 1
             continue
@@ -274,21 +285,33 @@ def settle(ledger, results, now):
     return done
 
 
-def expected_goals(forms, saved, now, fetch=SHOTS.fetch_csv):
+def _resolved_team(_league, team_id):
+    return team_id
+
+
+def expected_goals(forms, saved, now, fetch=SHOTS.fetch_csv, *, team_matcher=None):
     """{(league, home id, away id): (home goals, away goals, source time)}: the scans' own prices first, the public file behind."""
     public, note = {}, ""
     try:
         public = SHOTS.upcoming_goals(fetch("fixtures.csv"), {league: {name: tid for tid, name in form.names.items()} for league, form in forms.items()})
     except Exception as problem:  # the public file being away must not stop the run
         note = f" Public match-odds file unavailable ({type(problem).__name__})."
-    clubs = {league: {key(name): name for name in form.names.values()} for league, form in forms.items()}
+    rosters = {league: form.names for league, form in forms.items()}
+    legacy = {league: {key(name): name for name in names.values()} for league, names in rosters.items()}
     renamed = []
     for row in saved:
-        names = clubs.get(SHOTS.COMPETITIONS.get(row.get("competition")), {})
-        home, away = names.get(key(row.get("home_team"))), names.get(key(row.get("away_team")))
+        league = SHOTS.COMPETITIONS.get(row.get("competition"))
+        if league not in rosters:
+            continue
+        names = (row.get("home_team"), row.get("away_team"))
+        if team_matcher is None:
+            home, away = (legacy[league].get(key(name)) for name in names)
+        else:
+            home, away = (team_matcher(league, name) for name in names)
         if home and away:
             renamed.append(dict(row, home_team=home, away_team=away))
-    live = SHOTS.live_goals(renamed, {league: form.names for league, form in forms.items()}, now)
+    # Already resolved IDs let both sides use the same grouping across price sources.
+    live = SHOTS.live_goals(renamed, rosters, now, team_matcher=None if team_matcher is None else _resolved_team)
     note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(public) - set(live))} from the public file."
     return {**public, **live}, note
 
@@ -361,11 +384,16 @@ def main():
     params = config["parameters"]
     matches, read_notes = history(ROOT, config, save=not args.dry_run)   # a dry run must not touch the saved history
     forms = {league: MODEL.Form(rows, params["k"], params["half_life_days"]) for league, rows in matches.items() if rows}
+    path = os.environ.get("FOOTBALL_CLUB_MAP_FILE")
+    matcher = club_matcher(forms, now, Path(path) if path else None)
     goals, lines_note = {}, ""
     if quotes:
         saved = [row for path in (MATCH_ODDS, MATCH_GOALS) if path.exists() for row in PUB.load_csv(path)]
-        goals, lines_note = expected_goals(forms, saved, now)
-    candidates, skipped = score(quotes, forms, goals, config)
+        goals, lines_note = expected_goals(forms, saved, now, team_matcher=matcher)
+    candidates, skipped = score(quotes, forms, goals, config, team_matcher=matcher)
+    club_matches = matcher.counts()
+    print(f"Corners Fable club matching ({club_matches['source']}): "
+          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched")
     left_out.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     follow_closing(ledger, prices, now)
@@ -381,7 +409,8 @@ def main():
     payload = dict(generated_at=PUB.fmt_dt(now), activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
                    model=config["model"], model_version=config["model_version"], count_gate="FROZEN 7 DEC 2026", market_gate="PAPER TRACKING",
                    promotion_gate="PAPER ONLY", live_routing=False, prospective=summary(ledger), history_to=history_to,
-                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=fixtures, explanation=explanation))
+                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=fixtures,
+                                     club_matching=club_matches, explanation=explanation))
     print(f"Corners Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(quotes)} fresh prices, {fixtures} fixtures priced; "
           + ", ".join(f"{name}={count}" for name, count in sorted(left_out.items())))
     if args.dry_run:

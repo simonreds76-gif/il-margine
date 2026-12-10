@@ -17,7 +17,7 @@ MODES = ("confirmed-only", "live")
 
 
 class Matchers:
-    def __init__(self, identity, names_by_league):
+    def __init__(self, identity, names_by_league, *, roster_source="pitchapi"):
         self.identity = identity
         self.scopes = {}
         self.rosters = {}
@@ -30,8 +30,10 @@ class Matchers:
             self.scopes[league] = scope
             for mode in MODES:
                 roster = defaultdict(list)
-                for team_id in names_by_league.get(league, {}):
-                    club = identity.lookup(dict(scope, source="pitchapi", source_id=team_id, mode=mode))
+                for team_id, team_name in names_by_league.get(league, {}).items():
+                    selector = ({"source": roster_source, "source_id": team_id}
+                                if roster_source else {"name": team_name})
+                    club = identity.lookup(dict(scope, mode=mode, **selector))
                     if club:
                         roster[club["id"]].append(team_id)
                 self.rosters[league, mode] = roster
@@ -48,8 +50,11 @@ class Matchers:
 class RunMatcher:
     """Select the name resolver once per scan and count distinct lookups."""
 
-    def __init__(self, names_by_league, now, snapshot=None):
-        self.names = names_by_league
+    def __init__(self, names_by_league, now, snapshot=None, *, label="Shots Fable",
+                 roster_source="pitchapi", fallback=None):
+        self.fallback = fallback or (
+            lambda league, name: shots_fable.team_id(name, names_by_league.get(league, {}))
+        )
         self.results = {}
         self.matchers = None
         problem = "missing"
@@ -62,7 +67,7 @@ class RunMatcher:
                     raise ValueError("Invalid club snapshot")
                 age = (now.astimezone(timezone.utc).date() - day).days
                 if 0 <= age <= 1:
-                    self.matchers = Matchers(identity, names_by_league)
+                    self.matchers = Matchers(identity, names_by_league, roster_source=roster_source)
                 else:
                     problem = "stale or future-dated"
             except FileNotFoundError:
@@ -70,13 +75,13 @@ class RunMatcher:
             except (OSError, ValueError, TypeError, AttributeError, KeyError, EOFError, zlib.error):
                 problem = "unreadable or invalid"
         if self.matchers is None:
-            print(f"::warning::Shots Fable club snapshot {problem}. Using the legacy matcher for this run.")
+            print(f"::warning::{label} club snapshot {problem}. Using the legacy matcher for this run.")
 
     def __call__(self, league, name):
         key = league, name
         if key not in self.results:
             if self.matchers is None:
-                found = shots_fable.team_id(name, self.names.get(league, {}))
+                found = self.fallback(league, name)
             else:
                 found = self.matchers.team_id(league, name)
             self.results[key] = found
