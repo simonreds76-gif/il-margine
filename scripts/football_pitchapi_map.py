@@ -199,13 +199,16 @@ class PlayerIndex:
         return row.get("status") == "confirmed" and not (dob and row.get("date_of_birth")
                                                         and row["date_of_birth"] != dob)
 
+    def dated(self, club, day, names, dob=None):
+        return {k for name in names for k, start, end in self.by_name.get((club, name), ())
+                if start <= day and (end is None or day <= end) and self.compatible(k, dob)}
+
     def match(self, obs, teams, names):
         tid, home, away, day, _, spelling, dob, on_sheet = obs
         club = teams.get(tid)
         if not club:
             return set(), ""
-        candidates = {k for name in names for k, start, end in self.by_name.get((club, name), ())
-                      if start <= day and (end is None or day <= end) and self.compatible(k, dob)}
+        candidates = self.dated(club, day, names, dob)
         if candidates:
             return candidates, "name-club-date"
         same = self.sheets.get((day, teams.get(home), teams.get(away)), [])

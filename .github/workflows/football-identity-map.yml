@@ -5,6 +5,9 @@ on:
     paths:
       - scripts/football_identity_map.py
       - scripts/football_player_map.py
+      - scripts/football_bet365_names.py
+      - scripts/oddsdirect_capture.py
+      - scripts/tests/test_football_bet365_names.py
       - scripts/football_pitchapi_map.py
       - scripts/football_identity_names.py
       - scripts/player_name_matching.py
@@ -48,6 +51,7 @@ jobs:
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
+          python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
 
   map:
     needs: test
@@ -113,6 +117,8 @@ jobs:
         working-directory: archive-copy
         run: |
           git sparse-checkout add --stdin <<'PATHS'
+          /prices/oddsdirect-bet365/state/scorers.json
+          /identity/bet365-scorer-evidence.json.gz
           /registry/players.json
           /registry/squads/*.json
           /match-evidence-v1/fixtures/*/current.json
@@ -123,7 +129,8 @@ jobs:
           /identity/review.json
           /identity/club-observations/
           PATHS
-          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs
+          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers
+          git add -- identity/bet365-scorer-evidence.json.gz
           git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
           if [ -f identity/club-replay.json.gz ]; then git add -- identity/club-replay.json.gz; fi
           if [ -d identity/club-observations ]; then git add -- identity/club-observations; fi

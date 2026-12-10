@@ -1,6 +1,6 @@
 """Build private player identities and club spells from dated squads and confirmed match sheets."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timedelta, timezone
 import gzip
 import hashlib
@@ -11,6 +11,7 @@ import sys
 import re
 import zlib
 
+import football_bet365_names as bet365_names
 from football_pitchapi_map import enrich
 from football_identity_map import extend_map, read_json
 from football_identity_evidence import ArchivedBodies, SheetError, packed, read_evidence, utc_day, verified_sheet
@@ -300,7 +301,9 @@ def daily_evidence(folder, events, cutoff, by_feed, review):
     return sightings, states, changes
 
 
-def build(archive, as_of, dry_run=False, pitchapi_root=None):
+def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
+    if bet365 and pitchapi_root is None:
+        raise ValueError("Missing golden spelling tables")
     identity = archive / "identity"
     path, review_path = identity / "players.json", identity / "review.json"
     evidence = identity / "club-observations"
@@ -326,8 +329,17 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None):
     extra = {}
     if pitchapi_root is not None:
         listings = read_json(archive / "registry/state.json").get("teams", {})
-        extra = enrich(pitchapi_root, people, clubs, read_json(identity / "leagues.json"),
-                       review, cache, as_of, listings)
+        leagues = read_json(identity / "leagues.json")
+        extra = enrich(pitchapi_root, people, clubs, leagues, review, cache, as_of, listings)
+        if bet365:
+            problems = []
+            journal, fixtures_seen = bet365_names.observe(archive, as_of, problems)
+            extra.update(bet365_names.add_spellings(pitchapi_root, fixtures_seen, people, clubs, leagues,
+                                                    listings, review, as_of, problems))
+            extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
+                                                          if r.get("status") != "resolved").items()))
+            if not dry_run:
+                changes[journal] = packed(fixtures_seen)
         if not dry_run:
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                                 + "\n").encode("utf-8")
@@ -375,13 +387,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--pitchapi-root", type=Path, help="golden checkout containing the saved sheets and spellings")
+    parser.add_argument("--bet365-scorers", action="store_true", help="include the saved private scorer spellings")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--resolve-review", metavar="PRIVATE_KEY", help="resolve one item in the private review file")
     args = parser.parse_args()
     try:
         day = datetime.now(timezone.utc).date().isoformat()
         if args.resolve_review is None:
-            report = build(args.archive, day, args.dry_run, args.pitchapi_root)
+            report = build(args.archive, day, args.dry_run, args.pitchapi_root, bet365=args.bet365_scorers)
         else:
             report = resolve_review(args.archive, args.resolve_review, day, args.dry_run)
     except (KeyError, OSError, ValueError, TypeError, AttributeError, EOFError, zlib.error):
