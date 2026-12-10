@@ -239,3 +239,33 @@ class Bet365Names(unittest.TestCase):
         self.assertEqual([(r["text"], r["fixtures"]) for r in clubs], [("Nowhere Town", ["abc","def"])])
         [item] = self.open_players()
         self.assertEqual((item["reason"], item["fixtures"]), ("unresolved-club", ["abc","def"]))
+
+    def test_a_malformed_fixture_or_name_is_held_without_stopping_the_rest(self):
+        bad = [dict(self.fixture, fixture_id="t", captured_at="2026-12-09 10:00"),
+               dict(self.fixture, fixture_id="c", competition="Bad/League"),
+               {"competition":"England Premier League", "players":[]},
+               dict(self.fixture, fixture_id="n", players=[{"name":"A/B","team":"home","odds":81.12345},
+                                                            {"name":"Sam West","team":"away"}])]
+        self.save(bad + [self.fixture])
+        report = self.build()
+        self.assertEqual(report["bet365_fixtures"], 2)
+        self.assertIn("Alex Jones", [s["text"] for _, s in self.aliases()])
+        held = sorted((r["fixture"], r["reason"]) for r in self.read("review").values()
+                      if r["kind"] == "bet365-fixture" and r["status"] == "review")
+        self.assertEqual(held, [("c","bad-fixture"), ("n","bad-name"), ("t","bad-time"), ("unknown","missing-reference")])
+        raw = (self.archive/"identity/review.json").read_bytes()
+        for token in (b"A/B", b"Bad/League", b"81.12345", b'"odds"'):
+            self.assertNotIn(token, raw)
+        self.save([self.fixture])
+        self.build()
+        self.assertTrue(all(r["status"] == "resolved" for r in self.read("review").values()
+                            if r["kind"] == "bet365-fixture"))
+
+    def test_a_malformed_later_copy_keeps_the_saved_evidence_for_that_fixture(self):
+        self.build()
+        aliases = self.aliases()
+        self.save([dict(self.fixture, captured_at="2026-12-10T10:00:00Z", kickoff="soon")])
+        self.build()
+        self.assertEqual(self.aliases(), aliases)
+        [item] = [r for r in self.read("review").values() if r["kind"] == "bet365-fixture"]
+        self.assertEqual((item["fixture"], item["reason"], item["status"]), ("abc", "bad-time", "review"))
