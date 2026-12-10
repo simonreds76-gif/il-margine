@@ -1,0 +1,50 @@
+"""GitHub's own timer barely fires on this repo (6 scheduled runs on 10 Dec across every workflow), so the repo's jobs
+hang off the outside clock: 'Private tennis price moves', dispatched every 15 minutes with the tick in its title.
+The golden sync and the ops alerts must run from that clock too, on their own ticks only."""
+import unittest
+from pathlib import Path
+
+import yaml
+
+FLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
+CLOCK = "Private tennis price moves"
+
+
+def load(name):
+    flow = yaml.safe_load((FLOWS / name).read_text(encoding="utf-8"))
+    return flow.get("on", flow.get(True)), flow["jobs"]
+
+
+def ticks(condition, minute, every):
+    return [f"T{h:02d}:{minute}:00Z" for h in range(0, 24, every) if f"'T{h:02d}:{minute}:00Z'" in condition]
+
+
+class OutsideClock(unittest.TestCase):
+    def test_golden_sync_runs_every_three_hours_from_the_clock_and_after_atlas_runs(self):
+        on, jobs = load("live-data-to-golden.yml")
+        self.assertIn(CLOCK, on["workflow_run"]["workflows"])
+        self.assertIn("Football Atlas Weekly Pinnacle", on["workflow_run"]["workflows"])
+        condition = jobs["sync"]["if"]
+        self.assertEqual(ticks(condition, "15", 3), [f"T{h:02d}:15:00Z" for h in range(0, 24, 3)])
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", condition)
+        self.assertIn("github.event.workflow_run.conclusion != 'cancelled'", condition)
+        self.assertNotIn("'T01:15:00Z'", condition)
+
+    def test_ops_alerts_run_every_two_hours_from_the_clock_and_after_watched_jobs(self):
+        on, jobs = load("ops-run-alerts.yml")
+        self.assertIn(CLOCK, on["workflow_run"]["workflows"])
+        for watched in ("Goalscorer Hot Live Poll", "Prop price history"):
+            self.assertIn(watched, on["workflow_run"]["workflows"])
+        condition = jobs["alerts"]["if"]
+        self.assertEqual(ticks(condition, "45", 2), [f"T{h:02d}:45:00Z" for h in range(0, 24, 2)])
+        self.assertIn("github.event.workflow_run.conclusion != 'skipped'", condition)
+        self.assertNotIn("'T01:45:00Z'", condition)
+
+    def test_github_timers_stay_as_a_backup(self):
+        for name in ("live-data-to-golden.yml", "ops-run-alerts.yml"):
+            on, _ = load(name)
+            self.assertTrue(on.get("schedule"))
+
+
+if __name__ == "__main__":
+    unittest.main()
