@@ -122,15 +122,20 @@ class Links:
                                                   "managed_by": "pitchapi"}
         return row.get("links", {}).get(source, {}).get("status")
 
-    def spelling(self, key, source, text, day, status, rule):
+    def spelling(self, key, source, text, day, status, rule, undated=False):
+        """Dated evidence moves first_seen/last_seen. Undated table text keeps the dates it first had."""
         item_key = (key, source, text)
         if item_key not in self.names:
             old = self.prior.get(item_key, {})
-            self.names[item_key] = dict(text=text, source=source, first_seen=min(day, old.get("first_seen", day)),
-                                        last_seen=day, status=status, rule=rule, automatic=True, managed_by="pitchapi")
+            first, last = min(day, old.get("first_seen", day)), day
+            if undated and old:
+                first, last = old.get("first_seen", day), old.get("last_seen", day)
+            self.names[item_key] = dict(text=text, source=source, first_seen=first,
+                                        last_seen=last, status=status, rule=rule, automatic=True, managed_by="pitchapi")
         item = self.names[item_key]
-        item["first_seen"] = min(day, item["first_seen"])
-        item["last_seen"] = max(day, item["last_seen"])
+        if not undated:
+            item["first_seen"] = min(day, item["first_seen"])
+            item["last_seen"] = max(day, item["last_seen"])
 
     def finish(self):
         for (key, _, _), item in sorted(self.names.items()):
@@ -223,9 +228,10 @@ class PlayerIndex:
 def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
     crosswalk = json.loads((root/"data/goalscorer/pitchapi/crosswalk.json").read_bytes())
     by_pitch, by_log, clean, log_names = bridge_claims(crosswalk)
-    # A rotating or edited export cannot adjudicate a previously discovered shared ID.
+    # A rotating or edited export cannot adjudicate a previously discovered shared ID. Only a manual
+    # decision can, and only once the export itself no longer shows two claimants.
     for ref, item in review.items():
-        if item.get("kind") == "pitchapi-old-log-collision":
+        if item.get("kind") == "pitchapi-old-log-collision" and item.get("resolution") != "manual":
             old = ref.split("/", 1)[1]
             by_log[old].update(item["claimants"])
     blocked_logs = {old for old, claimants in by_log.items() if len(claimants) > 1}
@@ -237,7 +243,8 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
         key = kind + "/" + value
         active.add(key)
         item = review.setdefault(key, {"status": "review"})
-        if item.get("resolution") == "source-corrected" or kind == "pitchapi-old-log-collision":
+        if item.get("resolution") == "source-corrected" or (kind == "pitchapi-old-log-collision"
+                                                             and item.get("status") != "review"):
             item.pop("resolution", None)
             item.pop("resolved_at", None)
             item["status"] = "review"
@@ -268,21 +275,35 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
     for tid, (cid, status) in teams.items():
         for scope, name, seen, src in team_rows[tid]:
             if valid_text(name):
-                club_links.spelling(cid, src, name, seen or as_of, status, "club-key-country-league")
+                club_links.spelling(cid, src, name, seen or as_of, status, "club-key-country-league",
+                                    undated=not seen)
     for cid, pairs in club_names.spellings.items():
         for name, src in pairs:
-            club_links.spelling(cid, src, name, as_of, "probable", "spelling-table")
+            club_links.spelling(cid, src, name, as_of, "probable", "spelling-table", undated=True)
     club_links.finish()
 
     person_links = Links(people)
     # Keep a pre-existing independent decision for audit, but block its use while the ID is disputed.
-    for old, claimants in by_log.items():
-        if len(claimants) > 1:
-            for key in person_links.owner["logs", old]:
-                links = people[key].setdefault("links", {})
-                links["logs"] = dict(links.get("logs", {}), status="review")
-                people[key]["spellings"] = [dict(s, status="review") if s.get("source") == "logs" else s
-                                            for s in people[key]["spellings"]]
+    # held_status remembers the decision so it returns once the dispute is settled.
+    def held(entry):
+        return dict(entry, status="review", held_status=entry.get("held_status", entry.get("status")))
+
+    def released(entry):
+        entry = dict(entry, status=entry["held_status"])
+        del entry["held_status"]
+        return entry
+
+    for (source, old), keys in person_links.owner.items():
+        if source != "logs":
+            continue
+        for key in keys:
+            row = people[key]
+            if old in blocked_logs:
+                row.setdefault("links", {})["logs"] = held(row.get("links", {}).get("logs", {}))
+                row["spellings"] = [held(s) if s.get("source") == "logs" else s for s in row["spellings"]]
+            elif "held_status" in row.get("links", {}).get("logs", {}):
+                row["links"]["logs"] = released(row["links"]["logs"])
+                row["spellings"] = [released(s) if "held_status" in s else s for s in row["spellings"]]
     index = PlayerIndex(people, clubs, sheets, review)
     player_alias = read_optional(root/"data/goalscorer/fotmob-player-aliases.json").get("fotmob_aliases", {})
     player_alias = {a:n for a,n in player_alias.items() if valid_text(a) and valid_text(n)}
@@ -347,11 +368,12 @@ def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
                 log_status = person_links.attach(key, "logs", old, status, "id-bridge")
                 if log_status in {"confirmed", "probable"}:
                     for name in log_names[pid]:
-                        person_links.spelling(key, "logs", name, as_of, log_status, "id-bridge")
+                        person_links.spelling(key, "logs", name, as_of, log_status, "id-bridge", undated=True)
         known = {folded(people[key].get("name"))} | {folded(obs[5]) for obs in appearances.get(pid, ())}
         for alias, target in player_alias.items():
             if folded(target) in known:
-                person_links.spelling(key, "player-names", alias, as_of, "probable", "spelling-table")
+                person_links.spelling(key, "player-names", alias, as_of, "probable", "spelling-table",
+                                      undated=True)
     person_links.finish()
     if any(str(row["ids"].get("logs")) in blocked_logs and
            row.get("links", {}).get("logs", {}).get("status") != "review" for row in people.values()):

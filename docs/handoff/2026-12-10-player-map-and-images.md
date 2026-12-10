@@ -451,8 +451,11 @@ Records:
    `python scripts/football_player_map.py --archive <private-checkout> --pitchapi-root <golden-checkout> --dry-run`.
    The totals include open reviews by kind and held fixtures. The job reads the registry's per-league club
    lists so a later cup listing still permits a domestic league match. A shared old log ID stays held for
-   both claimants even if a later crosswalk drops one. Independent dated evidence can still match a
-   PitchAPI player. The existing player-writer variable controls the combined private write.
+   both claimants even if a later crosswalk drops one, until `--resolve-review` settles it. A manual
+   decision is reopened while the crosswalk still shows two claimants; once it sticks, an independent log
+   link held for the dispute gets its earlier status back. Spellings from tables and log names keep the
+   dates they were first imported, so an unchanged run rewrites nothing. Independent dated evidence can
+   still match a PitchAPI player. The existing player-writer variable controls the combined private write.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
