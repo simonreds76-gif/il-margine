@@ -5,12 +5,14 @@ from difflib import get_close_matches
 import gzip
 from hashlib import sha256
 import json
+import re
 
 from football_identity_names import ClubNames, folded, valid_text
 from football_pitchapi_map import PlayerIndex
 from oddsdirect_capture import COMPETITIONS
 
 SOURCE = "bet365"
+REFERENCE = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 
 def stamp(value):
@@ -24,43 +26,58 @@ def extend_range(bounds, first, last):
     return [min(bounds[0], first), max(bounds[1], last)] if bounds else [first, last]
 
 
-def observe(archive, as_of):
-    """Keep dated names when the upcoming fixture list rotates. Copy only selected fields."""
+def observe(archive, as_of, problems=None):
+    """Keep dated names when the upcoming fixture list rotates. Copy only selected fields.
+
+    A wrong file stops the run. A malformed fixture or name is skipped and listed in problems as
+    (fixture reference, reason), so the rest of the snapshot and the saved evidence still count.
+    """
+    problems = [] if problems is None else problems
     path = archive / "identity/bet365-scorer-evidence.json.gz"
     fixtures = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
     source = json.loads((archive/"prices/oddsdirect-bet365/state/scorers.json").read_bytes())
     if (source.get("bookmaker"), source.get("source"), source.get("market")) != (
-            "Bet365", "oddsdirect_bet365", "anytime_goalscorer"):
+            "Bet365", "oddsdirect_bet365", "anytime_goalscorer") or not isinstance(source.get("fixtures"), list):
         raise ValueError("Unexpected scorer snapshot")
     for row in source["fixtures"]:
-        seen = stamp(row["captured_at"])
+        ref = row.get("fixture_id") if isinstance(row, dict) else None
+        if type(ref) not in (int, str) or not REFERENCE.fullmatch(str(ref)):
+            problems.append(("unknown", "missing-reference"))
+            continue
+        ref = str(ref)
+        try:
+            seen, kickoff = stamp(row["captured_at"]), stamp(row["kickoff"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            problems.append((ref, "bad-time"))
+            continue
         if seen[:10] > as_of:
             continue
-        ref = row["fixture_id"]
-        if type(ref) not in (int, str) or not str(ref).strip():
-            raise ValueError("Missing scorer fixture reference")
-        context = {"competition": row["competition"], "kickoff": stamp(row["kickoff"]),
-                   "home": row["home"], "away": row["away"]}
-        if not valid_text(context["competition"]) or any(
-                context[s] != "" and not valid_text(context[s]) for s in ("home", "away")):
-            raise ValueError("Invalid scorer fixture metadata")
-        game = fixtures.get(str(ref))
+        context = {"competition": row.get("competition"), "kickoff": kickoff,
+                   "home": row.get("home"), "away": row.get("away")}
+        if (not valid_text(context["competition"]) or not isinstance(row.get("players"), list) or any(
+                not isinstance(context[s], str) or (context[s] != "" and not valid_text(context[s]))
+                for s in ("home", "away"))):
+            problems.append((ref, "bad-fixture"))
+            continue
+        game = fixtures.get(ref)
         if game is None:
-            game = fixtures[str(ref)] = dict(context, first_seen=seen, last_seen=seen, players={})
+            game = fixtures[ref] = dict(context, first_seen=seen, last_seen=seen, players={})
         elif any(game[k] != v for k, v in context.items()):
             if seen < game["last_seen"]:
                 continue
             if seen == game["last_seen"]:
-                raise ValueError("Conflicting scorer fixture metadata")
+                problems.append((ref, "conflicting-fixture"))
+                continue
             # The source corrected the teams or the date. Re-evaluate only names it actually
             # observed in the replacement fixture context.
-            game = fixtures[str(ref)] = dict(context, first_seen=seen, last_seen=seen, players={})
+            game = fixtures[ref] = dict(context, first_seen=seen, last_seen=seen, players={})
         game["first_seen"], game["last_seen"] = extend_range(
             [game["first_seen"], game["last_seen"]], seen, seen)
         for selection in row["players"]:
-            text = selection["name"]
+            text = selection.get("name") if isinstance(selection, dict) else None
             if not valid_text(text):
-                raise ValueError("Invalid scorer spelling")
+                problems.append((ref, "bad-name"))
+                continue
             side = selection.get("team")
             if side not in ("home", "away"):
                 side = "unknown"
@@ -97,7 +114,7 @@ def review_key(kind, fixture, *fields):
     return kind + "/" + sha256(value).hexdigest()[:24]
 
 
-def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_of):
+def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_of, problems=()):
     player_names, club_names = Spellings(people), Spellings(clubs)
     club_index = ClubNames(clubs, leagues, root, listings)
     players = PlayerIndex(people, clubs, {}, review)
@@ -192,10 +209,20 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
             player_names.add(player, text, first, last, club)
         else:
             hold("bet365-player", ref, side, text, fixtures[ref], choices, "player-ambiguous", club=club)
+    # Rows the snapshot could not be read for. Only the reference and the reason are kept.
+    for ref, reason in sorted(set(problems)):
+        key = review_key("bet365-fixture", ref, reason)
+        open_keys.add(key)
+        item = review.setdefault(key, {"status": "review"})
+        if item.get("resolution") == "source-corrected":
+            item.pop("resolution", None)
+            item.pop("resolved_at", None)
+            item["status"] = "review"
+        item.update(kind="bet365-fixture", source=SOURCE, managed_by=SOURCE, fixture=ref, reason=reason)
     club_names.finish()
     player_names.finish()
     for key, item in review.items():
         if item.get("managed_by") == SOURCE and key not in open_keys and item.get("status") != "resolved":
             item.update(status="resolved", resolved_at=as_of, resolution="source-corrected")
     return {"bet365_fixtures": len(fixtures), "bet365_club_spellings": len(club_names.active),
-            "bet365_player_spellings": len(player_names.active)}
+            "bet365_player_spellings": len(player_names.active), "bet365_held_rows": len(set(problems))}

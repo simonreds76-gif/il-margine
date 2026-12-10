@@ -332,9 +332,10 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False):
         leagues = read_json(identity / "leagues.json")
         extra = enrich(pitchapi_root, people, clubs, leagues, review, cache, as_of, listings)
         if bet365:
-            journal, fixtures_seen = bet365_names.observe(archive, as_of)
+            problems = []
+            journal, fixtures_seen = bet365_names.observe(archive, as_of, problems)
             extra.update(bet365_names.add_spellings(pitchapi_root, fixtures_seen, people, clubs, leagues,
-                                                    listings, review, as_of))
+                                                    listings, review, as_of, problems))
             extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
                                                           if r.get("status") != "resolved").items()))
             if not dry_run:

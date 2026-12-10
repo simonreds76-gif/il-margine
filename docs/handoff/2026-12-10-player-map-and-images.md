@@ -464,7 +464,9 @@ Records:
    Each probable player spelling needs an explicit team side and a unique folded name at that club on the
    fixture date. Private review records carry the reason, the latest fixture and kickoff, every fixture
    seen and the candidates. A name or club spelling that recurs each week is one record per club (or per
-   unknown club spelling); only a missing or conflicting side stays per fixture. Similar names at
+   unknown club spelling); only a missing or conflicting side stays per fixture.
+   A wrong snapshot file stops the run. A malformed fixture row or name is skipped and held as a
+   `bet365-fixture` review item (reference and reason only), and the saved evidence for that fixture stays. Similar names at
    the dated club can be suggested for review. The player writer variable controls the private write.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
