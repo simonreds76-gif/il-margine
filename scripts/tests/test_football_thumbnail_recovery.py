@@ -77,6 +77,12 @@ class Reconciliation(unittest.TestCase):
             ctor.return_value.ensure_private.assert_not_called()
             self.assertTrue(sync.call_args.kwargs["reconcile_only"])
 
+    def test_successful_upload_response_with_missing_object_cannot_mark_player_saved(self):
+        with patch.object(self.store, "upload", return_value=None):
+            with self.assertRaisesRegex(Exception, "verify-upload"):
+                self.sync()
+        self.assertFalse((self.root / "images/thumbnails.json").exists())
+
 
 class StorageDiagnostics(unittest.TestCase):
     def setUp(self):
@@ -129,11 +135,27 @@ class StorageDiagnostics(unittest.TestCase):
             self.assertNotIn("private-token", msg)
 
     def test_success_response_with_malformed_inventory_has_safe_stage_and_status(self):
-        self.session.request.return_value.status_code = 200
+        self.session.request.return_value.status_code = 206
         self.session.request.return_value.json.side_effect = [
             {"public":False,"id":self.bucket.name}, [{"name":"object","metadata":{"size":"secret text"}}]]
-        with self.assertRaisesRegex(Exception, "inventory.*200.*size"):
+        with self.assertRaisesRegex(Exception, "inventory.*206.*size"):
             self.bucket.inventory()
+
+    def test_signed_relative_paths_and_header_values_are_removed(self):
+        self.fail_response(403, 'invalid signature at /storage/file?X-Amz-Signature=abcDEF '
+                           'x-api-key: secondaryKey Cookie: session=sessionCookie')
+        with self.assertRaises(Exception) as err:
+            self.bucket.read("x")
+        detail = str(err.exception)
+        self.assertIn("invalid signature", detail)
+        for token in ("/storage/file", "abcDEF", "secondaryKey", "sessionCookie"):
+            self.assertNotIn(token, detail)
+
+    def test_nested_storage_message_and_existing_request_callers(self):
+        self.session.request.return_value.status_code = 403
+        self.session.request.return_value.json.return_value = {"error": {"message":"access denied"}}
+        with self.assertRaisesRegex(Exception, "request.*403.*access denied"):
+            self.bucket.request("GET", "bucket")
 
     def test_failure_workflow_can_commit_only_after_successful_reconciliation(self):
         wf = yaml.safe_load((ROOT / ".github/workflows/football-image-backup.yml").read_bytes())
@@ -144,3 +166,15 @@ class StorageDiagnostics(unittest.TestCase):
         commit = next(s for s in steps if "git add -- images/thumbnails.json" in s.get("run", ""))
         self.assertIn("steps.reconcile.outcome == 'success'", commit["if"])
         self.assertIn("images/thumbnail-partials.json", commit["run"])
+
+    def test_explicit_inventory_only_dispatch_can_record_pairs_with_uploads_disabled(self):
+        wf = yaml.safe_load((ROOT / ".github/workflows/football-image-backup.yml").read_bytes())
+        self.assertEqual(wf[True]["workflow_dispatch"]["inputs"]["reconcile_only"]["default"], False)
+        job = wf["jobs"]["images"]
+        steps = {s.get("name"): s for s in job["steps"]}
+        for name in ("Save new images", "Save the private copy", "Upload private identity thumbnails"):
+            self.assertIn("!inputs.reconcile_only", steps[name]["if"])
+        repair = next(s for s in steps.values() if "--reconcile-only" in s.get("run", ""))
+        self.assertIn("github.event_name == 'workflow_dispatch' && inputs.reconcile_only", repair["if"])
+        commit = steps["Save the verified thumbnail manifest and image states"]
+        self.assertIn("git config user.name", commit["run"])

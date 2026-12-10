@@ -20,9 +20,9 @@ class ThumbnailWorkflow(unittest.TestCase):
         self.assertEqual(job["concurrency"],{"group":"match-archive-backup","cancel-in-progress":False})
         upload=next(s for s in job["steps"] if "football_thumbnails.py --archive" in s.get("run",""))
         gate="vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'"
-        self.assertEqual(upload["if"],gate)
+        self.assertIn(gate,upload["if"])
         commit=next(s for s in job["steps"] if "git add -- images/thumbnails.json" in s.get("run",""))
-        self.assertIn(gate,commit["if"])
+        self.assertIn("steps.upload.outcome",commit["if"])
         self.assertEqual(commit["working-directory"],"archive-copy")
         self.assertEqual([x.strip() for x in commit["run"].splitlines() if x.strip().startswith("git add")],
                          ["git add -- images/thumbnails.json images/thumbnail-partials.json identity/players.json identity/clubs.json identity/leagues.json"])
