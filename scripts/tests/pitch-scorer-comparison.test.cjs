@@ -120,3 +120,20 @@ test("no value gap of any kind is shown when the best price is above 10.00", () 
   // A stale price above 10.00 shows no descriptive gap either.
   assert.equal(scorerComparison({...longShot, atgPrices:[price(11,"12:59")]}, time).priceGap, null);
 });
+
+test("no value gap of any kind is shown when our fair odds are above 10.00", () => {
+  const { scorerVerdict } = require("../../src/components/fair-odds-lab/scorer-comparison.ts");
+  // Our fair 13.30, Ladbrokes 8.00: both numbers stay, no EV and no descriptive gap.
+  const r = scorerComparison({...model, fair:13.3, atgPrices:[price(8,"14:48","Ladbrokes")]}, time);
+  assert.equal(r.edge, null);
+  assert.equal(r.priceGap, null);
+  assert.match(r.reason, /above 10\.00/);
+  assert.equal(r.displayFair, 13.3);
+  assert.equal(r.quote.decimal, 8);
+  assert.equal(scorerVerdict(r).tier, "none");
+  // Exactly 10.00 on our side is still compared: 12 / 10 - 1 = +20%.
+  assert.equal(scorerComparison({...model, fair:10, atgPrices:[price(12,"14:48")]}, time).edge, null);  // book above 10
+  assert.equal(Math.round(scorerComparison({...model, fair:10, atgPrices:[price(9,"14:48")]}, time).edge.ev), -10);
+  // One bookmaker's own row follows the same rule.
+  assert.equal(scorerComparison({...model, fair:13.3}, time, price(8,"14:50","Paddy Power")).edge, null);
+});
