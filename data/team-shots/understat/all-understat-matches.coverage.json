@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09T09:54:01.383159+00:00",
+  "checked_at": "2026-12-10T10:01:00.561810+00:00",
   "scopes": {
     "epl/2026": {
       "matches": 140,
@@ -1740,9 +1740,9 @@
       ]
     },
     "la-liga/2026": {
-      "matches": 151,
+      "matches": 152,
       "matched": 0,
-      "missing": 151,
+      "missing": 152,
       "affected_clubs": [
         "Alaves",
         "Ath Bilbao",
@@ -2670,6 +2670,12 @@
           "date": "2026-12-07",
           "home": "Sevilla",
           "away": "Malaga",
+          "reason": "no_exact_fixture"
+        },
+        {
+          "date": "2026-10-10",
+          "home": "Vallecano",
+          "away": "Ath Bilbao",
           "reason": "no_exact_fixture"
         }
       ]

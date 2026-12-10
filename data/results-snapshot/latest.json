@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-09T09:56:41Z",
+  "fetched_at": "2026-12-10T10:02:53Z",
   "leagues": {
     "bundesliga": {
       "api_football_count": 0,
@@ -2065,7 +2065,7 @@
       },
       "football_data_count": 108,
       "football_data_latest": "2026-12-06",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
@@ -4748,7 +4748,7 @@
       },
       "football_data_count": 140,
       "football_data_latest": "2026-12-06",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
@@ -6154,6 +6154,25 @@
           "referee": null,
           "source": "football-data",
           "total_corners": 12
+        },
+        "2026-10-10|vallecano|ath bilbao": {
+          "away_corners": 7,
+          "away_fouls": 18,
+          "away_red_cards": 0,
+          "away_shots": 9,
+          "away_sot": 6,
+          "away_team": "ath bilbao",
+          "away_yellow_cards": 2,
+          "home_corners": 3,
+          "home_fouls": 8,
+          "home_red_cards": 0,
+          "home_shots": 15,
+          "home_sot": 6,
+          "home_team": "vallecano",
+          "home_yellow_cards": 1,
+          "referee": null,
+          "source": "football-data",
+          "total_corners": 10
         },
         "2026-10-11|betis|osasuna": {
           "away_corners": 4,
@@ -7638,9 +7657,9 @@
           "total_corners": 9
         }
       },
-      "football_data_count": 151,
+      "football_data_count": 152,
       "football_data_latest": "2026-12-07",
-      "lag_days": 2,
+      "lag_days": 3,
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
@@ -9887,7 +9906,7 @@
       },
       "football_data_count": 117,
       "football_data_latest": "2026-12-06",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
@@ -12570,7 +12589,7 @@
       },
       "football_data_count": 140,
       "football_data_latest": "2026-12-07",
-      "lag_days": 2,
+      "lag_days": 3,
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
@@ -12582,5 +12601,5 @@
       "unresolved_fixture_count": 1
     }
   },
-  "snapshot_date": "2026-12-09"
+  "snapshot_date": "2026-12-10"
 }

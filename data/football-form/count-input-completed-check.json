@@ -1,11 +1,11 @@
 {
-  "observed_at": "2026-12-09T09:55:19.288346+00:00",
-  "window_start": "2026-11-18T00:00:00+00:00",
+  "observed_at": "2026-12-10T10:01:59.088908+00:00",
+  "window_start": "2026-11-19T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "583315f5661b4c3da3b018b155fb588fc822c17e7783ff72be29713a73e58811",
+      "sha256": "7f8baba16e1a49f4827be9af08a51053c86ad9944d05086b3caae1c30331687e",
       "days": {
         "20261121": {
           "observed_at": "2026-11-23T20:17:57.305420+00:00",
@@ -1433,7 +1433,7 @@
     "serie-a": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
-      "sha256": "90b09690cfaae9f9a7cba6ac23f60a4934073ddc82f626e961ec8231659c9cf2",
+      "sha256": "ad2a49a5bde86f092985713dbccc549f42627f21687d3b6263501250a9ce6d8b",
       "days": {
         "20261121": {
           "observed_at": "2026-11-23T20:17:57.305420+00:00",
@@ -2741,7 +2741,7 @@
     "la-liga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
-      "sha256": "93a43f18245e0629f4c76abef153e99d0b9091264eb896380f3ff289ebe2d709",
+      "sha256": "8bf5cc2d36a76f97336507febfc7d3b4a73074e55dc6a386f187fc1cda7912cd",
       "days": {
         "20261120": {
           "observed_at": "2026-11-22T16:19:39.019822+00:00",
@@ -3245,12 +3245,25 @@
           ]
         },
         "20261209": {
-          "observed_at": "2026-12-09T09:55:19.288346+00:00",
+          "observed_at": "2026-12-10T10:01:59.088908+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=1000",
-          "sha256": "064caf1ccde3e8205ed95e266f1868adbc6b102d09f0eaa5081e0e23a0d2ca8e",
-          "complete_day": false,
+          "sha256": "0fb27e8d68110260751d8c58de86eec3d8acc8b59a68248257eddcce8fa0677a",
+          "complete_day": true,
           "empty_calendar_day": false,
-          "completed": []
+          "completed": [
+            {
+              "date": "2026-12-09",
+              "league": "la-liga",
+              "event_id": "401882849",
+              "kickoff": "2026-12-09T19:00:00+00:00",
+              "home_team": "Rayo Vallecano",
+              "home_goals": 0,
+              "home_id": "101",
+              "away_team": "Athletic Club",
+              "away_goals": 5,
+              "away_id": "93"
+            }
+          ]
         }
       },
       "completed": [
@@ -3997,6 +4010,18 @@
           "away_team": "M\u00e1laga",
           "away_goals": 1,
           "away_id": "99"
+        },
+        {
+          "date": "2026-12-09",
+          "league": "la-liga",
+          "event_id": "401882849",
+          "kickoff": "2026-12-09T19:00:00+00:00",
+          "home_team": "Rayo Vallecano",
+          "home_goals": 0,
+          "home_id": "101",
+          "away_team": "Athletic Club",
+          "away_goals": 5,
+          "away_id": "93"
         }
       ]
     },
@@ -5065,7 +5090,7 @@
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "214411b9de8aff245fe91fe342080d23733a1079bd8defbb59ed39638b828867",
+      "sha256": "689158108be97403b1b87c878dc0fe3f999415e7fec22e735c5988b398a425b1",
       "days": {
         "20261120": {
           "observed_at": "2026-11-22T16:19:39.019822+00:00",
