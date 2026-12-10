@@ -7,6 +7,13 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 class ThumbnailWorkflow(unittest.TestCase):
+    def test_player_writer_changes_run_the_thumbnail_contract(self):
+        workflow = yaml.safe_load((ROOT / ".github/workflows/football-image-backup.yml").read_bytes())
+        paths = workflow[True]["pull_request"]["paths"]
+        for writer in ("football_player_map.py", "football_identity_map.py", "football_thumbnails.py"):
+            self.assertIn("scripts/" + writer, paths)
+
+
     def test_private_writer_has_its_own_gate_uses_archive_lock_and_commits_only_manifest_and_maps(self):
         wf=yaml.safe_load((ROOT/".github/workflows/football-image-backup.yml").read_bytes())
         job=wf["jobs"]["images"]
