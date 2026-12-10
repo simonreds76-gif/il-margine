@@ -6,10 +6,12 @@ run-name: Ops run alerts
 # scripts/ops_run_alerts.py. What was already sent is saved as an artifact and read back from the newest one.
 on:
   workflow_run:
-    workflows: ['Goalscorer Hot Live Poll', 'Prop price history']
+    # The watched jobs, plus the outside clock every two hours, so a job that stops altogether is still noticed
+    # (GitHub's own timer barely fires on this repo).
+    workflows: ['Goalscorer Hot Live Poll', 'Prop price history', 'Private tennis price moves']
     types: [completed]
   schedule:
-    - cron: '47 */2 * * *'   # backup, so a job that stops altogether is still noticed
+    - cron: '47 */2 * * *'   # backup only
   workflow_dispatch:
 permissions:
   actions: read
@@ -20,7 +22,24 @@ concurrency:
   cancel-in-progress: false
 jobs:
   alerts:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.name != 'Private tennis price moves' &&
+       github.event.workflow_run.conclusion != 'skipped') ||
+      (github.event.workflow_run.name == 'Private tennis price moves' &&
+       github.event.workflow_run.event == 'workflow_dispatch' &&
+       (endsWith(github.event.workflow_run.display_title, 'T00:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T02:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T04:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T06:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T08:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T10:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T12:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T14:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T16:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T18:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T20:45:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T22:45:00Z')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

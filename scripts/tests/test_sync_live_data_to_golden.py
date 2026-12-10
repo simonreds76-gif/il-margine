@@ -149,7 +149,7 @@ class Workflow(unittest.TestCase):
         import yaml
         flow = yaml.safe_load((Path(__file__).resolve().parents[2] / ".github/workflows/live-data-to-golden.yml").read_text())
         on = flow.get("on", flow.get(True))
-        self.assertEqual(on["workflow_run"]["workflows"], ["Football Atlas Weekly Pinnacle"])
+        self.assertEqual(on["workflow_run"]["workflows"], ["Football Atlas Weekly Pinnacle", "Private tennis price moves"])
         self.assertTrue(on["schedule"])
         steps = flow["jobs"]["sync"]["steps"]
         self.assertIn("fotmob.com", steps[0]["run"])

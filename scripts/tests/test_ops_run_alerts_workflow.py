@@ -14,7 +14,7 @@ class Workflow(unittest.TestCase):
         self.steps = self.flow["jobs"]["alerts"]["steps"]
 
     def test_it_follows_the_watched_jobs_and_has_a_backup_timer(self):
-        self.assertEqual(sorted(self.on["workflow_run"]["workflows"]), ["Goalscorer Hot Live Poll", "Prop price history"])
+        self.assertEqual(sorted(self.on["workflow_run"]["workflows"]), ["Goalscorer Hot Live Poll", "Private tennis price moves", "Prop price history"])
         self.assertTrue(self.on["schedule"])
 
     def test_it_can_only_read(self):

@@ -6,10 +6,11 @@ run-name: Live data to golden
 # published pair. Golden data newer than the live release is kept. Script: scripts/sync_live_data_to_golden.py (main).
 on:
   workflow_run:
-    workflows: ['Football Atlas Weekly Pinnacle']
+    # The atlas run, plus the outside clock (GitHub's own timer barely fires on this repo) for releases made from the PC.
+    workflows: ['Football Atlas Weekly Pinnacle', 'Private tennis price moves']
     types: [completed]
   schedule:
-    - cron: '17 */3 * * *'   # also catches releases made from the PC
+    - cron: '17 */3 * * *'   # backup only
   workflow_dispatch:
 permissions:
   contents: write
@@ -18,8 +19,22 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    # Runs after every atlas run: the club refresh can publish even when the separate Championship job fails.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
+    # After every atlas run (the club refresh can publish even when the Championship job fails), and every three hours
+    # from the outside clock's :15 ticks.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.name == 'Football Atlas Weekly Pinnacle' &&
+       github.event.workflow_run.conclusion != 'cancelled') ||
+      (github.event.workflow_run.name == 'Private tennis price moves' &&
+       github.event.workflow_run.event == 'workflow_dispatch' &&
+       (endsWith(github.event.workflow_run.display_title, 'T00:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T03:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T06:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T09:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T12:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T15:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T18:15:00Z') ||
+         endsWith(github.event.workflow_run.display_title, 'T21:15:00Z')))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
