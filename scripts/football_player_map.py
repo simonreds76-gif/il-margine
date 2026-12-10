@@ -3,40 +3,78 @@ import argparse
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 import gzip
+import hashlib
 from itertools import combinations, groupby
 import json
 from pathlib import Path
+import sys
+import re
+import zlib
 
 from football_identity_map import extend_map, read_json
-from hosted_match_store import load_payload
-
-
-def utc_day(stamp):
-    instant = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    if instant.tzinfo:
-        instant = instant.astimezone(timezone.utc)
-    return instant.date().isoformat()
+from football_identity_evidence import ArchivedBodies, SheetError, packed, read_evidence, utc_day, verified_sheet
 
 
 def native(value):
     return type(value) is int and value > 0
 
 
-class ArchivedBodies:
-    def __init__(self, archive):
-        self.archive = archive
-
-    def get(self, key):
-        # load_payload validates the reference and verifies the unpacked body's SHA.
-        path = Path(key)
-        return read_json(self.archive / path.parent / path.name[:2] / path.name)
-
-
 def hold(review, key, kind, **fields):
-    review.setdefault(key, {"kind": kind, "status": "review", **fields})
+    item = review.setdefault(key, {"kind": kind, "status": "review", **fields})
+    if item.get("status") == "resolved" and item.get("resolution") == "source-corrected":
+        item["status"] = "review"
 
 
-def collect(archive, clubs, review, as_of):
+def resolve(item, day, resolution="source-corrected"):
+    if item.get("status") != "resolved":
+        item.update(status="resolved", resolved_at=day, resolution=resolution)
+
+
+def open_count(review):
+    return sum(item.get("status") != "resolved" for item in review.values())
+
+
+def sheets(archive, cache, review, as_of, legacy):
+    folder = archive / "match-evidence-v1/fixtures"
+    if cache and not folder.is_dir():
+        raise ValueError("Missing shared fixtures directory")
+    paths = {p.parent.name: p for p in folder.glob("*/current.json")}
+    bodies = ArchivedBodies(archive)
+    # Include missing prior pointers so a broken backup cannot silently remove a club spell.
+    for ordinal, key in enumerate(sorted(paths.keys() | cache.keys()), 1):
+        path = paths.get(key)
+        private_key = f"bad-sheet/{key}"
+        raw = path.read_bytes() if path is not None else b""
+        try:
+            if path is None:
+                raise SheetError("missing fixture pointer")
+            sheet = verified_sheet(raw, key, bodies, as_of)
+        except SheetError as exc:
+            item = review.setdefault(private_key, {"kind": "bad-sheet", "fixture": int(key) if key.isdecimal() else key})
+            ref = item.get("reference")
+            if not isinstance(ref, str) or not re.fullmatch(r"FS-[a-f0-9]{16}", ref):
+                fingerprint = hashlib.sha256(key.encode() + b"\0" + raw).hexdigest()[:16]
+                item["reference"] = "FS-" + fingerprint
+            if not item.get("active_failure"):
+                item["status"] = "review"
+            item.update(active_failure=True, reason=str(exc))
+            print(f"Fixture {item['reference']} (private fixture index {ordinal}): {exc}", file=sys.stderr)
+            if legacy:
+                raise ValueError("Unverified fixture during checkpoint migration") from None
+            yield key, cache.get(key), False
+            continue
+        if private_key in review:
+            item = review[private_key]
+            item["active_failure"] = False
+            resolve(item, as_of)
+        if sheet is None:
+            cache.pop(key, None)
+            continue
+        cache[key] = sheet
+        yield key, sheet, True
+
+
+def collect(archive, clubs, review, as_of, cache, legacy):
     registry = archive / "registry"
     master = read_json(registry / "players.json")
     stamps = read_json(registry / "state.json")["squads"]
@@ -85,75 +123,78 @@ def collect(archive, clubs, review, as_of):
                 profiles.setdefault(pid, {"name": row.get("name")})
                 observe(pid, team, day, "squad list")
 
-    bodies = ArchivedBodies(archive)
-    fixtures = 0
-    for path in sorted((archive / "match-evidence-v1/fixtures").glob("*/current.json")):
-        pointer = read_json(path)
-        ref = (pointer.get("lineup_stages") or {}).get("confirmed")
-        if not ref:
+    checked, missing = set(), set()
+    fixtures = held = 0
+    for key, sheet, verified in sheets(archive, cache, review, as_of, legacy):
+        fixtures += int(verified)
+        held += int(not verified)
+        if sheet is None:
             continue
-        fixture = pointer["fixture"]
-        day = utc_day(fixture["event_date"])
-        if day > as_of:
-            continue
-        body = load_payload(bodies, ref)
-        event = fixture["id"]
-        if (str(event) != path.parent.name or body["event_id"] != event or
-                ref["status"] != "confirmed" or body["lineup_status"] != "confirmed"):
-            raise ValueError("Mismatched archived line-up")
-        fixtures += 1
+        day, sides = sheet
+        event = int(key)
+        if verified:
+            checked.add(event)
         for side in ("home", "away"):
-            squad = body["lineups"][side]
-            team = squad["team_id"]
-            if not native(team) or team != fixture[side + "_team_id"]:
-                raise ValueError("Mismatched line-up team")
-            for index, row in enumerate(squad["players"] + (squad.get("substitutes") or [])):
-                pid = row.get("id")
-                if not native(pid):
-                    hold(review, f"missing-player-id/{event}/{side}/{index}", "missing-player-id",
-                         fixture=event, side=side, name=row.get("name"), date=day)
+            team, people = sides[side]
+            for index, (pid, name, position) in enumerate(people):
+                if pid is None:
+                    review_key = f"missing-player-id/{event}/{side}/{index}"
+                    missing.add(review_key)
+                    hold(review, review_key, "missing-player-id",
+                         fixture=event, side=side, name=name, date=day)
                     continue
                 profile = profiles.setdefault(pid, {})
-                for field in ("name", "position"):
+                for field, value in (("name", name), ("position", position)):
                     if not profile.get(field):
-                        profile[field] = row.get(field)
+                        profile[field] = value
                 observe(pid, team, day, "line-up")
+    for review_key, item in review.items():
+        if item.get("kind") == "unknown-club" and item.get("team_id") in by_team:
+            resolve(item, as_of)
+        if item.get("kind") == "missing-player-id" and item.get("fixture") in checked and review_key not in missing:
+            resolve(item, as_of)
     for pid, (_, club) in national_seen.items():
         profiles[pid].setdefault("national_team", club)
-    return profiles, events, fixtures
+    return profiles, events, fixtures, held
 
 
-def read_evidence(folder, incoming):
-    """Squads rotate in place. Save their dated sightings and replay current confirmed match sheets."""
-    by_month = defaultdict(set)
-    by_player = defaultdict(list)
-    for event in incoming:
-        day, pid, club, source = event
-        if source == "squad list":
-            by_month[day[:7]].add(event)
-        else:
-            by_player[pid].append((day, club, source))
-    changes = {}
-    months = set(by_month) | {path.name[:7] for path in folder.glob("????-??.json.gz")}
-    for month in sorted(months):
-        path = folder / (month + ".json.gz")
-        saved = set()
-        if path.exists():
-            saved = {tuple(item) for item in json.loads(gzip.decompress(path.read_bytes()))}
-        new = by_month[month] - saved
-        saved.update(new)
-        if new:
-            raw = json.dumps(sorted(saved), separators=(",", ":")).encode()
-            changes[path] = gzip.compress(raw, compresslevel=6, mtime=0)
-        for day, pid, club, source in saved:
-            by_player[pid].append((day, club, source))
-    return by_player, changes
+def club_conflict(review, player, a, b, first, last):
+    a, b = sorted((a, b))
+    key = f"club-conflict/{player}/{a}/{b}"
+    hold(review, key, "club-conflict", player=player, clubs=[a, b], first_seen=first, last_seen=last)
+    item = review[key]
+    item["first_seen"] = min(first, item["first_seen"])
+    item["last_seen"] = max(last, item["last_seen"])
+    return item
 
 
-def club_spells(player, sightings, review):
-    recent, spells = {}, []
+def mark_overlaps(player, sightings, review, disputed):
+    # A rival club inside a monthly range may be close to a discarded interior sighting.
+    # Flag the uncertainty without adding an invented observation to either spell.
+    if len({club for _, club, _ in sightings}) < 2:
+        return
+    for _, month in groupby(sorted(sightings), key=lambda row: row[0][:7]):
+        rows = list(month)
+        bounds = defaultdict(list)
+        for stamp, club, source in rows:
+            if source == "squad list":
+                bounds[club].append(stamp)
+        for club, dates in bounds.items():
+            first, last = dates[0], dates[-1]
+            for stamp, other, _ in rows:
+                if other != club and first < stamp < last:
+                    club_conflict(review, player, club, other, first, last)["overlapping_range"] = True
+                    disputed[club].update((first, last))
+                    disputed[other].add(stamp)
+
+
+def fold_spells(player, sightings, review, initial=None):
+    prior, seen, lineup = initial or ([], {}, None)
+    spells = [row.copy() for row in prior]
+    recent = {c: date.fromisoformat(d) for c, d in seen.items()}
     disputed_dates = defaultdict(set)
-    last_lineup = None
+    mark_overlaps(player, sightings, review, disputed_dates)
+    last_lineup = (lineup[0], date.fromisoformat(lineup[1])) if lineup else None
     for stamp, group in groupby(sorted(sightings), key=lambda r: r[0]):
         day = date.fromisoformat(stamp)
         active = {club: seen for club, seen in recent.items() if day - seen <= timedelta(days=14)}
@@ -163,12 +204,8 @@ def club_spells(player, sightings, review):
         for a, b in combinations(sorted(active.keys() | clubs), 2):
             if a not in clubs and b not in clubs:
                 continue
-            key = f"club-conflict/{player}/{a}/{b}"
             first = min(active.get(a, day), active.get(b, day)).isoformat()
-            hold(review, key, "club-conflict", player=player, clubs=[a, b], first_seen=first, last_seen=stamp)
-            item = review[key]
-            item["first_seen"] = min(first, item["first_seen"])
-            item["last_seen"] = max(stamp, item["last_seen"])
+            club_conflict(review, player, a, b, first, stamp)
             for member in (a, b):
                 observed = day if member in clubs else active[member]
                 disputed_dates[member].add(observed.isoformat())
@@ -188,8 +225,12 @@ def club_spells(player, sightings, review):
         spells[-1]["last_seen"] = stamp
     for spell in spells:
         disputed = any(spell["from"] <= d <= spell["last_seen"] for d in disputed_dates[spell["club"]])
-        spell["status"] = "review" if disputed else "confirmed"
-    return spells
+        if disputed:
+            spell["status"] = "review"
+        else:
+            spell.setdefault("status", "confirmed")
+    last = [last_lineup[0], last_lineup[1].isoformat()] if last_lineup else None
+    return [spells, {c: d.isoformat() for c, d in recent.items()}, last]
 
 
 def keep_prior_spells(player, previous, current, review):
@@ -211,6 +252,53 @@ def map_bytes(rows):
     return ("{\n" + ",\n".join(lines) + "\n}\n").encode("utf-8")
 
 
+def digest(value):
+    return hashlib.sha256(value).hexdigest()
+
+
+def daily_evidence(folder, events, cutoff, by_feed, review):
+    """Resume at the month boundary. Changed historical facts invalidate the saved state."""
+    files = {p.name[:7]: p for p in folder.glob("????-??.json.gz")}
+    months = set(files) | {day[:7] for day, _, _, how in events if how == "squad list"}
+    closed = {month for month in months if month < cutoff}
+    path = folder.parent / "club-replay.json.gz"
+    saved = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
+    if saved.get("files", {}).keys() - files.keys():
+        raise ValueError("Missing historical club journal")
+    if not closed:
+        sightings, changes = read_evidence(folder, events)
+        return sightings, {}, changes
+
+    history = {e for e in events if e[0][:7] < cutoff}
+    # A squad that refreshes this month drops out of this set. Its older facts remain in the
+    # journal. A newly seen backdated squad or a corrected historical sheet triggers a rebuild.
+    squads = defaultdict(list)
+    lineups = []
+    for day, pid, club, source in history:
+        if source == "squad list":
+            squads[day, club].append(pid)
+        else:
+            lineups.append((day, pid, club, source))
+    roster_hashes = {digest(json.dumps([day, club, sorted(pids)]).encode())
+                     for (day, club), pids in squads.items()}
+    sheet_hash = digest(json.dumps(sorted(lineups)).encode())
+    # Hash the compressed bytes so a restored or edited old journal cannot go unnoticed.
+    hashes = {month: digest(files[month].read_bytes()) for month in closed if month in files}
+    sightings, changes = read_evidence(folder, events - history, months - closed)
+    if (saved.get("month") == cutoff and saved["files"] == hashes and saved["sheets"] == sheet_hash
+            and roster_hashes.issubset(saved["squads"])):
+        return sightings, saved["states"], changes
+
+    earlier, migrated = read_evidence(folder, history, closed)
+    states = {by_feed[pid]: fold_spells(by_feed[pid], rows, review) for pid, rows in earlier.items()}
+    changes.update(migrated)
+    for target, body in migrated.items():
+        hashes[target.name[:7]] = digest(body)
+    changes[path] = packed({"month": cutoff, "files": hashes, "sheets": sheet_hash,
+                            "squads": sorted(roster_hashes), "states": states})
+    return sightings, states, changes
+
+
 def build(archive, as_of, dry_run=False):
     identity = archive / "identity"
     path, review_path = identity / "players.json", identity / "review.json"
@@ -220,14 +308,18 @@ def build(archive, as_of, dry_run=False):
     people = read_json(path) if path.exists() else {}
     review = read_json(review_path) if review_path.exists() else {}
     before = {key: row.copy() for key, row in people.items()}
-    profiles, events, fixtures = collect(archive, read_json(identity / "clubs.json"), review, as_of)
+    cache_path = identity / "verified-lineups.json.gz"
+    saved_cache = json.loads(gzip.decompress(cache_path.read_bytes())) if cache_path.exists() else {}
+    cache = saved_cache.copy()
+    profiles, events, fixtures, held = collect(archive, read_json(identity / "clubs.json"), review, as_of,
+                                               cache, bool(people) and not cache_path.exists())
     by_feed, added = extend_map(people, profiles, "IMP", 6)
-    sightings, changes = read_evidence(evidence, events)
-    if sightings.keys() - by_feed.keys():
+    sightings, states, changes = daily_evidence(evidence, events, as_of[:7], by_feed, review)
+    if sightings.keys() - by_feed.keys() or states.keys() - people.keys():
         raise ValueError("Historical club evidence has an unknown player")
     for pid in by_feed:
         row = people[by_feed[pid]]
-        spells = club_spells(row["id"], sightings.get(pid, []), review)
+        spells, _, _ = fold_spells(row["id"], sightings.get(pid, []), review, states.get(row["id"]))
         row["clubs"] = keep_prior_spells(row["id"], row.get("clubs", []), spells, review)
     for key, row in people.items():
         row.setdefault("clubs", [])
@@ -237,27 +329,51 @@ def build(archive, as_of, dry_run=False):
         if row != before.get(key):
             row["updated"] = as_of
     if not dry_run:
+        if not cache_path.exists() or cache != saved_cache:
+            changes[cache_path] = packed(cache)
         changes[path] = map_bytes(people)
         changes[review_path] = map_bytes(review)
         for target, data in changes.items():
             if target.is_file() and target.read_bytes() == data:
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
-            pending = target.with_suffix(".tmp")
-            pending.write_bytes(data)
-            pending.replace(target)
+            replace_file(target, data)
     return {"players": len(people), "new_players": added, "confirmed_lineups": fixtures,
-            "club_spells": sum(len(p["clubs"]) for p in people.values()), "review_items": len(review)}
+            "club_spells": sum(len(p["clubs"]) for p in people.values()), "review_items": open_count(review),
+            "held_fixtures": held}
+
+
+def replace_file(path, data):
+    pending = path.with_suffix(".tmp")
+    pending.write_bytes(data)
+    pending.replace(path)
+
+
+def resolve_review(archive, key, day, dry_run):
+    path = archive / "identity/review.json"
+    review = read_json(path)
+    if key not in review:
+        raise ValueError("Unknown review item")
+    if review[key].get("status") != "resolved":
+        resolve(review[key], day, "manual")
+        if not dry_run:
+            replace_file(path, map_bytes(review))
+    return {"review_items": open_count(review)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--resolve-review", metavar="PRIVATE_KEY", help="resolve one item in the private review file")
     args = parser.parse_args()
     try:
-        report = build(args.archive, datetime.now(timezone.utc).date().isoformat(), args.dry_run)
-    except (KeyError, OSError, ValueError, TypeError, AttributeError, EOFError):
+        day = datetime.now(timezone.utc).date().isoformat()
+        if args.resolve_review is None:
+            report = build(args.archive, day, args.dry_run)
+        else:
+            report = resolve_review(args.archive, args.resolve_review, day, args.dry_run)
+    except (KeyError, OSError, ValueError, TypeError, AttributeError, EOFError, zlib.error):
         parser.exit(1, "Could not build player identities. Check the private registry, maps and match evidence.\n")
     print(json.dumps(report, sort_keys=True))
 
