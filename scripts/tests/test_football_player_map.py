@@ -117,6 +117,7 @@ class PlayerMap(unittest.TestCase):
         self.build()
         current = self.read("players")["IMP-000001"]["clubs"]
         self.assertEqual(current[-1]["club"], "IMC-00002")
+        self.assertEqual(current[-1]["status"], "review")
         review = self.read("review")
         self.assertEqual(review["external"], {"kind": "other"})
         held = [r for r in review.values() if r.get("kind") == "club-conflict"]
@@ -172,7 +173,9 @@ class PlayerMap(unittest.TestCase):
         self.lineup(1, "2026-01-16", [101])
         self.build()
         self.assertEqual(self.read("review"), {})
-        self.assertEqual(self.read("players")["IMP-000001"]["clubs"][0]["to"], "2026-01-15")
+        spells = self.read("players")["IMP-000001"]["clubs"]
+        self.assertEqual(spells[0]["to"], "2026-01-15")
+        self.assertTrue(all(s["status"] == "confirmed" for s in spells))
 
     def test_current_registry_national_team_wins_over_historical_international_lineup(self):
         clubs = self.read("clubs")
