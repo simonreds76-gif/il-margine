@@ -1,0 +1,45 @@
+import gzip,json,tempfile,unittest
+from pathlib import Path
+from football_public_export import export_map
+
+class PublicExportTest(unittest.TestCase):
+    def test_allowlist_weakest_evidence_and_determinism(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td); src=root/"identity"; src.mkdir()
+            club="IMC-00001"; pid="IMP-000001"
+            player=dict(id=pid,status="confirmed",name="Fábio Vieira",date_of_birth="2001-05-30",price=9.91,
+                ids={"feed":8746210,"pitchapi":"p_abc","logs":"777","statshub":123},
+                links={"pitchapi":{"status":"probable","rule":"name-club-date"}},
+                clubs=[{"club":club,"from":"2026-01-01","to":None,"status":"confirmed","private":8746210}],
+                spellings=[{"text":"Fabio","source":"paddy-power","status":"probable","club":club,"support_fixtures":["PRIVATE"]},
+                           {"text":"Private spelling","source":"feed","status":"confirmed"}],
+                image={"blocked":True,"saved":True,"version":"abcdef123456","url":"https://private.invalid/87"})
+            for k,doc in [("players",{pid:player}),("clubs",{club:dict(id=club,ids={"feed":77},name="Bodø/Glimt",short_name="Bodø\tGlimt",status="confirmed")}),("leagues",{"IML-0001":dict(id="IML-0001",ids={"feed":51},name="League",status="confirmed")})]:
+                (src/(k+".json")).write_text(json.dumps(doc),encoding="utf-8")
+            (root/"registry").mkdir()
+            (root/"registry/state.json").write_text(json.dumps({"teams":{"51":{"clubs":[{"id":77}]}}}))
+            out=root/"public/map.json.gz"; export_map(root,out); first=out.read_bytes(); export_map(root,out)
+            self.assertEqual(first,out.read_bytes())
+            raw=gzip.decompress(first).decode()
+            for bad in ("8746210","price","date_of_birth","2001-05-30","private.invalid","Private spelling","PRIVATE","statshub","9.91"):
+                self.assertNotIn(bad,raw)
+            row=json.loads(raw)["players"][pid]
+            self.assertEqual(json.loads(raw)["clubs"][club]["short_name"],"Bodø Glimt")
+            self.assertEqual(json.loads(raw)["clubs"][club]["leagues_seen"],["IML-0001"])
+            self.assertEqual(row["ids"]["pitchapi"],{"value":"p_abc","status":"probable"})
+            self.assertEqual(row["ids"]["logs"]["status"],"review")
+            self.assertEqual(row["spellings"][0]["club"],club)
+            self.assertEqual(row["image"],{"saved":False,"version":None,"blocked":True})
+            with self.assertRaises(ValueError):
+                export_map(root,out,private_origin="https://api.vieira.example")
+            self.assertEqual(first,out.read_bytes())
+            player["links"]["pitchapi"]["status"]="review"
+            player["spellings"].append({"source":"pitchapi","status":"confirmed","text":"F. Vieira"})
+            (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
+            export_map(root,out)
+            first=out.read_bytes()
+            self.assertEqual(json.loads(gzip.decompress(first))["players"][pid]["spellings"][-1]["status"],"review")
+            player["name"]="https://private.invalid/87"
+            (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
+            with self.assertRaises(ValueError):export_map(root,out)
+            self.assertEqual(first,out.read_bytes())

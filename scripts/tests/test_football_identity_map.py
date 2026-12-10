@@ -176,6 +176,17 @@ class RegistryMap(unittest.TestCase):
 
 
 class Workflow(unittest.TestCase):
+    def test_public_export_is_separately_gated_and_only_stages_the_projection(self):
+        job=yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))["jobs"]["public-export"]
+        self.assertEqual(job["needs"],"map")
+        self.assertIn("FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED == 'true'",job["if"])
+        self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'",job["if"])
+        self.assertEqual(job["concurrency"]["group"],"football-public-identity-export")
+        writer=next(s for s in job["steps"] if "git push" in s.get("run",""))
+        self.assertEqual(writer["working-directory"],"golden")
+        self.assertEqual([line.strip() for line in writer["run"].splitlines() if line.strip().startswith("git add")],
+                         ["git add -- data/identity/map.json.gz"])
+
     def test_private_job_waits_for_consent_and_successful_main_registry_and_only_commits_the_maps(self):
         flow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
         events = flow.get("on", flow.get(True))

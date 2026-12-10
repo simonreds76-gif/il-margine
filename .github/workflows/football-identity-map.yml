@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - scripts/football_identity_map.py
+      - scripts/football_public_export.py
+      - scripts/test_football_public_export.py
       - scripts/football_player_map.py
       - scripts/football_identity_review.py
       - scripts/football_identity_notice.py
@@ -74,6 +76,7 @@ jobs:
           (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop test_prop_coverage test_shots_research test_prop_repeated)
           (cd scripts && python -E -s -B -m unittest discover -s fable_checks)
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
+          (cd scripts && python -m unittest test_football_public_export)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
           python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
@@ -178,3 +181,61 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --quiet -m "Update football identity maps"
           git push --quiet origin HEAD:main
+
+  public-export:
+    needs: map
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true' &&
+      vars.FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED == 'true'
+    permissions:
+      contents: write
+    concurrency:
+      group: football-public-identity-export
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          path: tools
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          ref: main
+          path: snapshot
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /registry/state.json
+            /identity/players.json
+            /identity/clubs.json
+            /identity/leagues.json
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: golden
+          sparse-checkout: data/identity
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Prepare the public projection
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python tools/scripts/football_public_export.py --archive snapshot --output golden/data/identity/map.json.gz --guard-origin
+      - name: Save the public map
+        working-directory: golden
+        run: |
+          git add -- data/identity/map.json.gz
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Refresh public football identities"
+          git pull --quiet --rebase origin golden-with-speed-insights
+          git push --quiet origin HEAD:golden-with-speed-insights
