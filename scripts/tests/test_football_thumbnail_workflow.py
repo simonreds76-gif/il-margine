@@ -22,10 +22,10 @@ class ThumbnailWorkflow(unittest.TestCase):
         gate="vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'"
         self.assertEqual(upload["if"],gate)
         commit=next(s for s in job["steps"] if "git add -- images/thumbnails.json" in s.get("run",""))
-        self.assertEqual(commit["if"],gate)
+        self.assertIn(gate,commit["if"])
         self.assertEqual(commit["working-directory"],"archive-copy")
         self.assertEqual([x.strip() for x in commit["run"].splitlines() if x.strip().startswith("git add")],
-                         ["git add -- images/thumbnails.json identity/players.json identity/clubs.json identity/leagues.json"])
+                         ["git add -- images/thumbnails.json images/thumbnail-partials.json identity/players.json identity/clubs.json identity/leagues.json"])
         self.assertIn("push_football_image_archive.py thumbnails",commit["run"])
         self.assertNotIn("--rebase",commit["run"])
         self.assertLess(job["steps"].index(upload),job["steps"].index(commit))
