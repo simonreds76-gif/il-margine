@@ -1,8 +1,11 @@
 """Morning StatsHub capture for our own prop models (replaces the old player fouls and bookings searches).
 
 Each morning, for the top 5 leagues' matches in the next 3 days:
-- opening prices: the first time a match's player props are listed, every row for shots, shots on target, fouls,
-  fouls won and tackles (overs), each with the best price and the bookmaker offering it. Saved once per match;
+- opening prices (off by default, 10 Dec 2026): the first time a match's player props are listed, every row for
+  shots, shots on target, fouls, fouls won and tackles. StatsHub's connector allows only 200 different players,
+  teams, matches and referees named a day, and one match's screens name about 40 players, so this stopped the
+  10 Dec run. Opening prices for every match and bookmaker now come from the logged-in website snapshot
+  ("StatsHub props odds snapshot") instead;
 - the bookmakers' total cards line for every match (one read covers them all);
 - the referee, once StatsHub names him, for matches inside the next 48 hours (one read per match, once).
 
@@ -59,7 +62,9 @@ class Reader:
         try:
             return self.api.read(name, args)
         except Exception as error:   # refused, limited or broken: stop, keep what is saved
-            raise Stop(f"StatsHub refused ({getattr(error, 'status_code', None) or type(error).__name__})") from None
+            reason = f"StatsHub refused ({getattr(error, 'status_code', None) or type(error).__name__})"
+            detail = str(getattr(error, "detail", "") or "").strip()
+            raise Stop(reason + (f": {detail[:160]}" if detail else "")) from None
 
 
 def stamp(moment):
@@ -99,7 +104,7 @@ def prop_rows(reader, match_id):
     return rows
 
 
-def capture(api, state, now):
+def capture(api, state, now, openers=False):
     """(files to write, new state, receipt). files: relative path -> JSON value."""
     state = dict(state or {})
     today = now.astimezone(UK).date().isoformat()
@@ -126,7 +131,7 @@ def capture(api, state, now):
                 if ref.get("id"):
                     referees[f["id"]] = dict(ref, match=f, seenAt=stamp(now))
                     receipt["referees"] += 1
-        for f in matches:
+        for f in (matches if openers else []):
             if f["id"] in opened:
                 continue
             rows = prop_rows(reader, f["id"])
