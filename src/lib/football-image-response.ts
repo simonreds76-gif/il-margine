@@ -98,7 +98,7 @@ export async function fetchRaster(
 }
 
 type Services = {
-  meta: (q: ImageQuery) => ImageMeta | null;
+  meta: (q: ImageQuery) => ImageMeta | null | undefined;
   native: (id: string) => Promise<number | null | undefined>;
   source: (q: ImageQuery, native: number, version: string) => Promise<Source>;
   saved: (q: ImageQuery, version: string) => Promise<Uint8Array>;
@@ -138,7 +138,8 @@ export async function imageResponse(
 ): Promise<Response> {
   try {
     const meta = svc.meta(q);
-    if (!meta) return notFound();
+    if (meta === undefined) return placeholder(q, 0);
+    if (meta === null) return notFound();
     const native = await svc.native(q.id);
     if (native === undefined) return notFound();
     if (meta.blocked || native === null) return placeholder(q, 0, meta.label);

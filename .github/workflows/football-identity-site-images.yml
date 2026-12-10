@@ -33,20 +33,24 @@ jobs:
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /*.json
+            /next.config.ts
             src
             scripts/tests
             db/migrations
             public/images
+            public/tennis-matchup/portraits.json
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-map.test.cjs
+      - run: node --test scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-map.test.cjs scripts/tests/identity-export-off.test.cjs
       - name: Test shared retry state against disposable PostgreSQL
         env:
           PGHOST: localhost
           PGUSER: postgres
         run: |
           psql -v ON_ERROR_STOP=1 -c 'create role anon' -c 'create role authenticated' -c 'create role service_role'
-          psql -v ON_ERROR_STOP=1 -f db/migrations/20261210_football_image_retry.sql -f scripts/tests/football-image-retry.sql
+          psql -v ON_ERROR_STOP=1 -f db/migrations/20261210_football_image_retry.sql -f scripts/tests/football-image-schema.sql -f scripts/tests/football-image-retry.sql

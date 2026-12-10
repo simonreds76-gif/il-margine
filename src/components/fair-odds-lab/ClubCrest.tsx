@@ -17,7 +17,7 @@ export function ClubCrest({ src: image, name, size, eager = false, className }: 
   const [failed, setFailed] = useState<string | null>(null);
   const box = { "--crest": size + "px" } as CSSProperties;
   const classes = (base: string) => className ? base + " " + className : base;
-  if (!src || failed === src)
+  if (!src || src === "/images/placeholder-shield.svg" || failed === src)
     return <span className={classes(styles.monogram)} style={box} data-crest="monogram" data-initials={clubInitials(name)} aria-hidden="true" />;
   // Thumbnails come in two widths; the browser takes the smaller one unless the screen needs the larger.
   const small = src.startsWith("/team-logos/thumbs-v1/") && src.endsWith(".webp") && !src.endsWith("-64.webp") ? src.replace(/\.webp$/, "-64.webp") : null;

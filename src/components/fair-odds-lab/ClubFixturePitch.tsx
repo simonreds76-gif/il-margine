@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getClubFixtureResearch, lastConfirmedClubXI } from "@/lib/fixture-research";
-import { resolveTeamLogoPath } from "@/lib/team-logos";
+import { labCrest } from "@/lib/lab-crest";
 import { PitchKey, TacticalPitch } from "./TacticalPitch";
 import { PenaltyPanel } from "./PenaltyPanel";
 import { labBoardUrl } from "@/lib/lab-board-artifact";
@@ -14,7 +14,7 @@ export default async function ClubFixturePitch({clubSlug}: {clubSlug: string}) {
     const date = new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"Europe/London"});
     return <div>
       <p>Last confirmed XI · <time dateTime={previous.date}>{date.format(new Date(previous.date))}</time> · v {previous.opponent} · {previous.competition}</p>
-      <TacticalPitch compact side={previous.side} team={{...previous.team,crest:resolveTeamLogoPath(previous.team.name,"all")}}
+      <TacticalPitch compact side={previous.side} team={{...previous.team,crest:labCrest(previous.competition,[previous.team.name])}}
         unplacedLabel="Individual positions unavailable for this match. Players are grouped by their listed position."/>
     </div>;
   }

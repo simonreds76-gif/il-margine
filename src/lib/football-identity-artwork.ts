@@ -15,7 +15,8 @@ const leagues: Record<string, [string, string]> = {
   "ligue-1": ["Ligue 1", "France"],
 };
 export function publicImageMeta(q: ImageQuery) {
-  return siteIdentities()?.image(plural[q.kind], q.id) ?? null;
+  // Undefined means no pack has been published. Null means an unknown ID in a published pack.
+  return siteIdentities()?.image(plural[q.kind], q.id);
 }
 type Artwork = {
   kind: ImageKind;
@@ -25,12 +26,11 @@ type Artwork = {
   clubs?: string[];
   date?: string | null;
 };
-// Undefined allows callers to keep the existing site artwork until the approved public pack arrives.
 export function footballArtwork(
   input: Artwork,
   map = siteIdentities(),
 ): string | null | undefined {
-  if (!map) return undefined;
+  if (!map) return imageFor({kind:input.kind, id:"", size:input.size}, null).src;
   const { name, kind, size } = input;
   const scope =
     leagues[(input.league ?? "").trim().toLowerCase().replace(/\s+/g, "-")];
