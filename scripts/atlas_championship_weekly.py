@@ -28,26 +28,11 @@ REGISTRY = ROOT / 'scripts/config/football-atlas-competitions.json'
 CALENDAR_COPY_HOURS = 36
 
 
-def goaloo_calendar(api, url, now, folder=None):
-    """goaloo first; if it refuses (it blocks GitHub's servers, 10 Dec 2026), the calendar copy the PC saves under
-    GOALOO_CALENDAR_DIR/<season>/<file> as {savedAt, url, payload}, if under CALENDAR_COPY_HOURS old."""
-    folder = folder if folder is not None else os.environ.get('GOALOO_CALENDAR_DIR') or None
-    try:
-        return api.get(url)
-    except Exception as error:
-        if not folder:
-            raise
-        season, name = url.rstrip('/').split('/')[-2:]
-        path = Path(folder) / season / name
-        if not path.exists():
-            raise
-        saved = json.loads(path.read_text(encoding='utf-8'))
-        age = now - datetime.fromisoformat(saved['savedAt'].replace('Z', '+00:00')).astimezone(UTC)
-        if age > timedelta(hours=CALENDAR_COPY_HOURS):
-            raise RuntimeError(f'goaloo refused ({error}) and the PC copy of {name} is {age} old') from error
-        print(f'goaloo refused ({error}); using the PC copy of {season}/{name} saved {saved["savedAt"]}')
-        return saved['payload']
-
+def goaloo_calendar(api, url, now, folder=None, football_data='env'):
+    """The shared atlas fetcher: goaloo first; if it refuses (it blocks GitHub's servers, 10 Dec 2026), the calendar
+    copy the PC saves under GOALOO_CALENDAR_DIR/<season>/<file>, brought up to date by football-data.org; without
+    football-data.org the copy must be under CALENDAR_COPY_HOURS old."""
+    return weekly.legacy.calendar_fetcher(primary=api.get, folder=folder, now=now, football_data=football_data)(url)
 
 def dt(value):
     return datetime.fromisoformat(value.replace('Z', '+00:00'))

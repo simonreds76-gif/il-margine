@@ -53,5 +53,24 @@ class Copy(unittest.TestCase):
             C.goaloo_calendar(Refused(), URL, NOW, self.folder)
 
 
+    def test_an_old_copy_works_when_football_data_brings_it_up_to_date(self):
+        self.save(24 * 20)
+        seen = []
+
+        def football_data(code, year):
+            seen.append((code, year))
+            return {"matches": []}
+
+        # The shared fetcher hands the copy to football-data.org first; an empty season is refused, so the old copy
+        # then fails on age, which proves the update was tried for the Championship (ELC, 2026).
+        with self.assertRaisesRegex(RuntimeError, "PC copy"):
+            C.goaloo_calendar(Refused(), URL, NOW, self.folder, football_data=football_data)
+        self.assertEqual(seen, [("ELC", 2026)])
+
+    def test_the_championship_uses_the_shared_atlas_fetcher(self):
+        source = (ROOT / "atlas_championship_weekly.py").read_text(encoding="utf-8")
+        self.assertIn("weekly.legacy.calendar_fetcher(", source)
+
+
 if __name__ == "__main__":
     unittest.main()
