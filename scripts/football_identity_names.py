@@ -101,7 +101,7 @@ class ClubNames:
                 memberships.add(scope)
             club_scopes[cid] = set() if row.get("national") else memberships
             for name in [row.get("name"), row.get("short_name")] + [s["text"] for s in row.get("spellings", [])
-                    if s.get("status") in {"confirmed", "probable"} and s.get("managed_by") != "pitchapi"]:
+                    if s.get("status") in {"confirmed", "probable"} and s.get("managed_by") not in {"pitchapi", "bet365"}]:
                 if valid_text(name):
                     for key in club_keys(name):
                         self.index[None, key].add(cid)

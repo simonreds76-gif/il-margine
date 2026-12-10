@@ -171,3 +171,43 @@ class Bet365Names(unittest.TestCase):
         self.assertIn("identity/bet365-scorer-evidence.json.gz",step["run"])
         self.assertNotIn("git add -- prices",step["run"])
         self.assertIn("test_football_bet365_names.py",str(flow["jobs"]["test"]))
+
+    def test_hsv_typo_is_only_a_review_suggestion_for_the_club_on_the_fixture_date(self):
+        clubs = self.read("clubs")
+        clubs["C1"]["name"] = "Hamburger SV"
+        self.put(self.archive/"identity/clubs.json", clubs)
+        self.put(self.archive/"registry/players.json", {"101":{"name":"Fábio Vieira"},
+                                                       "102":{"name":"Fabio Viera"}})
+        self.fixture["home"] = "Hamburger SV"
+        self.fixture["players"] = [{"name":"Fabio Viera","team":"home"}]
+        self.save([self.fixture])
+        self.build()
+        [item] = self.open_players()
+        self.assertEqual(item["reason"], "no-dated-match")
+        self.assertEqual(item["candidates"], [])
+        self.assertEqual(item["suggestions"][0], "IMP-000001")
+        self.assertEqual(self.aliases(), [])
+
+    def test_missing_fixture_teams_hold_names_without_interrupting_other_fixtures(self):
+        incomplete = dict(self.fixture, fixture_id="missing", home="", away="")
+        self.save([incomplete, self.fixture])
+        report = self.build()
+        self.assertEqual(report["bet365_fixtures"], 2)
+        self.assertEqual(report["review_by_kind"]["bet365-club"], 2)
+        self.assertEqual(report["bet365_player_spellings"], 1)
+        self.assertEqual(len([r for r in self.open_players() if r["fixture"] == "missing"]), 2)
+
+    def test_two_spellings_for_different_people_on_different_dates_at_same_club_are_held(self):
+        import football_bet365_names as importer
+        _, games = importer.observe(self.archive, "2026-12-10")
+        later = dict(games["abc"], kickoff="2027-01-12T16:00:00Z")
+        people = {key:{"name":"Alex Jones","ids":{"feed":feed},"status":"confirmed","spellings":[],
+                       "clubs":[{"club":"C1","from":start,"to":end,"status":"confirmed"}]}
+                  for key, feed, start, end in [("P1",1,"2026-12-01","2026-12-31"),("P2",2,"2027-01-01",None)]}
+        review = {}
+        importer.add_spellings(self.gold, dict(games,later=later), people, self.read("clubs"), self.read("leagues"),
+                               {}, review, "2027-01-12")
+        self.assertFalse(any(row["spellings"] for row in people.values()))
+        held = [r for r in review.values() if r["kind"] == "bet365-player" and r["text"] == "Alex Jones"]
+        self.assertEqual(len(held), 2)
+        self.assertTrue(all(r["candidates"] == ["P1","P2"] for r in held))
