@@ -55,6 +55,9 @@ def exported(maps,kind,key,item):
         raise ValueError("Invalid image version")
     row={"name":label(item.get("name")),"status":status(item.get("status")),
          "image":{"blocked":blocked,"saved":saved,"version":version if saved else None}}
+    native = item.get("ids", {}).get("feed")
+    if not blocked and type(native) is int and native > 0 and item.get("status") == "confirmed" and not item.get("merged_into"):
+        row["image"]["on_demand"] = True
     if item.get("merged_into"):
         row["merged_into"]=reference(kind,item["merged_into"])
     ids={}
