@@ -108,18 +108,37 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
     matches = []
     owners = defaultdict(set)
 
-    def hold(kind, ref, side, text, game, choices, reason, suggestions=()):
-        key = review_key(kind, ref, side, text)
+    touched = set()
+
+    def hold(kind, ref, side, text, game, choices, reason, suggestions=(), club=None, scope=""):
+        # A name or club spelling that recurs every week is one decision, so it is one item listing
+        # its fixtures. Only fixture-level problems (no side, conflicting sides, no team) stay per fixture.
+        if kind == "bet365-player" and club:
+            key = review_key(kind, "club", club, folded(text))
+        elif kind == "bet365-player" and reason == "unresolved-club" and game[side]:
+            key = review_key(kind, "club-text", scope, folded(game[side]), folded(text))
+        elif kind == "bet365-club" and text:
+            key = review_key(kind, "club-text", scope, folded(text))
+        else:
+            key = review_key(kind, ref, side, text)
         open_keys.add(key)
         item = review.setdefault(key, {"status": "review"})
         if item.get("resolution") == "source-corrected":
             item.pop("resolution", None)
             item.pop("resolved_at", None)
             item["status"] = "review"
-        item.update(kind=kind, source=SOURCE, managed_by=SOURCE, fixture=ref, side=side, text=text,
-                    kickoff=game["kickoff"], home=game["home"], away=game["away"],
-                    competition=game["competition"], candidates=sorted(choices), reason=reason,
-                    suggestions=list(suggestions))
+        if key not in touched:
+            touched.add(key)
+            item.update(fixtures=[], candidates=[], suggestions=[], reason=reason, kickoff="")
+        item["fixtures"] = sorted(set(item["fixtures"]) | {ref})
+        item["candidates"] = sorted(set(item["candidates"]) | set(choices))
+        item["suggestions"] = (item["suggestions"] + [k for k in suggestions if k not in item["suggestions"]])[:3]
+        if reason == "player-ambiguous":
+            item["reason"] = reason
+        if (game["kickoff"], ref) >= (item["kickoff"], item.get("fixture", "")):
+            item.update(fixture=ref, side=side, text=text, kickoff=game["kickoff"], home=game["home"],
+                        away=game["away"], competition=game["competition"])
+        item.update(kind=kind, source=SOURCE, managed_by=SOURCE)
 
     for ref, game in sorted(fixtures.items()):
         scope = COMPETITIONS.get(game["competition"], "")
@@ -132,7 +151,8 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
             if not same_club and len(choices) == 1:
                 club_names.add(next(iter(choices)), game[side], game["first_seen"], game["last_seen"])
             else:
-                hold("bet365-club", ref, side, game[side], game, choices, "club-ambiguous" if choices else "club-unmatched")
+                hold("bet365-club", ref, side, game[side], game, choices, "club-ambiguous" if choices else "club-unmatched",
+                     scope=scope)
         for text, reports in game["players"].items():
             known = set(reports) & {"home", "away"}
             for side, (first, last) in reports.items():
@@ -142,6 +162,7 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
                     continue
                 choices = set()
                 suggestions = []
+                club = None
                 if len(known) > 1:
                     reason = "conflicting-sides"
                 elif side == "unknown":
@@ -163,14 +184,14 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
                             for key in sorted(players.dated(club, game["kickoff"][:10], {near})):
                                 if key not in suggestions:
                                     suggestions.append(key)
-                hold("bet365-player", ref, side, text, game, choices, reason, suggestions[:3])
+                hold("bet365-player", ref, side, text, game, choices, reason, suggestions[:3], club, scope)
 
     for ref, side, text, club, player, first, last in matches:
         choices = owners[club, folded(text)]
         if len(choices) == 1:
             player_names.add(player, text, first, last, club)
         else:
-            hold("bet365-player", ref, side, text, fixtures[ref], choices, "player-ambiguous")
+            hold("bet365-player", ref, side, text, fixtures[ref], choices, "player-ambiguous", club=club)
     club_names.finish()
     player_names.finish()
     for key, item in review.items():

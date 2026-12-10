@@ -462,7 +462,9 @@ Records:
    `prices/oddsdirect-bet365/state/scorers.json` in the private checkout. The writer retains the fixture,
    dated club and player spellings in `identity/bet365-scorer-evidence.json.gz` when the snapshot rotates.
    Each probable player spelling needs an explicit team side and a unique folded name at that club on the
-   fixture date. Private review records carry the reason, fixture, kickoff and candidates. Similar names at
+   fixture date. Private review records carry the reason, the latest fixture and kickoff, every fixture
+   seen and the candidates. A name or club spelling that recurs each week is one record per club (or per
+   unknown club spelling); only a missing or conflicting side stays per fixture. Similar names at
    the dated club can be suggested for review. The player writer variable controls the private write.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,

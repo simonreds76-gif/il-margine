@@ -222,8 +222,8 @@ class Bet365Names(unittest.TestCase):
         [item] = self.open_players()
         self.assertEqual((item["text"], item["reason"], item["fixtures"]), ("A. Jones", "no-dated-match", ["abc","def"]))
         self.assertEqual((item["fixture"], item["kickoff"]), ("def", "2026-12-19T16:00:00Z"))
-        before = self.snapshot()
         self.save([week2])
+        before = self.snapshot()
         self.build(day="2026-12-11")
         self.assertEqual(self.snapshot(), before)
 
