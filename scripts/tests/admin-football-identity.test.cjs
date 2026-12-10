@@ -89,3 +89,20 @@ test("football decorations preserve positional correspondence and render only su
   const confirmed = adminFootballIdentity({ ...fixture, player: "Bukayo Saka" }, pack);
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(Badge, { identity: confirmed })), /Review/);
 });
+
+test("the Models overview renders badges beside players when its Skyline board has fixtures", async (t) => {
+  const original = Module._load;
+  t.mock.method(Module, "_load", function (id, parent, isMain) {
+    if (id === "@/lib/goalscorer-monitor-snapshot") return {
+      readSkylineMonitorReport: async () => ({
+        stats: {}, ledger: [],
+        board: [{ key: "fixture-player", player: "Bukayo Saka", match: "Arsenal vs Chelsea", kickoff: "2026-12-10T19:30:00Z" }],
+      }),
+    };
+    if (id === "./ModelProfitChart") return { default: () => null };
+    return original.call(this, id, parent, isMain);
+  });
+  const Overview = require("../../src/components/model-monitor/SkylineModelCards.tsx").default;
+  const html = renderToStaticMarkup(await Overview());
+  assert.match(html, /placeholder-shield\.svg.*Review.*Bukayo Saka/s);
+});
