@@ -22,5 +22,13 @@ class Workflow(unittest.TestCase):
         self.assertEqual(steps[update]["env"]["GOALOO_CALENDAR_DIR"], "${{ runner.temp }}/goaloo-calendars")
 
 
+    def test_the_championship_job_gets_the_copies_too(self):
+        jobs = yaml.safe_load(FLOW.read_text())["jobs"]
+        steps = [s for job in jobs.values() for s in job.get("steps", [])]
+        step = next(s for s in steps if s.get("name") == "Refresh separate Championship database checkpoint")
+        self.assertEqual(step["env"]["GOALOO_CALENDAR_DIR"], "${{ runner.temp }}/goaloo-calendars")
+        self.assertIn("Open the PC's goaloo calendar copies (Championship)", [s.get("name") for s in steps])
+
+
 if __name__ == "__main__":
     unittest.main()
