@@ -33,7 +33,8 @@ class PitchMap(unittest.TestCase):
         self.review = {}
         self.sheets = {"10":["2026-06-01",{"home":[10,[[101,"Álex Jones","FW"]]],
                                              "away":[20,[[102,"Sam West","MF"]]]}]}
-        self.game = {"date":"2026-06-01", "time_utc":"2026-06-01T12:00:00Z", "home":{"id":"t_h","name":"North"}, "away":{"id":"t_a","name":"South"},
+        self.extra_games = {}
+        self.game = {"id":"m", "date":"2026-06-01", "time_utc":"2026-06-01T12:00:00Z", "home":{"id":"t_h","name":"North"}, "away":{"id":"t_a","name":"South"},
                      "lineups":{"home":{"confirmed":True,"starters":[{"id":"p_a","name":"Alex Jones"}],"subs":[]},
                                "away":{"confirmed":True,"starters":[{"id":"p_b","name":"Sam West"}],"subs":[]}},
                      "players":[]}
@@ -42,7 +43,7 @@ class PitchMap(unittest.TestCase):
         (self.base / "crosswalk.json").write_text(json.dumps(self.cross))
         folder = self.base / "epl"
         folder.mkdir(exist_ok=True)
-        (folder / "2026-06.json.gz").write_bytes(gzip.compress(json.dumps({"matches":{"m":self.game}}).encode()))
+        (folder / "2026-06.json.gz").write_bytes(gzip.compress(json.dumps({"matches":{"m":self.game, **self.extra_games}}).encode()))
 
     def run_map(self, as_of="2026-06-02"):
         self.write()
@@ -56,6 +57,67 @@ class PitchMap(unittest.TestCase):
                              "sheet": sheet, "kit": kit,
                              "error": self.review.get("bad-sheet/" + ref, {}).get("active_failure")})
         return pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, fixtures, as_of)
+
+    def second_club_fixture(self):
+        game = copy.deepcopy(self.game)
+        game.update(id="second", date="2026-06-02", time_utc="2026-06-02T12:00:00Z")
+        self.extra_games["second"] = game
+        self.sheets["20"] = ("2026-06-02", self.sheets["10"][1])
+        return game
+
+    def test_two_confirmed_ordered_fixtures_promote_both_clubs(self):
+        self.run_map()
+        self.assertEqual(self.clubs["C1"]["links"]["pitchapi"]["status"], "probable")
+        self.second_club_fixture()
+        report = self.run_map()
+        self.assertEqual(report["pitchapi_clubs_confirmed_by_fixture"], 2)
+        for key in ("C1", "C2"):
+            link = self.clubs[key]["links"]["pitchapi"]
+            self.assertEqual(link["status"], "confirmed")
+            self.assertEqual(link["rule"], "verified-club-fixtures")
+            self.assertEqual(link["fixtures"], ["10", "20"])
+            self.assertTrue(any(s["status"] == "confirmed" for s in self.clubs[key]["spellings"]
+                                if s["source"] == "pitchapi"))
+        snapshot = copy.deepcopy((self.clubs, self.review))
+        self.run_map()
+        self.assertEqual((self.clubs, self.review), snapshot)
+
+    def test_club_fixture_requires_exact_kickoff_two_sheets_and_distinct_matches(self):
+        second = self.second_club_fixture()
+        original = copy.deepcopy(second)
+        for change in ("kickoff", "source-sheet", "held", "sides", "repeat", "duplicate-kickoff"):
+            with self.subTest(change=change):
+                second.clear()
+                second.update(copy.deepcopy(original))
+                self.review.pop("bad-sheet/20", None)
+                self.extra_games.pop("copy", None)
+                if change == "kickoff":
+                    second["time_utc"] = "2026-06-02T12:01:00Z"
+                elif change == "source-sheet":
+                    second["lineups"]["away"]["confirmed"] = False
+                elif change == "held":
+                    self.review["bad-sheet/20"] = {"active_failure": True, "kind": "bad-sheet"}
+                elif change == "sides":
+                    second["home"], second["away"] = second["away"], second["home"]
+                elif change == "repeat":
+                    second["id"] = self.game["id"]
+                else:
+                    self.extra_games["copy"] = dict(second, id="duplicate")
+                self.run_map()
+                self.assertEqual(self.clubs["C1"]["links"]["pitchapi"]["status"], "probable")
+                self.assertEqual(self.clubs["C2"]["links"]["pitchapi"]["status"], "probable")
+
+    def test_unverified_club_name_and_manual_link_do_not_get_promoted(self):
+        self.second_club_fixture()
+        self.cross["epl"]["teams"]["t_h"] = "Unverified alias"
+        self.clubs["C2"]["ids"]["pitchapi"] = "t_a"
+        manual = {"status": "probable", "automatic": False, "rule": "admin"}
+        self.clubs["C2"]["links"] = {"pitchapi": manual}
+        self.run_map()
+        self.assertEqual(self.clubs["C1"]["links"]["pitchapi"]["status"], "confirmed")
+        self.assertEqual(self.clubs["C2"]["links"]["pitchapi"], manual)
+        alias, = [s for s in self.clubs["C1"]["spellings"] if s["text"] == "Unverified alias"]
+        self.assertEqual(alias["status"], "probable")
 
     def test_only_empty_candidates_without_a_covered_lineup_leave_open_review(self):
         names = self.cross["epl"]["players"]

@@ -61,6 +61,8 @@ def observations(root, crosswalk, as_of):
     teams, players = defaultdict(set), defaultdict(set)
     lineup_ids = set()
     fixture_ids = defaultdict(set)
+    fixture_keys = defaultdict(set)
+    confirmed_club_sheets = set()
     for scope, data in crosswalk.items():
         for tid, name in data["teams"].items():
             teams[tid].add((scope, name, "", "logs"))
@@ -74,7 +76,18 @@ def observations(root, crosswalk, as_of):
                 teams[tid].add((scope, team["name"], seen, "pitchapi"))
         kickoff = utc(game.get("time_utc"))
         fixture_key = (kickoff, sides["home"], sides["away"])
-        fixture_ids[fixture_key].add(game.get("match_id") or game.get("id"))
+        fixture_id = game.get("match_id") or game.get("id")
+        fixture_ids[fixture_key].add(fixture_id)
+        if fixture_id:
+            fixture_keys[fixture_id].add(fixture_key)
+        if fixture_id and kickoff and day <= as_of and sides["home"] and sides["away"] and all(
+            (sheet := lineups.get(side) or {}).get("confirmed") is True
+            and sheet.get("starters")
+            and sheet.get("team_id", sides[side]) == sides[side]
+            and valid_text(game[side].get("name"))
+            for side in ("home", "away")
+        ):
+            confirmed_club_sheets.add((fixture_id, fixture_key, game["home"]["name"], game["away"]["name"]))
         for side, tid in sides.items():
             sheet = lineups.get(side) or {}
             listed = (sheet.get("starters") or []) + (sheet.get("subs") or [])
@@ -97,7 +110,32 @@ def observations(root, crosswalk, as_of):
                     and float((row.get("s") or {}).get("minutes_played") or 0) > 0):
                 players[row["id"]].add((row["team"], sides["home"], sides["away"], day, seen,
                                         row["name"], row.get("date_of_birth") or "", False, kickoff, None, None, False))
-    return teams, players, lineup_ids, {k for k, ids in fixture_ids.items() if len(ids) > 1}
+    duplicates = {key for key, ids in fixture_ids.items() if len(ids) > 1}
+    confirmed_club_sheets = {
+        (key, home, away) for ref, key, home, away in confirmed_club_sheets
+        if key not in duplicates and len(fixture_keys[ref]) == 1
+    }
+    return teams, players, lineup_ids, duplicates, confirmed_club_sheets
+
+
+def club_fixture_proofs(confirmed_sheets, catalog, teams):
+    """Check the entire ordered club pair at the exact kickoff."""
+    fixtures = defaultdict(set)
+    names = defaultdict(set)
+    for (kickoff, home, away), home_name, away_name in confirmed_sheets:
+        if home == away or home not in teams or away not in teams:
+            continue
+        home_club, away_club = teams[home][0], teams[away][0]
+        if home_club == away_club:
+            continue
+        fixture = catalog.get((kickoff, home_club, away_club), {})
+        sheet = fixture.get("sheet") or {}
+        if not fixture.get("id") or fixture.get("error") or not (sheet.get(home_club) and sheet.get(away_club)):
+            continue
+        for team, name in ((home, home_name), (away, away_name)):
+            fixtures[team].add(fixture["id"])
+            names[team].add(name)
+    return {team: (sorted(refs), names[team]) for team, refs in fixtures.items() if len(refs) >= 2}
 
 
 class Links:
@@ -226,7 +264,7 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
             by_log[old].update(item["claimants"])
     blocked_logs = {old for old, claimants in by_log.items() if len(claimants) > 1}
     clean = {pid: old for pid, old in clean.items() if old not in blocked_logs}
-    team_rows, appearances, lineup_ids, duplicate_games = observations(root, crosswalk, as_of)
+    team_rows, appearances, lineup_ids, duplicate_games, club_sheets = observations(root, crosswalk, as_of)
     active = set()
 
     def hold(kind, value, **fields):
@@ -263,10 +301,22 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
             proposals[tid] = candidates, "probable", "club-key-country-league"
     teams = select_links(proposals, club_links, "pitchapi",
                          lambda tid, c: hold("pitchapi-club", tid, candidates=sorted(c)), blocked)
+    catalog = fixture_index(native_fixtures)
+    club_proofs = club_fixture_proofs(club_sheets, catalog, teams)
+    confirmed_clubs = 0
     for tid, (cid, status) in teams.items():
-        for scope, name, seen, src in team_rows[tid]:
+        link = clubs[cid]["links"]["pitchapi"]
+        proof = club_proofs.get(tid)
+        verified_names = set()
+        if proof and link.get("automatic") and link.get("managed_by") == "pitchapi":
+            fixtures, verified_names = proof
+            link.update(status="confirmed", rule="verified-club-fixtures", fixtures=fixtures)
+            confirmed_clubs += 1
+        for _, name, seen, src in sorted(team_rows[tid]):
             if valid_text(name):
-                club_links.spelling(cid, src, name, seen or as_of, status, "club-key-country-league",
+                confirmed = src == "pitchapi" and name in verified_names
+                club_links.spelling(cid, src, name, seen or as_of, "confirmed" if confirmed else status,
+                                    "verified-club-fixtures" if confirmed else "club-key-country-league",
                                     undated=not seen)
     for cid, pairs in club_names.spellings.items():
         for name, src in pairs:
@@ -299,7 +349,6 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
     player_alias = read_optional(root/"data/goalscorer/fotmob-player-aliases.json").get("fotmob_aliases", {})
     player_alias = {a:n for a,n in player_alias.items() if valid_text(a) and valid_text(n)}
     team_ids = {tid: cid for tid, (cid, _) in teams.items()}
-    catalog = fixture_index(native_fixtures)
     proofs, reasons = {}, {}
     proposals = {}
     # Upcoming snapshots rotate. A missing observation alone does not revoke an established ID.
@@ -417,5 +466,6 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
         if key not in active:
             item.update(status="resolved", resolution="source-corrected", resolved_at=as_of)
     return {"pitchapi_players_linked": len(selected), "pitchapi_clubs_linked": len(teams),
+            "pitchapi_clubs_confirmed_by_fixture": confirmed_clubs,
             "crosswalk_players": len(by_pitch), "crosswalk_players_linked": len(by_pitch.keys() & selected.keys()),
             "review_by_kind": open_by_kind(review)}
