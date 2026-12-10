@@ -156,3 +156,141 @@ class PitchMap(unittest.TestCase):
         build=next(s for s in steps if "--pitchapi-root" in s.get("run",""))
         self.assertIn("FOOTBALL_IDENTITY_PLAYERS_ENABLED",build["if"])
         self.assertIn("test_football_pitchapi_map.py",str(flow["jobs"]["test"]))
+
+    def test_dob_conflict_and_explicit_crosswalk_conflict_hold_links(self):
+        self.people["P1"]["date_of_birth"] = "1991-01-01"
+        self.game["lineups"]["home"]["starters"][0]["date_of_birth"] = "2001-01-01"
+        self.cross["epl"]["conflicts"] = [{"pitch_id":"p_a","old_ids":{"91":1,"92":2}}]
+        self.run_map()
+        self.assertNotIn("pitchapi", self.people["P1"]["ids"])
+        self.assertEqual(self.review["pitchapi-log-bridge/p_a"]["candidates"], ["91","92"])
+
+    def test_ambiguous_imported_spelling_is_reviewed_and_an_unclassified_review_is_counted(self):
+        self.review["existing"] = {"kind":"other"}
+        self.clubs["C4"] = dict(self.clubs["C1"], id="C4", ids={"feed":40})
+        path = self.gold/"src/data/club-badges.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"leagues":{"epl":{"teams":{"North":{"aliases":["North Town"]}}}}}))
+        report = self.run_map()
+        self.assertEqual(report["review_by_kind"]["other"], 1)
+        held = [r for r in self.review.values() if r.get("kind") == "club-spelling" and r.get("text") == "North Town"]
+        self.assertEqual(held[0]["candidates"], ["C1","C4"])
+        self.assertFalse(any(s["text"] == "North Town" for r in self.clubs.values() for s in r["spellings"]))
+
+    def test_existing_clashing_log_link_is_held_even_if_it_predates_this_writer(self):
+        self.people["P1"]["ids"]["logs"] = "91"
+        self.people["P1"]["links"] = {"logs":{"status":"confirmed","automatic":False,"rule":"admin"}}
+        self.cross["ligue-1"] = {"players":{"p_b":{"id":"91","name":"Sam West"}}, "teams":{}, "conflicts":[]}
+        self.run_map()
+        self.assertEqual(self.people["P1"]["links"]["logs"]["status"], "review")
+        self.assertEqual(self.review["pitchapi-old-log-collision/91"]["status"], "review")
+
+    def test_an_established_link_from_a_rotated_upcoming_sheet_keeps_its_identity_and_dates(self):
+        self.cross["epl"]["players"] = {}
+        self.game["lineups"]["home"]["starters"] = []
+        path = self.base.parent / "pitchapi-upcoming-lineups.json"
+        entry = {"league":"epl","time_utc":"2026-06-03T12:00:00Z","fetched_at":"2026-06-02T10:00:00Z",
+                 "home":{"team_id":"t_h","name":"North","confirmed":True,"starters":[{"id":"p_u","name":"Alex Jones"}]},
+                 "away":{"team_id":"t_a","name":"South","confirmed":False}}
+        path.write_text(json.dumps({"fixtures":[entry]}))
+        self.run_map()
+        before = copy.deepcopy(self.people["P1"])
+        path.write_text(json.dumps({"fixtures":[]}))
+        self.run_map()
+        self.assertEqual(self.people["P1"], before)
+        self.game["lineups"]["home"]["starters"] = [{"id":"p_new","name":"Alex Jones"}]
+        self.run_map()
+        self.assertNotIn("pitchapi", self.people["P1"]["ids"])
+        self.assertEqual(self.review["pitchapi-player/p_u"]["status"], "review")
+        self.assertEqual(self.review["pitchapi-player/p_new"]["status"], "review")
+        self.run_map()
+        self.assertNotIn("pitchapi", self.people["P1"]["ids"])
+
+    def test_club_name_regressions_from_december(self):
+        from football_identity_names import ClubNames
+        pairs = [("Bayern Munich","Bayern München"),("1. FC Cologne","1. FC Köln"),
+                 ("Espanyol Barcelona","Espanyol"),("Real Betis Seville","Real Betis"),
+                 ("Stade Rennais FC","Rennes"),("Inter Milano","Inter"),
+                 ("SSC Napoli","Napoli"),("LOSC Lille","Lille"),("AJ Auxerre","Auxerre"),
+                 ("OGC Nice","Nice"),("Málaga CF","Malaga"),("Real Racing Club","Racing Santander"),
+                 ("Deportivo de A Coruna","Deportivo A Coruna"),
+                 ("Bayer 04 Leverkusen","Bayer Leverkusen"),("1. FC Union Berlin","Union Berlin"),
+                 ("1. FSV Mainz 05","Mainz 05"),("FC Schalke 04","Schalke 04"),
+                 ("SV Werder Bremen","Werder Bremen"),("RC Lens","Lens"),("Stade Brestois","Brest"),
+                 ("Hull City","Hull"),("Coventry City","Coventry"),("Racing de Santander","Racing Santander")]
+        clubs = {n:{"ids":{},"name":n} for _,n in pairs}
+        scripts = self.gold/"scripts"
+        scripts.mkdir()
+        # Three representative literal rows from the golden tables augment the shared key.
+        (scripts/"goalscorer-model.py").write_text("TEAM_ALIASES = {'stade brestois':'brest', 'racing de santander':'racing santander', 'stade rennais fc':'rennes'}")
+        names = ClubNames(clubs, {}, self.gold)
+        for alias, target in pairs:
+            with self.subTest(alias=alias):
+                self.assertEqual(names.find(None, alias), {target})
+
+    def test_private_entry_point_dry_run_and_persisted_replay_agree(self):
+        import football_player_map as writer
+        archive = self.gold / "private"
+        def put(path, data):
+            path = archive/path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(data))
+        def snapshot():
+            return {p.relative_to(archive):p.read_bytes() for p in archive.rglob("*") if p.is_file()}
+        put("identity/clubs.json", self.clubs)
+        put("identity/leagues.json", self.leagues)
+        put("registry/players.json", {"101":{"name":"Álex Jones","team_id":10}})
+        put("registry/state.json", {"squads":{"10":"2026-01-01T00:00:00Z"}})
+        put("registry/squads/10.json", [{"id":101,"name":"Álex Jones"}])
+        put("bets/settled-history.json", ["record"])
+        self.write()
+        before = snapshot()
+        def build(dry):
+            return writer.build(archive, "2026-06-02", dry, self.gold)
+        totals = build(True)
+        self.assertEqual(snapshot(), before)
+        self.assertEqual(build(False), totals)
+        self.assertEqual(totals["review_items"], sum(totals["review_by_kind"].values()))
+        persisted = snapshot()
+        self.assertEqual(persisted[Path("bets/settled-history.json")], before[Path("bets/settled-history.json")])
+        result = json.loads(persisted[Path("identity/players.json")])
+        self.assertEqual(result["IMP-000001"]["ids"]["logs"], "91")
+        self.assertEqual(build(False)["new_players"], 0)
+        self.assertEqual(snapshot(), persisted)
+
+    def test_registry_league_lists_supply_club_scope_when_the_last_listing_was_a_cup(self):
+        import football_player_map as writer
+        archive = self.gold / "private"
+        def put(path, value):
+            dest = archive/path
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_text(json.dumps(value))
+        self.clubs["C1"]["current_league"] = "L3"
+        self.leagues["L3"] = {"name":"FA Cup","country":"england","ids":{"feed":77}}
+        self.leagues["L1"]["ids"] = {"feed":1}
+        self.leagues["L2"]["ids"] = {"feed":2}
+        put("identity/clubs.json", self.clubs)
+        put("identity/leagues.json", self.leagues)
+        put("registry/state.json", {"squads":{"10":"2026-01-01T12:00:00Z"}, "teams":{
+            "1":{"clubs":[{"id":10,"name":"North"},{"id":20,"name":"South"}]},
+            "2":{"clubs":[{"id":30,"name":"North"}]}, "77":{"clubs":[{"id":10,"name":"North"}]}}})
+        put("registry/players.json", {"101":{"name":"Álex Jones","team_id":10}})
+        put("registry/squads/10.json", [{"id":101,"name":"Álex Jones"}])
+        self.write()
+        writer.build(archive, "2026-06-02", pitchapi_root=self.gold)
+        clubs = json.loads((archive/"identity/clubs.json").read_bytes())
+        self.assertEqual(clubs["C1"]["ids"]["pitchapi"], "t_h")
+        self.assertEqual(clubs["C1"]["current_league"], "L3")
+        self.assertNotIn("pitchapi", clubs["C3"]["ids"])
+        people = json.loads((archive/"identity/players.json").read_bytes())
+        self.assertEqual(people["IMP-000001"]["ids"]["pitchapi"], "p_a")
+
+    def test_disputed_log_does_not_become_usable_when_one_claim_disappears_on_later_refresh(self):
+        self.cross["ligue-1"] = {"players":{"p_b":{"id":"91","name":"Sam West"}}, "teams":{}, "conflicts":[]}
+        self.run_map()
+        del self.cross["ligue-1"]
+        self.run_map()
+        for row in self.people.values():
+            self.assertNotIn("logs", row["ids"])
+        item = self.review["pitchapi-old-log-collision/91"]
+        self.assertEqual((item["status"],item["claimants"]), ("review",["p_a","p_b"]))

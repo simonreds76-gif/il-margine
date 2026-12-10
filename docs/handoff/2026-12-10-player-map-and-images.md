@@ -447,6 +447,12 @@ Records:
    has no verified checkpoint yet, a bad sheet prevents publication until repaired. Shared registry, journal
    and storage failures also stop publication.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
+   Replay the combined player writer with
+   `python scripts/football_player_map.py --archive <private-checkout> --pitchapi-root <golden-checkout> --dry-run`.
+   The totals include open reviews by kind and held fixtures. The job reads the registry's per-league club
+   lists so a later cup listing still permits a domestic league match. A shared old log ID stays held for
+   both claimants even if a later crosswalk drops one. Independent dated evidence can still match a
+   PitchAPI player. The existing player-writer variable controls the combined private write.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
    5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,

@@ -5,6 +5,14 @@ on:
     paths:
       - scripts/football_identity_map.py
       - scripts/football_player_map.py
+      - scripts/football_pitchapi_map.py
+      - scripts/football_identity_names.py
+      - scripts/player_name_matching.py
+      - scripts/football_team_names.py
+      - scripts/settlement_utils.py
+      - scripts/hosted_match_consumers.py
+      - scripts/football_feed_consumers.py
+      - scripts/tests/test_football_pitchapi_map.py
       - scripts/football_identity_evidence.py
       - scripts/hosted_match_store.py
       - scripts/tests/test_football_player_map.py
@@ -39,6 +47,7 @@ jobs:
       - run: |
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
+          python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
 
   map:
     needs: test
@@ -60,6 +69,27 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
+      - name: Read the saved PitchAPI sheets and text spelling tables
+        if: vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          path: golden-inputs
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/goalscorer/pitchapi/crosswalk.json
+            /data/goalscorer/pitchapi/*/*.json.gz
+            /data/goalscorer/pitchapi-upcoming-lineups.json
+            /data/goalscorer/fotmob-player-aliases.json
+            /scripts/football_team_names.py
+            /scripts/settlement_utils.py
+            /scripts/goalscorer-model.py
+            /src/lib/penalty-club-aliases.json
+            /src/data/club-badges.json
+            /src/data/european-club-badges.json
+            /src/lib/team-logos.ts
+            /src/lib/football-club-names.ts
       - name: Open the private registry and saved maps
         uses: actions/checkout@v5
         with:
@@ -93,7 +123,7 @@ jobs:
           /identity/review.json
           /identity/club-observations/
           PATHS
-          python ../scripts/football_player_map.py --archive .
+          python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs
           git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
           if [ -f identity/club-replay.json.gz ]; then git add -- identity/club-replay.json.gz; fi
           if [ -d identity/club-observations ]; then git add -- identity/club-observations; fi
