@@ -24,6 +24,7 @@ PROJECT = "prj_OnvAAAzkpLa5N9uZI3Iy2mwEj6IL"
 GOLDEN = "golden-with-speed-insights"
 DATA_PATHS = ["src/data/atlas-fixtures.json", "src/data/covered-leagues-release.json",
               "src/data/football-atlas-release.json", "src/data/manager-atlas-release.json",
+              "src/data/challenger-atlas-release.json", "src/data/tennis-matchup-release.json", "src/data/penalty-news.json",
               "public/football-atlas", "public/manager-atlas", "public/tennis-matchup/data",
               "public/return-atlas", "public/tennis-matchday"]
 
