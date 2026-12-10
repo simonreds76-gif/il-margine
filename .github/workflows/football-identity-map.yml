@@ -130,6 +130,7 @@ jobs:
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
+            /data/corners-ou/fable-history/*.csv
             /data/team-shots/team-shots-odds-history.csv
             /data/football-form/football-1x2-odds-history.csv
             /data/football-form/football-goals-odds-history.csv

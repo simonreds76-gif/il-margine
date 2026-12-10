@@ -65,6 +65,7 @@ def observations(root, crosswalk, as_of):
     fixture_ids = defaultdict(set)
     fixture_keys = defaultdict(set)
     confirmed_club_sheets = set()
+    completed_results = set()
     for scope, data in crosswalk.items():
         for tid, name in data["teams"].items():
             teams[tid].add((scope, name, "", "logs"))
@@ -90,6 +91,9 @@ def observations(root, crosswalk, as_of):
             for side in ("home", "away")
         ):
             confirmed_club_sheets.add((fixture_id, fixture_key, game["home"]["name"], game["away"]["name"]))
+            result = fixture_spellings.completed_result(game, sides)
+            if result is not None:
+                completed_results.add((fixture_id, scope, fixture_key, result))
         for side, tid in sides.items():
             sheet = lineups.get(side) or {}
             listed = (sheet.get("starters") or []) + (sheet.get("subs") or [])
@@ -117,7 +121,9 @@ def observations(root, crosswalk, as_of):
         (key, home, away) for ref, key, home, away in confirmed_club_sheets
         if key not in duplicates and len(fixture_keys[ref]) == 1
     }
-    return teams, players, lineup_ids, duplicates, confirmed_club_sheets
+    completed_results = {(scope, *key, result) for ref, scope, key, result in completed_results
+                         if key not in duplicates and len(fixture_keys[ref]) == 1}
+    return teams, players, lineup_ids, duplicates, confirmed_club_sheets, completed_results
 
 
 def club_fixture_proofs(confirmed_sheets, catalog, teams):
@@ -266,7 +272,7 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
             by_log[old].update(item["claimants"])
     blocked_logs = {old for old, claimants in by_log.items() if len(claimants) > 1}
     clean = {pid: old for pid, old in clean.items() if old not in blocked_logs}
-    team_rows, appearances, lineup_ids, duplicate_games, club_sheets = observations(root, crosswalk, as_of)
+    team_rows, appearances, lineup_ids, duplicate_games, club_sheets, results = observations(root, crosswalk, as_of)
     active = set()
 
     def hold(kind, value, **fields):
@@ -334,9 +340,14 @@ def enrich(root, people, clubs, leagues, review, native_fixtures, as_of, listing
     )
     pitchapi_names = ((cid, name) for tid, (cid, _) in teams.items()
                       for _, name, _, source in team_rows[tid] if source == "pitchapi")
+    linked_results = ((scope, kickoff, teams[home][0], teams[away][0], result)
+                      for scope, kickoff, home, away, result in results if home in teams and away in teams)
+    corners_rows, corners_names = fixture_spellings.corners_rows(
+        root, linked_results, catalog, confirmed_teams, club_names.find,
+    )
     spelling_proofs = fixture_spellings.proofs(
-        fixture_spellings.saved_rows(root), catalog, confirmed_teams, club_names.find,
-        known_names=chain(recorded_names, pitchapi_names),
+        fixture_spellings.saved_rows(root) | corners_rows, catalog, confirmed_teams, club_names.find,
+        known_names=chain(recorded_names, pitchapi_names, corners_names),
     )
     fixture_days = {fixture["id"]: kickoff[:10] for (kickoff, _, _), fixture in catalog.items()
                     if kickoff and fixture.get("id")}
