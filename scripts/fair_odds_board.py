@@ -26,6 +26,9 @@ HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
 # Anytime-scorer odds rarely shorten fast: a price collected after the XI was set stays usable until kickoff, for up to 36 hours.
 PRICE_HOLD=timedelta(hours=36)
 SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
+# No value gap is published against a price above this (same rule as the page, scorer-comparison.ts): in the
+# 10 Dec 2026 test against Paddy Power closing prices the model's gaps at longer odds lost clearly.
+VALUE_MAX_ODDS = 10.0
 
 # Why the new model has no price for a fixture: (the label in the run's totals, what the page says).
 NOT_PRICED = {
@@ -306,6 +309,7 @@ def build_board(root=ROOT, now=None):
                     fresh=bool(capture and timedelta(0)<=now-capture<=PRICE_HOLD and now<kickoff and (not changed or capture>=changed))
                     model_time=instant(model.get('generated_at') or forecast_payload.get('generated_at'))
                     if model_time and model_time>=kickoff: p=None
+                    compared=bool(p and odds and odds<=VALUE_MAX_ODDS and fresh and kickoff>now and not limited)
                     reason = None if p else ('Goalkeepers are not priced by this outfield model.' if e.get('role_group')=='GK' else
                         NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[1] if switched and not model else
                         'Player history could not be matched.' if not model else
@@ -317,8 +321,8 @@ def build_board(root=ROOT, now=None):
                         photoUrl=f"https://images.fotmob.com/image_resources/playerimages/{e['player_id']}.png" if str(e.get('player_id','')).isdigit() else None,
                         modelProbability=p,fairOdds=round(1/p,2) if p else None,bookmakerOdds=odds,
                         priceCapturedAt=quote.get('captured_at') or None,priceFresh=fresh,atgPrices=listed,
-                        gapPp=round(100*(p-1/odds),2) if p and odds and fresh and kickoff>now and not limited else None,
-                        modelEvPct=round(100*(p*odds-1),2) if p and odds and fresh and kickoff>now and not limited else None,
+                        gapPp=round(100*(p-1/odds),2) if compared else None,
+                        modelEvPct=round(100*(p*odds-1),2) if compared else None,
                         expectedMinutes=number(model.get('expected_minutes')),penaltyActive=active,
                         penaltyInheritedFrom=duty.get('inherited_from') if active and duty.get('penalty_transfer') else None,
                         modelVersion=model.get('model_version'),modelGeneratedAt=model_time.isoformat() if model_time else None,
