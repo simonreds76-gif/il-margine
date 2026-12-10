@@ -1,4 +1,12 @@
 import { mountProfitChart } from './profit-chart.mjs';
+import { resolveAtlasPortraitFallback } from '../../lib/tennis-portrait.mjs';
+
+export function atlasPlayerPortrait(player, portraits) {
+  const saved = portraits?.[player.id];
+  if (saved?.url) return saved;
+  const url = resolveAtlasPortraitFallback(player.name);
+  return url ? {url} : null;
+}
 import { atlasResearchHref, readAtlasResearch } from './research-links.mjs';
 import { observations, summarise, leaderboard, recentlyActivePlayers, ODDS_BANDS, resolveOddsRange, oddsRangeLabel } from './returns-core.mjs';
 
@@ -49,7 +57,7 @@ const number=(value,precision=1)=>value===null?'—':`${value>=0?'+':''}${value.
 const tone=value=>value===null?'':value>=0?'positive':'negative';
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const roleName=role=>role==='all'?'All matches':role==='favourite'?'Favourite':'Underdog';
-const portraitFor=player=>portraits[player.id];
+const portraitFor=player=>atlasPlayerPortrait(player,portraits);
 const avatar=player=>`<span class="avatar tone-${player.index%3} ${portraitFor(player)?'has-portrait':''}" aria-hidden="true"><span>${player.initials}</span>${portraitFor(player)?`<img src="${escape(portraitFor(player).url)}" alt="" width="96" height="96" loading="lazy" decoding="async" data-portrait>`:''}</span>`;
 function researchPanel(active){
  if(!research.ids.length)return research.missing?'<p class="research-notice" role="status">The linked player is not in this archive. Search the available records below.</p>':'';

@@ -230,3 +230,16 @@ test('cached artwork can load local files and supported tennis photos only', () 
   const tennis = 'https://a.espncdn.com/i/headshots/tennis/players/full/2622.png';
   assert.equal(sitePhotoSource(tennis), tennis);
 });
+
+test('the Basile homepage pick uses the verified portrait without guessing other Basiles',()=>{
+  const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
+  const pick={id:1446,market:'tennis',category:'other',event:'Sakamoto vs Basile',player:'Basile'};
+  const url='https://images.wimbledon.com/wide_nobg/atpb0vx.png';
+  assert.deepEqual(artwork(pick)[1],{name:'Pierluigi Basile',src:url,kind:'player'});
+  assert.equal(artwork({...pick,event:'Basile vs Rei Sakamoto'})[0].src,url);
+  assert.equal(artwork({...pick,id:1500})[1].src,null);
+  assert.equal(artwork({...pick,event:'Ujvary vs Basile'})[1].src,null);
+  assert.equal(artwork({...pick,event:'Ujvary vs Alessio Basile'})[1].src,null);
+  assert.equal(artwork({...pick,event:'Sakamoto vs Pierluigi Basile'})[1].src,url);
+  assert.equal(pick.event,'Sakamoto vs Basile');
+});

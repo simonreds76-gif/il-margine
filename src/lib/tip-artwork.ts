@@ -61,6 +61,10 @@ export function getTipArtwork(pick: PickIdentity): TipPortrait[] {
         { name: sides[1], src: away, kind: "country" },
       ];
     }
+    // Verified surname shorthand on the published Next Gen Finals tip only.
+    if (pick.id === 1446 && sides.some((name) => ["sakamoto", "reisakamoto"].includes(key(name)))) {
+      return sides.map((name) => tennisPortrait(key(name) === "basile" ? "Pierluigi Basile" : name));
+    }
     const useCurrentAtpShorthand = pick.category === "atp" && (!pick.match_date || pick.match_date >= "2024-01-01");
     return sides.map((name) => tennisPortrait(useCurrentAtpShorthand ? currentAtpPortraitAliases[key(name)] ?? name : name));
   }

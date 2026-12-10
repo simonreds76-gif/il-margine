@@ -2,6 +2,25 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resolveTennisPortrait as portrait } from '../../src/lib/tennis-portrait.mjs';
 import { buildTennisMatchday } from '../../src/lib/tennis-matchday.mjs';
+import { atlasPlayerPortrait } from '../../src/components/return-atlas/atlas-ui.mjs';
+
+test('Basile has one verified portrait across future Matchday fixtures and Challenger Atlas', () => {
+  const url='https://images.wimbledon.com/wide_nobg/atpb0vx.png';
+  const basile={id:'vbt-84337',name:'Pierluigi Basile'};
+  assert.equal(portrait('P. Basile')?.src,url);
+  assert.equal(portrait('Basile P.')?.src,url);
+  assert.equal(portrait('Alessio Basile')?.src,null);
+  assert.equal(portrait('Basile'),null);
+  assert.deepEqual(atlasPlayerPortrait(basile,{}),{url});
+  assert.deepEqual(atlasPlayerPortrait(basile,{'vbt-84337':{url:'/already-verified.png'}}),{url:'/already-verified.png'});
+  assert.equal(atlasPlayerPortrait({id:'other',name:'Alessio Basile'},{}),null);
+  assert.equal(atlasPlayerPortrait({id:'other',name:'Basile'},{}),null);
+  const history={players:[{...basile,portrait:null},{id:'sakamoto',name:'Rei Sakamoto',portrait:null}],matches:[],asOf:'2027-02-01',through:'2027-01-31'};
+  const fixture={captured_at:'2027-02-01T10:00:00Z',kickoff_iso:'2027-02-01T13:00:00Z',league:'Challenger',league_name:'Challenger Example',player1_name:'Pierluigi Basile',player2_name:'Rei Sakamoto'};
+  const f=buildTennisMatchday([fixture],history,new Date('2027-02-01T11:00:00Z')).fixtures[0];
+  assert.equal(f.players[0].portrait,url);
+  assert.equal(history.players[0].portrait,null);
+});
 
 test('initials identify brothers, with punctuation, spacing and accents', () => {
   for (const name of ['S. Tsitsipas','S Tsitsipas','Stefanos Tsitsipas','Tsitsipas S.','Tsitsipas S']) assert.equal(portrait(name)?.name,'Stefanos Tsitsipas');
