@@ -1,0 +1,116 @@
+"""Compare Fable's team matcher with the identity map on saved inputs."""
+
+import argparse
+import csv
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import shots_fable
+from identity_map import IdentityMap
+
+COUNTRIES = {"epl": "England", "serie-a": "Italy", "la-liga": "Spain",
+             "bundesliga": "Germany", "ligue-1": "France"}
+MODES = ("confirmed-only", "live")
+
+
+class Matchers:
+    def __init__(self, identity, names_by_league):
+        self.identity = identity
+        self.scopes = {}
+        self.rosters = {}
+        for name, league in shots_fable.COMPETITIONS.items():
+            country = COUNTRIES[league]
+            result = identity.lookup_public({"kind": "leagues", "name": name, "country": country})
+            if not result:
+                continue
+            scope = {"kind": "clubs", "league": result["id"], "country": country}
+            self.scopes[league] = scope
+            for mode in MODES:
+                roster = defaultdict(list)
+                for team_id in names_by_league.get(league, {}):
+                    club = identity.lookup(dict(scope, source="pitchapi", source_id=team_id, mode=mode))
+                    if club:
+                        roster[club["id"]].append(team_id)
+                self.rosters[league, mode] = roster
+
+    def team_id(self, league, name, *, mode="confirmed-only"):
+        scope = self.scopes.get(league)
+        if not scope or mode not in MODES:
+            return None
+        club = self.identity.lookup(dict(scope, name=name, mode=mode))
+        ids = self.rosters[league, mode].get(club["id"], ()) if club else ()
+        return ids[0] if len(ids) == 1 else None
+
+
+def match_inputs(rows, *, team_shots):
+    fields = ("home_team", "away_team", "team") if team_shots else ("home_team", "away_team")
+    for row in rows:
+        league = shots_fable.COMPETITIONS.get(row.get("competition"))
+        market = row.get("market")
+        if not league:
+            continue
+        if team_shots:
+            if market != "TEAM_SHOTS":
+                continue
+        elif market != "MATCH_ODDS" and (
+            market != "MATCH_GOALS" or row.get("line") not in ("2.5", "2.50")
+        ):
+            continue
+        for field in fields:
+            if row.get(field):
+                yield league, row[field]
+
+
+def compare(identity, names_by_league, inputs):
+    matchers = Matchers(identity, names_by_league)
+    counts = {mode: Counter() for mode in MODES}
+    differences = []
+    for (league, name), occurrences in sorted(inputs.items()):
+        previous = shots_fable.team_id(name, names_by_league.get(league, {}))
+        for mode in MODES:
+            mapped = matchers.team_id(league, name, mode=mode)
+            if mapped == previous:
+                counts[mode]["same_match" if mapped else "both_unmatched"] += 1
+                continue
+            status = "lost" if mapped is None else "gained" if previous is None else "different_team"
+            counts[mode][status] += 1
+            differences.append({"league": league, "name": name, "occurrences": occurrences,
+                                "mode": mode, "legacy": previous, "identity_map": mapped})
+    return counts, differences
+
+
+def replay(root, identity):
+    data = root / "data"
+    history = data / "goalscorer/pitchapi"
+    names_by_league = {}
+    for league in shots_fable.LEAGUES:
+        matches = shots_fable.load_league(history, league)
+        if not matches:
+            raise ValueError(f"No saved match history for {league}")
+        names_by_league[league] = {
+            match[side]["tid"]: match[side]["name"] for match in matches for side in ("home", "away")
+        }
+    inputs = Counter()
+    form = data / "football-form"
+    for file, team_shots in (
+        (data / "team-shots/team-shots-odds-history.csv", True),
+        (form / "football-1x2-odds-history.csv", False),
+        (form / "football-goals-odds-history.csv", False),
+    ):
+        with file.open(encoding="utf-8-sig", newline="") as handle:
+            saved = Counter(match_inputs(csv.DictReader(handle), team_shots=team_shots))
+        if not saved:
+            raise ValueError(f"No supported matching inputs in {file.name}")
+        inputs.update(saved)
+    counts, differences = compare(identity, names_by_league, inputs)
+    return {"unique_inputs": len(inputs), "occurrences": sum(inputs.values()),
+            "counts": counts, "differences": differences}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--saved-data", type=Path, required=True, help="Checkout or copy of saved golden inputs")
+    parser.add_argument("--map", type=Path, required=True, help="Local identity map pack")
+    args = parser.parse_args()
+    print(json.dumps(replay(args.saved_data, IdentityMap.load(args.map)), indent=2, ensure_ascii=True))
