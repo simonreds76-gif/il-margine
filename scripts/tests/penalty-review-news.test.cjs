@@ -11,7 +11,7 @@ require.extensions[".ts"] = (module, file) => {
   module._compile(js.outputText, file);
 };
 const { reviewArticle, resolveReviewSource } = require("../../src/lib/penalty-review-news.ts");
-const { articles } = require("../../src/data/penalty-news.json");
+const { articles } = require("../../data/penalty-news/articles.json");
 const club = "/penalty-takers/bundesliga/freiburg";
 const incident = { date: "2026-11-29", opponent: "RB Leipzig", player: "Maximilian Eggestein", minute: "43", outcome: "scored" };
 const expected = "https://ilmargine.bet/penalty-news/2026-11-29-maximilian-eggestein-5881235-3003322875";

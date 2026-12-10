@@ -1572,7 +1572,7 @@ export default async function ModelMonitorPage() {
               <div className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">Team Fouls F2</div>
               <div className="text-lg font-semibold text-white">Team Fouls Research Gate</div>
               <p className="mt-2 text-sm leading-6 text-slate-400">
-                F1/F2 holdout accuracy, FotMob source agreement, live Bet365 market probe, and the explicit signal block.
+                F1/F2 holdout accuracy, archived source agreement, live Bet365 market probe, and the explicit signal block.
               </p>
             </Link>
             <Link

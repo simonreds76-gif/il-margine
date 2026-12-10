@@ -1,5 +1,6 @@
 "use client";
 
+import { sitePhotoSource } from "@/lib/site-photo-source";
 import { useState, type CSSProperties } from "react";
 import styles from "./club-crest.module.css";
 
@@ -13,9 +14,10 @@ function monogram(name: string) {
  * crest shares one optical size whatever its shape. `size` is the default box in px; a parent can set
  * --crest-size to resize it responsively. A club with no verified crest gets a plain monogram shield.
  */
-export function ClubCrest({ src, name, size, eager = false, className }: {
+export function ClubCrest({ src: image, name, size, eager = false, className }: {
   src: string | null | undefined; name: string; size: number; eager?: boolean; className?: string;
 }) {
+  const src = sitePhotoSource(image);
   const [failed, setFailed] = useState<string | null>(null);
   const box = { "--crest": size + "px" } as CSSProperties;
   const classes = (base: string) => className ? base + " " + className : base;

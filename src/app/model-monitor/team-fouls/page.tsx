@@ -31,11 +31,12 @@ type AgreementReport = {
   status?: string;
   settlement_source_authorized?: boolean;
   requirements?: {
+    independent_sources_required?: string[];
     minimum_comparable_team_values?: number;
     minimum_within_one_pct?: number;
   };
   api_football?: SourceAgreement;
-  fotmob?: SourceAgreement;
+
 };
 
 type SourceAgreement = {
@@ -98,6 +99,8 @@ export default async function TeamFoulsMonitorPage() {
     readTeamShotsLiveJson<MarketProbe>("data/football-form/football-foul-market-probe.json"),
   ]);
 
+  const otherSource = agreement?.requirements?.independent_sources_required?.find(source => source !== "api-football");
+  const archived = otherSource ? (agreement as Record<string, SourceAgreement>)[otherSource] : undefined;
   const requiredN = agreement?.requirements?.minimum_comparable_team_values ?? 200;
   const requiredAgreement = agreement?.requirements?.minimum_within_one_pct ?? 97;
   const f2Gates = f2?.decision?.gates ?? {};
@@ -132,7 +135,7 @@ export default async function TeamFoulsMonitorPage() {
             <div className="overflow-hidden rounded-xl border border-slate-800 bg-slate-950/35">
               <div className="hidden grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 bg-slate-950/80 px-4 py-2 text-[11px] uppercase tracking-[0.12em] text-slate-500 sm:grid"><span>Gate</span><span>Current</span><span>Required</span><span>Status</span></div>
               <GateRow name="F2 count model" current={label(f2?.decision?.status || "not run")} required="registered fold gates pass" passed={Boolean(f2?.decision?.count_gate_pass)} />
-              <GateRow name="FotMob agreement" current={`${agreement?.fotmob?.comparable_team_values ?? 0} values / ${(agreement?.fotmob?.within_one_pct ?? 0).toFixed(1)}%`} required={`${requiredN} values / ${requiredAgreement}%`} passed={Boolean(agreement?.fotmob?.passed)} />
+              <GateRow name="Archived source agreement" current={`${archived?.comparable_team_values ?? 0} values / ${(archived?.within_one_pct ?? 0).toFixed(1)}%`} required={`${requiredN} values / ${requiredAgreement}%`} passed={Boolean(archived?.passed)} />
               <GateRow name="API-Football agreement" current={`${agreement?.api_football?.comparable_team_values ?? 0} values / ${(agreement?.api_football?.within_one_pct ?? 0).toFixed(1)}%`} required={`${requiredN} values / ${requiredAgreement}%`} passed={Boolean(agreement?.api_football?.passed)} />
               <GateRow name="Paired market prices" current={`${market?.events_probed ?? 0} events probed / ${pairedMarketLines} paired lines`} required="real two-way O/U prices" passed={Boolean(f2?.decision?.market_gate_pass)} />
               <GateRow name="Settlement definition" current={agreement?.settlement_source_authorized ? "authorized" : "not authorized"} required="two independent sources pass" passed={Boolean(f2?.decision?.settlement_gate_pass)} />
@@ -141,7 +144,7 @@ export default async function TeamFoulsMonitorPage() {
 
           <div className="border-t border-slate-800 px-4 py-4 sm:px-5">
             <h3 className="mb-3 text-base font-semibold text-white">Independent source agreement</h3>
-            <div className="grid gap-3 sm:grid-cols-2"><SourceCard name="FotMob" source={agreement?.fotmob} requiredN={requiredN} requiredAgreement={requiredAgreement} /><SourceCard name="API-Football" source={agreement?.api_football} requiredN={requiredN} requiredAgreement={requiredAgreement} /></div>
+            <div className="grid gap-3 sm:grid-cols-2"><SourceCard name="Archived source" source={archived} requiredN={requiredN} requiredAgreement={requiredAgreement} /><SourceCard name="API-Football" source={agreement?.api_football} requiredN={requiredN} requiredAgreement={requiredAgreement} /></div>
           </div>
 
           <div className="border-t border-slate-800 px-4 py-4 sm:px-5">

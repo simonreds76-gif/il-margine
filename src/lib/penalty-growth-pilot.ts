@@ -40,21 +40,23 @@ export type ClubFixtureLink = {
   id: string; kickoff: string; home: string; away: string; homeCrest: string | null;
   awayCrest: string | null; href: string;
 };
-type ClubLogoMap = { leagues?: Record<string, { teams?: Record<string, { logo_path?: string; fotmob_team_id?: number | string }> }> };
-export function clubFixtureLinks(board: FixtureBoard, league: string, crest: string, identities?: ClubLogoMap): ClubFixtureLink[] {
+type BadgeMap = { leagues?: Record<string, { teams?: Record<string, { logo_path?: string; aliases?: string[] }> }> };
+export function clubFixtureLinks(board: FixtureBoard, league: string, crest: string, badges?: BadgeMap): ClubFixtureLink[] {
   if (!crest) return [];
   const fixtureLeague = league === 'epl' ? 'premier-league' : league;
-  const ids = [...new Set(Object.values(identities?.leagues?.[league]?.teams ?? {})
-    .filter(row => row.logo_path === crest && row.fotmob_team_id)
-    .map(row => String(row.fotmob_team_id)))];
-  if (ids.length > 1) return []; // An ambiguous identity cannot produce a fixture link.
-  // Prefer the existing exact team ID: Atlas and penalty pages can use different crest files.
-  // Without an ID, only an identical crest in the same league is accepted; no fuzzy names.
-  return board.fixtures.filter(f => f.league === fixtureLeague && (ids.length
-    ? f.home.providerId === ids[0] || f.away.providerId === ids[0]
-    : f.home.crest === crest || f.away.crest === crest))
+  const teams = Object.entries(badges?.leagues?.[league]?.teams ?? {});
+  const owners = teams.filter(([, row]) => row.logo_path === crest);
+  if (owners.length > 1) return [];
+  const matches = (side: FixtureBoard['fixtures'][number]['home']) => {
+    if (side.crest === crest) return true;
+    const name = side.name.trim().toLowerCase();
+    const named = teams.filter(([display, row]) => [display, ...(row.aliases ?? [])].some(alias => alias.toLowerCase() === name));
+    return named.length === 1 && named[0][1].logo_path === crest;
+  };
+  return board.fixtures.filter(f => f.league === fixtureLeague && (matches(f.home) || matches(f.away)))
     .map(f => ({ id: f.id, kickoff: f.kickoff, home: f.home.name, away: f.away.name,
-      homeCrest: f.home.crest, awayCrest: f.away.crest,
+      homeCrest: f.home.crest?.startsWith("/team-logos/") ? f.home.crest : null,
+      awayCrest: f.away.crest?.startsWith("/team-logos/") ? f.away.crest : null,
       href: `/football-atlas/fixtures?fixture=${encodeURIComponent(f.id)}&history=clubs#${encodeURIComponent(f.id)}` }));
 }
 export function nextClubFixture(fixtures: ClubFixtureLink[], checkedAt: string, expiresAt: string, now: number) {

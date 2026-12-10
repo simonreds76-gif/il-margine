@@ -27,12 +27,17 @@ for (const team of squads as Squad[]) {
 for (const row of portraits) register(row, row.aliases);
 
 /** Both sides participate in disambiguation, including players without a photo. */
-export function localFootballPortrait(name: string, clubs: string[]) {
+export function localFootballPlayer(name: string, clubs: string[]) {
   const candidates = names.get(key(name));
   if (!candidates) return null;
   const sides = new Set(clubs.map(club => key(correctFootballClubNames(club))));
   const matches = candidates.filter(row => row.clubs.some(club => sides.has(key(club))));
   const first = matches[0];
-  if (!first?.src || matches.some(other => other.src !== first.src || key(other.name) !== key(first.name))) return null;
+  if (!first || matches.some(other => other.src !== first.src || key(other.name) !== key(first.name))) return null;
   return { name: first.name, clubs: first.clubs, src: first.src };
+}
+
+export function localFootballPortrait(name: string, clubs: string[]) {
+  const player = localFootballPlayer(name, clubs);
+  return player?.src ? { ...player, src: player.src } : null;
 }

@@ -33,6 +33,7 @@ fs.writeFileSync(dest+'/runtime/core.mjs',fs.readFileSync(src+'/core.mjs','utf8'
 fs.writeFileSync(dest+'/runtime/football-core.mjs',"export * from '../../../components/football-atlas/football-core.ts';\n");
 const portraits={...JSON.parse(fs.readFileSync(src+'/portraits-provider.json','utf8')),...JSON.parse(fs.readFileSync(src+'/portraits-auto.json','utf8')),...reviewed};
 for(const [id,p] of Object.entries(portraits)){
+ if (/fotmob/i.test(JSON.stringify(p))) { delete portraits[id]; continue; }
  let source=path.join(src,p.file);
  const target=`${assets}/portraits/${id}.webp`;
  if(!fs.existsSync(source)){if(fs.existsSync(target)){p.file='/manager-atlas/portraits/'+id+'.webp';continue;}delete portraits[id];continue;}

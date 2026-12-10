@@ -12,8 +12,7 @@ export function smallTipPhoto(src: string | null | undefined, pixels: 32 | 48 | 
   if (/^\/api\/tip-portrait\/[1-9]\d*\?v=[a-f0-9]+$/.test(local)) {
     return `${local}&thumb=${pixels === 32 ? 64 : pixels === 48 ? 96 : 256}`;
   }
-  const supported = /^https:\/\/images\.fotmob\.com\/image_resources\/playerimages\/\d+\.png$/.test(src)
-    || /^https:\/\/images\.wimbledon\.com\/wide_nobg\/[a-z0-9]+\.png$/i.test(src)
+  const supported = /^https:\/\/images\.wimbledon\.com\/wide_nobg\/[a-z0-9]+\.png$/i.test(src)
     || /^https:\/\/a\.espncdn\.com\/i\/headshots\/tennis\/players\/full\/\d+\.png$/.test(src)
     || /^\/players\/tennis\/[a-z0-9-]+\.(?:png|jpg|webp)$/i.test(local);
   return supported ? getImageProps({ src: local, alt: '', width: pixels, height: pixels }).props.src : src;
