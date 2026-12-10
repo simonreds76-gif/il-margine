@@ -1,5 +1,4 @@
 import contextlib
-import copy
 import io
 import json
 import sys
@@ -155,6 +154,33 @@ class PlayerMap(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.build(day="2027-01-01")
         self.assertEqual(self.snapshot(), before)
+
+    def test_corrected_confirmed_sheet_keeps_the_native_id_and_closes_superseded_evidence_for_review(self):
+        self.lineup(1, "2026-02-10", [700])
+        self.build()
+        self.lineup(1, "2026-02-10", [701])
+        self.build(day="2026-06-02")
+        original = self.read("players")["IMP-000003"]
+        self.assertEqual(original["ids"]["feed"], 700)
+        self.assertEqual([(s["to"], s["status"]) for s in original["clubs"]], [("2026-02-10", "review")])
+        self.assertTrue(any(r.get("kind") == "superseded-spell" for r in self.read("review").values()))
+        before = self.snapshot()
+        self.build(day="2026-06-03")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_separate_lineups_fifteen_days_apart_allow_a_transfer_without_a_conflict(self):
+        self.lineup(1, "2026-01-16", [101])
+        self.build()
+        self.assertEqual(self.read("review"), {})
+        self.assertEqual(self.read("players")["IMP-000001"]["clubs"][0]["to"], "2026-01-15")
+
+    def test_current_registry_national_team_wins_over_historical_international_lineup(self):
+        clubs = self.read("clubs")
+        clubs["IMC-00004"] = {"id": "IMC-00004", "ids": {"feed": 51}, "national": True}
+        self.put("identity/clubs.json", clubs)
+        self.lineup(7, "2026-02-10", [101], team=51)
+        self.build()
+        self.assertEqual(self.read("players")["IMP-000001"]["national_team"], "IMC-00003")
 
     def test_dry_run_reports_only_totals_without_writes(self):
         before = self.snapshot()
