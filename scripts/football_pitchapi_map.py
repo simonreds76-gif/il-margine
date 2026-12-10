@@ -1,0 +1,387 @@
+"""Attach reviewed log bridges and dated PitchAPI evidence to the private football map."""
+from collections import Counter, defaultdict
+from datetime import date
+from hashlib import sha256
+import gzip
+import json
+import re
+
+from football_identity_names import ClubNames, LEAGUES, folded, read_optional, valid_text
+
+
+def bridge_claims(crosswalk):
+    by_pitch, by_log, names = defaultdict(set), defaultdict(set), defaultdict(set)
+    disputed = set()
+    for data in crosswalk.values():
+        for pid, row in data["players"].items():
+            old = str(row["id"])
+            by_pitch[pid].add(old)
+            by_log[old].add(pid)
+            if valid_text(row.get("name")):
+                names[pid].add(row["name"])
+        for row in data["conflicts"]:
+            pid = row["pitch_id"]
+            disputed.add(pid)
+            for old in row["old_ids"]:
+                by_pitch[pid].add(old)
+                by_log[old].add(pid)
+    clean = {pid: old for pid, claims in by_pitch.items() for old in claims
+             if len(claims) == len(by_log[old]) == 1 and pid not in disputed}
+    return by_pitch, by_log, clean, names
+
+
+def games(root, as_of):
+    folder = root / "data/goalscorer/pitchapi"
+    files = [path for path in sorted(folder.glob("*/*.json.gz"))
+             if re.fullmatch(r"[0-9]{4}-[0-9]{2}\.json\.gz", path.name)
+             and re.sub(r"-[0-9]{4}-[0-9]{4}$", "", path.parent.name) in LEAGUES]
+    if not files:
+        raise ValueError("Missing saved PitchAPI sheets")
+    for path in files:
+        scope = re.sub(r"-[0-9]{4}-[0-9]{4}$", "", path.parent.name)
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            month = json.load(handle)
+        if month.get("league", scope) != scope:
+            raise ValueError("Inconsistent league on saved sheets")
+        for game in month["matches"].values():
+            day = date.fromisoformat(game["date"]).isoformat()
+            if day <= as_of:
+                yield scope, day, day, game, game.get("lineups") or {}
+    for row in read_optional(folder.parent/"pitchapi-upcoming-lineups.json").get("fixtures", []):
+        day = date.fromisoformat(row["time_utc"][:10]).isoformat()
+        seen = date.fromisoformat(row["fetched_at"][:10]).isoformat()
+        if row["league"] in LEAGUES and seen <= as_of:
+            yield row["league"], day, seen, row, row
+
+
+def observations(root, crosswalk, as_of):
+    teams, players = defaultdict(set), defaultdict(set)
+    for scope, data in crosswalk.items():
+        for tid, name in data["teams"].items():
+            teams[tid].add((scope, name, "", "logs"))
+    for scope, day, seen, game, lineups in games(root, as_of):
+        sides = {}
+        for side in ("home", "away"):
+            team = game[side]
+            tid = team.get("team_id") or team.get("id")
+            sides[side] = tid
+            if tid and valid_text(team.get("name")):
+                teams[tid].add((scope, team["name"], seen, "pitchapi"))
+        for side, tid in sides.items():
+            sheet = lineups.get(side) or {}
+            if not tid or sheet.get("confirmed") is not True:
+                continue
+            for row in sheet.get("starters", []) + sheet.get("subs", []):
+                if row.get("id") and valid_text(row.get("name")):
+                    players[row["id"]].add((tid, sides["home"], sides["away"], day, seen,
+                                            row["name"], row.get("date_of_birth") or "", True))
+        for row in game.get("players", []):
+            if (row.get("team") in sides.values() and row.get("id") and valid_text(row.get("name"))
+                    and float((row.get("s") or {}).get("minutes_played") or 0) > 0):
+                players[row["id"]].add((row["team"], sides["home"], sides["away"], day, seen,
+                                        row["name"], row.get("date_of_birth") or "", False))
+    return teams, players
+
+
+class Links:
+    """Recalculate only this writer's links. Preserve independent links and manual decisions."""
+    def __init__(self, rows):
+        self.rows = rows
+        self.owner = defaultdict(set)
+        self.prior = {}
+        self.previous = {}
+        for key, row in rows.items():
+            links = dict(row.get("links", {}))
+            ids = row["ids"].copy()
+            for source in ("pitchapi", "logs"):
+                link = links.get(source, {})
+                if link.get("managed_by") == "pitchapi" and link.get("automatic"):
+                    if source in ids:
+                        self.previous[source, str(ids[source])] = key, link
+                    ids.pop(source, None)
+                    del links[source]
+                elif source in ids:
+                    self.owner[source, str(ids[source])].add(key)
+            row["ids"] = ids
+            if "links" in row:
+                row["links"] = links
+            keep = []
+            for item in row.get("spellings", []):
+                if item.get("managed_by") == "pitchapi" and item.get("automatic"):
+                    self.prior[key, item["source"], item["text"]] = item
+                else:
+                    keep.append(item)
+            row["spellings"] = keep
+        self.names = {}
+
+    def attach(self, key, source, value, status, rule):
+        row = self.rows[key]
+        if source not in row["ids"]:
+            row["ids"][source] = value
+            row.setdefault("links", {})[source] = {"status": status, "rule": rule, "automatic": True,
+                                                  "managed_by": "pitchapi"}
+        return row.get("links", {}).get(source, {}).get("status")
+
+    def spelling(self, key, source, text, day, status, rule, undated=False):
+        """Dated evidence moves first_seen/last_seen. Undated table text keeps the dates it first had."""
+        item_key = (key, source, text)
+        if item_key not in self.names:
+            old = self.prior.get(item_key, {})
+            first, last = min(day, old.get("first_seen", day)), day
+            if undated and old:
+                first, last = old.get("first_seen", day), old.get("last_seen", day)
+            self.names[item_key] = dict(text=text, source=source, first_seen=first,
+                                        last_seen=last, status=status, rule=rule, automatic=True, managed_by="pitchapi")
+        item = self.names[item_key]
+        if not undated:
+            item["first_seen"] = min(day, item["first_seen"])
+            item["last_seen"] = max(day, item["last_seen"])
+
+    def finish(self):
+        for (key, _, _), item in sorted(self.names.items()):
+            self.rows[key]["spellings"].append(item)
+
+
+def select_links(proposals, links, source, pending):
+    """Enforce uniqueness in both directions before mutating any ID."""
+    reverse = defaultdict(set)
+    for value, (choices, _, _) in proposals.items():
+        for key in choices:
+            reverse[key].add(value)
+    selected = {}
+    for value, (choices, status, rule) in sorted(proposals.items()):
+        if len(choices) == 1:
+            key, = choices
+            occupied = links.rows[key]["ids"].get(source)
+            existing = links.owner[source, value]
+            if ((occupied is None or str(occupied) == value) and (not existing or existing == {key})
+                    and (reverse[key] == {value} or (existing == {key} and occupied is not None))
+                    and status in {"confirmed", "probable"}):
+                selected[value] = key, links.attach(key, source, value, status, rule)
+                continue
+        pending(value, choices)
+    return selected
+
+
+def independent(links, source, value):
+    owners = links.owner[source, value]
+    status = None
+    if len(owners) == 1:
+        key, = owners
+        status = links.rows[key].get("links", {}).get(source, {}).get("status")
+    return owners, status, "source-id"
+
+
+class PlayerIndex:
+    def __init__(self, people, clubs, sheets, review):
+        self.people = people
+        self.feed = {r["ids"]["feed"]: k for k,r in people.items() if "feed" in r["ids"]}
+        club_feed = {r["ids"]["feed"]: k for k,r in clubs.items() if "feed" in r["ids"]}
+        self.by_name = defaultdict(list)
+        for key, row in people.items():
+            if row.get("status") != "confirmed":
+                continue
+            names = {folded(row.get("name"))} | {folded(s["text"]) for s in row["spellings"]
+                                                  if s.get("status") == "confirmed"}
+            for spell in row.get("clubs", ()):
+                if spell.get("status") == "confirmed":
+                    for name in names - {""}:
+                        self.by_name[spell["club"], name].append((key, spell["from"], spell["to"]))
+        self.sheets = defaultdict(list)
+        for ref, (day, sides) in sheets.items():
+            if not review.get("bad-sheet/" + ref, {}).get("active_failure"):
+                home, away = sides["home"], sides["away"]
+                self.sheets[day, club_feed.get(home[0]), club_feed.get(away[0])].append(
+                    (home[1], away[1]))
+
+    def compatible(self, key, dob):
+        row = self.people[key]
+        return row.get("status") == "confirmed" and not (dob and row.get("date_of_birth")
+                                                        and row["date_of_birth"] != dob)
+
+    def match(self, obs, teams, names):
+        tid, home, away, day, _, spelling, dob, on_sheet = obs
+        club = teams.get(tid)
+        if not club:
+            return set(), ""
+        candidates = {k for name in names for k, start, end in self.by_name.get((club, name), ())
+                      if start <= day and (end is None or day <= end) and self.compatible(k, dob)}
+        if candidates:
+            return candidates, "name-club-date"
+        same = self.sheets.get((day, teams.get(home), teams.get(away)), [])
+        if not on_sheet or not teams.get(home) or not teams.get(away) or len(same) != 1:
+            return set(), ""
+        rows = same[0][0 if tid == home else 1]
+        full, shared = set(), set()
+        words = set(folded(spelling).split())
+        for pid, name, _ in rows:
+            key = self.feed.get(pid)
+            if key and self.compatible(key, dob):
+                native = folded(name)
+                if native in names:
+                    full.add(key)
+                if any(len(w) >= 3 for w in words.intersection(native.split())):
+                    shared.add(key)
+        return full or shared, "same-match-lineup"
+
+
+def enrich(root, people, clubs, leagues, review, sheets, as_of, listings=None):
+    crosswalk = json.loads((root/"data/goalscorer/pitchapi/crosswalk.json").read_bytes())
+    by_pitch, by_log, clean, log_names = bridge_claims(crosswalk)
+    # A rotating or edited export cannot adjudicate a previously discovered shared ID. Only a manual
+    # decision can, and only once the export itself no longer shows two claimants.
+    for ref, item in review.items():
+        if item.get("kind") == "pitchapi-old-log-collision" and item.get("resolution") != "manual":
+            old = ref.split("/", 1)[1]
+            by_log[old].update(item["claimants"])
+    blocked_logs = {old for old, claimants in by_log.items() if len(claimants) > 1}
+    clean = {pid: old for pid, old in clean.items() if old not in blocked_logs}
+    team_rows, appearances = observations(root, crosswalk, as_of)
+    active = set()
+
+    def hold(kind, value, **fields):
+        key = kind + "/" + value
+        active.add(key)
+        item = review.setdefault(key, {"status": "review"})
+        if item.get("resolution") == "source-corrected" or (kind == "pitchapi-old-log-collision"
+                                                             and item.get("status") != "review"):
+            item.pop("resolution", None)
+            item.pop("resolved_at", None)
+            item["status"] = "review"
+        item.update(kind=kind, managed_by="pitchapi", **fields)
+
+    for old, claimants in by_log.items():
+        if len(claimants) > 1:
+            hold("pitchapi-old-log-collision", old, claimants=sorted(claimants))
+    for pid, old_ids in by_pitch.items():
+        if pid not in clean and not any(len(by_log[old]) > 1 for old in old_ids):
+            hold("pitchapi-log-bridge", pid, candidates=sorted(old_ids))
+
+    club_links = Links(clubs)
+    club_names = ClubNames(clubs, leagues, root, listings)
+    for scope, source, alias, target, candidates in club_names.pending:
+        ref = sha256(json.dumps([scope, source, alias, target]).encode()).hexdigest()[:24]
+        hold("club-spelling", ref, source=source, text=alias, target=target, league=scope,
+             candidates=sorted(candidates))
+    proposals = {}
+    for tid, rows in team_rows.items():
+        if club_links.owner["pitchapi", tid]:
+            proposals[tid] = independent(club_links, "pitchapi", tid)
+        else:
+            candidates = set().union(*(club_names.find(scope, name) for scope, name, _, _ in rows if scope in LEAGUES))
+            proposals[tid] = candidates, "probable", "club-key-country-league"
+    teams = select_links(proposals, club_links, "pitchapi",
+                         lambda tid, c: hold("pitchapi-club", tid, candidates=sorted(c)))
+    for tid, (cid, status) in teams.items():
+        for scope, name, seen, src in team_rows[tid]:
+            if valid_text(name):
+                club_links.spelling(cid, src, name, seen or as_of, status, "club-key-country-league",
+                                    undated=not seen)
+    for cid, pairs in club_names.spellings.items():
+        for name, src in pairs:
+            club_links.spelling(cid, src, name, as_of, "probable", "spelling-table", undated=True)
+    club_links.finish()
+
+    person_links = Links(people)
+    # Keep a pre-existing independent decision for audit, but block its use while the ID is disputed.
+    # held_status remembers the decision so it returns once the dispute is settled.
+    def held(entry):
+        return dict(entry, status="review", held_status=entry.get("held_status", entry.get("status")))
+
+    def released(entry):
+        entry = dict(entry, status=entry["held_status"])
+        del entry["held_status"]
+        return entry
+
+    for (source, old), keys in person_links.owner.items():
+        if source != "logs":
+            continue
+        for key in keys:
+            row = people[key]
+            if old in blocked_logs:
+                row.setdefault("links", {})["logs"] = held(row.get("links", {}).get("logs", {}))
+                row["spellings"] = [held(s) if s.get("source") == "logs" else s for s in row["spellings"]]
+            elif "held_status" in row.get("links", {}).get("logs", {}):
+                row["links"]["logs"] = released(row["links"]["logs"])
+                row["spellings"] = [released(s) if "held_status" in s else s for s in row["spellings"]]
+    index = PlayerIndex(people, clubs, sheets, review)
+    player_alias = read_optional(root/"data/goalscorer/fotmob-player-aliases.json").get("fotmob_aliases", {})
+    player_alias = {a:n for a,n in player_alias.items() if valid_text(a) and valid_text(n)}
+    team_ids = {tid: cid for tid, (cid, _) in teams.items()}
+    proposals = {}
+    # Upcoming snapshots rotate. A missing observation alone does not revoke an established ID.
+    # Recheck current evidence and reserve a rotated claim if a different ID challenges its target.
+    retained = {pid: (key, link) for (src, pid), (key, link) in person_links.previous.items()
+                if src == "pitchapi" and pid not in appearances}
+    for ref, item in review.items():
+        if item.get("kind") == "pitchapi-player" and item.get("rotated_claim") and item.get("status") != "resolved":
+            pid = ref.split("/", 1)[1]
+            if pid not in appearances:
+                retained[pid] = item["rotated_claim"], {"status": "review", "rule": "source-id"}
+    for pid in by_pitch.keys() | appearances.keys() | retained.keys():
+        old = clean.get(pid)
+        if person_links.owner["pitchapi", pid]:
+            proposals[pid] = independent(person_links, "pitchapi", pid)
+        elif old and person_links.owner["logs", old]:
+            owners, status, _ = independent(person_links, "logs", old)
+            proposals[pid] = owners, status, "id-bridge"
+        elif pid in retained:
+            key, link = retained[pid]
+            proposals[pid] = {key}, link["status"], link["rule"]
+        else:
+            candidates, rules = set(), set()
+            for obs in appearances.get(pid, ()):
+                names = {obs[5], player_alias.get(obs[5], obs[5])}
+                if old:
+                    names.update(log_names[pid])
+                found, rule = index.match(obs, team_ids, {folded(name) for name in names})
+                candidates.update(found)
+                if found:
+                    rules.add(rule)
+            proposals[pid] = candidates, "probable", ("name-club-date" if "name-club-date" in rules else "same-match-lineup")
+    def hold_player(pid, choices):
+        hold("pitchapi-player", pid, candidates=sorted(choices))
+        item = review["pitchapi-player/" + pid]
+        if pid in retained:
+            item["rotated_claim"] = retained[pid][0]
+        else:
+            item.pop("rotated_claim", None)
+    selected = select_links(proposals, person_links, "pitchapi", hold_player)
+    for item_key, spelling in person_links.prior.items():
+        key, source, text = item_key
+        pid = people[key]["ids"].get("pitchapi")
+        if source == "pitchapi" and pid in selected and ("pitchapi", pid) in person_links.previous:
+            previous_key, _ = person_links.previous["pitchapi", pid]
+            if previous_key == key:
+                person_links.names[item_key] = dict(spelling, status=selected[pid][1])
+    for pid, (key, status) in selected.items():
+        rule = proposals[pid][2]
+        for obs in appearances.get(pid, ()):
+            person_links.spelling(key, "pitchapi", obs[5], obs[4], status, rule)
+        old = clean.get(pid)
+        if old:
+            other = person_links.owner["logs", old] - {key}
+            existing = people[key]["ids"].get("logs")
+            if other or (existing is not None and str(existing) != old):
+                hold("pitchapi-log-bridge", pid, candidates=sorted(other | {key}))
+            else:
+                log_status = person_links.attach(key, "logs", old, status, "id-bridge")
+                if log_status in {"confirmed", "probable"}:
+                    for name in log_names[pid]:
+                        person_links.spelling(key, "logs", name, as_of, log_status, "id-bridge", undated=True)
+        known = {folded(people[key].get("name"))} | {folded(obs[5]) for obs in appearances.get(pid, ())}
+        for alias, target in player_alias.items():
+            if folded(target) in known:
+                person_links.spelling(key, "player-names", alias, as_of, "probable", "spelling-table",
+                                      undated=True)
+    person_links.finish()
+    if any(str(row["ids"].get("logs")) in blocked_logs and
+           row.get("links", {}).get("logs", {}).get("status") != "review" for row in people.values()):
+        raise ValueError("A disputed log ID escaped review")
+    for key, item in review.items():
+        if item.get("managed_by") == "pitchapi" and key not in active and item.get("status") != "resolved":
+            item.update(status="resolved", resolution="source-corrected", resolved_at=as_of)
+    return {"pitchapi_players_linked": len(selected), "pitchapi_clubs_linked": len(teams),
+            "crosswalk_players": len(by_pitch), "crosswalk_players_linked": len(by_pitch.keys() & selected.keys()),
+            "review_by_kind": dict(sorted(Counter(item["kind"] for item in review.values()
+                                                  if item.get("status") != "resolved").items()))}
