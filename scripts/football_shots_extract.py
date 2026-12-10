@@ -5,11 +5,13 @@ from math import isfinite
 from football_prop_names import utc
 
 MARKETS = {"Player Shots": "shots", "Player Shots on Target": "shots_on_target"}
+FOUL_MARKETS = {"Player Fouls": "fouls_committed", "Player To Be Fouled": "fouls_won"}
 PLAYER_MARKETS = set(MARKETS) | {"Anytime Goalscorer", "First Goalscorer", "Player Fouls",
     "Player To Score or Assist", "Player to be Booked", "Player To Assist", "Player To Be Fouled",
     "Player Tackles", "Player Headed Shots on Target incl. Substitute",
     "Player Shots on Target Outside Box incl. Substitute"}
-HUB_MARKETS = {"shots": "shots", "onTargetScoringAttempt": "shots_on_target"}
+HUB_MARKETS = {"shots": "shots", "onTargetScoringAttempt": "shots_on_target",
+               "fouls": "fouls_committed", "wasFouled": "fouls_won"}
 HUB_LEAGUES = {1: "epl", 4: "ligue-1", 33: "serie-a", 36: "la-liga", 42: "bundesliga"}
 
 
@@ -22,7 +24,8 @@ def decimal(value):
 
 
 def market_quotes(market):
-    stat = MARKETS.get(market.get("name"))
+    name = market.get("name")
+    stat = MARKETS.get(name) or FOUL_MARKETS.get(name)
     if not stat:
         return
     for selection in market["odds"]:
