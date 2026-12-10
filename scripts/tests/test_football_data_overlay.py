@@ -82,6 +82,25 @@ class Overlay(unittest.TestCase):
         self.assertEqual(by_id[109][6], "2-2")
         self.assertEqual(sorted(by_id), [100 + i for i in range(12)])
 
+    def test_placeholder_times_on_unconfirmed_games_are_ignored(self):
+        """football-data.org gives SCHEDULED (time not yet confirmed) games placeholder times. They must not move
+        goaloo's kickoff, and must not stop the team matching early in a season."""
+        data = payload()
+        future = {}
+        for index, (gid, h, a, ko) in enumerate(season()):
+            if index >= 5:  # most of the season still to play, at placeholder times
+                future[index] = fd_match(h, a, ko.replace(hour=0) + timedelta(days=1), "SCHEDULED")
+        before = {r[0]: r[3] for r in A.walk(data["ScheduleList"])}
+        report = O.overlay(data, fd_season(future), "PL")
+        self.assertEqual({r[0]: r[3] for r in A.walk(data["ScheduleList"])}, before)
+        self.assertEqual(report["matched"], 12)
+
+    def test_teams_are_matched_on_finished_games_only(self):
+        data = payload()
+        future = {i: fd_match(h, a, ko + timedelta(days=3), "SCHEDULED") for i, (gid, h, a, ko) in enumerate(season()) if i >= 5}
+        self.assertEqual(O.overlay(data, fd_season(future), "PL")["changed"], 7)
+
+
     def test_live_and_cancelled_codes(self):
         data = payload()
         games = season()

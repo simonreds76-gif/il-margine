@@ -18,7 +18,9 @@ COMPETITIONS = {36: "PL", 34: "SA", 31: "PD", 8: "BL1", 11: "FL1", 37: "ELC"}
 STATUS = {"FINISHED": -1, "AWARDED": -1, "SCHEDULED": 0, "TIMED": 0, "IN_PLAY": 1, "PAUSED": 1, "LIVE": 1,
           "SUSPENDED": -10, "CANCELLED": -12, "POSTPONED": -14}
 GOALOO_OFFSET = timedelta(hours=8)  # goaloo writes kickoffs in UTC+8
-MIN_SHARE = 0.5   # a team must share at least half its fixture pattern with its match
+CONFIRMED = {"TIMED", "FINISHED", "AWARDED", "IN_PLAY", "PAUSED", "LIVE"}  # kickoff time is real, not a placeholder
+FINISHED = {"FINISHED", "AWARDED"}
+MIN_SHARE = 0.8   # a team must share at least 80% of its finished games' pattern with its match
 MIN_MARGIN = 2    # and beat the next-best candidate by at least two games
 
 
@@ -56,9 +58,13 @@ def _patterns(games):
 
 
 def map_teams(rows, matches):
-    """football-data.org team ID -> goaloo team ID, from who played when, home or away."""
-    ours = _patterns((goaloo_kickoff(r[3]), r[4], r[5]) for r in rows)
-    theirs = _patterns((fd_kickoff(m["utcDate"]), m["homeTeam"]["id"], m["awayTeam"]["id"]) for m in matches)
+    """football-data.org team ID -> goaloo team ID, from who played when, home or away. Only finished games count:
+    unconfirmed future games carry placeholder times."""
+    ours = _patterns((goaloo_kickoff(r[3]), r[4], r[5]) for r in rows if r[2] == -1)
+    theirs = _patterns((fd_kickoff(m["utcDate"]), m["homeTeam"]["id"], m["awayTeam"]["id"])
+                       for m in matches if m.get("status") in FINISHED)
+    if not ours or not theirs:
+        raise ValueError("No finished games yet to match football-data.org teams on")
     mapping = {}
     for fd_team, pattern in theirs.items():
         scores = sorted(((len(pattern & mine), team) for team, mine in ours.items()), reverse=True)
@@ -81,6 +87,8 @@ def overlay(payload, season, code):
     teams = map_teams(rows, matches)
     by_pair = {}
     for m in matches:
+        if m["homeTeam"]["id"] not in teams or m["awayTeam"]["id"] not in teams:
+            raise ValueError(f"football-data.org team without a finished game to match on ({code})")
         pair = (teams[m["homeTeam"]["id"]], teams[m["awayTeam"]["id"]])
         if pair in by_pair:
             raise ValueError(f"football-data.org lists {pair} twice for {code}")
@@ -101,7 +109,8 @@ def overlay(payload, season, code):
             score = f"{full['home']}-{full['away']}"
         elif status in (0, -10, -12, -14):
             score = ""
-        updates.append((r, status, goaloo_text(fd_kickoff(m["utcDate"])), score))
+        kickoff = goaloo_text(fd_kickoff(m["utcDate"])) if m["status"] in CONFIRMED else r[3]
+        updates.append((r, status, kickoff, score))
     if len(by_pair) != len(rows):
         raise ValueError(f"football-data.org lists {len(by_pair)} matches, goaloo {len(rows)} ({code})")
     changed = 0
