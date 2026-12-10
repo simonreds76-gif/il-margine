@@ -85,7 +85,7 @@ class ArchivePush(unittest.TestCase):
                     calls.append(args[0])
                     if args[0] == "push":
                         return next(pushes)
-                    return 1 if args[0] == "merge-base" else 0
+                    return int(args[:3] == ("merge-base", "--is-ancestor", "HEAD"))
 
                 with patch.object(self.helper, "git", simulate), patch.object(self.helper.time, "sleep"):
                     self.assertEqual(self.helper.push_archive(Path("."), "originals"), final_status == 0)

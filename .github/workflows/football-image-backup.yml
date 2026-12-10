@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - scripts/football_image_backup.py
+      - scripts/push_football_image_archive.py
       - scripts/football_squad_registry.py
       - scripts/football_identity_map.py
       - scripts/football_player_map.py
@@ -95,8 +96,7 @@ jobs:
             exit 0
           fi
           git commit --quiet -m "Images $(date -u +%F)"
-          git pull --quiet --rebase
-          git push --quiet
+          python ../scripts/push_football_image_archive.py originals
 
       - name: Upload private identity thumbnails
         if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'
@@ -115,4 +115,4 @@ jobs:
           git add -- images/thumbnails.json identity/players.json identity/clubs.json identity/leagues.json
           if git diff --cached --quiet; then exit 0; fi
           git commit --quiet -m "Update private identity thumbnail availability"
-          git push --quiet origin HEAD:main
+          python ../scripts/push_football_image_archive.py thumbnails
