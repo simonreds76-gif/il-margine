@@ -1,0 +1,25 @@
+from pathlib import Path
+import sys
+import unittest
+import yaml
+
+ROOT=Path(__file__).resolve().parents[2]
+
+
+class ThumbnailWorkflow(unittest.TestCase):
+    def test_private_writer_has_its_own_gate_uses_archive_lock_and_commits_only_manifest_and_maps(self):
+        wf=yaml.safe_load((ROOT/".github/workflows/football-image-backup.yml").read_bytes())
+        job=wf["jobs"]["images"]
+        self.assertEqual(job["concurrency"],{"group":"match-archive-backup","cancel-in-progress":False})
+        upload=next(s for s in job["steps"] if "football_thumbnails.py --archive" in s.get("run",""))
+        gate="vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'"
+        self.assertEqual(upload["if"],gate)
+        commit=next(s for s in job["steps"] if "git add -- images/thumbnails.json" in s.get("run",""))
+        self.assertEqual(commit["if"],gate)
+        self.assertEqual(commit["working-directory"],"archive-copy")
+        self.assertEqual([x.strip() for x in commit["run"].splitlines() if x.strip().startswith("git add")],
+                         ["git add -- images/thumbnails.json identity/players.json identity/clubs.json identity/leagues.json"])
+        self.assertIn("git push",commit["run"])
+        self.assertNotIn("--rebase",commit["run"])
+        self.assertLess(job["steps"].index(upload),job["steps"].index(commit))
+        self.assertNotIn("FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED",str(job))

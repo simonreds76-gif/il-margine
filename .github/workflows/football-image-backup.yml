@@ -1,6 +1,16 @@
 name: Club and player image backup
 run-name: Club and player image backup
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/football_image_backup.py
+      - scripts/football_squad_registry.py
+      - scripts/football_thumbnails.py
+      - scripts/football_thumbnail_store.py
+      - scripts/tests/test_football_image_backup.py
+      - 'scripts/tests/test_football_thumbnail*.py'
+      - .github/workflows/football-image-backup.yml
   # Daily after the outside clock's 04:30 tick. Only new players, clubs and leagues are fetched; a missing image
   # is asked for again after a week.
   workflow_run:
@@ -15,6 +25,25 @@ on:
 permissions:
   contents: read
 jobs:
+  image-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .github/workflows
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests Pillow==13.0.0 resvg-py==0.5.0 PyYAML
+      - run: |
+          python -B -m unittest discover -s scripts/tests -p test_football_image_backup.py
+          python -B -m unittest discover -s scripts/tests -p 'test_football_thumbnail*.py'
   images:
     # Job level, so the quarter-hourly clock runs that skip this job never queue against the archive backup.
     # Shares the private copy with the match archive backup, so the two never push at the same time.
@@ -66,3 +95,22 @@ jobs:
           git commit --quiet -m "Images $(date -u +%F)"
           git pull --quiet --rebase
           git push --quiet
+
+      - name: Upload private identity thumbnails
+        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          python -m pip install --quiet Pillow==13.0.0 resvg-py==0.5.0
+          python scripts/football_thumbnails.py --archive archive-copy
+      - name: Save the verified thumbnail manifest and image states
+        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'
+        working-directory: archive-copy
+        run: |
+          git add -- images/thumbnails.json identity/players.json identity/clubs.json identity/leagues.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit --quiet -m "Update private identity thumbnail availability"
+          git push --quiet origin HEAD:main

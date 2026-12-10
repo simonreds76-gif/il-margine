@@ -1,4 +1,4 @@
-"""Keep our own copy of the club badges, league logos and player photos for every league, club and player we know.
+"""Keep our own copy of the club badges, league logos and eligible squad photos.
 
 Ids come from the master list (registry/) and the private match archive copy. Images come from the football
 feed's public image service, whose address is kept in private storage. Each image is fetched once; a missing one
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-from football_squad_registry import TOP_FIVE
+from football_squad_registry import TOP_FIVE, league_country, text
 
 ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
@@ -30,6 +30,25 @@ def decoded(path):
     if hashlib.sha256(raw).hexdigest() != doc.get("sha256"):
         raise ValueError("checksum")
     return json.loads(raw)
+
+
+def eligible_players(registry, state):
+    """Use current league listings and actual squad files, including the listed World Cup teams."""
+    players = {}
+    top = [league["id"] for league in state.get("leagues", [])
+           if not league.get("is_women") and (league_country(league), text(league.get("name"))) in TOP_FIVE]
+    teams = {c["id"] for league in top for c in state.get("teams", {}).get(str(league), {}).get("clubs", [])}
+    for folder, ids in (("squads", teams), ("worldcup", state.get("worldcup", {}).get("ids", []))):
+        for team in ids:
+            if type(team) is not int or team <= 0:
+                continue
+            roster = registry / folder / f"{team}.json"
+            if roster.is_file():
+                for row in json.loads(roster.read_bytes()):
+                    pid = row.get("id")
+                    if type(pid) is int and pid > 0:
+                        players[pid] = row.get("name") or ""
+    return players
 
 
 def ids_from_archive(root):
@@ -51,33 +70,24 @@ def ids_from_archive(root):
         for side in ((doc.get("lineups") or {}).values() if isinstance(doc.get("lineups"), dict) else ()):
             if type(side.get("team_id")) is int:
                 found["team"].setdefault(side["team_id"], "")
-            for player in side.get("players") or []:
-                if type(player.get("id")) is int and player["id"] > 0:
-                    found["player"][player["id"]] = player.get("name") or found["player"].get(player["id"], "")
         for row in doc.get("player_stats") or []:
-            pid = row.get("player_id")
-            if type(pid) is int and pid > 0:
-                found["player"][pid] = found["player"].get(pid) or row.get("player_name") or ""
             if type(row.get("team_id")) is int:
                 found["team"].setdefault(row["team_id"], "")
     registry = Path(root) / "registry"
-    # Player photos for the top five leagues and World Cup squads for now (about 21 KB each; every league would be
-    # about 2 GB, too much for a git repo). Every league's badges and logos are kept.
-    leagues = read_json(registry / "state.json", {}).get("leagues") or []
-    top = {l["id"] for l in leagues if type(l.get("id")) is int
-           and (str(l.get("country") or "").lower(), str(l.get("name") or "").lower()) in TOP_FIVE}
-    clubs = read_json(registry / "teams.json", {})
-    for ident, entry in read_json(registry / "players.json", {}).items():
-        entry = entry or {}
-        club = clubs.get(str(entry.get("team_id"))) or {}
-        if str(ident).isdigit() and (club.get("league_id") in top or entry.get("national_team_id")):
-            found["player"][int(ident)] = found["player"].get(int(ident)) or entry.get("name") or ""
+    state = read_json(registry / "state.json", {})
+    found["player"] = eligible_players(registry, state)
     for ident, entry in read_json(registry / "teams.json", {}).items():
         if str(ident).isdigit():
             found["team"][int(ident)] = found["team"].get(int(ident)) or (entry or {}).get("name") or ""
-    for league in read_json(registry / "state.json", {}).get("leagues") or []:
-        if type(league.get("id")) is int and not league.get("is_women"):
+    for league in state.get("leagues") or []:
+        if type(league.get("id")) is int and league["id"] > 0:
             found["league"][league["id"]] = league.get("name") or ""
+    for kind, table in (("league","leagues"),("team","clubs"),("player","players")):
+        path = Path(root)/"identity"/(table+".json")
+        if path.exists():
+            for record in json.loads(path.read_bytes()).values():
+                if record.get("image",{}).get("blocked"):
+                    found[kind].pop(record["ids"].get("feed"),None)
     return found
 
 
