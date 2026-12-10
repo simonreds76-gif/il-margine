@@ -3,11 +3,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'), path=require('node:path'), ts=require('typescript');
 require.extensions['.ts']=(mod,file)=>mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,esModuleInterop:true}}).outputText,file);
 const {imageFor, imageParams}=require('../../src/lib/identity-images.ts');
-const {imageResponse, fetchRaster, cacheHeaders}=require('../../src/lib/football-image-response.ts');
+const {imageResponse,fetchRaster}=require('../../src/lib/football-image-response.ts');
 const key='IMP-000001', ver='abc123def456';
 const query={kind:'player',id:key,size:96};
 const saved={saved:true,version:ver,blocked:false,on_demand:true};
 const missing={saved:false,version:null,blocked:false,on_demand:true};
+test('imageFor looks up the published metadata when called with just a canonical ID and size',t=>{
+  const {IdentityMap}=require('../../src/lib/identity-map.ts');
+  t.mock.method(IdentityMap,'load',()=>new IdentityMap({version:1,players:{[key]:{status:'confirmed',image:saved}},clubs:{},leagues:{}}));
+  assert.equal(imageFor(query).src,'/api/img/player/'+key+'/96?v='+ver);
+});
+test('a missing club returns its letter shield and discards markup in its display name',async()=>{
+  const d=deps({...missing,label:'North United <script>'});
+  const r=await imageResponse({kind:'club',id:'IMC-00001',size:64},'1',{...d,source:async()=>({retryAt:4000000})});
+  const svg=await r.text();
+  assert.match(svg,/>NU<\/text>/); assert.doesNotMatch(svg,/<script/i);
+});
 test('valid PNG becomes a square WebP, without upstream metadata or a redirect',async()=>{
   const sharp=require('sharp');
   const png=await sharp({create:{width:25,height:10,channels:4,background:'#446688'}}).png().toBuffer();
@@ -27,7 +38,7 @@ test('fixture artwork requires a unique confirmed player across every supplied s
   const {IdentityMap}=require('../../src/lib/identity-map.ts');
   const {createRequire}=require('node:module'),filename=path.resolve(__dirname,'../../src/lib/football-identity-artwork.ts');
   const mod={exports:{}},req=createRequire(filename);
-  const js=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
+  const js=ts.transpileModule(fs.readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   new Function('module','exports','require',js)(mod,mod.exports,id=>id==='server-only'?{}:req(id));
   const {footballArtwork}=mod.exports;
   const club=id=>({status:'confirmed',name:id,image:missing});
