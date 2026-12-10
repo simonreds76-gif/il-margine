@@ -124,6 +124,15 @@ class DailyBoardTests(unittest.TestCase):
         p=self.board()['teams'][0]['players'][1]
         self.assertEqual((p['gapPp'],p['modelEvPct']),(None,None))
         self.assertEqual((p['bookmakerOdds'],p['fairOdds']),(10.5,8))   # both numbers stay on the board
+    def test_no_gap_is_published_when_our_fair_odds_are_above_ten(self):
+        self.model['probability']=1/13.3                      # fair 13.30
+        self.quote['odds_decimal']=8
+        p=self.board()['teams'][0]['players'][1]
+        self.assertEqual((p['gapPp'],p['modelEvPct']),(None,None))
+        self.assertEqual((p['bookmakerOdds'],p['fairOdds']),(8,13.3))     # both numbers stay on the board
+        self.model['probability']=.1                          # fair exactly 10.00 is still compared
+        p=self.board()['teams'][0]['players'][1]
+        self.assertEqual(p['modelEvPct'],-20)
     def test_stale_quote_has_no_gap(self):
         self.quote['captured_at']='2026-09-08T16:00:00Z'
         self.assertIsNone(self.board()['teams'][0]['players'][1]['gapPp'])
