@@ -1,7 +1,7 @@
 # Hand-off for Codex: one map of players and clubs, and the images (10 Dec 2026)
 
 Written by Claude for Simone, 10 Dec 2026, 09:45 UK (GMT). Codex builds from this. Part A says what exists today,
-with file paths. Part B is the spec. Part C is the order of work. Part D records Simone's answers (10 Dec) and the questions left for Codex.
+with file paths. Part B is the spec. Part C is the order of work. Part D records Simone's decisions of 10 Dec.
 
 Branches: `main` holds workflows and job tooling. `golden-with-speed-insights` ("golden") holds model code, data
 and the site. The private repo `il-margine-match-archive` holds the match archive copy, the image copy and private
@@ -188,7 +188,7 @@ Player record:
   "status": "confirmed",
   "ids": {"feed": 12345, "pitchapi": "p_00DKwH", "logs": "9689", "statshub": "..."},
   "spellings": [
-    {"text": "J. Smith", "source": "bet365", "first_seen": "2026-12-01", "last_seen": "2026-12-09"}
+    {"text": "J. Smith", "source": "bet365", "status": "probable", "rule": "name-club-date", "first_seen": "2026-12-01", "last_seen": "2026-12-09"}
   ],
   "clubs": [
     {"club": "IMC-00045", "from": "2025-07-01", "to": "2026-01-31", "how": "line-up"},
@@ -205,7 +205,10 @@ football-data.co.uk code, StatsHub), `spellings` (same shape), `image`. League r
 `image`.
 
 `status`: `confirmed` (linked by id, or by an admin decision), `probable` (name and club and date agree and only one
-candidate), `review` (held, not used by any model until decided).
+candidate), `review` (held, not used by any model until decided). Keep the status and basis of each cross-source
+link, including source ids and spellings. Record whether the link was automatic or decided by admin. Reusing a
+source id or following an alias preserves the evidence for the link. A probable spelling of a confirmed player
+still resolves through a probable link.
 
 Transfers: a club spell opens on the first date the player is seen for a club (squad list or line-up) and closes
 the day before he is first seen for another club. Squad lists can lag a line-up, so a line-up wins on dates. A player
@@ -217,7 +220,8 @@ seen for two clubs within 14 days goes to review (loan or error). Spells are nev
   `players.json`, `clubs.json`, `leagues.json`, `review.json` (open items), `decisions.jsonl` (admin decisions,
   append-only, never rewritten), `takedowns.json`.
 - Public repo, golden, `data/identity/` (only what is already public): our ids, display names, club spells, PitchAPI
-  ids, the older log ids, public spellings (bookmakers, StatsHub, PitchAPI), image version and a `blocked` flag. No
+  ids, the older log ids, public spellings (bookmakers, StatsHub, PitchAPI), the status of each exported link,
+  image version and a `blocked` flag. No
   feed ids, no feed address, no dates of birth taken from the feed, no prices.
 - Private storage (the same store the jobs already use for the feed's connection settings): a small server-only file
   `identity/image-ids.json` mapping our ids to feed ids, which the site's image route reads. Written by the daily
@@ -256,8 +260,12 @@ In this order; stop at the first step that gives exactly one answer:
 5. Player: surname or shared name word plus same club plus same match line-up plus (where known) date of birth.
 6. Anything else, or more than one candidate: `review`. No cross-club guessing, no fuzzy score linking on its own.
 
-A spelling that two different players claim is never linked automatically. Records used by the models (Fair Odds
-Lab, Fable trackers, settlement) read only `confirmed` and `probable`.
+A spelling that two different players claim goes to review. Live models may use unique `probable` links as well
+as `confirmed` links. Simone decides the doubtful items. Both the Python and TypeScript lookups support
+confirmed-only mode. Tests and backtests default to it: the identity and every link used to reach it must be
+confirmed. A probable, held or unclassified link returns no match in that mode, including through an alias or a
+legacy matcher. Record the chosen mode with each test or backtest result; an explicit comparison run may include
+probables. A held link is unavailable in either mode.
 
 ### B5. Admin: unmatched and doubtful names
 
@@ -265,6 +273,13 @@ First a report, then a page.
 
 - Report (step 5a): the daily job writes `review.json`; the existing ops alert sends one Telegram line only when an
   item touches a match in the next 48 hours ("3 names on today's boards need a decision").
+- Weekly spot-check (step 5a): Codex shows Simone 10 distinct, uniformly sampled active automatic cross-source
+  links used or available to models, including probables. Exclude native registrations, manual decisions and
+  held items. If fewer than 10 qualify, show all of them and give the count. Keep the map revision and draw so
+  retries show the same sample for that week. In the private report show the source spelling, linked player or
+  club, our id, club/date context, status and matching rule. Daily job logs still contain totals only.
+  If Simone finds an error, hold the disputed link, add a failing regression, tighten the rule that made the
+  match and rerun it on the affected automatic links. Preserve registered bets and past records.
 - Page (step 5b): `/admin/identity` on golden, behind the existing admin login. Tabs:
   - Unmatched: source spelling, source, how many rows it affects, next match, up to three candidates with photo,
     club, date of birth and the reason each was suggested. Buttons: link, new player, ignore.
@@ -285,8 +300,8 @@ The site reads every image through one function, `src/lib/identity-images.ts`:
 imageFor({ kind: "player" | "club" | "league", id: string, size: number }): { src: string; placeholder: boolean }
 ```
 
-1. Our saved copy first: if the public export says `image.saved` and not `blocked`, return the saved thumbnail
-   address.
+1. Our saved copy first: if the public export says `image.saved` and not `blocked`, return our site's versioned
+   image route. The server reads the thumbnail from the private bucket and serves the bytes.
 2. The on-demand cached route second: if not saved, not blocked, and the record has a feed id (known server-side
    only), return `/api/img/{kind}/{id}/{size}?v={version}`.
 3. A neutral placeholder last: a plain grey silhouette for players (`public/images/placeholder-player.svg`), the
@@ -295,9 +310,20 @@ imageFor({ kind: "player" | "club" | "league", id: string, size: number }): { sr
 Every component (`ClubCrest`, `HitPortrait`, board portraits, tip artwork, model monitor, admin pages) calls this
 function. No other code builds an image address.
 
-Saved copy on the site: a step on `main` reads the private `images/` copy, makes webp thumbnails, names them by our
-id (never feed id) and uploads them to the storage chosen in D2, with a manifest the export reads. Sizes, square,
-transparent background kept, quality 80:
+Step 7 reads eligible originals from the private `images/` copy, makes webp thumbnails and uploads them to a
+private Supabase Storage bucket under our ids and image versions. Club badges and league logos qualify across
+all leagues. Save player photos only for players in a top-five league or a World Cup squad. Apply that scope
+to new writes by the original backup job as well as the thumbnail uploader. An archived line-up appearance alone
+does not qualify; an existing out-of-scope original does not qualify for upload. Other players' photos use only
+the site's on-demand cache. Publish a manifest entry only when its thumbnails are available in the bucket.
+
+Keep the whole bucket below 5,000,000,000 bytes, counting every size and stored version. Warn Simone at
+4,000,000,000 bytes (80%) or when the next upload would cross that warning point. Include usage and headroom.
+Serialize the capacity check with writes and account for the full incoming batch, replacements and retries.
+Reject a write that would reach or exceed 5,000,000,000 bytes; report the blocked upload. The site can still use
+its on-demand route when a thumbnail has not been saved.
+
+Use square thumbnails, preserve transparency and use quality 80:
 - players: 96 and 256 px (shown at up to 48 and 128 px);
 - clubs: 64 and 128 px (shown at up to 32 and 64 px);
 - leagues: 64 and 128 px.
@@ -312,13 +338,17 @@ On-demand route for everything else, `src/app/api/img/[kind]/[id]/[size]/route.t
   holds a photo for a year cannot be reached). `Cache-Control: public, max-age=86400` (browsers: one day) and
   `CDN-Cache-Control: public, max-age=31536000` (Vercel's CDN: one year, purged on a takedown). The `?v=` version
   changes the address when a photo changes. The same headers apply to the saved thumbnails.
-- When the feed has no image (the same missing-image signal the backup job reads) or fails: the placeholder, with
-  `Cache-Control: public, max-age=3600, s-maxage=86400`, so the feed is asked again the next day, not on every view.
+- A confirmed missing image (the explicit signal recognised by the backup job) gets a placeholder for seven
+  days. A timeout, outage or other temporary failure gets a placeholder for one hour. Keep a retry deadline per
+  image identity across sizes and requests. The first request at or after the deadline may retry; simultaneous
+  requests share that fetch. Limit placeholder CDN caching to the remaining delay, and browser caching to the
+  shorter of one hour and that remaining delay.
 - Blocked ids (takedowns): the placeholder, always.
 - Not saved into our copy (Simone, 8 Dec).
 - No daily cap on fetches (Simone, 10 Dec). The route only accepts ids in our map and each photo is fetched about
   once a year thanks to the CDN, so a cap would only hide photos. Instead a safety brake: if more than half of the
-  last 50 fetches fail, the route serves the placeholder for one hour without asking the feed.
+  last 50 fetches fail temporarily, the route serves the placeholder for one hour without asking the feed.
+  A confirmed missing photo does not count as an outage.
 
 Takedowns: adding an id to the takedown list sets `blocked` in the export, removes the saved thumbnails, bumps the
 version, and purges the cached addresses on Vercel's CDN. Browsers drop the photo within a day (the browser cache
@@ -339,13 +369,25 @@ Map job (Python, `main`):
   match records' spelling, same club) as the top candidate, and an admin decision links it. Folding accents alone
   does not catch it (Viera is missing an i), which is why review exists;
 - every PitchAPI crosswalk entry maps to exactly one player id;
+- the weekly draw is distinct and repeatable for the same week, covers only eligible automatic links and
+  includes all eligible links when fewer than 10 exist; a disputed link is held and the correction is replayed;
+- both lookup modules agree: live mode admits a unique probable, confirmed-only rejects it even through a
+  confirmed target or alias, and held links never resolve; a backtest records its mode and defaults to confirmed-only;
 - the public export contains no feed id, no feed address, no feed name and no price (scan the output);
 - the log prints totals only (scan for names and digits runs that look like ids).
+
+Saved thumbnails (step 7):
+- top-five and World Cup players qualify; a player seen only in an out-of-scope line-up creates no saved photo
+  or thumbnail, even if an original already exists; badges and league logos retain all-league coverage;
+- crossing 4 GB alerts Simone; a batch reaching exactly 5 GB or exceeding it is refused, including concurrent
+  writes near the cap; retries do not double-count bytes or publish missing files.
 
 Site (golden):
 - `imageFor` returns saved, then route, then placeholder, in that order; blocked always gives the placeholder;
 - the route refuses unknown ids and sizes; never redirects; response holds no feed address in headers or body;
   sets the cache headers above; placeholder on a missing image, a timeout, a wrong type, a too-large body;
+- with a controlled clock, repeated views and other sizes respect the original seven-day or one-hour deadline;
+  the first request when each deadline expires can retry and a takedown always wins;
 - a repo-wide test fails if `fotmob` appears in `src/`, `next.config.ts` or any image map used by the site;
 - the share pictures (`opengraph-image.tsx`) contain no player photo and no club badge;
 - no component builds an image address outside `identity-images.ts` (scan for `/players/football/`,
@@ -370,12 +412,12 @@ Records:
 3. Players and club spells from `registry/` and the archive line-ups.
 4. PitchAPI link (crosswalk, then team sheets) and spellings (text only) from the existing alias tables.
 5. Bookmaker, Fair Odds Lab, Fable ledger and StatsHub spellings: link or queue.
-   5a. Review report and the Telegram line. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
+   5a. Review report, the Telegram line and the private weekly spot-check. 5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
-   `src/lib/identity-map.ts`).
-7. Thumbnails from the saved copy under our ids, uploaded to the storage agreed from Codex's answer to D2, with a
-   manifest.
-8. `imageFor`, the placeholder files, then the route; switch `ClubCrest`, `HitPortrait`, board portraits, tip
+   `src/lib/identity-map.ts`), with confirmed-only lookup for tests and backtests.
+7. Apply the B6 saving scope to the backup and uploader. Upload eligible thumbnails under our ids to private
+   Supabase Storage, with a manifest, a 4 GB warning and a hard limit below 5 GB.
+8. `imageFor`, the placeholder files, then the route with the B6 retry deadlines; switch `ClubCrest`, `HitPortrait`, board portraits, tip
    artwork and the model monitor one at a time.
 9. Badges and review tags on `/admin/models` and the signals desk.
 10. Retire the earlier photo archive from the site (`public/players/football/`, its three index files) and the
@@ -389,23 +431,21 @@ Records:
 
 ---
 
-## Part D. Simone's answers (10 Dec) and questions for Codex
+## Part D. Simone's decisions (10 Dec)
 
-Decided:
 1. The earlier photo archive (5,025 photos in `public/players/football/`) stays on the site until our own images
    cover the same players, then goes (step 10). Nothing is seeded from it.
+2. Use a private Supabase Storage bucket for saved thumbnails. Simone's existing Pro plan includes 100 GB of
+   file storage, so the expected additional storage charge is £0 while the project stays within that allowance.
+   Warn at 4 GB and keep the bucket under 5 GB. Player photos outside the top five leagues and World Cup squads
+   are cached by the site only (B6).
+3. Retry a confirmed missing photo on the first request after seven days and a temporary failure on the first
+   request after one hour (B6).
 4. Share pictures for tips: no player photos and no club badges, only our logo and text. Claude's recommendation,
    because the Rules say images are never used in social posts and a share picture is one.
-5. `probable` matches are linked automatically for the models; Simone decides only the `review` items. Codex to
-   say if he sees a reason not to.
+5. Automatically link unique probable matches for live models. Tests and backtests can use confirmed links only
+   and default to that mode. Codex shows Simone 10 random automatic links each week. A wrong link triggers a
+   review and a tighter matching rule (B4 and B5).
 6. No daily cap on on-demand fetches; the safety brake in B6 instead.
 7. Confirmed in writing: the feed's public image service may be used on demand and cached (Simone, 10 Dec).
    Claude did not read the feed's terms.
-
-Codex, please answer before building the steps they affect:
-2. Where should the saved thumbnails live for the site? Claude's weighting: Vercel Blob 55% (same host as the
-   site, no repo growth), Supabase Storage 30% (the store we already use), a folder in golden named by our ids 15%
-   (simplest, but images from the feed would sit in the public repo). Give your view and cost.
-3. When the on-demand route finds no photo, how often should it ask the feed again? Simone leans weekly, like the
-   backup job. B6 says one day for now; change it if you agree with weekly.
-5. Any reason not to link `probable` matches automatically for the models?
