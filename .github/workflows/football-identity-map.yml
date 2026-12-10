@@ -20,6 +20,10 @@ on:
       - scripts/football_prop_names.py
       - scripts/football_prop_projection.py
       - scripts/football_shots_extract.py
+      - scripts/fable_dataset.py
+      - scripts/fable_fouls.py
+      - scripts/foul_coverage.py
+      - 'scripts/fable_checks/**'
       - scripts/test_football_prop_names.py
       - scripts/test_football_shots_extract.py
       - scripts/test_prop_projection.py
@@ -68,6 +72,7 @@ jobs:
       - run: python -m pip install --quiet requests PyYAML
       - run: |
           (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop test_prop_coverage test_shots_research test_prop_repeated)
+          (cd scripts && python -E -s -B -m unittest discover -s fable_checks)
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
