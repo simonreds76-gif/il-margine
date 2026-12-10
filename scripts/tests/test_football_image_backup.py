@@ -40,12 +40,12 @@ def archive(root):
 
 
 class Ids(unittest.TestCase):
-    def test_players_clubs_and_leagues_are_read_from_saved_matches(self):
+    def test_matches_supply_only_clubs_and_leagues(self):
         with tempfile.TemporaryDirectory() as folder:
             found = backup.ids_from_archive(archive(Path(folder)))
         self.assertEqual(found["league"], {1: ""})
         self.assertEqual(sorted(found["team"]), [10, 20])
-        self.assertEqual(found["player"], {101: "Home One", 102: "Home Two", 201: "Away One", 202: "Away Sub"})
+        self.assertEqual(found["player"], {})
 
     def test_a_body_that_fails_its_checksum_is_skipped(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -122,10 +122,16 @@ class Registry(unittest.TestCase):
                                                         "40": {"name": "Other Club", "league_id": 2}}))
             (reg / "state.json").write_text(json.dumps({"leagues": [{"id": 2, "name": "Serie B", "country": "italy"},
                                                                     {"id": 3, "name": "Serie A", "country": "italy"}]}))
+            state=json.loads((reg/"state.json").read_bytes())
+            state.update(teams={"3":{"clubs":[{"id":30}]}},worldcup={"ids":[901]})
+            (reg/"state.json").write_text(json.dumps(state))
+            for folder,team,players in (("squads",30,[(777,"Long Injured")]),("worldcup",901,[(780,"Final squad")]),("worldcup",900,[(779,"Old selection")])):
+                (reg/folder).mkdir(exist_ok=True)
+                (reg/folder/f"{team}.json").write_text(json.dumps([{"id":i,"name":n} for i,n in players]))
             found = backup.ids_from_archive(root)
         # Photos for the top five leagues and World Cup squads; every league's badges and logos.
         self.assertEqual(found["player"][777], "Long Injured")
-        self.assertEqual(found["player"][779], "Only National")
+        self.assertEqual(found["player"], {777:"Long Injured",780:"Final squad"})
         self.assertNotIn(778, found["player"])
         self.assertIn(30, found["team"])
         self.assertIn(40, found["team"])
