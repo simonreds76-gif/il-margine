@@ -36,6 +36,8 @@ on:
       - scripts/oddsdirect_capture.py
       - scripts/tests/test_football_bet365_names.py
       - scripts/football_pitchapi_map.py
+      - scripts/pitchapi_review_study.py
+      - scripts/tests/test_pitchapi_review_study.py
       - scripts/football_identity_names.py
       - scripts/player_name_matching.py
       - scripts/football_team_names.py
@@ -81,6 +83,7 @@ jobs:
           (cd scripts && python -m unittest test_football_public_export test_football_publication_due)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
+          python -m unittest discover -s scripts/tests -p test_pitchapi_review_study.py
           python -m unittest discover -s scripts/tests -p test_football_bet365_names.py
           python -m unittest discover -s scripts/tests -p test_football_identity_review.py
 
