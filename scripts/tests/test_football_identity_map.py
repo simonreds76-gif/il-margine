@@ -142,6 +142,16 @@ class RegistryMap(unittest.TestCase):
         self.assertEqual(leagues[4]["id"], "IML-0003")
         self.assertEqual(self.read_map("clubs")[88501]["current_league"], leagues[92]["id"])
 
+    def test_missing_metadata_does_not_erase_a_known_national_team(self):
+        self.invoke()
+        self.state["worldcup"]["ids"] = []
+        self.teams["99922"] = {"name": "West national team"}
+        self.save_registry()
+        self.invoke()
+        national = self.read_map("clubs")[99922]
+        self.assertEqual(national["name"], "West national team")
+        self.assertTrue(national["national"])
+
     def test_invalid_reference_does_not_partially_update_the_maps(self):
         self.invoke()
         self.state["leagues"][0]["name"] = "Next name"
