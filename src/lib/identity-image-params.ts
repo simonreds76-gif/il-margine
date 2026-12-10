@@ -13,7 +13,8 @@ const ids = {
   league: /^IML-\d{4}$/,
 };
 
-export function imageKindForId(id: string): ImageKind | null {
+export function imageKindForId(id: unknown): ImageKind | null {
+  if (typeof id !== "string") return null;
   for (const kind of ["player", "club", "league"] as const) {
     if (ids[kind].test(id)) return kind;
   }
@@ -27,7 +28,7 @@ export function imageParams(
 ): ImageQuery | null {
   if (kind !== "player" && kind !== "club" && kind !== "league") return null;
   const sizes = kind === "player" ? ["96", "256"] : ["64", "128"];
-  return ids[kind].test(id) && sizes.includes(size)
+  return imageKindForId(id) === kind && sizes.includes(size)
     ? { kind, id, size: Number(size) }
     : null;
 }

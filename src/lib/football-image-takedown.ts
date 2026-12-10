@@ -1,6 +1,7 @@
 import { imageKindForId } from "./identity-image-params";
 
 export function footballImageTag(id: string) {
+  if (!imageKindForId(id)) throw Error("Invalid canonical football image ID");
   return "football-image-" + id;
 }
 
@@ -11,11 +12,11 @@ type TakedownServices = {
 };
 
 export async function takeDownImage(id: string, services: TakedownServices) {
-  if (!imageKindForId(id)) throw Error("Invalid canonical football image ID");
+  const tag = footballImageTag(id);
   await services.block(id);
   const [purge, removal] = await Promise.allSettled([
-    services.purge(footballImageTag(id)),
-    services.remove(id),
+    Promise.resolve().then(() => services.purge(tag)),
+    Promise.resolve().then(() => services.remove(id)),
   ]);
   return {
     blocked: true,
