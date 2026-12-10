@@ -657,3 +657,8 @@
 .revisions li small{display:block;margin-top:.2rem;color:inherit;opacity:.84}
 .revisions time{font-variant-numeric:tabular-nums}
 @media(max-width:580px){.revisions li{display:grid;gap:.35rem}.revisions li span:last-child{text-align:left}}
+
+/* Keep saved prices legible without the live price and movement emphasis. */
+.staleNotice{color:var(--ds-warn);font-size:.85rem;margin:.25rem 0 .8rem}
+.board[data-stale] :is(.itemGain,.heroGain,.itemOdds,.legOdds,.latestOdds,.countdown){color:var(--ds-soft)}
+.board[data-stale] .item[data-drop]{border-inline-start-color:var(--ds-soft)}

@@ -11,7 +11,7 @@ import { SETTLING_NOTE, State, VenueFlag, hostOf as placeOf, impliedText, market
 import type { VenueMap } from "./DeskParts";
 import { DESK_REFRESH_EVENT, DESK_REFRESH_STATE_EVENT } from "./RefreshBoard";
 import {
-  SCAN_VALIDITY_MINUTES, SCAN_VALIDITY_MS, availability, buildRoundups, cutoffOf, defaultRoundup, delta, dropPct, isOpen,
+  SCAN_VALIDITY_MINUTES, SCAN_VALIDITY_MS, availability, buildRoundups, cutoffOf, defaultRoundup, delta, dropPct, isOpen, isUpcomingListing,
   isQualifying, largestHidden, moveKey, outcomeLabel, outcomeOf, paper, displayedLimit, groupDrops, matchKey, orderDrops, percent, price,
   tally, timeToStart, units, utcClock, utcDate, utcStamp,
 } from "./desk";
@@ -98,10 +98,10 @@ function RowLimit({ move }: { move: DeskMove }) {
   </span>;
 }
 
-function ScheduledStart({ move, at }: { move: DeskMove; at: number | null }) {
+function ScheduledStart({ move, at, stale = false }: { move: DeskMove; at: number | null; stale?: boolean }) {
   const start = Date.parse(move.start);
   if (!Number.isFinite(start)) return <span className={styles.rowStart}>Start time TBC</span>;
-  const countdown = at !== null && isOpen(move, at) ? timeToStart(start, at) : null;
+  const countdown = !stale && at !== null && isOpen(move, at) ? timeToStart(start, at) : null;
   const today = at !== null && Math.floor(start / 86_400_000) === Math.floor(at / 86_400_000);
   return <span className={styles.rowStart}>
     {countdown && <span className={styles.countdown}>Starts in {countdown}</span>}
@@ -109,8 +109,8 @@ function ScheduledStart({ move, at }: { move: DeskMove; at: number | null }) {
   </span>;
 }
 
-function DropRow({ move: r, selected, archive, at, venue, onChoose }: {
-  move: DeskMove; selected: boolean; archive: boolean; at: number | null;
+function DropRow({ move: r, selected, archive, at, stale, venue, onChoose }: {
+  move: DeskMove; selected: boolean; archive: boolean; at: number | null; stale: boolean;
   venue?: VenueMap[string]; onChoose: (move: DeskMove) => void;
 }) {
   const settled = archive ? paper(r) : null;
@@ -124,13 +124,13 @@ function DropRow({ move: r, selected, archive, at, venue, onChoose }: {
           <span>{[r.tour + (isQualifying(r) ? " qual." : ""), placeOf(r.league)].filter(Boolean).join(" · ")}</span>
         </span>
         <span className={styles.itemState}>
-          <State move={r} now={at} archive={archive} />
+          {stale ? <span className={styles.state}>Last seen</span> : <State move={r} now={at} archive={archive} />}
           {settled !== null && <small data-tone={settled > 0 ? "won" : settled < 0 ? "lost" : undefined}>{units(settled)}</small>}
         </span>
       </span>
       <span className={styles.itemMatch}>{fixtureTitle(r)}</span>
       <span className={styles.itemSchedule}>
-        <ScheduledStart move={r} at={at} />
+        <ScheduledStart move={r} at={at} stale={stale} />
         {tag && <span className={styles.mk}>{sym && <DeskIcon name={sym} size={13} />}{tag}</span>}
       </span>
       <span className={styles.itemMain}>
@@ -305,7 +305,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     && (draw === DRAWS[0] || isQualifying(r) === (draw === "Qualifying"))
     && matchesSearch(terms, [r.player, r.opponent, r.fixtureLabel ?? "", r.league]), [tour, levels, draw, terms, market, alertedOnly, archive]);
   const matching = useMemo(() => moves.filter(passes), [moves, passes]);
-  const upcoming = useMemo(() => (archive ? [] : matching.filter(r => isOpen(r, at))), [archive, matching, at]);
+  const scanLate = Boolean(!archive && today && scanSeen !== undefined && scanSeen !== null && at !== null && at >= scanSeen + SCAN_VALIDITY_MS);
+  const upcoming = useMemo(() => (archive ? [] : matching.filter(r => isUpcomingListing(r, at, scanLate))), [archive, matching, at, scanLate]);
   const order = upcomingOnly ? upcomingOrder : "oldest";
   const groups = useMemo(() => groupDrops(archive ? matching : orderDrops(upcomingOnly ? upcoming : matching, order)),
     [archive, matching, upcoming, upcomingOnly, order]);
@@ -323,7 +324,10 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     if (archive) return [];
     const set = new Set<number>();
     if (today && scanSeen !== undefined && scanSeen !== null) set.add(scanSeen + SCAN_VALIDITY_MS);
-    for (const r of moves) { const c = cutoffOf(r); if (c !== null) set.add(c); }
+    for (const r of moves) {
+      const c = cutoffOf(r); if (c !== null) set.add(c);
+      const start = Date.parse(r.start); if (Number.isFinite(start)) set.add(start);
+    }
     for (const f of fixtures) { const c = cutoffOf(f); if (c !== null) set.add(c); }
     return Array.from(set).sort((a, b) => a - b);
   }, [archive, today, scanSeen, moves, fixtures]);
@@ -446,8 +450,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const outcome = m ? outcomeOf(m.result) : "pending";
   const pl = m ? paper(m) : null;
   const ownRoundup = m && m.batchId ? roundups.find(r => r.id === m.batchId) : undefined;
-  const status = m && !archive ? availability(m, at, lastQuote?.time) : null;
-  const scanLate = Boolean(!archive && today && scanSeen !== undefined && scanSeen !== null && at !== null && at >= scanSeen + SCAN_VALIDITY_MS);
+  const status = m && !archive && !scanLate ? availability(m, at, lastQuote?.time) : null;
   const noScanYet = Boolean(!archive && today && scanSeen === null);
   // The stage figures: the gap between the two captures and the lead before the scheduled start.
   const tBefore = m ? Date.parse(m.before) : NaN, tAfter = m ? Date.parse(m.after) : NaN, tStart = m ? Date.parse(m.start) : NaN;
@@ -459,8 +462,8 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const stagePlace = m ? ([placeOf(m.league), round, isQualifying(m) && !/^q/i.test(round) ? "Qualifying" : ""].filter(Boolean).join(" · ") || m.league) : "";
   const dayFixtures = fixtures.filter(f => (tour === levels[0] || tour === f.tour) &&
     matchesSearch(terms, [f.home, f.away, f.league])).sort((a, b) => a.start.localeCompare(b.start));
-  const openFixtures = dayFixtures.filter(f => isOpen(f, at));
-  const upcomingFixtures = dayFixtures.filter(f => Date.parse(f.start) > (at ?? now ?? 0));
+  const openFixtures = scanLate ? [] : dayFixtures.filter(f => isOpen(f, at));
+  const upcomingFixtures = dayFixtures.filter(f => f.playState !== "started" && Date.parse(f.start) > (at ?? now ?? 0));
   const shownFixtures = upcomingOnly ? upcomingFixtures : dayFixtures;
   const revised = !archive && today ? upcomingFixtures.filter(f =>
     (f.previousStart || f.playState === "unknown" || f.playState === "started") &&
@@ -488,7 +491,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             : "No price drops were recorded on this date.")
     : upcomingOnly && matching.length
       ? (scanLate
-        ? `The latest scan is over ${SCAN_VALIDITY_MINUTES} minutes old, so pre-match listings are paused until a newer scan is saved.`
+        ? `No last-seen drops match these filters and are still before their scheduled start.`
         : (matching.length === 1 ? "The one recorded drop here has" : "All " + matching.length + " recorded drops here have") + " passed their scheduled start or pre-match cutoff.")
       : terms.length ? "No drops match your search with the current filters." : alertedOnly ? "No confirmed Telegram alerts match these filters." : "No recorded drops match these filters.";
 
@@ -499,7 +502,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     </div>
   </div>;
 
-  return <div className={styles.board} data-archive={archive ? "true" : undefined}>
+  return <div className={styles.board} data-archive={archive ? "true" : undefined} data-stale={scanLate || undefined}>
     <div className={styles.tools}>
       <div className={styles.toolsBar}>
         <div className={`${styles.pick} ${styles.search}`} role="search" aria-label="Search this board">
@@ -540,15 +543,16 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
       </div>
     </div>
 
+    {scanLate && <p className={styles.staleNotice} role="status">Last-seen prices only. Prices haven’t refreshed; live drop signals are paused.</p>}
     {m ? <div className={styles.desk} data-upcoming-container="">
       <section className={styles.rail} data-upcoming={upcomingOnly || undefined} aria-label={upcomingOnly ? "Upcoming moves" : "Recorded moves"}>
         <div className={styles.railHead}>
           <h2 id={!archive && today ? UPCOMING_ID : undefined} tabIndex={!archive && today ? -1 : undefined}>
-            {upcomingOnly ? "Upcoming drops" : "Price drops"} <small>{plural(groups.length, "match", "matches")} · {plural(rows.length, "drop", "drops")}</small>
+            {upcomingOnly ? (scanLate ? "Last-seen pre-match drops" : "Upcoming drops") : "Price drops"} <small>{plural(groups.length, "match", "matches")} · {plural(rows.length, "drop", "drops")}</small>
           </h2>
           {sortControls}
           <p className={styles.railNote} id={noteId}>
-            <b>pp</b> is the rise in implied probability (1 ÷ price){!archive && <> · {upcomingOnly ? "open pre-match drops" : "all recorded drops"}, {sortNote}</>}.
+            <b>pp</b> is the rise in implied probability (1 ÷ price){!archive && <> · {upcomingOnly ? (scanLate ? "last-seen records, not live" : "open pre-match drops") : "all recorded drops"}, {sortNote}</>}.
           </p>
         </div>
         <button ref={pickerRef} type="button" className={styles.picker} aria-expanded={pickerOpen} aria-controls={listId} onClick={() => setPickerOpen(open => !open)}>
@@ -571,12 +575,12 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             const more = drops.length - 1;
             // A large move folded behind a smaller, newer one stays visible on the match's own row.
             const biggest = largestHidden(drops);
-            const otherOpen = !archive && !upcomingOnly && !isOpen(lead, at)
+            const otherOpen = !archive && !scanLate && !upcomingOnly && !isOpen(lead, at)
               ? drops.slice(1).filter(drop => isOpen(drop, at)).length : 0;
             const expanded = expandedGroups[key] ?? (!!m && m !== lead && drops.includes(m));
             const linesId = listId + "-lines-" + i;
             const renderRow = (r: DeskMove) => <DropRow key={moveKey(r)} move={r} selected={r === m} archive={archive}
-              at={at} venue={venues[venueKey(r.league, r.start, r.tour)]} onChoose={chooseRow} />;
+              at={at} stale={scanLate} venue={venues[venueKey(r.league, r.start, r.tour)]} onChoose={chooseRow} />;
             return <li key={key}>
               {renderRow(lead)}
               {more > 0 && <>
@@ -620,7 +624,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             <div className={styles.heroSub}>
               {archive
                 ? <span className={styles.rowStart}>Start <time dateTime={m.start}>{utcStamp(m.start)}</time></span>
-                : <ScheduledStart move={m} at={at} />}
+                : <ScheduledStart move={m} at={at} stale={scanLate} />}
               {marketLabel && <p className={styles.market}>{marketSym && <DeskIcon name={marketSym} size={15} />}{marketLabel}</p>}
             </div>
             <div className={styles.heroPickRow}>
@@ -648,7 +652,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
           <div className={styles.heroLatest} data-role="latest" data-state={status?.open ? "fresh" : "historical"}>
             <span className={styles.latestCap}>
               <KeyGlyph kind={latestIsDetection ? "detected" : "latest"} />
-              {status?.open ? "Latest recorded" : "Last pre-match"}
+              {scanLate ? "Last seen · not live" : status?.open ? "Latest recorded" : "Last pre-match"}
             </span>
             {lastQuote ? <span className={styles.latestBody}>
               <strong className={styles.latestOdds}>{price(lastQuote.price)}</strong>
@@ -671,6 +675,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             {status && <p className={styles.avail} data-state={status.open ? "open" : "closed"}>
               <b>{status.label}</b> · {status.reason}. {status.detail}
             </p>}
+            {scanLate && <span>Historical observation only</span>}
             {!showOut && m.notified && <span className={styles.pill} data-outcome={outcome}>{outcomeLabel(m)}</span>}
             {archive
               ? <span>{pl === null ? "Not settled in the replay" : "Historical replay · 1u at the price at detection"}</span>
@@ -756,13 +761,13 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             return <tr key={[f.home, f.away, f.start].join("/")}>
               <td>{f.home} {f.homePrice !== undefined && <b>{price(f.homePrice)}</b>}<br />{f.away} {f.awayPrice !== undefined && <b>{price(f.awayPrice)}</b>}</td>
               <td><span className={styles.venue}><VenueFlag venue={venues[venueKey(f.league, f.start, f.tour)]} /><span>{f.league}</span></span></td>
-              <td>{utcStamp(f.start)}<br /><span className={styles.state} data-open={a.open ? "true" : undefined}>{f.playState === "unknown" || f.playState === "started" || f.priced === false || f.playState === "unplayed" ? listingStatus(f) : a.label+" · "+a.reason}</span></td>
+              <td>{utcStamp(f.start)}<br /><span className={styles.state} data-open={!scanLate && a.open ? "true" : undefined}>{scanLate && f.playState !== "started" && f.playState !== "unknown" && f.priced !== false ? "Last seen · not live" : f.playState === "unknown" || f.playState === "started" || f.priced === false || f.playState === "unplayed" ? listingStatus(f) : a.label+" · "+a.reason}</span></td>
             </tr>;
           })}</tbody>
         </table>
       </div> : <p className={styles.empty} role="status">{upcomingOnly
         ? (scanLate
-          ? `The latest scan is over ${SCAN_VALIDITY_MINUTES} minutes old, so watchlist listings are paused until a newer scan is saved.`
+          ? "No watchlist match is still before its scheduled start."
           : "No watchlist match is still verified open before its scheduled start.")
         : "No watchlist match fits this tour."}</p>}
     </details>}

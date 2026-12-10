@@ -118,7 +118,7 @@ export function RefreshBoard({ seen, loadedAt, tour, liveDay, isToday, failed, j
   return <div className={styles.scanBar}>
     <p className={styles.fresh} data-state={state} data-late={stale || failed ? "true" : undefined} role="status">
       {failed ? "Couldn’t load the saved board · scan check failed." : shown
-        ? <>Latest scan <time dateTime={shown}><span className={currentBoard ? styles.scanDay : undefined}>{shown.slice(0, 10)} </span>{shown.slice(11, 16)} UTC</time>{stale ? ` · over ${SCAN_VALIDITY_MINUTES} minutes ago — pre-match listings paused` : ""}</>
+        ? <>Latest scan <time dateTime={shown}><span className={currentBoard ? styles.scanDay : undefined}>{shown.slice(0, 10)} </span>{shown.slice(11, 16)} UTC</time>{stale ? ` · over ${SCAN_VALIDITY_MINUTES} minutes ago · prices not refreshed` : ""}</>
         : (currentBoard ? "No saved scan recorded yet today." : "No saved scan recorded for this date.")}
       {checked && !failed && seen !== null && <span> · {seen === lastCheck.seen ? "No newer scan" : "Updated"}</span>}
     </p>
