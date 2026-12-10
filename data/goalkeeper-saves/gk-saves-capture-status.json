@@ -8,10 +8,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 0,
+      "events_with_save_markets": 2,
       "named_player_lines": 0,
-      "status": "NO_SAVE_MARKETS",
-      "unnamed_or_team_lines": 0
+      "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
+      "unnamed_or_team_lines": 5
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -20,10 +20,37 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 0,
+      "events_with_any_market": 3,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "returned_market_names": [],
+      "returned_market_names": [
+        "Anytime Goalscorer",
+        "Bookings Totals",
+        "Bookings Totals Away",
+        "Bookings Totals Home",
+        "Both Teams To Score",
+        "Corners Totals",
+        "Corners Totals Away",
+        "Corners Totals Home",
+        "Correct Score",
+        "Double Chance",
+        "Draw No Bet",
+        "European Handicap",
+        "First Goalscorer",
+        "Half Time / Full Time",
+        "ML",
+        "ML HT",
+        "Player Fouls",
+        "Player Shots",
+        "Player Shots on Target",
+        "Player To Assist",
+        "Player To Be Fouled",
+        "Player To Score or Assist",
+        "Player to be Booked",
+        "Spread",
+        "Totals",
+        "Totals HT"
+      ],
       "status": "NO_SAVE_MARKETS",
       "unnamed_or_team_lines": 0
     }
@@ -37,24 +64,28 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 0,
+      "current_quotes": 12,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 0,
+    "matched": 3,
     "missing": [],
-    "requests": 0,
-    "rows": 0
+    "requests": 6,
+    "rows": 183
   },
   "discovery_retries": 0,
-  "event_last_checked": {},
+  "event_last_checked": {
+    "71945486": "2026-12-10T19:54:09Z",
+    "72036348": "2026-12-10T19:54:09Z",
+    "72513374": "2026-12-10T19:54:09Z"
+  },
   "events_deferred_by_budget": 0,
-  "events_selected": 0,
-  "events_supported": 0,
-  "events_with_lines": 0,
-  "generated_at": "2026-12-10T17:54:21Z",
+  "events_selected": 3,
+  "events_supported": 3,
+  "events_with_lines": 2,
+  "generated_at": "2026-12-10T19:54:09Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -63,8 +94,8 @@
   "last_publication_at": "2026-12-10T10:02:37Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 0,
-      "with_prices": 0
+      "selected": 1,
+      "with_prices": 1
     },
     "epl": {
       "selected": 0,
@@ -75,23 +106,72 @@
       "with_prices": 0
     },
     "ligue-1": {
-      "selected": 0,
-      "with_prices": 0
+      "selected": 1,
+      "with_prices": 1
     },
     "serie-a": {
-      "selected": 0,
+      "selected": 1,
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 0,
-  "market_names_observed": [],
+  "market_inventory_rows_added": 197,
+  "market_names_observed": [
+    "Anytime Assist",
+    "Anytime Goalscorer",
+    "Bookings Totals",
+    "Bookings Totals Away",
+    "Bookings Totals HT",
+    "Bookings Totals Home",
+    "Both Teams To Score",
+    "Corners Totals",
+    "Corners Totals 2H",
+    "Corners Totals Away",
+    "Corners Totals Away HT",
+    "Corners Totals HT",
+    "Corners Totals Home",
+    "Corners Totals Home HT",
+    "Correct Score",
+    "Double Chance",
+    "Draw No Bet",
+    "European Handicap",
+    "First Goalscorer",
+    "First Team To Score",
+    "Goalkeeper Saves Away",
+    "Goalkeeper Saves Home",
+    "Half Time / Full Time",
+    "ML",
+    "ML 2H",
+    "ML HT",
+    "Odd/Even",
+    "Player Fouls",
+    "Player Offsides",
+    "Player Shots",
+    "Player Shots on Target",
+    "Player To Assist",
+    "Player To Be Fouled",
+    "Player To Score or Assist",
+    "Player to be Booked",
+    "Spread",
+    "Team Total Away",
+    "Team Total Home",
+    "To Score 2+ Goals",
+    "To Score 3+ Goals",
+    "Total Shots",
+    "Total Shots Away",
+    "Total Shots Home",
+    "Total Shots on Target",
+    "Total Shots on Target Away",
+    "Total Shots on Target Home",
+    "Totals",
+    "Totals HT"
+  ],
   "moviodds_source": {
     "errors": [
       "MOVIODDS_MAIN_LINES_ONLY"
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-10T17:54:22.241704+00:00",
+    "received_at": "2026-12-10T19:54:11.999660+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -100,10 +180,32 @@
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 1,
-  "rows_added": 0,
-  "rows_observed": 0,
-  "selected_events": [],
+  "requests_used": 2,
+  "rows_added": 5,
+  "rows_observed": 5,
+  "selected_events": [
+    {
+      "away": "Schalke 04",
+      "competition": "Germany - Bundesliga",
+      "home": "Hamburger SV",
+      "id": 72513374,
+      "kickoff_at": "2026-12-11T19:30:00Z"
+    },
+    {
+      "away": "Toulouse FC",
+      "competition": "France - Ligue 1",
+      "home": "AJ Auxerre",
+      "id": 72036348,
+      "kickoff_at": "2026-12-11T19:45:00Z"
+    },
+    {
+      "away": "Frosinone Calcio",
+      "competition": "Italy - Serie A",
+      "home": "Udinese Calcio",
+      "id": 71945486,
+      "kickoff_at": "2026-12-11T19:45:00Z"
+    }
+  ],
   "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 0
+  "three_way_events": 2
 }

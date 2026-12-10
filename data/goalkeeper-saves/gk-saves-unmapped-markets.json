@@ -1,5 +1,310 @@
 {
-  "captured_at": "2026-12-08T09:54:18Z",
-  "contracts": [],
+  "captured_at": "2026-12-10T19:54:09Z",
+  "contracts": [
+    {
+      "event_id": "72513374",
+      "home": "Hamburger SV",
+      "away": "Schalke 04",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.87
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028230645",
+        "source_offer_id": "2724638143",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230645.json",
+        "updatedAt": "2026-12-10T10:18:32Z",
+        "captured_at": "2026-12-10T19:54:09+00:00",
+        "raw_offer": {
+          "id": 2724638143,
+          "closed": "2026-12-11T19:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - FC Schalke 04 (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - FC Schalke 04 (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028230645,
+          "outcomes": [
+            {
+              "id": 4440043714,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1870,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2724638143,
+              "changedDate": "2026-12-10T10:18:32Z",
+              "oddsFractional": "17/20",
+              "oddsAmerican": "-115",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72513374",
+      "home": "Hamburger SV",
+      "away": "Schalke 04",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.72
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028230645",
+        "source_offer_id": "2724684199",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230645.json",
+        "updatedAt": "2026-12-04T06:33:42Z",
+        "captured_at": "2026-12-10T19:54:09+00:00",
+        "raw_offer": {
+          "id": 2724684199,
+          "closed": "2026-12-11T19:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Hamburger SV (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Hamburger SV (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028230645,
+          "outcomes": [
+            {
+              "id": 4440003675,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1720,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2724684199,
+              "changedDate": "2026-12-04T06:33:42Z",
+              "oddsFractional": "7/10",
+              "oddsAmerican": "-139",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72036348",
+      "home": "AJ Auxerre",
+      "away": "Toulouse FC",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.78
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027973807",
+        "source_offer_id": "2724448050",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973807.json",
+        "updatedAt": "2026-12-10T19:26:17Z",
+        "captured_at": "2026-12-10T19:54:09+00:00",
+        "raw_offer": {
+          "id": 2724448050,
+          "closed": "2026-12-11T19:45:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Toulouse (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Toulouse (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027973807,
+          "outcomes": [
+            {
+              "id": 4439450430,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1780,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2724448050,
+              "changedDate": "2026-12-10T19:26:17Z",
+              "oddsFractional": "10/13",
+              "oddsAmerican": "-129",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72036348",
+      "home": "AJ Auxerre",
+      "away": "Toulouse FC",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.53
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027973807",
+        "source_offer_id": "2724482536",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973807.json",
+        "updatedAt": "2026-12-10T19:26:18Z",
+        "captured_at": "2026-12-10T19:54:09+00:00",
+        "raw_offer": {
+          "id": 2724482536,
+          "closed": "2026-12-11T19:45:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Auxerre (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Auxerre (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027973807,
+          "outcomes": [
+            {
+              "id": 4439470404,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1530,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2724482536,
+              "changedDate": "2026-12-10T19:26:18Z",
+              "oddsFractional": "13/25",
+              "oddsAmerican": "-190",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72036348",
+      "home": "AJ Auxerre",
+      "away": "Toulouse FC",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.2
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027973807",
+        "source_offer_id": "2724482577",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027973807.json",
+        "updatedAt": "2026-12-10T19:26:17Z",
+        "captured_at": "2026-12-10T19:54:09+00:00",
+        "raw_offer": {
+          "id": 2724482577,
+          "closed": "2026-12-11T19:45:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Auxerre (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Auxerre (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027973807,
+          "outcomes": [
+            {
+              "id": 4439470535,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2200,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2724482577,
+              "changedDate": "2026-12-10T19:26:17Z",
+              "oddsFractional": "6/5",
+              "oddsAmerican": "120",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    }
+  ],
   "reason": "Home/away contracts are mapped to the unique expected/confirmed goalkeeper on the same fixture and side by the shadow scorer. Combined contracts remain excluded."
 }
