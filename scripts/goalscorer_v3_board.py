@@ -21,7 +21,7 @@ import goalscorer_v3 as L
 import lineup_cross_check as CHECK
 import pitchapi_store as STORE
 import shots_fable as LINES
-from goalscorer_penalty_utils import HIERARCHY_SLOTS, best_name_match
+from goalscorer_penalty_utils import HIERARCHY_SLOTS, best_name_match, norm_text
 
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_VERSION = "goalscorer_v3_board_20261207"
@@ -61,10 +61,21 @@ def squads(matches):
     return out
 
 
-def find_player(name, squad):
-    """The one player in `squad` this line-up name can mean, else None."""
+def _longer_form(one, other):
+    """True when one name is the other plus more words at the end: "Cristian Cásseres Jr." for "Cristian Cásseres"."""
+    short, long = sorted((norm_text(one).split(), norm_text(other).split()), key=len)
+    return 2 <= len(short) < len(long) and long[:len(short)] == short
+
+
+def find_player(name, squad, own_club=False):
+    """The one player in `squad` this line-up name can mean, else None.
+
+    Inside the player's own club (`own_club`) a longer form of the same name is also taken, when it fits one
+    club-mate only. A single name is never stretched."""
     found = best_name_match(name, list(squad.values()), minimum_score=82)
     hits = [pid for pid, saved in squad.items() if found and saved == found]
+    if not found and own_club:
+        hits = [pid for pid, saved in squad.items() if _longer_form(name, saved)]
     return hits[0] if len(hits) == 1 else None
 
 
@@ -239,7 +250,7 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
             group = (entries.get(BOARD.norm(name)) or {}).get("role_group") or ("GK" if index == 0 else "")
             listed_as = find_player(name, on_sheet)
             # The sheet's id is trusted only when our history knows it; otherwise the name finds the player.
-            pid = (listed_as if listed_as in everyone else None) or find_player(name, clubs.get(tid, {})) or find_player(name, everyone)
+            pid = (listed_as if listed_as in everyone else None) or find_player(name, clubs.get(tid, {}), own_club=True) or find_player(name, everyone)
             if pid in used:
                 pid = None
             used.add(pid)

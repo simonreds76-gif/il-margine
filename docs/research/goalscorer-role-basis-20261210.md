@@ -39,3 +39,23 @@ midfielder. Only their roles and bookmaker prices were looked at, not results.
 - No money test: the only saved scorer closing prices (Paddy Power, private archive) are not readable from this
   session, so ROI is not available here. Probability quality only.
 - Exploratory until checked on matches played after today.
+
+## Result (scored 10 December 2026, after registration)
+Run: `scripts/research/goalscorer-checks-20261210/scorer_role_basis.py`.
+
+- Scored rows: 12,640 outfield starters in 656 fixtures. The two arms give a different role on 1,861 rows (599 fixtures).
+- Names the role the player then started in: usual 79.0%, last start 80.1%. On the differing rows: 39.4% against 46.4%.
+- Differing rows (203 scorers):
+
+| Arm | Expected scorers | Log loss | Brier |
+|---|---:|---:|---:|
+| Usual role (baseline) | 203.1 | 0.32275 | 0.09331 |
+| Last start (candidate) | 205.1 | 0.32101 | 0.09260 |
+| Team sheet role (reference) | 205.2 | 0.32071 | 0.09288 |
+
+- Primary measure: log loss, usual minus last start, +0.00174, 95% interval -0.00597 to +0.00972. The interval includes zero.
+- All scored rows: 0.30134 against 0.30114, difference +0.00020, interval -0.00098 to +0.00136.
+
+**Decision: INCONCLUSIVE, NO CHANGE.** The candidate names the role a little more often and the point estimates lean
+its way, but the primary interval crosses zero, so the registered rule is not met. Even the true team-sheet role
+gains almost nothing on these rows, so the role basis is not where a pricing fault lies. No second candidate was tried.
