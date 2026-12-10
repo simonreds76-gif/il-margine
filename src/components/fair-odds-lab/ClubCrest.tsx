@@ -1,13 +1,9 @@
 "use client";
 
+import { clubInitials, isIdentityImage } from "@/lib/identity-image-params";
 import { sitePhotoSource } from "@/lib/site-photo-source";
 import { useState, type CSSProperties } from "react";
 import styles from "./club-crest.module.css";
-
-/** Letters only, so "SC Paderborn 07" reads SP. Drawn by CSS: it never joins the team name in the page text. */
-function monogram(name: string) {
-  return name.split(/\s+/).filter(word => /^\p{L}/u.test(word)).map(word => word[0]).slice(0, 3).join("").toUpperCase();
-}
 
 /**
  * A club crest as the club draws it: full colour, no tile and no frame, fitted to a square box so every
@@ -17,12 +13,12 @@ function monogram(name: string) {
 export function ClubCrest({ src: image, name, size, eager = false, className }: {
   src: string | null | undefined; name: string; size: number; eager?: boolean; className?: string;
 }) {
-  const src = sitePhotoSource(image);
+  const src = isIdentityImage(image,"club") ? image : sitePhotoSource(image);
   const [failed, setFailed] = useState<string | null>(null);
   const box = { "--crest": size + "px" } as CSSProperties;
   const classes = (base: string) => className ? base + " " + className : base;
-  if (!src || failed === src)
-    return <span className={classes(styles.monogram)} style={box} data-crest="monogram" data-initials={monogram(name)} aria-hidden="true" />;
+  if (!src || src === "/images/placeholder-shield.svg" || failed === src)
+    return <span className={classes(styles.monogram)} style={box} data-crest="monogram" data-initials={clubInitials(name)} aria-hidden="true" />;
   // Thumbnails come in two widths; the browser takes the smaller one unless the screen needs the larger.
   const small = src.startsWith("/team-logos/thumbs-v1/") && src.endsWith(".webp") && !src.endsWith("-64.webp") ? src.replace(/\.webp$/, "-64.webp") : null;
   return <span className={classes(styles.crest)} style={box} data-crest="club">

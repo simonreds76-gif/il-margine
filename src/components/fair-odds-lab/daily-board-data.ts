@@ -29,7 +29,8 @@ export type LabFixture = {
   id: string; href: string; league: string; competition: string; date: string; kickoffUtc: string;
   lineupStatus: BoardFixture["lineupStatus"]; lineupSource?: string | null; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: LabTeam[];
 };
-export type LabBoardView = { generatedAt: string | null; signalsIssuedAt: string | null; fixtures: LabFixture[] };
+export const competitions = [["epl", "Premier League"], ["serie-a", "Serie A"], ["la-liga", "La Liga"], ["bundesliga", "Bundesliga"], ["ligue-1", "Ligue 1"]];
+export type LabBoardView = { leagueImages: Record<string,string>; generatedAt: string | null; signalsIssuedAt: string | null; fixtures: LabFixture[] };
 export const emptyBoard: DailyBoard ={ schemaVersion: 1, generatedAt: null, fixtures: [], leaguesCovered: [] };
 export function isDailyBoard(value: unknown): value is DailyBoard {
   if (!value || typeof value !== "object") return false;

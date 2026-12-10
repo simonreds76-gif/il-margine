@@ -12,6 +12,8 @@ const projectInsideNextInstallRoot =
   relativeProjectRoot === "" || (!relativeProjectRoot.startsWith("..") && !path.isAbsolute(relativeProjectRoot));
 const compressedMatchupOutput = process.env.VERCEL === "1";
 
+const identityPack = "./data/identity/map.json.gz";
+
 const nextConfig: NextConfig = {
   turbopack: {
     root: projectInsideNextInstallRoot ? nextInstallRoot : projectRoot,
@@ -76,8 +78,21 @@ const nextConfig: NextConfig = {
     ],
   },
   outputFileTracingIncludes: {
-    "/football-atlas/clubs/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
-    "/fair-odds-lab/match/*": ["./src/data/football-research.json", "./src/data/football-research-cups.json"],
+    "/": [identityPack],
+    "/player-props": [identityPack],
+    "/tips/*": [identityPack],
+    "/betting-tips/*": [identityPack],
+    "/api/public-record": [identityPack],
+    "/api/tip-portrait/*": [identityPack],
+    "/api/img/*/*/*": [identityPack],
+    "/fair-odds-lab": [identityPack],
+    "/model-monitor/corners": [identityPack],
+    "/model-monitor/gk-saves": [identityPack],
+    "/model-monitor/team-shots": [identityPack],
+    "/model-monitor/goalscorer": [identityPack],
+    "/model-monitor/goalscorer/lineups": [identityPack],
+    "/football-atlas/clubs/*": [identityPack, "./src/data/football-research.json", "./src/data/football-research-cups.json"],
+    "/fair-odds-lab/match/*": [identityPack, "./src/data/football-research.json", "./src/data/football-research-cups.json"],
     "/api/fair-odds": [
       "./data/backtest/calibration-params-2022-2026-review.json",
       "./data/backtest/strict-signals-spreadv1-live.csv",
