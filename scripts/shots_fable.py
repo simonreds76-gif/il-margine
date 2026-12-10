@@ -181,7 +181,7 @@ def _moment(text):
     return stamp if stamp.tzinfo else stamp.replace(tzinfo=dt.timezone.utc)
 
 
-def live_goals(rows: list[dict], names_by_league: dict[str, dict[str, str]], now: dt.datetime) -> dict:
+def live_goals(rows: list[dict], names_by_league: dict[str, dict[str, str]], now: dt.datetime, *, team_matcher=None) -> dict:
     """{(league, home id, away id): (home goals, away goals, capture time)} from the scans' own saved prices.
 
     Uses the latest pre-match capture at or before `now`: result prices (MATCH_ODDS) and the over/under 2.5
@@ -217,8 +217,11 @@ def live_goals(rows: list[dict], names_by_league: dict[str, dict[str, str]], now
 
     out = {}
     for (league, home_name, away_name), books in seen.items():
-        names = names_by_league.get(league, {})
-        home, away = team_id(home_name, names), team_id(away_name, names)
+        if team_matcher is None:
+            names = names_by_league.get(league, {})
+            home, away = team_id(home_name, names), team_id(away_name, names)
+        else:
+            home, away = team_matcher(league, home_name), team_matcher(league, away_name)
         if not home or not away or home == away:
             continue
         when, result = latest(books, "MATCH_ODDS", ("home", "draw", "away"))
