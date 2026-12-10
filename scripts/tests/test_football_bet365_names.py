@@ -209,5 +209,33 @@ class Bet365Names(unittest.TestCase):
                                {}, review, "2027-01-12")
         self.assertFalse(any(row["spellings"] for row in people.values()))
         held = [r for r in review.values() if r["kind"] == "bet365-player" and r["text"] == "Alex Jones"]
-        self.assertEqual(len(held), 2)
-        self.assertTrue(all(r["candidates"] == ["P1","P2"] for r in held))
+        self.assertEqual(len(held), 1)
+        self.assertEqual((held[0]["candidates"], held[0]["fixtures"]), (["P1","P2"], ["abc","later"]))
+
+    def test_a_recurring_unmatched_name_is_one_review_item_across_fixtures(self):
+        week2 = dict(self.fixture, fixture_id="def", kickoff="2026-12-19T16:00:00Z",
+                     captured_at="2026-12-10T09:00:00Z")
+        for game in (self.fixture, week2):
+            game["players"] = [{"name":"A. Jones","team":"home"}, {"name":"Sam West","team":"away"}]
+        self.save([self.fixture, week2])
+        self.build()
+        [item] = self.open_players()
+        self.assertEqual((item["text"], item["reason"], item["fixtures"]), ("A. Jones", "no-dated-match", ["abc","def"]))
+        self.assertEqual((item["fixture"], item["kickoff"]), ("def", "2026-12-19T16:00:00Z"))
+        before = self.snapshot()
+        self.save([week2])
+        self.build(day="2026-12-11")
+        self.assertEqual(self.snapshot(), before)
+
+    def test_an_unknown_club_spelling_holds_one_club_item_and_one_item_per_name(self):
+        week2 = dict(self.fixture, fixture_id="def", kickoff="2026-12-19T16:00:00Z")
+        for game in (self.fixture, week2):
+            game["home"] = "Nowhere Town"
+            game["players"] = [{"name":"Alex Jones","team":"home"}]
+        self.save([self.fixture, week2])
+        self.build()
+        review = self.read("review").values()
+        clubs = [r for r in review if r["kind"] == "bet365-club" and r["status"] != "resolved"]
+        self.assertEqual([(r["text"], r["fixtures"]) for r in clubs], [("Nowhere Town", ["abc","def"])])
+        [item] = self.open_players()
+        self.assertEqual((item["reason"], item["fixtures"]), ("unresolved-club", ["abc","def"]))
