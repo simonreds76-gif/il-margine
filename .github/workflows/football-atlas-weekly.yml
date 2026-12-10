@@ -221,8 +221,23 @@ jobs:
           python -m unittest discover -s .atlas-extension/scripts/tests -p test_atlas_championship_cloud.py
           python -m unittest discover -s scripts/tests -p test_atlas_covered_history.py
           python -m unittest discover -s scripts/tests -p test_football_atlas_weekly.py
+      - name: Open the PC's goaloo calendar copies (Championship)
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .goaloo-calendars
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /calendars/goaloo/
+      - name: Keep the Championship calendar copies outside the checkout
+        run: |
+          if [ -d .goaloo-calendars/calendars/goaloo ]; then mv .goaloo-calendars/calendars/goaloo "$RUNNER_TEMP/goaloo-calendars"; fi
+          rm -rf .goaloo-calendars
       - name: Refresh separate Championship database checkpoint
         env:
+          GOALOO_CALENDAR_DIR: ${{ runner.temp }}/goaloo-calendars
           ATLAS_BASE_SCRIPTS: ${{ github.workspace }}/scripts
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

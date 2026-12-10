@@ -83,6 +83,7 @@ class Workflow(unittest.TestCase):
         self.assertIn("fotmob.com", steps[0]["run"])
         save = next(s for s in steps if s.get("name") == "Save to golden")
         self.assertIn("git add -A src/data public", save["run"])
+        self.assertIn("conclusion != 'cancelled'", flow["jobs"]["sync"]["if"])   # also after a partly failed atlas run
 
 
 if __name__ == "__main__":
