@@ -230,6 +230,19 @@ test('partial lineup candidates need a full name or explicit initial and indepen
   assert.equal(h.counts().fetches,3);
 });
 
+test('the Basile homepage pick uses the verified portrait without guessing other Basiles',()=>{
+  const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
+  const pick={id:1446,market:'tennis',category:'other',event:'Sakamoto vs Basile',player:'Basile'};
+  const url='https://images.wimbledon.com/wide_nobg/atpb0vx.png';
+  assert.deepEqual(artwork(pick)[1],{name:'Pierluigi Basile',src:url,kind:'player'});
+  assert.equal(artwork({...pick,event:'Basile vs Rei Sakamoto'})[0].src,url);
+  assert.equal(artwork({...pick,id:1500})[1].src,null);
+  assert.equal(artwork({...pick,event:'Ujvary vs Basile'})[1].src,null);
+  assert.equal(artwork({...pick,event:'Ujvary vs Alessio Basile'})[1].src,null);
+  assert.equal(artwork({...pick,event:'Sakamoto vs Pierluigi Basile'})[1].src,url);
+  assert.equal(pick.event,'Sakamoto vs Basile');
+});
+
 test('current ATP Berrettini shorthand resolves to the verified Matteo portrait',()=>{
   const h=harness(); const artwork=h.load(path.join(root,'src/lib/tip-artwork.ts')).getTipArtwork;
   const pick={id:1255,market:'tennis',category:'atp',event:'Cobolli vs Berrettini',player:'Berrettini',match_date:'2026-10-29'};
