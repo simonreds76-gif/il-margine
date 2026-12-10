@@ -1,6 +1,15 @@
 import unittest
 from football_shots_extract import shot_counts, outcome, market_quotes, verified_roster
 class ExtractTest(unittest.TestCase):
+    def test_foul_markets_use_separate_outcomes_and_leave_shots_coverage_alone(self):
+        from football_prop_inputs import priced_markets
+        from football_shots_extract import HUB_MARKETS
+        for name,hub,stat in (("Player Fouls","fouls","fouls_committed"),("Player To Be Fouled","wasFouled","fouls_won")):
+            m=dict(name=name,updatedAt="2026-12-01T10:00:00Z",odds=[dict(label="A B",hdp=1.5,over="2")])
+            self.assertEqual([q["market"] for q in market_quotes(m)],[stat])
+            self.assertEqual(HUB_MARKETS[hub],stat)
+            self.assertFalse(priced_markets([m],"2026-12-01T15:00:00Z"))
+
     def test_exact_fixture_side_player_and_measured_stats(self):
         r={"event_id":7,"player_id":19,"team_id":2,"total_shots":0,"shots_on_target":0,"minutes_played":15}
         self.assertEqual(shot_counts(7, {2,3},r), (19,2,15,0,0))
