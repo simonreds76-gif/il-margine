@@ -24,7 +24,8 @@ class RemoteError(RuntimeError):
 class ToolUnavailable(RuntimeError):
     def __init__(self, name, content):
         super().__init__("StatsHub tool unavailable: "+name)
-        detail = " ".join(str(c.get("text","")) for c in content if isinstance(c,dict)).lower()
+        self.detail = " ".join(str(c.get("text","")) for c in content if isinstance(c,dict))
+        detail = self.detail.lower()
         self.limited = any(s in detail for s in ("quota","daily limit","too many requests","rate limit","entity limit","429"))
         self.temporary = not self.limited and any(s in detail for s in (
             "try again in a moment", "temporarily unavailable", "timed out", "bad gateway", "service unavailable"))

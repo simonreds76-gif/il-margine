@@ -54,7 +54,7 @@ def names(api, tool):
 class Capture(unittest.TestCase):
     def test_a_new_match_is_saved_once_with_every_page_best_price_and_bookmaker(self):
         api = Api()
-        files, state, receipt = C.capture(api, {}, NOW)
+        files, state, receipt = C.capture(api, {}, NOW, openers=True)
         opener = files["openers/2026-12-12/epl-fulham-v-brentford.0eqvpgz.json.gz"]
         self.assertEqual(len(opener["rows"]), 45)
         self.assertEqual((opener["rows"][0]["bestOdds"], opener["rows"][0]["bestBookmakerName"]), (1.5, "Bet365"))
@@ -62,19 +62,19 @@ class Capture(unittest.TestCase):
         self.assertEqual(names(api, "getPropScreener")[0]["statTypes"], ["shots", "shotsOnTarget", "fouls", "foulsWon", "tackles"])
         self.assertEqual(receipt["openers"], 1)
         again = Api()
-        C.capture(again, state, NOW + timedelta(hours=1))
+        C.capture(again, state, NOW + timedelta(hours=1), openers=True)
         self.assertNotIn("fulham-v-brentford.0eqvpgz", [a["games"][0] for a in names(again, "getPropScreener")])
 
     def test_a_match_with_no_props_listed_yet_is_tried_again_next_run(self):
-        files, state, _ = C.capture(Api(), {}, NOW)
+        files, state, _ = C.capture(Api(), {}, NOW, openers=True)
         self.assertNotIn("x-v-y.1", state["opened"])
         later = Api(props={"x-v-y.1": 3, "fulham-v-brentford.0eqvpgz": 45})
-        files, state, _ = C.capture(later, state, NOW + timedelta(days=1))
+        files, state, _ = C.capture(later, state, NOW + timedelta(days=1), openers=True)
         self.assertIn("openers/2026-12-11/epl-x-v-y.1.json.gz", files)
 
     def test_started_matches_are_left_out_and_the_soonest_comes_first(self):
         api = Api()
-        C.capture(api, {}, NOW)
+        C.capture(api, {}, NOW, openers=True)
         self.assertEqual([a["games"][0] for a in names(api, "getPropScreener")][:1], ["x-v-y.1"])
         self.assertNotIn("early-v-gone.2", json.dumps(api.calls))
 
@@ -107,7 +107,7 @@ class Capture(unittest.TestCase):
         self.assertGreater(len(tomorrow.calls), 3)
 
     def test_a_refusal_stops_cleanly_keeps_what_was_read_and_tells_the_lab(self):
-        files, state, receipt = C.capture(Api(refuse="getPropScreener"), {}, NOW)
+        files, state, receipt = C.capture(Api(refuse="getPropScreener"), {}, NOW, openers=True)
         self.assertEqual(receipt["stopped"], "StatsHub refused (429)")
         self.assertIn("state.json", files)
         self.assertEqual(state["opened"], {})
@@ -136,8 +136,26 @@ class Capture(unittest.TestCase):
         self.assertEqual((udinese["kickoff"], udinese["home"], udinese["league"]), ("2026-12-11T19:45:00Z", "Udinese", "serie-a"))
         self.assertIn("roma-v-lazio.1", [m["id"] for m in matches])
 
+    def test_by_default_no_player_screens_are_read_because_statshub_caps_names_a_day(self):
+        api = Api()
+        files, state, receipt = C.capture(api, {}, NOW)
+        self.assertEqual(names(api, "getPropScreener"), [])
+        self.assertEqual(receipt["openers"], 0)
+        self.assertIn("cards/2026-12-10-0900.json.gz", files)
+
+    def test_a_refusal_keeps_statshubs_own_reason(self):
+        class Limited(Api):
+            def read(self, name, args):
+                if name == "getMatchOdds":
+                    error = RuntimeError("StatsHub tool unavailable: getMatchOdds")
+                    error.detail = "Daily entity limit reached (200)"
+                    raise error
+                return super().read(name, args)
+        _, _, receipt = C.capture(Limited(), {}, NOW)
+        self.assertEqual(receipt["stopped"], "StatsHub refused (RuntimeError): Daily entity limit reached (200)")
+
     def test_files_are_written_gzipped_and_state_as_plain_json(self):
-        files, _, _ = C.capture(Api(), {}, NOW)
+        files, _, _ = C.capture(Api(), {}, NOW, openers=True)
         with tempfile.TemporaryDirectory() as folder:
             C.write(files, folder)
             with gzip.open(Path(folder) / "openers/2026-12-12/epl-fulham-v-brentford.0eqvpgz.json.gz", "rt") as handle:
