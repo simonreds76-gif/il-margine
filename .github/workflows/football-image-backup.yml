@@ -25,6 +25,10 @@ on:
         description: Most image requests in this run
         type: string
         default: '3000'
+      reconcile_only:
+        description: Record verified thumbnails already in the private bucket without downloading or uploading images
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -78,6 +82,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet requests
       - name: Save new images
+        if: ${{ !inputs.reconcile_only }}
         env:
           MAX_REQUESTS: ${{ inputs.max_requests || '3000' }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
@@ -85,6 +90,7 @@ jobs:
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
         run: python scripts/football_image_backup.py --archive archive-copy --max-requests "$MAX_REQUESTS"
       - name: Save the private copy
+        if: ${{ !inputs.reconcile_only }}
         working-directory: archive-copy
         run: |
           git config user.name "github-actions[bot]"
@@ -98,21 +104,35 @@ jobs:
           git commit --quiet -m "Images $(date -u +%F)"
           python ../scripts/push_football_image_archive.py originals
 
+      - name: Install thumbnail renderer
+        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true' || inputs.reconcile_only
+        run: python -m pip install --quiet Pillow==13.0.0 resvg-py==0.5.0
       - name: Upload private identity thumbnails
-        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'
+        id: upload
+        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true' && !inputs.reconcile_only
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: |
-          python -m pip install --quiet Pillow==13.0.0 resvg-py==0.5.0
-          python scripts/football_thumbnails.py --archive archive-copy
+        run: python scripts/football_thumbnails.py --archive archive-copy
+      - name: Reconcile verified thumbnails from the private inventory
+        id: reconcile
+        if: >-
+          !cancelled() && ((success() && github.event_name == 'workflow_dispatch' && inputs.reconcile_only) ||
+          (failure() && steps.upload.outcome == 'failure'))
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/football_thumbnails.py --archive archive-copy --reconcile-only
       - name: Save the verified thumbnail manifest and image states
-        if: vars.FOOTBALL_IDENTITY_THUMBNAILS_ENABLED == 'true'
+        if: >-
+          !cancelled() && (steps.upload.outcome == 'success' || steps.reconcile.outcome == 'success')
         working-directory: archive-copy
         run: |
-          git add -- images/thumbnails.json identity/players.json identity/clubs.json identity/leagues.json
+          git add -- images/thumbnails.json images/thumbnail-partials.json identity/players.json identity/clubs.json identity/leagues.json
           if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git commit --quiet -m "Update private identity thumbnail availability"
           python ../scripts/push_football_image_archive.py thumbnails

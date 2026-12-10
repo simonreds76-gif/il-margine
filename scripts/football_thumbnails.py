@@ -17,7 +17,7 @@ import resvg_py
 from football_image_backup import eligible_players
 from football_player_map import map_bytes, replace_file
 from football_public_export import KINDS
-from football_thumbnail_store import Bucket, LIMIT, WARNING
+from football_thumbnail_store import Bucket, LIMIT, WARNING, StorageError
 
 SIZES = {"player":(96,256), "team":(64,128), "league":(64,128)}
 MAPS = {"player":"players", "team":"clubs", "league":"leagues"}
@@ -95,7 +95,7 @@ def prepare(root, scratch):
     return maps, manifest, files, unusable
 
 
-def save_manifest(root, maps, manifest):
+def save_manifest(root, maps, manifest, partials):
     for table, rows in maps.items():
         changed = False
         for key,row in rows.items():
@@ -108,46 +108,67 @@ def save_manifest(root, maps, manifest):
         if changed:
             data = map_bytes(rows) if table=="players" else (json.dumps(rows,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
             replace_file(root/"identity"/f"{table}.json",data)
-    path = root/"images/thumbnails.json"
-    data = map_bytes(manifest)
-    if not path.exists() or path.read_bytes()!=data:
-        replace_file(path,data)
+    for name, records in (("thumbnails.json", manifest), ("thumbnail-partials.json", partials)):
+        path = root / "images" / name
+        data = map_bytes(records)
+        if not path.exists() or path.read_bytes() != data:
+            replace_file(path, data)
 
 
-def synchronize(root, store, alert, *, dry_run=False, workers=1):
+def missing_objects(store, inventory, files, scratch):
+    changes = {}
+    for key, (size, md5) in files.items():
+        prior, etag = inventory.get(key, (0, ""))
+        if key in inventory and prior == size:
+            if etag.lower() == md5:
+                continue
+            if not re.fullmatch(r"[0-9a-fA-F]{32}", etag) and store.read(key) == (scratch/key).read_bytes():
+                continue
+        changes[key] = size - prior
+    return changes
+
+
+def synchronize(root, store, alert, *, dry_run=False, workers=1, reconcile_only=False):
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         maps, manifest, files, unusable = prepare(root,scratch)
         inventory = store.inventory()
         used = sum(size for size,_ in inventory.values())
-        changes = {}
-        for key,(size,md5) in files.items():
-            prior,etag = inventory.get(key,(0,""))
-            if key in inventory and prior==size:
-                if etag == md5:
-                    continue
-                if not re.fullmatch(r"[0-9a-f]{32}",etag) and store.read(key)==(scratch/key).read_bytes():
-                    continue
-            changes[key] = size-prior
+        changes = missing_objects(store, inventory, files, scratch)
         projected = used + sum(changes.values())
-        if max(used,projected) >= WARNING:
+        if not reconcile_only and max(used,projected) >= WARNING:
             blocked = max(used,projected) >= LIMIT
             alert(f"Football thumbnail {'upload blocked' if blocked else 'storage warning'}. "
                   f"Current {used} bytes, projected {projected} bytes, limit {LIMIT} bytes, "
                   f"current headroom {LIMIT-used} bytes, projected headroom {LIMIT-projected} bytes.")
             if blocked:
                 raise ValueError("Thumbnail bucket capacity limit")
-        if not dry_run:
+        uploaded = 0
+        if reconcile_only and not dry_run:
+            complete, partial = {}, {}
+            for key, row in manifest.items():
+                version = row["version"]
+                sizes = {s: n for s, n in row["sizes"].items() if f"{key}-{version}-{s}.webp" not in changes}
+                if len(sizes) == len(row["sizes"]):
+                    complete[key] = row
+                elif sizes:
+                    partial[key] = {"version": version, "sizes": sizes}
+            save_manifest(root, maps, complete, partial)
+        elif not dry_run:
             def upload(key):
                 store.upload(key,(scratch/key).read_bytes())
             # Complete all size reductions before parallel growth can consume the released space.
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 for growing in (False,True):
                     list(pool.map(upload,(key for key,delta in changes.items() if (delta>0)==growing)))
-            save_manifest(root,maps,manifest)
+            if changes and missing_objects(store, store.inventory(), files, scratch):
+                raise StorageError("verify-upload", getattr(store, "last_status", None),
+                                   "Expected thumbnails are missing or differ in storage inventory")
+            save_manifest(root, maps, manifest, {})
+            uploaded = len(changes)
         return {"eligible_with_originals":len(manifest), "sizes":len(files), "unusable":unusable,
                 "used_bytes":used, "projected_bytes":projected, "planned":len(changes),
-                "uploaded":0 if dry_run else len(changes)}
+                "verified_objects":len(files)-len(changes), "uploaded":uploaded}
 
 
 def notify(message):
@@ -162,11 +183,16 @@ def notify(message):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive",type=Path,required=True)
+    parser.add_argument("--reconcile-only", action="store_true",
+                        help="Read the private inventory and rebuild local availability without uploading")
     args=parser.parse_args()
     try:
         store=Bucket(os.environ["NEXT_PUBLIC_SUPABASE_URL"],os.environ["SUPABASE_SERVICE_ROLE_KEY"])
-        store.ensure_private()
-        report=synchronize(args.archive,store,notify,workers=8)
+        if not args.reconcile_only:
+            store.ensure_private()
+        report=synchronize(args.archive,store,notify,workers=8,reconcile_only=args.reconcile_only)
+    except StorageError as exc:
+        parser.exit(1, f"{exc}\n")
     except (ValueError, KeyError, OSError, TypeError, RuntimeError, requests.RequestException):
         parser.exit(1,"Private thumbnail preparation or storage failed. No manifest was committed.\n")
     print(json.dumps(report,sort_keys=True))
