@@ -50,12 +50,19 @@ class Ids(unittest.TestCase):
     def test_a_body_that_fails_its_checksum_is_skipped(self):
         with tempfile.TemporaryDirectory() as folder:
             root = archive(Path(folder))
-            bad = next((root / "match-evidence-v1" / "bodies").glob("*/*.json"))
-            doc = json.loads(bad.read_text())
-            doc["sha256"] = "0" * 64
+            bad = next(p for p in (root/"match-evidence-v1/bodies").glob("*/*.json") if "lineups" in backup.decoded(p))
+            doc=body({"lineups":{"home":{"team_id":30,"players":[]}}})
+            doc["sha256"]="0"*64
             bad.write_text(json.dumps(doc))
-            found = backup.ids_from_archive(root)
-        self.assertLess(len(found["player"]), 4)
+            self.assertNotIn(30,backup.ids_from_archive(root)["team"])
+
+    def test_blocked_records_do_not_trigger_new_backup_requests(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=archive(Path(folder))
+            (root/"identity").mkdir()
+            (root/"identity/clubs.json").write_text(json.dumps({"IMC-00001":{"ids":{"feed":10},"image":{"blocked":True}}}))
+            self.assertNotIn(10,backup.ids_from_archive(root)["team"])
+
 
 
 class Save(unittest.TestCase):

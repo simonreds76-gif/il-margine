@@ -117,6 +117,15 @@ class Thumbnails(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"checksum"):self.sync()
         self.assertFalse(self.store.writes)
 
+    def test_archived_badge_with_gif_bytes_uses_first_frame(self):
+        data=io.BytesIO()
+        first=Image.new("RGB",(24,12),"green")
+        first.save(data,format="GIF",save_all=True,append_images=[Image.new("RGB",(24,12),"red")])
+        pair=render(data.getvalue(),"png",(64,128))
+        im=Image.open(io.BytesIO(pair[64])).convert("RGBA")
+        red,green,blue,alpha=im.getpixel((32,32))
+        self.assertGreater(green,red)
+        self.assertEqual(im.getpixel((0,0))[3],0)
     def test_svg_badges_and_external_references(self):
         svg=b'<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="5"/></svg>'
         pair=render(svg,"svg",(64,128))

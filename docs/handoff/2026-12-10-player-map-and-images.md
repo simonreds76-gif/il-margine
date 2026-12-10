@@ -537,6 +537,13 @@ Records:
    weakest status on the path used to resolve the player or club.
 7. Apply the B6 saving scope to the backup and uploader. Upload eligible thumbnails under our ids to private
    Supabase Storage, with a manifest, a 4 GB warning and a hard limit below 5 GB.
+   The backup reads current top-five and World Cup squad files. Its private thumbnail upload runs
+   under the same archive lock when Claude enables `FOOTBALL_IDENTITY_THUMBNAILS_ENABLED`.
+   It uses the dedicated private bucket `football-identity-thumbnails` and keys
+   `<canonical-id>-<version>-<size>.webp`. All writers to this bucket must share that lock.
+   After both sizes are available, the job commits `images/thumbnails.json` and the private
+   maps’ saved/version fields together. Capacity warnings and blocked uploads go to the ops chat.
+   Public export stays unset until a site page uses the lookups and Claude authorizes it.
 8. `imageFor`, the placeholder files, then the route with the B6 retry deadlines; switch `ClubCrest`, `HitPortrait`, board portraits, tip
    artwork and the model monitor one at a time.
 9. Badges and review tags on `/admin/models` and the signals desk.
