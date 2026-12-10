@@ -1,0 +1,240 @@
+{
+  "pack": {
+    "version": 1,
+    "clubs": {
+      "IMC-00002":{"name":"Racing Santander","status":"confirmed","leagues_seen":["IML-0001"]},
+      "IMC-00003":{"name":"FC Cologne","country":"Germany","status":"confirmed"},
+      "IMC-00001": {
+        "name": "HSV",
+        "status": "confirmed",
+        "country": "Germany",
+        "current_league": "IML-0001"
+      }
+    },
+    "leagues": {
+      "IML-0001": {
+        "name": "Example league",
+        "status": "confirmed"
+      }
+    },
+    "players": {
+      "IMP-000001": {
+        "name": "Fábio Vieira",
+        "status": "confirmed",
+        "ids": {
+          "pitchapi": {
+            "value": "p_x",
+            "status": "probable"
+          },
+          "logs": {
+            "value": "14",
+            "status": "review"
+          }
+        },
+        "clubs": [
+          {
+            "club": "IMC-00001",
+            "from": "2026-01-01",
+            "to": "2026-06-30",
+            "status": "confirmed"
+          }
+        ],
+        "spellings": [
+          {
+            "text": "Fabio Viera",
+            "source": "paddy-power",
+            "club": "IMC-00001",
+            "status": "probable"
+          },
+          {
+            "text": "Fábio Vieira",
+            "source": "bet365",
+            "club": "IMC-00001",
+            "status": "probable"
+          },
+          {
+            "text": "Shared A",
+            "source": "pitchapi",
+            "status": "confirmed"
+          }
+        ]
+      },
+      "IMP-000002": {
+        "name": "Other",
+        "status": "confirmed",
+        "clubs": [
+          {
+            "club": "IMC-00001",
+            "from": "2026-01-01",
+            "to": "2026-06-30",
+            "status": "confirmed"
+          }
+        ],
+        "spellings": [
+          {
+            "text": "Shared A",
+            "source": "pitchapi",
+            "status": "probable"
+          }
+        ]
+      },
+      "IMP-000003": {
+        "name": "Old spelling",
+        "status": "probable",
+        "merged_into": "IMP-000001",
+        "clubs": [
+          {
+            "club": "IMC-00001",
+            "from": "2026-01-01",
+            "to": "2026-06-30",
+            "status": "confirmed"
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    [{"kind":"clubs","name":"Racing de Santander","league":"IML-0001","mode":"live"},"IMC-00002","probable"],
+    [{"kind":"clubs","name":"Racing de Santander","league":"IML-0001"},null],
+    [{"kind":"clubs","name":"1. FC Cologne","country":"Germany","mode":"live"},"IMC-00003","probable"],
+    [{"kind":"players","name":"Fabio Viera","club":"IMC-00001","date":"2026-02-01","mode":"live"},"IMP-000001","probable"],
+    [{"kind":"players","name":"Shared A","club":"IMC-00001","date":"2026-02-01"},null],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-02-01",
+        "name": "Fabio Vieira"
+      },
+      "IMP-000001",
+      "confirmed"
+    ],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-02-01",
+        "name": "Fabio Viera",
+        "source": "paddy-power"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-02-01",
+        "name": "Fabio Viera",
+        "source": "paddy-power",
+        "mode": "live"
+      },
+      "IMP-000001",
+      "probable"
+    ],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-02-01",
+        "name": "Fábio Vieira",
+        "source": "bet365"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-02-01",
+        "name": "Shared A",
+        "source": "pitchapi"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "club": "IMC-00001",
+        "date": "2026-07-01",
+        "name": "Fabio Vieira"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "name": "Fabio Vieira"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "id": "IMP-000003"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "id": "IMP-000003",
+        "mode": "live"
+      },
+      "IMP-000001",
+      "probable"
+    ],
+    [
+      {
+        "kind": "players",
+        "source": "logs",
+        "source_id": "14",
+        "mode": "live"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "source": "pitchapi",
+        "source_id": "p_x"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "source": "pitchapi",
+        "source_id": "p_x",
+        "mode": "live"
+      },
+      "IMP-000001",
+      "probable"
+    ],
+    [
+      {
+        "kind": "clubs",
+        "name": "hsv",
+        "country": "Germany",
+        "league": "IML-0001"
+      },
+      "IMC-00001",
+      "confirmed"
+    ],
+    [
+      {
+        "kind": "clubs",
+        "name": "hsv",
+        "country": "France"
+      },
+      null
+    ],
+    [
+      {
+        "kind": "players",
+        "id": "IMP-000001",
+        "mode": "bogus"
+      },
+      null
+    ]
+  ]
+}

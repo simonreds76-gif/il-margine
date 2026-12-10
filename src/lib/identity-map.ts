@@ -1,0 +1,121 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+import { foldNameText } from "./player-name-matching";
+
+type Kind = "players" | "clubs" | "leagues";
+type Status = "confirmed" | "probable" | "review";
+type Mode = "confirmed-only" | "live";
+type Spell = {club: string; from: string; to: string | null; status: Status};
+type Entity = {
+  name?: string | null; short_name?: string | null; status: Status; merged_into?: string;
+  country?: string | null; current_league?: string | null; leagues_seen?: string[]; clubs?: Spell[];
+  ids?: Record<string,{value: string; status: Status}>;
+  spellings?: {text: string; source: string; status: Status; club?: string}[];
+};
+type Pack = Record<Kind,Record<string,Entity>> & {version: number};
+type Query = {kind: Kind; id?: string; name?: string; source_id?: string; source?: string;
+  club?: string; date?: string; country?: string; league?: string; mode?: Mode};
+type Candidate = {id: string; status: Status; club?: string; display?: boolean};
+type Result = {id: string; status: Status; mode: Mode};
+
+const kinds: Kind[] = ["players","clubs","leagues"];
+const fold = (s?: string | null) => foldNameText(s).toLowerCase().trim().replace(/\s+/gu," ");
+const clubKey = (s: string) => (fold(s).replace(/^1\.\s*/,"").match(/[\p{L}\p{N}]+/gu) ?? [])
+  .filter(t=>t!=="fc" && t!=="de").join(" ");
+function combine(...s: Status[]): Status {
+  if (s.some(v => v!=="confirmed" && v!=="probable")) return "review";
+  return s.includes("probable") ? "probable" : "confirmed";
+}
+function dateOK(s?: string): boolean {
+  if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+  const d = new Date(s+"T00:00:00Z");
+  return Number.isFinite(d.getTime()) && d.toISOString().slice(0,10)===s;
+}
+
+export class IdentityMap {
+  private readonly data: Pack;
+  private readonly index = new Map<string,Candidate[]>();
+  constructor(data: Pack) {
+    if (data.version!==1) throw new Error("Unsupported identity export");
+    this.data=data;
+    const add=(key: string, entry: Candidate) => {
+      const bucket=this.index.get(key);
+      if (bucket) bucket.push(entry);
+      else this.index.set(key,[entry]);
+    };
+    for (const kind of kinds) for (const [id,r] of Object.entries(data[kind])) {
+      for (const name of [r.name,r.short_name]) if (name)
+        add(JSON.stringify([kind,"name","",fold(name)]),{id,status:"confirmed",display:true});
+      for (const s of r.spellings ?? []) {
+        add(JSON.stringify([kind,"name",s.source,fold(s.text)]),{id,status:s.status,club:s.club});
+        add(JSON.stringify([kind,"name","",fold(s.text)]),{id,status:s.status,club:s.club});
+      }
+      for (const [source,s] of Object.entries(r.ids ?? {}))
+        add(JSON.stringify([kind,"source_id",source,s.value]),{id,status:s.status});
+    }
+    for (const [key,bucket] of this.index) {
+      const [kind,field,source,text]=JSON.parse(key);
+      if (kind!=="clubs" || field!=="name" || !clubKey(text)) continue;
+      for (const c of bucket) add(JSON.stringify([kind,"club_key",source,clubKey(text)]),
+        {id:c.id,status:combine("probable",c.status),club:c.club});
+    }
+  }
+
+  static load(path = join(process.cwd(),"data","identity","map.json.gz")): IdentityMap {
+    return new IdentityMap(JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")));
+  }
+
+  lookupPublic(query: Query): Result | null {
+    return this.lookup({...query,mode:"confirmed-only"});
+  }
+
+  lookup(q: Query): Result | null {
+    const {kind,club,date} = q;
+    const mode=q.mode ?? "confirmed-only";
+    if (!kinds.includes(kind) || !["confirmed-only","live"].includes(mode)) return null;
+    const fields=(["id","source_id","name"] as const).filter(k=>q[k]);
+    if (fields.length!==1) return null;
+    const field=fields[0], source=q.source ?? "", value=q[field]!;
+    if ((field==="id" && source) || (field==="source_id" && !source)) return null;
+    const dated=kind==="players" && field==="name";
+    if (dated && (!club || !dateOK(date))) return null;
+    let candidates: Candidate[]=field==="id" ? [{id:value,status:"confirmed"}] :
+      this.index.get(JSON.stringify([kind,field,source,field==="name" ? fold(value) : String(value)])) ?? [];
+    if (!candidates.length && kind==="clubs" && field==="name" && (q.league || q.country))
+      candidates=this.index.get(JSON.stringify([kind,"club_key",source,clubKey(value)])) ?? [];
+    const hits=new Map<string,Status>();
+    const confirmedDisplay=new Set<string>();
+    for (const candidate of candidates) {
+      if (candidate.club && candidate.club!==club) continue;
+      let {id,status}=candidate;
+      let r: Entity|undefined = Object.hasOwn(this.data[kind],id) ? this.data[kind][id] : undefined;
+      const seen=new Set<string>();
+      while (r) {
+        if (seen.has(id)) return null;
+        seen.add(id);
+        status=combine(status,r.status);
+        if (!r.merged_into) break;
+        id=r.merged_into;
+        r=Object.hasOwn(this.data[kind],id) ? this.data[kind][id] : undefined;
+      }
+      if (!r) continue;
+      if (dated) {
+        const spells=(r.clubs ?? []).filter(s=>s.club===club && s.from<=date! && (!s.to || date!<=s.to));
+        if (!spells.length) continue;
+        status=combine(status,...spells.map(s=>s.status));
+      }
+      const leagues=[...(r.leagues_seen ?? []),r.current_league].filter((s):s is string=>Boolean(s));
+      const countries=r.country ? [fold(r.country)] : leagues.map(l=>fold(this.data.leagues[l]?.country));
+      if (q.country && !countries.includes(fold(q.country))) continue;
+      if (q.league && !leagues.includes(q.league)) continue;
+      hits.set(id,combine(hits.get(id) ?? "confirmed",status));
+      if (candidate.display && status==="confirmed") confirmedDisplay.add(id);
+    }
+    if (hits.size!==1) return null;
+    const [id,evidence]=Array.from(hits)[0];
+    const status=confirmedDisplay.has(id) ? "confirmed" : evidence;
+    if (status==="review" || (status==="probable" && mode==="confirmed-only")) return null;
+    return {id,status,mode};
+  }
+}
