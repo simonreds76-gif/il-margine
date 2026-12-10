@@ -1,9 +1,10 @@
 import sys
 import unittest
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from football_club_fixture_spellings import proofs
+from football_club_fixture_spellings import completed_result, corners_rows, proofs
 from football_public_export import exported
 
 
@@ -73,6 +74,39 @@ class FixtureSpellings(unittest.TestCase):
         self.assertIn(("A", "North FC"), proofs(rows, self.fixtures, self.known, lookup))
         self.assertNotIn(("A", "North FC"), proofs(rows, self.fixtures, self.known, lookup,
                                                    known_names=[("C", "North FC")]))
+
+    def corners_names(self, saved, results):
+        with TemporaryDirectory() as location:
+            root = Path(location)
+            history = root/"data/corners-ou/fable-history"
+            history.mkdir(parents=True)
+            (history/"epl-2026-2027.csv").write_text(
+                "Date,HomeTeam,AwayTeam,FTHG,FTAG,HS,AS\n"+saved, encoding="utf-8")
+            rows, known = corners_rows(root, results, self.fixtures, self.known, self.candidates)
+        return proofs(rows, self.fixtures, self.known, self.candidates, known_names=known)
+
+    def test_completed_result_quarantines_invalid_shot_team(self):
+        sides = {"home": "A", "away": "B"}
+        game = {"status": "finished", "home": {"score": 1}, "away": {"score": 0},
+                "shots": [{"team": "A"}, {"team": "B"}, {"team": "A", "own": True}]}
+        self.assertEqual(completed_result(game, sides), (1, 0, 1, 1))
+        game["shots"].append({"team": "unexpected"})
+        self.assertIsNone(completed_result(game, sides))
+
+    def test_corner_roster_names_use_exact_finished_result_on_two_verified_fixtures(self):
+        saved = "01/12/2026,North Town,South,2,1,13,8\n02/12/2026,North Town,South,2,1,13,8\n"
+        results = [("epl", kickoff, "A", "B", (2, 1, 13, 8)) for kickoff in (self.first,self.second)]
+        self.assertEqual(self.corners_names(saved, results)["A", "North Town"], ("1","2"))
+        self.assertFalse(self.corners_names(saved.replace("13,8", "13,9"), results))
+        self.assertFalse(self.corners_names(saved.replace("2,1,", "1,2,"), results))
+        self.assertFalse(self.corners_names(saved.replace("North Town,South", "South,North Town"), results))
+        self.assertFalse(self.corners_names(saved.replace("02/12/2026", "03/12/2026"), results))
+        alternative = "2026-12-02T20:00:00Z"
+        self.fixtures[alternative, "A", "B"] = dict(self.fixtures[self.second, "A", "B"], id="3")
+        self.assertFalse(self.corners_names(saved, [*results, ("epl", alternative,"A","B",(2,1,13,8))]))
+        del self.fixtures[alternative, "A", "B"]
+        self.fixtures[self.second, "A", "B"]["error"] = "held-sheet"
+        self.assertFalse(self.corners_names(saved, results))
 
     def test_public_projection_uses_fixture_proof_over_probable_duplicate_but_preserves_review(self):
         key = "IMC-00001"
