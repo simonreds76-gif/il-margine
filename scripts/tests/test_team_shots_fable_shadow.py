@@ -55,7 +55,7 @@ class Tracker(unittest.TestCase):
         self.assertEqual(under["blocked_reason"], "edge_below_5pct")
         self.assertAlmostEqual(float(over["edge"]), float(over["model_implied_prob"]) * 1.9 - 1, places=6)
 
-    def test_fresh_map_drives_scoring_without_falling_back_per_name(self):
+    def test_fresh_map_drives_scoring_and_falls_back_only_for_unconfirmed_names(self):
         import gzip
         import json
         from tempfile import TemporaryDirectory
@@ -79,8 +79,14 @@ class Tracker(unittest.TestCase):
             with patch.object(S, "team_id", side_effect=AssertionError("Unexpected legacy lookup")):
                 rows, _ = T.score_pairs([price], {"epl": history}, GOALS, CONFIG, team_matcher=matcher)
                 self.assertEqual(len(rows), 2)
-                self.assertIsNone(matcher("epl", "Home Town FC"))
-            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 2, "lookups": 3})
+            with patch("builtins.print") as warning, patch.object(S, "team_id", wraps=S.team_id) as legacy:
+                self.assertEqual(matcher("epl", "Home Town FC"), "H")
+                self.assertEqual(matcher("epl", "Home Town FC"), "H")
+                self.assertEqual(matcher("epl", "New Source Name"), "H")
+                legacy.assert_called_once_with("Home Town FC", history.names)
+                warning.assert_called_once_with("legacy-fallback: Home Town FC")
+            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 3, "lookups": 3,
+                                                "legacy_fallbacks": 1})
             with patch("builtins.print") as warning:
                 self.assertEqual(T.RunMatcher({"epl": history.names}, NOW, snapshot.parent/"missing")
                                  ("epl", "Home Town FC"), "H")
@@ -89,7 +95,7 @@ class Tracker(unittest.TestCase):
             with patch("builtins.print") as warning:
                 fallback = T.RunMatcher({"epl": history.names}, NOW + timedelta(days=1), snapshot)
                 self.assertEqual(fallback("epl", "Home Town FC"), "H")
-                self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1})
+                self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1, "legacy_fallbacks": 0})
                 warning.assert_called_once()
                 self.assertIn("stale", warning.call_args.args[0])
 

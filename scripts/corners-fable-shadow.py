@@ -393,7 +393,8 @@ def main():
     candidates, skipped = score(quotes, forms, goals, config, team_matcher=matcher)
     club_matches = matcher.counts()
     print(f"Corners Fable club matching ({club_matches['source']}): "
-          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched")
+          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched; "
+          f"{club_matches['legacy_fallbacks']} per-name legacy fallbacks")
     left_out.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     follow_closing(ledger, prices, now)

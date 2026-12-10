@@ -95,13 +95,16 @@ class Scoring(unittest.TestCase):
                 self.assertEqual(set(goals), set(GOALS))
                 candidates, _ = T.score(quotes, roster, goals, CONFIG, team_matcher=matcher)
                 self.assertEqual(len(candidates), 2)
-                self.assertIsNone(matcher("epl", "Harbour Town FC"))
-            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 2, "lookups": 3})
+            with patch("builtins.print") as warning:
+                self.assertEqual(matcher("epl", "Harbour Town FC"), "epl|Harbour Town")
+                warning.assert_called_once_with("legacy-fallback: Harbour Town FC")
+            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 3, "lookups": 3,
+                                                "legacy_fallbacks": 1})
             for age, file, warning in ((0, snapshot.parent/"missing", "missing"), (3, snapshot, "stale")):
                 with patch("builtins.print") as log:
                     fallback = T.club_matcher(roster, NOW + timedelta(days=age), file)
                     self.assertEqual(fallback("epl", "Harbour Town FC"), "epl|Harbour Town")
-                    self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1})
+                    self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1, "legacy_fallbacks": 0})
                     log.assert_called_once()
                     self.assertIn(f"Corners Fable club snapshot {warning}", log.call_args.args[0])
 

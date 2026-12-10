@@ -56,6 +56,7 @@ class RunMatcher:
             lambda league, name: shots_fable.team_id(name, names_by_league.get(league, {}))
         )
         self.results = {}
+        self.legacy_fallbacks = 0
         self.matchers = None
         problem = "missing"
         if snapshot is not None:
@@ -84,13 +85,17 @@ class RunMatcher:
                 found = self.fallback(league, name)
             else:
                 found = self.matchers.team_id(league, name)
+                if found is None:
+                    found = self.fallback(league, name)
+                    self.legacy_fallbacks += 1
+                    print("legacy-fallback: " + " ".join(str(name or "").split()))
             self.results[key] = found
         return self.results[key]
 
     def counts(self):
         return {"source": "confirmed-only" if self.matchers is not None else "legacy",
                 "matched": sum(value is not None for value in self.results.values()),
-                "lookups": len(self.results)}
+                "lookups": len(self.results), "legacy_fallbacks": self.legacy_fallbacks}
 
 
 def match_inputs(rows, *, team_shots):
