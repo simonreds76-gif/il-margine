@@ -6,6 +6,8 @@ on:
     paths:
       - scripts/football_image_backup.py
       - scripts/football_squad_registry.py
+      - scripts/football_identity_map.py
+      - scripts/football_player_map.py
       - scripts/football_thumbnails.py
       - scripts/football_thumbnail_store.py
       - scripts/tests/test_football_image_backup.py
