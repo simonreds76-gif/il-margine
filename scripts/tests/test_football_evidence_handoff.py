@@ -1,6 +1,8 @@
+from contextlib import redirect_stderr
 import gzip
 import hashlib
 import importlib
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -129,6 +131,7 @@ class Handoff(unittest.TestCase):
                                folder=self.folder.resolve(), require_main="b"*40)
         report = json.loads((self.folder / "report.json").read_bytes())
         report["private_archive"] = "c"*40
+        report["evidence_handoff"] = "pending"
         (self.folder / "report.json").write_text(json.dumps(report))
         with patch.object(dataset, "BUILD_SCRATCH", self.root), patch.object(dataset, "checked_main_revision") as main, patch.object(dataset, "verify_build") as verify, \
                 patch.object(dataset, "revision", return_value="c"*40), patch.object(subprocess,"run") as ancestor, \
@@ -138,10 +141,13 @@ class Handoff(unittest.TestCase):
                 dataset.resend_verified(opts)
             send.assert_not_called()
             verify.side_effect = None
+            send.return_value = "sent"
             dataset.resend_verified(opts)
             self.assertTrue(main.called)
             self.assertIn("--is-ancestor", ancestor.call_args.args[0])
             send.assert_called_once_with(opts.folder, dataset.BUILD_SCRATCH, retry=True)
+            saved = json.loads((opts.folder / "report.json").read_bytes())
+            self.assertEqual(saved, dict(report, evidence_handoff="sent"))
 
     def test_rejected_archive_commit_replays_against_winning_data_before_atomic_push(self):
         self.stage()
@@ -183,21 +189,85 @@ class Handoff(unittest.TestCase):
         self.assertIn("scripts/football_evidence_handoff.py",workflow[True]["pull_request"]["paths"])
         self.assertIn("test_football_evidence_handoff.py",str(workflow["jobs"]["test"]))
 
-    def test_main_builder_verifies_before_staging_and_preserves_failed_delivery_for_retry(self):
+
+class FridayDelivery(unittest.TestCase):
+    def setUp(self):
         import fable_dataset as dataset
-        out=self.root/"out"
-        args=["fable_dataset", "--archive",str(self.archive),"--golden",str(self.root),
-              "--snapshots",str(self.root),"--warehouse",str(self.root/"db"),"--out",str(out),
-              "--native-source","test","--require-main","a"*40]
-        with patch.object(dataset.os, "environ", os.environ.copy()), patch.object(sys,"argv",args), patch.object(dataset,"BUILD_SCRATCH",self.root), \
-                patch.object(dataset,"checked_main_revision"), patch.object(dataset,"build",return_value={"sources":[]}), \
-                patch.object(dataset,"verify_build") as verify, patch.object(dataset,"send_evidence") as send:
-            verify.side_effect=ValueError("bad outcomes")
-            with self.assertRaises(ValueError): dataset.main()
-            send.assert_not_called()
-            self.assertFalse(out.exists())
-            verify.side_effect=None
-            send.side_effect=RuntimeError("inbox offline")
-            with self.assertRaises(RuntimeError): dataset.main()
-            self.assertTrue(out.is_dir())
-            self.assertEqual(send.call_args.args[0],out)
+        self.dataset = dataset
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.out = self.root / "Friday dataset"
+        self.report = {"sources": ["unchanged totals"], "evidence_sha256": "a" * 64}
+        args = ["fable_dataset", "--archive", str(self.root / "archive"), "--golden", str(self.root),
+                "--snapshots", str(self.root), "--warehouse", str(self.root / "db"), "--out", str(self.out),
+                "--native-source", "private-provider-for-test", "--require-main", "a" * 40]
+        self.enterContext(patch.object(sys, "argv", args))
+        self.enterContext(patch.object(dataset.os, "environ", os.environ.copy()))
+        self.enterContext(patch.object(dataset, "BUILD_SCRATCH", self.root))
+        self.enterContext(patch.object(dataset, "checked_main_revision"))
+        def build(args, folder):
+            (folder / "shots.sqlite3").write_bytes(b"verified data")
+            (folder / "report.json").write_text(json.dumps(self.report))
+            return self.report.copy()
+        self.enterContext(patch.object(dataset, "build", side_effect=build))
+        self.enterContext(patch.object(subprocess, "check_output", return_value="true"))
+        self.run = self.enterContext(patch.object(subprocess, "run"))
+        self.stage = self.enterContext(patch("football_evidence_handoff.stage"))
+        self.log = self.enterContext(redirect_stderr(StringIO()))
+
+    def saved(self):
+        self.assertEqual((self.out / "shots.sqlite3").read_bytes(), b"verified data")
+        return json.loads((self.out / "report.json").read_bytes())
+
+    def test_each_verifier_failure_stops_before_delivery(self):
+        modules = ["fable_checks.verify_delivery", "fable_checks.verify_outfield", "fable_checks.verify_foul_sources"]
+        for index, module in enumerate(modules):
+            with self.subTest(module=module):
+                self.run.reset_mock()
+                self.run.side_effect = [None] * index + [subprocess.CalledProcessError(1, module)]
+                with self.assertRaises(subprocess.CalledProcessError):
+                    self.dataset.main()
+                self.assertEqual([call.args[0][5] for call in self.run.call_args_list], modules[:index+1])
+                self.assertTrue(all(call.kwargs["check"] for call in self.run.call_args_list))
+                self.assertFalse(self.out.exists())
+                self.stage.assert_not_called()
+
+    def test_build_succeeds_on_transfer_failure_with_resend_command_and_pending_report(self):
+        self.stage.side_effect = OSError("inbox offline")
+        self.assertIsNone(self.dataset.main())
+        self.assertEqual(self.saved(), dict(self.report, evidence_handoff="pending"))
+        warning = self.log.getvalue()
+        self.assertIn("warning", warning.lower())
+        self.assertIn("football_evidence_handoff.py resend", warning)
+        for option in ("--archive", "--warehouse", "--native-source", "--require-main"):
+            self.assertIn(option, warning)
+        self.assertNotIn("private-provider-for-test", warning)
+
+    def test_dispatch_failure_after_staging_keeps_completed_dataset_pending(self):
+        def staged(*args):
+            self.assertEqual(self.saved()["evidence_handoff"], "pending")
+            return True
+        self.stage.side_effect = staged
+        self.run.side_effect = [None] * 3 + [subprocess.CalledProcessError(1, "sensitive command")]
+        self.assertIsNone(self.dataset.main())
+        self.assertEqual(self.saved(), dict(self.report, evidence_handoff="pending"))
+        self.assertIn("resend", self.log.getvalue())
+        self.assertNotIn("sensitive command", self.log.getvalue())
+        self.assertEqual(self.run.call_args.args[0][:3], ["gh", "workflow", "run"])
+
+    def test_changed_evidence_is_sent(self):
+        self.stage.return_value = True
+        self.assertIsNone(self.dataset.main())
+        self.assertEqual(self.saved(), dict(self.report, evidence_handoff="sent"))
+        self.assertEqual(self.run.call_args.args[0][:3], ["gh", "workflow", "run"])
+
+    def test_identical_evidence_is_unchanged(self):
+        self.stage.return_value = False
+        self.assertIsNone(self.dataset.main())
+        self.assertEqual(self.saved(), dict(self.report, evidence_handoff="unchanged"))
+        self.assertEqual(self.run.call_count, 3)
+
+    def test_resend_after_failed_dispatch_reports_sent_for_already_staged_bytes(self):
+        from football_evidence_handoff import send_evidence
+        self.stage.return_value = False
+        self.assertEqual(send_evidence(self.out, self.root, retry=True), "sent")
+        self.assertEqual(self.run.call_args.args[0][:3], ["gh", "workflow", "run"])
