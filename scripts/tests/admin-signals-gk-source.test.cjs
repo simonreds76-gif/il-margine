@@ -9,6 +9,8 @@ function reader(auth=true,missing=false){
   '@/lib/admin-auth':{isAdminSession:async()=>auth},
   '@/lib/supabase-server':{getSupabaseAdmin:()=>{cloudReads++;throw Error('Wrong PC snapshot read');}},
   '../../config/admin-monitor-catalog.json':[{id:'gk-record',file:'data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv'}],
+  '@/lib/corners-live-files':{},
+  '@/lib/admin-monitor-display':{goalkeeperCaptureWarning:()=>undefined},
   '@/lib/team-shots-live-files':{
    readTeamShotsLiveFile:async()=>missing?'':'canonical,current,ledger',
    inspectTeamShotsLiveSource:async()=>({source:missing?'missing':'hosted',hostedGeneratedAt:'2026-10-28T16:40:00Z',hostedFileMtime:'2026-10-28T16:39:00Z'}),
