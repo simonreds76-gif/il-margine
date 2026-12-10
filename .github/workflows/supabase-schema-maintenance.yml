@@ -84,8 +84,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$DATABASE_URL"
-          export PGDATABASE="$DATABASE_URL"
           sql=db/migrations/20261210_football_image_retry.sql
           verify=scripts/tests/football-image-schema.sql
-          psql -X -v ON_ERROR_STOP=1 --single-transaction -f "$sql" -f "$verify" -c "notify pgrst, 'reload schema'"
-          PGOPTIONS='-c default_transaction_read_only=on' psql -X -v ON_ERROR_STOP=1 -f "$verify"
+          psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f "$sql" -f "$verify" -c "notify pgrst, 'reload schema'"
+          PGOPTIONS='-c default_transaction_read_only=on' psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$verify"
