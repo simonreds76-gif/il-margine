@@ -9,11 +9,11 @@ import os
 from pathlib import Path
 import runpy
 
-from football_identity_review import fingerprint
+from football_identity_review import fingerprint, is_open
 
 
 def current_report(report, review):
-    active = {fingerprint(k) for k, row in review.items() if row.get("status") != "resolved"}
+    active = {fingerprint(k) for k, row in review.items() if is_open(row)}
     return dict(report, scheduled={k: v for k, v in report["scheduled"].items() if k in active})
 
 

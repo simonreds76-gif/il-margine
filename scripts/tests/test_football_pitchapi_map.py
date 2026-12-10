@@ -48,6 +48,53 @@ class PitchMap(unittest.TestCase):
         self.write()
         return pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, self.sheets, "2026-06-02")
 
+    def test_only_empty_candidates_without_a_covered_lineup_leave_open_review(self):
+        names = self.cross["epl"]["players"]
+        for number, pid in enumerate(("outside", "stats", "bench", "manual", "stored"), 100):
+            names[pid] = {"id": str(number), "name": "Unmatched"}
+        # An entry on an uncovered competition's sheet and a covered match-stat row
+        # both lack a covered team-sheet listing.
+        outside = copy.deepcopy(self.game)
+        outside["lineups"]["home"]["starters"] = [{"id": "outside", "name": "Unmatched"}]
+        folder = self.base / "championship"
+        folder.mkdir()
+        (folder / "2026-06.json.gz").write_bytes(gzip.compress(json.dumps({"matches": {"m": outside}}).encode()))
+        self.game["players"] = [{"team": "t_h", "id": "stats", "name": "Unmatched", "s": {"minutes_played": 5}}]
+        self.game["lineups"]["away"]["subs"].append({"id": "bench", "name": "Unmatched"})
+        self.review["pitchapi-player/manual"] = {"kind": "pitchapi-player", "candidates": [],
+                                                "status": "resolved", "resolution": "manual"}
+        self.review["pitchapi-player/stored"] = {"kind": "pitchapi-player", "candidates": ["P2"], "status": "review"}
+        self.review["other"] = {"kind": "other"}
+        report = self.run_map()
+        for pid in ("outside", "stats"):
+            self.assertEqual(self.review["pitchapi-player/" + pid]["status"], "out-of-scope")
+        for pid in ("bench", "stored"):
+            self.assertEqual(self.review["pitchapi-player/" + pid]["status"], "review")
+        self.assertEqual(self.review["pitchapi-player/manual"]["status"], "resolved")
+        self.assertEqual(report["review_by_kind"]["pitchapi-player"], 2)
+        self.assertEqual(report["review_by_kind"]["other"], 1)
+        self.assertEqual(self.run_map(), report)
+
+    def test_rotating_sheet_reopens_an_existing_item_without_linking_by_name(self):
+        self.cross["epl"]["players"]["reserve"] = {"id": "92", "name": "Unmatched"}
+        self.run_map()
+        key = "pitchapi-player/reserve"
+        self.assertEqual(self.review[key]["status"], "out-of-scope")
+        path = self.base.parent / "pitchapi-upcoming-lineups.json"
+        sheet = {"league": "epl", "time_utc": "2026-06-03T12:00:00Z", "fetched_at": "2026-06-02T10:00:00Z",
+                 "home": {"team_id": "t_h", "confirmed": False, "subs": [{"id": "reserve"}]},
+                 "away": {"team_id": "t_a"}}
+        path.write_text(json.dumps({"fixtures": [sheet]}))
+        self.run_map()
+        self.assertEqual(self.review[key]["status"], "review")
+        self.assertEqual(self.review[key]["candidates"], [])
+        path.write_text(json.dumps({"fixtures": []}))
+        del self.cross["epl"]["players"]["reserve"]
+        self.run_map()
+        self.assertEqual(self.review[key]["status"], "review")
+        self.assertFalse(any(r["ids"].get("pitchapi") == "reserve" for r in self.people.values()))
+
+
     def test_cross_league_log_collision_is_quarantined_and_prior_automatic_bridge_is_withdrawn(self):
         self.run_map()
         self.assertEqual(self.people["P1"]["ids"]["logs"], "91")

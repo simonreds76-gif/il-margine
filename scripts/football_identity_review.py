@@ -10,6 +10,14 @@ ACTIVE = {"confirmed", "probable"}
 NATIVE = {"feed", "registry"}
 
 
+def is_open(item):
+    return item.get("status") not in {"resolved", "out-of-scope"}
+
+
+def open_by_kind(review):
+    return dict(sorted(Counter(item["kind"] for item in review.values() if is_open(item)).items()))
+
+
 def fingerprint(*fields):
     return hashlib.sha256(json.dumps(fields, ensure_ascii=False, sort_keys=True,
                                     separators=(",", ":")).encode()).hexdigest()
@@ -232,7 +240,7 @@ def fixture_times(archive, golden, people, clubs, games, now, club_index=None):
 def prepare(archive, golden, people, clubs, review, games, now, club_index=None):
     from football_identity_names import folded
     times = fixture_times(archive, golden, people, clubs, games, now, club_index)
-    open_items = {k: r for k, r in review.items() if r.get("status") != "resolved"}
+    open_items = {k: r for k, r in review.items() if is_open(r)}
     scheduled = {}
     for key, row in open_items.items():
         kind = row["kind"]
