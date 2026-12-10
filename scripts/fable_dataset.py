@@ -493,6 +493,14 @@ def verify_build(folder, args):
                        cwd=scripts, check=True)
 
 
+def save_handoff_status(folder, report, status):
+    # Keep the previous complete report readable if the process stops during the write.
+    with tempfile.TemporaryDirectory(dir=folder, prefix=".handoff-") as temp:
+        updated = Path(temp) / "report.json"
+        updated.write_text(json.dumps(dict(report, evidence_handoff=status), indent=2), encoding="utf-8")
+        updated.replace(folder / "report.json")
+
+
 def resend_verified(args):
     repo = Path(__file__).resolve().parents[1]
     checked_main_revision(repo, args.require_main)
@@ -506,7 +514,9 @@ def resend_verified(args):
     verify_build(args.folder, args)
     checked_main_revision(repo, args.require_main)
     BUILD_SCRATCH.mkdir(parents=True, exist_ok=True)
-    send_evidence(args.folder, BUILD_SCRATCH, retry=True)
+    save_handoff_status(args.folder, report, "pending")
+    status = send_evidence(args.folder, BUILD_SCRATCH, retry=True)
+    save_handoff_status(args.folder, report, status)
 
 
 def main():
@@ -535,8 +545,18 @@ def main():
         report=build(args,folder)
         verify_build(folder, args)
         checked_main_revision(repo, args.require_main)
+        save_handoff_status(folder, report, "pending")
         folder.rename(args.out)
-    send_evidence(args.out, BUILD_SCRATCH)
+    try:
+        status = send_evidence(args.out, BUILD_SCRATCH)
+    except Exception as exc:
+        print(f"WARNING: The verified Friday dataset was saved. Its evidence handoff is pending ({type(exc).__name__})."
+              "\nTo resend, run this in the Friday build's PowerShell session from the merged-main scripts directory:"
+              "\n& $python -E -s -B football_evidence_handoff.py resend $outputFolder --archive $archive "
+              "--warehouse $warehouse --require-main $codeSha --native-source (Read-Host 'Original native source')",
+              file=sys.stderr)
+    else:
+        save_handoff_status(args.out, report, status)
     print(json.dumps(report["sources"]))
 
 

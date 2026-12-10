@@ -140,7 +140,10 @@ def send_evidence(folder, scratch, *, retry=False):
     if changed or retry:
         subprocess.run(["gh", "workflow", "run", "football-identity-map.yml", "--repo", CODE,
                         "--ref", "main", "-f", "pc_evidence=true"], check=True)
-    print("Private PC evidence staged." if changed else "No new private evidence staged.")
+        print("Private PC evidence replay requested.")
+        return "sent"
+    print("No new private evidence staged.")
+    return "unchanged"
 
 
 def receive(repo):

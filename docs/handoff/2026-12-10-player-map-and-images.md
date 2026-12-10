@@ -506,7 +506,10 @@ Records:
    hosted player writer on main. The next scheduled writer also checks for pending evidence.
    The writer verifies the checksum under the shared archive lock and commits the file, receipt and
    replayed maps together. If another writer wins the push, it replays from the new archive tip.
-   If a transfer fails, the verified dataset stays on the PC. From a clean, freshly fetched main checkout,
+   The PC build saves the verified dataset with `evidence_handoff` set to `pending` in `report.json`.
+   A successful replay request sets it to `sent`. It becomes `unchanged` when the inbox needs no update.
+   A transfer failure leaves the verified build successful and prints the resend command.
+   From a clean, freshly fetched main checkout,
    run `python -E -s -B scripts/football_evidence_handoff.py resend <output> --require-main <main SHA>
    --archive <original archive checkout> --warehouse <original database> --native-source <source>`
    to repeat the checks and request the hosted replay.
