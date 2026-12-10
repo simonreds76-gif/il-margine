@@ -1,0 +1,83 @@
+name: Football identity map
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/football_identity_map.py
+      - scripts/football_squad_registry.py
+      - scripts/tests/test_football_identity_map.py
+      - .github/workflows/football-identity-map.yml
+  workflow_run:
+    workflows: ['Football squad registry']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .github/workflows
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests PyYAML
+      - run: python -m unittest discover -s scripts/tests -p test_football_identity_map.py
+
+  map:
+    needs: test
+    if: >-
+      vars.FOOTBALL_IDENTITY_MAP_ENABLED == 'true' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.conclusion == 'success'))
+    concurrency:
+      group: match-archive-backup
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private registry and saved maps
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          ref: main
+          path: archive-copy
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /registry/state.json
+            /registry/teams.json
+            /identity/leagues.json
+            /identity/clubs.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - run: python scripts/football_identity_map.py --archive archive-copy
+      - name: Save league and club IDs together
+        working-directory: archive-copy
+        run: |
+          git add -- identity/leagues.json identity/clubs.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Update league and club identities"
+          git push --quiet origin HEAD:main
