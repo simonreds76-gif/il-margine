@@ -525,6 +525,14 @@ Records:
    5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
    `src/lib/identity-map.ts`), with confirmed-only lookup for tests and backtests.
+   The gated public writer reads a single committed private snapshot and stages only
+   `data/identity/map.json.gz` on golden. Enable `FOOTBALL_IDENTITY_PUBLIC_EXPORT_ENABLED`
+   after the verified first private write and approval to publish. The export carries canonical IDs,
+   display names, dated club spells, approved source spellings and the status of each public link.
+   In both languages, load the map once. Query by canonical ID, source and source ID, or spelling.
+   Player names require a club and an ISO date. Public entry points enforce confirmed evidence.
+   Model lookups can explicitly select live mode. Successful results also carry the mode and
+   weakest status on the path used to resolve the player or club.
 7. Apply the B6 saving scope to the backup and uploader. Upload eligible thumbnails under our ids to private
    Supabase Storage, with a manifest, a 4 GB warning and a hard limit below 5 GB.
 8. `imageFor`, the placeholder files, then the route with the B6 retry deadlines; switch `ClubCrest`, `HitPortrait`, board portraits, tip
