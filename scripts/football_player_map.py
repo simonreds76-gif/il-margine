@@ -337,7 +337,13 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     if pitchapi_root is not None:
         listings = read_json(archive / "registry/state.json").get("teams", {})
         leagues = read_json(identity / "leagues.json")
-        extra = enrich(pitchapi_root, people, clubs, leagues, review, cache, as_of, listings)
+        saved = []
+        if (archive / props.PROJECTION).exists():
+            projection = props.load_projection(archive)
+            saved = projection["fixtures"] + projection.get("pitchapi_fixtures", [])
+        club_ids = {r["ids"]["feed"]: k for k, r in clubs.items() if "feed" in r["ids"]}
+        native_fixtures = props.archive_fixtures(archive, saved, club_ids, cache, review, with_kit=True)
+        extra = enrich(pitchapi_root, people, clubs, leagues, review, native_fixtures, as_of, listings)
         if bet365:
             problems = []
             journal, fixtures_seen = bet365_names.observe(archive, as_of, problems)

@@ -241,6 +241,9 @@ class IdentityReview(unittest.TestCase):
         links=reports.sample_population({},fixture.clubs)
         picked=next(link for link in links.values() if link["link_kind"]=="id" and link["id"]=="C1")
         reports.record_dispute({"week":"2026-W23","map_revision":"rev","links":[picked]},1,fixture.review)
+        # The unresolved home ID prevents an exact fixture match for either side.
+        # An independent dated match-stat observation still identifies the away player.
+        fixture.game["players"] = [{"id":"p_b","team":"t_a","name":"Sam West","s":{"minutes_played":90}}]
         fixture.run_map()
         self.assertNotIn("pitchapi",fixture.people["P1"]["ids"])
         self.assertEqual(fixture.people["P2"]["ids"]["pitchapi"],"p_b")

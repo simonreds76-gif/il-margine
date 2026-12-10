@@ -119,7 +119,7 @@ def add_spellings(root, fixtures, people, clubs, leagues, listings, review, as_o
     player_names, club_names = Spellings(people), Spellings(clubs)
     blocked = disputed_keys(review)
     club_index = ClubNames(clubs, leagues, root, listings, blocked)
-    players = PlayerIndex(people, clubs, {}, review)
+    players = PlayerIndex(people)
     names_by_club = defaultdict(set)
     for club, name in players.by_name:
         names_by_club[club].add(name)

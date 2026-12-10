@@ -18,6 +18,7 @@ from football_identity_evidence import packed
 from fable_fouls import schema as foul_schema, write_fouls, exclude_fouls, won_gap_report
 from foul_coverage import export_coverage
 from football_identity_names import ClubNames
+from football_pitchapi_map import games as pitch_games
 from football_identity_review import disputed_keys, open_by_kind
 from football_prop_names import apply_names, exact, source_key, utc
 from football_prop_inputs import capture_rows
@@ -120,6 +121,31 @@ def finish(db):
     research_views(db)
 
 
+def pitchapi_requests(golden, clubs, as_of):
+    by_source = {r["ids"]["pitchapi"]: cid for cid, r in clubs.items()
+                 if r["ids"].get("pitchapi") and r.get("links", {}).get("pitchapi", {}).get("status") in {"confirmed", "probable"}}
+    requests = set()
+    for _, _, _, game, sides in pitch_games(golden, as_of[:10], require_saved=False):
+        if not any((sides.get(s) or {}).get("confirmed") is True for s in ("home", "away")):
+            continue
+        home, away = (by_source.get(game[s].get("team_id") or game[s].get("id")) for s in ("home", "away"))
+        kickoff = utc(game.get("time_utc"))
+        if kickoff and home and away and home != away:
+            requests.add((kickoff, home, away))
+    return requests
+
+
+def split_native_fixtures(captured, boards_and_quotes):
+    priced, pitch_only = [], {}
+    for fixture in captured:
+        if (fixture["kickoff"], fixture["home"], fixture["away"]) in boards_and_quotes:
+            priced.append(fixture)
+        else:
+            # A current unverified sheet must shadow an older priced copy for the same native ID.
+            pitch_only[fixture["id"]] = fixture
+    return priced, pitch_only
+
+
 def native_data(source, archive, by_club, by_player, requests, coverage_requests, data, feed):
     # Single read transaction pins all fixtures, resources and bodies to the same WAL snapshot.
     source.execute("begin")
@@ -137,11 +163,12 @@ def native_data(source, archive, by_club, by_player, requests, coverage_requests
         obs = resource(source,feed,eid,"lineups")
         if obs is not None:
             body = observation(source,obs,feed,f"/api/v2/events/{eid}/lineups/")
-            starters = {}
-            sides = verified_roster(int(eid),int(h),int(a),body,starters=starters)
+            starters, kit = {}, {}
+            sides = verified_roster(int(eid),int(h),int(a),body,starters=starters,kit=kit)
             if sides is not None:
                 ctx["sheet"] = ({home:sides["home"],away:sides["away"]} if sides else {})
                 if sides:
+                    ctx["kit"] = {home:kit["home"],away:kit["away"]}
                     ctx["starters"] = {home:starters["home"],away:starters["away"]}
                     if any(pid is None for side in sides.values() for pid,_ in side):
                         refs = [resource(source,feed,eid,family) for family in ("stats","player-stats")]
@@ -307,7 +334,10 @@ def build(args,folder):
     requests={(r["kickoff"],r["home"],r["away"]) for r in names.values()}
     with sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True) as src:
         coverage_requests={(r["kickoff"],r["home"],r["away"]) for r in boards}
-        fixtures=native_data(src,archive,by_club,by_player,requests,coverage_requests,db,args.native_source)
+        pitch_requests = pitchapi_requests(args.golden, clubs, args.as_of)
+        captured = native_data(src, archive, by_club, by_player, requests, coverage_requests | pitch_requests,
+                               db, args.native_source)
+    fixtures, pitch_only = split_native_fixtures(captured, requests | coverage_requests)
     if (archive/PROJECTION).exists():
         from football_prop_inputs import remap
         old=load_projection(archive)
@@ -318,10 +348,14 @@ def build(args,folder):
             if row["source"]=="paddy-power" and row["event"] in current_events:
                 row=dict(row,priced_markets=[])
             names.setdefault(source_key(row),row)
+        # A current missing or rescheduled sheet supersedes the old projection for that ID.
+        refreshed = {r["id"] for r in captured}
+        pitch_only.update((r["id"], r) for r in old.get("pitchapi_fixtures", []) if r["id"] not in refreshed)
         retained={r["id"]:r for r in old["fixtures"]}
         retained.update((r["id"],r) for r in fixtures)
         fixtures=list(retained.values())
-    evidence={"version":1,"names":list(names.values()),"fixtures":fixtures,"paddy_boards":boards}
+    evidence={"version":1,"names":list(names.values()),"fixtures":fixtures,"paddy_boards":boards,
+              "pitchapi_fixtures":[pitch_only[key] for key in sorted(pitch_only)]}
     (folder/Path(PROJECTION).name).write_bytes(packed(evidence))
     native_matches=db.execute("select count(*) from match_checks").fetchone()[0]
     fixtures=archive_fixtures(archive,fixtures,by_club,cache,review)

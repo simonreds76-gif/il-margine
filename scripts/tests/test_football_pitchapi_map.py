@@ -33,7 +33,7 @@ class PitchMap(unittest.TestCase):
         self.review = {}
         self.sheets = {"10":["2026-06-01",{"home":[10,[[101,"Álex Jones","FW"]]],
                                              "away":[20,[[102,"Sam West","MF"]]]}]}
-        self.game = {"date":"2026-06-01", "home":{"id":"t_h","name":"North"}, "away":{"id":"t_a","name":"South"},
+        self.game = {"date":"2026-06-01", "time_utc":"2026-06-01T12:00:00Z", "home":{"id":"t_h","name":"North"}, "away":{"id":"t_a","name":"South"},
                      "lineups":{"home":{"confirmed":True,"starters":[{"id":"p_a","name":"Alex Jones"}],"subs":[]},
                                "away":{"confirmed":True,"starters":[{"id":"p_b","name":"Sam West"}],"subs":[]}},
                      "players":[]}
@@ -44,9 +44,18 @@ class PitchMap(unittest.TestCase):
         folder.mkdir(exist_ok=True)
         (folder / "2026-06.json.gz").write_bytes(gzip.compress(json.dumps({"matches":{"m":self.game}}).encode()))
 
-    def run_map(self):
+    def run_map(self, as_of="2026-06-02"):
         self.write()
-        return pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, self.sheets, "2026-06-02")
+        fixtures = []
+        for ref, (day, sides) in self.sheets.items():
+            sheet, kit = {}, {}
+            for side, club in (("home", "C1"), ("away", "C2")):
+                sheet[club] = [[pid, name] for pid, name, role in sides[side][1]]
+                kit[club] = [[name, role, 9] for pid, name, role in sides[side][1]]
+            fixtures.append({"id": ref, "kickoff": day + "T12:00:00Z", "home": "C1", "away": "C2",
+                             "sheet": sheet, "kit": kit,
+                             "error": self.review.get("bad-sheet/" + ref, {}).get("active_failure")})
+        return pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, fixtures, as_of)
 
     def test_only_empty_candidates_without_a_covered_lineup_leave_open_review(self):
         names = self.cross["epl"]["players"]
@@ -133,6 +142,7 @@ class PitchMap(unittest.TestCase):
 
     def test_ambiguity_disputed_spell_and_expired_membership_never_supply_a_name_only_link(self):
         self.sheets = {}
+        self.game["players"] = [{"team":"t_h", "id":"p_a", "name":"Alex Jones", "s":{"minutes_played":90}}]
         self.people["P3"] = copy.deepcopy(self.people["P1"])
         self.people["P3"].update(id="P3",ids={"feed":103})
         self.people["P2"]["clubs"][0]["to"] = "2026-05-31"
@@ -145,7 +155,7 @@ class PitchMap(unittest.TestCase):
         self.assertNotIn("pitchapi", self.people["P1"]["ids"])
 
     def test_a_held_sheet_cannot_supply_a_surname_link_and_equal_surnames_are_held(self):
-        self.game["lineups"]["home"]["starters"][0]["name"] = "A. Jones"
+        self.game["lineups"]["home"]["starters"][0].update(name="A. Jones", no=9)
         self.cross["epl"]["players"] = {}
         self.review["bad-sheet/10"]={"kind":"bad-sheet","active_failure":True,"status":"review"}
         self.run_map()
@@ -170,6 +180,7 @@ class PitchMap(unittest.TestCase):
     def test_optional_upcoming_sheet_requires_confirmation_and_a_scoped_player_alias(self):
         self.cross["epl"]["players"]={}
         self.game["lineups"]["home"]["starters"]=[]
+        self.sheets["11"] = ["2026-06-03", copy.deepcopy(self.sheets["10"][1])]
         entry = {"league":"epl","time_utc":"2026-06-03T12:00:00Z","fetched_at":"2026-06-02T11:00:00Z",
                  "home":{"team_id":"t_h","name":"North","confirmed":False,"starters":[{"id":"p_u","name":"Alex Jones"}]},
                  "away":{"team_id":"t_a","name":"South","confirmed":False,"starters":[]}}
@@ -236,6 +247,7 @@ class PitchMap(unittest.TestCase):
         self.cross["epl"]["players"] = {}
         self.game["lineups"]["home"]["starters"] = []
         path = self.base.parent / "pitchapi-upcoming-lineups.json"
+        self.sheets["11"] = ["2026-06-03", copy.deepcopy(self.sheets["10"][1])]
         entry = {"league":"epl","time_utc":"2026-06-03T12:00:00Z","fetched_at":"2026-06-02T10:00:00Z",
                  "home":{"team_id":"t_h","name":"North","confirmed":True,"starters":[{"id":"p_u","name":"Alex Jones"}]},
                  "away":{"team_id":"t_a","name":"South","confirmed":False}}
@@ -289,6 +301,7 @@ class PitchMap(unittest.TestCase):
         put("registry/players.json", {"101":{"name":"Álex Jones","team_id":10}})
         put("registry/state.json", {"squads":{"10":"2026-01-01T00:00:00Z"}})
         put("registry/squads/10.json", [{"id":101,"name":"Álex Jones"}])
+        self.game["players"] = [{"team":"t_h", "id":"p_a", "name":"Alex Jones", "s":{"minutes_played":90}}]
         put("bets/settled-history.json", ["record"])
         self.write()
         before = snapshot()
@@ -323,6 +336,7 @@ class PitchMap(unittest.TestCase):
             "2":{"clubs":[{"id":30,"name":"North"}]}, "77":{"clubs":[{"id":10,"name":"North"}]}}})
         put("registry/players.json", {"101":{"name":"Álex Jones","team_id":10}})
         put("registry/squads/10.json", [{"id":101,"name":"Álex Jones"}])
+        self.game["players"] = [{"team":"t_h", "id":"p_a", "name":"Alex Jones", "s":{"minutes_played":90}}]
         self.write()
         writer.build(archive, "2026-06-02", pitchapi_root=self.gold)
         clubs = json.loads((archive/"identity/clubs.json").read_bytes())
@@ -350,7 +364,7 @@ class PitchMap(unittest.TestCase):
         people, clubs = copy.deepcopy(self.people), copy.deepcopy(self.clubs)
         sources = {s["source"] for row in [*people.values(), *clubs.values()] for s in row["spellings"]}
         self.assertTrue({"logs", "player-names", "goalscorer", "pitchapi"} <= sources)
-        pitch.enrich(self.gold, self.people, self.clubs, self.leagues, self.review, self.sheets, "2026-06-09")
+        self.run_map(as_of="2026-06-09")
         self.assertEqual(self.people, people)
         self.assertEqual(self.clubs, clubs)
 

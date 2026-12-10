@@ -50,7 +50,7 @@ def outcome(facts, fixture, player, team):
     return facts.get((fixture, player, team))
 
 
-def verified_roster(event, home, away, body, *, starters=None):
+def verified_roster(event, home, away, body, *, starters=None, kit=None):
     if body.get("event_id") != event:
         return {}
     if body.get("lineup_status") != "confirmed":
@@ -65,6 +65,8 @@ def verified_roster(event, home, away, body, *, starters=None):
         if any(not isinstance(p, dict) or not isinstance(p.get("name"), str) or not p["name"].strip()
                for p in rows):
             return {}
+        if kit is not None:
+            kit[side] = [[p["name"], p.get("position"), p.get("jersey_number")] for p in rows]
         result[side] = [[p.get("id"), p["name"]] for p in rows]
         starting[side] = [[p.get("id"),p["name"],p.get("position")] for p in team["players"]]
     if starters is not None:

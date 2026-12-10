@@ -20,7 +20,7 @@ def load_projection(archive):
     return data
 
 
-def archive_fixtures(archive, saved, by_native, cache, review):
+def archive_fixtures(archive, saved, by_native, cache, review, *, with_kit=False):
     fixtures = {r["id"]: r for r in saved}
     for key in fixtures:
         if review.get("bad-sheet/" + key, {}).get("active_failure"):
@@ -50,9 +50,10 @@ def archive_fixtures(archive, saved, by_native, cache, review):
             row["outcome_check"] = old["outcome_check"]
         sheet = cache.get(key)
         starters = {}
+        kit = {} if with_kit else None
         if not held and (pointer.get("lineup_stages") or {}).get("confirmed"):
             try:
-                sheet = verified_sheet(raw, key, ArchivedBodies(archive), kickoff[:10], starters=starters)
+                sheet = verified_sheet(raw, key, ArchivedBodies(archive), kickoff[:10], starters=starters, kit=kit)
             except SheetError:
                 held = True
         if held:
@@ -68,6 +69,11 @@ def archive_fixtures(archive, saved, by_native, cache, review):
             row["starters"] = {cid:starters[side] for side,cid in zip(("home","away"),sides)}
         elif unchanged and old.get("sheet") == row["sheet"] and not row.get("error"):
             row["starters"] = old.get("starters")
+        if with_kit and row.get("sheet") and not row.get("error"):
+            if kit:
+                row["kit"] = {cid: kit[side] for side, cid in zip(("home", "away"), sides)}
+            elif unchanged and old.get("sheet") == row["sheet"] and old.get("kit"):
+                row["kit"] = old["kit"]
         fixtures[key] = row
         if unchanged and old.get("native_sheet_ids") and not row.get("error"):
             row["native_sheet_ids"] = old["native_sheet_ids"]
