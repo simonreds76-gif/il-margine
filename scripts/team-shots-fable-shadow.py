@@ -22,6 +22,7 @@ SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 import shots_fable as MODEL
 from football_fixture_identity import archive_index
+from shots_fable_identity_shadow import RunMatcher
 
 
 def module(name, filename):
@@ -68,7 +69,7 @@ def best_prices(prices, config):
     return best
 
 
-def score_pairs(pairs, leagues, goals, config, prices=()):
+def score_pairs(pairs, leagues, goals, config, prices=(), *, team_matcher=None):
     """Both sides of each main line priced by the frozen model. Returns (candidate rows, reasons skipped).
 
     The line and the market's own probability come from a bookmaker quoting both sides. The price taken is the
@@ -88,8 +89,11 @@ def score_pairs(pairs, leagues, goals, config, prices=()):
         if line is None or abs(line % 1 - 0.5) > 1e-8:
             skipped["unsupported_line"] += 1
             continue
-        home, away = MODEL.team_id(over["home_team"], league.names), MODEL.team_id(over["away_team"], league.names)
-        team = MODEL.team_id(over["team"], league.names)
+        names = (over["home_team"], over["away_team"], over["team"])
+        if team_matcher is None:
+            home, away, team = (MODEL.team_id(name, league.names) for name in names)
+        else:
+            home, away, team = (team_matcher(slug, name) for name in names)
         if not home or not away or home == away or team not in (home, away):
             skipped["club_not_recognised"] += 1
             continue
@@ -273,6 +277,9 @@ def main():
     params = config["parameters"]
     matches = {league: MODEL.load_league(HISTORY, league) for league in config["allowed_leagues"]}
     leagues = {league: MODEL.League(rows, params["k"], params["half_life_days"], params["carry_team_matches"]) for league, rows in matches.items() if rows}
+    names_by_league = {slug: walk.names for slug, walk in leagues.items()}
+    path = os.environ.get("FOOTBALL_CLUB_MAP_FILE")
+    matcher = RunMatcher(names_by_league, now, Path(path) if path else None)
     goals, line_names, lines_note = {}, None, ""
     if pairs:
         try:
@@ -281,10 +288,13 @@ def main():
             lines_note = f" Public match-odds file unavailable ({type(problem).__name__})."
         # The scans' own fresh prices come first; the public file only fills fixtures they do not cover yet.
         saved = [row for path in (MATCH_ODDS, MATCH_GOALS) if path.exists() for row in PUB.load_csv(path)]
-        live = MODEL.live_goals(saved, {league: walk.names for league, walk in leagues.items()}, now)
+        live = MODEL.live_goals(saved, names_by_league, now, team_matcher=matcher)
         lines_note += f" Match odds: {len(live)} fixtures from this scan's own prices, {len(set(goals) - set(live))} from the public file."
         goals = {**goals, **live}
-    candidates, skipped = score_pairs(pairs, leagues, goals, config, latest)
+    candidates, skipped = score_pairs(pairs, leagues, goals, config, latest, team_matcher=matcher)
+    club_matches = matcher.counts()
+    print(f"Shots Fable club matching ({club_matches['source']}): "
+          f"{club_matches['matched']}/{club_matches['lookups']} distinct team-name lookups matched")
     rejected.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     ledger, _, _ = OPP.track(ledger, odds, config)
@@ -296,7 +306,8 @@ def main():
     payload = dict(generated_at=PUB.fmt_dt(now), activated_at=config["activated_at"], status=config["status"], display_name=config["display_name"],
                    model=config["model"], model_version=config["model_version"], count_gate="FROZEN 7 DEC 2026", market_gate="PAPER TRACKING",
                    promotion_gate="PAPER ONLY", live_routing=False, prospective=summary(ledger), history_to=history_to,
-                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}), explanation=explanation))
+                   latest_scan=dict(scored_rows=len(candidates), scored_fixtures=len({row["match_id"] for row in candidates}),
+                                  club_matching=club_matches), explanation=explanation)
     print(f"Shots Fable 5.2: {len(ledger)} registered, {payload['prospective']['settled']} settled, {len(new)} new; {len(pairs)} paired markets; "
           + ", ".join(f"{name}={count}" for name, count in sorted(rejected.items())))
     if args.dry_run:

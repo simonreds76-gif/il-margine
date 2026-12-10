@@ -55,6 +55,44 @@ class Tracker(unittest.TestCase):
         self.assertEqual(under["blocked_reason"], "edge_below_5pct")
         self.assertAlmostEqual(float(over["edge"]), float(over["model_implied_prob"]) * 1.9 - 1, places=6)
 
+    def test_fresh_map_drives_scoring_without_falling_back_per_name(self):
+        import gzip
+        import json
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        history = league()
+        pack = {"version": 1, "as_of": "2026-12-11", "players": {},
+                "leagues": {"L": {"name": "Premier League", "country": "England", "status": "confirmed"}},
+                "clubs": {
+                    "C1": {"name": "New Source Name", "current_league": "L", "status": "confirmed",
+                           "ids": {"pitchapi": {"value": "H", "status": "confirmed"}},
+                           "spellings": [{"text": "Home Town FC", "status": "probable"}]},
+                    "C2": {"name": "Away United", "current_league": "L", "status": "confirmed",
+                           "ids": {"pitchapi": {"value": "A", "status": "confirmed"}}}}}
+        with TemporaryDirectory() as root:
+            snapshot = Path(root)/"map.json.gz"
+            snapshot.write_bytes(gzip.compress(json.dumps(pack).encode()))
+            matcher = T.RunMatcher({"epl": history.names}, NOW, snapshot)
+            price = pair("New Source Name", 12.5, 1.9, 1.9)
+            for side in price.values():
+                side["home_team"] = side["team"]
+            with patch.object(S, "team_id", side_effect=AssertionError("Unexpected legacy lookup")):
+                rows, _ = T.score_pairs([price], {"epl": history}, GOALS, CONFIG, team_matcher=matcher)
+                self.assertEqual(len(rows), 2)
+                self.assertIsNone(matcher("epl", "Home Town FC"))
+            self.assertEqual(matcher.counts(), {"source": "confirmed-only", "matched": 2, "lookups": 3})
+            with patch("builtins.print") as warning:
+                self.assertEqual(T.RunMatcher({"epl": history.names}, NOW, snapshot.parent/"missing")
+                                 ("epl", "Home Town FC"), "H")
+                warning.assert_called_once()
+                self.assertIn("missing", warning.call_args.args[0])
+            with patch("builtins.print") as warning:
+                fallback = T.RunMatcher({"epl": history.names}, NOW + timedelta(days=1), snapshot)
+                self.assertEqual(fallback("epl", "Home Town FC"), "H")
+                self.assertEqual(fallback.counts(), {"source": "legacy", "matched": 1, "lookups": 1})
+                warning.assert_called_once()
+                self.assertIn("stale", warning.call_args.args[0])
+
     def test_no_match_odds_means_no_price(self):
         rows, skipped = T.score_pairs([pair("Home Town FC", 12.5, 1.9, 1.9)], {"epl": league()}, {}, CONFIG)
         self.assertEqual((rows, skipped["no_match_odds_yet"]), ([], 1))

@@ -109,6 +109,14 @@ class LiveLines(unittest.TestCase):
         only = S.live_goals(self.book("Paddy Power", home=1.9), self.NAMES, now)
         self.assertAlmostEqual(only[("epl", "H", "A")][0], S.expected_goals(1.9, 4.5, 6.5, 1.8, 2.0)[0], places=6)
 
+    def test_live_goals_uses_same_team_resolver_as_the_runner(self):
+        import datetime as dt
+        now = dt.datetime(2026, 12, 12, 10, 0, tzinfo=dt.timezone.utc)
+        def resolver(league, name):
+            self.assertEqual(league, "epl")
+            return "H" if name == self.book()[0]["home_team"] else None
+        self.assertEqual(S.live_goals(self.book(), self.NAMES, now, team_matcher=resolver), {})
+
     def test_no_goals_line_or_no_result_price_means_no_live_line(self):
         import datetime as dt
         now = dt.datetime(2026, 12, 12, 10, 0, tzinfo=dt.timezone.utc)

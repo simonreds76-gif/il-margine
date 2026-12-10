@@ -3,7 +3,9 @@
 import argparse
 import csv
 import json
+import zlib
 from collections import Counter, defaultdict
+from datetime import date, timezone
 from pathlib import Path
 
 import shots_fable
@@ -41,6 +43,49 @@ class Matchers:
         club = self.identity.lookup(dict(scope, name=name, mode=mode))
         ids = self.rosters[league, mode].get(club["id"], ()) if club else ()
         return ids[0] if len(ids) == 1 else None
+
+
+class RunMatcher:
+    """Select the name resolver once per scan and count distinct lookups."""
+
+    def __init__(self, names_by_league, now, snapshot=None):
+        self.names = names_by_league
+        self.results = {}
+        self.matchers = None
+        problem = "missing"
+        if snapshot is not None:
+            try:
+                identity = IdentityMap.load(snapshot)
+                raw_day = identity.data["as_of"]
+                day = date.fromisoformat(raw_day)
+                if day.isoformat() != raw_day or not identity.data["clubs"] or not identity.data["leagues"]:
+                    raise ValueError("Invalid club snapshot")
+                age = (now.astimezone(timezone.utc).date() - day).days
+                if 0 <= age <= 1:
+                    self.matchers = Matchers(identity, names_by_league)
+                else:
+                    problem = "stale or future-dated"
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, EOFError, zlib.error):
+                problem = "unreadable or invalid"
+        if self.matchers is None:
+            print(f"::warning::Shots Fable club snapshot {problem}. Using the legacy matcher for this run.")
+
+    def __call__(self, league, name):
+        key = league, name
+        if key not in self.results:
+            if self.matchers is None:
+                found = shots_fable.team_id(name, self.names.get(league, {}))
+            else:
+                found = self.matchers.team_id(league, name)
+            self.results[key] = found
+        return self.results[key]
+
+    def counts(self):
+        return {"source": "confirmed-only" if self.matchers is not None else "legacy",
+                "matched": sum(value is not None for value in self.results.values()),
+                "lookups": len(self.results)}
 
 
 def match_inputs(rows, *, team_shots):
