@@ -273,6 +273,36 @@ class PublicationLiveTree(unittest.TestCase):
             with patch.object(publisher,'ROOT',root),self.assertRaisesRegex(RuntimeError,'regress'):
                 publisher.news_tree(source,live,evidence)
 
+    def test_publication_updates_relocated_archive_without_recreating_old_site_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+            archive = "data/penalty-news/articles.json"
+            original = root / publisher.DATA
+            original.parent.mkdir(parents=True)
+            checkpoint = root / publisher.CHECKPOINT
+            checkpoint.parent.mkdir(parents=True)
+            checkpoint.write_text("{}")
+            (root / "vercel.json").write_text("{}")
+            original.write_text('{"generatedAt":"1","articles":[]}')
+            git("add", ".")
+            git("-c", "commit.gpgsign=false", "commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            original.write_text('{"generatedAt":"2","articles":[{"id":"new"}]}')
+            git("-c", "commit.gpgsign=false", "commit", "-qam", "new article")
+            source = git("rev-parse", "HEAD")
+            git("checkout", "-q", "--detach", base)
+            git("mv", publisher.DATA, archive)
+            git("-c", "commit.gpgsign=false", "commit", "-qm", "relocate archive")
+            with patch.object(publisher, "ROOT", root):
+                tree = publisher.news_tree("HEAD", source, root)
+            self.assertEqual(git("show", tree + ":" + archive), git("show", source + ":" + publisher.DATA))
+            self.assertEqual(git("ls-tree", tree, "--", publisher.DATA), "")
+
     def run_current_news(self, capture=None):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp:
             root=Path(tmp);(root/'config').mkdir();(root/'config/penalty-news-publication.json').write_text('{"enabled":true,"lookbackDays":8}')

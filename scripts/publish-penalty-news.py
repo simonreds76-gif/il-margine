@@ -189,7 +189,9 @@ def vercel_read(path):
 
 def news_tree(live_sha, source_sha, state):
     """Overlay only validated news files onto the exact production tree."""
-    live_data = json.loads(run('git', 'show', live_sha + ':' + DATA))
+    archive = 'data/penalty-news/articles.json'
+    live_path = archive if run('git', 'ls-tree', '--name-only', live_sha, '--', archive) else DATA
+    live_data = json.loads(run('git', 'show', live_sha + ':' + live_path))
     source_data = json.loads(run('git', 'show', source_sha + ':' + DATA))
     live_articles = {a['id']: a for a in live_data['articles']}
     source_articles = {a['id']: a for a in source_data['articles']}
@@ -201,11 +203,11 @@ def news_tree(live_sha, source_sha, state):
     index.unlink(missing_ok=True)
     env = dict(os.environ, GIT_INDEX_FILE=str(index.resolve()))
     run('git', 'read-tree', live_sha, env=env)
-    for path in (DATA, CHECKPOINT):
+    for path, destination in ((DATA, live_path), (CHECKPOINT, CHECKPOINT)):
         entry = run('git', 'ls-tree', source_sha, '--', path).split()
         if len(entry) != 4 or entry[0] != '100644' or entry[1] != 'blob' or entry[3] != path:
             raise RuntimeError('Expected a regular news data file')
-        run('git', 'update-index', '--add', '--cacheinfo', entry[0], entry[2], path, env=env)
+        run('git', 'update-index', '--add', '--cacheinfo', entry[0], entry[2], destination, env=env)
     # The explicit staged build below owns publication. Prevent an additional
     # automatic Git preview for its private candidate branch, preserving every
     # other setting from the exact live deployment.
@@ -223,7 +225,7 @@ def news_tree(live_sha, source_sha, state):
         run('git', 'update-index', '--cacheinfo', '100644', blob, 'vercel.json', env=env)
     tree = run('git', 'write-tree', env=env)
     changed = set(run('git', 'diff-tree', '--name-only', '-r', live_sha + '^{tree}', tree).splitlines())
-    if changed - {DATA, CHECKPOINT, 'vercel.json'}:
+    if changed - {live_path, CHECKPOINT, 'vercel.json'}:
         raise RuntimeError('Candidate contains changes outside news data')
     return tree
 
