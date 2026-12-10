@@ -47,12 +47,13 @@ def outcome(facts, fixture, player, team):
     return facts.get((fixture, player, team))
 
 
-def verified_roster(event, home, away, body):
+def verified_roster(event, home, away, body, *, starters=None):
     if body.get("event_id") != event:
         return {}
     if body.get("lineup_status") != "confirmed":
         return None
     result = {}
+    starting = {}
     for side, tid in (("home", home), ("away", away)):
         team = (body.get("lineups") or {}).get(side) or {}
         if team.get("team_id") != tid or not team.get("players"):
@@ -62,7 +63,26 @@ def verified_roster(event, home, away, body):
                for p in rows):
             return {}
         result[side] = [[p.get("id"), p["name"]] for p in rows]
+        starting[side] = result[side][:len(team["players"])]
+    if starters is not None:
+        starters.update(starting)
     return result
+
+
+def exclude_mismatches(db):
+    """Retain the fixture checks while removing the fixture's data from the extract."""
+    excluded = "select fixture from match_checks where team_totals='differ'"
+    db.execute(f"delete from offers where fixture in ({excluded})")
+    db.execute(f"delete from player_match where fixture in ({excluded})")
+
+
+def research_views(db):
+    db.executescript("""
+    create view fable_research as select * from clean_prematch
+      where status='confirmed' or (status='probable' and rule='verified-sheet');
+    create view fable_dated_registry as select * from clean_prematch
+      where status='probable' and rule='dated-registry';
+    """)
 
 
 def hub_kickoff(value):

@@ -490,13 +490,25 @@ Records:
    Its presence enables the combined writer to replay both sources. The PC extract supplies StatsHub
    website snapshot names and historical verified sheets. The job also reads the current Paddy Power
    monthly files in `prices/odds-api-io` and the latest verified archive sheets. The projection carries
-   fixture, side, source ID and spelling evidence only. Keep it in the private archive.
+   fixture, starter roles, side, source IDs, spelling evidence and shots-market availability. Keep it in the private archive.
 
    Match the ordered clubs and exact UTC kickoff. Search both verified teams, including substitutes,
    for one full accent-folded spelling. A supplied club must agree. With no verified sheet, a unique
-   dated squad registration can supply the club. A missing, ambiguous or conflicting name on a verified
-   sheet remains in review. Both name-based rules produce probable links. A StatsHub player ID also
+   dated squad registration can supply the club. An absent name on a verified sheet increments the source's
+   absence count. Other unresolved spellings have one review decision per club and folded name, with the
+   source fixtures and reasons attached. Unsided names stay unassigned. Both name-based rules produce probable links. A StatsHub player ID also
    needs a unique owner in both directions. Held evidence is excluded from lookup and weekly sampling.
+
+   The private writer saves per-fixture starter coverage in `identity/prop-starter-coverage.json.gz`.
+   It counts verified starters missing a usable pre-kickoff Paddy Power shots or shots-on-target price,
+   including games where a capture was attempted and yielded no prices. A starter missing both markets
+   creates one review per club and folded name. Suggestions come from unlinked Paddy Power shot prices
+   in that fixture. Subs and fixtures without verified starter roles are outside the denominator.
+   A fixture with conflicting team and player shot totals is listed as excluded.
+
+   Fable's private research backtest admits confirmed links and probable `verified-sheet` links after the
+   pre-match and match-total checks. Report `dated-registry` links separately. Public lookups remain
+   confirmed-only. A player's recorded link status stays probable when the identity rests on a name.
 
    5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,

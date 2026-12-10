@@ -163,19 +163,45 @@ def apply_names(people, review, names, fixtures, day, squad_dates=None):
                     people[pid]["links"] = {**people[pid].get("links", {}), source:{
                         "status":"probable","rule":"prop-name-club-date","managed_by":"prop-names","automatic":True}}
                 continue
+        if r["reason"] == "absent-from-sheet":
+            r.update(player=None, linked_club=None, status="absent")
+            continue
+        # The source club or a unique sheet side can group a decision even without a player ID.
+        # Keep an unsided spelling together across opponents without assigning it to a club.
+        context = r.get("club") or club
+        if context is None and r.get("fixture") and not r.get("error"):
+            fixture = catalog[(r["kickoff"], r["home"], r["away"])]
+            sides = [c for c, roster in (fixture.get("sheet") or {}).items()
+                     if any(exact(label) == exact(name) for _, label in roster)]
+            if len(sides) == 1:
+                context = sides[0]
         r.update(player=None, linked_club=None, status="review")
-        context = r.get("club") or [r.get("home"), r.get("away")]
-        if not all((r.get("home"), r.get("away"))):
-            context = r["event"]
-        key = source + "-player/" + fingerprint(source, exact(name), context, r["reason"], sid)
-        item = active.setdefault(key, dict(kind=source+"-player", managed_by="prop-names", source=source,
-                                            text=name, reason=r["reason"], club=r.get("club"), fixtures={}))
-        item["fixtures"][r["event"]] = r["kickoff"]
+        group = ("source-club", r.get("scope"), exact(r.get("club_text"))) if context == "unknown" else context
+        key = "prop-player/" + fingerprint(group, exact(name))
+        item = active.setdefault(key, dict(managed_by="prop-names", sources=set(),
+                                            text=name, club=context, fixtures={}, reasons=set(), source_ids=set()))
+        item["sources"].add(source)
+        item["reasons"].add(r["reason"])
+        if sid:
+            item["source_ids"].add(sid)
+        item["fixtures"][source+"/"+r["event"]] = r["kickoff"]
     for row in people.values():
         if any(s.get("managed_by") == "prop-names" for s in row.get("spellings", [])):
             row["spellings"] = [s for s in row["spellings"] if s.get("managed_by") != "prop-names"]
     for (pid, _, _, _), link in sorted(links.items()):
         people[pid].setdefault("spellings", []).append(link)
+    for item in active.values():
+        item["sources"] = sorted(item["sources"])
+        item["source"] = item["sources"][0] if len(item["sources"]) == 1 else "multiple"
+        item["kind"] = "prop-player" if item["source"] == "multiple" else item["source"]+"-player"
+        item["reasons"] = sorted(item["reasons"])
+        item["reason"] = item["reasons"][0]
+        item["source_ids"] = sorted(item["source_ids"])
+    sync_reviews(review, active, "prop-names", day)
+    return results
+
+
+def sync_reviews(review, active, owner, day):
     for key, item in active.items():
         old = review.setdefault(key, {"status": "review"})
         if old.get("resolution") == "source-corrected":
@@ -184,6 +210,5 @@ def apply_names(people, review, names, fixtures, day, squad_dates=None):
             old.pop("resolved_at", None)
         old.update(item)
     for key, old in review.items():
-        if old.get("managed_by") == "prop-names" and key not in active and old.get("status") != "resolved":
+        if old.get("managed_by") == owner and key not in active and old.get("status") != "resolved":
             old.update(status="resolved", resolution="source-corrected", resolved_at=day)
-    return results

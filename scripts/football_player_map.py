@@ -349,7 +349,10 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
                 changes[journal] = packed(fixtures_seen)
         if bet365 and (archive / props.PROJECTION).exists():
             index = ClubNames(clubs, leagues, pitchapi_root, listings, reporting.disputed_keys(review))
-            extra.update(props.replay(archive, people, clubs, review, cache, as_of, index, events))
+            counts, coverage = props.replay(archive, people, clubs, review, cache, as_of, index, events)
+            extra.update(counts)
+            if not dry_run:
+                changes[archive / props.COVERAGE] = packed(coverage)
             extra["review_by_kind"] = dict(sorted(Counter(r["kind"] for r in review.values()
                                                           if r.get("status") != "resolved").items()))
         reporting.apply_disputes(people, clubs, review)

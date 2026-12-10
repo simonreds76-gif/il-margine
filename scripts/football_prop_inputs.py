@@ -1,9 +1,11 @@
 """Read player rows from the two private price sources without persisting prices in the map."""
 import gzip
 import json
+from collections import defaultdict
+from datetime import datetime
 from football_prop_names import utc
 from football_identity_names import valid_text
-from football_shots_extract import HUB_LEAGUES, HUB_MARKETS, PLAYER_MARKETS, decimal, hub_kickoff, market_quotes
+from football_shots_extract import HUB_LEAGUES, HUB_MARKETS, MARKETS, PLAYER_MARKETS, decimal, hub_kickoff, market_quotes
 
 
 def document(path):
@@ -19,7 +21,26 @@ def remap(row, club):
                 club=(club(scope,stated) or "unknown") if stated else None)
 
 
-def paddy_rows(archive, club, prices=True):
+def priced_markets(markets, kickoff):
+    """Project valid pre-kickoff offers to market presence without carrying prices."""
+    by_quote = defaultdict(set)
+    if kickoff:
+        start = datetime.fromisoformat(kickoff)
+        for market in markets:
+            if not isinstance(market, dict) or market.get("name") not in MARKETS or not isinstance(market.get("odds"),list):
+                continue
+            clean = dict(market,odds=[o for o in market["odds"] if isinstance(o,dict) and valid_text(o.get("label"))])
+            for q in market_quotes(clean):
+                if q["captured"] and datetime.fromisoformat(q["captured"]) < start and q["line"] is not None and q["line"] >= 0:
+                    by_quote[q["name"],q["market"],q["line"],q["direction"],q["captured"]].add(q["price"])
+    by_name = defaultdict(set)
+    for (name, market, *_), prices in by_quote.items():
+        if len(prices) == 1 and (next(iter(prices)) or 0) > 1:
+            by_name[name].add(market)
+    return by_name
+
+
+def paddy_rows(archive, club, prices=True, boards=None):
     months = sorted((archive/"prices/odds-api-io").glob("*/*.json.gz"))
     if not months:
         raise ValueError("Missing private price months")
@@ -37,9 +58,13 @@ def paddy_rows(archive, club, prices=True):
                 base["error"] = "source-fixture-conflict"
             books = f.get("books") or {}
             markets = books.get("Paddy Power", []) if isinstance(books,dict) else None
+            if boards is not None and ("Paddy Power" in (f.get("asked") or []) or
+                                        isinstance(books,dict) and "Paddy Power" in books):
+                boards.append(dict(base))
             if not isinstance(markets,list):
                 yield dict(base,name=None,error="invalid-source-fixture"),None
                 continue
+            priced = priced_markets(markets,base["kickoff"])
             for m in markets:
                 if isinstance(m, dict) and m.get("name") not in PLAYER_MARKETS and m.get("name") != "Player Props":
                     continue
@@ -62,16 +87,17 @@ def paddy_rows(archive, club, prices=True):
                 if m.get("name") not in PLAYER_MARKETS:
                     continue
                 for o in m["odds"]:
-                    yield dict(base,name=o.get("label")), None
+                    name = o.get("label")
+                    yield dict(base,name=name,priced_markets=sorted(priced[name])), None
                 if not prices:
                     continue
                 for q in market_quotes(m):
-                    yield dict(base,name=q["name"]), q
+                    yield dict(base,name=q["name"],priced_markets=sorted(priced[q["name"]])), q
 
 
 
-def capture_rows(archive, snapshots, club):
-    yield from paddy_rows(archive, club)
+def capture_rows(archive, snapshots, club, boards=None):
+    yield from paddy_rows(archive, club, boards=boards)
     captures = sorted(snapshots.glob("statshub-props-*.json.gz"))
     if not captures:
         raise ValueError("Missing private prop snapshots")

@@ -9,6 +9,9 @@ on:
       - scripts/football_identity_notice.py
       - scripts/tests/test_football_identity_review.py
       - .github/workflows/ops-alert-check.yml
+      - scripts/test_prop_coverage.py
+      - scripts/test_shots_research.py
+      - scripts/football_prop_coverage.py
       - scripts/football_prop_inputs.py
       - scripts/test_prop_capture.py
       - scripts/test_malformed_prop.py
@@ -62,7 +65,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet requests PyYAML
       - run: |
-          (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop)
+          (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop test_prop_coverage test_shots_research)
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
@@ -135,6 +138,7 @@ jobs:
           git sparse-checkout add --stdin <<'PATHS'
           /prices/oddsdirect-bet365/state/scorers.json
           /identity/prop-name-evidence.json.gz
+          /identity/prop-starter-coverage.json.gz
           /identity/bet365-scorer-evidence.json.gz
           /registry/players.json
           /registry/squads/*.json
@@ -152,6 +156,7 @@ jobs:
             git sparse-checkout add '/prices/odds-api-io/*/*.json.gz'
           fi
           python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers --review-report
+          if [ -f identity/prop-starter-coverage.json.gz ]; then git add -- identity/prop-starter-coverage.json.gz; fi
           git add -- identity/review-report.json identity/spot-checks/
           git add -- identity/bet365-scorer-evidence.json.gz
           git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz

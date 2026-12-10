@@ -5,10 +5,12 @@ from collections import Counter, defaultdict
 from functools import lru_cache
 from football_identity_evidence import ArchivedBodies, SheetError, load_month, verified_sheet
 from football_prop_inputs import paddy_rows, remap
+from football_prop_coverage import starter_report
 
 from football_prop_names import apply_names, source_key, utc
 
 PROJECTION = "identity/prop-name-evidence.json.gz"
+COVERAGE = "identity/prop-starter-coverage.json.gz"
 
 
 def load_projection(archive):
@@ -44,10 +46,13 @@ def archive_fixtures(archive, saved, by_native, cache, review):
         unchanged = (old.get("kickoff"), old.get("home"), old.get("away")) == (kickoff, *sides)
         row = {"id":key, "kickoff":kickoff, "home":sides[0], "away":sides[1],
                "sheet":old.get("sheet") if unchanged else None}
+        if unchanged and old.get("outcome_check"):
+            row["outcome_check"] = old["outcome_check"]
         sheet = cache.get(key)
-        if not held and sheet is None and (pointer.get("lineup_stages") or {}).get("confirmed"):
+        starters = {}
+        if not held and (pointer.get("lineup_stages") or {}).get("confirmed"):
             try:
-                sheet = verified_sheet(raw, key, ArchivedBodies(archive), kickoff[:10])
+                sheet = verified_sheet(raw, key, ArchivedBodies(archive), kickoff[:10], starters=starters)
             except SheetError:
                 held = True
         if held:
@@ -59,16 +64,33 @@ def archive_fixtures(archive, saved, by_native, cache, review):
             else:
                 row["sheet"] = {cid: [[p[0], p[1]] for p in data[side][1]]
                                 for side, cid in zip(("home","away"), sides)}
+        if starters and not row.get("error"):
+            row["starters"] = {cid:starters[side] for side,cid in zip(("home","away"),sides)}
+        elif unchanged and old.get("sheet") == row["sheet"] and not row.get("error"):
+            row["starters"] = old.get("starters")
         fixtures[key] = row
     return list(fixtures.values())
 
 
-def current_names(archive, saved, club):
+def current_names(archive, saved, club, boards=None):
     names = {}
     for row in saved:
         row = remap(row, club)
         names[source_key(row)] = row
-    for row, _ in paddy_rows(archive, club, prices=False):
+    current_boards = []
+    refresh = {}
+    for row, _ in paddy_rows(archive, club, prices=False, boards=current_boards):
+        key = source_key(row)
+        if key in refresh and "priced_markets" not in row:
+            continue
+        refresh[key] = row
+    if boards is not None:
+        boards.extend(current_boards)
+    live = {b["event"] for b in current_boards}
+    for key, row in names.items():
+        if row["source"] == "paddy-power" and row["event"] in live:
+            names[key] = dict(row, priced_markets=[])
+    for row in refresh.values():
         names[source_key(row)] = row
     return list(names.values())
 
@@ -95,7 +117,16 @@ def replay(archive, people, clubs, review, cache, day, club_index, incoming):
     def club(scope, name):
         hits = club_index.find(scope, name) if name else set()
         return next(iter(hits)) if len(hits) == 1 else None
-    names = current_names(archive, data["names"], club)
+    boards = [remap(row,club) for row in data.get("paddy_boards", [])]
+    current = []
+    names = current_names(archive, data["names"], club, current)
+    updated = {b["event"] for b in current}
+    boards = [b for b in boards if b["event"] not in updated] + current
     results = apply_names(people, review, names, fixtures, day, squad_observations(archive,incoming))
+    coverage = starter_report(people, review, results, fixtures, boards, day)
     totals = Counter((r["source"], r["status"]) for r in results)
-    return {source.replace("-","_")+"_"+status: n for (source,status),n in sorted(totals.items())}
+    counts = {source.replace("-","_")+"_"+status: n for (source,status),n in sorted(totals.items())}
+    for source,n in coverage["absent_names_by_source"].items():
+        counts[source.replace("-","_")+"_absent"] = n
+    counts.update({"paddy_" + k:v for k,v in coverage["totals"].items()})
+    return counts, coverage
