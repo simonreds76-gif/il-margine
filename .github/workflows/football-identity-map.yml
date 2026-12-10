@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - scripts/football_identity_map.py
+      - scripts/football_private_image_index.py
+      - scripts/test_football_private_image_index.py
       - scripts/football_public_export.py
       - scripts/test_football_public_export.py
       - scripts/football_publication_due.py
@@ -89,7 +91,7 @@ jobs:
           python -B -m unittest discover -s scripts/tests -p test_football_evidence_handoff.py
           (cd scripts && python -E -s -B -m unittest discover -s fable_checks)
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
-          (cd scripts && python -m unittest test_football_public_export test_football_publication_due)
+          (cd scripts && python -m unittest test_football_public_export test_football_publication_due test_football_private_image_index)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_map.py
           python -m unittest discover -s scripts/tests -p test_football_pitchapi_fixture.py
@@ -219,6 +221,11 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python tools/scripts/football_public_export.py --archive snapshot --output "$RUNNER_TEMP/map.json.gz" --guard-origin
+      - name: Publish the server-only image allowlist from the same snapshot
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python tools/scripts/football_private_image_index.py --archive snapshot
       - name: Save the public map
         working-directory: golden
         env:
