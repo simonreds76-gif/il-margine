@@ -77,11 +77,15 @@ def get_json(url):
 CALENDAR_COPY_HOURS = 36
 
 
-def calendar_fetcher(primary=None, folder=None, now=None):
-    """goaloo first; if it refuses (it blocks cloud servers, 10 Dec 2026), the calendar copy the PC saves under
-    GOALOO_CALENDAR_DIR/<season>/<file> as {savedAt, url, payload}, if under CALENDAR_COPY_HOURS old."""
+def calendar_fetcher(primary=None, folder=None, now=None, football_data='env'):
+    """goaloo first. If it refuses (it blocks cloud servers, 10 Dec 2026), use the calendar copy the PC saves under
+    GOALOO_CALENDAR_DIR/<season>/<file> as {savedAt, url, payload}, brought up to date by football-data.org (kickoff
+    moves, postponements, status, scores). If football-data.org is unavailable, the copy must be under
+    CALENDAR_COPY_HOURS old, as before."""
     primary = primary or get_json
     folder = folder if folder is not None else os.environ.get('GOALOO_CALENDAR_DIR') or None
+    if football_data == 'env':
+        football_data = overlay_module().client_from_env()
 
     def fetch(url):
         try:
@@ -95,11 +99,29 @@ def calendar_fetcher(primary=None, folder=None, now=None):
                 raise
             saved = read(path)
             age = (now or datetime.now(UTC)) - dt(saved['savedAt'])
+            league = int(re.fullmatch(r's(\d+)_en\.json', name)[1]) if re.fullmatch(r's(\d+)_en\.json', name) else None
+            fd = overlay_module()
+            if football_data and league in fd.COMPETITIONS:
+                try:
+                    payload = copy.deepcopy(saved['payload'])
+                    report = fd.overlay(payload, football_data(fd.COMPETITIONS[league], int(season[:4])), fd.COMPETITIONS[league])
+                    print(f'goaloo refused ({type(error).__name__}); using the PC copy of {season}/{name} saved '
+                          f'{saved["savedAt"]}, updated by football-data.org ({report["matched"]} matches, {report["changed"]} changed)')
+                    return payload
+                except Exception as update_error:
+                    print(f'football-data.org could not update {season}/{name} ({type(update_error).__name__}: {update_error})')
             if age > timedelta(hours=CALENDAR_COPY_HOURS):
                 raise RuntimeError(f'goaloo refused ({type(error).__name__}) and the PC copy of {name} is {age} old') from error
             print(f'goaloo refused ({type(error).__name__}); using the PC copy of {season}/{name} saved {saved["savedAt"]}')
             return saved['payload']
     return fetch
+
+
+def overlay_module():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import football_data_overlay
+    return football_data_overlay
 
 
 def database(state):
