@@ -63,7 +63,7 @@ def verified_roster(event, home, away, body, *, starters=None):
                for p in rows):
             return {}
         result[side] = [[p.get("id"), p["name"]] for p in rows]
-        starting[side] = result[side][:len(team["players"])]
+        starting[side] = [[p.get("id"),p["name"],p.get("position")] for p in team["players"]]
     if starters is not None:
         starters.update(starting)
     return result
@@ -82,6 +82,11 @@ def research_views(db):
       where status='confirmed' or (status='probable' and rule='verified-sheet');
     create view fable_dated_registry as select * from clean_prematch
       where status='probable' and rule='dated-registry';
+    create view fable_repeated_near as select * from clean_prematch
+      where status='probable' and rule='repeated-near-match'
+      and julianday(qualified_at)<=julianday(kickoff);
+    create view fable_research_with_repeated as select * from fable_research
+      union all select * from fable_repeated_near;
     """)
 
 

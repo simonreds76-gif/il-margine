@@ -70,7 +70,7 @@ def verified_sheet(raw_pointer, fixture_key, bodies, as_of, *, starters=None):
                 pid = row.get("id")
                 people.append([pid if type(pid) is int and pid > 0 else None, name, position])
             sides[side] = [team, people]
-            starting[side] = [p[:2] for p in people[:len(squad["players"])]]
+            starting[side] = people[:len(squad["players"])]
         if sides["home"][0] == sides["away"][0]:
             raise SheetError("duplicate fixture team")
         if starters is not None:

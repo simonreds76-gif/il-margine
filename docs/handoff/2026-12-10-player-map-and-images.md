@@ -499,16 +499,28 @@ Records:
    source fixtures and reasons attached. Unsided names stay unassigned. Both name-based rules produce probable links. A StatsHub player ID also
    needs a unique owner in both directions. Held evidence is excluded from lookup and weekly sampling.
 
+   For Paddy Power, a spelling absent from the exact sheet can qualify as `repeated-near-match`.
+   It needs a single near candidate across both complete teams on at least three distinct native fixtures
+   at the same club. Another candidate anywhere in the evidence, a disputed link, or a different linked
+   Paddy Power spelling for that player blocks it. Bookmaker selection descriptions cannot qualify.
+   A shortened sheet name can also match if it shares a full name component with the quote and the
+   identified player's primary map name agrees with the entire quote. Record the supporting fixtures and third kickoff.
+   Where a verified sheet omits native IDs, the private extract can restore one from a uniquely agreeing
+   name and side on that fixture, corroborated by the native match player list for the same club.
+
    The private writer saves per-fixture starter coverage in `identity/prop-starter-coverage.json.gz`.
-   It counts verified starters missing a usable pre-kickoff Paddy Power shots or shots-on-target price,
+   It counts verified outfield starters missing a usable pre-kickoff Paddy Power shots or shots-on-target price,
    including games where a capture was attempted and yielded no prices. A starter missing both markets
    creates one review per club and folded name. Suggestions come from unlinked Paddy Power shot prices
-   in that fixture. Subs and fixtures without verified starter roles are outside the denominator.
+   in that fixture. Count goalkeepers separately and mark unknown starter positions as unassessed.
+   Show exact-only and retrospective repeated-link coverage, and the count with links qualified by kickoff.
    A fixture with conflicting team and player shot totals is listed as excluded.
 
    Fable's private research backtest admits confirmed links and probable `verified-sheet` links after the
    pre-match and match-total checks. Report `dated-registry` links separately. Public lookups remain
    confirmed-only. A player's recorded link status stays probable when the identity rests on a name.
+   Fable can opt into `fable_research_with_repeated` for a sensitivity test. The incremental sample
+   `fable_repeated_near` admits qualifying rows from the third supporting kickoff onward.
 
    5b. `/admin/identity` read-only. 5c. Decisions and undo.
 6. Public export to golden, plus one lookup module in each language (golden `scripts/identity_map.py`,
