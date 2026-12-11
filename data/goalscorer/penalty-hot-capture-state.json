@@ -355,11 +355,19 @@
     "10220605873848962513": "2026-12-11",
     "2109273669824300000": "2026-12-10",
     "6821471578098789720": "2026-12-10",
-    "2963147828768734324": "2026-12-11"
+    "2963147828768734324": "2026-12-11",
+    "16239483238426769883": "2026-12-11",
+    "13781567369537994063": "2026-12-11",
+    "17531288257244859940": "2026-12-11"
   },
-  "updated_at": "2026-12-11T21:24:18.238493+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-11T21:54:46.447440+00:00",
+  "checked_this_run": 4,
+  "errors": [
+    {
+      "match_id": "12245821072814773812",
+      "reason": "Incomplete match timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16363,15 +16371,23 @@
         "status": {
           "utcTime": "2026-12-11T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-11",
       "report_key": "16239483238426769883",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
-      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+      "pending_since": "2026-12-11T03:24:11.586628+00:00",
+      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "12245821072814773812": {
       "league": "la-liga",
@@ -16389,7 +16405,7 @@
         "status": {
           "utcTime": "2026-12-11T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -16397,7 +16413,12 @@
       "report_key": "12245821072814773812",
       "state": "pending",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
-      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+      "pending_since": "2026-12-11T03:24:11.586628+00:00",
+      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "reason": "Incomplete match timeline",
+      "next_attempt": "2026-12-11T22:54:46.447440+00:00"
     },
     "13781567369537994063": {
       "league": "bundesliga",
@@ -16415,15 +16436,23 @@
         "status": {
           "utcTime": "2026-12-11T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-11",
       "report_key": "13781567369537994063",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
-      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+      "pending_since": "2026-12-11T03:24:11.586628+00:00",
+      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "17531288257244859940": {
       "league": "ligue-1",
@@ -16441,15 +16470,23 @@
         "status": {
           "utcTime": "2026-12-11T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-11",
       "report_key": "17531288257244859940",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
-      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+      "pending_since": "2026-12-11T03:24:11.586628+00:00",
+      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -17215,7 +17252,7 @@
     },
     "20261208": {
       "ok": true,
-      "checked_at": "2026-12-11T18:24:13.894898+00:00",
+      "checked_at": "2026-12-11T21:54:46.447440+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -17231,14 +17268,14 @@
     },
     "20261210": {
       "ok": true,
-      "checked_at": "2026-12-11T21:24:18.238493+00:00",
+      "checked_at": "2026-12-11T21:54:46.447440+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-11T21:24:18.238493+00:00",
+      "checked_at": "2026-12-11T21:54:46.447440+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -17252,8 +17289,8 @@
   "coverage": {
     "expected": 360,
     "linked_duplicate_ids": 3,
-    "verified": 356,
-    "pending": 4,
+    "verified": 359,
+    "pending": 1,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
