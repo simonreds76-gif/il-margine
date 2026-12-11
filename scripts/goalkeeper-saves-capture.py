@@ -64,8 +64,31 @@ class DiscoveryFailure(RuntimeError):
     def __init__(self, attempts: int, error: Exception):
         self.attempts = attempts
         self.error_kind = type(error).__name__
-        # Provider exceptions can contain the API key in their request URL.
-        super().__init__(f"Fixture discovery failed after {attempts} attempt(s): {self.error_kind}")
+        response = getattr(error, "response", None)
+        self.status_code = getattr(response, "status_code", None) if response is not None else None
+        code = f" {self.status_code}" if isinstance(self.status_code, int) else ""
+        # Provider exceptions can contain the API key in their request URL: name the class and status only.
+        super().__init__(f"Fixture discovery failed after {attempts} attempt(s): {self.error_kind}{code}")
+
+
+def fallback_events(previous: dict[str, Any], now: datetime) -> list[dict[str, Any]]:
+    """Fixtures saved by the last good discovery that have not started, in the discovery shape.
+
+    Used only when discovery fails (e.g. the daily provider allowance is spent), so Grosvenor and Bet365 keeper
+    prices are still read for known fixtures. New fixtures appear again with the next good discovery.
+    """
+    events = []
+    for item in (previous or {}).get("selected_events") or []:
+        kickoff = str(item.get("kickoff_at") or "")
+        try:
+            start = datetime.fromisoformat(kickoff.replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if not item.get("id") or start.tzinfo is None or start <= now:
+            continue
+        events.append({"id": str(item["id"]), "home": item.get("home"), "away": item.get("away"),
+                       "date": kickoff, "league": item.get("competition") or ""})
+    return events
 
 
 def discover_events(params: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
@@ -454,16 +477,26 @@ def main() -> None:
             "limit": 5000,
         })
     except DiscoveryFailure as error:
+        discovered = fallback_events(previous, now)
+        discovery_requests = error.attempts
+        discovery_fallback = str(error)
+        if discovered:
+            print(f"::warning::{error}; using {len(discovered)} fixtures from the last good discovery "
+                  "(no Odds-API.io odds this run; Grosvenor and Bet365 keeper prices still read).")
+    else:
+        discovery_fallback = None
+    if discovery_fallback and not discovered:
+        error_text = discovery_fallback
         # Preserve the last successful quote files, checkpoint and capture time.
         # Fail explicitly so no downstream step treats an outage as zero markets.
         args.status.parent.mkdir(parents=True, exist_ok=True)
         args.status.write_text(json.dumps({**previous,
             "status": "FIXTURE_DISCOVERY_FAILED",
             "last_attempt_at": datetime.now(UTC).isoformat(),
-            "capture_errors": [str(error)], "requests_used": error.attempts,
+            "capture_errors": [error_text], "requests_used": discovery_requests,
             "request_budget": 4, "rows_observed": 0, "rows_added": 0,
         }, indent=2) + "\n", encoding="utf-8")
-        raise SystemExit(str(error)) from None
+        raise SystemExit(error_text)
     # Discovery may have taken 90 seconds: exclude fixtures that have since begun.
     now = datetime.now(UTC).replace(microsecond=0)
     previous_seen = previous.get("event_last_checked", {})
@@ -480,8 +513,12 @@ def main() -> None:
     payload: list[dict[str, Any]] = []
     capture_errors: list[str] = []
     checked_ids: set[str] = set()
-    for offset in range(0, len(event_ids), 10):
-        batch = event_ids[offset:offset + 10]
+    if discovery_fallback:
+        capture_errors.append(f"discovery_fallback: {discovery_fallback}")
+    # On a fallback the provider allowance is likely spent: skip its odds calls, keep the direct sources.
+    odds_ids = [] if discovery_fallback else event_ids
+    for offset in range(0, len(odds_ids), 10):
+        batch = odds_ids[offset:offset + 10]
         try:
             result = request_json(
                 "/odds/multi",
@@ -571,7 +608,8 @@ def main() -> None:
         "generated_at": captured_at,
         "status": "PARTIAL_CAPTURE_FAILURE" if capture_errors else "CAPTURED" if rows else "NO_GOALKEEPER_SAVE_LINES",
         "capture_errors": capture_errors,
-        "requests_used": discovery_requests + (len(event_ids) + 9) // 10,
+        "requests_used": discovery_requests + (len(odds_ids) + 9) // 10,
+        "discovery_fallback": discovery_fallback,
         "discovery_retries": discovery_requests - 1,
         "request_budget": 4,
         "direct_source": direct_health,
