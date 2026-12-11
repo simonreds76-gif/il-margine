@@ -136,9 +136,10 @@ export function matchKey(m: Move) {
   return JSON.stringify([m.tour, m.league, m.start, m.fixtureRef || [m.player, m.opponent].sort()]);
 }
 
-// Input follows the selected sort, so the first drop represents the match and
-// the remaining detections keep their order, including repeat moves on a line.
-export function groupDrops(rows: Move[]) {
+// Group order follows each match's first occurrence in the supplied sort.
+// For Newest's open rows only, promote the largest drop without reordering
+// the matches or the remaining detections, including repeat moves on a line.
+export function groupDrops(rows: Move[], leadWithLargestOpen = false) {
   const groups = new Map<string, Move[]>();
   for (const row of rows) {
     const key = matchKey(row);
@@ -146,7 +147,11 @@ export function groupDrops(rows: Move[]) {
     if (entries) entries.push(row);
     else groups.set(key, [row]);
   }
-  return Array.from(groups, ([key, drops]) => ({ key, drops }));
+  return Array.from(groups, ([key, drops]) => {
+    const largest = leadWithLargestOpen ? largestHidden(drops) : null;
+    if (largest) drops.unshift(...drops.splice(drops.indexOf(largest), 1));
+    return { key, drops };
+  });
 }
 
 /** The largest drop folded behind a match's first row, when it is larger than that row; otherwise null. */
