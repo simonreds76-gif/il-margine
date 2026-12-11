@@ -37,9 +37,21 @@ class Sweep(unittest.TestCase):
         self.assertEqual(calls, 2)
         self.assertTrue(all(c["updated_after"] == "2026-12-11T21:45:00Z" and c["is_live"] == "false" for c in get.calls))
 
-    def test_a_refused_read_stops_the_run(self):
+    def test_every_read_refused_stops_the_run(self):
         with self.assertRaises(fb.SourceError):
             fb.sweep(FakeGet({}, status=403), leagues=(1,), markets=("1x2",), since=None)
+
+    def test_one_refused_league_and_market_is_skipped_and_named(self):
+        class Mixed(FakeGet):
+            def __call__(self, path, params):
+                self.calls.append(dict(params))
+                if params["market"] == "total_corners":
+                    return 500, {}
+                return 200, {"results": [row("pinnacle")], "next": None}
+        failed = []
+        rows, calls = fb.sweep(Mixed({}), leagues=(1,), markets=("1x2", "total_corners"), since=None, failed=failed)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(failed, ["1/total_corners:500"])
 
 
 class Run(unittest.TestCase):
