@@ -244,7 +244,7 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python tools/scripts/football_public_export.py --archive snapshot --output "$RUNNER_TEMP/map.json.gz" --guard-origin
+        run: python tools/scripts/football_public_export.py --archive snapshot --output "$RUNNER_TEMP/map.json.gz" --guard-origin --priced-leagues-only
       - name: Publish the server-only image allowlist from the same snapshot
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}

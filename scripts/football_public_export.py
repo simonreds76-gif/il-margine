@@ -118,9 +118,64 @@ def exported(maps,kind,key,item):
     return row
 
 
-def export_map(archive,output,*,private_origin=None,clubs_only=False):
+def priced_scope(maps, listings):
+    from football_identity_names import LEAGUES, folded
+
+    # Use the same five league scopes as the hosted pricing models.
+    priced_names = {name: scope for scope, name in LEAGUES.items()}
+    priced_names["spain", "laliga"] = "la-liga"
+    leagues = {}
+    seen = set()
+    for key, league in maps["leagues"].items():
+        scope = priced_names.get((folded(league.get("country")), folded(league.get("name"))))
+        if scope and league.get("status") == "confirmed" and not league.get("merged_into"):
+            if scope in seen:
+                raise ValueError("Ambiguous priced league")
+            leagues[key] = league
+            seen.add(scope)
+    if seen != LEAGUES.keys():
+        raise ValueError("Missing priced league")
+
+    native_ids = {team["id"] for league in leagues.values()
+                  for team in listings.get(str(league.get("ids", {}).get("feed")), {}).get("clubs", [])}
+    clubs = {}
+    for key, club in maps["clubs"].items():
+        league = club.get("current_league")
+        if not club.get("national") and (league in leagues or club.get("ids", {}).get("feed") in native_ids):
+            clubs[key] = dict(club, current_league=league if league in leagues else None)
+
+    def keep_references(records):
+        # Remove merged aliases whose target is outside scope, including chains.
+        while True:
+            dangling = {key for key, row in records.items()
+                        if row.get("merged_into") and row["merged_into"] not in records}
+            if not dangling:
+                return records
+            for key in dangling:
+                del records[key]
+
+    clubs = keep_references(clubs)
+    players = {}
+    for key, player in maps["players"].items():
+        spells = [spell for spell in player.get("clubs", []) if spell["club"] in clubs]
+        if spells:
+            players[key] = dict(player, clubs=spells)
+    players = keep_references(players)
+    for records in (clubs, players):
+        for key, row in records.items():
+            records[key] = dict(row, spellings=[alias for alias in row.get("spellings", [])
+                                               if not alias.get("club") or alias["club"] in clubs])
+    return {"leagues": leagues, "clubs": clubs, "players": players}
+
+
+def export_map(archive,output,*,private_origin=None,clubs_only=False,priced_leagues_only=False):
     maps = {kind: {} if clubs_only and kind == "players" else
             json.loads((archive/"identity"/(kind+".json")).read_bytes()) for kind in KINDS}
+    listings=json.loads((archive/"registry/state.json").read_bytes())["teams"]
+    if priced_leagues_only:
+        if clubs_only:
+            raise ValueError("Priced scope applies only to the public map")
+        maps = priced_scope(maps, listings)
     blocks = {}
     if not clubs_only:
         from football_image_takedowns import archive_blocks
@@ -131,7 +186,6 @@ def export_map(archive,output,*,private_origin=None,clubs_only=False):
         doc[kind]={key:exported(maps,kind,key,item) for key,item in records.items()}
         for key in records.keys() & blocks.keys():
             doc[kind][key]["image"] = {"blocked": True, "saved": False, "version": blocks[key]}
-    listings=json.loads((archive/"registry/state.json").read_bytes())["teams"]
     clubs={r["ids"]["feed"]:key for key,r in maps["clubs"].items() if "feed" in r.get("ids",{})}
     for league,r in sorted(maps["leagues"].items()):
         for team in listings.get(str(r.get("ids",{}).get("feed")),{}).get("clubs",[]):
@@ -228,6 +282,7 @@ if __name__=="__main__":
     target.add_argument("--publish-hosted-clubs", action="store_true")
     p.add_argument("--clubs-only", action="store_true", help="prepare a dated club snapshot for a private runner")
     p.add_argument("--guard-origin",action="store_true",help="check public strings against the private connection settings")
+    p.add_argument("--priced-leagues-only", action="store_true", help="include only the five priced leagues")
     args=p.parse_args()
     try:
         if args.publish_hosted_clubs:
@@ -246,6 +301,8 @@ if __name__=="__main__":
             origin=(PrivateStore().get("published-team-xg-v1/connection.json") or {}).get("origin","").rstrip("/")
             if hashlib.sha256(origin.encode()).hexdigest()!=ORIGIN_HASH:
                 raise ValueError("Unknown source")
-        print(json.dumps(export_map(args.archive,args.output,private_origin=origin,clubs_only=args.clubs_only),sort_keys=True))
+        counts = export_map(args.archive, args.output, private_origin=origin, clubs_only=args.clubs_only,
+                            priced_leagues_only=args.priced_leagues_only)
+        print(json.dumps(dict(counts, compressed_bytes=args.output.stat().st_size), sort_keys=True))
     except (OSError,ValueError,TypeError,AttributeError,KeyError):
         p.exit(1,"Public identity export failed validation.\n")
