@@ -12,6 +12,7 @@ on:
       - 'src/app/api/img/**'
       - 'next.config.ts'
       - 'scripts/scope-identity-traces.mjs'
+      - 'scripts/identity-trace-config.mjs'
       - 'scripts/tests/identity-traces.test.cjs'
       - 'scripts/tests/identity-image*'
       - 'scripts/tests/football-image-retry.sql'
@@ -49,6 +50,7 @@ jobs:
             /next.config.ts
             /.github/workflows/
             /scripts/scope-identity-traces.mjs
+            /scripts/identity-trace-config.mjs
             src
             scripts/tests
             db/migrations
