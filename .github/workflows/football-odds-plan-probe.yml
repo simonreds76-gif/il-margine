@@ -1,0 +1,31 @@
+name: Football odds plan probe
+run-name: Football odds plan probe
+# One-off, read-only, counts only: does the paid football odds plan return every bookmaker by name?
+on:
+  workflow_dispatch:
+    inputs:
+      max_pages:
+        description: "Pages of 200 odds rows to read (default 25)"
+        required: false
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Count what the plan returns
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+          MAX_PAGES: ${{ inputs.max_pages || '25' }}
+        run: python scripts/football_odds_plan_probe.py
