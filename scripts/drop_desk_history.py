@@ -465,6 +465,7 @@ def wta_result(ticket, events):
     return binding, {"score":score,"result":"Won" if picked_winner else "Lost"}
 
 
+@lru_cache(maxsize=32)
 def wta_scoreboard(day):
     response = requests.get("https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard",
                             params={"dates":day.replace("-","")}, timeout=12, allow_redirects=False)
@@ -473,6 +474,123 @@ def wta_scoreboard(day):
     if not isinstance(events,list):
         raise ValueError("Invalid women's singles scoreboard")
     return events
+
+
+WTA_TOURNAMENTS = "https://api.wtatennis.com/tennis/tournaments/"
+# Verified against the official player IDs and the tournament draws.
+WTA_PLAYER_SPELLINGS = {"330116":{"daria khomutsianskaya","darya khomutsianskaya"},
+                        "321157":{"irene burillo escorihuela"}}
+
+
+def official_wta_json(path="", params=None):
+    response = requests.get(WTA_TOURNAMENTS+path,params=params,timeout=(3,8),allow_redirects=False)
+    if response.status_code != 200:
+        response.raise_for_status()
+        raise ValueError("Unexpected official WTA response")
+    return response.json()
+
+
+@lru_cache(maxsize=32)
+def wta_125_calendar(day):
+    data = official_wta_json(params={"from":str(day-timedelta(days=9)),"to":str(day+timedelta(days=2)),
+                                     "excludeLevels":"ITF","pageSize":100,"page":0})
+    if data["pageInfo"]["numEntries"] > len(data["content"]):
+        raise ValueError("Incomplete official WTA calendar")
+    return [e for e in data["content"] if e.get("level")=="WTA 125"
+            and date.fromisoformat(e["startDate"])-timedelta(days=1)<=day<=date.fromisoformat(e["endDate"])+timedelta(days=1)]
+
+
+@lru_cache(maxsize=32)
+def wta_125_matches(code, year):
+    data = official_wta_json(f"{code}/{year}/matches")
+    t = data["tournament"]
+    if (t["tournamentGroup"]["id"],t["year"],t["level"]) != (code,year,"WTA 125") or not isinstance(data["matches"],list):
+        raise ValueError("Unexpected official WTA tournament")
+    return data
+
+
+def wta_125_round(row, label):
+    level, rnd = row.get("DrawLevelType"), row.get("RoundID")
+    if level=="Q":
+        return label=="qualifiers" or (label=="q1" and rnd=="1")
+    if level!="M":
+        return False
+    if label in ("r16","r32","r64","r128"):
+        # Main-draw knockout IDs run from LS001 for the final outwards.
+        size, slot = int(label[1:]), int(row["MatchID"][2:])
+        return size//2 <= slot < size
+    return rnd=={"r1":"1","r2":"2","r3":"3","qf":"Q","sf":"S","final":"F"}.get(label) and rnd is not None
+
+
+def wta_125_grade(ticket, row, picked_a):
+    if row.get("MatchState")!="F":
+        return None
+    code, text = row.get("Winner"), (row.get("ScoreString") or "").strip()
+    if code in ("6","7") and text.casefold() in WALKOVERS:
+        return {"score":"W/O","result":"Void","profit":0,"settled_stake":0}
+    if code not in ("2","3","4","5"):
+        return None
+    winner_a = code in ("2","4")
+    retired = code in ("4","5")
+    score = re.sub(r"\s+Ret'd$", "", text, flags=re.I) if retired else text
+    if retired and score==text:
+        return None
+    if not re.fullmatch(r"\d+-\d+(?:\(\d+\))?(?:,\s*\d+-\d+(?:\(\d+\))?)*",score):
+        return None
+    sets = re.findall(r"(\d+)-(\d+)",score)
+    ordered = "AB" if winner_a else "BA"
+    if len(sets)>3 or any(tuple(str(row.get(f"ScoreSet{i}{side}","")) for side in ordered)!=pair
+                          for i,pair in enumerate(sets,1)):
+        return None
+    score = " ".join(part.strip() for part in score.split(","))
+    won = winner_a==picked_a
+    return retirement_grade(ticket,score+" RET",won) if retired else grade_completed(ticket,score,won,2)
+
+
+def wta_125_result(ticket):
+    label, _, rnd = ticket["league"].rpartition(" - ")
+    match = re.fullmatch(r"WTA\s+125k?\s+(.+)",label,re.I)
+    start = utc(ticket["start"])
+    if not match or not start:
+        return None
+    day = start.date()
+    location = normal(match[1])
+    editions = [e for e in wta_125_calendar(day) if location in {normal(e["city"]),normal(e["tournamentGroup"]["name"])}]
+    if len(editions)!=1:
+        return None
+    edition, = editions
+    code, year = edition["tournamentGroup"]["id"], edition["year"]
+    names = [normal(ticket[k]) for k in ("player","opponent")]
+    found = []
+    for row in wta_125_matches(code,year)["matches"]:
+        mid = row.get("MatchID","")
+        if (row.get("EventID")!=str(code) or row.get("EventYear")!=year or row.get("DrawMatchType")!="S"
+                or not re.fullmatch(r"(?:LS|RS)\d{3}",mid) or not wta_125_round(row,rnd.casefold())):
+            continue
+        played = utc(row.get("MatchTimeStamp"))
+        ids = [row.get("PlayerID"+side) for side in "AB"]
+        if not played or abs((played.date()-day).days)>1 or ids[0]==ids[1] or not all(ids):
+            continue
+        sides = [{normal(row["PlayerNameFirst"+s]+" "+row["PlayerNameLast"+s])} | WTA_PLAYER_SPELLINGS.get(pid,set())
+                 for s,pid in zip("AB",ids)]
+        for i in range(2):
+            if names[0] in sides[i] and names[1] in sides[1-i] and names[0]!=names[1]:
+                found.append((row,ids,i))
+    if len(found)!=1:
+        return None
+    row,ids,pick = found[0]
+    grade = wta_125_grade(ticket,row,pick==0)
+    return (["wta-official",f"{code}-{year}",row["MatchID"],*ids],grade) if grade else None
+
+
+def womens_result(ticket):
+    try:
+        if ticket["tour"]=="WTA 125":
+            return wta_125_result(ticket)
+        return wta_result(ticket,wta_scoreboard(ticket["start"][:10]))
+    except (requests.RequestException, KeyError, TypeError, ValueError) as exc:
+        print(f"WTA score check unavailable for {ticket['start'][:10]}: {type(exc).__name__}.")
+        return None
 
 
 def settle(store, state, now):
@@ -494,19 +612,11 @@ def settle(store, state, now):
         return
     resolved = defaultdict(dict)
     for (day,womens), group in due.items():
-        if womens:
-            try:
-                events = wta_scoreboard(day)
-            except (requests.RequestException, KeyError, ValueError) as exc:
-                print(f"WTA score check unavailable for {day}: {type(exc).__name__}.")
-                for ticket in group.values():
-                    ticket["last_check"] = now.isoformat()
-                continue
-        else:
+        if not womens:
             tours, schedule, games, names = event_data(list(group.values()))
         for mid,ticket in group.items():
             if womens:
-                graded = wta_result(ticket,events)
+                graded = womens_result(ticket)
                 result = None
                 if graded:
                     ticket["binding"], result = graded

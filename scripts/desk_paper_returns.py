@@ -6,7 +6,7 @@ import json
 import math
 
 from desk_games import FINAL_HOUR, market_limit, meets_usd_floor, pairs
-from drop_desk_history import mens_grade, event_data, outcome, rows, wta_result, wta_scoreboard
+from drop_desk_history import mens_grade, event_data, outcome, rows, womens_result
 from pinnradar_tennis import Store, advance, utc
 from price_drop_watch import MAX_GAP, START
 
@@ -133,13 +133,11 @@ def grade_due(tickets, now):
             continue
         by_group[t["start"][:10], circuit(t["tour"])].append(t)
     for (day, tour), group in by_group.items():
-        if tour == "WTA":
-            events = wta_scoreboard(day)
-        else:
+        if tour != "WTA":
             tours, schedule, games, names = event_data(group)
         for t in group:
             if tour == "WTA":
-                matched = wta_result(t, events)
+                matched = womens_result(t)
                 grade = None
                 if matched:
                     t["binding"], grade = matched
