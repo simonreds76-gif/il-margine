@@ -510,8 +510,7 @@ test("production takedown schema is pinned to the committed golden migration and
   assert.match(workflow, /--single-transaction -f "\$sql" -f "\$verify"/);
   assert.match(workflow, /default_transaction_read_only=on' psql.+ -f "\$verify"/);
   const ci = fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/football-identity-site-images.yml"), "utf8");
-  assert.match(ci, /\/\.github\/workflows\/supabase-schema-maintenance\.yml/);
-  assert.match(ci, /\/\.github\/workflows\/football-identity-site-images\.yml/);
+  assert.match(ci, /^[ ]+\/\.github\/workflows\/\r?$/m);
   assert.match(ci, /-f db\/migrations\/20261211_football_image_takedowns\.sql/);
   assert.match(ci, /-f scripts\/tests\/football-image-takedown\.sql/);
 
