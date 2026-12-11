@@ -320,3 +320,25 @@ class EveryDropTest(unittest.TestCase):
         for error in ("response lost","Uncertain Telegram receipt"):
             with self.assertRaisesRegex(RuntimeError,error):
                 watch.deliver(batch,store,now=self.t+timedelta(minutes=15),get_chat=lambda:"123",send=uncertain)
+
+
+class BoardSummaryTests(unittest.TestCase):
+    def test_empty_board_says_the_provider_sent_nothing(self):
+        line = pilot.board_summary(snap([], 30))
+        self.assertEqual(line, "PinnRadar board: 0 events received; 0 priced pre-match; excluded none; period status none.")
+
+    def test_board_without_open_prices_names_the_reason(self):
+        closed = event(periods={"num_0": {"number": 0, "status": "closed", "money_line": {"home": 2.3, "away": 1.65}}})
+        line = pilot.board_summary(snap([closed, event(101, league_name="ITF Women")], 30))
+        self.assertIn("2 events received; 0 priced pre-match", line)
+        self.assertIn("other_tour 1", line)
+        self.assertIn("unavailable_or_unverified_market 1", line)
+        self.assertIn("period status closed 1", line)
+
+    def test_priced_board_counts_its_rows(self):
+        line = pilot.board_summary(snap([event(), event(101, home="Other Home", away="Other Away")], 30))
+        self.assertIn("2 events received; 2 priced pre-match", line)
+
+
+if __name__ == "__main__":
+    unittest.main()
