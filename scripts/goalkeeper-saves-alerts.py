@@ -16,7 +16,7 @@ from pathlib import Path
 import requests
 from goalkeeper_price_selection import alert_price_check, contract_key, number
 from goalkeeper_quote_integrity import current_quote_issue, withdrawn_keeper_price, REGIONAL_INCIDENT
-from goalkeeper_alert_prices import format_prices, load_sources, paired_prices
+from goalkeeper_alert_prices import format_prices, load_sources, paired_prices, unconfirmed_comparison
 from goalkeeper_delivery import digest_keys, pick_keys, read_receipts, three_books, telegram_text_matches
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -138,7 +138,7 @@ def checked_alert_prices(row, offers, now, sources):
     return None, comparison, display
 
 
-def claim(rows, state, token, now, offers=None, sources=None, digest_sent=frozenset()):
+def claim(rows, state, token, now, offers=None, sources=None, digest_sent=frozenset(), held=None):
     entries = state.setdefault('signals', {})
     added = 0
     rejected = {}
@@ -155,6 +155,9 @@ def claim(rows, state, token, now, offers=None, sources=None, digest_sent=frozen
             rejected[reason] = rejected.get(reason, 0) + 1
             continue
         signal = dict(row)
+        if not display and held and sources is not None and grosvenor_stands_alone(row):
+            # No verified Bet365 pair yet: show Bet365's feed price beside the tracked price, marked unconfirmed.
+            display = unconfirmed_comparison(row, held, sources, now)
         if display:
             signal['display_prices'] = display
             if prior_claim(signal, entries) or pick_keys(signal) & digest_sent:
@@ -295,7 +298,12 @@ def main():
     if a.prepare:
         with a.ledger.open(encoding='utf-8-sig',newline='') as f: rows=list(csv.DictReader(f))
         now=datetime.now(timezone.utc)
-        count=claim(rows,state,token,now,offers,sources,digest_sent)
+        held_path=a.candidates.parent/'bet365-unconfirmed-latest.json'
+        try:
+            held=json.loads(held_path.read_text(encoding='utf-8')).get('rows') or [] if held_path.exists() else []
+        except (ValueError, OSError):
+            held=[]
+        count=claim(rows,state,token,now,offers,sources,digest_sent,held=held)
         watch_count=claim(keeper_watch_rows(a.report,now),state,token,now,offers,sources,digest_sent)
         save();print(f'GK alert claims prepared: current {count}; Keeper Watch paper {watch_count}');return
     try:

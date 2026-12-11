@@ -70,7 +70,7 @@ class VisibleLadders(unittest.TestCase):
         for rich in (True, False):
             message = format_prices({**row, 'display_prices':pair}, rich=rich)
             self.assertIn('Bet365 (Player Stats → Goalkeeper Saves) · David De Gea · 4+', message)
-            self.assertIn('00:00:00 UTC', message)
+            self.assertIn('00:00 UK', message)
         proof = json.loads(offer['quote_verification'])
         del proof['market_view']
         self.assertEqual(paired_prices(row, [{**offer, 'quote_verification':json.dumps(proof)}, other],
