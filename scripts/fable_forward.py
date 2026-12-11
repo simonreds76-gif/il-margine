@@ -1,11 +1,13 @@
-"""Append verified StatsHub price and Theo observations to the PC research dataset."""
+"""Append verified StatsHub, MoviOdds and Theo observations to the PC research dataset."""
 import argparse
 from collections import Counter, defaultdict
 import csv
 from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 import gzip
 import hashlib
+from itertools import chain
 import json
 import os
 from pathlib import Path
@@ -13,11 +15,12 @@ import sqlite3
 from uuid import uuid4
 
 from fable_dataset import collect_match, observation, resource, setup, sheet_id_evidence
-from fable_forward_inputs import LEAGUES, document, files, prop_observations, value_observations
+from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, moviodds_observations,
+                                  prop_observations, value_observations)
 from fable_fouls import nonnegative
 from football_identity_names import ClubNames
 from football_identity_review import disputed_keys
-from football_prop_names import apply_names, exact, source_key, utc
+from football_prop_names import NameIndex, apply_names, decide, fixture_index, source_key, utc
 from football_prop_projection import restore_sheet_ids, squad_observations
 from football_shots_extract import verified_roster
 
@@ -32,8 +35,9 @@ DATASET_FIELDS = (*COLUMNS, "kickoff","capture_label","capture_kind","capture_st
                   "source_book","theo_model","theo_horizon","theo_selected","bet365_t50_captured_at","theo_t50_captured_at",
                   "theo_t50_fair_odds","theo_t50_model","theo_t50_horizon","t50_status",
                   "theo_descriptive_at","theo_descriptive_fair_odds","theo_descriptive_model","theo_descriptive_horizon",
-                  "starts_history")
+                  "starts_history","source")
 DEFAULT_ROOT = Path("D:/IlMargine")
+STATSHUB_SOURCE = "statshub"
 
 
 def now_utc():
@@ -49,6 +53,8 @@ def obs_key(r):
         "kind","book","market","line","side","theo_model","theo_horizon")]
     if r["kind"]=="theo":
         key.append(r["theo_schema"])
+    if r.get("source") == MOVIODDS_SOURCE:
+        key.append(MOVIODDS_SOURCE)
     return digest(key)
 
 
@@ -164,16 +170,32 @@ def native_result(db, working, feed, eid, home, away, native_people):
 
 def read_inputs(args, cutoff):
     bad, observations, processed = {}, [], []
-    for p,capture in files(args.props,args.value):
+    moviodds = args.archive/"prices/moviodds-bet365-props"
+    inventory = {"files_read":0,"price_rows_in_archive":0,"pre_kickoff_rows_in_replay":0}
+    fixture_counts = defaultdict(set)
+    instant = datetime.fromisoformat(cutoff)
+    incoming = chain(files(args.props,args.value), ((p,MOVIODDS_SOURCE) for p in sorted(moviodds.glob("*/*.json.gz"))))
+    for p,capture in incoming:
         try:
             data=document(p)
-            rows=list(value_observations(data,capture) if capture.startswith("value") else prop_observations(data,capture))
+            if capture == MOVIODDS_SOURCE:
+                rows=list(moviodds_observations(data))
+                inventory["files_read"]+=1
+                inventory["price_rows_in_archive"]+=len(rows)
+                for r in rows:
+                    fixture_counts[r["kickoff"][:10]].add(r["source_event"])
+            else:
+                rows=list(value_observations(data,capture) if capture.startswith("value") else prop_observations(data,capture))
         except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError) as error:
             bad[str(p)]=str(error)
             continue
         processed.append(str(p))
-        observations.extend(r for r in rows if args.first<=r["kickoff"][:10]<=args.last and r["kickoff"]<cutoff and r["captured_at"]<=cutoff)
-    return observations,processed,bad
+        observations.extend(r for r in rows if args.first<=r["kickoff"][:10]<=args.last and r["kickoff"]<cutoff
+                            and datetime.fromisoformat(r["captured_at"])<=instant)
+    inventory["pre_kickoff_rows_in_replay"]=sum(
+        r.get("source")==MOVIODDS_SOURCE and r["offset_minutes"]<0 for r in observations)
+    inventory["archive_fixtures_by_kickoff_day"]={day:len(events) for day,events in sorted(fixture_counts.items())}
+    return observations,processed,bad,inventory
 
 
 def label(r):
@@ -181,7 +203,26 @@ def label(r):
     if r["capture_kind"] in ("fixture","value-fixture") and planned is not None:
         n=abs(planned)
         return f"T-{int(n)}" if isinstance(n,(int,float)) and n == int(n) else "fixture"
-    return {"fixture":"catchup","value-fixture":"value-catchup","sweep":"daily-sweep","value-bets":"daily-value-bets"}.get(r["capture_kind"],"other")
+    return {"fixture":"catchup","value-fixture":"value-catchup","sweep":"daily-sweep",
+            "value-bets":"daily-value-bets","moviodds":"archive-update"}.get(r["capture_kind"],"other")
+
+
+def resolve_moviodds_names(people, names, candidates):
+    if not names:
+        return {}
+    index = NameIndex(people)
+    games = fixture_index(candidates)
+    decisions = {}
+    for name in names:
+        game = (name["kickoff"],name["home"],name["away"])
+        fixture = games.get(game, {})
+        if not fixture.get("sheet"):
+            pid, club, reason = None, None, fixture.get("error") or "no-verified-starting-sheet"
+        else:
+            pid, club, reason = decide(index,game,fixture["sheet"],name["name"],name["club"])
+        decisions[source_key(name)] = dict(name,player=pid,linked_club=club,fixture=fixture.get("id"),
+                                            reason=reason,status="probable" if pid else "review")
+    return decisions
 
 
 def history_before(records, capture):
@@ -262,7 +303,7 @@ def resolve(args, captured, cutoff):
         scope=row["scope"]
         home,away=[club(scope,row[k]) for k in ("home_text","away_text")]
         stated=club(scope,row.get("club_text"))
-        n=dict(source="statshub",event=row["source_event"],kickoff=row["kickoff"],home=home,away=away,
+        n=dict(source=row.get("source",STATSHUB_SOURCE),event=row["source_event"],kickoff=row["kickoff"],home=home,away=away,
                name=row["name"],club=stated if stated or not row.get("club_text") else "unknown",source_id=row["source_player"])
         names.setdefault(source_key(n), n)
         mapped[row["key"]]=source_key(n)
@@ -301,7 +342,9 @@ def resolve(args, captured, cutoff):
             sheet,facts,market_checks=p
             outcomes[eid]=facts,market_checks
             candidates.append(dict(id=eid,kickoff=utc(when),home=home,away=away,sheet={home:sheet["home"],away:sheet["away"]}))
-        decisions={source_key(r):r for r in apply_names(people,review,list(names.values()),candidates,cutoff[:10],squad_observations(root))}
+        decisions=resolve_moviodds_names(people,[n for n in names.values() if n["source"]==MOVIODDS_SOURCE],candidates)
+        hub_names=[n for n in names.values() if n["source"]==STATSHUB_SOURCE]
+        decisions.update((source_key(r),r) for r in apply_names(people,review,hub_names,candidates,cutoff[:10],squad_observations(root)))
         historical=dated_start_history(db,history_working,args.feed,native_people)
         rows=[]
         reasons=Counter()
@@ -333,12 +376,17 @@ def resolve(args, captured, cutoff):
                     rows.append(payload)
                     continue
                 reason="market-check-"+checks[row["market"]] if checks[row["market"]]!="agree" else "no-verified-player-outcome"
-            b=(row["kind"],canonical_book(row["book"]),row["market"])
+            b=(row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE))
             reasons[*b,reason]+=1
             missed[b].add(key)
-        coverage=dict(requested_player_fixtures=len(names),verified_player_fixtures=len(joined_names),
-                      exact_fixture_player_fixtures=len(scope_names),unmatched_player_fixtures=len(names)-len(joined_names),
-                      share_verified=round(len(joined_names)/len(names),6) if names else None)
+        coverage={}
+        for source in (STATSHUB_SOURCE,MOVIODDS_SOURCE):
+            requested_names={k for k in names if k[0]==source}
+            total=len(requested_names)
+            joined=len(joined_names & requested_names)
+            coverage[source]=dict(requested_player_fixtures=total,verified_player_fixtures=joined,
+                exact_fixture_player_fixtures=len(scope_names & requested_names),unmatched_player_fixtures=total-joined,
+                share_verified=round(joined/total,6) if total else None)
     return rows,coverage,reasons,missed,known,checked,errors
 
 
@@ -350,14 +398,78 @@ def canonical_book(book):
     return "Bet365" if book.casefold()=="bet365" else book
 
 
+def contract(row):
+    return tuple(row[k] for k in ("fixture","player_identity_id","market","line","side"))
+
+
+def agreement_window(offset):
+    if -60 <= offset <= -40:
+        return "T-50"
+    if -20 <= offset < 0:
+        return "T-10"
+    return "earlier" if offset < -60 else "between"
+
+
+def bet365_agreement(rows):
+    windows = defaultdict(Counter)
+    markets = defaultdict(Counter)
+    total = Counter()
+    movi, hub = defaultdict(list), {}
+    for row in rows:
+        if row["kind"]!="price" or canonical_book(row["book"])!="Bet365":
+            continue
+        group = contract(row), agreement_window(row["offset_minutes"])
+        at = datetime.fromisoformat(row["captured_at"])
+        if row.get("source")==MOVIODDS_SOURCE:
+            movi[group].append((at,row))
+            for bucket in (total,windows[group[1]],markets[row["market"]]):
+                bucket["moviodds_quotes"]+=1
+        else:
+            hub.setdefault((group,at),[]).append(row["price"])
+    for (group,at),prices in hub.items():
+        market = group[0][2]
+        buckets = (total,windows[group[1]],markets[market])
+        for bucket in buckets:
+            bucket["statshub_quotes"]+=1
+        if len(set(prices))!=1:
+            for bucket in buckets:
+                bucket["ambiguous_statshub"]+=1
+            continue
+        candidates = [(abs((then-at).total_seconds()),then,quote["price"])
+                      for then,quote in movi.get(group,()) if abs((then-at).total_seconds())<=300]
+        if not candidates:
+            continue
+        _, then, price = min(candidates)
+        ambiguous = any(t==then and p!=price for _,t,p in candidates)
+        rounded = lambda p: Decimal(str(p)).quantize(Decimal(".01"),rounding=ROUND_HALF_UP)
+        for bucket in buckets:
+            if ambiguous:
+                bucket["ambiguous_moviodds"]+=1
+            else:
+                bucket["compared"]+=1
+                bucket["agree"]+=rounded(price)==rounded(prices[0])
+
+    def summarize(counts):
+        return dict(statshub_quotes=counts["statshub_quotes"],moviodds_quotes=counts["moviodds_quotes"],
+                    compared=counts["compared"],agree=counts["agree"],differ=counts["compared"]-counts["agree"],
+                    statshub_without_comparison=counts["statshub_quotes"]-counts["compared"],
+                    ambiguous_statshub=counts["ambiguous_statshub"],ambiguous_moviodds=counts["ambiguous_moviodds"],
+                    agreement_rate=counts["agree"]/counts["compared"] if counts["compared"] else None)
+
+    return dict(max_quote_gap_seconds=300,decimal_price_places=2,total=summarize(total),
+                by_window={k:summarize(windows[k]) for k in ("T-50","T-10","earlier","between")},
+                by_market={k:summarize(v) for k,v in sorted(markets.items())})
+
+
 def with_theo(rows):
     matches=defaultdict(list)
     for row in rows:
         if row["kind"]=="theo" and row.get("theo_schema")!=2:
             continue
-        matches[tuple(row[k] for k in ("fixture","player_identity_id","market","line","side"))].append(row)
+        matches[contract(row)].append(row)
     for entries in matches.values():
-        bet365=[r for r in entries if r["kind"]=="price" and r["book"].casefold()=="bet365" and r["capture_label"]=="T-50"]
+        bet365=[r for r in entries if r["kind"]=="price" and r.get("source")!=MOVIODDS_SOURCE
+                and r["book"].casefold()=="bet365" and r["capture_label"]=="T-50"]
         theo=[r for r in entries if r["kind"]=="theo" and r.get("theo_selected") and r["capture_kind"]=="value-fixture"
               and r["capture_label"]=="T-50"]
         descriptive=sorted((r for r in entries if r["kind"]=="theo" and r.get("theo_selected")
@@ -372,13 +484,14 @@ def with_theo(rows):
             current_b= row if row in bet365 else nearest([r for r in bet365 if t50(r)]) or nearest(bet365)
             current_t=nearest([r for r in theo if t50(r)]) or nearest(theo)
             early=next((r for r in descriptive if datetime.fromisoformat(r["captured_at"])<=capture),None)
-            issues=[] if t50(row) else ["quote-not-T-50"]
+            issues=[] if row.get("source")!=MOVIODDS_SOURCE and t50(row) else ["quote-not-T-50"]
             for key,item in (("bet365",current_b),("theo",current_t)):
                 if not item:
                     issues.append(key+"-missing")
                 elif not t50(item):
                     issues.append(key+"-outside")
-            yield dict(row,source_book=row["book"],book=canonical_book(row["book"]),bet365_t50_captured_at=current_b["captured_at"] if current_b else None,
+            yield dict(row,source=row.get("source",STATSHUB_SOURCE),
+                source_book=row["book"],book=canonical_book(row["book"]),bet365_t50_captured_at=current_b["captured_at"] if current_b else None,
                 theo_t50_captured_at=current_t["captured_at"] if current_t else None,
                 theo_t50_fair_odds=current_t["price"] if current_t else None,
                 theo_t50_model=current_t.get("theo_model") if current_t else None,
@@ -441,6 +554,8 @@ def publish(args,all_rows,report,added,collision):
                   stored_theo=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in all_rows),
                   superseded_theo=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in all_rows),
                   first_joined_capture=min((r["captured_at"] for r in all_rows),default=None),
+                  bet365_source_agreement=bet365_agreement(projected),
+                  stored_prices_by_source=dict(Counter(r["source"] for r in projected)),
                   t50_status=dict(Counter(r["t50_status"] for r in projected)),
                   covered_prices_with_history=sum(bool(r["starts_history"]) for r in projected))
     atomic_json(args.out/("report-"+report["as_of"][:10]+".json"),report)
@@ -451,18 +566,20 @@ def publish(args,all_rows,report,added,collision):
 
 def run(args):
     cutoff=now_utc()
-    raw,inputs,bad=read_inputs(args,cutoff)
+    raw,inputs,bad,moviodds=read_inputs(args,cutoff)
     observed, conflicts, late=choose_observations(raw)
     rows,coverage,reasons,missed,known,checked,errors=resolve(args,observed,cutoff)
     actual=[r for r in rows if r["kind"]=="price"]
     metrics=defaultdict(Counter)
     for row in rows:
-        metrics[row["kind"],canonical_book(row["book"]),row["market"]]["joined"]+=1
-    for (kind,book,market,reason),n in reasons.items():
-        metrics[kind,book,market][reason]+=n
+        metrics[row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE)]["joined"]+=1
+    for (kind,book,market,source,reason),n in reasons.items():
+        metrics[kind,book,market,source][reason]+=n
     for b,players in missed.items():
         metrics[b]["unmatched_players"]=len(players)
-    all_books=[dict(kind=k[0],book=k[1],market=k[2],**m) for k,m in sorted(metrics.items())]
+    all_books=[dict(kind=k[0],book=k[1],market=k[2],source=k[3],**m) for k,m in sorted(metrics.items())]
+    movi_joined=[r for r in actual if r.get("source")==MOVIODDS_SOURCE]
+    moviodds.update(joined_prices=len(movi_joined),joined_fixtures=len({r["fixture"] for r in movi_joined}))
     revision=args.archive/"revision.txt"
     archive_revision=revision.read_text(encoding="ascii").strip() if revision.is_file() else None
     report=dict(as_of=cutoff,archive_revision=archive_revision,first_fixture_date=args.first,last_fixture_date=args.last,
@@ -470,7 +587,8 @@ def run(args):
          fixtures_with_any_row_joined=len({r["fixture"] for r in rows}),prices_joined=len(actual),
          theo_quotes_joined=len(rows)-len(actual), pricing_inputs=len(inputs), input_errors=bad,
          observed_prices=sum(r["kind"]=="price" for r in observed),first_saved_capture=min((r["captured_at"] for r in observed),default=None),
-         quote_conflicts=len(conflicts),at_or_after_kickoff=len(late),identity=coverage,
+         quote_conflicts=len(conflicts),at_or_after_kickoff=len(late),identity=coverage[STATSHUB_SOURCE],
+         identity_by_source=coverage,moviodds_archive=moviodds,
          fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
     return deliver(args,rows,report)
 

@@ -4,8 +4,9 @@ import unittest
 from pathlib import Path
 import sqlite3
 
-from fable_forward import append, choose_observations, history_before, reconcile_tackles, supports_primary, with_theo
-from fable_forward_inputs import prop_observations, value_observations
+from fable_forward import (append, bet365_agreement, choose_observations, history_before, reconcile_tackles,
+                           resolve_moviodds_names, supports_primary, with_theo)
+from fable_forward_inputs import moviodds_observations, prop_observations, value_observations
 
 
 FIXTURE = {"id": "8", "tournamentId": 7, "home": "Arsenal", "away": "Real Madrid",
@@ -15,6 +16,72 @@ AT = "2026-12-09T19:30:00Z"
 
 
 class ForwardInputs(unittest.TestCase):
+    def test_moviodds_keeps_market_threshold_and_exact_price_time(self):
+        at = "2026-12-09T19:10:00.123456789Z"
+        doc = dict(schemaVersion=1, source="moviodds", bookmaker="Bet365", fixture_id=8,
+                   league="champions-league", home_team="Arsenal", away_team="Real Madrid",
+                   kickoff_utc="2026-12-09T20:00:00Z", read_at="2026-12-09T19:18:00Z",
+                   fields=["group_id", "side", "line", "team", "handicap", "odds", "price_ts", "suspended"],
+                   quotes=[
+                       ["50921", "2+", "Arda Guler", "Real Madrid", None, 1.90, at, False],
+                       ["50538", "1+", "Arda Guler", "Real Madrid", "0.5", 2.10, at, False],
+                       ["177759", "1+", "Arda Guler", "Real Madrid", None, 2.10, at, False],
+                       ["177868", "1+", "Arda Guler", "Real Madrid", None, 2.10, at, False],
+                       ["50922", "1+", "Arda Guler", "Real Madrid", None, 2.10, at, False],
+                       ["50532", "2+", "Arda Guler", "Real Madrid", "1.5", 1.90, at, False],
+                       ["50921", "2+", "Arda Guler", "Real Madrid", "2.5", 1.90, at, False],
+                       ["50921", "2+", "Arda Guler", "Real Madrid", "1.5", 1.90, None, False],
+                       ["50921", "2+", "Arda Guler", "Real Madrid", "1.5", 1.90, at, True],
+                   ])
+        rows = list(moviodds_observations(doc))
+        self.assertEqual([(r["market"], r["line"]) for r in rows],
+                         [("shots", 1.5), ("shots_on_target", .5), ("fouls_committed", .5),
+                          ("fouls_won", .5), ("tackles", .5)])
+        for row in rows:
+            self.assertEqual((row["source"], row["book"], row["side"], row["captured_at"]),
+                             ("moviodds_bet365", "Bet365", "over", at))
+            self.assertEqual(row["club_text"], "Real Madrid")
+        stock = dict(rows[0], source="statshub", capture_kind="fixture")
+        valid, conflicts, _ = choose_observations([rows[0], rows[0], stock])
+        self.assertEqual(len(valid), 2)
+        self.assertFalse(conflicts)
+
+    def test_bet365_agreement_uses_contract_and_nearest_read_in_same_window(self):
+        base = dict(kind="price", book="Bet365", fixture="88", kickoff="2026-12-09T20:00:00Z",
+                    player_identity_id="IMP-000001", market="shots", line=1.5, side="over",
+                    price=1.83, captured_at="2026-12-09T19:10:00Z", offset_minutes=-50)
+        movi = dict(base, key="m", source="moviodds_bet365", price=1.8333333333333335,
+                    captured_at="2026-12-09T19:12:00Z", offset_minutes=-48)
+        late = dict(base, key="p2", captured_at="2026-12-09T19:39:00Z", offset_minutes=-21)
+        across = dict(movi, key="m2", captured_at="2026-12-09T19:41:00Z", offset_minutes=-19)
+        early = dict(base, key="p3", captured_at="2026-12-09T19:00:00Z", offset_minutes=-60)
+        opposite = dict(movi, key="m3", line=.5, captured_at=base["captured_at"], offset_minutes=-50)
+        far = dict(movi, key="m4", price=2.0, captured_at="2026-12-09T19:14:00Z", offset_minutes=-46)
+        result = bet365_agreement([dict(base,key="p"), movi, late, across, early, opposite, far])
+        self.assertEqual(result["total"]["statshub_quotes"], 3)
+        self.assertEqual(result["total"]["compared"], 1)
+        self.assertEqual(result["total"]["agree"], 1)
+        self.assertEqual(result["total"]["agreement_rate"], 1.0)
+        self.assertIsNone(bet365_agreement([movi])["total"]["agreement_rate"])
+
+    def test_moviodds_requires_exact_fixture_and_unique_name_on_verified_sheet(self):
+        people = {"IMP-000001":dict(name="Arda Guler", status="confirmed", ids={"feed":12}),
+                  "IMP-000002":dict(name="Home Player", status="confirmed", ids={"feed":10})}
+        kickoff = "2026-12-09T20:00:00Z"
+        fixture = dict(id="88",kickoff=kickoff,home="H",away="A",
+                       sheet={"H":[(10,"Home Player")],"A":[(12,"Arda G\u00fcler")]})
+        base = dict(source="moviodds_bet365",event="8",kickoff=kickoff,home="H",away="A",name="Arda Guler",club="A")
+        held = dict(base,club="H")
+        mistimed = dict(base,kickoff="2026-12-09T20:01:00Z")
+        good, wrong_side, wrong_game = resolve_moviodds_names(people,[base,held,mistimed],[fixture]).values()
+        self.assertEqual((good["fixture"],good["player"],good["reason"]),("88","IMP-000001","verified-sheet"))
+        self.assertEqual(wrong_side["reason"],"source-club-conflict")
+        self.assertIsNone(wrong_game["fixture"])
+        collision = dict(fixture,sheet={"H":[(10,"Arda Guler")],"A":[(12,"Arda Guler")]})
+        ambiguous, = resolve_moviodds_names(people,[base],[collision]).values()
+        self.assertEqual(ambiguous["reason"],"ambiguous-sheet-name")
+        self.assertIsNone(ambiguous["player"])
+
     def test_fixture_prices_keep_book_side_and_actual_offset(self):
         doc = dict(fixture=FIXTURE, at=AT, offsetMinutes=60, source="StatsHub prop screener", status="done", columns=COLUMNS,
                    rows=[[8, 12, "Arda GÃ¼ler", "Real Madrid", "totalTackle", 1.5, "over", {"Bet365": 1.90}],
@@ -88,6 +155,11 @@ class ForwardInputs(unittest.TestCase):
         self.assertEqual((b["bet365_t50_captured_at"],b["theo_t50_captured_at"]),(row["captured_at"],qualified["captured_at"]))
         c,=with_theo([row,dict(qualified,offset_minutes=-38,captured_at="2026-12-09T19:22:00Z")])
         self.assertEqual(c["t50_status"],"theo-outside")
+        movi = dict(row, key="m", source="moviodds_bet365", capture_kind="moviodds")
+        stand_alone,=with_theo([movi, qualified])
+        self.assertEqual(stand_alone["source"], "moviodds_bet365")
+        self.assertIn("quote-not-T-50", stand_alone["t50_status"])
+        self.assertIsNone(stand_alone["bet365_t50_captured_at"])
 
     def test_start_history_requires_both_three_hours_and_evidence_present(self):
         old=dict(date="2026-12-08",kickoff="2026-12-08T19:00:00Z",available_at="2026-12-08T22:03:00Z",
