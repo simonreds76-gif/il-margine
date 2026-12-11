@@ -32,13 +32,14 @@ class ForwardInputs(unittest.TestCase):
         rec = dict(k="12_shots_1.5_8", pid=12, mid=8, ko=FIXTURE["start"], comp=7, player="Arda GÃ¼ler",
                    team="Real Madrid", home="Arsenal", away="Real Madrid", market="shots", line=1.5, at=AT,
                    books=[["Bet365",2.4,1.7,False]],
-                   models=[dict(name="player-shots-model3",fo=2.1,fu=1.92,w={"S":[2.2,1.83]})],
+                   models=[dict(name="player-shots-model3",fo=2.1,fu=1.92,w={"S":[0.8,2.2]})],
                    scan=dict(fair=2.2,model="player-shots-model3",h="short",edge=9.090909))
         rows = list(value_observations(dict(at="2026-12-09T20:08:00Z", rows=[rec])))
         self.assertEqual([(r["side"],r["decimal_odds"]) for r in rows if r["kind"]=="price"],
                          [("over",2.4),("under",1.7)])
         self.assertTrue(all(r["captured_at"]==AT for r in rows))
         selected = [r for r in rows if r["kind"]=="theo" and r["theo_selected"]]
+        self.assertEqual([(r["side"],r["decimal_odds"]) for r in rows if r["kind"]=="theo" and r["theo_horizon"]=="short"], [("over",2.2)])
         self.assertEqual([(r["side"],r["decimal_odds"],r["theo_horizon"]) for r in selected],
                          [("over",2.2,"short")])
 
@@ -73,13 +74,15 @@ class ForwardInputs(unittest.TestCase):
                    captured_at="2026-12-09T19:10:00Z",offset_minutes=-50)
         daily = dict(row, key="t", kind="theo", book="Theo", price=2.2, capture_kind="value-bets",
                      capture_label="daily-value-bets", captured_at="2026-12-09T18:00:00Z", offset_minutes=-120,
-                     theo_selected=True)
+                     theo_selected=True,theo_schema=2)
         qualified = dict(daily,key="tp",capture_kind="value-fixture",capture_label="T-50",
                          captured_at="2026-12-09T19:13:00Z",offset_minutes=-47)
         a,=with_theo([row,daily])
         self.assertEqual(a["t50_status"],"theo-missing")
         self.assertIsNone(a["theo_t50_fair_odds"])
         self.assertEqual(a["theo_descriptive_at"],daily["captured_at"])
+        stale,=with_theo([row,dict(daily,theo_schema=1)])
+        self.assertIsNone(stale["theo_descriptive_at"])
         b,=with_theo([row,daily,qualified])
         self.assertEqual(b["t50_status"],"eligible")
         self.assertEqual((b["bet365_t50_captured_at"],b["theo_t50_captured_at"]),(row["captured_at"],qualified["captured_at"]))

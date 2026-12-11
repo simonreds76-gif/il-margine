@@ -2,7 +2,7 @@
 
 - Leagues include the Premier League, Serie A, La Liga, Bundesliga, Ligue 1 and Champions League.
 - First joined capture was {{first_capture}}. The latest run verified {{identity_coverage}} of the requested StatsHub player-fixture identities.
-- **forward.sqlite3** is the append-only source of truth. The observations table keeps each distinct joined book quote and separate Theo observation.
+- **forward.sqlite3** is the append-only source of truth. The observations table keeps each distinct joined book quote and separate Theo observation. Use the research_observations view for prices and validated Theo records; earlier Theo rows remain in the audit ledger.
 - **quotes.csv.gz** has one row per book quote, including T−50 and T−10 capture labels, actual capture time, kickoff, starter flag, position and verified outcomes. It is regenerated from the ledger so a late arriving Theo file can enrich the read view.
 - **bet365_t50_captured_at** and **theo_t50_captured_at** give the actual read times. **t50_status=eligible** requires the price row and the Bet365 and per-fixture Theo reads to be labelled T−50 and within T−60 to T−40. The **theo_descriptive_*** fields retain earlier daily swept fair odds.
 - **starts_history** is JSON with fixture date, kickoff, minutes, stat value, started flag and evidence availability. It covers all verified native competitions held. Count only starts for the bet rule. Prior matches must kick off at least three hours before the quote and their native evidence must already have been recorded.

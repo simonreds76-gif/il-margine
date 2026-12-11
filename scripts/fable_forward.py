@@ -29,7 +29,7 @@ COLUMNS = ("key","date","fixture","kind","book","market","side","line","price","
 DATASET_FIELDS = (*COLUMNS, "kickoff","capture_label","capture_kind","capture_status","scheduled_offset_minutes",
                   "source_event","source_player","name","scope","home_text","away_text","club_text",
                   "started","position",*MARKET_FIELDS,"minutes","identity_status","identity_rule",
-                  "theo_model","theo_horizon","theo_selected","bet365_t50_captured_at","theo_t50_captured_at",
+                  "source_book","theo_model","theo_horizon","theo_selected","bet365_t50_captured_at","theo_t50_captured_at",
                   "theo_t50_fair_odds","theo_t50_model","theo_t50_horizon","t50_status",
                   "theo_descriptive_at","theo_descriptive_fair_odds","theo_descriptive_model","theo_descriptive_horizon",
                   "starts_history")
@@ -45,8 +45,11 @@ def digest(value):
 
 
 def obs_key(r):
-    return digest([r.get(k) for k in ("source_event","source_player","name","club_text","kickoff","captured_at",
-        "kind","book","market","line","side","theo_model","theo_horizon")])
+    key=[r.get(k) for k in ("source_event","source_player","name","club_text","kickoff","captured_at",
+        "kind","book","market","line","side","theo_model","theo_horizon")]
+    if r["kind"]=="theo":
+        key.append(r["theo_schema"])
+    return digest(key)
 
 
 def choose_observations(rows):
@@ -88,6 +91,8 @@ def append(db, rows):
       player_identity_id text not null,native_player integer not null,native_club integer not null,
       outcome_value integer not null,offset_minutes real not null,payload text not null);
     create index if not exists observation_day on observations(date,fixture,player_identity_id,market,line,side);
+    create view if not exists research_observations as select * from observations
+      where kind='price' or (kind='theo' and json_extract(payload,'$.theo_schema')=2);
     create trigger if not exists retain_forward_updates before update on observations
       begin select raise(abort, 'Forward records are append-only'); end;
     create trigger if not exists retain_forward_deletes before delete on observations
@@ -328,7 +333,7 @@ def resolve(args, captured, cutoff):
                     rows.append(payload)
                     continue
                 reason="market-check-"+checks[row["market"]] if checks[row["market"]]!="agree" else "no-verified-player-outcome"
-            b=(row["kind"],row["book"],row["market"])
+            b=(row["kind"],canonical_book(row["book"]),row["market"])
             reasons[*b,reason]+=1
             missed[b].add(key)
         coverage=dict(requested_player_fixtures=len(names),verified_player_fixtures=len(joined_names),
@@ -341,9 +346,15 @@ def t50(row):
     return row["capture_label"]=="T-50" and -60 <= row["offset_minutes"] <= -40
 
 
+def canonical_book(book):
+    return "Bet365" if book.casefold()=="bet365" else book
+
+
 def with_theo(rows):
     matches=defaultdict(list)
     for row in rows:
+        if row["kind"]=="theo" and row.get("theo_schema")!=2:
+            continue
         matches[tuple(row[k] for k in ("fixture","player_identity_id","market","line","side"))].append(row)
     for entries in matches.values():
         bet365=[r for r in entries if r["kind"]=="price" and r["book"].casefold()=="bet365" and r["capture_label"]=="T-50"]
@@ -367,7 +378,7 @@ def with_theo(rows):
                     issues.append(key+"-missing")
                 elif not t50(item):
                     issues.append(key+"-outside")
-            yield dict(row,bet365_t50_captured_at=current_b["captured_at"] if current_b else None,
+            yield dict(row,source_book=row["book"],book=canonical_book(row["book"]),bet365_t50_captured_at=current_b["captured_at"] if current_b else None,
                 theo_t50_captured_at=current_t["captured_at"] if current_t else None,
                 theo_t50_fair_odds=current_t["price"] if current_t else None,
                 theo_t50_model=current_t.get("theo_model") if current_t else None,
@@ -427,6 +438,8 @@ def publish(args,all_rows,report,added,collision):
         writer.writerows(dict(r, starts_history=json.dumps(r["starts_history"],separators=(",",":"))) for r in projected)
     os.replace(tmp,args.out/"quotes.csv.gz")
     report.update(rows_appended=added,existing_conflicts=collision,stored_prices=len(projected),
+                  stored_theo=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in all_rows),
+                  superseded_theo=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in all_rows),
                   first_joined_capture=min((r["captured_at"] for r in all_rows),default=None),
                   t50_status=dict(Counter(r["t50_status"] for r in projected)),
                   covered_prices_with_history=sum(bool(r["starts_history"]) for r in projected))
@@ -444,7 +457,7 @@ def run(args):
     actual=[r for r in rows if r["kind"]=="price"]
     metrics=defaultdict(Counter)
     for row in rows:
-        metrics[row["kind"],row["book"],row["market"]]["joined"]+=1
+        metrics[row["kind"],canonical_book(row["book"]),row["market"]]["joined"]+=1
     for (kind,book,market,reason),n in reasons.items():
         metrics[kind,book,market][reason]+=n
     for b,players in missed.items():

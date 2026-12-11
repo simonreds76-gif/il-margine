@@ -69,23 +69,30 @@ def theo_rows(base, raw):
         name = model.get("name")
         if not isinstance(name, str) or not name:
             continue
-        pairs = {"base": [model.get("fo"), model.get("fu")]}
-        horizons = model.get("w") or {}
-        pairs.update((long,horizons[short]) for short,long in HORIZONS.items() if short in horizons)
-        for horizon, pair in pairs.items():
-            if not isinstance(pair, list) or len(pair) != 2:
+        for side, key in (("over","fo"),("under","fu")):
+            price=decimal(model.get(key))
+            if price is not None and price>1:
+                candidates[name,"base",side]=(price,decimal(model.get("lam")))
+        for short,pair in (model.get("w") or {}).items():
+            if short not in HORIZONS or not isinstance(pair,list) or len(pair)!=2:
                 continue
-            for side, value in zip(("over","under"),pair):
-                price = decimal(value)
-                if price is not None and price > 1:
-                    candidates[name,horizon,side] = price
+            # Window records contain the fitted rate and the over fair price.
+            rate, price = map(decimal,pair)
+            if price is not None and price>1:
+                candidates[name,HORIZONS[short],"over"]=(price,rate)
     selected_price = decimal(scanned.get("fair"))
-    matches = [k for k,price in candidates.items() if selected_price and k[0]==scanned.get("model")
-               and k[1]==scanned.get("h") and isclose(price,selected_price,abs_tol=1e-7)]
-    selected = matches[0] if len(matches)==1 else None
-    for (name,horizon,side),price in candidates.items():
+    horizon=scanned.get("h")
+    priorities=("base",horizon) if scanned.get("fell") else (horizon,"base")
+    selected=None
+    for choice in priorities:
+        matches=[key for key,(price,_) in candidates.items() if selected_price and key[0]==scanned.get("model")
+                 and key[1]==choice and isclose(price,selected_price,abs_tol=1e-7)]
+        if matches:
+            selected=matches[0] if len(matches)==1 else None
+            break
+    for (name,horizon,side),(price,rate) in candidates.items():
         yield dict(base,kind="theo",book="Theo",side=side,decimal_odds=price,theo_model=name,
-                   theo_horizon=horizon,theo_selected=(name,horizon,side)==selected)
+                   theo_horizon=horizon,theo_rate=rate,theo_selected=(name,horizon,side)==selected,theo_schema=2)
 
 
 def value_observations(doc, capture="value-bets"):
