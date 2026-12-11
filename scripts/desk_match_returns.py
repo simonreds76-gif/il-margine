@@ -15,6 +15,9 @@ from price_drop_watch import START
 ROOT = BASE + "/first-match-v1"
 GROUPS = ("all", "telegram")
 REGISTERED = "2026-11-22T21:54:53.063875+00:00"
+# The public record counts from the 5-hour Telegram window (#412, 27 Nov 2026 10:11 UK). Earlier entries stay in
+# the private locks and the replay archive but no longer count in any public figure.
+METHOD_START = "2026-11-27T10:11:17+00:00"
 
 
 class ReportingStore(Store):
@@ -99,7 +102,7 @@ def settle(chosen, paper, verified):
                 stake=int(result not in ("Void", "Pending")))
 
 
-def build(store, now, write=False):
+def build(store, now, write=False, since=METHOD_START):
     days = store.get(BASE+"/rolling-cache-v2.json")
     previous = store.get(ROOT+"/state.json")
     if not days or min(days) > (previous["through"][:10] if previous else START.date().isoformat()):
@@ -184,11 +187,16 @@ def build(store, now, write=False):
 
     replay = store.get(ROOT + "/telegram-opening-replay-v1.json") or {}
     reports = {}
-    start = end - timedelta(days=29)
+    since = utc(since)
+    start = since.date()
+
+    def counts(t, group):
+        return utc(t.get("sent", t["after"]) if group=="telegram" else t["after"]) >= since
+
     for tour in ("ATP","WTA"):
         closes = store.get(CLOSE+tour.lower()+".json")
         closing = {display_key(r):r["close"] for r in closes["rows"]} if closes else {}
-        active = {g:[t for t in locks[g].values() if circuit(t["tour"])==tour] for g in GROUPS}
+        active = {g:[t for t in locks[g].values() if circuit(t["tour"])==tour and counts(t,g)] for g in GROUPS}
 
         def score(items, group):
             result = summary(items)
@@ -202,7 +210,7 @@ def build(store, now, write=False):
             return {"all4":score(items,"all"),"late4":score([t for t in items if
                 utc(t["before"]) >= utc(t["start"])-timedelta(hours=1)],"all")}
 
-        observed = sorted(d for d,v in coverage.items() if v.get(tour) and d<=end.isoformat())
+        observed = sorted(d for d,v in coverage.items() if v.get(tour) and start.isoformat()<=d<=end.isoformat())
         by_day, by_month = defaultdict(list), defaultdict(list)
         for t in active["all"]:
             d = utc(t["after"]).date().isoformat()
