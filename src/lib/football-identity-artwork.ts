@@ -8,11 +8,12 @@ import {
 } from "./identity-images";
 const leagues: Record<string, [string, string]> = {
   epl: ["Premier League", "England"],
-  "premier-league": ["Premier League", "England"],
-  "serie-a": ["Serie A", "Italy"],
-  "la-liga": ["La Liga", "Spain"],
+  pl: ["Premier League", "England"],
+  premierleague: ["Premier League", "England"],
+  seriea: ["Serie A", "Italy"],
+  laliga: ["La Liga", "Spain"],
   bundesliga: ["Bundesliga", "Germany"],
-  "ligue-1": ["Ligue 1", "France"],
+  ligue1: ["Ligue 1", "France"],
 };
 export function publicImageMeta(q: ImageQuery) {
   // Undefined means no pack has been published. Null means an unknown ID in a published pack.
@@ -33,7 +34,7 @@ export function footballArtwork(
   if (!map) return imageFor({kind:input.kind, id:"", size:input.size}, null).src;
   const { name, kind, size } = input;
   const scope =
-    leagues[(input.league ?? "").trim().toLowerCase().replace(/\s+/g, "-")];
+    leagues[(input.league ?? "").toLowerCase().replace(/[^a-z0-9]/g, "")];
   const league = scope
     ? map.lookupPublic({ kind: "leagues", name: scope[0], country: scope[1] })
         ?.id
@@ -45,15 +46,19 @@ export function footballArtwork(
   if (kind === "player" && input.date) {
     const clubs = (input.clubs ?? []).map(club);
     if (clubs.length && clubs.every((id) => id !== undefined)) {
-      const hit = map.lookupFixturePlayer(name, input.date.slice(0, 10), clubs);
-      id = hit?.id;
+      const date = input.date.slice(0, 10);
+      id = (clubs.length === 2
+        ? map.lookupFixturePlayerArtwork(name, date, clubs)
+        : map.lookupFixturePlayer(name, date, clubs)?.id) ?? undefined;
     }
   } else if (kind === "club") {
     id = club(name);
   } else if (kind === "league") {
     id = league ?? map.lookupPublic({ kind: "leagues", name })?.id;
   }
-  id ??= "";
-  const chosen = imageFor({ id, kind, size }, map.image(plural[kind], id));
+  if (!id) return undefined;
+  const meta = map.image(plural[kind], id);
+  const chosen = imageFor({ id, kind, size }, meta);
+  if (chosen.placeholder && !meta?.blocked) return undefined;
   return chosen.placeholder && kind === "club" ? null : chosen.src;
 }

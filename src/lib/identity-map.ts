@@ -38,20 +38,33 @@ function dateOK(s?: string): boolean {
 export class IdentityMap {
   private readonly data: Pack;
   private readonly index = new Map<string,Candidate[]>();
+  private readonly playerArtworkNames = new Map<string,Candidate[]>();
   constructor(data: Pack) {
     if (data.version!==1) throw new Error("Unsupported identity export");
     this.data=data;
-    const add=(key: string, entry: Candidate) => {
-      const bucket=this.index.get(key);
+    const add = (key: string, entry: Candidate, index = this.index) => {
+      const bucket = index.get(key);
       if (bucket) bucket.push(entry);
-      else this.index.set(key,[entry]);
+      else index.set(key, [entry]);
+    };
+    const addArtworkName = (name: string, entry: Candidate) => {
+      const words = fold(name).split(" ");
+      for (let i = 0; i < words.length; i++) {
+        add(words.slice(i).join(" "), entry, this.playerArtworkNames);
+      }
     };
     for (const kind of kinds) for (const [id,r] of Object.entries(data[kind])) {
-      for (const name of [r.name,r.short_name]) if (name)
-        add(JSON.stringify([kind,"name","",fold(name)]),{id,status:"confirmed",display:true});
+      for (const name of [r.name, r.short_name]) {
+        if (!name) continue;
+        const entry: Candidate = { id, status: "confirmed", display: true };
+        add(JSON.stringify([kind, "name", "", fold(name)]), entry);
+        if (kind === "players") addArtworkName(name, entry);
+      }
       for (const s of r.spellings ?? []) {
         if (s.source) add(JSON.stringify([kind,"name",s.source,fold(s.text)]),{id,status:s.status,club:s.club});
-        add(JSON.stringify([kind,"name","",fold(s.text)]),{id,status:s.status,club:s.club});
+        const entry = { id, status: s.status, club: s.club };
+        add(JSON.stringify([kind, "name", "", fold(s.text)]), entry);
+        if (kind === "players") addArtworkName(s.text, entry);
       }
       for (const [source,s] of Object.entries(r.ids ?? {}))
         add(JSON.stringify([kind,"source_id",source,s.value]),{id,status:s.status});
@@ -71,7 +84,7 @@ export class IdentityMap {
   image(kind:Kind,id:string):ImageMeta|null {
     const records=this.data[kind];
     const row=Object.hasOwn(records,id) ? records[id] : null;
-    if(!row || row.status!=="confirmed" || row.merged_into || !row.image)return null;
+    if (!row || row.merged_into || !row.image || (row.status !== "confirmed" && !row.image.blocked)) return null;
     return kind==="clubs" ? {...row.image,label:row.name??""} : row.image;
   }
 
@@ -87,7 +100,14 @@ export class IdentityMap {
     return this.lookupScoped({kind:"players",name,date,mode:"confirmed-only"},clubs);
   }
 
-  private lookupScoped(q:Query,clubs:readonly string[]):Result|null {
+  /** Portraits may use any spelling evidence after both dated fixture sides agree on one identity. */
+  lookupFixturePlayerArtwork(name: string, date: string, clubs: readonly string[]): string | null {
+    if (clubs.length !== 2 || clubs[0] === clubs[1]) return null;
+    const candidates = this.playerArtworkNames.get(fold(name)) ?? [];
+    return this.lookupScoped({ kind: "players", name, date }, clubs, candidates)?.id ?? null;
+  }
+
+  private lookupScoped(q:Query,clubs:readonly string[],artworkCandidates?:Candidate[]):Result|null {
     const {kind,date} = q;
     const mode=q.mode ?? "confirmed-only";
     if (!kinds.includes(kind) || !["confirmed-only","live"].includes(mode)) return null;
@@ -97,8 +117,8 @@ export class IdentityMap {
     if ((field==="id" && source) || (field==="source_id" && !source)) return null;
     const dated=kind==="players" && field==="name";
     if (dated && (!clubs.length || !dateOK(date))) return null;
-    let candidates: Candidate[]=field==="id" ? [{id:value,status:"confirmed"}] :
-      this.index.get(JSON.stringify([kind,field,source,field==="name" ? fold(value) : String(value)])) ?? [];
+    let candidates: Candidate[]=artworkCandidates ?? (field==="id" ? [{id:value,status:"confirmed"}] :
+      this.index.get(JSON.stringify([kind,field,source,field==="name" ? fold(value) : String(value)])) ?? []);
     if (!candidates.length && kind==="clubs" && field==="name" && (q.league || q.country))
       candidates=this.index.get(JSON.stringify([kind,"club_key",source,clubKey(value)])) ?? [];
     const hits=new Map<string,Status>();
@@ -132,7 +152,7 @@ export class IdentityMap {
     if (hits.size!==1) return null;
     const [id,evidence]=Array.from(hits)[0];
     const status=confirmedDisplay.has(id) ? "confirmed" : evidence;
-    if (status==="review" || (status==="probable" && mode==="confirmed-only")) return null;
+    if (!artworkCandidates && (status==="review" || (status==="probable" && mode==="confirmed-only"))) return null;
     return {id,status,mode};
   }
 }
