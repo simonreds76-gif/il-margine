@@ -45,7 +45,7 @@ export default function RollingRecord({circuit,sent,through,onScope,metrics,onSu
   },[circuit,data,sent,onSummaryState]);
   function select(next:boolean){setPage(1);onScope(next);}
   return <>
-    <div className={css.rollingScope} role="group" aria-label="30-day selection filter">
+    <div className={css.rollingScope} role="group" aria-label="Selection filter">
       <button type="button" aria-pressed={sent} onClick={()=>select(true)}>Sent on Telegram</button>
       <button type="button" aria-pressed={!sent} onClick={()=>select(false)}>All big drops</button>
     </div>
@@ -59,7 +59,7 @@ export default function RollingRecord({circuit,sent,through,onScope,metrics,onSu
         {metrics(data.summary)}
         <p className={css.note}>{sent
           ? "1u per match at the odds sent. If the first alerted scan has several lines, the largest rise in implied probability gets the stake."
-          : (data.firstCovered ? "Odds recorded on "+data.coveredDays+" of 30 days, starting "+day(data.firstCovered)+". " : "No recorded paper coverage for this tour in the window. ")+
+          : (data.firstCovered ? "Odds recorded on "+data.coveredDays+" days since 27 Nov, starting "+day(data.firstCovered)+". " : "No recorded paper coverage for this tour in the window. ")+
             "1u per match at the odds on its first qualifying scan. The largest rise in implied probability wins a same-scan tie."}</p>
         <details className={css.fold} key={sent?"sent":"all"}>
           <summary><span>Selections <small>{data.summary.entries}</small></span></summary>
