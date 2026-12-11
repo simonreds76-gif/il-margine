@@ -8,6 +8,47 @@ import drop_desk_history as history
 import price_drop_watch as watch
 
 
+class OfficialWta125Tests(unittest.TestCase):
+    def setUp(self):
+        day = "2026-11-30"
+        self.ticket = {"league":"WTA 125k Angers - R1","tour":"WTA 125","start":day+"T15:00:00Z",
+                       "player":"Daria Khomutsianskaya","opponent":"Jessika Ponchet","market":"winner"}
+        self.edition = {"city":"ANGERS","level":"WTA 125","year":2026,"startDate":day,"endDate":"2026-12-06",
+                        "tournamentGroup":{"id":2056,"name":"ANGERS 125"}}
+        self.match = {"EventID":"2056","EventYear":2026,"DrawLevelType":"M","DrawMatchType":"S","RoundID":"1",
+                      "MatchID":"LS022","MatchTimeStamp":day+"T16:21:34Z","MatchState":"F","Winner":"3",
+                      "PlayerIDA":"330116","PlayerNameFirstA":"Darya","PlayerNameLastA":"Khamutsianskaya",
+                      "PlayerIDB":"319421","PlayerNameFirstB":"Jessika","PlayerNameLastB":"Ponchet",
+                      "ScoreString":"6-2,6-3","ScoreSet1A":"2","ScoreSet1B":"6","ScoreSet2A":"3","ScoreSet2B":"6"}
+
+    @patch("drop_desk_history.wta_125_calendar")
+    @patch("drop_desk_history.wta_125_matches")
+    @patch("drop_desk_history.wta_scoreboard")
+    def test_official_125_winner_uses_verified_event_round_and_both_player_ids(self, espn, matches, calendar):
+        calendar.return_value = [self.edition]
+        matches.return_value = {"tournament":self.edition,"matches":[self.match]}
+        binding, grade = history.womens_result(self.ticket)
+        self.assertEqual(binding,["wta-official","2056-2026","LS022","330116","319421"])
+        self.assertEqual(grade,{"result":"Lost","score":"6-2 6-3"})
+        espn.assert_not_called()
+        for bad in (dict(self.match,RoundID="2"),dict(self.match,DrawMatchType="D"),
+                    dict(self.match,MatchTimeStamp="2026-12-03T16:21:34Z"),
+                    dict(self.match,Winner="2"), dict(self.match,MatchState="P"),
+                    dict(self.match,PlayerIDA="999999")):
+            matches.return_value["matches"] = [bad]
+            self.assertIsNone(history.womens_result(self.ticket))
+        matches.return_value["matches"] = [self.match,self.match]
+        self.assertIsNone(history.womens_result(self.ticket))
+
+    def test_official_retirement_and_walkover_keep_the_same_grading(self):
+        retire = dict(self.match,Winner="5",ScoreString="6-2,3-1 Ret'd",ScoreSet2A="1",ScoreSet2B="3")
+        self.assertEqual(history.wta_125_grade(self.ticket,retire,True)["result"],"Lost")
+        self.assertEqual(history.wta_125_grade(dict(self.ticket,market="totals"),retire,False)["result"],"Void")
+        early = dict(retire,ScoreString="3-1 Ret'd",ScoreSet1A="1",ScoreSet1B="3",ScoreSet2A="",ScoreSet2B="")
+        self.assertEqual(history.wta_125_grade(self.ticket,early,False)["result"],"Void")
+        self.assertEqual(history.wta_125_grade(self.ticket,dict(self.match,Winner="7",ScoreString=" W/O"),False)["result"],"Void")
+
+
 class ResultLookupTests(unittest.TestCase):
     def setUp(self):
         env = patch.dict(history.os.environ, SUPABASE_URL="https://example.test", SUPABASE_SERVICE_ROLE_KEY="test")
