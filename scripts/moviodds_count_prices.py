@@ -9,6 +9,10 @@ import moviodds_prices as source
 
 GROUPS = {'50532':('Team Shots','Total Shots'), '10235':('Corners 2-Way','Corners Totals')}
 RAW = Path(__file__).resolve().parents[1]/'data/team-shots/moviodds/latest.json.gz'
+# 11 Dec 2026: the all-matches board has answered main lines only since 7 Dec, so
+# this leg spent a request each scan for nothing. OddsDirect supplies Bet365 team
+# shots and corners (oddsdirect_count_prices). Set to None to bring the leg back.
+RETIRED = 'moviodds_board_main_lines_only_since_20261207; oddsdirect_supplies_bet365_counts'
 _board = None
 _attempted = False
 _board_error = None
@@ -17,6 +21,9 @@ _board_error = None
 def capture_and_merge(payload, targets, *, now=None, get=None, raw_path=RAW):
     global _board, _attempted, _board_error
     receipt = dict(source='moviodds_bet365',source_site='com',requests=0,errors=[],team_shots_quotes=0,corners_quotes=0)
+    if RETIRED:
+        receipt.update(status='RETIRED', reason=RETIRED)
+        return payload, receipt
     if not targets or not source.enabled('soccer'):
         receipt['status']='NO_TARGETS' if not targets else 'DISABLED'
         return payload, receipt

@@ -15,6 +15,10 @@ from football_count_markets import build_control_odds_rows
 
 class CountCaptureTests(unittest.TestCase):
     def setUp(self):
+        # The leg is retired in production; these tests keep its checks honest if it returns.
+        retired = patch.object(counts, 'RETIRED', None)
+        retired.start()
+        self.addCleanup(retired.stop)
         self.raw=json.loads((Path(__file__).parent/'fixtures/moviodds-counts.json').read_text())
         self.now=datetime(2026,10,28,18,45,25,tzinfo=timezone.utc)
         self.targets=[dict(id=m['id'],home=m['home'],away=m['away'],date=m['kickoff_utc'],

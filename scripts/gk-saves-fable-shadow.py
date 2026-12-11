@@ -52,6 +52,8 @@ LEDGER, CANDIDATES, STATUS = SAVES / "gk-saves-fable-shadow.csv", SAVES / "gk-sa
 HISTORY = SHOTS_TRACKER.HISTORY
 MATCH_ODDS, MATCH_GOALS = SHOTS_TRACKER.MATCH_ODDS, SHOTS_TRACKER.MATCH_GOALS
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
+UNCONFIRMED = SAVES / "bet365-unconfirmed-latest.json"   # shown in alerts, never priced or counted
+UNCONFIRMED_MAX_AGE = dt.timedelta(minutes=30)
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "gk-saves-fable-new-signals.json"
 STARTER = {"confirmed_starter", "predicted_starter"}
 # Notes v1 leaves on a board row about its own model inputs and thresholds; they say nothing about the price or the keeper.
@@ -309,11 +311,36 @@ def expected_goals(forms, matches, saved, now, *, team_matcher=None):
 
 
 # ---------- reporting ----------
+def with_unconfirmed_bet365(rows, held, now):
+    """Attach the latest Bet365 price for the same keeper and line from MoviOdds' per-match route.
+
+    Shown only: it is not confirmed on bet365.com yet, so it never sets the price or the edge.
+    """
+    out = []
+    for row in rows:
+        best = None
+        for quote in held:
+            captured = PUB.parse_dt(quote.get("captured_at"))
+            if (str(quote.get("event_id")) != str(row.get("event_id")) or str(quote.get("side") or "over") != "over"
+                    or PUB.pf(quote.get("line")) != PUB.pf(row.get("line")) or not captured
+                    or not dt.timedelta(0) <= now - captured <= UNCONFIRMED_MAX_AGE
+                    or not same_keeper(row.get("goalkeeper") or "", quote.get("player") or "")):
+                continue
+            if best is None or captured > best[0]:
+                best = (captured, PUB.pf(quote.get("odds_decimal")))
+        out.append(dict(row, bet365_unconfirmed_odds=best[1]) if best and best[1] else dict(row))
+    return out
+
+
 def signal_text(row, name):
     kickoff = PUB.parse_dt(row["kickoff_utc"]).astimezone(ZoneInfo("Europe/London"))
-    return (f"{name} | {row['match']}\n{row['selection']} saves @ {float(row['book_odds']):.2f} ({row['bookmaker']})\n"
+    text = (f"{name} | {row['match']}\n{row['selection']} saves @ {float(row['book_odds']):.2f} ({row['bookmaker']})\n"
             f"Model {float(row['model_mean']):.1f} saves, fair {float(row['model_fair_odds']):.2f}, edge {float(row['edge']) * 100:+.1f}%\n"
             f"1u paper, kick-off {kickoff.day} {kickoff:%b %H:%M} UK time")
+    if row.get("bet365_unconfirmed_odds"):
+        text += (f"\nBet365 {float(row['bet365_unconfirmed_odds']):.2f} on the MoviOdds feed, not confirmed: "
+                 "check bet365.com before betting")
+    return text
 
 
 def notify():
@@ -404,7 +431,12 @@ def main():
     SETTLE.write_csv(CANDIDATES, candidates, extras=extras)
     STATUS.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf8")
     if new:
-        NEW_SIGNALS.write_text(json.dumps({"name": config["display_name"], "rows": new}, default=str), encoding="utf8")
+        try:
+            held = json.loads(UNCONFIRMED.read_text("utf-8")).get("rows", [])
+        except (OSError, ValueError, AttributeError):
+            held = []
+        shown = with_unconfirmed_bet365(new, held, now)
+        NEW_SIGNALS.write_text(json.dumps({"name": config["display_name"], "rows": shown}, default=str), encoding="utf8")
     elif NEW_SIGNALS.exists():
         NEW_SIGNALS.unlink()
 

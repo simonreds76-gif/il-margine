@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV_FILES = [ROOT / ".env.local", ROOT / "env.local"]
 FOOTBALL_VNEXT_GATE = ROOT / "data" / "football-form" / "football-counts-vnext-gate.json"
 VERCEL_ISR_POLICY_GUARD = ROOT / "scripts" / "audit-vercel-isr-policy.py"
+GK_CAPTURE_STATUS = ROOT / "data" / "goalkeeper-saves" / "gk-saves-capture-status.json"
 LONDON_TZ = ZoneInfo("Europe/London")
 sys.path.insert(0, str(ROOT / "scripts"))
 from football_capture_health import load_candidates, load_json, verified_empty_window
@@ -308,6 +309,30 @@ def load_vercel_isr_policy_alerts(path: Path = VERCEL_ISR_POLICY_GUARD) -> list[
     return [f"Vercel ISR policy: {issue}" for issue in issues]
 
 
+def load_moviodds_source_alerts(path: Path = GK_CAPTURE_STATUS, *, now: datetime | None = None) -> list[str]:
+    """MoviOdds (Bet365 keeper saves and headed SOT) failing in the latest capture.
+
+    Said once when the failure starts and once a day while it lasts, not every hour.
+    From 7 to 11 Dec 2026 this failed silently for four days.
+    """
+    now = now or datetime.now(timezone.utc)
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    source = payload.get("moviodds_source") or {}
+    generated, since = parse_timestamp(payload.get("generated_at")), parse_timestamp(source.get("failing_since"))
+    if source.get("status") != "SOURCE_FAILED" or not generated or not since or now - generated > timedelta(hours=6):
+        return []
+    age = now - since
+    if age < timedelta(0) or age % timedelta(hours=24) >= timedelta(minutes=65):
+        return []
+    local = since.astimezone(LONDON_TZ)
+    errors = ", ".join(source.get("errors") or []) or "unknown error"
+    return [f"MoviOdds Bet365 feed failing since {local.day} {local:%b %H:%M} UK ({errors}): "
+            "GK saves and headed SOT have no Bet365 prices until it recovers."]
+
+
 def render_message(
     *,
     stuck: list[dict[str, Any]],
@@ -506,7 +531,7 @@ def main(argv: list[str] | None = None) -> int:
     silent = [row for row in silent_rows if row.get("pipeline") not in ignore_silent]
     silent = filter_schedule_aware_silent_rows(silent)
     model_alerts = load_football_model_alerts() + load_vercel_isr_policy_alerts()
-    model_warnings = load_football_model_alerts(warnings=True)
+    model_warnings = load_football_model_alerts(warnings=True) + load_moviodds_source_alerts()
     for warning in model_warnings:
         print(f"::warning title=Research model review::{warning}")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")

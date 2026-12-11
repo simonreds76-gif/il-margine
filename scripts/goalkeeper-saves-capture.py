@@ -234,7 +234,11 @@ def extract_rows(
     bookmaker_name: str,
     captured_at: str,
     capture_mode: str,
+    held: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
+    """Price rows the trackers may use. When `held` is given, Bet365 keeper prices
+    from MoviOdds' per-match route that are shown but not yet counted go there."""
+    from goalkeeper_quote_integrity import display_quote
     rows: list[dict[str, Any]] = []
     for event in payload:
         event_id = str(event.get("id") or "")
@@ -285,6 +289,7 @@ def extract_rows(
                     if has_over:
                         row={**base_row, "side": "over", "odds_decimal": f"{over:.4f}"}
                         if not current_quote_issue(row): rows.append(row)
+                        elif held is not None and display_quote(row): held.append(row)
                     if has_under:
                         row={**base_row, "side": "under", "odds_decimal": f"{under:.4f}"}
                         if not current_quote_issue(row): rows.append(row)
@@ -367,6 +372,48 @@ def append_rows(path: Path, rows: list[dict[str, Any]]) -> int:
             existing.add(key)
             added += 1
     return added
+
+
+UNCONFIRMED_LATEST = ROOT / "data" / "goalkeeper-saves" / "bet365-unconfirmed-latest.json"
+UNCONFIRMED_HISTORY = ROOT / "data" / "goalkeeper-saves" / "bet365-unconfirmed-history.csv"
+
+
+def parse_dt(value: Any) -> datetime | None:
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return moment if moment.tzinfo else None
+    except (TypeError, ValueError):
+        return None
+
+
+def failing_since(source: dict[str, Any], previous: dict[str, Any], now_text: str) -> str | None:
+    """When the MoviOdds feed started failing; kept across runs until it works again."""
+    if (source or {}).get("status") != "SOURCE_FAILED":
+        return None
+    earlier = (previous.get("moviodds_source") or {})
+    return earlier.get("failing_since") if earlier.get("status") == "SOURCE_FAILED" and earlier.get("failing_since") else now_text
+
+
+def save_unconfirmed(held: list[dict[str, Any]], now: datetime, latest: Path = UNCONFIRMED_LATEST,
+                     history: Path = UNCONFIRMED_HISTORY) -> int:
+    """Latest unconfirmed Bet365 keeper price per keeper and line for matches not yet started,
+    plus an append-only copy for the spot-check comparison. Never read by the trackers."""
+    try:
+        saved = json.loads(latest.read_text(encoding="utf-8")).get("rows", [])
+    except (OSError, ValueError, AttributeError):
+        saved = []
+    key = lambda r: (r.get("event_id"), r.get("player"), r.get("line"))
+    merged = {}
+    for row in [*saved, *held]:
+        kickoff = parse_dt(row.get("kickoff_at"))
+        if not kickoff or kickoff <= now:
+            continue
+        if key(row) not in merged or str(row.get("captured_at")) >= str(merged[key(row)].get("captured_at")):
+            merged[key(row)] = row
+    latest.parent.mkdir(parents=True, exist_ok=True)
+    latest.write_text(json.dumps({"generated_at": now.isoformat(), "note": "Bet365 via MoviOdds per-match route; not confirmed, not counted",
+                                  "rows": sorted(merged.values(), key=key)}, indent=1) + "\n", encoding="utf-8")
+    return append_rows(history, held) if held else 0
 
 
 def main() -> None:
@@ -485,7 +532,10 @@ def main() -> None:
         bookmaker_name=args.bookmaker,
         captured_at=captured_at,
         capture_mode=capture_mode,
+        held=(held := []),
     )
+    unconfirmed_added = save_unconfirmed(held, now)
+    moviodds_health["failing_since"] = failing_since(moviodds_health, previous, captured_at)
     for row in rows:
         kickoff = datetime.fromisoformat(row["kickoff_at"].replace("Z", "+00:00"))
         row["capture_mode"] = "close" if timedelta(0) < kickoff - now <= timedelta(minutes=90) else "publication"
@@ -524,6 +574,7 @@ def main() -> None:
         "direct_source": direct_health,
         "moviodds_source": moviodds_health,
         "keeper_display_coverage": visible_health,
+        "bet365_unconfirmed": {"shown_not_counted": len(held), "history_rows_added": unconfirmed_added},
         "events_supported": len(supported_ids),
         "events_deferred_by_budget": len(supported_ids - set(event_ids)),
         "event_last_checked": {k: (captured_at if k in checked_ids else previous_seen.get(k, "")) for k in supported_ids},
