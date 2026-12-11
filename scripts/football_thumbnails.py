@@ -15,6 +15,7 @@ import requests
 import resvg_py
 
 from football_image_backup import eligible_players
+from football_image_takedowns import archive_blocks, stamp_image, sync
 from football_player_map import map_bytes, replace_file
 from football_public_export import KINDS
 from football_thumbnail_store import Bucket, LIMIT, WARNING, StorageError
@@ -56,6 +57,7 @@ def prepare(root, scratch):
     index = json.loads((root/"images/index.json").read_bytes())
     maps, manifest, files = {}, {}, {}
     unusable = 0
+    blocks = archive_blocks(root)
     for kind, table in MAPS.items():
         rows = json.loads((root/"identity"/f"{table}.json").read_bytes())
         maps[table] = rows
@@ -63,6 +65,9 @@ def prepare(root, scratch):
             native = row["ids"].get("feed")
             if not re.fullmatch(KINDS[table],key) or key != row["id"]:
                 raise ValueError("Invalid canonical image ID")
+            if key in blocks:
+                stamp_image(row, blocks[key])
+                continue
             if row.get("merged_into") or row.get("status") != "confirmed" or row.get("image",{}).get("blocked"):
                 continue
             if type(native) is not int or native <= 0 or (kind=="player" and native not in eligible):
@@ -96,18 +101,22 @@ def prepare(root, scratch):
 
 
 def save_manifest(root, maps, manifest, partials):
+    blocks = archive_blocks(root)
     for table, rows in maps.items():
         changed = False
         for key,row in rows.items():
             before = row.get("image",{})
-            version = manifest.get(key,{}).get("version")
-            after = dict(before, saved=bool(version), version=version, blocked=before.get("blocked",False))
+            blocked = before.get("blocked", False)
+            version = blocks.get(key) if blocked else manifest.get(key, {}).get("version")
+            after = dict(before, saved=bool(version) and not blocked, version=version, blocked=blocked)
             if after != before:
                 row["image"] = after
                 changed = True
-        if changed:
+        if changed or blocks.keys() & rows.keys():
             data = map_bytes(rows) if table=="players" else (json.dumps(rows,ensure_ascii=False,sort_keys=True,indent=2)+"\n").encode()
-            replace_file(root/"identity"/f"{table}.json",data)
+            path = root / "identity" / f"{table}.json"
+            if path.read_bytes() != data:
+                replace_file(path, data)
     for name, records in (("thumbnails.json", manifest), ("thumbnail-partials.json", partials)):
         path = root / "images" / name
         data = map_bytes(records)
@@ -128,11 +137,27 @@ def missing_objects(store, inventory, files, scratch):
     return changes
 
 
-def synchronize(root, store, alert, *, dry_run=False, workers=1, reconcile_only=False):
+def remove_blocked_objects(store, inventory, blocks):
+    keys = [
+        name for name in inventory
+        if (match := re.fullmatch(r"(IMP-[0-9]{6}|IMC-[0-9]{5}|IML-[0-9]{4})-[a-f0-9]{12}-(64|96|128|256)\.webp", name))
+        and match[1] in blocks
+    ]
+    for offset in range(0, len(keys), 100):
+        store.remove(keys[offset:offset + 100])
+    removed = set(keys)
+    return {name: item for name, item in inventory.items() if name not in removed}, len(keys)
+
+
+def synchronize(root, store, alert, *, dry_run=False, workers=1, reconcile_only=False, refresh=None):
     with tempfile.TemporaryDirectory() as tmp:
         scratch = Path(tmp)
         maps, manifest, files, unusable = prepare(root,scratch)
         inventory = store.inventory()
+        blocks = archive_blocks(root)
+        removed = 0
+        if blocks and not dry_run and not reconcile_only:
+            inventory, removed = remove_blocked_objects(store, inventory, blocks)
         used = sum(size for size,_ in inventory.values())
         changes = missing_objects(store, inventory, files, scratch)
         projected = used + sum(changes.values())
@@ -161,6 +186,19 @@ def synchronize(root, store, alert, *, dry_run=False, workers=1, reconcile_only=
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 for growing in (False,True):
                     list(pool.map(upload,(key for key,delta in changes.items() if (delta>0)==growing)))
+            if refresh:
+                fresh = refresh(root)
+                new_blocks = fresh.keys() - blocks.keys()
+                if new_blocks:
+                    for key in new_blocks:
+                        manifest.pop(key, None)
+                        for records in maps.values():
+                            if key in records:
+                                stamp_image(records[key], fresh[key])
+                    files = {name: data for name, data in files.items() if
+                             name.rsplit("-", 2)[0] not in new_blocks}
+                    _, extra_removed = remove_blocked_objects(store, store.inventory(), new_blocks)
+                    removed += extra_removed
             if changes and missing_objects(store, store.inventory(), files, scratch):
                 raise StorageError("verify-upload", getattr(store, "last_status", None),
                                    "Expected thumbnails are missing or differ in storage inventory")
@@ -168,7 +206,7 @@ def synchronize(root, store, alert, *, dry_run=False, workers=1, reconcile_only=
             uploaded = len(changes)
         return {"eligible_with_originals":len(manifest), "sizes":len(files), "unusable":unusable,
                 "used_bytes":used, "projected_bytes":projected, "planned":len(changes),
-                "verified_objects":len(files)-len(changes), "uploaded":uploaded}
+                "verified_objects":len(files)-sum(key in files for key in changes), "uploaded":uploaded, "removed":removed}
 
 
 def notify(message):
@@ -190,7 +228,7 @@ def main():
         store=Bucket(os.environ["NEXT_PUBLIC_SUPABASE_URL"],os.environ["SUPABASE_SERVICE_ROLE_KEY"])
         if not args.reconcile_only:
             store.ensure_private()
-        report=synchronize(args.archive,store,notify,workers=8,reconcile_only=args.reconcile_only)
+        report=synchronize(args.archive,store,notify,workers=8,reconcile_only=args.reconcile_only, refresh=sync)
     except StorageError as exc:
         parser.exit(1, f"{exc}\n")
     except (ValueError, KeyError, OSError, TypeError, RuntimeError, requests.RequestException):

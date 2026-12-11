@@ -52,6 +52,9 @@ def eligible_players(registry, state):
 
 
 def ids_from_archive(root):
+    from football_image_takedowns import archive_blocks
+
+    blocks = archive_blocks(Path(root))
     found = {kind: {} for kind in KINDS}
     base = Path(root) / ARCHIVE
     for path in sorted((base / "fixtures").glob("*/current.json")):
@@ -85,8 +88,8 @@ def ids_from_archive(root):
     for kind, table in (("league","leagues"),("team","clubs"),("player","players")):
         path = Path(root)/"identity"/(table+".json")
         if path.exists():
-            for record in json.loads(path.read_bytes()).values():
-                if record.get("image",{}).get("blocked"):
+            for key, record in json.loads(path.read_bytes()).items():
+                if key in blocks or record.get("image",{}).get("blocked"):
                     found[kind].pop(record["ids"].get("feed"),None)
     return found
 

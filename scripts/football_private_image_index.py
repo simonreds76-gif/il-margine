@@ -5,12 +5,14 @@ from pathlib import Path
 import re
 
 from football_public_export import KINDS
+from football_image_takedowns import archive_blocks
 
 def feed_id(row):
     value = row.get("ids", {}).get("feed")
     return value if type(value) is int and value > 0 else None
 
 def save_index(archive, store):
+    blocks = archive_blocks(archive)
     ids = {}
     for kind, pattern in KINDS.items():
         for key, row in json.loads((archive/"identity"/(kind+".json")).read_bytes()).items():
@@ -19,7 +21,7 @@ def save_index(archive, store):
             native = feed_id(row)
             if row.get("merged_into") or row.get("status") != "confirmed":
                 continue
-            if (row.get("image") or {}).get("blocked"):
+            if key in blocks or (row.get("image") or {}).get("blocked"):
                 ids[key] = None
             elif native is not None:
                 ids[key] = native
