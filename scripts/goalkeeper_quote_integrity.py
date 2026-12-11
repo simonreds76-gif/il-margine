@@ -18,6 +18,12 @@ REASON = 'moviodds_gk_contract_price_unverified_20261106'
 VERIFICATION_VERSION = 'moviodds_gk_atomic_v1'
 REGIONAL_INCIDENT = 'bet365_keeper_threshold_disputed_20261128'
 REGIONAL_START = datetime(2026, 11, 28, 23, 40, tzinfo=timezone.utc)
+# 11 Dec 2026: MoviOdds' per-match route (/quotes?fi=) still carries the labelled
+# keeper ladder after the board went main-lines-only. One read, checked as a whole
+# ladder. Shown in alerts as unconfirmed; counts only once bet365.com spot checks
+# pass (bet365_keeper_spot_checks). Never a carry-over to a changed price or line.
+MATCH_VERSION = 'moviodds_match_v1'
+MATCH_MAX_READ_LAG = timedelta(minutes=10)
 
 
 def withdrawn_keeper_price(row):
@@ -31,6 +37,45 @@ def withdrawn_keeper_price(row):
         return False
 
 
+def _name(value):
+    return ''.join(c for c in unicodedata.normalize('NFKD', str(value or '')).casefold() if c.isalnum())
+
+
+def _match_proof(row):
+    """The per-match proof when it binds exactly this recorded contract, else None."""
+    try:
+        raw = row.get('quote_verification')
+        proof = json.loads(raw) if isinstance(raw, str) and raw else raw
+        if not isinstance(proof, dict) or proof.get('version') != MATCH_VERSION or proof.get('site') != 'com':
+            return None
+        if str(row.get('bookmaker') or 'Bet365').casefold() != 'bet365' or withdrawn_keeper_price(row):
+            return None
+        names = {_name(proof['player'])}
+        if proof.get('resolved_goalkeeper'):
+            names.add(_name(proof['resolved_goalkeeper']))
+        polled, read, captured = (datetime.fromisoformat(str(v).replace('Z', '+00:00'))
+                                  for v in (proof['polled_at'], proof['read_at'], row['captured_at']))
+        if (str(row.get('event_id')) != str(proof['event_id'])
+                or _name(row.get('player') or row.get('goalkeeper')) not in names
+                or str(row.get('side') or 'over').casefold() != 'over'
+                or float(row['line']) != proof['line']
+                or not math.isclose(float(row.get('odds_decimal') or row.get('odds')), proof['odds_decimal'], abs_tol=.000051, rel_tol=0)
+                or not proof['fixture_id'] or not proof['sel_id'] or proof['market_id'] not in ('177703', '177769')
+                or not all(d.tzinfo for d in (polled, read, captured)) or captured != polled
+                or not timedelta(seconds=-30) <= read-polled <= MATCH_MAX_READ_LAG
+                or not math.isfinite(proof['line']) or proof['line'] < .5 or proof['line'] % 1 != .5
+                or not math.isfinite(proof['odds_decimal']) or proof['odds_decimal'] <= 1):
+            return None
+        return proof
+    except (ValueError, TypeError, KeyError, OverflowError, AttributeError):
+        return None
+
+
+def display_quote(row):
+    """A per-match Bet365 keeper price that may be shown as unconfirmed (not counted)."""
+    return _match_proof(row) is not None
+
+
 def verified_quote(row):
     """Proof binds the exact recorded contract to two separately read responses.
 
@@ -38,6 +83,10 @@ def verified_quote(row):
     adapter is separately checked against the visible Bet365 ladder. Never
     carry a proof over when a player, line, price or capture timestamp changes.
     """
+    proof = _match_proof(row)
+    if proof is not None:
+        from bet365_keeper_spot_checks import gate_status
+        return gate_status(datetime.fromisoformat(str(row['captured_at']).replace('Z', '+00:00')))['open']
     try:
         raw = row.get('quote_verification')
         proof = json.loads(raw) if isinstance(raw, str) else raw

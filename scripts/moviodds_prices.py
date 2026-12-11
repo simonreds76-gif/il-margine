@@ -20,7 +20,8 @@ from pathlib import Path
 
 import requests
 from moviodds_auth import AccessFailure, check_http_status, request_headers
-from goalkeeper_quote_integrity import MOVIODDS_GK_HOLD, REASON as GK_HOLD_REASON, verified_quote
+from goalkeeper_quote_integrity import (MOVIODDS_GK_HOLD, REASON as GK_HOLD_REASON, MATCH_VERSION,
+                                       display_quote, verified_quote)
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://moviodds.com/odds'
@@ -35,6 +36,13 @@ LEAGUES = {'England Premier League': 'england-premier-league',
            'Germany Bundesliga I': 'germany-bundesliga',
            'Germany Bundesliga': 'germany-bundesliga', 'France Ligue 1': 'france-ligue-1'}
 MAX_AGE = timedelta(minutes=10)
+# Since 5-7 Dec 2026 the all-matches board answers with main lines only. The
+# per-match route still has the full Bet365 player ladders. Read it only for
+# target matches close to kickoff: the free plan is 5,000 requests a month,
+# shared with the scorer collector (110 a day). Scans run every two hours.
+QUOTES_URL = 'https://moviodds.com/quotes'
+PER_MATCH_WITHIN = timedelta(minutes=160)
+PER_MATCH_RUN_CAP = 8
 
 
 def utc(value):
@@ -139,6 +147,104 @@ def goalkeeper_coverage(data, targets, events, now):
                 item['status'] = 'NO_VERIFIED_GK_QUOTES'
         rows.append(item)
     return rows
+
+
+def per_match_board(sport, targets, now, get=None, groups=None):
+    """A board built from one listing read plus one /quotes read per near target match.
+
+    Returns the same shape as the old board, so the existing checks apply unchanged.
+    A failed match read is recorded and skipped; it never stops the others.
+    """
+    wanted = set(groups or GROUPS[sport])
+    listing = download_response(URL, {'sport': sport, 'site': 'com', 'links': '1'}, get, allow_main=True)
+    report = {'requests': 1, 'read': 0, 'deferred_outside_window': 0, 'deferred_by_cap': 0,
+              'wrong_fixture': 0, 'errors': {}}
+    near = []
+    for m in listing.get('matches') or []:
+        if not isinstance(m, dict) or m.get('sport') != sport or m.get('in_play') is not False:
+            continue
+        if sum(soccer_target_matches(m, t) for t in targets) != 1:
+            continue
+        start = utc(m.get('kickoff_utc'))
+        if not start or start <= now:
+            continue
+        if start > now+PER_MATCH_WITHIN:
+            report['deferred_outside_window'] += 1
+            continue
+        near.append(m)
+    near.sort(key=lambda m: utc(m['kickoff_utc']))
+    report['deferred_by_cap'] = max(0, len(near)-PER_MATCH_RUN_CAP)
+    matches = []
+    for m in near[:PER_MATCH_RUN_CAP]:
+        fixture = str(m['id'])
+        try:
+            live = download_response(QUOTES_URL, {'fi': fixture, 'site': 'com'}, get)
+        except AccessFailure as error:
+            report['errors'][error.reason] = report['errors'].get(error.reason, 0)+1
+            continue
+        except (requests.RequestException, ValueError, TypeError) as error:
+            report['errors'][type(error).__name__] = report['errors'].get(type(error).__name__, 0)+1
+            continue
+        finally:
+            report['requests'] += 1
+        if live.get('site') != 'com' or str(live.get('fixture')) != fixture:
+            report['wrong_fixture'] += 1
+            continue
+        report['read'] += 1
+        match = {k: v for k, v in m.items() if k not in ('quotes', 'group_status')}
+        match.update(group_status={g: s for g, s in (live.get('group_status') or {}).items() if g in wanted},
+                     quotes=[q for q in live.get('quotes') or [] if isinstance(q, dict) and str(q.get('group_id')) in wanted],
+                     read_at=now.isoformat())
+        matches.append(match)
+    return {'site': 'com', 'markets': 'per_match', 'server_time': listing.get('server_time'), 'matches': matches}, report
+
+
+def attach_match_proofs(data, targets, now):
+    """Bind each keeper ladder read on the per-match route to its own proof.
+
+    The whole ladder must hold together: every label N+ on handicap N-0.5, the
+    fraction and decimal prices agreeing, one price per rung, and prices rising
+    with each rung. A shifted ladder (28 Nov: a 4+ price on the 3+ label) breaks
+    that order and the keeper is left out, never relabelled.
+    """
+    from moviodds_gk_verification import identity
+    issues = Counter()
+    for m in data.get('matches') or []:
+        fixture = str(m.get('id'))
+        found = [t for t in targets if soccer_target_matches(m, t)]
+        status = (m.get('group_status') or {}).get('177703') or {}
+        keep, ladders, broken = [], {}, set()
+        for q in m.get('quotes') or []:
+            if str(q.get('group_id')) != '177703':
+                keep.append(q)
+                continue
+            ident = identity(q, fixture)
+            if not ident:
+                # One bad rung sinks that keeper's whole ladder.
+                issues['invalid_contract'] += 1
+                broken.add(str(q.get('line') or '').strip())
+                continue
+            ladders.setdefault(ident[2], []).append((ident, q))
+        for player in broken & set(ladders):
+            issues['ladder_with_invalid_rung'] += len(ladders.pop(player))
+        if len(found) != 1 or not fresh(status.get('polled_at'), now) or status.get('stale'):
+            issues['unbound_or_stale_fixture'] += sum(len(v) for v in ladders.values())
+            m['quotes'] = keep
+            continue
+        for player, ladder in ladders.items():
+            ordered = sorted(ladder, key=lambda item: item[0][3])
+            steps = list(zip(ordered, ordered[1:]))
+            if any(a[0][3] == b[0][3] or a[0][4] >= b[0][4] for a, b in steps):
+                issues['inconsistent_ladder'] += len(ladder)
+                continue
+            for ident, q in ordered:
+                proof = {'version': MATCH_VERSION, 'site': 'com', 'fixture_id': fixture, 'event_id': str(found[0]['id']),
+                         'market_id': ident[0], 'sel_id': ident[1], 'player': player, 'line': ident[3],
+                         'odds_decimal': round(ident[4], 4), 'polled_at': status['polled_at'],
+                         'read_at': m.get('read_at') or now.isoformat()}
+                keep.append({**q, 'quote_verification': json.dumps(proof, separators=(',', ':'))})
+        m['quotes'] = keep
+    return dict(issues)
 
 
 def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
@@ -278,11 +384,15 @@ def normalize(data, sport, now, *, targets=(), days_ahead=3, groups=None):
                     skipped['non_named_player_or_non_milestone'] += 1
                     continue
                 line = int(milestone[1])-.5
-                if sport == 'soccer' and gid == '177703' and MOVIODDS_GK_HOLD and not verified_quote({
-                        'event_id':event['id'],'player':player,'line':line,'side':'over',
-                        'odds_decimal':price,'captured_at':polled,'quote_verification':q.get('quote_verification')}):
-                    skipped[GK_HOLD_REASON] += 1
-                    continue
+                if sport == 'soccer' and gid == '177703' and MOVIODDS_GK_HOLD:
+                    contract = {'event_id':event['id'],'player':player,'line':line,'side':'over','bookmaker':'Bet365',
+                                'odds_decimal':price,'captured_at':polled,'quote_verification':q.get('quote_verification')}
+                    if not verified_quote(contract):
+                        if not display_quote(contract):
+                            skipped[GK_HOLD_REASON] += 1
+                            continue
+                        # Kept for display: every tracker still holds it (current_quote_issue).
+                        skipped['goalkeeper_display_only'] += 1
                 if sport == 'soccer' and (gid != '177727' or q.get('handicap') is not None):
                     try:
                         if float(q.get('handicap')) != line:
@@ -379,11 +489,22 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
         return [], receipt
     try:
         receipt['requests'] = 1
-        data = download(sport, get, site=site)
+        try:
+            data = download(sport, get, site=site)
+        except AccessFailure as error:
+            if error.reason != 'MOVIODDS_MAIN_LINES_ONLY' or sport != 'soccer' or site != 'com' or not targets:
+                raise
+            data, report = per_match_board(sport, targets, datetime.now(timezone.utc), get)
+            receipt.update(route='per_match', per_match=report)
+            receipt['requests'] += report['requests']
+            if report['errors'] and not data['matches'] and not report['read']:
+                raise AccessFailure(sorted(report['errors'])[0], None)
         raw_data=data
         verification=None
         live_responses={}
-        if sport == 'soccer' and MOVIODDS_GK_HOLD and verify_goalkeepers:
+        if data.get('markets') == 'per_match':
+            receipt['goalkeeper_match_checks'] = attach_match_proofs(data, targets, datetime.now(timezone.utc))
+        elif sport == 'soccer' and MOVIODDS_GK_HOLD and verify_goalkeepers:
             from moviodds_gk_verification import verify_board
             data,verification,live_responses=verify_board(data,targets,get=get,days_ahead=days_ahead)
             receipt['requests'] += verification['requests']
@@ -391,6 +512,7 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
         now = datetime.now(timezone.utc)
         receipt['received_at'] = now.isoformat()
         events, skipped = normalize(data, sport, now, targets=targets, days_ahead=days_ahead)
+        receipt['goalkeeper_display_only'] = skipped.pop('goalkeeper_display_only', 0)
         receipt.update(status='OK' if events else 'NO_VERIFIED_MARKETS', excluded=skipped,
                        market_count=sum(len(e['bookmakers']['Bet365']) for e in events),
                        quote_count=sum(len(m['odds']) for e in events for m in e['bookmakers']['Bet365']))
@@ -411,6 +533,10 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
             if failures:
                 receipt['errors'] = sorted({r['error'] for r in failures})
                 receipt['status'] = 'PARTIAL_SOURCE_FAILURE' if events or len(failures) < len(verified_fixtures) else 'SOURCE_FAILED'
+            per_match_errors = (receipt.get('per_match') or {}).get('errors') or {}
+            if per_match_errors:
+                receipt['errors'] = sorted(set(receipt.get('errors') or []) | set(per_match_errors))
+                receipt['status'] = 'PARTIAL_SOURCE_FAILURE'
             if MOVIODDS_GK_HOLD and not (verification or {}).get('verified_quotes'):
                 receipt['goalkeeper_source_hold'] = GK_HOLD_REASON
             receipt['goalkeeper_fixture_coverage'] = coverage
