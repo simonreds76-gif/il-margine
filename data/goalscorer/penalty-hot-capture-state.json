@@ -357,8 +357,8 @@
     "6821471578098789720": "2026-12-10",
     "2963147828768734324": "2026-12-10"
   },
-  "updated_at": "2026-12-10T22:53:55.027107+00:00",
-  "checked_this_run": 12,
+  "updated_at": "2026-12-11T03:24:11.586628+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -16346,6 +16346,110 @@
       "verified_at": "2026-12-10T20:55:07.160613+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "16239483238426769883": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "16239483238426769883",
+        "home": {
+          "id": 118,
+          "name": "Udinese"
+        },
+        "away": {
+          "id": 4057,
+          "name": "Frosinone"
+        },
+        "status": {
+          "utcTime": "2026-12-11T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-11",
+      "report_key": "16239483238426769883",
+      "state": "pending",
+      "first_seen": "2026-12-11T03:24:11.586628+00:00",
+      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+    },
+    "12245821072814773812": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "12245821072814773812",
+        "home": {
+          "id": 3751,
+          "name": "Elche"
+        },
+        "away": {
+          "id": 243,
+          "name": "Sevilla"
+        },
+        "status": {
+          "utcTime": "2026-12-11T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-11",
+      "report_key": "12245821072814773812",
+      "state": "pending",
+      "first_seen": "2026-12-11T03:24:11.586628+00:00",
+      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+    },
+    "13781567369537994063": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "13781567369537994063",
+        "home": {
+          "id": 127,
+          "name": "Hamburg SV"
+        },
+        "away": {
+          "id": 133,
+          "name": "Schalke 04"
+        },
+        "status": {
+          "utcTime": "2026-12-11T19:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-11",
+      "report_key": "13781567369537994063",
+      "state": "pending",
+      "first_seen": "2026-12-11T03:24:11.586628+00:00",
+      "pending_since": "2026-12-11T03:24:11.586628+00:00"
+    },
+    "17531288257244859940": {
+      "league": "ligue-1",
+      "league_id": 53,
+      "match": {
+        "id": "17531288257244859940",
+        "home": {
+          "id": 172,
+          "name": "AJ Auxerre"
+        },
+        "away": {
+          "id": 179,
+          "name": "Toulouse"
+        },
+        "status": {
+          "utcTime": "2026-12-11T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-11",
+      "report_key": "17531288257244859940",
+      "state": "pending",
+      "first_seen": "2026-12-11T03:24:11.586628+00:00",
+      "pending_since": "2026-12-11T03:24:11.586628+00:00"
     }
   },
   "schema_version": 2,
@@ -17043,7 +17147,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-10T19:55:45.890358+00:00",
+      "checked_at": "2026-12-11T03:24:11.586628+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -17127,17 +17231,29 @@
     },
     "20261210": {
       "ok": true,
-      "checked_at": "2026-12-10T22:53:55.027107+00:00",
+      "checked_at": "2026-12-11T03:24:11.586628+00:00",
       "expected": 0,
       "match_ids": [],
+      "missing_known_ids": []
+    },
+    "20261211": {
+      "ok": true,
+      "checked_at": "2026-12-11T03:24:11.586628+00:00",
+      "expected": 4,
+      "match_ids": [
+        "12245821072814773812",
+        "13781567369537994063",
+        "16239483238426769883",
+        "17531288257244859940"
+      ],
       "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 356,
+    "expected": 360,
     "linked_duplicate_ids": 3,
     "verified": 356,
-    "pending": 0,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
