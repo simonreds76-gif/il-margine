@@ -17,6 +17,9 @@ KINDS = {"players":r"IMP-[0-9]{6}", "clubs":r"IMC-[0-9]{5}", "leagues":r"IML-[0-
 SOURCES = {"bet365","paddy-power","statshub","pitchapi","logs","goalscorer","penalty-names","settlement",
            "european-display","fixture-names","club-display","site-names","form","archive-names",
            "site-corrections","player-names","sisal","grosvenor","kambi","fair-odds-lab","fable","admin","fixture-club-name"}
+FIXTURE_CLUB_RULES = {"verified-club-spelling", "verified-club-fixtures"}
+SPELLING_FIELDS = ("text", "club", "status", "rule", "first_seen", "last_seen")
+APOSTROPHES = str.maketrans("", "", "'’")
 UNSAFE_TEXT = re.compile(r"[\\@:\x00-\x1f<>]|//|(?:^|\s)/|/\.|\b\w+\.(?:com|net|org|io|app|co|bet)\b|\d{4}-\d{2}-\d{2}",re.I)
 
 
@@ -40,6 +43,28 @@ def checked_date(value):
     if date.fromisoformat(value).isoformat()!=value:
         raise ValueError("Invalid public date")
     return value
+
+
+def club_spellings(spellings):
+    def exact(text):
+        return " ".join(fold_name_text(html.escape(text, quote=False)).lower().split())
+
+    proved = {exact(s["text"]): s for s in spellings
+              if s.get("rule") in FIXTURE_CLUB_RULES and s["status"] == "confirmed"}
+    variants = {name.translate(APOSTROPHES): proof for name, proof in sorted(proved.items())}
+    held = {exact(s["text"]) for s in spellings if s["status"] == "review"}
+    kept = {}
+    for spelling in spellings:
+        if spelling["status"] == "probable":
+            name = exact(spelling["text"])
+            if name in proved:
+                continue
+            proof = variants.get(name.translate(APOSTROPHES))
+            if proof and name not in held:
+                # The observed spelling differs from verified evidence only in apostrophes.
+                spelling = dict(proof, text=spelling["text"])
+        kept[tuple(spelling.get(field, "") for field in SPELLING_FIELDS)] = spelling
+    return [kept[key] for key in sorted(kept)]
 
 
 def exported(maps,kind,key,item):
@@ -83,8 +108,8 @@ def exported(maps,kind,key,item):
         if parent is not None:
             evidence={spelling["status"],status(parent.get("status"))}
             spelling["status"]="review" if "review" in evidence else "probable" if "probable" in evidence else "confirmed"
-        if s.get("rule") in {"admin","manual","verified-sheet","dated-registry","repeated-near-match",
-                             "name-club-date","spelling-table","club-key-country-league","verified-club-spelling"}:
+        if s.get("rule") in ({"admin","manual","verified-sheet","dated-registry","repeated-near-match",
+                              "name-club-date","spelling-table","club-key-country-league"} | FIXTURE_CLUB_RULES):
             spelling["rule"]=s["rule"]
         if s.get("club"):
             spelling["club"]=reference("clubs",s["club"])
@@ -92,16 +117,9 @@ def exported(maps,kind,key,item):
             if s.get(k):
                 spelling[k]=checked_date(s[k])
         # Only public fields determine uniqueness and ordering.
-        key_fields = ("text", "club", "status", "rule", "first_seen", "last_seen")
-        spellings[tuple(spelling.get(k, "") for k in key_fields)] = spelling
+        spellings[tuple(spelling.get(k, "") for k in SPELLING_FIELDS)] = spelling
     public_spellings = [spellings[k] for k in sorted(spellings)]
-    if kind == "clubs":
-        def name_key(s):
-            return " ".join(fold_name_text(html.escape(s["text"], quote=False)).lower().split())
-        proved = {name_key(s) for s in public_spellings
-                  if s.get("rule") == "verified-club-spelling" and s["status"] == "confirmed"}
-        public_spellings = [s for s in public_spellings if s["status"] != "probable" or name_key(s) not in proved]
-    row["spellings"] = public_spellings
+    row["spellings"] = club_spellings(public_spellings) if kind == "clubs" else public_spellings
     if kind=="players":
         row["clubs"]=[]
         for spell in item.get("clubs",[]):
