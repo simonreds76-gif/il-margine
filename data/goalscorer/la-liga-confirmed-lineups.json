@@ -1867,13 +1867,257 @@
       "changed_at": "2026-12-10T00:53:54.055625+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Álex Remiro",
+        "Sergio Gómez",
+        "Mamadou Sarr",
+        "Jon Martin",
+        "Jon Aramburu",
+        "Jon Gorrotxategi",
+        "Beñat Turrientes",
+        "Carlos Soler",
+        "Luka Sučić",
+        "Gonçalo Guedes",
+        "Mikel Oyarzabal"
+      ],
+      "away_players": [
+        "David Soria",
+        "Andrés García",
+        "Nemanja Gudelj",
+        "Saba Sazonov",
+        "Johan Mojica",
+        "Mario Martín",
+        "Orel Mangala",
+        "Francho Serrano",
+        "Alberto Risco",
+        "Martín Satriano",
+        "Enes Ünal"
+      ],
+      "home_starters": [
+        {
+          "name": "Álex Remiro",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Sergio Gómez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c7940d5f81705b08447a3b92"
+        },
+        {
+          "name": "Mamadou Sarr",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "733b20e25f691aafe8153bfe"
+        },
+        {
+          "name": "Jon Martin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5f27686fc50d7b2ddebcdd74"
+        },
+        {
+          "name": "Jon Aramburu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "919774692f227ce53bb78d3b"
+        },
+        {
+          "name": "Jon Gorrotxategi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "997847761f154a1459b17d2e"
+        },
+        {
+          "name": "Beñat Turrientes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3aed1073c79a575379dff76a"
+        },
+        {
+          "name": "Carlos Soler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "be16f3b93103354be7da0d5d"
+        },
+        {
+          "name": "Luka Sučić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "198a4590074e8c6739635e52"
+        },
+        {
+          "name": "Gonçalo Guedes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1f7cf80471ce6393cf5c806e"
+        },
+        {
+          "name": "Mikel Oyarzabal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7ee3e179b551a419663b7c2e"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "David Soria",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Andrés García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62d189d8eeaf53ec6037502a"
+        },
+        {
+          "name": "Nemanja Gudelj",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
+        },
+        {
+          "name": "Saba Sazonov",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "006776317cbaa56000ab7bd2"
+        },
+        {
+          "name": "Johan Mojica",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d4199ec867ee5d611c2c821c"
+        },
+        {
+          "name": "Mario Martín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f87b6ae5305d32ae87cc27b9"
+        },
+        {
+          "name": "Orel Mangala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f2273e1a60be1ad50a8723da"
+        },
+        {
+          "name": "Francho Serrano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f41abc045796d4af69550393"
+        },
+        {
+          "name": "Alberto Risco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c1d9c34bb84b2dc4274717c2"
+        },
+        {
+          "name": "Martín Satriano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6dcdded4596175d9ca314d74"
+        },
+        {
+          "name": "Enes Ünal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "89969c8d8d98564042772a59"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-3ae23a44209d87b994a75eef",
@@ -1881,8 +2125,10 @@
       "kickoff_utc": "2026-12-13T17:30:00+00:00",
       "home_team": "Real Sociedad",
       "away_team": "Getafe",
-      "observed_at": "2026-12-10T00:53:54.055625+00:00",
-      "changed_at": "2026-12-10T00:53:54.055625+00:00"
+      "observed_at": "2026-12-11T18:25:12.027810+00:00",
+      "changed_at": "2026-12-11T18:25:12.027810+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
