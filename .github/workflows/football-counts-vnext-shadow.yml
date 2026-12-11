@@ -437,22 +437,8 @@ jobs:
           git format-patch -1 --stdout > "$RUNNER_TEMP/football-counts-evidence.patch"
           bash scripts/ci-safe-push.sh golden-with-speed-insights
 
-      - name: Notify newly committed Shots Fable selections
-        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
-        continue-on-error: true
-        env:
-          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
-          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: python scripts/team-shots-fable-shadow.py --notify
-
-      - name: Notify newly committed Corners Fable selections
-        if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
-        continue-on-error: true
-        env:
-          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
-          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: python scripts/corners-fable-shadow.py --notify
-
+      # 11 Dec 2026: only goalkeeper saves signals go to Telegram. Shots and Corners Fable 5.2 keep tracking
+      # privately (admin monitor), and the unconfirmed Bet365 keeper check messages are no longer sent.
       - name: Notify newly committed GK Saves Fable selections
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         continue-on-error: true
@@ -471,13 +457,8 @@ jobs:
           set +e
           python scripts/goalkeeper-saves-alerts.py --send
           alert_exit=$?
-          # One Bet365 follow-up per open GK pick once its keeper price is read (unconfirmed).
-          python scripts/gk-bet365-followup.py || echo "::warning::GK Bet365 follow-up failed"
           set -e
           git add data/goalkeeper-saves/gk-saves-telegram-state.json
-          if [[ -f data/goalkeeper-saves/gk-bet365-followup-state.json ]]; then
-            git add data/goalkeeper-saves/gk-bet365-followup-state.json
-          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore: record GK Telegram delivery receipts"
             bash scripts/ci-safe-push.sh golden-with-speed-insights
