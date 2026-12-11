@@ -67,8 +67,15 @@ test('failed and slow loads cannot leave stale successful entries',async()=>{
 test('scope keys coalesce queries; live responses cache briefly; errors are not cached',async()=>{
  let queries=0,fail=false;
  const query=new Proxy({}, {get:(_,key)=>key==='then' ? (resolve)=>resolve({data:[{id:1,market:'props',category:'pl',event:'Hull vs Everton',player:'Keane'}],error:fail?{message:'offline'}:null}) : ()=>query});
+ const storedIdentity=compile(fs.readFileSync(path.join(root,'src/lib/tip-stored-identity.ts'),'utf8'),{
+  'server-only':{},
+  '../data/reviewed-tip-identity-links.json':[],
+  './identity-images':{},
+  './tip-identity-match':{},
+ });
  const monthlyLoader=compile(fs.readFileSync(path.join(root,'src/lib/public-record.ts'),'utf8'),{
   'server-only':{},
+  '@/lib/tip-stored-identity':storedIdentity,
   '@/lib/tip-artwork':{getTipArtwork:()=>[]},
   '@/lib/monthly-record':compile(fs.readFileSync(path.join(root,'src/lib/monthly-record.ts'),'utf8')),
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
@@ -78,6 +85,7 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
  const api=compile(fs.readFileSync(path.join(root,'src/app/api/public-record/route.ts'),'utf8'),{
   '@/lib/public-record':monthlyLoader,
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
+  '@/lib/tip-stored-identity':storedIdentity,
   '@/lib/tip-artwork':{getTipArtwork:()=>[{name:'Michael Keane',src:'verified.png',kind:'player'}]},
   '@/lib/bounded-async-cache':cache,
   '@/lib/supabase-server':{getSupabaseAdmin:()=>({from:()=>{queries++;return query}})},
