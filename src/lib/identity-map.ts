@@ -18,7 +18,10 @@ type Entity = {
 type Pack = Record<Kind,Record<string,Entity>> & {version: number};
 type Query = {kind: Kind; id?: string; name?: string; source_id?: string; source?: string;
   club?: string; date?: string; country?: string; league?: string; mode?: Mode};
-type Candidate = {id: string; status: Status; club?: string; display?: boolean};
+type Candidate = {id: string; status: Status; club?: string; display?: boolean; exact?: boolean};
+type ScopedHit = {id: string; name: string | null; status: Status; confirmedDisplay: boolean;
+  clubs: Set<string>; exact: boolean};
+type ArtworkMatch = {id: string; name: string | null; clubs: string[]; exact: boolean};
 type Result = {id: string; status: Status; mode: Mode};
 
 const kinds: Kind[] = ["players","clubs","leagues"];
@@ -50,7 +53,7 @@ export class IdentityMap {
     const addArtworkName = (name: string, entry: Candidate) => {
       const words = fold(name).split(" ");
       for (let i = 0; i < words.length; i++) {
-        add(words.slice(i).join(" "), entry, this.playerArtworkNames);
+        add(words.slice(i).join(" "), i === 0 ? {...entry, exact: true} : entry, this.playerArtworkNames);
       }
     };
     for (const kind of kinds) for (const [id,r] of Object.entries(data[kind])) {
@@ -102,12 +105,35 @@ export class IdentityMap {
 
   /** Portraits may use any spelling evidence after both dated fixture sides agree on one identity. */
   lookupFixturePlayerArtwork(name: string, date: string, clubs: readonly string[]): string | null {
-    if (clubs.length !== 2 || clubs[0] === clubs[1]) return null;
-    const candidates = this.playerArtworkNames.get(fold(name)) ?? [];
-    return this.lookupScoped({ kind: "players", name, date }, clubs, candidates)?.id ?? null;
+    const matches = this.fixturePlayerArtworkMatches(name, date, clubs);
+    return matches.length === 1 ? matches[0].id : null;
   }
 
-  private lookupScoped(q:Query,clubs:readonly string[],artworkCandidates?:Candidate[]):Result|null {
+  fixturePlayerArtworkMatches(name: string, date: string, clubs: readonly string[]): ArtworkMatch[] {
+    if (clubs.length !== 2 || clubs[0] === clubs[1]) return [];
+    const candidates = this.playerArtworkNames.get(fold(name)) ?? [];
+    const hits = this.scopedHits({ kind: "players", name, date }, clubs, candidates);
+    return [...(hits?.values() ?? [])].map(hit => ({
+      id: hit.id, name: hit.name, clubs: [...hit.clubs], exact: hit.exact,
+    }));
+  }
+
+  displayName(kind: Kind, id: string): string | null {
+    const records = this.data[kind];
+    return Object.hasOwn(records, id) ? records[id].name ?? null : null;
+  }
+
+  private lookupScoped(q: Query, clubs: readonly string[]): Result | null {
+    const hits = this.scopedHits(q, clubs);
+    if (hits?.size !== 1) return null;
+    const [hit] = hits.values();
+    const status = hit.confirmedDisplay ? "confirmed" : hit.status;
+    const mode = q.mode ?? "confirmed-only";
+    if (status === "review" || (status === "probable" && mode === "confirmed-only")) return null;
+    return { id: hit.id, status, mode };
+  }
+
+  private scopedHits(q: Query, clubs: readonly string[], artworkCandidates?: Candidate[]): Map<string, ScopedHit> | null {
     const {kind,date} = q;
     const mode=q.mode ?? "confirmed-only";
     if (!kinds.includes(kind) || !["confirmed-only","live"].includes(mode)) return null;
@@ -121,8 +147,7 @@ export class IdentityMap {
       this.index.get(JSON.stringify([kind,field,source,field==="name" ? fold(value) : String(value)])) ?? []);
     if (!candidates.length && kind==="clubs" && field==="name" && (q.league || q.country))
       candidates=this.index.get(JSON.stringify([kind,"club_key",source,clubKey(value)])) ?? [];
-    const hits=new Map<string,Status>();
-    const confirmedDisplay=new Set<string>();
+    const hits = new Map<string, ScopedHit>();
     for (const candidate of candidates) {
       if (candidate.club && !clubs.includes(candidate.club)) continue;
       let {id,status}=candidate;
@@ -137,8 +162,9 @@ export class IdentityMap {
         r=Object.hasOwn(this.data[kind],id) ? this.data[kind][id] : undefined;
       }
       if (!r) continue;
+      let spells: Spell[] = [];
       if (dated) {
-        const spells=(r.clubs ?? []).filter(s=>clubs.includes(s.club) && (!candidate.club || candidate.club===s.club) && s.from<=date! && (!s.to || date!<=s.to));
+        spells=(r.clubs ?? []).filter(s=>clubs.includes(s.club) && (!candidate.club || candidate.club===s.club) && s.from<=date! && (!s.to || date!<=s.to));
         if (!spells.length) continue;
         status=combine(status,...spells.map(s=>s.status));
       }
@@ -146,13 +172,15 @@ export class IdentityMap {
       const countries=r.country ? [fold(r.country)] : leagues.map(l=>fold(this.data.leagues[l]?.country));
       if (q.country && !countries.includes(fold(q.country))) continue;
       if (q.league && !leagues.includes(q.league)) continue;
-      hits.set(id,combine(hits.get(id) ?? "confirmed",status));
-      if (candidate.display && status==="confirmed") confirmedDisplay.add(id);
+      const previous = hits.get(id);
+      const matchedClubs = previous?.clubs ?? new Set<string>();
+      if (artworkCandidates) for (const spell of spells) matchedClubs.add(spell.club);
+      hits.set(id, {
+        id, name: r.name ?? null, status: combine(previous?.status ?? "confirmed", status),
+        confirmedDisplay: Boolean(previous?.confirmedDisplay || (candidate.display && status === "confirmed")),
+        clubs: matchedClubs, exact: Boolean(previous?.exact || candidate.exact),
+      });
     }
-    if (hits.size!==1) return null;
-    const [id,evidence]=Array.from(hits)[0];
-    const status=confirmedDisplay.has(id) ? "confirmed" : evidence;
-    if (!artworkCandidates && (status==="review" || (status==="probable" && mode==="confirmed-only"))) return null;
-    return {id,status,mode};
+    return hits;
   }
 }
