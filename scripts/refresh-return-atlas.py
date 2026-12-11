@@ -33,7 +33,11 @@ from tennis_score_integrity import score_detail_enrichment
 
 from vercel_publisher_auth import PublicationAuthRequired, prepare_environment
 import challenger_publication as challenger
-from atlas_production_release import production_commit
+from atlas_production_release import (
+    GOLDEN, deployment_request, golden_base, production_commit, require_golden_head,
+    release_checkout, request_publisher_ops_alert, retry_golden_release, save_golden,
+    verify_golden_deployment,
+)
 from tournament_returns_refresh import (DATA as TOURNAMENT_RETURNS, prepare as prepare_tournament_returns,
     expected_version as tournament_returns_version, page_version as tournament_returns_page_version,
     is_live as tournament_returns_is_live, validate as validate_tournament_returns)
@@ -283,7 +287,7 @@ def data_release_paths(source):
 
 
 def validate_release_diff(base_sha, checkout, allowed):
-    names = run(['git', 'diff', '--name-only', base_sha, 'HEAD'], checkout).splitlines()
+    names = run(['git', 'diff', '--name-only', '--no-renames', base_sha, 'HEAD'], checkout).splitlines()
     allowed = [p.as_posix() for p in allowed]
     if any(not any(name == p or name.startswith(p + '/') for p in allowed) for name in names):
         raise RuntimeError('Candidate includes unrelated changes; production preserved')
@@ -340,7 +344,8 @@ def check_static_budget(checkout):
 
 
 def stage_on_production(source, state, deployment, *, worktree_root=None):
-    sha = production_commit(deployment)
+    live_sha = production_commit(deployment)
+    sha = golden_base(run, source, live_sha)
     paths = data_release_paths(source)
     versions = [read_json(source / p)['version'] for p in paths if p.as_posix().startswith('src/data/')]
     context_path=source/'public/tennis-matchday/context.json'
@@ -348,68 +353,66 @@ def stage_on_production(source, state, deployment, *, worktree_root=None):
     if release_fingerprint(source):
         versions.append(release_fingerprint(source))
     identity = hashlib.sha256(('retention-v1|' + '|'.join(versions)).encode()).hexdigest()[:12]
-    branch = f'codex/atlas-release-{sha[:12]}-{identity}'
     destination = Path(worktree_root or 'D:/IlMargine/worktrees/return-atlas-publication') / (sha[:12] + '-' + identity)
-    if not destination.exists():
-        destination.parent.mkdir(parents=True, exist_ok=True)
-        run(['git', 'fetch', 'origin', sha], source, timeout=180)
-        run(['git', 'worktree', 'add', '--detach', destination, sha], source, timeout=180)
-    if run(['git', 'status', '--porcelain', '--untracked-files=no'], destination).strip():
-        raise RuntimeError('Data publication worktree needs recovery; preserving existing files')
-    # New worktrees inherit the publisher's sparse selection. The cloud checkout
-    # has ALL public assets, so a partial local tree understates its build size.
-    if run(['git', 'config', '--bool', '--default', 'false', '--get',
-            'core.sparseCheckout'], destination).strip() == 'true':
+    with release_checkout(run, source, destination, sha):
+        if run(['git', 'status', '--porcelain', '--untracked-files=no'], destination).strip():
+            raise RuntimeError('Data publication worktree needs recovery; preserving existing files')
+        # New worktrees inherit the publisher's sparse selection. The cloud checkout
+        # has ALL public assets, so a partial local tree understates its build size.
         if run(['git', 'config', '--bool', '--default', 'false', '--get',
-                'extensions.worktreeConfig'], destination).strip() != 'true':
-            raise RuntimeError('Release sparse settings are not isolated; publication stopped')
-        run(['git', 'sparse-checkout', 'add', 'public'], destination)
-    validate_live_history(destination, source)
-    production_versions, production_archives = {}, {}
-    for route, pointer in [('return-atlas', 'return-atlas-release.json'),
-                           ('tennis-matchup', 'tennis-matchup-release.json')]:
-        # Read the actual production parent, not the candidate pointer on retry.
-        production_versions[route] = json.loads(run(
-            ['git', 'show', f'{sha}:src/data/{pointer}'], destination))['version']
-        production_archives[route] = run(
-            ['git', 'ls-tree', '-d', '--name-only', f'{sha}:public/{route}/data'],
-            destination).splitlines()
-    prior_challenger = None
-    if (destination / challenger.POINTER).exists():
-        parent_pointer = run(['git', 'show', f'{sha}:{challenger.POINTER.as_posix()}'], destination)
-        prior_challenger = challenger.index_path(json.loads(parent_pointer))
-    for relative in paths:
-        origin, target = source / relative, destination / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if origin.is_dir():
-            if target.exists():
-                existing = {p.relative_to(target): p.read_bytes() for p in target.rglob('*') if p.is_file()}
-                candidate = {p.relative_to(origin): p.read_bytes() for p in origin.rglob('*') if p.is_file()}
-                if existing != candidate:
-                    raise RuntimeError('Immutable archive version changed; publication stopped')
+                'core.sparseCheckout'], destination).strip() == 'true':
+            if run(['git', 'config', '--bool', '--default', 'false', '--get',
+                    'extensions.worktreeConfig'], destination).strip() != 'true':
+                raise RuntimeError('Release sparse settings are not isolated; publication stopped')
+            run(['git', 'sparse-checkout', 'add', 'public'], destination)
+        validate_live_history(destination, source)
+        production_versions, production_archives = {}, {}
+        for route, pointer in [('return-atlas', 'return-atlas-release.json'),
+                               ('tennis-matchup', 'tennis-matchup-release.json')]:
+            # Keep the currently served archive available until the alias is promoted.
+            production_versions[route] = json.loads(run(
+                ['git', 'show', f'{live_sha}:src/data/{pointer}'], destination))['version']
+            production_archives[route] = run(
+                ['git', 'ls-tree', '-d', '--name-only', f'{sha}:public/{route}/data'],
+                destination).splitlines()
+        prior_challenger = None
+        if (destination / challenger.POINTER).exists():
+            live_pointer = f'{live_sha}:{challenger.POINTER.as_posix()}'
+            # This publisher can introduce Challenger to golden before it is served.
+            if run(['git', 'ls-tree', '--name-only', live_sha, '--', challenger.POINTER], destination).strip():
+                prior_challenger = challenger.index_path(json.loads(run(['git', 'show', live_pointer], destination)))
+        for relative in paths:
+            origin, target = source / relative, destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if origin.is_dir():
+                if target.exists():
+                    existing = {p.relative_to(target): p.read_bytes() for p in target.rglob('*') if p.is_file()}
+                    candidate = {p.relative_to(origin): p.read_bytes() for p in origin.rglob('*') if p.is_file()}
+                    if existing != candidate:
+                        raise RuntimeError('Immutable archive version changed; publication stopped')
+                else:
+                    shutil.copytree(origin, target)
             else:
-                shutil.copytree(origin, target)
-        else:
-            shutil.copy2(origin, target)
-    removed = trim_release_archives(destination, production_versions, production_archives)
-    if prior_challenger is not None:
-        # Published URLs are immutable. Keep the current and previous index in the
-        # release; older generated copies remain in Git and their original deployments.
-        current_index = challenger.index_path(read_json(source / challenger.POINTER))
-        for asset in (destination / current_index.parent).glob('*.json'):
-            relative = asset.relative_to(destination)
-            if re.fullmatch(r'[a-f0-9]{14}', asset.stem) and relative not in (prior_challenger, current_index):
-                run(['git', 'rm', '--', relative], destination)
-                removed.append(relative)
-    check_static_budget(destination)
-    run(['git', 'add', '--', *paths], destination)
-    if run(['git', 'diff', '--cached', '--name-only'], destination).strip():
-        run(['git', 'commit', '-m', 'data: refresh validated tennis archives on current live site'], destination)
-    validate_release_diff(sha, destination, [*paths, *removed])
-    candidate_sha = run(['git', 'rev-parse', 'HEAD'], destination).strip()
-    # A non-force push refuses a concurrent or incompatible retry.
-    run(['git', 'push', 'origin', f'HEAD:refs/heads/{branch}'], destination, timeout=180)
-    return destination, branch, sha, candidate_sha
+                # Write with a fresh mtime so Git notices a same-size pointer update.
+                shutil.copyfile(origin, target)
+        removed = trim_release_archives(destination, production_versions, production_archives)
+        if (source / challenger.POINTER).exists():
+            # Published URLs are immutable. Keep the current and previous index in the
+            # release; older generated copies remain in Git and their original deployments.
+            current_index = challenger.index_path(read_json(source / challenger.POINTER))
+            for asset in (destination / current_index.parent).glob('*.json'):
+                relative = asset.relative_to(destination)
+                if re.fullmatch(r'[a-f0-9]{14}', asset.stem) and relative not in (prior_challenger, current_index):
+                    run(['git', 'rm', '--', relative], destination)
+                    removed.append(relative)
+        check_static_budget(destination)
+        run(['git', 'add', '--', *paths], destination)
+        if run(['git', 'diff', '--cached', '--name-only'], destination).strip():
+            run(['git', 'commit', '-m', 'data: refresh validated tennis archives on golden'], destination)
+        validate_release_diff(sha, destination, [*paths, *removed])
+        candidate_sha = run(['git', 'rev-parse', 'HEAD'], destination).strip()
+        save_golden(run, destination, sha, candidate_sha)
+        return destination, GOLDEN, sha, candidate_sha
 
 
 def validate_deployment_identity(deployment, *, expected_sha=None, expected_id=None):
@@ -422,9 +425,7 @@ def validate_deployment_identity(deployment, *, expected_sha=None, expected_id=N
     if expected_id and deployment.get('id') != expected_id:
         raise RuntimeError('Vercel deployment ID mismatch; publication stopped')
     if expected_sha:
-        sha = production_commit(deployment)
-        if sha != expected_sha:
-            raise RuntimeError('Vercel deployment commit mismatch; publication stopped')
+        verify_golden_deployment(deployment, expected_sha)
 
 
 def context_is_live(checkout):
@@ -435,6 +436,13 @@ def context_is_live(checkout):
 
 
 def publish(checkout, version, status, save):
+    return retry_golden_release(
+        lambda: publish_once(checkout, version, status, save), status, save,
+        lambda: request_publisher_ops_alert(run, checkout),
+    )
+
+
+def publish_once(checkout, version, status, save):
     # Authenticated curl requires an explicitly linked project even with --deployment.
     # Public IDs only; CLI credentials stay in the user's existing secure store.
     (checkout / '.vercel').mkdir(exist_ok=True)
@@ -445,17 +453,17 @@ def publish(checkout, version, status, save):
     prior_alias = json.loads(run([vercel, 'api', f'/v4/aliases/ilmargine.bet?teamId={TEAM}', '--raw'], checkout))['deploymentId']
     production = json.loads(run([vercel, 'api', f'/v13/deployments/{prior_alias}?teamId={TEAM}', '--raw'], checkout))
     validate_deployment_identity(production, expected_id=prior_alias)
-    checkout, release_branch, production_sha, sha = stage_on_production(checkout, status['stateDirectory'], production)
+    checkout, release_branch, base, sha = stage_on_production(checkout, status['stateDirectory'], production)
     (checkout / '.vercel').mkdir(exist_ok=True)
     write_json(checkout / '.vercel/project.json', {'projectId': PROJECT, 'orgId': TEAM, 'projectName': 'il-margine'})
-    status.update(productionBaseSha=production_sha, releaseBranch=release_branch)
-    if status.get('deploymentSha') == sha and status.get('deploymentId'):
+    reusable = status.get('releaseBranch') == GOLDEN and status.get('deploymentSha') == sha
+    status.update(productionBaseSha=production_commit(production), goldenBaseSha=base, releaseBranch=release_branch)
+    require_golden_head(run, checkout, sha)
+    if reusable and status.get('deploymentId'):
         deployment_id = status['deploymentId']
     else:
         request_path = Path(status['stateDirectory']) / 'deployment-request.json'
-        write_json(request_path, {'target': 'production', 'name': 'il-margine', 'project': PROJECT,
-                                 'autoAssignCustomDomains': False,
-                                 'gitSource': {'type': 'github', 'repoId': '1148849644', 'ref': release_branch, 'sha': sha}})
+        write_json(request_path, deployment_request(PROJECT, sha))
         response = json.loads(run([vercel, 'api', f'/v13/deployments?teamId={TEAM}', '-X', 'POST',
                                    '--input', request_path, '--raw'], checkout, timeout=120))
         deployment_id = response['id']
@@ -509,12 +517,10 @@ def publish(checkout, version, status, save):
         returns_page = run([vercel, 'curl', '/tennis-matchday', '--deployment', url, '--', '--fail', '--silent'], checkout, timeout=120)
         if tournament_returns_page_version(returns_page) != returns_version:
             raise RuntimeError('Candidate tournament returns differ from validated snapshot')
-    remote_sha = run(['git', 'ls-remote', 'origin', f'refs/heads/{release_branch}'], checkout).split()[0]
-    if remote_sha != sha:
-        raise RuntimeError('Deployment branch advanced during build; refusing to promote older code')
     current_alias = json.loads(run([vercel, 'api', f'/v4/aliases/ilmargine.bet?teamId={TEAM}', '--raw'], checkout))['deploymentId']
     if current_alias != prior_alias:
         raise RuntimeError('Production changed during build; refusing to replace a newer release')
+    require_golden_head(run, checkout, sha)
     run([vercel, 'promote', url, '--yes'], checkout, timeout=180)
     expected = {'return-atlas': version, 'tennis-matchup': matchup['version']}
     expected['challenger'] = challenger_manifest['version']

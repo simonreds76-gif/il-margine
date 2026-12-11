@@ -4,6 +4,7 @@ from unittest.mock import patch,Mock
 S=Path(__file__).parents[1]
 spec=importlib.util.spec_from_file_location('refresh_safety',S/'refresh-return-atlas.py')
 M=importlib.util.module_from_spec(spec);spec.loader.exec_module(M)
+from atlas_production_release import GoldenAdvanced
 
 class AuthTests(unittest.TestCase):
  def test_token_stays_in_child_environment_and_curl_args_stay_intact(self):
@@ -55,7 +56,7 @@ class ScopeTests(unittest.TestCase):
 
 class DeploymentIdentityTests(unittest.TestCase):
  def candidate(self):
-  return {'id':'dpl_candidate','ownerId':M.TEAM,'team':{'id':M.TEAM},'projectId':M.PROJECT,'target':'production','meta':{'githubCommitSha':'a'*40}}
+  return {'id':'dpl_candidate','ownerId':M.TEAM,'team':{'id':M.TEAM},'projectId':M.PROJECT,'target':'production','meta':{'githubCommitSha':'a'*40,'githubCommitRef':M.GOLDEN}}
  def test_exact_candidate_is_accepted(self):
   M.validate_deployment_identity(self.candidate(),expected_sha='a'*40,expected_id='dpl_candidate')
  def test_other_project_team_preview_or_commit_are_rejected(self):
@@ -101,15 +102,27 @@ class DataReleaseIntegration(unittest.TestCase):
     archive(f'202611{day}-aaaaaaaaaaaa')
    (source/'homepage.txt').write_text('current live design')
    git('add','.');git('commit','-m','live');base=git('rev-parse','HEAD');git('push','origin','HEAD:live')
+   golden_ref='refs/heads/golden-with-speed-insights'
+   (source/'homepage.txt').write_text('new golden design')
+   (source/'vercel.json').write_text('{"git":{"deploymentEnabled":{"golden-with-speed-insights":false}}}')
+   git('add','.');git('commit','-m','golden UI');golden=git('rev-parse','HEAD')
+   git('push','origin','HEAD:'+golden_ref)
+   git('checkout','-b','capture',base)
    (source/'homepage.txt').write_text('outdated publisher design');archive('20261107-bbbbbbbbbbbb')
    portrait=source/M.CATALOGUE;portrait.parent.mkdir(parents=True,exist_ok=True);portrait.write_text('[{"name":"Known Player","src":"/portrait.jpg"}]')
    git('add','.');git('commit','-m','diverged data branch')
    deployment={'meta':{'githubCommitSha':base}}
    with patch.object(M,'validate_live_history') as validate,patch.object(M,'check_static_budget') as budget:
     dest,branch,prior,commit=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
+    for pointer in ('return-atlas-release.json', 'tennis-matchup-release.json'):
+     published = json.loads(git('show', f'{commit}:src/data/{pointer}'))
+     self.assertEqual(published['version'], '20261107-bbbbbbbbbbbb')
     again=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
-   self.assertEqual((dest/'homepage.txt').read_text(),'current live design')
-   self.assertEqual(prior,base);self.assertEqual(again[-1],commit);self.assertEqual(validate.call_count,2)
+   self.assertEqual((dest/'homepage.txt').read_text(),'new golden design')
+   self.assertEqual(prior,golden);self.assertEqual(again[-1],commit);self.assertEqual(validate.call_count,2)
+   self.assertEqual(branch,'golden-with-speed-insights')
+   self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],commit)
+   self.assertNotIn('codex/atlas-release-',git('ls-remote','--heads','origin'))
    self.assertEqual(budget.call_count,2)
    for route in ['return-atlas','tennis-matchup']:
     self.assertEqual(sorted(p.name for p in (dest/'public'/route/'data').iterdir()),
@@ -117,15 +130,68 @@ class DataReleaseIntegration(unittest.TestCase):
     # Release-only retention: source and original production Git records survive.
     self.assertTrue((source/'public'/route/'data/20261101-aaaaaaaaaaaa/index.json').exists())
     self.assertEqual(git('show',f'{base}:public/{route}/data/20261101-aaaaaaaaaaaa/index.json'),'{}')
-   self.assertEqual(git('show',f'{commit}:homepage.txt'),'current live design')
+   self.assertEqual(git('show',f'{commit}:homepage.txt'),'new golden design')
    self.assertEqual((dest/M.CATALOGUE).read_bytes(),portrait.read_bytes())
    portrait.write_text('[{"name":"Known Player","src":"/new.jpg"}]')
    with patch.object(M,'validate_live_history'),patch.object(M,'check_static_budget'):
     changed=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
-   self.assertNotEqual(changed[1],branch)
+   self.assertEqual(changed[1],branch)
+   self.assertNotEqual(changed[-1],commit)
    self.assertEqual((changed[0]/M.CATALOGUE).read_bytes(),portrait.read_bytes())
    self.assertTrue((dest/'public/return-atlas/data/20261106-aaaaaaaaaaaa/index.json').exists())
    self.assertIn('20261107-bbbbbbbbbbbb',(dest/'src/data/return-atlas-release.json').read_text())
+
+   # A bot wins the push race after validation and the last remote-head check.
+   next_ui = git('commit-tree', changed[-1] + '^{tree}', '-p', changed[-1], '-m', 'concurrent bot update')
+   (source/'src/data/return-atlas-release.json').write_text(
+       json.dumps({'version':'20261108-cccccccccccc','indexUrl':'/return-atlas/data/20261108-cccccccccccc/index.json'}))
+   data = source/'public/return-atlas/data/20261108-cccccccccccc'; data.mkdir()
+   (data/'index.json').write_text('{"new": true}')
+   original_run = M.run
+   push_attempts = []
+   def concurrent_push(args, cwd=None, **kwargs):
+    if list(args[:3]) == ['git','push','origin'] and str(args[3]).endswith(':'+golden_ref):
+     push_attempts.append(args[3])
+     if len(push_attempts) == 1:
+      git('push','origin',next_ui+':'+golden_ref)
+    return original_run(args,cwd,**kwargs)
+   def stage(checkout, version, status, save):
+    return M.stage_on_production(checkout,root/'state',deployment,worktree_root=root/'worktrees')
+   with patch.object(M,'run',side_effect=concurrent_push),patch.object(M,'publish_once',stage), \
+        patch.object(M,'validate_live_history') as history,patch.object(M,'check_static_budget') as budget, \
+        patch.object(M,'request_publisher_ops_alert') as alert:
+    final = M.publish(source,'20261108-cccccccccccc',{},Mock())
+   self.assertEqual(final[2],next_ui)
+   self.assertEqual(git('rev-parse',final[-1]+'^'),next_ui)
+   self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],final[-1])
+   self.assertEqual((len(push_attempts),history.call_count,budget.call_count),(2,2,2))
+   alert.assert_not_called()
+
+class GoldenPublishRetryTests(unittest.TestCase):
+ def test_three_failed_attempts_request_one_ops_alert_and_still_fail(self):
+  status, save = {}, Mock()
+  with patch.object(M,'publish_once',side_effect=GoldenAdvanced('Golden advanced during release')) as publish, \
+       patch.object(M,'request_publisher_ops_alert') as alert:
+   with self.assertRaisesRegex(GoldenAdvanced,'3 attempts'):
+    M.publish(Path('.'),'version',status,save)
+  self.assertEqual(publish.call_count,3)
+  self.assertEqual(status['publicationAttempt'],3)
+  alert.assert_called_once_with(M.run, Path('.'))
+
+ def test_unrelated_error_fails_without_retries_or_contention_alert(self):
+  with patch.object(M,'publish_once',side_effect=RuntimeError('candidate validation failed')) as publish, \
+       patch.object(M,'request_publisher_ops_alert') as alert:
+   with self.assertRaisesRegex(RuntimeError,'candidate validation failed'):
+    M.publish(Path('.'),'version',{},Mock())
+  publish.assert_called_once()
+  alert.assert_not_called()
+
+ def test_ops_alert_request_uses_existing_main_workflow(self):
+  with patch.object(M,'run') as run:
+   M.request_publisher_ops_alert(run, Path('.'))
+  run.assert_called_once_with(
+      ['gh','workflow','run','ops-alert-check.yml','--repo','simonreds76-gif/il-margine','--ref','main'],
+      Path('.'), timeout=30)
 
 class StaticBudgetTests(unittest.TestCase):
  def test_preflight_forces_read_only_when_parent_is_vercel(self):

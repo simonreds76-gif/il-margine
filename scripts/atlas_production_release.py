@@ -1,9 +1,47 @@
-"""Data-only Atlas releases on the exact current production commit."""
+"""Put validated archive data on golden before an explicitly verified release."""
+from contextlib import contextmanager
 import hashlib
 import json
 from pathlib import Path
 import re
 import shutil
+import subprocess
+import sys
+
+
+GOLDEN = 'golden-with-speed-insights'
+GOLDEN_REF = 'refs/heads/' + GOLDEN
+
+
+class GoldenAdvanced(RuntimeError):
+    """The validated tree is stale and must be staged again."""
+
+
+def request_publisher_ops_alert(run, checkout):
+    """Request the hosted check without copying the ops bot credentials to the PC."""
+    try:
+        run(['gh', 'workflow', 'run', 'ops-alert-check.yml', '--repo',
+             'simonreds76-gif/il-margine', '--ref', 'main'], checkout, timeout=30)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        print('WARNING: Could not request Ops Alert Check. See the saved publication failure.',
+              file=sys.stderr, flush=True)
+
+
+def retry_golden_release(publish_once, status, save, alert_on_failure):
+    """Retry the whole staging and deployment validation after a lost race."""
+    for attempt in range(1, 4):
+        status['publicationAttempt'] = attempt
+        try:
+            return publish_once()
+        except GoldenAdvanced as error:
+            if attempt == 3:
+                status.update(status='failed', errorType='GoldenAdvanced',
+                              error='Golden advanced during release on all 3 attempts.')
+                save()
+                alert_on_failure()
+                raise GoldenAdvanced(status['error']) from error
+            print(f'Golden advanced during release on attempt {attempt}/3. '
+                  'Re-fetching golden and validating a fresh release.', flush=True)
 
 
 def production_commit(deployment):
@@ -16,6 +54,87 @@ def production_commit(deployment):
     if len(set(values)) != 1:
         raise RuntimeError('Conflicting production commit metadata')
     return values[0]
+
+
+def golden_head(run, root):
+    fields = run(['git', 'ls-remote', '--exit-code', 'origin', GOLDEN_REF], root).split()
+    if len(fields) != 2 or fields[1] != GOLDEN_REF or not re.fullmatch(r'[a-f0-9]{40}', fields[0]):
+        raise RuntimeError('Cannot verify the remote golden commit')
+    return fields[0]
+
+
+def require_golden_head(run, root, sha):
+    if golden_head(run, root) != sha:
+        raise GoldenAdvanced('Golden advanced during release; stage and verify again')
+
+
+def golden_base(run, root, live_sha):
+    run(['git', 'fetch', '--no-tags', 'origin', GOLDEN_REF], root)
+    base = run(['git', 'rev-parse', 'FETCH_HEAD'], root).strip()
+    require_golden_head(run, root, base)
+    try:
+        run(['git', 'merge-base', '--is-ancestor', live_sha, base], root)
+    except (RuntimeError, subprocess.CalledProcessError):
+        raise RuntimeError('Serving commit is outside golden. Run Live data to golden, verify its result, '
+                           'and complete the golden cutover before automated publication') from None
+    config = json.loads(run(['git', 'show', base + ':vercel.json'], root))
+    rules = config.get('git', {}).get('deploymentEnabled')
+    if rules is not False and not (isinstance(rules, dict) and rules.get(GOLDEN) is False
+                                   and all(value is False for value in rules.values())):
+        raise RuntimeError('Golden Git pushes must not deploy automatically')
+    return base
+
+
+def save_golden(run, root, base, sha):
+    require_golden_head(run, root, base)
+    if sha != base:
+        run(['git', 'merge-base', '--is-ancestor', base, sha], root)
+        # A concurrent writer's commit cannot be overwritten by this fast-forward-only push.
+        try:
+            run(['git', 'push', 'origin', sha + ':' + GOLDEN_REF], root)
+        except (RuntimeError, subprocess.CalledProcessError) as error:
+            remote = golden_head(run, root)
+            if remote == sha:
+                return  # Accepted despite the lost or failed push response.
+            if remote != base:
+                raise GoldenAdvanced('Golden advanced during release; stage and verify again') from error
+            raise
+    require_golden_head(run, root, sha)
+
+
+def deployment_request(project, sha):
+    if not re.fullmatch(r'[a-f0-9]{40}', sha):
+        raise RuntimeError('Invalid golden deployment commit')
+    return {'target': 'production', 'name': 'il-margine', 'project': project,
+            'autoAssignCustomDomains': False,
+            'gitSource': {'type': 'github', 'repoId': '1148849644', 'ref': GOLDEN, 'sha': sha}}
+
+
+def verify_golden_deployment(deployment, sha):
+    refs = [ref for ref in ((deployment.get('gitSource') or {}).get('ref'),
+                           (deployment.get('meta') or {}).get('githubCommitRef')) if ref]
+    if production_commit(deployment) != sha or not refs or any(ref not in (GOLDEN, GOLDEN_REF) for ref in refs):
+        raise RuntimeError('Deployment does not identify the verified golden commit')
+
+
+@contextmanager
+def release_checkout(run, source, target, base):
+    """Never clean a checkout that we did not create for this attempt."""
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.resolve().parent != target.parent.resolve():
+        raise RuntimeError('Release checkout escaped its staging directory')
+    created = not target.exists()
+    if created:
+        run(['git', 'worktree', 'add', '--detach', target, base], source)
+    try:
+        yield
+    except Exception as error:
+        if created:
+            try:
+                run(['git', 'worktree', 'remove', '--force', target], source)
+            except (RuntimeError, subprocess.CalledProcessError):
+                error.add_note(f'Could not clean failed publisher checkout: {target}')
+        raise
 
 
 def read(path):
@@ -100,39 +219,41 @@ def superseded_assets(source, target, base, run):
     return sorted(name for name in live - keep if re.fullmatch(pattern,name))
 
 
-def stage_football(source, state, deployment, run, *, worktree_root=None):
+def stage_football(source, state, deployment, run, *, validate, worktree_root=None):
     source, state = Path(source), Path(state)
-    base = production_commit(deployment)
+    base = golden_base(run, source, production_commit(deployment))
     paths = football_paths(source)
     digest = hashlib.sha256(b'asset-retention-v2' + b''.join(p.as_posix().encode() + b'\0' + (source / p).read_bytes() for p in paths)).hexdigest()[:12]
-    branch = f'codex/football-atlas-release-{base[:12]}-{digest}'
     root = Path(worktree_root) if worktree_root else state / 'production-releases'
-    root.mkdir(parents=True, exist_ok=True)
     target = root / f'{base[:12]}-{digest}'
-    run(['git','fetch','--no-tags','origin',base],source)
-    if not target.exists():
-        run(['git','worktree','add','--detach',target,base],source)
-    if run(['git','status','--porcelain','--untracked-files=no'],target).strip():
-        raise RuntimeError('Production release checkout is dirty')
-    # Use independent sparse configuration, never mutate a shared checkout.
-    if run(['git','config','--bool','--default','false','--get','core.sparseCheckout'],target).strip() == 'true':
-        if run(['git','config','--bool','--default','false','--get','extensions.worktreeConfig'],source).strip() != 'true':
-            raise RuntimeError('Independent worktree configuration required')
-        run(['git','sparse-checkout','add','public'],target)
-    preserve_history(target, source)
-    retired = superseded_assets(source, target, base, run)
-    if retired:
-        run(['git','rm','--ignore-unmatch','--',*retired],target)
-    for path in paths:
-        (target / path).parent.mkdir(parents=True,exist_ok=True)
-        shutil.copy2(source / path, target / path)
-    run(['git','add','--',*paths],target)
-    changed = set(run(['git','diff','--name-only',base],target).splitlines())
-    if not changed.issubset({p.as_posix() for p in paths} | set(retired)):
-        raise RuntimeError('Unrelated file entered Football Atlas release')
-    if run(['git','diff','--cached','--name-only'],target).strip():
-        run(['git','-c','user.name=Il Margine Publisher','-c','user.email=partners@ilmargine.bet',
-             'commit','-m','data: refresh validated football archives on current live site'],target)
-    sha = run(['git','rev-parse','HEAD'],target).strip()
-    run(['git','push','origin',f'HEAD:refs/heads/{branch}'],target)
-    return target, branch, base, sha
+    with release_checkout(run, source, target, base):
+        if run(['git','status','--porcelain','--untracked-files=no'],target).strip():
+            raise RuntimeError('Production release checkout is dirty')
+        # Use independent sparse configuration, never mutate a shared checkout.
+        if run(['git','config','--bool','--default','false','--get','core.sparseCheckout'],target).strip() == 'true':
+            if run(['git','config','--bool','--default','false','--get','extensions.worktreeConfig'],source).strip() != 'true':
+                raise RuntimeError('Independent worktree configuration required')
+            run(['git','sparse-checkout','add','public'],target)
+        preserve_history(target, source)
+        retired = superseded_assets(source, target, base, run)
+        if retired:
+            run(['git','rm','--ignore-unmatch','--',*retired],target)
+        for path in paths:
+            destination = target / path
+            if path.parts[0] == 'public' and destination.exists():
+                if destination.read_bytes() != (source / path).read_bytes():
+                    raise RuntimeError('Existing immutable Football Atlas asset changed')
+            else:
+                destination.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(source / path, destination)
+        run(['git','add','--',*paths],target)
+        changed = set(run(['git','diff','--name-only','--no-renames',base],target).splitlines())
+        if not changed.issubset({p.as_posix() for p in paths} | set(retired)):
+            raise RuntimeError('Unrelated file entered Football Atlas release')
+        validate(target)
+        if run(['git','diff','--cached','--name-only'],target).strip():
+            run(['git','-c','user.name=Il Margine Publisher','-c','user.email=partners@ilmargine.bet',
+                 'commit','-m','data: refresh validated football archives on golden'],target)
+        sha = run(['git','rev-parse','HEAD'],target).strip()
+        save_golden(run, target, base, sha)
+        return target, GOLDEN, base, sha

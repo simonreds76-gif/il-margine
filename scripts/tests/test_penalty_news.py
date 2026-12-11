@@ -252,7 +252,7 @@ class PublicationLiveTree(unittest.TestCase):
             git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid');git('config','commit.gpgsign','false')
             for path in (publisher.DATA,publisher.CHECKPOINT):(root/path).parent.mkdir(parents=True,exist_ok=True)
             packet={'generatedAt':'2026-10-27T12:00:00Z','articles':[{'id':'a','updatedAt':'2026-10-27T12:00:00Z'}]}
-            live_config={'ignoreCommand':'original build guard','git':{'deploymentEnabled':{'main':False}},'headers':[{'source':'/','headers':[]}]}
+            live_config={'ignoreCommand':'original build guard','git':{'deploymentEnabled':{'main':False,'golden-with-speed-insights':False}},'headers':[{'source':'/','headers':[]}]}
             (root/'vercel.json').write_text(json.dumps(live_config))
             (root/publisher.DATA).write_text(json.dumps(packet));(root/publisher.CHECKPOINT).write_text('{}');(root/'layout.txt').write_text('base')
             git('add','.');git('commit','-qm','base');base=git('rev-parse','HEAD')
@@ -260,15 +260,20 @@ class PublicationLiveTree(unittest.TestCase):
             (root/publisher.DATA).write_text(json.dumps(packet));(root/publisher.CHECKPOINT).write_text('{"captured":true}');(root/'layout.txt').write_text('stale source layout')
             git('add','.');git('commit','-qm','source');source=git('rev-parse','HEAD')
             git('checkout','-qb','live',base);(root/'layout.txt').write_text('current live UI');git('add','.');git('commit','-qm','live');live=git('rev-parse','HEAD')
+            golden_ref='refs/heads/golden-with-speed-insights'
+            git('init','--bare',str(root/'remote.git'))
+            git('remote','add','origin',str(root/'remote.git'))
+            (root/'layout.txt').write_text('newer golden UI');git('add','layout.txt');git('commit','-qm','golden')
+            golden=git('rev-parse','HEAD');git('push','origin','HEAD:'+golden_ref)
             evidence=root/'evidence';evidence.mkdir()
-            with patch.object(publisher,'ROOT',root):tree=publisher.news_tree(live,source,evidence)
-            self.assertEqual(git('show',tree+':layout.txt'),'current live UI')
-            self.assertEqual(json.loads(git('show',tree+':'+publisher.DATA)),packet)
-            self.assertEqual(set(git('diff-tree','--name-only','-r',live+'^{tree}',tree).splitlines()),{publisher.DATA,publisher.CHECKPOINT,'vercel.json'})
-            published_config=json.loads(git('show',tree+':vercel.json'))
-            self.assertFalse(published_config['git']['deploymentEnabled'].pop(publisher.PUBLICATION_PREFIX+'*'))
-            self.assertEqual(published_config,live_config)
-            self.assertEqual(git('rev-parse','HEAD'),live)
+            with patch.object(publisher,'ROOT',root):sha,ref=publisher.publication_candidate(live,source,evidence)
+            self.assertEqual(ref,'golden-with-speed-insights')
+            self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],sha)
+            self.assertEqual(git('show',sha+':layout.txt'),'newer golden UI')
+            self.assertEqual(json.loads(git('show',sha+':'+publisher.DATA)),packet)
+            self.assertEqual(set(git('diff-tree','--name-only','-r',golden,sha).splitlines()),{publisher.DATA,publisher.CHECKPOINT})
+            self.assertEqual(json.loads(git('show',sha+':vercel.json')),live_config)
+            self.assertEqual(git('rev-parse','HEAD'),golden)
             self.assertEqual(len(json.loads((root/publisher.DATA).read_text())['articles']),1)
             with patch.object(publisher,'ROOT',root),self.assertRaisesRegex(RuntimeError,'regress'):
                 publisher.news_tree(source,live,evidence)
