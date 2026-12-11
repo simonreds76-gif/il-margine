@@ -8,10 +8,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 3,
+      "events_with_save_markets": 4,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 14
+      "unnamed_or_team_lines": 24
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -70,7 +70,7 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 22,
+      "current_quotes": 42,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
@@ -79,20 +79,20 @@
     "matched": 4,
     "missing": [],
     "requests": 8,
-    "rows": 264
+    "rows": 301
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945486": "2026-12-11T09:54:17Z",
-    "72036348": "2026-12-11T09:54:17Z",
-    "72478772": "2026-12-11T09:54:17Z",
-    "72513374": "2026-12-11T09:54:17Z"
+    "71945486": "2026-12-11T11:54:17Z",
+    "72036348": "2026-12-11T11:54:17Z",
+    "72478772": "2026-12-11T11:54:17Z",
+    "72513374": "2026-12-11T11:54:17Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 4,
   "events_supported": 4,
-  "events_with_lines": 3,
-  "generated_at": "2026-12-11T09:54:17Z",
+  "events_with_lines": 4,
+  "generated_at": "2026-12-11T11:54:17Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -118,10 +118,10 @@
     },
     "serie-a": {
       "selected": 1,
-      "with_prices": 0
+      "with_prices": 1
     }
   },
-  "market_inventory_rows_added": 281,
+  "market_inventory_rows_added": 288,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -179,7 +179,7 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-11T09:54:21.118430+00:00",
+    "received_at": "2026-12-11T11:54:20.984423+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -189,8 +189,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 14,
-  "rows_observed": 14,
+  "rows_added": 24,
+  "rows_observed": 24,
   "selected_events": [
     {
       "away": "Schalke 04",
@@ -222,5 +222,5 @@
     }
   ],
   "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 3
+  "three_way_events": 4
 }
