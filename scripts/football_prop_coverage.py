@@ -4,11 +4,12 @@ from difflib import get_close_matches
 
 from football_identity_names import valid_text
 from football_identity_review import fingerprint
-from football_prop_names import exact, fixture_index, sync_reviews
+from football_prop_names import FIXTURE_LINKS, exact, fixture_index, sync_reviews
 
 
 def starter_report(people, review, results, fixtures, boards, day):
     catalog = fixture_index(fixtures)
+    price_links = FIXTURE_LINKS | {"repeated-near-match"}
     offers = defaultdict(list)
     hub_games = {}
     absent = {"paddy-power":0, "statshub":0}
@@ -35,7 +36,7 @@ def starter_report(people, review, results, fixtures, boards, day):
 
     active, report = {}, []
     totals = Counter(starters=0, goalkeepers=0, missing=0, missing_exact_only=0,
-                     recovered_by_repeated=0, missing_at_kickoff=0, missing_shots=0, missing_shots_on_target=0,
+                     recovered_by_repeated=0, recovered_by_fixture=0, missing_at_kickoff=0, missing_shots=0, missing_shots_on_target=0,
                      assessed_fixtures=0, unassessed_fixtures=0, excluded_fixtures=0)
     for game in sorted(games.values(), key=lambda g:(g["kickoff"] or "",str(g["fixture"]),sorted(g["events"]))):
         key = game["kickoff"],game["home"],game["away"]
@@ -68,25 +69,28 @@ def starter_report(people, review, results, fixtures, boards, day):
         keepers = {(c,native,name) for c in clubs for native,name,pos in sides[c]
                    if pos.strip().upper() in {"G","GK","GOALKEEPER"}}
         linked = defaultdict(set)
-        exact_links = set()
+        exact_links, fixture_links = set(), set()
         qualified = set()
         candidates = defaultdict(set)
         for r in offers[game["fixture"]]:
             if r["event"] not in game["events"]:
                 continue
-            if r.get("player") and r["reason"] in {"verified-sheet","repeated-near-match"} and r["status"] in {"confirmed","probable"}:
+            if r.get("player") and r["reason"] in price_links and r["status"] in {"confirmed","probable"}:
                 native = people[r["player"]]["ids"]["feed"]
                 linked[native,r["linked_club"]].update(r["priced_markets"])
-                if r["reason"]=="verified-sheet":
+                if r["reason"] == "verified-sheet" or (r.get("evidence") and
+                        exact(r["name"]) == exact(r["evidence"]["native_name"])):
                     exact_links.add((native,r["linked_club"]))
-                if r["reason"]=="verified-sheet" or (r.get("qualified_at") and r["qualified_at"]<=game["kickoff"]):
+                if r["reason"] in FIXTURE_LINKS:
+                    fixture_links.add((native,r["linked_club"]))
+                if r["reason"] in FIXTURE_LINKS or (r.get("qualified_at") and r["qualified_at"]<=game["kickoff"]):
                     qualified.add((native,r["linked_club"]))
             elif valid_text(r["name"]):
                 for c in clubs:
                     if r.get("club") in (None,c):
                         candidates[c].add(r["name"])
         game.update(status="assessed", starters=len(listed)-len(keepers), goalkeepers=len(keepers),
-                    missing=0, missing_exact_only=0, recovered_by_repeated=0, missing_at_kickoff=0, missing_shots=0,
+                    missing=0, missing_exact_only=0, recovered_by_repeated=0, recovered_by_fixture=0, missing_at_kickoff=0, missing_shots=0,
                     missing_shots_on_target=0, missing_players=[], qualified_later=[])
         totals["assessed_fixtures"] += 1
         for native,name,c in listed:
@@ -99,7 +103,10 @@ def starter_report(people, review, results, fixtures, boards, day):
                     game["qualified_later"].append(dict(club=c,native_player=native,name=name))
             if (native,c) not in exact_links:
                 game["missing_exact_only"] += 1
-                game["recovered_by_repeated"] += int(bool(markets))
+                if (native,c) in fixture_links:
+                    game["recovered_by_fixture"] += 1
+                elif markets:
+                    game["recovered_by_repeated"] += 1
             for market in ("shots","shots_on_target"):
                 game["missing_"+market] += int(market not in markets)
             if markets:
@@ -118,7 +125,7 @@ def starter_report(people, review, results, fixtures, boards, day):
                                      text=name,reason="no-linked-shots-price",fixtures={},suggestions=[]))
             item["fixtures"][game["fixture"]] = game["kickoff"]
             item["suggestions"] = (item["suggestions"]+[s for s in suggestions if s not in item["suggestions"]])[:5]
-        for field in ("starters","goalkeepers","missing_exact_only","recovered_by_repeated","missing_at_kickoff","missing","missing_shots","missing_shots_on_target"):
+        for field in ("starters","goalkeepers","missing_exact_only","recovered_by_repeated","recovered_by_fixture","missing_at_kickoff","missing","missing_shots","missing_shots_on_target"):
             totals[field] += game[field]
     sync_reviews(review,active,"prop-starters",day)
     return dict(totals=dict(totals),fixtures=report,absent_names_by_source=absent)

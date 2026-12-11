@@ -76,8 +76,9 @@ def corroborate(people, results, catalog, native_ids, blocked, fold):
     for pid, person in people.items():
         for s in person.get("spellings", []):
             if s.get("source") == paddy and s.get("status") in {"confirmed","probable"}:
-                # Rebuild automatic near-links from their underlying observations.
-                if s.get("managed_by") == "prop-names" and s.get("rule") == "repeated-near-match":
+                # These links are replayed from their underlying observations on every run.
+                if s.get("managed_by") == "prop-names" and s.get("rule") in {
+                        "repeated-near-match", "fixture-compatible-name", "fixture-name-shirt", "fixture-name-position"}:
                     continue
                 label = fold(s["text"])
                 player_spellings[pid].add(label)

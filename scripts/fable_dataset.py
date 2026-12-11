@@ -25,7 +25,7 @@ from football_identity_review import disputed_keys, open_by_kind
 from football_prop_names import apply_names, exact, source_key, utc
 from football_prop_inputs import capture_rows
 from football_prop_coverage import starter_report
-from football_prop_projection import PROJECTION, archive_fixtures, load_projection, squad_observations
+from football_prop_projection import PROJECTION, archive_fixtures, load_projection, retain_paddy_evidence, squad_observations
 from football_shots_extract import exclude_mismatches, research_views, shot_counts, verified_roster
 
 BUILD_SCRATCH = Path("D:/IlMargine/tmp/fable-shots-build")
@@ -349,7 +349,8 @@ def build(args,folder):
             row=remap(row,club)
             if row["source"]=="paddy-power" and row["event"] in current_events:
                 row=dict(row,priced_markets=[])
-            names.setdefault(source_key(row),row)
+            key = source_key(row)
+            names[key] = retain_paddy_evidence(names[key], row) if key in names else row
         # A current missing or rescheduled sheet supersedes the old projection for that ID.
         refreshed = {r["id"] for r in captured}
         pitch_only.update((r["id"], r) for r in old.get("pitchapi_fixtures", []) if r["id"] not in refreshed)
@@ -360,13 +361,13 @@ def build(args,folder):
               "pitchapi_fixtures":[pitch_only[key] for key in sorted(pitch_only)]}
     (folder/Path(PROJECTION).name).write_bytes(packed(evidence))
     native_matches=db.execute("select count(*) from match_checks").fetchone()[0]
-    fixtures=archive_fixtures(archive,fixtures,by_club,cache,review)
+    fixtures=archive_fixtures(archive,fixtures,by_club,cache,review,with_kit=True)
     results=apply_names(people,review,evidence["names"],fixtures,args.as_of[:10],squad_observations(archive))
     coverage=starter_report(people,review,results,fixtures,boards,args.as_of[:10])
     (folder/"starter-coverage.json.gz").write_bytes(packed(coverage))
     with (folder/"starter-coverage.csv").open("w",encoding="utf-8-sig",newline="") as stream:
         fields=["fixture","kickoff","home_text","away_text","status","outcome_check","starters","goalkeepers",
-                "missing_exact_only","recovered_by_repeated","missing","missing_at_kickoff",
+                "missing_exact_only","recovered_by_repeated","recovered_by_fixture","missing","missing_at_kickoff",
                 "missing_shots","missing_shots_on_target"]
         w=csv.DictWriter(stream,fields,extrasaction="ignore")
         w.writeheader()

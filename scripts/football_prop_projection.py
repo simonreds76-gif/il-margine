@@ -7,7 +7,7 @@ from football_identity_evidence import ArchivedBodies, SheetError, load_month, v
 from football_prop_inputs import paddy_rows, remap
 from football_prop_coverage import starter_report
 
-from football_prop_names import apply_names, exact, source_key, utc
+from football_prop_names import FIXTURE_CONFIRMATIONS, apply_names, exact, source_key, utc
 
 PROJECTION = "identity/prop-name-evidence.json.gz"
 COVERAGE = "identity/prop-starter-coverage.json.gz"
@@ -101,6 +101,14 @@ def restore_sheet_ids(fixture):
                                     for r in side] for club,side in fixture[field].items()}
 
 
+def retain_paddy_evidence(row, previous):
+    # The caller has already matched the complete source key, including kickoff and ordered clubs.
+    if row["source"] != "paddy-power":
+        return row
+    proof = {key: previous[key] for key in ("shirt", "position") if key in previous and key not in row}
+    return dict(row, **proof) if proof else row
+
+
 def current_names(archive, saved, club, boards=None):
     names = {}
     for row in saved:
@@ -119,8 +127,8 @@ def current_names(archive, saved, club, boards=None):
     for key, row in names.items():
         if row["source"] == "paddy-power" and row["event"] in live:
             names[key] = dict(row, priced_markets=[])
-    for row in refresh.values():
-        names[source_key(row)] = row
+    for key, row in refresh.items():
+        names[key] = retain_paddy_evidence(row, names.get(key, {}))
     return list(names.values())
 
 
@@ -141,7 +149,7 @@ def squad_observations(archive, incoming=()):
 def replay(archive, people, clubs, review, cache, day, club_index, incoming):
     data = load_projection(archive)
     by_native = {row["ids"]["feed"]:cid for cid,row in clubs.items() if "feed" in row["ids"]}
-    fixtures = archive_fixtures(archive, data["fixtures"], by_native, cache, review)
+    fixtures = archive_fixtures(archive, data["fixtures"], by_native, cache, review, with_kit=True)
     @lru_cache(None)
     def club(scope, name):
         hits = club_index.find(scope, name) if name else set()
@@ -159,4 +167,7 @@ def replay(archive, people, clubs, review, cache, day, club_index, incoming):
         counts[source.replace("-","_")+"_absent"] = n
     counts.update({"paddy_" + k:v for k,v in coverage["totals"].items()})
     counts["paddy_repeated_near_rows"] = sum(r["reason"]=="repeated-near-match" for r in results)
+    rules = Counter(r["reason"] for r in results if r["source"] == "paddy-power" and r["player"])
+    for rule in FIXTURE_CONFIRMATIONS | {"fixture-compatible-name"}:
+        counts["paddy_" + rule.replace("-", "_") + "_rows"] = rules[rule]
     return counts, coverage
