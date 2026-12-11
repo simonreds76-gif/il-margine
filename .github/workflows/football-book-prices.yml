@@ -1,0 +1,63 @@
+name: Football book prices
+run-name: Football book prices
+# Saves per-bookmaker football prices that changed since the last run (sharp, UK and Italian books; main
+# markets; our leagues) to the private archive, prices/football-books/. Runs after each 15-minute tennis capture,
+# which is the reliable clock on this repo; the provider re-reads its books every 15 minutes. Script:
+# scripts/football_book_prices.py.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+  schedule:
+    - cron: '7 * * * *'   # backup only
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: football-book-prices
+  cancel-in-progress: false
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .football-books-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/football-books/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Read changed prices
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python scripts/football_book_prices.py .football-books-archive/prices/football-books
+      - name: Save to the private copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .football-books-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/football-books
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Football book prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Football book prices could not be pushed to the private copy this run."
+          exit 1
