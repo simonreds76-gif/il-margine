@@ -23,9 +23,9 @@ jobs:
     # from the outside clock's :15 ticks.
     if: >-
       github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.name == 'Football Atlas Weekly Pinnacle' &&
+      (github.event.workflow_run.path == '.github/workflows/football-atlas-weekly.yml' &&
        github.event.workflow_run.conclusion != 'cancelled') ||
-      (github.event.workflow_run.name == 'Private tennis price moves' &&
+      (github.event.workflow_run.path == '.github/workflows/pinnradar-tennis.yml' &&
        github.event.workflow_run.event == 'workflow_dispatch' &&
        (endsWith(github.event.workflow_run.display_title, 'T00:15:00Z') ||
          endsWith(github.event.workflow_run.display_title, 'T03:15:00Z') ||
