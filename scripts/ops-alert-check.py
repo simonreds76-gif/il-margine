@@ -20,6 +20,7 @@ ENV_FILES = [ROOT / ".env.local", ROOT / "env.local"]
 FOOTBALL_VNEXT_GATE = ROOT / "data" / "football-form" / "football-counts-vnext-gate.json"
 VERCEL_ISR_POLICY_GUARD = ROOT / "scripts" / "audit-vercel-isr-policy.py"
 GK_CAPTURE_STATUS = ROOT / "data" / "goalkeeper-saves" / "gk-saves-capture-status.json"
+GK_SETTLEMENT_STATUS = ROOT / "data" / "goalkeeper-saves" / "gk-saves-v1-settlement-status.json"
 LONDON_TZ = ZoneInfo("Europe/London")
 sys.path.insert(0, str(ROOT / "scripts"))
 from football_capture_health import load_candidates, load_json, verified_empty_window
@@ -333,6 +334,26 @@ def load_moviodds_source_alerts(path: Path = GK_CAPTURE_STATUS, *, now: datetime
             "GK saves and headed SOT have no Bet365 prices until it recovers."]
 
 
+def load_settlement_review_alerts(path: Path = GK_SETTLEMENT_STATUS, *, now: datetime | None = None) -> list[str]:
+    """GK v1 tickets the daily settler could not settle, said once a day (the 09:xx UK check).
+
+    From 5 to 11 Dec 2026 five tickets sat unsettled with no message.
+    """
+    now = now or datetime.now(timezone.utc)
+    if now.astimezone(LONDON_TZ).hour != 9:
+        return []
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    generated = parse_timestamp(payload.get("generated_at"))
+    waiting = int(payload.get("needs_review") or 0)
+    if not waiting or not generated or now - generated > timedelta(hours=36):
+        return []
+    reasons = "; ".join(f"{reason} ({count})" for reason, count in sorted((payload.get("reason_counts") or {}).items()))
+    return [f"GK saves v1: {waiting} ticket(s) waiting for settlement" + (f": {reasons}" if reasons else "")]
+
+
 def render_message(
     *,
     stuck: list[dict[str, Any]],
@@ -531,7 +552,7 @@ def main(argv: list[str] | None = None) -> int:
     silent = [row for row in silent_rows if row.get("pipeline") not in ignore_silent]
     silent = filter_schedule_aware_silent_rows(silent)
     model_alerts = load_football_model_alerts() + load_vercel_isr_policy_alerts()
-    model_warnings = load_football_model_alerts(warnings=True) + load_moviodds_source_alerts()
+    model_warnings = load_football_model_alerts(warnings=True) + load_moviodds_source_alerts() + load_settlement_review_alerts()
     for warning in model_warnings:
         print(f"::warning title=Research model review::{warning}")
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")

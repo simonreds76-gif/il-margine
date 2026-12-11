@@ -94,3 +94,25 @@ class FailingSince(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class SettlementReview(unittest.TestCase):
+    def alerts(self, payload, now):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder)/'settle.json'
+            path.write_text(json.dumps(payload))
+            return OPS.load_settlement_review_alerts(path, now=now)
+
+    def test_stuck_tickets_are_reported_once_a_day_at_nine(self):
+        payload = {'generated_at': '2026-12-11T08:20:00+00:00', 'needs_review': 5,
+                   'reason_counts': {'exact fixture or revised kickoff needs verification': 5}}
+        morning = self.alerts(payload, datetime(2026, 12, 11, 9, 15, tzinfo=timezone.utc))
+        self.assertEqual(len(morning), 1)
+        self.assertIn('GK saves v1: 5 ticket(s) waiting for settlement', morning[0])
+        self.assertIn('exact fixture or revised kickoff needs verification (5)', morning[0])
+        self.assertEqual(self.alerts(payload, datetime(2026, 12, 11, 10, 15, tzinfo=timezone.utc)), [])
+
+    def test_nothing_waiting_or_old_status_is_quiet(self):
+        nine = datetime(2026, 12, 11, 9, 15, tzinfo=timezone.utc)
+        self.assertEqual(self.alerts({'generated_at': '2026-12-11T08:20:00+00:00', 'needs_review': 0}, nine), [])
+        self.assertEqual(self.alerts({'generated_at': '2026-12-09T08:20:00+00:00', 'needs_review': 3}, nine), [])
