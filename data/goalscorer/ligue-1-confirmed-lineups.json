@@ -5,70 +5,40 @@
       "home_status": "Expected XI",
       "away_status": "Expected XI",
       "home_players": [
-        "Mamadou Diop",
-        "Fredrik Oppegård",
-        "Sinaly Diomandé",
-        "Clement Akpa",
+        "Paul Nardi",
         "Marvin Senaya",
+        "Sinaly Diomandé",
         "Telli Siwe",
+        "Mamoudou Cissokho",
         "Naouirou Ahamada",
         "Pierre Ekwah",
+        "Arthur Piedfort",
+        "Remy Labeau Lascary",
         "Rayan Mandengue",
-        "Cameron Archer",
-        "Danny Namaso"
+        "Cameron Archer"
       ],
       "away_players": [
         "Guillaume Restes",
-        "Christ Tapé",
-        "Mark McKenzie",
+        "Ismail Diallo",
         "Seny Koumbassa",
+        "Mark McKenzie",
+        "Christ Tapé",
+        "Thomas Jørgensen",
+        "Cristian Cásseres Jr.",
         "Niko Sigur",
         "Sion Oppong",
-        "Cristian Cásseres Jr.",
-        "Thomas Jørgensen",
-        "Rafik Messali",
-        "Casper Tengstedt",
-        "Jacen Russell Rowe"
+        "Aron Dønnum",
+        "Casper Tengstedt"
       ],
       "home_starters": [
         {
-          "name": "Mamadou Diop",
+          "name": "Paul Nardi",
           "line_index": -1,
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
           "formation": "",
           "position_id": ""
-        },
-        {
-          "name": "Fredrik Oppegård",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4587a58e16564b514a3b14ee"
-        },
-        {
-          "name": "Sinaly Diomandé",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "39578fa1a4f5a7e5dc63988e"
-        },
-        {
-          "name": "Clement Akpa",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "15b5d4d126f9619adae897a3"
         },
         {
           "name": "Marvin Senaya",
@@ -81,6 +51,16 @@
           "lineup_player_key": "baa4016e824445c7eea7014d"
         },
         {
+          "name": "Sinaly Diomandé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "39578fa1a4f5a7e5dc63988e"
+        },
+        {
           "name": "Telli Siwe",
           "line_index": -1,
           "line_size": 0,
@@ -89,6 +69,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "7c83e2e9c9b18eaf4de37a01"
+        },
+        {
+          "name": "Mamoudou Cissokho",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4d11cdf7b17f25662beaa738"
         },
         {
           "name": "Naouirou Ahamada",
@@ -111,11 +101,31 @@
           "lineup_player_key": "8feafc749f83427d49c5ea5d"
         },
         {
-          "name": "Rayan Mandengue",
+          "name": "Arthur Piedfort",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a308c0cf716e2133db41439"
+        },
+        {
+          "name": "Remy Labeau Lascary",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "77c462f6b2428406614320b6"
+        },
+        {
+          "name": "Rayan Mandengue",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "a47b724236b0c0b29040aa2d"
@@ -129,16 +139,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b09938670effecdd905677fb"
-        },
-        {
-          "name": "Danny Namaso",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c249cfb24c585d31cc229979"
         }
       ],
       "away_starters": [
@@ -152,24 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Christ Tapé",
+          "name": "Ismail Diallo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b9706e970b1c74a94bd7c35a"
-        },
-        {
-          "name": "Mark McKenzie",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3482d588e910b6742d1ac9b0"
+          "lineup_player_key": "92bb830765c03f910a20cf81"
         },
         {
           "name": "Seny Koumbassa",
@@ -182,11 +172,51 @@
           "lineup_player_key": "65ede9fa96198c1fc0c26e3a"
         },
         {
-          "name": "Niko Sigur",
+          "name": "Mark McKenzie",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3482d588e910b6742d1ac9b0"
+        },
+        {
+          "name": "Christ Tapé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b9706e970b1c74a94bd7c35a"
+        },
+        {
+          "name": "Thomas Jørgensen",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "975241ed3c34e2d6f5d38091"
+        },
+        {
+          "name": "Cristian Cásseres Jr.",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ab9a506e0fc6d4b3c7c77e28"
+        },
+        {
+          "name": "Niko Sigur",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e4b98f4f27c9baf2061b4e71"
@@ -202,34 +232,14 @@
           "lineup_player_key": "0e9eb6711414cdb33fb74bb3"
         },
         {
-          "name": "Cristian Cásseres Jr.",
+          "name": "Aron Dønnum",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ab9a506e0fc6d4b3c7c77e28"
-        },
-        {
-          "name": "Thomas Jørgensen",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "975241ed3c34e2d6f5d38091"
-        },
-        {
-          "name": "Rafik Messali",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "518d33907e9e7a6915b8e75e"
+          "lineup_player_key": "4482e56214fed160bc1c83b0"
         },
         {
           "name": "Casper Tengstedt",
@@ -240,16 +250,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "54fe7709162e315f6f057c1a"
-        },
-        {
-          "name": "Jacen Russell Rowe",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ca82cc35f84bc6cc5ebdc438"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-11T19:45:00+00:00",
       "home_team": "Auxerre",
       "away_team": "Toulouse",
-      "observed_at": "2026-12-11T03:25:38.848911+00:00",
-      "changed_at": "2026-12-11T03:25:38.848911+00:00",
+      "observed_at": "2026-12-11T18:56:22.598840+00:00",
+      "changed_at": "2026-12-11T18:56:22.598840+00:00",
       "home_formation": "",
       "away_formation": ""
     },
