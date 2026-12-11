@@ -119,13 +119,14 @@ def main():
     started = datetime.now(timezone.utc)
     end = started + timedelta(minutes=minutes)
     seen, pending, errors = {}, [], {}
+    answered, quoted, shape = 0, 0, None
     events, discovered_at, last_flush = {}, None, started
     while datetime.now(timezone.utc) < end:
         now = datetime.now(timezone.utc)
         if discovered_at is None or now - discovered_at > timedelta(minutes=30):
             events.update(discover(now))
             discovered_at = now
-        ids = [e["id"] for e in upcoming(events.values(), now)]
+        ids = [e["id"] for e in upcoming(events.values(), now, hours=int(os.environ.get("WINDOW_HOURS", "8")))]
         groups = batches(ids)
         if not within_budget(calls, len(groups) + 1):
             print("Stopping: daily allowance reserve reached.")
@@ -137,7 +138,12 @@ def main():
                 if status == 429:
                     time.sleep(30)
                 continue
-            pending += changes(quotes_by_event(body), seen, now)
+            got = quotes_by_event(body)
+            answered += 1
+            quoted += sum(len(v) for v in got.values())
+            if not got and not shape:
+                shape = sorted((body.get("data") or [{}])[0].keys()) if isinstance(body, dict) else type(body).__name__
+            pending += changes(got, seen, now)
         if now - last_flush >= timedelta(minutes=10):
             save_chunk(out, now, pending)
             pending, last_flush = [], now
@@ -150,7 +156,8 @@ def main():
     day.mkdir(parents=True, exist_ok=True)
     (day / (started.strftime("%H%M%S") + "-run.json")).write_text(json.dumps(meta, indent=1) + "\n", "utf-8")
     print("Sharp quotes run:", json.dumps({k: meta[k] for k in ("started", "ended", "calls", "errors")} |
-                                          {"events": len(meta["events"]), "quote_keys": len(seen)}))
+                                          {"events": len(meta["events"]), "quote_keys": len(seen), "batches_answered": answered,
+                                           "quotes_read": quoted, "empty_answer_keys": shape}))
 
 
 if __name__ == "__main__":
