@@ -112,10 +112,10 @@ function RefRow({label,r}:{label:string;r:Result}) {
 
 const RULES:[string,string][] = [
   ["≥4 pp", "A rise of at least 4 percentage points in implied probability, seen before the match starts."],
-  ["Independent record", "New paper entries require a reported limit of at least $200 on the same selection and line at detection. In the 30-day view, choose Sent on Telegram to see confirmed alerts at their sent odds."],
+  ["Independent record", "New paper entries require a reported limit of at least $200 on the same selection and line at detection. In the since 27 Nov view, choose Sent on Telegram to see confirmed alerts at their sent odds."],
   ["One match, 1u", "The first qualifying scan locks the match. If multiple selections qualify together, the largest increase in implied probability gets the unit. An exact tie uses a fixed market, line and side order. Later moves remain on the board. A void returns the unit and the match stays closed."],
   ["Net and ROI", "ROI is net result over settled stake across the whole period, so it is weighted by stake and is not an average of daily figures. Pending entries carry no result yet. With no settled stake, net and ROI show a dash."],
-  ["Closing line value (CLV)", "We compare the entry odds with the last recorded odds on the same selection and line before the verified start. Positive CLV means the entry got better odds. The figure is the average percentage price advantage across entries with a later reading. Open the 30-day selections for odds and minutes before play."],
+  ["Closing line value (CLV)", "We compare the entry odds with the last recorded odds on the same selection and line before the verified start. Positive CLV means the entry got better odds. The figure is the average percentage price advantage across entries with a later reading. Open the selections since 27 Nov for odds and minutes before play."],
   ["Final hour", "This subset contains the chosen match entries whose earlier and detection odds were both recorded in the final hour."],
   ["Retirements", "On retirement or disqualification, moneyline picks settle on the official winner once one full set has been played. Before that, both sides are void. Whole-match games handicaps and totals are void on retirement. A walkover voids all three markets."],
   ["Record history", "Entries before 21:54:53 UTC on 22 November 2026 were reconstructed from saved odds and confirmed deliveries. The $200 minimum started on 22 November 2026. Earlier entries count under the rules in force when recorded."],
@@ -179,7 +179,7 @@ export function PaperReturnsPanel({circuit,day,since,through,lifetime,months,day
     ? (currentRolling.state==="ready" && currentRolling.sent===(record!=="30d") ? currentRolling.summary : null)
     : (slice?.all4 ?? null);
   const summaryScope = period==="rolling"
-    ? (record==="30d" ? "All drops · 30d" : "Telegram · 30d")
+    ? (record==="30d" ? "All drops · since 27 Nov" : "Telegram · since 27 Nov")
     : name;
 
   const tab = (id:Period,label:string,off=false) =>
@@ -208,7 +208,7 @@ export function PaperReturnsPanel({circuit,day,since,through,lifetime,months,day
         <span><em>W–L</em> <b>{summaryResult.won}–{summaryResult.lost}</b></span>
       </span> : <span className={css.summaryWait}>
         {period==="rolling"
-          ? (currentRolling.state==="error" ? "30d record unavailable" : "Loading 30d record…")
+          ? (currentRolling.state==="error" ? "Record unavailable" : "Loading the record…")
           : empty}
       </span>}
       <span className={css.summaryCue}>{open ? "Close" : "Full record"}</span>
@@ -217,11 +217,11 @@ export function PaperReturnsPanel({circuit,day,since,through,lifetime,months,day
     <div id={bodyId} className={css.body} hidden={!open}>
       <header className={css.head}>
         <div className={css.title}>
-          <p>{circuit==="ATP" ? "ATP and Challenger" : "WTA and WTA 125"} · {period==="rolling" && record!=="30d" ? "Telegram alerts, last 30 days" : "qualifying pre-match moves ≥4 pp"}</p>
+          <p>{circuit==="ATP" ? "ATP and Challenger" : "WTA and WTA 125"} · {period==="rolling" && record!=="30d" ? "Telegram alerts since 27 Nov 2026, when alerts moved to the 5-hour window" : "qualifying pre-match moves ≥4 pp"}</p>
         </div>
         <div className={css.controls}>
           <div className={css.seg} role="group" aria-label="Period of the paper record" onKeyDown={arrows}>
-            {tab("rolling","30 days")}{tab("life","Lifetime",!lifetime)}{tab("month","Month",!months.length)}{tab("day","Day")}
+            {tab("rolling","Since 27 Nov")}{tab("life","Lifetime",!lifetime)}{tab("month","Month",!months.length)}{tab("day","Day")}
           </div>
           {period==="month" && months.length>1 && <label className={css.pick}><span>Month</span>
             <select value={month?.key ?? ""} onChange={e=>setMonthKey(e.target.value)}>
