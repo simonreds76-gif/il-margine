@@ -3,6 +3,7 @@ import gzip
 import html
 import json
 from datetime import timedelta, timezone
+from zoneinfo import ZoneInfo
 
 from football_grosvenor import team_key
 from goalkeeper_price_selection import contract_key, current_offers, normalized, number, stamp
@@ -270,6 +271,70 @@ def paired_prices(row, offers, now, sources):
     return sorted(unique, key=lambda q:(-q['odds'], q['bookmaker'], q['goalkeeper']))
 
 
+GENERIC_KEEPERS = {'home goalkeeper', 'away goalkeeper', ''}
+_PLAIN = str.maketrans({'ł': 'l', 'Ł': 'L', 'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Đ': 'D', 'ß': 'ss', 'æ': 'ae', 'Æ': 'AE'})
+
+
+def keeper_name(value):
+    """Name for matching across feeds: Bet365 writes Lukasz where our map has Łukasz."""
+    return normalized(str(value or '').translate(_PLAIN))
+
+
+def unconfirmed_comparison(row, held, sources, now, max_age=timedelta(hours=12)):
+    """Odds comparison for a signal with no verified Bet365 pair (Simone, 11 Dec 2026).
+
+    The tracked price leads; Bet365's MoviOdds price for the same keeper and line is added as an
+    unconfirmed feed quote, plus Paddy Power when it has a fresh matching price. Empty when Bet365
+    has nothing fresh for this keeper, so the plain message is kept.
+    """
+    kickoff = stamp(row.get('kickoff_at'))
+    if not held or not kickoff or kickoff <= now:
+        return []
+    try:
+        line = float(row['line'])
+    except (KeyError, TypeError, ValueError):
+        return []
+    scope = str(row.get('contract_scope') or '')
+    team_side = scope.removeprefix('team_goalkeeper_') if scope.startswith('team_goalkeeper_') else None
+    keeper = str(row.get('goalkeeper') or '').strip()
+    if keeper.casefold() in GENERIC_KEEPERS:
+        if team_side not in ('home', 'away'):
+            return []
+        sides = unconfirmed_keeper_sides(held, sources[1], sources[2], now, max_age)
+        names = {keeper_name(n) for (event, n), side in sides.items() if event == str(row.get('event_id')) and side == team_side}
+    else:
+        names = {keeper_name(keeper)}
+    latest = {}
+    for q in held:
+        captured = stamp(q.get('captured_at'))
+        try:
+            same_line = float(q.get('line')) == line
+        except (TypeError, ValueError):
+            same_line = False
+        if (str(q.get('event_id')) != str(row.get('event_id')) or not same_line
+                or str(q.get('side') or 'over').casefold() != 'over' or str(q.get('bookmaker') or 'Bet365') != 'Bet365'
+                or not captured or not timedelta(0) <= now - captured <= max_age or keeper_name(q.get('player')) not in names
+                or not display_quote(q) or number(q.get('odds_decimal')) is None):
+            continue
+        name = keeper_name(q.get('player'))
+        if name not in latest or captured > stamp(latest[name]['captured_at']):
+            latest[name] = dict(market_view='', bookmaker='Bet365', odds=float(q['odds_decimal']),
+                                goalkeeper=str(q.get('player')).strip(), contract_scope='named_player',
+                                captured_at=q['captured_at'], observed_only=True)
+    if len(latest) != 1:
+        return []
+    bet365 = next(iter(latest.values()))
+    tracked = dict(market_view='', bookmaker=str(row.get('bookmaker') or 'Grosvenor'), odds=float(row['odds_decimal']),
+                   goalkeeper='' if team_side else keeper, contract_scope=scope or 'named_player',
+                   captured_at=row.get('captured_at'), observed_only=False)
+    quotes = [tracked, bet365]
+    if len(sources) > 3:
+        paddy = matching_paddy_prices(row, sources[3], {normalized(bet365['goalkeeper'])}, team_side, now)
+        if len({q['odds'] for q in paddy}) == 1:
+            quotes.append(max(paddy, key=lambda q: stamp(q['captured_at'])))
+    return sorted(quotes, key=lambda q: (-q['odds'], q['bookmaker'], q['goalkeeper']))
+
+
 def format_prices(row, *, rich=True):
     quotes = row['display_prices']
     push = number(row.get('push_probability')) or 0
@@ -293,8 +358,8 @@ def format_prices(row, *, rich=True):
             name += f" · {int(float(row['line']) + .5)}+"
         if rich:
             book, name, price = html.escape(book), html.escape(name), f'<b>{price}</b>'
-        observed = stamp(q['captured_at']).astimezone(timezone.utc).strftime('%H:%M:%S')
-        lines.append(f"{book} · {name} · {price} · EV {ev:+.1f}%{label} · {observed} UTC")
+        observed = stamp(q['captured_at']).astimezone(ZoneInfo('Europe/London')).strftime('%H:%M')
+        lines.append(f"{book} · {name} · {price} · EV {ev:+.1f}%{label} · {observed} UK")
     if all(q['bookmaker'].casefold() != 'paddy power' for q in quotes):
         lines.append('Paddy Power · no fresh matching odds')
     return '\n'.join(lines)+'\n'

@@ -40,7 +40,8 @@ def contract_key(row):
         if row.get('identity_basis') == 'bookmaker_team_side':
             # Unknown names must not collapse into a named-player contract.
             player = scope
-        elif row.get('identity_basis') not in {'same_event_bet365_and_lineup_side', 'same_fixture_lineup_side'}:
+        elif row.get('identity_basis') not in {'same_event_bet365_and_lineup_side', 'same_fixture_lineup_side',
+                                               'bet365_listed_starter'}:
             return None
     return event, player, line, side
 
