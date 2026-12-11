@@ -201,6 +201,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /prices/oddsdirect-bet365/state/counts.json
+            /prices/moviodds-bet365-props/
             /identity/clubs.json
             /identity/leagues.json
             /identity/review-report.json
@@ -219,6 +220,11 @@ jobs:
             echo "FOOTBALL_CLUB_MAP_FILE=$RUNNER_TEMP/football-club-map.json.gz" >> "$GITHUB_ENV"
           else
             echo "::warning::Private club map could not be prepared."
+          fi
+          # Bet365 keeper ladders saved by the scorer collector, shown with the first GK alert.
+          if [ -d .bet365-counts/prices/moviodds-bet365-props ]; then
+            mv .bet365-counts/prices/moviodds-bet365-props "$RUNNER_TEMP/moviodds-bet365-props"
+            echo "GK_MOVIODDS_SNAPSHOTS=$RUNNER_TEMP/moviodds-bet365-props" >> "$GITHUB_ENV"
           fi
           rm -rf .bet365-counts
 
