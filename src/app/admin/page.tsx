@@ -686,7 +686,6 @@ export default function AdminPanel() {
 
       <div className="mx-auto max-w-4xl px-4 pt-4">
         <a href="/admin/models/signals" className="mb-4 block rounded-xl border border-emerald-400/40 bg-emerald-400/10 p-4 text-emerald-200"><strong>Model signals and results</strong><span className="mt-1 block text-sm text-slate-300">Individual selections, price boards and full saved ledgers.</span></a><a href="/admin/penalties" className="mb-3 flex items-center justify-between gap-4 rounded-xl border border-amber-400/30 bg-amber-400/5 p-4 transition hover:bg-amber-400/10"><div><h2 className="font-semibold text-amber-200">Penalty taker reviews</h2><p className="mt-1 text-sm text-slate-400">Close reviewed tickets or change the published taker order.</p></div><span aria-hidden="true" className="text-2xl text-amber-200">◎</span></a>
-        <a href="/admin/statshub-daily" className="mb-3 block rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-4 transition hover:bg-cyan-400/10"><h2 className="font-semibold text-cyan-200">StatsHub Daily</h2><p className="mt-1 text-sm text-slate-400">Private shortlist, lineup and price checks, and paper results.</p></a>
         <a href="/admin/football-image-takedowns" className="mb-3 block rounded-xl border border-slate-600 p-4 hover:bg-slate-800">
           <h2 className="font-semibold">Football image takedowns</h2>
         </a>

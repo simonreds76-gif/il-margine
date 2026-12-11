@@ -38,7 +38,7 @@
       "note": "Hosted envelope covers the Bet365 scorer collector only; keeper saves, shots, corners and tennis read MoviOdds from the PC (about 16 a day on 9 Dec)."
     }
   },
-  "expected_disabled_workflows": ["statshub-daily.yml", "johnny-cards.yml"],
+  "expected_disabled_workflows": ["johnny-cards.yml"],
   "github_workflows": [
     {
       "file": "referee-booking-scan.yml",
