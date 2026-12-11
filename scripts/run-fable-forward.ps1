@@ -17,6 +17,8 @@ if ([IO.Path]::GetDirectoryName($stage) -ne $base) {
 $env:TEMP = $stage
 $env:TMP = $stage
 $env:SQLITE_TMPDIR = $stage
+$env:GIT_TERMINAL_PROMPT = '0'
+$env:GCM_INTERACTIVE = 'never'
 $logs = Join-Path $Root 'benchmark\fable-shots\forward-runtime\logs'
 New-Item -ItemType Directory -Path $logs -Force | Out-Null
 $log = Join-Path $logs ((Get-Date -Format 'yyyyMMdd-HHmmss') + '.log')
