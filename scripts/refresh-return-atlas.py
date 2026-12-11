@@ -34,7 +34,7 @@ from tennis_score_integrity import score_detail_enrichment
 from vercel_publisher_auth import PublicationAuthRequired, prepare_environment
 import challenger_publication as challenger
 from atlas_production_release import (
-    GOLDEN, deployment_request, golden_base, production_commit, require_golden_head,
+    GOLDEN, GoldenAdvanced, deployment_request, golden_base, production_commit, require_golden_head,
     release_checkout, save_golden, verify_golden_deployment,
 )
 from tournament_returns_refresh import (DATA as TOURNAMENT_RETURNS, prepare as prepare_tournament_returns,
@@ -434,7 +434,34 @@ def context_is_live(checkout):
     except Exception:return False
 
 
+def request_publisher_ops_alert(checkout):
+    # The hosted checker sends and deduplicates Telegram delivery for the morning
+    # wrapper's failed run. Keep the bot credentials on the hosted runner.
+    try:
+        run(['gh', 'workflow', 'run', 'ops-alert-check.yml', '--repo',
+             'simonreds76-gif/il-margine', '--ref', 'main'], checkout, timeout=30)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        print('WARNING: Could not request Ops Alert Check. The saved failure remains visible '
+              'to the scheduled checker.', file=sys.stderr, flush=True)
+
+
 def publish(checkout, version, status, save):
+    for attempt in range(1, 4):
+        status['publicationAttempt'] = attempt
+        try:
+            return publish_once(checkout, version, status, save)
+        except GoldenAdvanced as error:
+            if attempt == 3:
+                status.update(status='failed', errorType='GoldenAdvanced',
+                              error='Golden advanced during release on all 3 attempts.')
+                save()
+                request_publisher_ops_alert(checkout)
+                raise GoldenAdvanced(status['error']) from error
+            print(f'Golden advanced during release on attempt {attempt}/3. '
+                  'Re-fetching golden and validating a fresh release.', flush=True)
+
+
+def publish_once(checkout, version, status, save):
     # Authenticated curl requires an explicitly linked project even with --deployment.
     # Public IDs only; CLI credentials stay in the user's existing secure store.
     (checkout / '.vercel').mkdir(exist_ok=True)

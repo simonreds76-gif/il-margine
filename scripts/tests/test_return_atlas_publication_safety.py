@@ -140,6 +140,58 @@ class DataReleaseIntegration(unittest.TestCase):
    self.assertTrue((dest/'public/return-atlas/data/20261106-aaaaaaaaaaaa/index.json').exists())
    self.assertIn('20261107-bbbbbbbbbbbb',(dest/'src/data/return-atlas-release.json').read_text())
 
+   # A bot wins the push race after validation and the last remote-head check.
+   next_ui = git('commit-tree', changed[-1] + '^{tree}', '-p', changed[-1], '-m', 'concurrent bot update')
+   (source/'src/data/return-atlas-release.json').write_text(
+       json.dumps({'version':'20261108-cccccccccccc','indexUrl':'/return-atlas/data/20261108-cccccccccccc/index.json'}))
+   data = source/'public/return-atlas/data/20261108-cccccccccccc'; data.mkdir()
+   (data/'index.json').write_text('{"new": true}')
+   original_run = M.run
+   push_attempts = []
+   def concurrent_push(args, cwd=None, **kwargs):
+    if list(args[:3]) == ['git','push','origin'] and str(args[3]).endswith(':'+golden_ref):
+     push_attempts.append(args[3])
+     if len(push_attempts) == 1:
+      git('push','origin',next_ui+':'+golden_ref)
+    return original_run(args,cwd,**kwargs)
+   def stage(checkout, version, status, save):
+    return M.stage_on_production(checkout,root/'state',deployment,worktree_root=root/'worktrees')
+   with patch.object(M,'run',side_effect=concurrent_push),patch.object(M,'publish_once',stage), \
+        patch.object(M,'validate_live_history') as history,patch.object(M,'check_static_budget') as budget, \
+        patch.object(M,'request_publisher_ops_alert') as alert:
+    final = M.publish(source,'20261108-cccccccccccc',{},Mock())
+   self.assertEqual(final[2],next_ui)
+   self.assertEqual(git('rev-parse',final[-1]+'^'),next_ui)
+   self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],final[-1])
+   self.assertEqual((len(push_attempts),history.call_count,budget.call_count),(2,2,2))
+   alert.assert_not_called()
+
+class GoldenPublishRetryTests(unittest.TestCase):
+ def test_three_failed_attempts_request_one_ops_alert_and_still_fail(self):
+  status, save = {}, Mock()
+  with patch.object(M,'publish_once',side_effect=M.GoldenAdvanced('Golden advanced during release')) as publish, \
+       patch.object(M,'request_publisher_ops_alert') as alert:
+   with self.assertRaisesRegex(M.GoldenAdvanced,'3 attempts'):
+    M.publish(Path('.'),'version',status,save)
+  self.assertEqual(publish.call_count,3)
+  self.assertEqual(status['publicationAttempt'],3)
+  alert.assert_called_once_with(Path('.'))
+
+ def test_unrelated_error_fails_without_retries_or_contention_alert(self):
+  with patch.object(M,'publish_once',side_effect=RuntimeError('candidate validation failed')) as publish, \
+       patch.object(M,'request_publisher_ops_alert') as alert:
+   with self.assertRaisesRegex(RuntimeError,'candidate validation failed'):
+    M.publish(Path('.'),'version',{},Mock())
+  publish.assert_called_once()
+  alert.assert_not_called()
+
+ def test_ops_alert_request_uses_existing_main_workflow(self):
+  with patch.object(M,'run') as run:
+   M.request_publisher_ops_alert(Path('.'))
+  run.assert_called_once_with(
+      ['gh','workflow','run','ops-alert-check.yml','--repo','simonreds76-gif/il-margine','--ref','main'],
+      Path('.'), timeout=30)
+
 class StaticBudgetTests(unittest.TestCase):
  def test_preflight_forces_read_only_when_parent_is_vercel(self):
   with tempfile.TemporaryDirectory() as temp:
