@@ -31,14 +31,13 @@ from settlement_audit import (
     load_settlement_overrides,
     write_audit,
 )
-from settlement_club_matches import load_settlement_clubs
+from settlement_club_matches import load_settlement_clubs, resolve_pending_fixture
 from settlement_utils import (
     build_fixture_key,
     load_manual_settlement_results,
     load_results_snapshot,
     normalize_team_name,
     parse_isoish_date,
-    resolve_fixture_result,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -488,8 +487,8 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
 
         league = (bet.get("league") or "").strip().lower()
         known_result = (bet.get("settled") or "").strip() == "yes" or _canonical_bet_identity(bet) in previously_settled
-        result = resolve_fixture_result(actual, match_date, parts[0], parts[1], league=league,
-                                        club_matches=None if known_result else club_matches)
+        result = resolve_pending_fixture(actual, match_date, parts[0], parts[1], league=league,
+                                         club_matches=None if known_result else club_matches)
 
         line_val = float(bet.get("line", 0))
         side = bet.get("side", "")

@@ -194,7 +194,6 @@ def load_results_snapshot(preferred_date: Optional[str] = None) -> Tuple[Dict[st
     source_freshness: Dict[str, dict] = {}
     merged_payload: dict[str, Any] = {
         "snapshot_date": None,
-        "fixtures_by_league": {},
         "snapshot_paths": [display_path(path) for path in paths],
     }
 
@@ -225,9 +224,7 @@ def load_results_snapshot(preferred_date: Optional[str] = None) -> Tuple[Dict[st
                     "snapshot_date": payload.get("snapshot_date"),
                     "snapshot_path": display_path(path),
                 }
-            scoped = merged_payload["fixtures_by_league"].setdefault(league, {})
             for key, fixture in (league_data.get("fixtures") or {}).items():
-                scoped.setdefault(key, fixture)
                 if key not in results:
                     results[key] = fixture
     return results, source_freshness, primary_path, merged_payload
@@ -310,8 +307,6 @@ def resolve_fixture_result(
     min_team_score: float = 0.82,
     min_pair_score: float = 1.78,
     min_winning_margin: float = 0.12,
-    league: str = "",
-    club_matches=None,
 ) -> dict | None:
     """Resolve a fixture result by exact key, then safe same-date fuzzy match.
 
@@ -343,7 +338,7 @@ def resolve_fixture_result(
             candidates.append((pair_score, home_score, away_score, fixture))
 
     if not candidates:
-        return club_matches.fixture(league, match_date, home_team, away_team) if club_matches else None
+        return None
 
     candidates.sort(key=lambda item: item[0], reverse=True)
     if len(candidates) > 1 and (candidates[0][0] - candidates[1][0]) < min_winning_margin:

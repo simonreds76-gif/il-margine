@@ -9,7 +9,8 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS))
 
-from settlement_club_matches import SettlementClubMatches, load_settlement_clubs, name_key, team_side
+from settlement_club_matches import (SettlementClubMatches, load_settlement_clubs, name_key,
+                                     resolve_pending_fixture, scoped_snapshot_fixtures, team_side)
 from settlement_utils import resolve_fixture_result, build_fixture_key, load_results_snapshot
 
 DAY = date(2026, 12, 10)
@@ -36,7 +37,7 @@ class SettlementClubMatchesTest(TestCase):
 
     def test_fills_unique_same_league_same_day_fixture_and_legacy_fallback_per_name(self):
         self.assertIsNone(resolve_fixture_result(self.results, DAY, "Northern Wanderers", "Coastal Athletic"))
-        found = resolve_fixture_result(self.results, DAY, "Northern Wanderers", "Coastal Athletic",
+        found = resolve_pending_fixture(self.results, DAY, "Northern Wanderers", "Coastal Athletic",
                                        league="epl", club_matches=self.matches)
         self.assertIs(found, RESULT)
         result = dict(RESULT, away_team="Unmapped Visitors")
@@ -54,7 +55,7 @@ class SettlementClubMatchesTest(TestCase):
     def test_never_replaces_legacy_or_picks_between_two_confirmed_rows(self):
         old_key = build_fixture_key(DAY, "Northern Wanderers", "Coastal Athletic")
         prior = dict(RESULT, source="manual-override", home_shots=99)
-        self.assertIs(resolve_fixture_result({old_key: prior, **self.results}, DAY, "Northern Wanderers",
+        self.assertIs(resolve_pending_fixture({old_key: prior, **self.results}, DAY, "Northern Wanderers",
                                              "Coastal Athletic", league="epl", club_matches=self.matches), prior)
         duplicate = SettlementClubMatches({"epl": {KEY: RESULT, old_key: dict(RESULT, away_shots=99)}},
                                           lambda league, name: NAMES.get(league, {}).get(name_key(name)))
@@ -75,13 +76,15 @@ class SettlementClubMatchesTest(TestCase):
         response.json.return_value = {"version": 1, "as_of": DAY.isoformat(), "clubs": NAMES}
         env = {"NEXT_PUBLIC_SUPABASE_URL": "https://nuqcgzbagxtbxlqrhtvc.supabase.co",
                "SUPABASE_SERVICE_ROLE_KEY": "fake-key"}
-        with patch.dict("os.environ", env, clear=True), patch("settlement_club_matches.requests.get", return_value=response) as request:
-            matches = load_settlement_clubs({"fixtures_by_league": {"epl": self.results}}, now=NOW)
+        with patch.dict("os.environ", env, clear=True), \
+             patch("settlement_club_matches.scoped_snapshot_fixtures", return_value={"epl": self.results}), \
+             patch("settlement_club_matches.requests.get", return_value=response) as request:
+            matches = load_settlement_clubs({"snapshot_paths": ["test.json"]}, now=NOW)
             self.assertIs(matches.fixture("epl", DAY, "Northern Wanderers", "Coastal Athletic"), RESULT)
             self.assertFalse(request.call_args.kwargs["allow_redirects"])
             response.json.return_value["as_of"] = "2026-11-01"
             with patch("builtins.print") as log:
-                self.assertIsNone(load_settlement_clubs({"fixtures_by_league": {"epl": self.results}}, now=NOW))
+                self.assertIsNone(load_settlement_clubs({"snapshot_paths": ["test.json"]}, now=NOW))
                 self.assertIn("legacy", log.call_args.args[0])
 
     def test_prefers_the_existing_prepared_private_map(self):
@@ -95,10 +98,11 @@ class SettlementClubMatchesTest(TestCase):
             return {"id": value} if value else None
 
         pack.lookup_public.side_effect = lookup
-        with patch.dict("os.environ", {"FOOTBALL_CLUB_MAP_FILE": "private-map.json.gz"}, clear=True):
-            with patch("shots_fable_identity_shadow.load_run_map", return_value=(pack, None)):
-                with patch("settlement_club_matches.requests.get") as request:
-                    matches = load_settlement_clubs({"fixtures_by_league": {"epl": self.results}}, now=NOW)
+        with patch.dict("os.environ", {"FOOTBALL_CLUB_MAP_FILE": "private-map.json.gz"}, clear=True), \
+             patch("shots_fable_identity_shadow.load_run_map", return_value=(pack, None)), \
+             patch("settlement_club_matches.scoped_snapshot_fixtures", return_value={"epl": self.results}), \
+             patch("settlement_club_matches.requests.get") as request:
+            matches = load_settlement_clubs({"snapshot_paths": ["test.json"]}, now=NOW)
         request.assert_not_called()
         self.assertIs(matches.fixture("epl", DAY, "Northern Wanderers", "Coastal Athletic"), RESULT)
 
@@ -112,8 +116,9 @@ class SettlementClubMatchesTest(TestCase):
             with patch("settlement_utils.resolve_snapshot_paths", return_value=[snapshot]):
                 results, _, _, payload = load_results_snapshot(DAY.isoformat())
             self.assertEqual(results[KEY], RESULT)
-            self.assertEqual(payload["fixtures_by_league"]["epl"][KEY], RESULT)
-            self.assertEqual(payload["fixtures_by_league"]["serie-a"][KEY], other)
+            scoped = scoped_snapshot_fixtures(payload["snapshot_paths"], Path(tmp))
+            self.assertEqual(scoped["epl"][KEY], RESULT)
+            self.assertEqual(scoped["serie-a"][KEY], other)
 
     def test_pending_research_and_shadow_shots_settle_on_verified_away_side(self):
         research = load_script("settle-football-research-lanes")

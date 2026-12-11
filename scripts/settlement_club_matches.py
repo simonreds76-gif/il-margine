@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from functools import cache
+import json
 import os
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ import unicodedata
 
 import requests
 
-from settlement_utils import LEAGUE_CODES, ROOT, normalize_team_name
+from settlement_utils import LEAGUE_CODES, ROOT, normalize_team_name, resolve_fixture_result
 
 STORE = "https://nuqcgzbagxtbxlqrhtvc.supabase.co"
 SNAPSHOT = "/storage/v1/object/authenticated/statshub-daily-private/football-evidence-v1/identity/hosted-clubs.json"
@@ -81,6 +82,13 @@ class SettlementClubMatches:
               f"{len(self.fallbacks)} legacy fallback names")
 
 
+def resolve_pending_fixture(results, day, home, away, *, league="", club_matches=None):
+    existing = resolve_fixture_result(results, day, home, away)
+    if existing is not None or club_matches is None:
+        return existing
+    return club_matches.fixture(league, day, home, away)
+
+
 def team_side(team, home, away, *, league="", club_matches=None, normalize=normalize_team_name):
     raw_sides = (("home", home), ("away", away))
     name = normalize(team)
@@ -138,9 +146,20 @@ def prepared_lookup(identity):
     return lookup
 
 
+def scoped_snapshot_fixtures(snapshots, root):
+    by_league = {}
+    for snapshot in snapshots:
+        payload = json.loads((root / snapshot).read_text(encoding="utf-8"))
+        for league, data in (payload.get("leagues") or {}).items():
+            fixtures = by_league.setdefault(league, {})
+            for key, row in (data.get("fixtures") or {}).items():
+                fixtures.setdefault(key, row)
+    return by_league
+
+
 def load_settlement_clubs(payload, *, root=ROOT, now=None):
-    fixtures = payload.get("fixtures_by_league")
-    if not fixtures:
+    snapshots = payload.get("snapshot_paths")
+    if not snapshots:
         return None
     now = now or datetime.now(timezone.utc)
     path = os.environ.get("FOOTBALL_CLUB_MAP_FILE")
@@ -150,8 +169,8 @@ def load_settlement_clubs(payload, *, root=ROOT, now=None):
         identity, _ = load_run_map(Path(path), now)
         if identity is not None:
             try:
-                return SettlementClubMatches(fixtures, prepared_lookup(identity))
-            except (TypeError, AttributeError, ValueError, KeyError):
+                return SettlementClubMatches(scoped_snapshot_fixtures(snapshots, root), prepared_lookup(identity))
+            except (OSError, TypeError, AttributeError, ValueError, KeyError):
                 pass
     try:
         base, key = private_credentials(root)
@@ -161,6 +180,7 @@ def load_settlement_clubs(payload, *, root=ROOT, now=None):
             }, allow_redirects=False, timeout=10)
             if response.status_code == 200:
                 names = checked_names(response.json(), now)
+                fixtures = scoped_snapshot_fixtures(snapshots, root)
                 return SettlementClubMatches(fixtures, lambda league, name: names.get(league, {}).get(name_key(name)))
     except (OSError, TypeError, ValueError, KeyError, requests.RequestException):
         pass

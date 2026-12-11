@@ -19,7 +19,7 @@ from typing import Any, Iterable, Mapping
 from settlement_audit import build_settlement_audit, load_settlement_overrides, write_audit
 from football_count_results import count_result_index, exact_result
 from football_team_names import football_form_team_key
-from settlement_club_matches import load_settlement_clubs, team_side
+from settlement_club_matches import load_settlement_clubs, resolve_pending_fixture, team_side
 from settlement_utils import (
     ROOT,
     build_fixture_key,
@@ -27,7 +27,6 @@ from settlement_utils import (
     load_results_snapshot,
     normalize_team_name,
     parse_isoish_date,
-    resolve_fixture_result,
 )
 
 FOOTBALL_FORM_DIR = ROOT / "data" / "football-form"
@@ -122,7 +121,7 @@ def result_for_fixture(results: Mapping[str, dict], row: Mapping[str, Any], *, c
     if match_date is None or not home or not away:
         return None
     league = str(row.get("league") or "").strip().lower()
-    return resolve_fixture_result(results, match_date, home, away, league=league, club_matches=club_matches)
+    return resolve_pending_fixture(results, match_date, home, away, league=league, club_matches=club_matches)
 
 
 def settle_market(side: str, line: float, actual: float, odds: float) -> tuple[str, float]:
