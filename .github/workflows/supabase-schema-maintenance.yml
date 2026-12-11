@@ -13,13 +13,14 @@ on:
           - run-status-active-cadence
           - telegram-clicks
           - football-image-retry
+          - football-image-takedowns
 
 permissions:
   contents: read
 
 jobs:
   migrate:
-    if: inputs.task != 'football-image-retry'
+    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -63,8 +64,10 @@ jobs:
         if: inputs.task == 'telegram-clicks'
         run: python scripts/migrate-telegram-clicks.py
 
-  football-image-retry:
-    if: inputs.task == 'football-image-retry' && github.ref == 'refs/heads/golden-with-speed-insights'
+  football-image-schema:
+    if: >-
+      github.ref == 'refs/heads/golden-with-speed-insights' &&
+      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns')
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -76,15 +79,23 @@ jobs:
           sparse-checkout: |
             db/migrations
             scripts/tests
-      - name: Apply the image retry migration and verify committed schema
+      - name: Apply the selected image migration and verify committed schema
         env:
+          SCHEMA_TASK: ${{ inputs.task }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           PGCONNECT_TIMEOUT: 10
           PGSSLMODE: require
         run: |
           set -euo pipefail
           test -n "$DATABASE_URL"
-          sql=db/migrations/20261210_football_image_retry.sql
-          verify=scripts/tests/football-image-schema.sql
+          case "$SCHEMA_TASK" in
+            football-image-retry)
+              sql=db/migrations/20261210_football_image_retry.sql
+              verify=scripts/tests/football-image-schema.sql ;;
+            football-image-takedowns)
+              sql=db/migrations/20261211_football_image_takedowns.sql
+              verify=scripts/tests/football-image-takedown-schema.sql ;;
+            *) exit 2 ;;
+          esac
           psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f "$sql" -f "$verify" -c "notify pgrst, 'reload schema'"
           PGOPTIONS='-c default_transaction_read_only=on' psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f "$verify"

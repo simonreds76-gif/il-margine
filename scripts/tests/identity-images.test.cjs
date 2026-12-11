@@ -287,6 +287,7 @@ test("GET revalidates the private index, serves the saved object or a shared ras
       headers = new Headers(init.headers);
     calls.push({ path: u.pathname, host: u.host, headers });
     if (u.host === "service.example") {
+      if (u.pathname === "/rest/v1/football_image_takedowns") return Response.json([]);
       if (u.pathname.endsWith("/image-ids.json")) {
         if (failIndex) return new Response(null, { status: 503 });
         if (headers.get("if-none-match") === etag)
@@ -307,6 +308,15 @@ test("GET revalidates the private index, serves the saved object or a shared ras
         headers: { "content-type": "image/png", "x-private": "only-upstream" },
       });
     throw Error("Unexpected request");
+  });
+  const previous = [process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY];
+  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://service.example";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "local-test";
+  t.after(() => {
+    for (const [i, name] of ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"].entries()) {
+      if (previous[i] === undefined) delete process.env[name];
+      else process.env[name] = previous[i];
+    }
   });
   const requireForRoute = (id) => {
     if (id === "next/cache")
@@ -385,4 +395,123 @@ test("GET revalidates the private index, serves the saved object or a shared ras
     "public, max-age=0",
   );
   assert.equal(calls.filter((c) => c.host === "upstream.example").length, 1);
+});
+
+test("a fresh takedown wins over old saved versions and a fetch already in flight", async () => {
+  for (const startBlocked of [true, false]) {
+    let blocked = startBlocked;
+    let saves = 0;
+    const svc = {
+      ...deps(saved),
+      blocked: async () => blocked,
+      saved: async () => {
+        saves += 1;
+        blocked = true;
+        return Uint8Array.from([1, 2, 3]);
+      },
+    };
+    const response = await imageResponse(query, ver, svc);
+    assert.equal(response.headers.get("content-type"), "image/svg+xml");
+    assert.equal(saves, startBlocked ? 0 : 1);
+  }
+});
+
+test("photo success tags every size by the same identity, while a failed block check serves a placeholder", async () => {
+  const svc = { ...deps(saved), saved: async () => Uint8Array.from([1, 2, 3]) };
+  for (const size of [96, 256]) {
+    const response = await imageResponse({ ...query, size }, ver, { ...svc, blocked: async () => false });
+    assert.equal(response.headers.get("vercel-cache-tag"), "football-image-" + key);
+  }
+  const failed = await imageResponse(query, ver, {
+    ...svc,
+    blocked: async () => { throw Error("storage offline"); },
+  });
+  assert.equal(failed.headers.get("content-type"), "image/svg+xml");
+});
+
+test("an admin request blocks first and retries physical cleanup after a partial failure", async () => {
+  const { takeDownImage } = require("../../src/lib/football-image-takedown.ts");
+  const stages = [];
+  let attempt = 0;
+  const service = {
+    block: async (id) => { stages.push("block:" + id); },
+    purge: async (tag) => { stages.push("purge:" + tag); },
+    remove: async (id) => {
+      stages.push("remove:" + id);
+      if (++attempt === 1) throw Error("temporary failure");
+    },
+  };
+  assert.deepEqual(await takeDownImage(key, service), { blocked: true, purged: true, removed: false });
+  assert.deepEqual(await takeDownImage(key, service), { blocked: true, purged: true, removed: true });
+  assert.deepEqual(stages, [
+    "block:" + key, "purge:football-image-" + key, "remove:" + key,
+    "block:" + key, "purge:football-image-" + key, "remove:" + key,
+  ]);
+  await assert.rejects(takeDownImage("../not-an-id", service));
+  assert.equal(stages.length, 6);
+});
+
+
+test("only an exact canonical ID can produce one image purge tag", async () => {
+  const { footballImageTag, takeDownImage } = require("../../src/lib/football-image-takedown.ts");
+  const effects = [];
+  const service = {
+    block: async (id) => { effects.push(["block", id]); },
+    purge: async (...tags) => { effects.push(["purge", tags]); },
+    remove: async (id) => { effects.push(["remove", id]); },
+  };
+  for (const id of ["", "football-image", "football-image-*", "*", "IMP-*",
+    "IMP-000001,IMC-00001", "IMP-000001*", "IMP-000001\n", "IMP-000001%0a",
+    "IMP-000001 ", "IMP-00001", "IMP-000001/96", "imp-000001", ["IMP-000001"]]) {
+    assert.throws(() => footballImageTag(id), /Invalid canonical/);
+    await assert.rejects(takeDownImage(id, service), /Invalid canonical/);
+  }
+  assert.deepEqual(effects, []);
+  for (const id of ["IMP-000001", "IMC-00001", "IML-0001"]) {
+    await takeDownImage(id, service);
+    assert.deepEqual(effects.splice(0), [
+      ["block", id], ["purge", ["football-image-" + id]], ["remove", id],
+    ]);
+  }
+});
+
+test("failed CDN purge preserves the durable block and a later blocked export defeats an old photo URL", async () => {
+  const { takeDownImage } = require("../../src/lib/football-image-takedown.ts");
+  const persisted = new Set();
+  let removed = false;
+  const result = await takeDownImage(key, {
+    block: async (id) => { persisted.add(id); },
+    purge: () => { throw Error("CDN unavailable"); },
+    remove: async () => { removed = true; },
+  });
+  assert.deepEqual(result, { blocked: true, purged: false, removed: true });
+  assert.ok(removed && persisted.has(key));
+
+  const oldUrl = "/api/img/player/" + key + "/96?v=" + ver;
+  assert.equal(imageFor(query, saved).src, oldUrl);
+  const exported = { blocked: true, saved: false, version: "000000000012" };
+  assert.equal(imageFor(query, exported).placeholder, true);
+  let remoteReads = 0;
+  const fail = async () => { remoteReads += 1; throw Error("Unexpected image I/O"); };
+  const response = await imageResponse(query, new URL(oldUrl, "https://example.invalid").searchParams.get("v"), {
+    ...deps(exported), blocked: fail, native: fail, saved: fail, source: fail, resize: fail,
+  });
+  assert.equal(response.headers.get("content-type"), "image/svg+xml");
+  assert.equal(response.headers.get("cdn-cache-control"), "public, max-age=0");
+  assert.equal(remoteReads, 0);
+});
+
+test("production takedown schema is pinned to the committed golden migration and verifies after commit", () => {
+  const workflow = fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/supabase-schema-maintenance.yml"), "utf8");
+  assert.match(workflow, /- football-image-takedowns/);
+  assert.match(workflow, /github\.ref == 'refs\/heads\/golden-with-speed-insights'/);
+  assert.match(workflow, /sql=db\/migrations\/20261211_football_image_takedowns\.sql/);
+  assert.match(workflow, /verify=scripts\/tests\/football-image-takedown-schema\.sql/);
+  assert.match(workflow, /--single-transaction -f "\$sql" -f "\$verify"/);
+  assert.match(workflow, /default_transaction_read_only=on' psql.+ -f "\$verify"/);
+  const ci = fs.readFileSync(path.resolve(__dirname, "../../.github/workflows/football-identity-site-images.yml"), "utf8");
+  assert.match(ci, /^[ ]+\/\.github\/workflows\/\r?$/m);
+  assert.match(ci, /-f db\/migrations\/20261211_football_image_takedowns\.sql/);
+  assert.match(ci, /-f scripts\/tests\/football-image-takedown\.sql/);
+
 });

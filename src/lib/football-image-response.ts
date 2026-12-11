@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { clubInitials } from "./identity-image-params";
+import { footballImageTag } from "./football-image-takedown";
 import { imageFor, type ImageQuery, type ImageMeta } from "./identity-images";
 export type FetchResult =
   { state: "ready"; bytes: Uint8Array } | { state: "missing" | "temporary" };
@@ -100,6 +101,7 @@ export async function fetchRaster(
 type Services = {
   meta: (q: ImageQuery) => ImageMeta | null | undefined;
   native: (id: string) => Promise<number | null | undefined>;
+  blocked?: (id: string) => Promise<boolean>;
   source: (q: ImageQuery, native: number, version: string) => Promise<Source>;
   saved: (q: ImageQuery, version: string) => Promise<Uint8Array>;
   resize: (bytes: Uint8Array, size: number) => Promise<Uint8Array>;
@@ -140,9 +142,10 @@ export async function imageResponse(
     const meta = svc.meta(q);
     if (meta === undefined) return placeholder(q, 0);
     if (meta === null) return notFound();
+    if (meta.blocked || (await svc.blocked?.(q.id))) return placeholder(q, 0, meta.label);
     const native = await svc.native(q.id);
     if (native === undefined) return notFound();
-    if (meta.blocked || native === null) return placeholder(q, 0, meta.label);
+    if (native === null) return placeholder(q, 0, meta.label);
     if (
       imageFor(q, meta).placeholder ||
       v !== (meta.saved ? meta.version : "1")
@@ -161,11 +164,13 @@ export async function imageResponse(
         );
       bytes = await svc.resize(result.bytes, q.size);
     }
+    if (await svc.blocked?.(q.id)) return placeholder(q, 0, meta.label);
     return new Response(new Uint8Array(bytes), {
       headers: {
         "content-type": "image/webp",
         "cache-control": "public, max-age=86400",
         "cdn-cache-control": "public, max-age=31536000",
+        "vercel-cache-tag": footballImageTag(q.id),
         "x-content-type-options": "nosniff",
       },
     });
