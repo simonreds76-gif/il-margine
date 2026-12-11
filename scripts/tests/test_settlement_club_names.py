@@ -53,9 +53,28 @@ class ClubNames(unittest.TestCase):
         with self.assertRaises(Pending):
             evidence(rows).fixture("la-liga", KICKOFF, "Real", "Getafe")
 
+    def test_same_city_clubs_never_mix(self):
+        pairs = [("AC Milan", "Inter"), ("Milan", "Inter Milan"), ("AC Milan", "Internazionale"),
+                 ("Atletico Madrid", "Real Madrid"), ("Rayo Vallecano", "Real Madrid"), ("Getafe", "Atletico Madrid"),
+                 ("Manchester United", "Manchester City"), ("Arsenal", "Tottenham Hotspur"), ("Chelsea", "Fulham"),
+                 ("Lazio", "AS Roma"), ("Torino", "Juventus"), ("Genoa", "Sampdoria"), ("Espanyol", "Barcelona"),
+                 ("Real Betis", "Sevilla"), ("Hertha BSC", "1. FC Union Berlin"), ("Paris FC", "Paris Saint-Germain"),
+                 ("Everton", "Liverpool"), ("Hamburger SV", "FC St. Pauli")]
+        for a, b in pairs:
+            with self.subTest(a=a, b=b):
+                self.assertFalse(same_club(a, b))
+                self.assertFalse(same_club(b, a))
+
+    def test_derby_settles_each_side_correctly(self):
+        rows = [fixture("serie-a", "Inter", "Milan")]
+        self.assertEqual(evidence(rows).fixture("serie-a", KICKOFF, "Inter Milan", "AC Milan")["id"], "Inter-Milan")
+        with self.assertRaises(Pending):
+            evidence(rows).fixture("serie-a", KICKOFF, "AC Milan", "Inter Milan")
+
     def test_same_club_rules(self):
         for a, b in [("Strasbourg Alsace", "RC Strasbourg"), ("Olympique Lyon", "Olympique Lyonnais"),
-                     ("1. FC Cologne", "FC Köln"), ("Venezia FC", "Venezia"), ("Paris Saint-Germain", "Paris SG")]:
+                     ("1. FC Cologne", "FC Köln"), ("Venezia FC", "Venezia"), ("Paris Saint-Germain", "Paris SG"),
+                     ("Inter Milan", "Inter"), ("Internazionale", "Inter"), ("AC Milan", "Milan")]:
             with self.subTest(a=a, b=b):
                 self.assertTrue(same_club(a, b))
         for a, b in [("Lens", "Lyon"), ("Paris FC", "Paris Saint-Germain"), ("Manchester United", "Manchester City"),
