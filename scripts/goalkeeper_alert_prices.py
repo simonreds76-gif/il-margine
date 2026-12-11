@@ -17,6 +17,9 @@ COMPETITIONS = {'serie-a': 'italy-serie-a', 'bundesliga': 'germany-bundesliga',
                 'ligue-1': 'france-ligue-1'}
 
 
+from goalkeeper_quote_integrity import display_quote
+
+
 def read_capture(path):
     try:
         with gzip.open(path, 'rt', encoding='utf-8') as stream:
@@ -62,6 +65,36 @@ def club_for(player, roster, now):
                 and (member.get('role_group') == 'keepers' or member.get('positions') == 'GK')):
             clubs.add((str(member.get('id')), str(member['team_id'])))
     return next(iter(clubs))[1] if len(clubs) == 1 else None
+
+
+def unconfirmed_keeper_sides(held, calendar, roster, now, max_age=timedelta(hours=12)):
+    """Bet365 lists one keeper per team: the expected starter (Simone, 11 Dec 2026).
+
+    held: shown-only Bet365 keeper rows (bet365-unconfirmed-latest.json). Each listed name is
+    mapped to his club by our roster and to a side by this exact fixture's club ids. An event
+    resolves only when every listed keeper maps into the two clubs, one per side.
+    """
+    events = {}
+    for row in held:
+        captured = stamp(row.get('captured_at'))
+        kickoff = stamp(row.get('kickoff_at'))
+        if (str(row.get('bookmaker') or 'Bet365') != 'Bet365' or not captured or not kickoff or kickoff <= now
+                or not timedelta(0) <= now - captured <= max_age or not display_quote(row)):
+            continue
+        events.setdefault(str(row['event_id']), (row, set()))[1].add(str(row['player']).strip())
+    resolved = {}
+    for event_id, (row, names) in events.items():
+        ids = fixture_team_ids(row, calendar, now)
+        if len(set(ids.values())) != 2:
+            continue
+        clubs = {name: club_for(name, roster, now) for name in names}
+        if not set(clubs.values()) <= set(ids.values()) or None in clubs.values():
+            continue
+        for side, club in ids.items():
+            keepers = [name for name, c in clubs.items() if c == club]
+            if len(keepers) == 1:
+                resolved[event_id, keepers[0]] = side
+    return resolved
 
 
 def listed_keeper_sides(rows, sources, now):

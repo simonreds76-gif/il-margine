@@ -13,7 +13,7 @@ from typing import Any
 
 from football_team_names import football_form_team_key
 from goalkeeper_price_selection import best_offers, stamp as price_stamp
-from goalkeeper_alert_prices import listed_keeper_sides, load_sources
+from goalkeeper_alert_prices import listed_keeper_sides, load_sources, unconfirmed_keeper_sides
 from goalkeeper_quote_integrity import current_quote_issue, recorded_quote_issue, annotate_records, bind_resolved_keeper, withdrawn_keeper_price
 from goalkeeper_forecast_evidence import archive as archive_forecast_inputs, source_hashes
 from goalkeeper_saves_live import (
@@ -227,13 +227,24 @@ def build_candidates(
         player = str(price_row.get("player") or "").strip()
         contract_side = next((s for s in ("home", "away") if f":team_goalkeeper_{s}:" in str(price_row.get("source") or "")), None)
         identity_basis = "bookmaker_named_player"
+        bet365_listed = ""
         if contract_side:
-            # Preserve the team contract; a separate bookmaker is not identity
-            # evidence. This exact fixture's unique lineup GK is the display name.
+            # Preserve the team contract. This exact fixture's unique lineup GK is the display name.
             player = team_goalkeeper_name(fixture, contract_side)
             identity_basis = "same_fixture_lineup_side" if player else "unresolved_team_keeper"
+            if not player:
+                # Bet365 lists one keeper per team, the expected starter (Simone, 11 Dec 2026).
+                # The side comes from our club map and this fixture's club ids, never name order.
+                named = [name for (event, name), s in (listed_sides or {}).items()
+                         if event == str(price_row.get("event_id")) and s == contract_side]
+                if len(named) == 1:
+                    bet365_listed = player = named[0]
+                    identity_basis = "bet365_listed_starter"
         side, lineup_status, canonical_player = resolve_goalkeeper(fixture, player)
-        lineup_source = "fotmob_confirmed_lineups" if fixture else ""
+        if bet365_listed and not side and lineup_status in ("missing_lineup", "goalkeeper_not_matched_to_lineup") \
+                and str((fixture or {}).get("lineup_type", "")).lower() not in ("standard", "confirmed"):
+            side, lineup_status, canonical_player = contract_side, "predicted_starter", bet365_listed
+        lineup_source = "fotmob_confirmed_lineups" if fixture else ("bet365_listed_starter" if bet365_listed else "")
         listed_side = (listed_sides or {}).get((str(price_row.get('event_id')),player))
         if listed_side and side and side != listed_side:
             side, lineup_status, canonical_player = '', 'goalkeeper_team_conflict', ''
@@ -535,7 +546,13 @@ def main() -> None:
         ROOT / "scripts/goalkeeper_forecast_evidence.py"])
     params = json.loads(args.params.read_text(encoding="utf-8"))
     prices = latest_price_rows(read_csv(args.history), now)
-    listed_sides = listed_keeper_sides(prices,load_sources(args.history.parent),now)
+    sources = load_sources(args.history.parent)
+    listed_sides = listed_keeper_sides(prices, sources, now)
+    try:  # Bet365's listed keepers from MoviOdds' per-match feed (shown-only prices)
+        held = json.loads((args.history.parent / "bet365-unconfirmed-latest.json").read_text(encoding="utf-8")).get("rows", [])
+    except (OSError, ValueError, AttributeError):
+        held = []
+    listed_sides = {**unconfirmed_keeper_sides(held, sources[1], sources[2], now), **listed_sides}
     candidates = apply_starter_tracking_policy(build_candidates(
         prices,
         load_team_histories(args.form, context=context),
