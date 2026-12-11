@@ -40,6 +40,15 @@ class OutsideClock(unittest.TestCase):
         self.assertIn("github.event.workflow_run.conclusion != 'skipped'", condition)
         self.assertNotIn("'T01:45:00Z'", condition)
 
+    def test_clock_is_identified_by_file_path_not_run_name(self):
+        """workflow_run.name is the run name ('Drop Shot Desk clock <tick>'), so names cannot identify the clock."""
+        for name, job in (("live-data-to-golden.yml", "sync"), ("ops-run-alerts.yml", "alerts")):
+            _, jobs = load(name)
+            condition = jobs[job]["if"]
+            self.assertIn("github.event.workflow_run.path == '.github/workflows/pinnradar-tennis.yml'", condition)
+            self.assertNotIn("workflow_run.name", condition)
+
+
     def test_github_timers_stay_as_a_backup(self):
         for name in ("live-data-to-golden.yml", "ops-run-alerts.yml"):
             on, _ = load(name)

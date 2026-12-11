@@ -24,9 +24,9 @@ jobs:
   alerts:
     if: >-
       github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.name != 'Private tennis price moves' &&
+      (github.event.workflow_run.path != '.github/workflows/pinnradar-tennis.yml' &&
        github.event.workflow_run.conclusion != 'skipped') ||
-      (github.event.workflow_run.name == 'Private tennis price moves' &&
+      (github.event.workflow_run.path == '.github/workflows/pinnradar-tennis.yml' &&
        github.event.workflow_run.event == 'workflow_dispatch' &&
        (endsWith(github.event.workflow_run.display_title, 'T00:45:00Z') ||
          endsWith(github.event.workflow_run.display_title, 'T02:45:00Z') ||
