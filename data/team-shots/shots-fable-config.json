@@ -28,18 +28,27 @@
   "bookmakers": [
     "Bet365",
     "Kambi",
-    "Grosvenor"
+    "Grosvenor",
+    "Ladbrokes",
+    "Paddy Power"
   ],
   "minimum_edge": 0.05,
   "max_price_age_hours": 3,
   "max_kickoff_hours": 24,
   "stake_units": 1,
   "real_stake_units": 0,
-  "selection_policy": "One 1u paper selection per team per match. Every line on offer is priced at the highest price among Bet365, Kambi and Grosvenor (a bookmaker quoting one side counts) and the best edge of 5% or more is registered. Lines other than a bookmaker's main two-way line are taken only at prices from 1.50 to 3.00 and are tagged, so their record reads separately from the main lines the model was tested on. Prices and terms are frozen at registration.",
+  "selection_policy": "One 1u paper selection per team per match. Every line on offer is priced at the highest price among Bet365, Kambi, Grosvenor, Ladbrokes and Paddy Power (a bookmaker quoting one side counts) and the best edge of 5% or more is registered. Lines other than a bookmaker's main two-way line are taken only at prices from 1.50 to 3.00 and are tagged, so their record reads separately from the main lines the model was tested on. Prices and terms are frozen at registration.",
   "match_odds_source": "This scan's own saved result prices and over/under 2.5 (Bet365 first, then other books); the public upcoming-fixtures file fills fixtures not covered yet.",
   "other_lines": {
     "min_price": 1.5,
     "max_price": 3.0,
     "since": "2026-12-07T22:00:00+00:00"
+  },
+  "bookmakers_added": {
+    "2026-12-11": [
+      "Ladbrokes",
+      "Paddy Power"
+    ],
+    "reason": "Simone: take the best price across every bookmaker we capture. Model and frozen parameters unchanged; selections before this date are unaffected."
   }
 }
