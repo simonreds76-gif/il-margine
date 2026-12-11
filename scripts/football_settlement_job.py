@@ -14,7 +14,7 @@ from pathlib import Path
 import requests
 
 from football_settlement_evidence import (CacheOnlyFeed, Evidence, SettlementFeed, archived_keeper,
-                                         club, keeper, lineup_scorer, require, reviewed_scorer, scorer)
+                                         club, same_club, keeper, lineup_scorer, require, reviewed_scorer, scorer)
 from soccer_data_feed import LEAGUES, Pending, dt, opaque
 from hosted_match_consumers import verify_selected
 
@@ -100,7 +100,7 @@ def pending(mode,r):
 
 def grade(mode,row,league,fixture,details,old,now,feed=None):
     by_id,events=details
-    sides=[s for s in ("home","away") if club(row["team"])==club(fixture[s+"_team"]["name"])]
+    sides=[s for s in ("home","away") if same_club(row["team"],fixture[s+"_team"]["name"])]
     require(len(sides)==1,"selected team needs identification")
     side=sides[0]
     tid=fixture[side+"_team"]["id"]
