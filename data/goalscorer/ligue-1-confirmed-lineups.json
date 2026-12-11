@@ -1867,13 +1867,257 @@
       "changed_at": "2026-12-10T00:54:10.553312+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Kilian Belazzoug",
+        "Mahamadou Nagida",
+        "Charlie Cresswell",
+        "Abdelhamid Ait Boudlal",
+        "Anthony Rouault",
+        "Bryan Reynolds",
+        "Sebastian Szymański",
+        "Valentin Rongier",
+        "Mahdi Camara",
+        "Boulaye Dia",
+        "Mousa Al-Tamari"
+      ],
+      "away_players": [
+        "Lukáš Hrádecký",
+        "Nazinho",
+        "Sadibou Sané",
+        "Eric Dier",
+        "Jordan Teze",
+        "Christian Mawissa",
+        "Lamine Camara",
+        "Denis Zakaria",
+        "Mathys Detourbet",
+        "Matthis Abline",
+        "Vanderson"
+      ],
+      "home_starters": [
+        {
+          "name": "Kilian Belazzoug",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mahamadou Nagida",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6066a8b7be081a5d04c11f0e"
+        },
+        {
+          "name": "Charlie Cresswell",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e2f5745a1559f161c419db0e"
+        },
+        {
+          "name": "Abdelhamid Ait Boudlal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9174450216ef3b4e01f38953"
+        },
+        {
+          "name": "Anthony Rouault",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bde1ceceab756dac4f94d921"
+        },
+        {
+          "name": "Bryan Reynolds",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6773b4c338d327f144856499"
+        },
+        {
+          "name": "Sebastian Szymański",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "932a4e750ab5e09e2eefa9ca"
+        },
+        {
+          "name": "Valentin Rongier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac6877999a372a9b38228bdf"
+        },
+        {
+          "name": "Mahdi Camara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8591f62db41da5fd7d17b753"
+        },
+        {
+          "name": "Boulaye Dia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "284277ebcfe3c5ac3eb818e2"
+        },
+        {
+          "name": "Mousa Al-Tamari",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8c3410c7995f88a4e2f459f2"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Lukáš Hrádecký",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Nazinho",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7a93a23ecbf48eb6cda70721"
+        },
+        {
+          "name": "Sadibou Sané",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "48016e42fbbb21c5e5195f04"
+        },
+        {
+          "name": "Eric Dier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6ed28a3afc53b0087e83ceb1"
+        },
+        {
+          "name": "Jordan Teze",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "47440b7e5feedb6ce863391e"
+        },
+        {
+          "name": "Christian Mawissa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f6c55bd39e4741fef6295cfa"
+        },
+        {
+          "name": "Lamine Camara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "32a74530533cea998553c00a"
+        },
+        {
+          "name": "Denis Zakaria",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "80a2a4e4031a69969ba58122"
+        },
+        {
+          "name": "Mathys Detourbet",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "55925dd3ec2e8236517df6bd"
+        },
+        {
+          "name": "Matthis Abline",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "79389c2524ed1ad5274602d9"
+        },
+        {
+          "name": "Vanderson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6be12ee37938edc14cad242f"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-ec4b60f259d640f665344662",
@@ -1881,8 +2125,10 @@
       "kickoff_utc": "2026-12-13T16:15:00+00:00",
       "home_team": "Stade Rennais",
       "away_team": "AS Monaco",
-      "observed_at": "2026-12-10T00:54:10.553312+00:00",
-      "changed_at": "2026-12-10T00:54:10.553312+00:00"
+      "observed_at": "2026-12-11T16:26:15.149063+00:00",
+      "changed_at": "2026-12-11T16:26:15.149063+00:00",
+      "home_formation": "",
+      "away_formation": ""
     }
   ]
 }
