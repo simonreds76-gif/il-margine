@@ -2,7 +2,7 @@ import { readRecordPages } from "@/lib/read-record-pages";
 import { getTipArtwork } from "@/lib/tip-artwork";
 import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
 import type { TipIdentityFields } from "@/lib/tip-identity-match";
-import { fetchMonthlyPayload } from "@/lib/public-record";
+import { fetchHomePayload, fetchMonthlyPayload } from "@/lib/public-record";
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { createBoundedAsyncCache } from "@/lib/bounded-async-cache";
@@ -108,57 +108,6 @@ async function withTimeout<T>(promise: PromiseLike<T>, label: string): Promise<T
   } finally {
     if (timer) clearTimeout(timer);
   }
-}
-
-async function fetchHomePayload() {
-  const supabase = getSupabaseAdmin();
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const cutoff = sevenDaysAgo.toISOString();
-
-  const [statsResponse, recentResponse, pendingResponse, last7Response] = await withTimeout(
-    Promise.all([
-      supabase.from("market_stats").select("*"),
-      supabase
-        .from("bets")
-        .select("*, bookmaker:bookmakers(*)")
-        .in("status", ["won", "lost", "void"])
-        .order("match_date", { ascending: false, nullsFirst: false })
-        .order("settled_at", { ascending: false, nullsFirst: false })
-        .order("posted_at", { ascending: false, nullsFirst: false })
-        .order("id", { ascending: false })
-        .limit(5),
-      supabase
-        .from("bets")
-        .select("*, bookmaker:bookmakers(*)")
-        .eq("status", "pending")
-        .order("posted_at", { ascending: false })
-        .limit(20),
-      supabase
-        .from("bets")
-        .select("profit_loss")
-        .in("status", ["won", "lost"])
-        .not("settled_at", "is", null)
-        .gte("settled_at", cutoff),
-    ]),
-    "public home record query",
-  );
-
-  const error = statsResponse.error || recentResponse.error || pendingResponse.error || last7Response.error;
-  if (error) throw new Error(error.message);
-
-  const last7Rows = last7Response.data ?? [];
-  const last7Total = last7Rows.reduce((sum, row) => sum + (Number(row.profit_loss) || 0), 0);
-
-  return {
-    stats: statsResponse.data ?? [],
-    recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
-    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
-    last7: {
-      total: last7Total,
-      count: last7Rows.length,
-    },
-  };
 }
 
 async function fetchMarketPayload(scope: "tennis" | "props") {
