@@ -201,7 +201,10 @@ test('all saved props tips retain their photo or use the appropriate badge or pl
   assert.ok(rows.some((row) => row.status !== 'pending'));
   for (const { legacyPhoto, ...row } of rows) {
     assert.equal(row.market, 'props');
-    const cards = getTipArtwork(row);
+    // The record progression stores the player in the selection for these older tips.
+    const player = /^(over|under) \d/i.test(row.player ?? '') && !/^(over|under) \d/i.test(row.selection ?? '')
+      ? row.selection : row.player;
+    const cards = getTipArtwork({ ...row, player });
     const image = cards.find((card) => card.kind === 'player')?.src ?? '';
     const category = image.startsWith('/api/img/player/') ? 'map'
       : image.startsWith('/players/football/') ? 'legacy'
