@@ -1339,13 +1339,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Robin Zentner",
+        "Stefan Posch",
+        "Danny da Costa",
+        "Fabio Gruber",
+        "Phillipp Mwene",
+        "Anthony Caci",
+        "Kaishu Sano",
+        "Nadiem Amiri",
+        "Eric Martel",
+        "Sheraldo Becker",
+        "Phillip Tietz"
+      ],
+      "away_players": [
+        "Mio Backhaus",
+        "Jordy Makengo",
+        "Matthias Ginter",
+        "Philipp Lienhart",
+        "Lukas Kübler",
+        "Maximilian Eggestein",
+        "Yannick Engelhardt",
+        "Vincenzo Grifo",
+        "Yuito Suzuki",
+        "Cyriaque Irié",
+        "Igor Matanović"
+      ],
+      "home_starters": [
+        {
+          "name": "Robin Zentner",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Stefan Posch",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d609ffa232cd83122a46db70"
+        },
+        {
+          "name": "Danny da Costa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6cfae8a6cfa96cdd273dfa2"
+        },
+        {
+          "name": "Fabio Gruber",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f8e600ac455087fe327ac54a"
+        },
+        {
+          "name": "Phillipp Mwene",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "095ab7bf3cda58415fb58df9"
+        },
+        {
+          "name": "Anthony Caci",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8cab959024042b47c6bacf9a"
+        },
+        {
+          "name": "Kaishu Sano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cd1f8229fd0075784114604b"
+        },
+        {
+          "name": "Nadiem Amiri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fed8391d179306b0e377af54"
+        },
+        {
+          "name": "Eric Martel",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2f3ce37da32fdf65c6f9b0b6"
+        },
+        {
+          "name": "Sheraldo Becker",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "46623038a613d714e024fd38"
+        },
+        {
+          "name": "Phillip Tietz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "03d405a1cfb145cca8c6b4aa"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Mio Backhaus",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jordy Makengo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9834bcd22c20a0a4ffb8cf0c"
+        },
+        {
+          "name": "Matthias Ginter",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8920e12c1d7160b612314b14"
+        },
+        {
+          "name": "Philipp Lienhart",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6ed9ad8b317ea755156d5cfa"
+        },
+        {
+          "name": "Lukas Kübler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9dd2c2a5d97cd877639223af"
+        },
+        {
+          "name": "Maximilian Eggestein",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8fb84066e21d501513660628"
+        },
+        {
+          "name": "Yannick Engelhardt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bfb939566d22c3596e998fd2"
+        },
+        {
+          "name": "Vincenzo Grifo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42594ceca7da8dc5a5856006"
+        },
+        {
+          "name": "Yuito Suzuki",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9a7b4e423d8b0539ee60b0cc"
+        },
+        {
+          "name": "Cyriaque Irié",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f66bb7006767a0d8715338bc"
+        },
+        {
+          "name": "Igor Matanović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1a75f1ebbbe55bb1d46c1d68"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-ef5bf9302ec0a8211178cdae",
@@ -1353,8 +1597,10 @@
       "kickoff_utc": "2026-12-13T14:30:00+00:00",
       "home_team": "1. FSV Mainz 05",
       "away_team": "SC Freiburg",
-      "observed_at": "2026-12-10T00:54:02.546306+00:00",
-      "changed_at": "2026-12-10T00:54:02.546306+00:00"
+      "observed_at": "2026-12-11T15:25:15.929030+00:00",
+      "changed_at": "2026-12-11T15:25:15.929030+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
