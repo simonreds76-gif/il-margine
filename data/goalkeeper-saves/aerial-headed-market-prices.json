@@ -1,6 +1,196 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T15:54:27Z",
+  "generated_at": "2026-12-11T17:54:40Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
-  "events": []
+  "events": [
+    {
+      "event_id": "72221492",
+      "home": "Manchester City",
+      "away": "Chelsea FC",
+      "kickoff": "2026-12-12T17:30:00Z",
+      "captured_at": "2026-12-11T17:54:40Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-11T17:03:59.696Z",
+          "odds": [
+            {
+              "label": "Antoine Semenyo",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Cole Palmer",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Danny Welbeck",
+              "hdp": 0.5,
+              "over": "3.75"
+            },
+            {
+              "label": "Elliot Anderson",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Enzo Fernandez",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Erling Haaland",
+              "hdp": 0.5,
+              "over": "1.91"
+            },
+            {
+              "label": "Estevao",
+              "hdp": 0.5,
+              "over": "12.00"
+            },
+            {
+              "label": "Iliman Ndiaye",
+              "hdp": 0.5,
+              "over": "13.00"
+            },
+            {
+              "label": "Jeremy Doku",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Josh Acheampong",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Josko Gvardiol",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Levi Colwill",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Marc Guehi",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Maxence Lacroix",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Moises Caicedo",
+              "hdp": 0.5,
+              "over": "26.00"
+            },
+            {
+              "label": "Morgan Rogers",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Nico O'Reilly",
+              "hdp": 0.5,
+              "over": "4.20"
+            },
+            {
+              "label": "Pedro Neto",
+              "hdp": 0.5,
+              "over": "9.00"
+            },
+            {
+              "label": "Phil Foden",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Rayan Cherki",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Ruben Dias",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Wesley Fofana",
+              "hdp": 0.5,
+              "over": "8.50"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72478778",
+      "home": "Malaga CF",
+      "away": "FC Barcelona",
+      "kickoff": "2026-12-12T17:30:00Z",
+      "captured_at": "2026-12-11T17:54:40Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "updatedAt": "2026-12-11T17:34:38.686Z",
+          "odds": [
+            {
+              "label": "Andreas Christensen",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Eric Garcia",
+              "hdp": 0.5,
+              "over": "3.10"
+            },
+            {
+              "label": "Fermin Lopez",
+              "hdp": 0.5,
+              "over": "9.50"
+            },
+            {
+              "label": "Gavi",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Jules Kounde",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Karim Adeyemi",
+              "hdp": 0.5,
+              "over": "3.00"
+            },
+            {
+              "label": "Pau Cubarsi",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Raphinha",
+              "hdp": 0.5,
+              "over": "3.60"
+            },
+            {
+              "label": "Rodri",
+              "hdp": 0.5,
+              "over": "9.00"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

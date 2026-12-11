@@ -5485,16 +5485,72 @@
       },
       "message_id": 1222,
       "sent_at": "2026-12-11T15:55:27.146423+00:00"
+    },
+    "grosvenor|71945480|arijanet murić|3.5|over": {
+      "status": "claimed",
+      "run_token": "48841285149:1",
+      "claimed_at": "2026-12-11T17:55:40.613557+00:00",
+      "signal": {
+        "signal_id": "grosvenor|71945480|arijanet murić|3.5|over",
+        "created_at": "2026-12-11T17:54:55Z",
+        "event_id": "71945480",
+        "match_date": "2026-12-12",
+        "kickoff_at": "2026-12-12T17:00:00Z",
+        "league": "serie-a",
+        "home_team": "US Lecce",
+        "away_team": "Sassuolo Calcio",
+        "team": "Sassuolo Calcio",
+        "opponent": "US Lecce",
+        "venue": "away",
+        "goalkeeper": "Arijanet Murić",
+        "bookmaker": "Grosvenor",
+        "line": "3.5",
+        "side": "over",
+        "odds_decimal": "2.2000",
+        "model_mean": "3.6872",
+        "model_probability": "0.487453",
+        "push_probability": "0.000000",
+        "fair_odds": "2.051",
+        "edge": "0.072396",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "fotmob_confirmed_lineups",
+        "capture_mode": "publication",
+        "captured_at": "2026-12-11T17:54:40+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "team_goalkeeper_away",
+        "identity_basis": "same_fixture_lineup_side",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "",
+        "price_comparison": [
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 2.2,
+            "captured_at": "2026-12-11T17:54:40+00:00",
+            "contract_scope": "team_goalkeeper_away"
+          }
+        ],
+        "price_checked_at": "2026-12-11T17:55:40.613557+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2026-12-11T15:55:09.460202+00:00",
-      "added": 4,
+      "checked_at": "2026-12-11T17:55:40.613557+00:00",
+      "added": 1,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2026-12-11T15:55:09.460202+00:00",
+      "checked_at": "2026-12-11T17:55:40.613557+00:00",
       "added": 0,
       "suppressed": {}
     }
