@@ -21,6 +21,30 @@ def club(value):
     key = team(value)
     return CLUB_ALIASES.get(key, key)
 
+# Bookmakers decorate club names ("Strasbourg Alsace", "Racing Club De Lens",
+# "Venezia FC"). Compare what is left after these words. Whole words only and an
+# exact match of what remains: "Paris FC" never becomes Paris Saint-Germain.
+DECORATION = {"fc", "afc", "ac", "as", "ssc", "sc", "us", "rc", "cf", "cd", "ud", "sd", "club", "calcio",
+              "de", "racing", "alsace", "estac", "olympique", "vfb", "vfl", "tsg", "sv", "1"}
+WORD_ALIASES = {"lyonnais": "lyon", "cologne": "koln"}
+CORE_ALIASES = {"parissg": "parissaintgermain", "psg": "parissaintgermain"}
+
+def _core(value):
+    import re, unicodedata
+    text = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode().lower()
+    words = [WORD_ALIASES.get(w, w) for w in re.findall(r"[a-z0-9]+", text) if w not in DECORATION]
+    core = "".join(words)
+    return CORE_ALIASES.get(core, core)
+
+def same_club(a, b):
+    """One club under two spellings. Callers still bind competition, kickoff and both sides."""
+    if not str(a or "").strip() or not str(b or "").strip():
+        return False
+    if club(a) == club(b):
+        return True
+    left, right = _core(a), _core(b)
+    return bool(left) and left == right
+
 def require(condition, message):
     if not condition:
         raise Pending(message)
@@ -79,8 +103,8 @@ class Evidence:
             self.failed[key] = str(exc)
             raise
         hits = [f for f in rows if f["competition_id"]==LEAGUES[league][0] and
-                dt(f["utc_date"])==kickoff and club(f["home_team"]["name"])==club(home)
-                and club(f["away_team"]["name"])==club(away)]
+                dt(f["utc_date"])==kickoff and same_club(f["home_team"]["name"], home)
+                and same_club(f["away_team"]["name"], away)]
         require(len(hits)==1,"exact fixture or revised kickoff needs verification")
         f, = hits
         require(f["status"]=="finished", "final result unconfirmed")
