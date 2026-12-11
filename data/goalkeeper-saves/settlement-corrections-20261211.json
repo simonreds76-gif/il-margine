@@ -1,0 +1,31 @@
+{
+  "reviewed_at": "2026-12-11T17:46:00+00:00",
+  "reviewed_by": "Simone (approved in chat), checked by Claude",
+  "policy": "Settler held this ticket because its feed's two save counts disagreed. Settled on StatsHub's named-keeper total, which matches the match facts. Settlement correction only, not a new selection or model change.",
+  "corrections": [
+    {
+      "signal_id": "grosvenor|72036340|yvon mvogo|2.5|over",
+      "match": "RC Strasbourg 0-2 Lorient, Ligue 1, 5 Dec 2026 19:45 UK",
+      "actual_saves": 5,
+      "source_url": "https://www.statshub.com/fixture/rc-strasbourg-vs-lorient-mvyam9/582894",
+      "verification": "StatsHub: Mvogo 90 minutes, 5 saves; Strasbourg 5 shots on target and 0 goals, so all 5 were saved. Over 2.5 wins on any total of 3 or more.",
+      "settler_hold": "keeper save totals disagree",
+      "before": {
+        "actual_saves": "",
+        "status": "pending",
+        "result": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": ""
+      },
+      "after": {
+        "actual_saves": "5",
+        "status": "won",
+        "result": "won",
+        "pnl_units": "0.3500",
+        "settled_at": "2026-12-11T17:46:00+00:00",
+        "settlement_source": "statshub_reviewed_keeper_total_20261211"
+      }
+    }
+  ]
+}
