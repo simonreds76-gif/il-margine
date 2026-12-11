@@ -15,13 +15,14 @@ on:
           - football-image-retry
           - football-image-takedowns
           - football-tip-identities
+          - football-tip-identity-expanded
 
 permissions:
   contents: read
 
 jobs:
   migrate:
-    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns' && inputs.task != 'football-tip-identities'
+    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns' && inputs.task != 'football-tip-identities' && inputs.task != 'football-tip-identity-expanded'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -68,7 +69,7 @@ jobs:
   football-image-schema:
     if: >-
       github.ref == 'refs/heads/golden-with-speed-insights' &&
-      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns' || inputs.task == 'football-tip-identities')
+      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns' || inputs.task == 'football-tip-identities' || inputs.task == 'football-tip-identity-expanded')
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -80,7 +81,7 @@ jobs:
           sparse-checkout: |
             db/migrations
             scripts/tests
-      - name: Apply the selected image migration and verify committed schema
+      - name: Apply the selected football migration and verify committed schema
         env:
           SCHEMA_TASK: ${{ inputs.task }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -98,6 +99,9 @@ jobs:
               verify=scripts/tests/football-image-takedown-schema.sql ;;
             football-tip-identities)
               sql=db/migrations/20261211_football_tip_identities.sql
+              verify=scripts/tests/football-tip-identity-schema.sql ;;
+            football-tip-identity-expanded)
+              sql=db/migrations/20261211_football_tip_identity_expanded.sql
               verify=scripts/tests/football-tip-identity-schema.sql ;;
             *) exit 2 ;;
           esac
