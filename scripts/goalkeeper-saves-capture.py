@@ -506,6 +506,9 @@ def main() -> None:
     supplied = os.environ.get('GK_VERIFIED_DISPLAY_CARDS')
     bridged = json.loads(supplied) if supplied else None
     visible_health = add_display_markets(payload, events, moviodds_health.get('goalkeeper_fixture_coverage', []), bridged)
+    # Bet365 keeper ladders saved by the scorer collector: shown with the first alert, never counted.
+    from moviodds_snapshot_keepers import add_to_payload as add_saved_ladders
+    payload, saved_ladder_health = add_saved_ladders(payload, events, os.environ.get('GK_MOVIODDS_SNAPSHOTS'), now)
     args.bookmaker += ",Bet365"
     capture_errors.extend(moviodds_health["errors"])
     captured_at = now.isoformat().replace("+00:00", "Z")
@@ -574,7 +577,8 @@ def main() -> None:
         "direct_source": direct_health,
         "moviodds_source": moviodds_health,
         "keeper_display_coverage": visible_health,
-        "bet365_unconfirmed": {"shown_not_counted": len(held), "history_rows_added": unconfirmed_added},
+        "bet365_unconfirmed": {"shown_not_counted": len(held), "history_rows_added": unconfirmed_added,
+                               "saved_ladders": saved_ladder_health},
         "events_supported": len(supported_ids),
         "events_deferred_by_budget": len(supported_ids - set(event_ids)),
         "event_last_checked": {k: (captured_at if k in checked_ids else previous_seen.get(k, "")) for k in supported_ids},

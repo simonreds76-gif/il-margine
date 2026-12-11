@@ -39,10 +39,10 @@ class FableAlert(unittest.TestCase):
         rows = FABLE.with_unconfirmed_bet365([signal()], [self.held()], self.now)
         self.assertEqual(rows[0]['bet365_unconfirmed_odds'], 1.7273)
         text = FABLE.signal_text(rows[0], 'GK Saves Fable 5.2')
-        self.assertIn('Bet365 1.73 on the MoviOdds feed, not confirmed: check bet365.com before betting', text)
+        self.assertIn('Bet365 1.73 (read 12:20 UK) on the MoviOdds feed, not confirmed: check bet365.com before betting', text)
 
     def test_other_line_keeper_match_or_old_price_is_not_attached(self):
-        for change in ({'line': '4.5'}, {'player': 'David Raya'}, {'event_id': 'E2'}, {'captured_at': '2026-12-13T11:30:00Z'}):
+        for change in ({'line': '4.5'}, {'player': 'David Raya'}, {'event_id': 'E2'}, {'captured_at': '2026-12-12T23:30:00Z'}):
             rows = FABLE.with_unconfirmed_bet365([signal()], [self.held(**change)], self.now)
             self.assertNotIn('bet365_unconfirmed_odds', rows[0])
             self.assertNotIn('MoviOdds', FABLE.signal_text(rows[0], 'GK Saves Fable 5.2'))

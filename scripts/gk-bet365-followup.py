@@ -27,7 +27,7 @@ HELD = SAVES / "bet365-unconfirmed-latest.json"
 V1 = SAVES / "gk-saves-v1-shadow-signals.csv"
 FABLE = SAVES / "gk-saves-fable-shadow.csv"
 STATE = SAVES / "gk-bet365-followup-state.json"
-MAX_AGE = timedelta(minutes=30)
+MAX_AGE = timedelta(hours=12)  # the scorer collector's saved reads can be up to 12 hours old
 LONDON = ZoneInfo("Europe/London")
 
 
@@ -117,7 +117,9 @@ def followups(v1_rows, fable_rows, held, state, now):
             body = (f"Bet365 named keepers over {p['line']:g}: {listed}\n"
                     "MoviOdds feed, not confirmed: check bet365.com and which keeper starts before betting")
         else:
-            body = f"Bet365 {next(iter(fresh.values()))[1]:.2f} on the MoviOdds feed, not confirmed: check bet365.com before betting"
+            read, price = next(iter(fresh.values()))
+            body = (f"Bet365 {price:.2f} (read {read.astimezone(LONDON):%H:%M} UK) on the MoviOdds feed, "
+                    "not confirmed: check bet365.com before betting")
         tracked = f"Tracked: {p['book']} {p['price']:.2f} ({p['model']})" if p["price"] else f"Tracked: {p['model']}"
         messages.append(f"{head}\n{body}\n{tracked}, kick-off {local.day} {local:%b %H:%M} UK")
         state[p["key"]] = now.isoformat()

@@ -45,7 +45,7 @@ class Followups(unittest.TestCase):
         messages, state = F.followups([], [fable()], rows, {}, NOW)
         self.assertEqual(len(messages), 1)
         self.assertIn("Kevin Trapp over 4.5 saves", messages[0])
-        self.assertIn("Bet365 2.25 on the MoviOdds feed, not confirmed: check bet365.com before betting", messages[0])
+        self.assertIn("Bet365 2.25 (read 14:50 UK) on the MoviOdds feed, not confirmed: check bet365.com before betting", messages[0])
         self.assertIn("Tracked: Grosvenor 2.17 (GK Saves Fable 5.2)", messages[0])
         self.assertIn("kick-off 12 Dec 16:15 UK", messages[0])
         again, _ = F.followups([], [fable()], rows, state, NOW)
@@ -62,7 +62,7 @@ class Followups(unittest.TestCase):
     def test_no_message_without_a_fresh_matching_price(self):
         for rows in ([held("Kevin Trapp", "2.25", line="3.5", event="E2")],
                      [held("David Raya", "2.25", line="4.5", event="E2")],
-                     [held("Kevin Trapp", "2.25", line="4.5", event="E2", at="2026-12-12T13:00:00Z")]):
+                     [held("Kevin Trapp", "2.25", line="4.5", event="E2", at="2026-12-12T02:00:00Z")]):
             with self.subTest(rows=rows):
                 self.assertEqual(F.followups([], [fable()], rows, {}, NOW)[0], [])
 

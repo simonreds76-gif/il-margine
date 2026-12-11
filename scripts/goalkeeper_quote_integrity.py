@@ -24,6 +24,9 @@ REGIONAL_START = datetime(2026, 11, 28, 23, 40, tzinfo=timezone.utc)
 # pass (bet365_keeper_spot_checks). Never a carry-over to a changed price or line.
 MATCH_VERSION = 'moviodds_match_v1'
 MATCH_MAX_READ_LAG = timedelta(minutes=10)
+# The scorer collector's saved per-match reads (moviodds_snapshot_keepers): same
+# route, read up to 12 hours before the pick. Shown only, never counted.
+SNAPSHOT_VERSION = 'moviodds_snapshot_v1'
 
 
 def withdrawn_keeper_price(row):
@@ -71,9 +74,30 @@ def _match_proof(row):
         return None
 
 
+def _snapshot_proof(row):
+    try:
+        raw = row.get('quote_verification')
+        proof = json.loads(raw) if isinstance(raw, str) and raw else raw
+        if not isinstance(proof, dict) or proof.get('version') != SNAPSHOT_VERSION or proof.get('site') != 'com':
+            return None
+        if str(row.get('bookmaker') or 'Bet365').casefold() != 'bet365':
+            return None
+        polled, captured = (datetime.fromisoformat(str(v).replace('Z', '+00:00')) for v in (proof['polled_at'], row['captured_at']))
+        if (str(row.get('event_id')) != str(proof['event_id'])
+                or _name(row.get('player') or row.get('goalkeeper')) != _name(proof['player'])
+                or str(row.get('side') or 'over').casefold() != 'over'
+                or float(row['line']) != proof['line'] or proof['line'] % 1 != .5
+                or not math.isclose(float(row.get('odds_decimal') or row.get('odds')), proof['odds_decimal'], abs_tol=.000051, rel_tol=0)
+                or not polled.tzinfo or captured != polled or not proof['fixture_id']):
+            return None
+        return proof
+    except (ValueError, TypeError, KeyError, OverflowError, AttributeError):
+        return None
+
+
 def display_quote(row):
-    """A per-match Bet365 keeper price that may be shown as unconfirmed (not counted)."""
-    return _match_proof(row) is not None
+    """A Bet365 keeper price from MoviOdds' per-match feed that may be shown as unconfirmed (not counted)."""
+    return _match_proof(row) is not None or _snapshot_proof(row) is not None
 
 
 def verified_quote(row):

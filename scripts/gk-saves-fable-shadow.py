@@ -53,7 +53,7 @@ HISTORY = SHOTS_TRACKER.HISTORY
 MATCH_ODDS, MATCH_GOALS = SHOTS_TRACKER.MATCH_ODDS, SHOTS_TRACKER.MATCH_GOALS
 # This run's new selections wait here for the Telegram step; outside the repository so they are never committed.
 UNCONFIRMED = SAVES / "bet365-unconfirmed-latest.json"   # shown in alerts, never priced or counted
-UNCONFIRMED_MAX_AGE = dt.timedelta(minutes=30)
+UNCONFIRMED_MAX_AGE = dt.timedelta(hours=12)  # saved per-match reads can be up to 12 hours old
 NEW_SIGNALS = Path(os.environ.get("RUNNER_TEMP") or tempfile.gettempdir()) / "gk-saves-fable-new-signals.json"
 STARTER = {"confirmed_starter", "predicted_starter"}
 # Notes v1 leaves on a board row about its own model inputs and thresholds; they say nothing about the price or the keeper.
@@ -328,7 +328,8 @@ def with_unconfirmed_bet365(rows, held, now):
                 continue
             if best is None or captured > best[0]:
                 best = (captured, PUB.pf(quote.get("odds_decimal")))
-        out.append(dict(row, bet365_unconfirmed_odds=best[1]) if best and best[1] else dict(row))
+        out.append(dict(row, bet365_unconfirmed_odds=best[1], bet365_unconfirmed_at=best[0].isoformat())
+                   if best and best[1] else dict(row))
     return out
 
 
@@ -338,7 +339,9 @@ def signal_text(row, name):
             f"Model {float(row['model_mean']):.1f} saves, fair {float(row['model_fair_odds']):.2f}, edge {float(row['edge']) * 100:+.1f}%\n"
             f"1u paper, kick-off {kickoff.day} {kickoff:%b %H:%M} UK time")
     if row.get("bet365_unconfirmed_odds"):
-        text += (f"\nBet365 {float(row['bet365_unconfirmed_odds']):.2f} on the MoviOdds feed, not confirmed: "
+        read = PUB.parse_dt(row.get("bet365_unconfirmed_at"))
+        when = f" (read {read.astimezone(ZoneInfo('Europe/London')):%H:%M} UK)" if read else ""
+        text += (f"\nBet365 {float(row['bet365_unconfirmed_odds']):.2f}{when} on the MoviOdds feed, not confirmed: "
                  "check bet365.com before betting")
     return text
 
