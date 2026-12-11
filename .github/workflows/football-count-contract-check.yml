@@ -19,6 +19,7 @@ on:
       - 'config/*paper*.json'
       - 'config/tennis-match-shape-j1-protocol.json'
       - 'scripts/tests/test_count_identity_recovery.py'
+      - 'scripts/tests/test_settlement_club_matches.py'
       - 'data/team-shots/*params.json'
       - 'data/team-shots/*lock.json'
       - 'data/team-shots/*config.json'
@@ -31,6 +32,8 @@ jobs:
   contracts:
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
@@ -48,6 +51,7 @@ jobs:
           python -m unittest
           scripts.tests.test_football_fixture_reschedules
           scripts.tests.test_count_identity_recovery
+          scripts.tests.test_settlement_club_matches
           scripts.tests.test_team_shots_paired_reference
           scripts.tests.test_football_count_evidence_isolation
           scripts.tests.test_football_vnext_shadow

@@ -19,6 +19,7 @@ from typing import Any, Iterable, Mapping
 from settlement_audit import build_settlement_audit, load_settlement_overrides, write_audit
 from football_count_results import count_result_index, exact_result
 from football_team_names import football_form_team_key
+from settlement_club_matches import load_settlement_clubs, team_side
 from settlement_utils import (
     ROOT,
     build_fixture_key,
@@ -114,13 +115,14 @@ def match_date_for(row: Mapping[str, Any]) -> date | None:
     return None
 
 
-def result_for_fixture(results: Mapping[str, dict], row: Mapping[str, Any]) -> dict | None:
+def result_for_fixture(results: Mapping[str, dict], row: Mapping[str, Any], *, club_matches=None) -> dict | None:
     match_date = match_date_for(row)
     home = str(row.get("home_team", "") or "").strip()
     away = str(row.get("away_team", "") or "").strip()
     if match_date is None or not home or not away:
         return None
-    return resolve_fixture_result(results, match_date, home, away)
+    league = str(row.get("league") or "").strip().lower()
+    return resolve_fixture_result(results, match_date, home, away, league=league, club_matches=club_matches)
 
 
 def settle_market(side: str, line: float, actual: float, odds: float) -> tuple[str, float]:
@@ -177,7 +179,7 @@ def merge_manual_corner_results(results: dict[str, dict], manual_results: Mappin
     return merged
 
 
-def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None) -> int:
+def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None, club_matches=None) -> int:
     settled = 0
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     for row in rows:
@@ -185,21 +187,18 @@ def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *
         if result in SETTLED_RESULTS:
             continue
         row["result"] = "pending"
-        fixture = exact_result(row,exact_results,datetime.now(timezone.utc)) if exact_results is not None else result_for_fixture(results, row)
+        fixture = exact_result(row,exact_results,datetime.now(timezone.utc)) if exact_results is not None else result_for_fixture(results, row, club_matches=club_matches)
         if not fixture:
             continue
         if fixture.get("home_shots") is None or fixture.get("away_shots") is None:
             continue
 
-        team = _norm_team(str(row.get("team") or ""))
-        home = _norm_team(str(row.get("home_team") or ""))
-        away = _norm_team(str(row.get("away_team") or ""))
-        if team == home:
-            actual = int(fixture["home_shots"])
-        elif team == away:
-            actual = int(fixture["away_shots"])
-        else:
+        venue = team_side(str(row.get("team") or ""), str(row.get("home_team") or ""),
+                          str(row.get("away_team") or ""), league=str(row.get("league") or "").strip().lower(),
+                          club_matches=club_matches if exact_results is None else None, normalize=_norm_team)
+        if venue is None:
             continue
+        actual = int(fixture[venue + "_shots"])
 
         line = _pf(row.get("line"))
         odds = _pf(row.get("book_price_at_publication"))
@@ -216,7 +215,7 @@ def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *
     return settled
 
 
-def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None) -> int:
+def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None, club_matches=None) -> int:
     settled = 0
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     for row in rows:
@@ -224,7 +223,7 @@ def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, e
         if result in SETTLED_RESULTS:
             continue
         row["result"] = "pending"
-        fixture = exact_result(row,exact_results,datetime.now(timezone.utc)) if exact_results is not None else result_for_fixture(results, row)
+        fixture = exact_result(row,exact_results,datetime.now(timezone.utc)) if exact_results is not None else result_for_fixture(results, row, club_matches=club_matches)
         if not fixture:
             continue
         total = fixture.get("total_corners")
@@ -288,8 +287,13 @@ def main() -> None:
     # vNext lanes use league/date/orientation-exact evidence. Legacy callers retain
     # their existing path; historical settled rows are never rewritten.
     exact = count_result_index(ROOT,datetime.now(timezone.utc))
-    team_settled = settle_team_shots(team_rows, team_results,exact_results=exact if args.team_model in {'team_shots_v4','team-shots-v4-shadow'} else None)
-    corner_settled = settle_corners(corner_rows, corner_results,exact_results=exact if args.corners_model in {'corners_v3','corners-v3-shadow'} else None)
+    team_exact = exact if args.team_model in {"team_shots_v4", "team-shots-v4-shadow"} else None
+    corner_exact = exact if args.corners_model in {"corners_v3", "corners-v3-shadow"} else None
+    club_matches = load_settlement_clubs(_payload) if team_exact is None or corner_exact is None else None
+    team_settled = settle_team_shots(team_rows, team_results, exact_results=team_exact, club_matches=club_matches)
+    corner_settled = settle_corners(corner_rows, corner_results, exact_results=corner_exact, club_matches=club_matches)
+    if club_matches:
+        club_matches.report()
 
     if team_rows:
         write_csv(args.team_shots, team_rows, extras=("actual_team_shots", "settled_at"))
