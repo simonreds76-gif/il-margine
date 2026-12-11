@@ -17,7 +17,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-LEAGUES = (1, 3, 4, 5, 6, 7, 8, 83)   # same competitions as the match collector
+LEAGUES = (None,)   # None = every league the provider prices (no league filter)
 MARKETS = ("1x2", "asian_handicap", "over_under_15", "over_under_25", "over_under_35", "total_corners")
 BOOKS = frozenset({
     # sharp and exchanges
@@ -28,7 +28,7 @@ BOOKS = frozenset({
     # Italy
     "sisal", "snai", "goldbet", "lottomatica", "eurobetit", "bet365it", "betflagit", "planetwin365", "williamhillit",
 })
-MAX_PAGES = 50
+MAX_PAGES = 400
 
 
 class SourceError(Exception):
@@ -58,7 +58,9 @@ def sweep(get, leagues=LEAGUES, markets=MARKETS, since=None, failed=None):
         for market in markets:
             cursor = ""
             for _ in range(MAX_PAGES):
-                params = {"league_id": league, "market": market, "is_live": "false", "limit": 200}
+                params = {"market": market, "is_live": "false", "limit": 200}
+                if league is not None:
+                    params["league_id"] = league
                 if cursor:
                     params["cursor"] = cursor
                 if since:
@@ -66,7 +68,7 @@ def sweep(get, leagues=LEAGUES, markets=MARKETS, since=None, failed=None):
                 status, body = get("/api/v2/odds/", params)
                 calls += 1
                 if status != 200:
-                    failed.append(f"{league}/{market}:{status}")
+                    failed.append(f"{league or 'all'}/{market}:{status}")
                     break
                 ok += 1
                 rows += [r for r in body.get("results") or [] if book(r) in BOOKS]
