@@ -1,0 +1,85 @@
+name: Sharp quotes test
+run-name: Sharp quotes test
+# One-off Saturday measurement (12 Dec 2026): logs Crown/SBO quote changes every ~30s for 5.5 hours alongside the
+# 15-minute football book prices, to measure which book moves first and how long soft books lag. Starts on the
+# first 15-minute tennis capture after 11:45 UK on the test day (GitHub's own timer is unreliable here), once only.
+# Script: scripts/sharp_quotes_logger.py. Read-only; saves to the private archive prices/sharp-quotes/.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_minutes:
+        description: "Minutes to log (max 330)"
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: sharp-quotes-test
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Only once, on the test day after 11:45 UK
+        id: gate
+        shell: bash
+        run: |
+          now=$(date -u +%Y-%m-%dT%H:%M)
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [[ "$now" > "2026-12-12T11:45" && "$now" < "2026-12-12T14:00" ]]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.go == 'yes'
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private copy
+        if: steps.gate.outputs.go == 'yes'
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .sharp-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/sharp-quotes/
+      - name: Skip if today's run already happened
+        id: once
+        if: steps.gate.outputs.go == 'yes'
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != workflow_dispatch ] && ls .sharp-archive/prices/sharp-quotes/$(date -u +%F)/*-run.json >/dev/null 2>&1; then
+            echo "go=no" >> "$GITHUB_OUTPUT"; echo "Already ran today."
+          else echo "go=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-python@v6
+        if: steps.once.outputs.go == 'yes'
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+        if: steps.once.outputs.go == 'yes'
+      - name: Log sharp quotes
+        if: steps.once.outputs.go == 'yes'
+        continue-on-error: true
+        env:
+          INFERSPORTS_API_KEY: ${{ secrets.INFERSPORTS_API_KEY }}
+          RUN_MINUTES: ${{ inputs.run_minutes || '330' }}
+        run: python scripts/sharp_quotes_logger.py .sharp-archive/prices/sharp-quotes
+      - name: Save to the private copy
+        if: always() && steps.once.outputs.go == 'yes'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .sharp-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/sharp-quotes
+          if git diff --cached --quiet; then echo "Nothing to save."; exit 0; fi
+          git commit --quiet -m "Sharp quotes test $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Sharp quotes could not be pushed."; exit 1
