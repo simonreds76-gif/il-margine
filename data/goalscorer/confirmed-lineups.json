@@ -1,30 +1,30 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Maduka Okoye",
         "James Abankwah",
-        "Christian Kabasele",
+        "David Alaba",
         "Oumar Solet",
         "Mërgim Vojvoda",
         "Sandi Lovrić",
         "Jesper Karlström",
-        "David Alaba",
+        "Jürgen Ekkelenkamp",
         "Hassane Kamara",
         "Nicolò Zaniolo",
-        "Jürgen Ekkelenkamp"
+        "Vakoun Issouf Bayo"
       ],
       "away_players": [
         "Lorenzo Palmisani",
         "Anthony Oyono",
-        "Gabriele Calvani",
+        "Giorgio Cittadini",
         "Ilario Monterisi",
         "Gabriele Bracaglia",
-        "Patrizio Masini",
         "Giacomo Calò",
+        "Patrizio Masini",
         "Farès Ghedjemis",
         "Romano Schmid",
         "Alessio Zerbin",
@@ -51,14 +51,14 @@
           "lineup_player_key": "84fa25d710d4ba42842727cd"
         },
         {
-          "name": "Christian Kabasele",
+          "name": "David Alaba",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2793589e6572f882f19cf48e"
+          "lineup_player_key": "d52e804f73eed0ff01c97937"
         },
         {
           "name": "Oumar Solet",
@@ -75,7 +75,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "159b47e89d4c49697de554c8"
@@ -101,14 +101,14 @@
           "lineup_player_key": "618b686e3cff806dcbe323c9"
         },
         {
-          "name": "David Alaba",
+          "name": "Jürgen Ekkelenkamp",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d52e804f73eed0ff01c97937"
+          "lineup_player_key": "cf64e85e58ea093524650c19"
         },
         {
           "name": "Hassane Kamara",
@@ -131,14 +131,14 @@
           "lineup_player_key": "dae0a9ca6006699f3014c4f2"
         },
         {
-          "name": "Jürgen Ekkelenkamp",
+          "name": "Vakoun Issouf Bayo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cf64e85e58ea093524650c19"
+          "lineup_player_key": "b55c1d81a8e270deb7a6688b"
         }
       ],
       "away_starters": [
@@ -162,14 +162,14 @@
           "lineup_player_key": "b16478d51bcb66c7af86a2a3"
         },
         {
-          "name": "Gabriele Calvani",
+          "name": "Giorgio Cittadini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6792552e7dbaea936b5e9918"
+          "lineup_player_key": "6bfca405702c8d378c7fd0a5"
         },
         {
           "name": "Ilario Monterisi",
@@ -192,16 +192,6 @@
           "lineup_player_key": "2f6b09c57d04e54ebf3fc0ab"
         },
         {
-          "name": "Patrizio Masini",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4ab6579bfecfd8740257c8f4"
-        },
-        {
           "name": "Giacomo Calò",
           "line_index": -1,
           "line_size": 0,
@@ -212,11 +202,21 @@
           "lineup_player_key": "154179edcff4af2066946933"
         },
         {
+          "name": "Patrizio Masini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4ab6579bfecfd8740257c8f4"
+        },
+        {
           "name": "Farès Ghedjemis",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b34a05ab21c10484baa7732f"
@@ -236,7 +236,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "993e23e0c37621cfc940640e"
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-11T19:45:00+00:00",
       "home_team": "Udinese",
       "away_team": "Frosinone",
-      "observed_at": "2026-12-11T18:55:27.705047+00:00",
-      "changed_at": "2026-12-11T18:55:27.705047+00:00",
+      "observed_at": "2026-12-11T19:24:46.267329+00:00",
+      "changed_at": "2026-12-11T19:24:46.267329+00:00",
       "home_formation": "",
       "away_formation": ""
     },
