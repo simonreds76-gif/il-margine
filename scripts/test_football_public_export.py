@@ -136,3 +136,43 @@ class PublicExportTest(unittest.TestCase):
         line, = [line for line in workflow.read_text().splitlines()
                  if "football_public_export.py --archive snapshot --output" in line]
         self.assertIn("--priced-leagues-only", line)
+
+    def test_verified_club_proof_survives_older_spellings_and_apostrophe_variants(self):
+        from football_public_export import exported
+
+        club = "IMC-00001"
+        base = dict(id=club, name="Example FC", ids={"pitchapi": "t_example"}, status="confirmed")
+        rows = [
+            dict(text="Example City", source="pitchapi", status="confirmed", rule="verified-club-fixtures"),
+            dict(text="Example City", source="bet365", status="probable"),
+            dict(text="Nott’m Forest", source="fixture-club-name", status="confirmed", rule="verified-club-spelling"),
+            dict(text="Nottm Forest", source="bet365", status="probable"),
+            dict(text="Nottm Forest", source="form", status="probable"),
+            dict(text="Example", source="bet365", status="probable"),
+        ]
+        base.update(spellings=rows, links={"pitchapi": {"status": "confirmed"}})
+        maps = {"clubs": {club: base}, "leagues": {}}
+        result = exported(maps, "clubs", club, base)["spellings"]
+        self.assertEqual({(s["text"], s["status"]) for s in result}, {
+            ("Example City", "confirmed"), ("Nott’m Forest", "confirmed"),
+            ("Nottm Forest", "confirmed"), ("Example", "probable"),
+        })
+        self.assertEqual(sum(s["text"] == "Nottm Forest" and s["status"] == "confirmed" for s in result), 1)
+        base["links"]["pitchapi"]["status"] = "review"
+        result = exported(maps, "clubs", club, base)["spellings"]
+        self.assertEqual({s["status"] for s in result if s["text"] == "Example City"}, {"review", "probable"})
+
+    def test_reviewed_fixture_spellings_and_non_fixture_proof_do_not_upgrade_aliases(self):
+        from football_public_export import exported
+
+        club = "IMC-00001"
+        rows = [
+            dict(text="Ex’ample", source="fixture-club-name", status="confirmed", rule="verified-club-spelling"),
+            dict(text="Example", source="settlement", status="review"),
+            dict(text="Example", source="bet365", status="probable"),
+            dict(text="Ano’ther", source="admin", status="confirmed", rule="manual"),
+            dict(text="Another", source="bet365", status="probable"),
+        ]
+        base = dict(id=club, name="Example FC", status="confirmed", spellings=rows)
+        result = exported({"clubs": {club: base}, "leagues": {}}, "clubs", club, base)["spellings"]
+        self.assertEqual({s["text"] for s in result if s["status"] == "probable"}, {"Another", "Example"})
