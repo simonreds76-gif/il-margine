@@ -110,11 +110,40 @@ class MatchReturns(unittest.TestCase):
         for tour in ("atp","wta"):
             store.objects[CLOSE+tour+".json"] = {"rows":[]}
         now = datetime(2026,11,23,10,tzinfo=timezone.utc)
-        first_report = build(store,now,write=True)
-        self.assertEqual(first_report,build(store,now,write=True))
+        first_report = build(store,now,write=True,since="2026-11-01T00:00:00+00:00")
+        self.assertEqual(first_report,build(store,now,write=True,since="2026-11-01T00:00:00+00:00"))
         atp = first_report["ATP"]
         self.assertEqual((atp["all"]["entries"],atp["all"]["net"]),(1,-1))
         self.assertEqual((atp["telegram"]["entries"],atp["telegram"]["voids"],atp["telegram"]["stake"]),(1,1,0))
         self.assertEqual(atp["days"]["2026-11-23"]["all4"]["entries"],0)
         self.assertEqual(first_report["WTA"]["all"]["entries"],0)
         self.assertIn(ROOT+"/state.json",store.objects)
+
+    def test_record_counts_only_from_the_alert_method_change(self):
+        class Memory:
+            def __init__(self):
+                self.objects = {}
+            def get(self,key):
+                return copy.deepcopy(self.objects.get(key))
+            def put(self,key,value,replace):
+                self.objects[key] = copy.deepcopy(value)
+        store = Memory()
+        first = dict(item("winner",1.8), fixture="f", tour="Challenger", league="L", selection="A",
+                     player="A",opponent="B", before="2026-11-22T09:00:00Z",start="2026-11-24T13:00:00Z",
+                     result="Lost",stake=1,profit=-1)
+        alert = dict(first, sent="2026-11-22T10:02:31Z", message=17, move_id="alert")
+        cache = {day:dict(coverage={"ATP":1},tickets=[],receipts={}) for day in ("2026-11-19","2026-11-22","2026-11-23")}
+        cache["2026-11-22"].update(tickets=[first],receipts={"first":[alert]})
+        store.objects[BASE+"/rolling-cache-v2.json"] = cache
+        store.objects[BASE+"/rolling-30-v2/atp.json"] = {"through":"2026-11-23T09:00:00Z"}
+        for tour in ("atp","wta"):
+            store.objects[CLOSE+tour+".json"] = {"rows":[]}
+        now = datetime(2026,11,23,10,tzinfo=timezone.utc)
+        atp = build(store,now,since="2026-11-22T10:01:00+00:00")["ATP"]
+        # The paper entry was first seen at 10:00, before the change; the alert was sent at 10:02:31, after it.
+        self.assertEqual((atp["all"]["entries"],atp["telegram"]["entries"]),(0,1))
+        self.assertEqual(atp["lifetime"]["all4"]["entries"],0)
+        self.assertEqual((atp["start"],atp["firstDay"],atp["firstCovered"]),("2026-11-22","2026-11-22","2026-11-22"))
+        self.assertNotIn("2026-11-19",atp["days"])
+        self.assertEqual(atp["coveredDays"],2)
+
