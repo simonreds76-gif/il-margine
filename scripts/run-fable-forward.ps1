@@ -2,7 +2,10 @@ param(
     [Parameter(Mandatory=$true)][string] $ArchiveRepo,
     [Parameter(Mandatory=$true)][string] $AliasInputs,
     [Parameter(Mandatory=$true)][string] $Python,
-    [string] $Root = 'D:\IlMargine'
+    [string] $Root = 'D:\IlMargine',
+    [datetime] $Last = (Get-Date).Date,
+    [datetime] $First = $Last.AddDays(-14),
+    [string] $Output = (Join-Path $Root 'benchmark\fable-shots\forward')
 )
 $ErrorActionPreference = 'Stop'
 $base = Join-Path $Root 'tmp\fable-forward-run'
@@ -33,17 +36,28 @@ try {
     $tar = Join-Path $stage 'identity.tar'
     $paths = @('identity/clubs.json','identity/players.json','identity/leagues.json','identity/review.json',
                'identity/club-observations','registry/state.json')
+    $movi = 'prices/moviodds-bet365-props'
+    $moviDays = git -C $ArchiveRepo ls-tree -d -r --name-only $archiveCommit -- $movi
+    if ($LASTEXITCODE -ne 0) { throw 'The MoviOdds archive dates could not be listed.' }
+    # Include capture days before the fixture window because a match can be priced several days early.
+    $firstCapture = $First.AddDays(-14).ToString('yyyy-MM-dd')
+    $lastCapture = $Last.ToString('yyyy-MM-dd')
+    $paths += @($moviDays | Where-Object {
+        $_ -match '^prices/moviodds-bet365-props/(\d{4}-\d{2}-\d{2})$' -and
+            $Matches[1] -ge $firstCapture -and $Matches[1] -le $lastCapture
+    })
     git -C $ArchiveRepo archive -o $tar $archiveCommit @paths
-    if ($LASTEXITCODE -ne 0) { throw 'The private identity files could not be staged.' }
+    if ($LASTEXITCODE -ne 0) { throw 'The private identity and MoviOdds files could not be staged.' }
 
     tar.exe -xf $tar -C $stage
     if ($LASTEXITCODE -ne 0) { throw 'The private identity extract did not unpack.' }
     Set-Content -LiteralPath (Join-Path $stage 'revision.txt') -Value $archiveCommit -Encoding Ascii
     $forward = @((Join-Path $PSScriptRoot 'fable_forward.py'), '--archive', $stage, '--golden', $AliasInputs,
+                 '--first', $First.ToString('yyyy-MM-dd'), '--last', $lastCapture,
                  '--props', (Join-Path $Root 'benchmark\statshub-props'),
                  '--value', (Join-Path $Root 'benchmark\statshub'),
                  '--warehouse', (Join-Path $Root 'private-archive\football-warehouse\football.sqlite3'),
-                 '--out', (Join-Path $Root 'benchmark\fable-shots\forward'))
+                 '--out', $Output)
     & $Python -E -s -B @forward
     if ($LASTEXITCODE -ne 0) { throw "Forward join exited with code $LASTEXITCODE." }
 }

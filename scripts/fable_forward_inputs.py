@@ -1,8 +1,9 @@
-"""Read saved StatsHub prices and Theo models without touching the capture jobs."""
+"""Read saved football prices and Theo models without touching the capture jobs."""
 from datetime import datetime
 import gzip
 import json
 from math import isclose
+import re
 
 from football_prop_names import utc
 from football_shots_extract import HUB_LEAGUES, HUB_MARKETS, decimal, hub_kickoff
@@ -10,6 +11,11 @@ from football_shots_extract import HUB_LEAGUES, HUB_MARKETS, decimal, hub_kickof
 LEAGUES = {**HUB_LEAGUES, 7: "champions-league"}
 MARKETS = {**HUB_MARKETS, "totalTackle": "tackles"}
 HORIZONS = {"S": "short", "M": "medium", "L": "long", "XL": "extraLong"}
+MOVIODDS_SOURCE = "moviodds_bet365"
+MOVIODDS_MARKETS = {
+    "50921": "shots", "50538": "shots_on_target", "177759": "fouls_committed",
+    "177868": "fouls_won", "50922": "tackles",
+}
 
 
 def document(path):
@@ -60,6 +66,59 @@ def prop_observations(doc, capture):
                 row = price_record(base,book,who["oddsType"],value)
                 if row:
                     yield row
+
+
+def archive_time(value):
+    """Normalize a MoviOdds timestamp to UTC, retaining sub-microsecond precision."""
+    normalized = utc(value)
+    if not normalized:
+        return None
+    fraction = re.search(r"(\.\d+)(?:Z|[+-]\d{2}:\d{2})$", value)
+    return normalized[:19], fraction[1].rstrip("0").rstrip(".") if fraction else ""
+
+
+def moviodds_observations(doc):
+    if (doc["schemaVersion"], doc["source"], doc["bookmaker"]) != (1, "moviodds", "Bet365"):
+        raise ValueError("Invalid MoviOdds Bet365 archive header")
+    scope = doc["league"]
+    if scope not in LEAGUES.values():
+        return
+    kickoff = utc(doc["kickoff_utc"])
+    if not kickoff or doc["fixture_id"] is None or not all(
+        isinstance(doc[k], str) and doc[k].strip() for k in ("home_team", "away_team")
+    ):
+        raise ValueError("Invalid MoviOdds fixture")
+    fields = doc["fields"]
+    required = {"group_id", "side", "line", "team", "handicap", "odds", "price_ts", "suspended"}
+    if not required.issubset(fields) or len(set(fields)) != len(fields):
+        raise ValueError("Invalid MoviOdds archive columns")
+    polls = {gid:archive_time(group.get("polled_at")) for gid,group in doc.get("groups", {}).items()
+             if gid in MOVIODDS_MARKETS}
+    for quote in doc["quotes"]:
+        raw = dict(zip(fields, quote, strict=True))
+        gid = str(raw["group_id"])
+        market = MOVIODDS_MARKETS.get(gid)
+        threshold = re.fullmatch(r"([1-9][0-9]*)\+", str(raw["side"]))
+        poll = polls.get(gid)
+        name = raw["line"]
+        if not (poll and threshold and isinstance(name, str) and name.strip()) or raw["suspended"]:
+            continue
+        changed = archive_time(raw["price_ts"])
+        if not changed or changed > poll:
+            continue
+        line = int(threshold[1]) - .5
+        if raw["handicap"] is not None and decimal(raw["handicap"]) != line:
+            continue
+        captured = "".join(poll) + "Z"
+        base = dict(source=MOVIODDS_SOURCE, source_event=str(doc["fixture_id"]), source_player=None,
+                    scope=scope, market=market, line=line, name=name, club_text=raw["team"],
+                    home_text=doc["home_team"], away_text=doc["away_team"], kickoff=kickoff, captured_at=captured,
+                    price_ts=raw["price_ts"],
+                    offset_minutes=(datetime.fromisoformat(captured)-datetime.fromisoformat(kickoff)).total_seconds()/60,
+                    capture_kind="moviodds", capture_status="saved", scheduled_offset_minutes=None)
+        row = price_record(base, "Bet365", "over", raw["odds"])
+        if row:
+            yield row
 
 
 def theo_rows(base, raw):
