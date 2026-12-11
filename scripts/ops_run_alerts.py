@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, time, timedelta, timezone
@@ -101,11 +102,31 @@ def find_alerts(runs, notes, now, state):
     return alerts, state
 
 
+API = "https://api.github.com"
+
+
+class _KeepRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None   # hand the redirect back, so the login is not sent on to the outside storage
+
+
 def github(path, token, raw=False):
-    request = urllib.request.Request("https://api.github.com" + path, headers={
+    request = urllib.request.Request(API + path, headers={
         "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json", "User-Agent": "il-margine-ops-alerts"})
-    with urllib.request.urlopen(request, timeout=30) as reply:
-        return reply.read() if raw else json.load(reply)
+    if not raw:
+        with urllib.request.urlopen(request, timeout=30) as reply:
+            return json.load(reply)
+    try:
+        with urllib.request.build_opener(_KeepRedirect).open(request, timeout=30) as reply:
+            return reply.read()
+    except urllib.error.HTTPError as moved:
+        location = moved.headers.get("Location") if moved.code in (301, 302, 303, 307, 308) else None
+        if not location:
+            raise
+    # Artifact downloads move to signed outside storage, which refuses a request that also carries the GitHub login.
+    plain = urllib.request.Request(location, headers={"User-Agent": "il-margine-ops-alerts"})
+    with urllib.request.urlopen(plain, timeout=30) as reply:
+        return reply.read()
 
 
 STATE_NAME = "ops-run-alerts-state"

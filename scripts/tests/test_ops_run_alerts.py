@@ -114,3 +114,45 @@ class MoviOddsWarnings(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_saved_state_download_drops_the_github_login_on_the_storage_redirect():
+    """GitHub sends artifact downloads to outside storage, which refuses a request carrying the GitHub login."""
+    import http.server
+    import io
+    import threading
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("state.json", '{"sent": {"x": "2026-12-11T18:42:00Z"}}')
+    body = buf.getvalue()
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path.startswith("/zip"):
+                self.send_response(302)
+                self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/blob")
+                self.end_headers()
+            elif self.headers.get("Authorization"):
+                self.send_response(401)
+                self.end_headers()
+            else:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    server = http.server.HTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    old = A.API
+    try:
+        A.API = f"http://127.0.0.1:{server.server_port}"
+        raw = A.github("/zip", "secret", raw=True)
+    finally:
+        A.API = old
+        server.shutdown()
+    with zipfile.ZipFile(io.BytesIO(raw)) as z:
+        assert '"sent"' in z.read("state.json").decode()
