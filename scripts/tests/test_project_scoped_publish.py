@@ -1,17 +1,16 @@
-import importlib.util,json,os,sys,tempfile,unittest
+import os,sys,unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock,patch
 ROOT=Path(__file__).parents[2];sys.path.insert(0,str(ROOT/'scripts'))
 import football_atlas_weekly as w
-import atlas_production_release as release
 
 class Tests(unittest.TestCase):
  def transport(self):
   helper=SimpleNamespace(run=Mock(),TEAM='team-test',PROJECT='project-test',validate_deployment_identity=Mock(),check_static_budget=Mock())
-  response=Mock();response.json.return_value={'deploymentId':'live-id','meta':{'githubCommitSha':'a'*40}}
-  with patch.dict(os.environ,{'VERCEL_TOKEN':'test-only-not-a-key'}),patch.object(w.legacy,'load_module',return_value=helper),patch.object(w.requests,'get',return_value=response),patch.object(release,'stage_football',return_value=(Path('.'),'release','a'*40,'b'*40)),patch.object(w.legacy,'publish'):
+  with patch.dict(os.environ,{'VERCEL_TOKEN':'test-only-not-a-key'}),patch.object(w.legacy,'load_module',return_value=helper),patch.object(w.legacy,'publish') as publish:
    w.publish(Path('.'),{'version':'new','indexUrl':'/football-atlas/test.json'},{})
+  self.assertEqual(Path(publish.call_args.args[0]['checkout']), w.ROOT)
   return helper.project_scoped_api
  def test_get_and_post_use_exact_provider_and_team_without_cli_user_lookup(self):
   api=self.transport();response=Mock(status_code=200,content=b'{}');response.json.return_value={'ok':True}

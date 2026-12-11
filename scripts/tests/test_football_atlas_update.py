@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -109,7 +109,7 @@ class ScopedPublicationTests(unittest.TestCase):
                 u.verify_live(lambda url: b'old', {'page': lambda body: body == b'current'})
         sleep.assert_not_called()
 
-    def publication(self, *, corrupt=False, wrong_target=False, advanced=False):
+    def publication(self, *, corrupt=False, wrong_target=False, advanced=None):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             state = root / 'state'
@@ -134,7 +134,12 @@ class ScopedPublicationTests(unittest.TestCase):
                           'meta': {'githubCommitSha': sha, 'githubCommitRef': golden}, 'url': 'test.vercel.app'}
             u.write(state / 'deployment-state.json', {'ref': golden, 'sha': sha, 'id': 'dpl_test'})
             calls = []
-            promoted = False
+            promoted = None
+            staged = []
+            def stage(checkout, state, live, run, *, validate):
+                candidate = 'b' * 40 if advanced == 'once' and staged else sha
+                staged.append(candidate)
+                return root, golden, live['meta']['githubCommitSha'], candidate
             def run(args, *positional, **kwargs):
                 nonlocal promoted
                 calls.append(args)
@@ -146,12 +151,19 @@ class ScopedPublicationTests(unittest.TestCase):
                 if args[1] == 'api':
                     route = args[2].split('?')[0]
                     if route == '/v4/aliases/ilmargine.bet':
-                        return u.json.dumps({'deploymentId': 'dpl_test' if promoted else 'dpl_old'})
+                        return u.json.dumps({'deploymentId': promoted or 'dpl_old'})
+                    if route == '/v13/deployments/dpl_old':
+                        return u.json.dumps({**deployment, 'id': 'dpl_old', 'target': 'production'})
                     if route == '/v13/deployments/dpl_test':
                         return u.json.dumps(deployment)
-                    if route == '/v10/projects/project/promote/dpl_test':
+                    if route == '/v13/deployments' and advanced == 'once':
+                        request = u.read(args[args.index('--input') + 1])
+                        self.assertEqual(request['gitSource']['sha'], 'b' * 40)
+                        return u.json.dumps({**deployment, 'id': 'dpl_retry',
+                                             'meta': {**deployment['meta'], 'githubCommitSha': 'b' * 40}})
+                    if route.startswith('/v10/projects/project/promote/'):
                         self.assertIn('POST', args)
-                        promoted = True
+                        promoted = route.rsplit('/', 1)[1]
                         return ''  # Vercel may return an empty successful response.
                 if args[1] == 'curl':
                     self.assertNotIn('--deployment', args)
@@ -165,18 +177,28 @@ class ScopedPublicationTests(unittest.TestCase):
             def fetch(url):
                 route = url.removeprefix('https://ilmargine.bet')
                 return (u.json.dumps(payloads[route]) if route in payloads else 'data-version="board-test"').encode()
-            helper = SimpleNamespace(run=run, fetch=fetch, PROJECT='project', TEAM='team', BRANCH='branch')
+            helper = SimpleNamespace(run=run, fetch=fetch, PROJECT='project', TEAM='team', BRANCH='branch',
+                                     validate_deployment_identity=Mock(), check_static_budget=Mock())
             status = {}
-            with patch.object(u.shutil, 'which', return_value='vercel'):
-                if corrupt or wrong_target or advanced:
+            with patch.object(u.shutil, 'which', return_value='vercel'), \
+                 patch.object(u, 'stage_football', side_effect=stage), \
+                 patch.object(u, 'request_publisher_ops_alert') as alert:
+                config = {'checkout': root, 'stateDirectory': state}
+                path = Path('public/football-atlas/index-test.json')
+                if corrupt or wrong_target or advanced == 'always':
                     with self.assertRaises((ValueError, RuntimeError)):
-                        u.publish({'checkout': root, 'stateDirectory': state, 'releaseBranch': golden, 'releaseSha': sha}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
-                    self.assertFalse(promoted)
+                        u.publish(config, helper, 'football-test', path, status)
+                    self.assertIsNone(promoted)
+                    self.assertEqual(len(staged), 3 if advanced == 'always' else 1)
+                    self.assertEqual(alert.call_count, 1 if advanced == 'always' else 0)
                 else:
-                    u.publish({'checkout': root, 'stateDirectory': state, 'releaseBranch': golden, 'releaseSha': sha}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
-                    self.assertTrue(promoted)
+                    u.publish(config, helper, 'football-test', path, status)
+                    self.assertEqual(promoted, 'dpl_retry' if advanced == 'once' else 'dpl_test')
+                    self.assertEqual(staged, [sha, 'b' * 40] if advanced == 'once' else [sha])
                     self.assertEqual(status['status'], 'published')
-                    self.assertEqual(len([args for args in calls if args[1] == 'curl']), 6)
+                    self.assertEqual(len([args for args in calls if args[1] == 'curl']),
+                                     12 if advanced == 'once' else 6)
+                    alert.assert_not_called()
 
     def test_scoped_token_route_verifies_all_archives_before_promotion(self):
         self.publication()
@@ -188,7 +210,10 @@ class ScopedPublicationTests(unittest.TestCase):
         self.publication(wrong_target=True)
 
     def test_newer_branch_never_gets_replaced(self):
-        self.publication(advanced=True)
+        self.publication(advanced='always')
+
+    def test_advance_before_promotion_restages_and_only_promotes_the_fresh_candidate(self):
+        self.publication(advanced='once')
 
 
 if __name__ == '__main__':

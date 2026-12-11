@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 GOLDEN = 'golden-with-speed-insights'
@@ -14,6 +15,33 @@ GOLDEN_REF = 'refs/heads/' + GOLDEN
 
 class GoldenAdvanced(RuntimeError):
     """The validated tree is stale and must be staged again."""
+
+
+def request_publisher_ops_alert(run, checkout):
+    """Request the hosted check without copying the ops bot credentials to the PC."""
+    try:
+        run(['gh', 'workflow', 'run', 'ops-alert-check.yml', '--repo',
+             'simonreds76-gif/il-margine', '--ref', 'main'], checkout, timeout=30)
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        print('WARNING: Could not request Ops Alert Check. See the saved publication failure.',
+              file=sys.stderr, flush=True)
+
+
+def retry_golden_release(publish_once, status, save, alert_on_failure):
+    """Retry the whole staging and deployment validation after a lost race."""
+    for attempt in range(1, 4):
+        status['publicationAttempt'] = attempt
+        try:
+            return publish_once()
+        except GoldenAdvanced as error:
+            if attempt == 3:
+                status.update(status='failed', errorType='GoldenAdvanced',
+                              error='Golden advanced during release on all 3 attempts.')
+                save()
+                alert_on_failure()
+                raise GoldenAdvanced(status['error']) from error
+            print(f'Golden advanced during release on attempt {attempt}/3. '
+                  'Re-fetching golden and validating a fresh release.', flush=True)
 
 
 def production_commit(deployment):

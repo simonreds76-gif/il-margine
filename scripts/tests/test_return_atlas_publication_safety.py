@@ -4,6 +4,7 @@ from unittest.mock import patch,Mock
 S=Path(__file__).parents[1]
 spec=importlib.util.spec_from_file_location('refresh_safety',S/'refresh-return-atlas.py')
 M=importlib.util.module_from_spec(spec);spec.loader.exec_module(M)
+from atlas_production_release import GoldenAdvanced
 
 class AuthTests(unittest.TestCase):
  def test_token_stays_in_child_environment_and_curl_args_stay_intact(self):
@@ -169,13 +170,13 @@ class DataReleaseIntegration(unittest.TestCase):
 class GoldenPublishRetryTests(unittest.TestCase):
  def test_three_failed_attempts_request_one_ops_alert_and_still_fail(self):
   status, save = {}, Mock()
-  with patch.object(M,'publish_once',side_effect=M.GoldenAdvanced('Golden advanced during release')) as publish, \
+  with patch.object(M,'publish_once',side_effect=GoldenAdvanced('Golden advanced during release')) as publish, \
        patch.object(M,'request_publisher_ops_alert') as alert:
-   with self.assertRaisesRegex(M.GoldenAdvanced,'3 attempts'):
+   with self.assertRaisesRegex(GoldenAdvanced,'3 attempts'):
     M.publish(Path('.'),'version',status,save)
   self.assertEqual(publish.call_count,3)
   self.assertEqual(status['publicationAttempt'],3)
-  alert.assert_called_once_with(Path('.'))
+  alert.assert_called_once_with(M.run, Path('.'))
 
  def test_unrelated_error_fails_without_retries_or_contention_alert(self):
   with patch.object(M,'publish_once',side_effect=RuntimeError('candidate validation failed')) as publish, \
@@ -187,7 +188,7 @@ class GoldenPublishRetryTests(unittest.TestCase):
 
  def test_ops_alert_request_uses_existing_main_workflow(self):
   with patch.object(M,'run') as run:
-   M.request_publisher_ops_alert(Path('.'))
+   M.request_publisher_ops_alert(run, Path('.'))
   run.assert_called_once_with(
       ['gh','workflow','run','ops-alert-check.yml','--repo','simonreds76-gif/il-margine','--ref','main'],
       Path('.'), timeout=30)
