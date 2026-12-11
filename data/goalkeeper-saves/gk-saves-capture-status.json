@@ -8,10 +8,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 4,
+      "events_with_save_markets": 5,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 24
+      "unnamed_or_team_lines": 34
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -20,7 +20,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 4,
+      "events_with_any_market": 5,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -63,36 +63,37 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 15,
+      "attempted": 19,
       "legacy_fallbacks": 0,
-      "matched": 15
+      "matched": 19
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 42,
+      "current_quotes": 56,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 4,
+    "matched": 5,
     "missing": [],
-    "requests": 8,
-    "rows": 301
+    "requests": 9,
+    "rows": 399
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945486": "2026-12-11T11:54:17Z",
-    "72036348": "2026-12-11T11:54:17Z",
-    "72478772": "2026-12-11T11:54:17Z",
-    "72513374": "2026-12-11T11:54:17Z"
+    "71945486": "2026-12-11T13:54:39Z",
+    "72036348": "2026-12-11T13:54:39Z",
+    "72478772": "2026-12-11T13:54:39Z",
+    "72478776": "2026-12-11T13:54:39Z",
+    "72513374": "2026-12-11T13:54:39Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 4,
-  "events_supported": 4,
-  "events_with_lines": 4,
-  "generated_at": "2026-12-11T11:54:17Z",
+  "events_selected": 5,
+  "events_supported": 5,
+  "events_with_lines": 5,
+  "generated_at": "2026-12-11T13:54:39Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -109,8 +110,8 @@
       "with_prices": 0
     },
     "la-liga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 2,
+      "with_prices": 2
     },
     "ligue-1": {
       "selected": 1,
@@ -121,7 +122,7 @@
       "with_prices": 1
     }
   },
-  "market_inventory_rows_added": 288,
+  "market_inventory_rows_added": 353,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -179,7 +180,7 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-11T11:54:20.984423+00:00",
+    "received_at": "2026-12-11T13:54:44.701851+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -189,9 +190,16 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 24,
-  "rows_observed": 24,
+  "rows_added": 34,
+  "rows_observed": 34,
   "selected_events": [
+    {
+      "away": "Deportivo Alaves",
+      "competition": "Spain - LaLiga",
+      "home": "Levante UD",
+      "id": 72478776,
+      "kickoff_at": "2026-12-12T13:00:00Z"
+    },
     {
       "away": "Schalke 04",
       "competition": "Germany - Bundesliga",
@@ -222,5 +230,5 @@
     }
   ],
   "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 4
+  "three_way_events": 5
 }
