@@ -1849,13 +1849,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Dominik Greif",
+        "Abner Vinícius",
+        "Moussa Niakhaté",
+        "Felix Bacher",
+        "Zachary Athekame",
+        "Khalis Merah",
+        "Corentin Tolisso",
+        "Tanner Tessmann",
+        "Keito Nakamura",
+        "Kaïl Boudache",
+        "Ernest Nuamah"
+      ],
+      "away_players": [
+        "Jeffrey De Lange",
+        "Ulisses Garcia",
+        "Nayef Aguerd",
+        "CJ Egan-Riley",
+        "Timothy Weah",
+        "Amine Harit",
+        "Tochukwu Nnadi",
+        "Igor Paixão",
+        "Himad Abdelli",
+        "Keyliane Abdallah",
+        "Amine Gouiri"
+      ],
+      "home_starters": [
+        {
+          "name": "Dominik Greif",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Abner Vinícius",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e20a79f6eec6cb589885c22e"
+        },
+        {
+          "name": "Moussa Niakhaté",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c5805e377d16a5f93510b0e7"
+        },
+        {
+          "name": "Felix Bacher",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d84029063206b9c32bb69685"
+        },
+        {
+          "name": "Zachary Athekame",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b67146fd297362e3a3f1baef"
+        },
+        {
+          "name": "Khalis Merah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c93c43d4cd416192053fd4c3"
+        },
+        {
+          "name": "Corentin Tolisso",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a157a16da792c22fc29c882"
+        },
+        {
+          "name": "Tanner Tessmann",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2206c4038788edc4fe590b25"
+        },
+        {
+          "name": "Keito Nakamura",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e327ead2f8e9a8775c356f71"
+        },
+        {
+          "name": "Kaïl Boudache",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "16c77eabb1eedaa38e18d9b5"
+        },
+        {
+          "name": "Ernest Nuamah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "83c0cd121d736068bf2b3e45"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Jeffrey De Lange",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ulisses Garcia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a1121d879c14b2cf22d52cd8"
+        },
+        {
+          "name": "Nayef Aguerd",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9470004308c9625e2f2d1d2b"
+        },
+        {
+          "name": "CJ Egan-Riley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b807319067e2b7ef3de961b8"
+        },
+        {
+          "name": "Timothy Weah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ab414b6293644143d2406dde"
+        },
+        {
+          "name": "Amine Harit",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "59fc4f4677b6aafd519f0862"
+        },
+        {
+          "name": "Tochukwu Nnadi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1edb6c522f1718b5747db7c8"
+        },
+        {
+          "name": "Igor Paixão",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d595c636e9b7810d62f0cdce"
+        },
+        {
+          "name": "Himad Abdelli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "604ce43d3aa72852fcaf0590"
+        },
+        {
+          "name": "Keyliane Abdallah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "81c08cfd38c5305ec68c9e1f"
+        },
+        {
+          "name": "Amine Gouiri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "70aac3c9fca4279a878c46d9"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-75cbe9cc04ae1f9d00744bfc",
@@ -1863,8 +2107,10 @@
       "kickoff_utc": "2026-12-13T19:45:00+00:00",
       "home_team": "Olympique Lyonnais",
       "away_team": "Olympique de Marseille",
-      "observed_at": "2026-12-10T00:54:10.553312+00:00",
-      "changed_at": "2026-12-10T00:54:10.553312+00:00"
+      "observed_at": "2026-12-11T20:26:16.557338+00:00",
+      "changed_at": "2026-12-11T20:26:16.557338+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
