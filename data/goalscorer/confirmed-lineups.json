@@ -1057,13 +1057,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Josep Martínez",
+        "Manuel Akanji",
+        "Benjamin Pavard",
+        "John Stones",
+        "Djed Spence",
+        "Luís Henrique",
+        "Andy Diouf",
+        "Nicolò Barella",
+        "Petar Sučić",
+        "Francesco Pio Esposito",
+        "Lautaro Martínez"
+      ],
+      "away_players": [
+        "Lucas Perri",
+        "Saúl Coco",
+        "Pietro Comuzzo",
+        "Ardian Ismajli",
+        "Nathan Patterson",
+        "Zakaria Aboukhlal",
+        "Nikola Vlašić",
+        "Rolando Mandragora",
+        "Daniel Bragança",
+        "Giovanni Simeone",
+        "Che Adams"
+      ],
+      "home_starters": [
+        {
+          "name": "Josep Martínez",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Manuel Akanji",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b0fd40a03fd860a5279e0bf9"
+        },
+        {
+          "name": "Benjamin Pavard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "73f2af791fdb09c7347f92d9"
+        },
+        {
+          "name": "John Stones",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2450e78bbce4aa19f65b79e9"
+        },
+        {
+          "name": "Djed Spence",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "19cb1f93d67f66072a55f977"
+        },
+        {
+          "name": "Luís Henrique",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8b46d148a4e2229c02ec83c9"
+        },
+        {
+          "name": "Andy Diouf",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b743d5ffcbaf6f3a69a93973"
+        },
+        {
+          "name": "Nicolò Barella",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b5c0c4f3e810f44828ab26ff"
+        },
+        {
+          "name": "Petar Sučić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3a47f66d159270aa9615a369"
+        },
+        {
+          "name": "Francesco Pio Esposito",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b253441a85331ed83db1ad70"
+        },
+        {
+          "name": "Lautaro Martínez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "339c2bd0306cd1323de80bc1"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Lucas Perri",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Saúl Coco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ca47415722c2be2232f6218a"
+        },
+        {
+          "name": "Pietro Comuzzo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b7b72296a09085976380bce1"
+        },
+        {
+          "name": "Ardian Ismajli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "47ebfc8917386df6cc48f32f"
+        },
+        {
+          "name": "Nathan Patterson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac905b751f5f8190096423a5"
+        },
+        {
+          "name": "Zakaria Aboukhlal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "413923a7cbdd369631e5e049"
+        },
+        {
+          "name": "Nikola Vlašić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b98aa4fa547affc59e6d7185"
+        },
+        {
+          "name": "Rolando Mandragora",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c8eb0f8c7587a05853c71b0a"
+        },
+        {
+          "name": "Daniel Bragança",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5b6af528d59be6e400f3742e"
+        },
+        {
+          "name": "Giovanni Simeone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "96b08b9b13102a5af50189ca"
+        },
+        {
+          "name": "Che Adams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "046cdd7f61595a024a5e783c"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-44f4965d0e20a83b0c36d9d2",
@@ -1071,8 +1315,10 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00",
       "home_team": "Inter",
       "away_team": "Torino",
-      "observed_at": "2026-12-10T00:53:37.386694+00:00",
-      "changed_at": "2026-12-10T00:53:37.386694+00:00"
+      "observed_at": "2026-12-11T14:24:40.188201+00:00",
+      "changed_at": "2026-12-11T14:24:40.188201+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
