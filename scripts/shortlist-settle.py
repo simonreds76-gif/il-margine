@@ -31,13 +31,13 @@ from settlement_audit import (
     load_settlement_overrides,
     write_audit,
 )
+from settlement_club_matches import load_settlement_clubs, resolve_pending_fixture
 from settlement_utils import (
     build_fixture_key,
     load_manual_settlement_results,
     load_results_snapshot,
     normalize_team_name,
     parse_isoish_date,
-    resolve_fixture_result,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -445,6 +445,9 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
         )
     ]
 
+    club_matches = load_settlement_clubs(_snapshot_payload)
+    previously_settled = {_canonical_bet_identity(row) for row in existing_source_rows
+                          if (row.get("settled") or "").strip() == "yes"}
     rows: List[dict] = []
     settled_this_run = 0
     for bet in source_rows:
@@ -482,7 +485,10 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
         settled["match_date"] = match_date.isoformat()
         settled["policy_version"] = _policy_version(bet)
 
-        result = resolve_fixture_result(actual, match_date, parts[0], parts[1])
+        league = (bet.get("league") or "").strip().lower()
+        known_result = (bet.get("settled") or "").strip() == "yes" or _canonical_bet_identity(bet) in previously_settled
+        result = resolve_pending_fixture(actual, match_date, parts[0], parts[1], league=league,
+                                         club_matches=None if known_result else club_matches)
 
         line_val = float(bet.get("line", 0))
         side = bet.get("side", "")
@@ -557,6 +563,9 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
             settled["pnl_staked"] = ""
 
         rows.append(settled)
+
+    if club_matches:
+        club_matches.report()
 
     # First dedupe exact duplicated rows that can appear when we merge current
     # shortlist files with the cached settled CSV.

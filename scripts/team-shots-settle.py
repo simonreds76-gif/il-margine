@@ -24,6 +24,7 @@ from settlement_audit import (
     load_settlement_overrides,
     write_audit,
 )
+from settlement_club_matches import load_settlement_clubs, team_side
 from settlement_utils import (
     load_manual_settlement_results,
     load_results_snapshot,
@@ -185,6 +186,8 @@ def settle_signals(
     signals: List[dict],
     results_lookup: Dict[str, dict],
     odds_index: Optional[Dict[str, List[dict]]] = None,
+    *,
+    club_matches=None,
 ) -> Tuple[int, int]:
     """Update pending signals in-place. Returns (settled_count, still_pending)."""
     settled = 0
@@ -204,20 +207,19 @@ def settle_signals(
             continue
 
         sig_date_str = resolve_match_date(sig, odds_index)
-        home_norm = _norm_team(sig.get("home_team", ""))
-        away_norm = _norm_team(sig.get("away_team", ""))
+        home = sig.get("home_team", "")
+        away = sig.get("away_team", "")
+        league = (sig.get("league") or "").strip().lower()
 
         try:
             sig_date_obj = date.fromisoformat(sig_date_str)
         except ValueError:
             still_pending += 1
             continue
-        match_data = resolve_fixture_result(
-            results_lookup,
-            sig_date_obj,
-            sig.get("home_team", ""),
-            sig.get("away_team", ""),
-        )
+        prior_fixture = resolve_fixture_result(results_lookup, sig_date_obj, home, away)
+        match_data = prior_fixture
+        if match_data is None and club_matches:
+            match_data = club_matches.fixture(league, sig_date_obj, home, away)
         if match_data is None:
             still_pending += 1
             continue
@@ -226,13 +228,14 @@ def settle_signals(
             still_pending += 1
             continue
 
-        team_norm = _norm_team(sig.get("team", ""))
-        if team_norm == home_norm:
-            actual_shots = match_data["home_shots"]
-        elif team_norm == away_norm:
-            actual_shots = match_data["away_shots"]
-        else:
-            actual_shots = match_data["home_shots"]
+        venue = team_side(sig.get("team", ""), home, away, league=league, club_matches=club_matches,
+                          normalize=_norm_team)
+        if venue is None:
+            if prior_fixture is None:
+                still_pending += 1
+                continue
+            venue = "home"  # Existing fallback for legacy-matched fixtures.
+        actual_shots = match_data[venue + "_shots"]
 
         line = _pf(sig.get("line"))
         side = (sig.get("side") or "").strip().lower()
@@ -338,7 +341,10 @@ def main() -> None:
         all_results = {**all_results, **manual_results}
         print(f"  Loaded {len(manual_results)} manual settlement override result(s)")
 
-    settled, still_pending = settle_signals(signals, all_results, odds_index)
+    club_matches = load_settlement_clubs(_snapshot_payload)
+    settled, still_pending = settle_signals(signals, all_results, odds_index, club_matches=club_matches)
+    if club_matches:
+        club_matches.report()
     print(f"\n  Settled: {settled}, still pending: {still_pending}")
 
     fieldnames = signal_fields_for_rows(signals)
