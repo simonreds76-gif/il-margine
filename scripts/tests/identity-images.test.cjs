@@ -96,7 +96,7 @@ test("valid PNG becomes a square WebP, without upstream metadata or a redirect",
     );
   }
 });
-test("fixture artwork requires a unique confirmed player across every supplied side", () => {
+test("fixture artwork permits unique unconfirmed name evidence only across two known sides", () => {
   const { IdentityMap } = require("../../src/lib/identity-map.ts");
   const { createRequire } = require("node:module"),
     filename = path.resolve(
@@ -118,8 +118,8 @@ test("fixture artwork requires a unique confirmed player across every supplied s
   const club = (id) => ({ status: "confirmed", name: id, image: missing });
   const person = (club, status = "confirmed") => ({
     name: "Áda",
-    status,
-    clubs: [{ club, from: "2026-01-01", to: null, status: "confirmed" }],
+    status: "confirmed",
+    clubs: [{ club, from: "2026-01-01", to: null, status }],
     image: saved,
   });
   const pack = {
@@ -138,19 +138,15 @@ test("fixture artwork requires a unique confirmed player across every supplied s
   const choose = (other = {}) =>
     footballArtwork({ ...opts, ...other }, new IdentityMap(pack));
   assert.equal(choose(), "/api/img/player/" + key + "/96?v=" + ver);
-  assert.equal(
-    choose({ date: "2025-01-01" }),
-    "/images/placeholder-player.svg",
-  );
-  assert.equal(
-    choose({ clubs: ["North", "Unknown"] }),
-    "/images/placeholder-player.svg",
-  );
+  assert.equal(choose({ date: "2025-01-01" }), undefined);
+  assert.equal(choose({ clubs: ["North", "Unknown"] }), undefined);
+  assert.equal(choose({ clubs: ["North"], name: "Missing Player" }), undefined);
   pack.players["IMP-000002"] = person("IMC-00002");
   pack.players["IMP-000003"] = person("IMC-00002");
-  assert.equal(choose(), "/images/placeholder-player.svg");
+  assert.equal(choose(), undefined);
   pack.players = { [key]: person("IMC-00001", "probable") };
-  assert.equal(choose(), "/images/placeholder-player.svg");
+  assert.equal(choose(), "/api/img/player/" + key + "/96?v=" + ver);
+  assert.equal(choose({ clubs: ["North"] }), undefined);
 });
 test("choose versioned saved or on-demand route, blocked or unknown always neutral", () => {
   assert.deepEqual(imageFor(query, saved), {

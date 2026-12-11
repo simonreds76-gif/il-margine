@@ -8,6 +8,8 @@ import { researchClub, researchSnapshot, researchMetricCatalog, researchClubMetr
 import { publishedClub } from "@/lib/published-football-research";
 import { researchCupClub } from "@/lib/football-research-cups";
 import { footballArtwork } from "@/lib/football-identity-artwork";
+import { localFootballPortrait } from "@/lib/local-football-portrait";
+import { resolveTeamLogoPath } from "@/lib/team-logos";
 import ClubForm from "./ClubForm";
 import styles from "./club.module.css";
 
@@ -32,7 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ClubPage({ params }: Props) {
   const {club, asOf} = await publishedClub((await params).club);
   if (!club) notFound();
-  const crest = footballArtwork({kind:"club", name:club.name, league:club.league, size:128});
+  const mappedCrest = footballArtwork({kind:"club", name:club.name, league:club.league, size:128});
+  const crest = mappedCrest === undefined ? resolveTeamLogoPath(club.name, "all") : mappedCrest;
   const season = researchSnapshot.season.replace(/\/(\d{2})(\d{2})$/, "/$2");
   const updated = new Intl.DateTimeFormat("en-GB", {
     day: "numeric", month: "short", year: "numeric", timeZone: "Europe/London",
@@ -47,7 +50,7 @@ export default async function ClubPage({ params }: Props) {
       slug: member.slug, name, position: domestic?.position || member.position,
       matches: (domestic?.matches ?? []).map(m => ({...m, competition: club.league})),
       cupMatches: cup?.players[member.slug] ?? [], domestic: Boolean(domestic),
-      image: footballArtwork({kind:"player", name, clubs:[club.name], league:club.league, date:asOf, size:96}) ?? null,
+      image: footballArtwork({kind:"player", name, clubs:[club.name], league:club.league, date:asOf, size:96}) ?? localFootballPortrait(name, [club.name])?.src ?? null,
     };
   }).sort((a,b) => a.name.localeCompare(b.name,"en-GB"));
 
