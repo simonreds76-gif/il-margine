@@ -77,3 +77,62 @@ class PublicExportTest(unittest.TestCase):
             (src/"players.json").write_text(json.dumps({pid:player}),encoding="utf-8")
             with self.assertRaises(ValueError):export_map(root,out)
             self.assertEqual(first,out.read_bytes())
+
+    def test_priced_export_filters_entities_and_references_without_changing_private_snapshot(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            identity = root / "identity"
+            identity.mkdir()
+            (root / "registry").mkdir()
+            leagues = {
+                f"IML-{i:04d}": dict(id=f"IML-{i:04d}", ids={"feed": i}, country=country, name=name, status="confirmed")
+                for i, (country, name) in enumerate([
+                    ("England", "Premier League"), ("Italy", "Serie A"), ("Spain", "LaLiga"),
+                    ("Germany", "Bundesliga"), ("France", "Ligue 1"), ("England", "FA Cup"),
+                ], 1)
+            }
+            home, cup, national = ("IMC-00001", "IMC-00002", "IMC-00003")
+            clubs = {
+                home: dict(id=home, name="North", ids={"feed": 9}, current_league="IML-0006", status="confirmed",
+                           spellings=[dict(text="North Town", source="fixture-club-name", status="confirmed",
+                                           rule="verified-club-spelling")]),
+                cup: dict(id=cup, name="South", ids={"feed": 10}, current_league="IML-0006", status="confirmed"),
+                national: dict(id=national, name="England", ids={"feed": 11}, national=True, status="confirmed"),
+            }
+            def spell(club, start, end=None):
+                return {"club": club, "from": start, "to": end, "status": "confirmed"}
+            selected, outside = "IMP-000001", "IMP-000002"
+            players = {
+                selected: dict(id=selected, name="A Player", status="confirmed",
+                               clubs=[spell(cup, "2026-01-01", "2026-06-30"), spell(home, "2026-07-01")],
+                               spellings=[dict(club=cup, source="paddy-power", text="Private alias", status="probable")]),
+                outside: dict(id=outside, name="Other Player", status="confirmed", clubs=[spell(cup, "2026-01-01")]),
+            }
+            for name, rows in (("leagues", leagues), ("clubs", clubs), ("players", players)):
+                (identity / (name + ".json")).write_text(json.dumps(rows))
+            (root / "registry/state.json").write_text(json.dumps({"teams": {
+                "1": {"clubs": [{"id": 9}]}, "6": {"clubs": [{"id": 9}, {"id": 10}]},
+            }}))
+            (identity / "review-report.json").write_text('{"as_of":"2026-12-11"}')
+            (identity / "takedowns.json").write_text(json.dumps({selected: "abcdef123456", outside: "fedcba654321"}))
+            out = root / "map.json.gz"
+            export_map(root, out, priced_leagues_only=True)
+            doc = json.loads(gzip.decompress(out.read_bytes()))
+            self.assertEqual(set(doc["leagues"]), set(leagues) - {"IML-0006"})
+            self.assertEqual(set(doc["clubs"]), {home})
+            self.assertEqual(doc["clubs"][home]["leagues_seen"], ["IML-0001"])
+            self.assertIsNone(doc["clubs"][home]["current_league"])
+            self.assertEqual(set(doc["players"]), {selected})
+            self.assertEqual(doc["players"][selected]["clubs"], [spell(home, "2026-07-01")])
+            self.assertEqual(doc["players"][selected]["spellings"], [])
+            self.assertEqual(doc["players"][selected]["image"], {"blocked": True, "saved": False, "version": "abcdef123456"})
+            export_map(root, out, clubs_only=True)
+            private = json.loads(gzip.decompress(out.read_bytes()))
+            self.assertEqual(set(private["clubs"]), set(clubs))
+            self.assertEqual(set(private["leagues"]), set(leagues))
+
+    def test_live_publication_explicitly_requires_priced_leagues(self):
+        workflow = Path(__file__).resolve().parent.parent / ".github/workflows/football-identity-map.yml"
+        line, = [line for line in workflow.read_text().splitlines()
+                 if "football_public_export.py --archive snapshot --output" in line]
+        self.assertIn("--priced-leagues-only", line)
