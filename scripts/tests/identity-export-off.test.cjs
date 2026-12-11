@@ -36,6 +36,10 @@ test("the production tracing configuration includes the identity pack only for i
   const filename = path.join(root, "next.config.ts");
   const src = fs
     .readFileSync(filename, "utf8")
+    .replace(
+      '"./scripts/identity-trace-config.mjs"',
+      JSON.stringify(pathToFileURL(path.join(root, "scripts", "identity-trace-config.mjs")).href),
+    )
     .replaceAll(
       "import.meta.url",
       JSON.stringify(pathToFileURL(filename).href),

@@ -13,8 +13,9 @@ test("only reader functions retain the map, including the homepage and excluding
   fs.mkdirSync(emitted, { recursive: true });
   fs.mkdirSync(path.join(project, "data/identity"), { recursive: true });
   fs.writeFileSync(path.join(project, pack), "rehearsal");
+  // Vercel's required-server-files manifest omits Next's trace include rules.
   fs.writeFileSync(path.join(project, ".next/required-server-files.json"), JSON.stringify({
-    config: { outputFileTracingIncludes: { "/": ["./" + pack], "/tips/*": ["./" + pack] } },
+    config: { distDir: ".next" },
   }));
   const routes = ["page", "tips/[slug]/page", "tips/[slug]/opengraph-image/route", "football-atlas/fixtures/page"];
   for (const route of routes) {

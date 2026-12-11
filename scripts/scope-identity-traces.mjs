@@ -1,14 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const pack = "./data/identity/map.json.gz";
-const packPath = path.resolve(pack);
+import { identityPack, identityTraceIncludes } from "./identity-trace-config.mjs";
+
+const packPath = path.resolve(identityPack);
 const present = fs.existsSync(packPath);
-const { config } = JSON.parse(fs.readFileSync(".next/required-server-files.json", "utf8"));
-const readers = Object.entries(config.outputFileTracingIncludes)
-  .filter(([, files]) => files.includes(pack))
-  .map(([route]) => route);
-if (!readers.length) throw new Error("No routes configured to read the identity map");
+const readers = Object.keys(identityTraceIncludes);
 
 const app = path.resolve(".next/server/app");
 let retained = 0;
