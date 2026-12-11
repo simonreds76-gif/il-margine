@@ -8,9 +8,9 @@
         "Bernd Leno",
         "Antonee Robinson",
         "Sander Berge",
-        "Shea Charles",
-        "Kenny Tete",
         "David Affengruber",
+        "Kenny Tete",
+        "Shea Charles",
         "Alex Iwobi",
         "César Palacios",
         "Josh King",
@@ -61,14 +61,14 @@
           "lineup_player_key": "1b52b3120dc3ace195095841"
         },
         {
-          "name": "Shea Charles",
+          "name": "David Affengruber",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9ebba0234ac39892e66f687f"
+          "lineup_player_key": "c476203d1015f5d8e1023cb0"
         },
         {
           "name": "Kenny Tete",
@@ -81,14 +81,14 @@
           "lineup_player_key": "031facf83aeb782c6f13aa43"
         },
         {
-          "name": "David Affengruber",
+          "name": "Shea Charles",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c476203d1015f5d8e1023cb0"
+          "lineup_player_key": "9ebba0234ac39892e66f687f"
         },
         {
           "name": "Alex Iwobi",
@@ -259,7 +259,7 @@
       "kickoff_utc": "2026-12-12T15:00:00+00:00",
       "home_team": "Fulham",
       "away_team": "Brentford",
-      "observed_at": "2026-12-10T15:26:08.329353+00:00",
+      "observed_at": "2026-12-11T07:09:38.578346+00:00",
       "changed_at": "2026-12-10T15:26:08.329353+00:00",
       "home_formation": "",
       "away_formation": ""
@@ -285,12 +285,12 @@
         "Lukáš Horníček",
         "Lewis Hall",
         "Dan Burn",
-        "Fabian Schär",
         "Malick Thiaw",
-        "Joe Willock",
+        "Jacob Murphy",
         "Nico González",
-        "Harvey Barnes",
         "Lewis Miley",
+        "Harvey Barnes",
+        "Joe Willock",
         "Anthony Elanga",
         "William Osula"
       ],
@@ -436,16 +436,6 @@
           "lineup_player_key": "71a65d6ce35efafb74bc324e"
         },
         {
-          "name": "Fabian Schär",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fc5559b2bb0ced5c17ac692f"
-        },
-        {
           "name": "Malick Thiaw",
           "line_index": -1,
           "line_size": 0,
@@ -456,14 +446,14 @@
           "lineup_player_key": "d4b21cf221ef207f96e911be"
         },
         {
-          "name": "Joe Willock",
+          "name": "Jacob Murphy",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "29c91834e19ed9d85c82d631"
+          "lineup_player_key": "ddd2102c36eac1b0e50b8974"
         },
         {
           "name": "Nico González",
@@ -476,6 +466,16 @@
           "lineup_player_key": "bad35ac8ccdebdd5c6a1720d"
         },
         {
+          "name": "Lewis Miley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "86024e88baf9bb5e2657b52b"
+        },
+        {
           "name": "Harvey Barnes",
           "line_index": -1,
           "line_size": 0,
@@ -486,14 +486,14 @@
           "lineup_player_key": "726e3344386247840c947445"
         },
         {
-          "name": "Lewis Miley",
+          "name": "Joe Willock",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "86024e88baf9bb5e2657b52b"
+          "lineup_player_key": "29c91834e19ed9d85c82d631"
         },
         {
           "name": "Anthony Elanga",
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-12T15:00:00+00:00",
       "home_team": "Ipswich Town",
       "away_team": "Newcastle United",
-      "observed_at": "2026-12-10T15:26:08.329353+00:00",
-      "changed_at": "2026-12-10T15:26:08.329353+00:00",
+      "observed_at": "2026-12-11T07:09:38.578346+00:00",
+      "changed_at": "2026-12-11T07:09:38.578346+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -534,16 +534,16 @@
       "away_status": "Expected XI",
       "home_players": [
         "Alisson",
+        "Miloš Kerkez",
         "Jérémy Jacquet",
         "Virgil van Dijk",
         "Ronald Araújo",
-        "Miloš Kerkez",
-        "Florian Wirtz",
         "Dominik Szoboszlai",
-        "Alexander Isak",
         "Trey Nyoni",
         "Rio Ngumoha",
-        "Lewis Koumas"
+        "Florian Wirtz",
+        "Víctor Muñoz",
+        "Alexander Isak"
       ],
       "away_players": [
         "James Trafford",
@@ -553,10 +553,10 @@
         "James Justin",
         "Jayden Bogle",
         "Ethan Ampadu",
-        "Sean Longstaff",
+        "Ao Tanaka",
         "Noah Okafor",
         "Dominic Calvert-Lewin",
-        "Ao Tanaka"
+        "Harry Wilson"
       ],
       "home_starters": [
         {
@@ -567,6 +567,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Miloš Kerkez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c4d5365b40f8343aeccc992e"
         },
         {
           "name": "Jérémy Jacquet",
@@ -599,26 +609,6 @@
           "lineup_player_key": "76b1534891f48894e1428e90"
         },
         {
-          "name": "Miloš Kerkez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c4d5365b40f8343aeccc992e"
-        },
-        {
-          "name": "Florian Wirtz",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e55ae0689329f78778e44105"
-        },
-        {
           "name": "Dominik Szoboszlai",
           "line_index": -1,
           "line_size": 0,
@@ -627,16 +617,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "20992ab6e0ceaa3c0ce31c39"
-        },
-        {
-          "name": "Alexander Isak",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e2dcdf668e55f5cd15c880e9"
         },
         {
           "name": "Trey Nyoni",
@@ -659,14 +639,34 @@
           "lineup_player_key": "4e8eb21017f8846cbff1f15e"
         },
         {
-          "name": "Lewis Koumas",
+          "name": "Florian Wirtz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e55ae0689329f78778e44105"
+        },
+        {
+          "name": "Víctor Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "837b1bda9fd878551cc5953b"
+        },
+        {
+          "name": "Alexander Isak",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f27b7ea6deb02ddae412d25f"
+          "lineup_player_key": "e2dcdf668e55f5cd15c880e9"
         }
       ],
       "away_starters": [
@@ -740,14 +740,14 @@
           "lineup_player_key": "1518958189b3a4c1c6ae4e85"
         },
         {
-          "name": "Sean Longstaff",
+          "name": "Ao Tanaka",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1c23264382203cc42b450c0c"
+          "lineup_player_key": "c874397a600f0c2461a51b82"
         },
         {
           "name": "Noah Okafor",
@@ -770,14 +770,14 @@
           "lineup_player_key": "e8e6d7b335844fe80a37ecbc"
         },
         {
-          "name": "Ao Tanaka",
+          "name": "Harry Wilson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c874397a600f0c2461a51b82"
+          "lineup_player_key": "310b1ef05428bd5613490cc5"
         }
       ],
       "home_subs": [],
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-12T15:00:00+00:00",
       "home_team": "Liverpool",
       "away_team": "Leeds United",
-      "observed_at": "2026-12-10T15:26:08.329353+00:00",
-      "changed_at": "2026-12-10T15:26:08.329353+00:00",
+      "observed_at": "2026-12-11T07:09:38.578346+00:00",
+      "changed_at": "2026-12-11T07:09:38.578346+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -798,16 +798,16 @@
       "away_status": "Expected XI",
       "home_players": [
         "Gianluigi Donnarumma",
-        "Marc Guéhi",
-        "Matheus Nunes",
-        "Abdukodir Khusanov",
         "Joško Gvardiol",
+        "Abdukodir Khusanov",
+        "Rúben Dias",
+        "Marc Guéhi",
         "Elliot Anderson",
         "Enzo Fernández",
-        "Erling Haaland",
+        "Jérémy Doku",
+        "Rayan Cherki",
         "Iliman Ndiaye",
-        "Ryan McAidoo",
-        "Jérémy Doku"
+        "Erling Haaland"
       ],
       "away_players": [
         "Emiliano Martínez",
@@ -816,11 +816,11 @@
         "Wesley Fofana",
         "Josh Acheampong",
         "Moisés Caicedo",
-        "Roméo Lavia",
+        "Jordan Henderson",
         "Cole Palmer",
         "Morgan Rogers",
         "Pedro Neto",
-        "Jordan Henderson"
+        "Danny Welbeck"
       ],
       "home_starters": [
         {
@@ -833,24 +833,14 @@
           "position_id": ""
         },
         {
-          "name": "Marc Guéhi",
+          "name": "Joško Gvardiol",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6cfdeb3479aa562f506f371f"
-        },
-        {
-          "name": "Matheus Nunes",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "74e72fc92c0773d26d678694"
+          "lineup_player_key": "7e2c0a553917e5f6755986b7"
         },
         {
           "name": "Abdukodir Khusanov",
@@ -863,14 +853,24 @@
           "lineup_player_key": "5f094bef58853edca1329503"
         },
         {
-          "name": "Joško Gvardiol",
+          "name": "Rúben Dias",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7e2c0a553917e5f6755986b7"
+          "lineup_player_key": "ac5b0684fef055b9401d0354"
+        },
+        {
+          "name": "Marc Guéhi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6cfdeb3479aa562f506f371f"
         },
         {
           "name": "Elliot Anderson",
@@ -893,14 +893,24 @@
           "lineup_player_key": "30cd576cf74f8c9b88ffd67b"
         },
         {
-          "name": "Erling Haaland",
+          "name": "Jérémy Doku",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "901db608d9298f567297f029"
+          "lineup_player_key": "cb851d6300c89f4867977601"
+        },
+        {
+          "name": "Rayan Cherki",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fcb9a56e4372380814d98a36"
         },
         {
           "name": "Iliman Ndiaye",
@@ -913,24 +923,14 @@
           "lineup_player_key": "545a27e169112feefd2156ce"
         },
         {
-          "name": "Ryan McAidoo",
+          "name": "Erling Haaland",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3ebd11dc22b68f840da59652"
-        },
-        {
-          "name": "Jérémy Doku",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "cb851d6300c89f4867977601"
+          "lineup_player_key": "901db608d9298f567297f029"
         }
       ],
       "away_starters": [
@@ -994,14 +994,14 @@
           "lineup_player_key": "34cd21972db4bc5eba7eb0c7"
         },
         {
-          "name": "Roméo Lavia",
+          "name": "Jordan Henderson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ae3f916b45c806031c66db3c"
+          "lineup_player_key": "985b9b4e6bfd5b22b4546a81"
         },
         {
           "name": "Cole Palmer",
@@ -1034,14 +1034,14 @@
           "lineup_player_key": "fa34cdcdcf7fae8bc0e736db"
         },
         {
-          "name": "Jordan Henderson",
+          "name": "Danny Welbeck",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "985b9b4e6bfd5b22b4546a81"
+          "lineup_player_key": "862340ade9d3fc5e9aa4ee6c"
         }
       ],
       "home_subs": [],
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-12T17:30:00+00:00",
       "home_team": "Manchester City",
       "away_team": "Chelsea",
-      "observed_at": "2026-12-10T17:32:50.859662+00:00",
-      "changed_at": "2026-12-10T17:32:50.859662+00:00",
+      "observed_at": "2026-12-11T07:09:38.578346+00:00",
+      "changed_at": "2026-12-11T07:09:38.578346+00:00",
       "home_formation": "",
       "away_formation": ""
     },

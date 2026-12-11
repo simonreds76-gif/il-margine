@@ -288,9 +288,9 @@
         "Nicolás Valentini",
         "Abde Rebbach",
         "Ángel Pérez",
-        "Denis Suárez",
         "Antonio Blanco",
         "Pablo Ibáñez",
+        "Denis Suárez",
         "Toni Martínez",
         "Mariano Díaz"
       ],
@@ -466,16 +466,6 @@
           "lineup_player_key": "26eee661f184118e31bf270e"
         },
         {
-          "name": "Denis Suárez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5ede4dc2c43ad2283efaaa0d"
-        },
-        {
           "name": "Antonio Blanco",
           "line_index": -1,
           "line_size": 0,
@@ -494,6 +484,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "56f108410cda135cdd2eb059"
+        },
+        {
+          "name": "Denis Suárez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5ede4dc2c43ad2283efaaa0d"
         },
         {
           "name": "Toni Martínez",
@@ -523,7 +523,7 @@
       "kickoff_utc": "2026-12-12T13:00:00+00:00",
       "home_team": "Levante UD",
       "away_team": "Deportivo Alavés",
-      "observed_at": "2026-12-10T13:25:30.472293+00:00",
+      "observed_at": "2026-12-11T07:09:44.088067+00:00",
       "changed_at": "2026-12-10T13:25:30.472293+00:00",
       "home_formation": "",
       "away_formation": ""
@@ -547,16 +547,16 @@
       ],
       "away_players": [
         "Joan García",
+        "Alejandro Balde",
         "Pau Cubarsí",
         "Gerard Martín",
-        "Eric García",
         "Jules Koundé",
-        "Fermín López",
-        "Raphinha",
         "Rodri",
         "Anthony Gordon",
-        "Karim Adeyemi",
-        "Gabriel Jesus"
+        "Marc Bernal",
+        "Raphinha",
+        "Fermín López",
+        "Karim Adeyemi"
       ],
       "home_starters": [
         {
@@ -680,6 +680,16 @@
           "position_id": ""
         },
         {
+          "name": "Alejandro Balde",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c30e3e81ae8443b81d3c083c"
+        },
+        {
           "name": "Pau Cubarsí",
           "line_index": -1,
           "line_size": 0,
@@ -700,16 +710,6 @@
           "lineup_player_key": "5a2b327ee19c975f2e35ec27"
         },
         {
-          "name": "Eric García",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "88eb961beddfc131295f7c37"
-        },
-        {
           "name": "Jules Koundé",
           "line_index": -1,
           "line_size": 0,
@@ -718,26 +718,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "50e23a5388b0041f405b0ca8"
-        },
-        {
-          "name": "Fermín López",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9f3027bea81892d389723b7c"
-        },
-        {
-          "name": "Raphinha",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "69f4d47ca1e45e555c921b90"
         },
         {
           "name": "Rodri",
@@ -760,6 +740,36 @@
           "lineup_player_key": "2671e3e47842a85a9b5b99d8"
         },
         {
+          "name": "Marc Bernal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f22975121b6724d38cadc55e"
+        },
+        {
+          "name": "Raphinha",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f4d47ca1e45e555c921b90"
+        },
+        {
+          "name": "Fermín López",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9f3027bea81892d389723b7c"
+        },
+        {
           "name": "Karim Adeyemi",
           "line_index": -1,
           "line_size": 0,
@@ -768,16 +778,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "a76faaa776c4c4431508a0cd"
-        },
-        {
-          "name": "Gabriel Jesus",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "be5cbeb845bcd1a83faf88ef"
         }
       ],
       "home_subs": [],
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-12T17:30:00+00:00",
       "home_team": "Málaga",
       "away_team": "Barcelona",
-      "observed_at": "2026-12-10T17:33:05.997154+00:00",
-      "changed_at": "2026-12-10T17:33:05.997154+00:00",
+      "observed_at": "2026-12-11T07:09:44.088067+00:00",
+      "changed_at": "2026-12-11T07:09:44.088067+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -801,20 +801,20 @@
         "Fran García",
         "Diego Llorente",
         "Marc Bartra",
-        "Valentín Gómez",
+        "Angel Ortiz",
+        "Marc Roca",
+        "Nelson Deossa",
         "Abdessamad Ezzalzouli",
         "Isco",
-        "Troy Parrott",
         "Antony",
-        "Cucho Hernández",
-        "Íker Losada"
+        "Troy Parrott"
       ],
       "away_players": [
         "Julen Agirrezabala",
         "Jorge Salinas",
         "Jeanuël Belocian",
         "Manu Hernando",
-        "Alvaro Mantilla",
+        "Pedro Felipe",
         "Sergio Canales",
         "Iván Martín",
         "Iñigo Vicente",
@@ -863,14 +863,34 @@
           "lineup_player_key": "429a2e52c5171006ba91f4ce"
         },
         {
-          "name": "Valentín Gómez",
+          "name": "Angel Ortiz",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "592464f7774f8210c49216a1"
+          "lineup_player_key": "6bd99e9501410ff0dabd8188"
+        },
+        {
+          "name": "Marc Roca",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bc5458fe36643940befb0192"
+        },
+        {
+          "name": "Nelson Deossa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "82b2a57a051d2789a7f08c31"
         },
         {
           "name": "Abdessamad Ezzalzouli",
@@ -893,16 +913,6 @@
           "lineup_player_key": "1b22bae5ad103d01a6b121cb"
         },
         {
-          "name": "Troy Parrott",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20bb1c6197cefd1e802ac594"
-        },
-        {
           "name": "Antony",
           "line_index": -1,
           "line_size": 0,
@@ -913,24 +923,14 @@
           "lineup_player_key": "33a5e5b9723192775aff0618"
         },
         {
-          "name": "Cucho Hernández",
+          "name": "Troy Parrott",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "0f2900b77b16d2712d84c2db"
-        },
-        {
-          "name": "Íker Losada",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fb3f8a9008b7de6ae81cea66"
+          "lineup_player_key": "20bb1c6197cefd1e802ac594"
         }
       ],
       "away_starters": [
@@ -974,14 +974,14 @@
           "lineup_player_key": "f4ef4a6bcdbd82abc4db6959"
         },
         {
-          "name": "Alvaro Mantilla",
+          "name": "Pedro Felipe",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fb6f5bf134d054cc73525a81"
+          "lineup_player_key": "09ac786c29cddc8999c32033"
         },
         {
           "name": "Sergio Canales",
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-12T20:00:00+00:00",
       "home_team": "Real Betis",
       "away_team": "Racing de Santander",
-      "observed_at": "2026-12-10T20:25:57.489002+00:00",
-      "changed_at": "2026-12-10T20:25:57.489002+00:00",
+      "observed_at": "2026-12-11T07:09:44.088067+00:00",
+      "changed_at": "2026-12-11T07:09:44.088067+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1062,28 +1062,28 @@
       "away_status": "Expected XI",
       "home_players": [
         "Péter Gulácsi",
+        "Carlos Romero",
         "Logan Costa",
+        "Pau Navarro",
         "Santiago Mouriño",
-        "Alexander Freeman",
-        "Cesar Bonafe Ceita",
+        "Alberto Moleiro",
         "Pape Gueye",
         "Carlos Maciá",
-        "Santi Comesaña",
         "Nicolas Pépé",
         "Tani Oluwaseyi",
         "Georges Mikautadze"
       ],
       "away_players": [
         "Emil Audero",
+        "Pathé Ismaël Ciss",
         "Florian Lejeune",
         "Adrià Pedrosa",
         "Andrei Rațiu",
-        "Iván Balliu",
-        "Pathé Ismaël Ciss",
         "Álvaro García",
-        "Jorge de Frutos",
+        "Gnangoro Bouaré",
+        "Giorgi Tsitaishvili",
         "Rayane Belaid",
-        "Sergio Camello",
+        "Jorge de Frutos",
         "Randy Nteka"
       ],
       "home_starters": [
@@ -1097,6 +1097,16 @@
           "position_id": ""
         },
         {
+          "name": "Carlos Romero",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8d983a10203505747422e059"
+        },
+        {
           "name": "Logan Costa",
           "line_index": -1,
           "line_size": 0,
@@ -1105,6 +1115,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0d9214fe3b725e26fd71e936"
+        },
+        {
+          "name": "Pau Navarro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "84762a5be992056151464606"
         },
         {
           "name": "Santiago Mouriño",
@@ -1117,24 +1137,14 @@
           "lineup_player_key": "9580743da2035ba60cdc8b5b"
         },
         {
-          "name": "Alexander Freeman",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "065316d500e5a1ed8b66de0a"
-        },
-        {
-          "name": "Cesar Bonafe Ceita",
+          "name": "Alberto Moleiro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6ae8b0ebd63e361bca668df2"
+          "lineup_player_key": "00e47e1f3a6759657df565b5"
         },
         {
           "name": "Pape Gueye",
@@ -1155,16 +1165,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e9139ba45b4c7a073573bfac"
-        },
-        {
-          "name": "Santi Comesaña",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1e7ed659baa7110a5f3fa49e"
         },
         {
           "name": "Nicolas Pépé",
@@ -1208,6 +1208,16 @@
           "position_id": ""
         },
         {
+          "name": "Pathé Ismaël Ciss",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3439ca77eeab23df0d0658db"
+        },
+        {
           "name": "Florian Lejeune",
           "line_index": -1,
           "line_size": 0,
@@ -1238,26 +1248,6 @@
           "lineup_player_key": "83cc60cd4328001a9bd90e5a"
         },
         {
-          "name": "Iván Balliu",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b6e0d33239ef169aef99489d"
-        },
-        {
-          "name": "Pathé Ismaël Ciss",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3439ca77eeab23df0d0658db"
-        },
-        {
           "name": "Álvaro García",
           "line_index": -1,
           "line_size": 0,
@@ -1268,14 +1258,24 @@
           "lineup_player_key": "04f7299cf5c1e0d5beff2d8d"
         },
         {
-          "name": "Jorge de Frutos",
+          "name": "Gnangoro Bouaré",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "533c5b75b228a16a7bc732f5"
+          "lineup_player_key": "5db7c9bdf7a55d70378c1508"
+        },
+        {
+          "name": "Giorgi Tsitaishvili",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "eeb8d1aa6dbe6a12e805b2b2"
         },
         {
           "name": "Rayane Belaid",
@@ -1288,14 +1288,14 @@
           "lineup_player_key": "a30f26b18e666d248d413ac2"
         },
         {
-          "name": "Sergio Camello",
+          "name": "Jorge de Frutos",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "51d5113afb4555f9b33ab677"
+          "lineup_player_key": "533c5b75b228a16a7bc732f5"
         },
         {
           "name": "Randy Nteka",
@@ -1315,8 +1315,8 @@
       "kickoff_utc": "2026-12-12T15:15:00+00:00",
       "home_team": "Villarreal",
       "away_team": "Rayo Vallecano",
-      "observed_at": "2026-12-10T15:26:22.831182+00:00",
-      "changed_at": "2026-12-10T15:26:22.831182+00:00",
+      "observed_at": "2026-12-11T07:09:44.088067+00:00",
+      "changed_at": "2026-12-11T07:09:44.088067+00:00",
       "home_formation": "",
       "away_formation": ""
     },
