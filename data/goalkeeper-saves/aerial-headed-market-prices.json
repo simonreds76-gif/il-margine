@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-11T17:54:40Z",
+  "generated_at": "2026-12-11T19:54:08Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8,13 +8,13 @@
       "home": "Manchester City",
       "away": "Chelsea FC",
       "kickoff": "2026-12-12T17:30:00Z",
-      "captured_at": "2026-12-11T17:54:40Z",
+      "captured_at": "2026-12-11T19:54:08Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-11T17:03:59.696Z",
+          "updatedAt": "2026-12-11T18:23:17.624Z",
           "odds": [
             {
               "label": "Antoine Semenyo",
@@ -34,7 +34,7 @@
             {
               "label": "Elliot Anderson",
               "hdp": 0.5,
-              "over": "8.00"
+              "over": "7.50"
             },
             {
               "label": "Enzo Fernandez",
@@ -44,7 +44,7 @@
             {
               "label": "Erling Haaland",
               "hdp": 0.5,
-              "over": "1.91"
+              "over": "1.83"
             },
             {
               "label": "Estevao",
@@ -99,7 +99,7 @@
             {
               "label": "Nico O'Reilly",
               "hdp": 0.5,
-              "over": "4.20"
+              "over": "4.00"
             },
             {
               "label": "Pedro Neto",
@@ -124,7 +124,7 @@
             {
               "label": "Wesley Fofana",
               "hdp": 0.5,
-              "over": "8.50"
+              "over": "9.00"
             }
           ]
         }
@@ -135,7 +135,7 @@
       "home": "Malaga CF",
       "away": "FC Barcelona",
       "kickoff": "2026-12-12T17:30:00Z",
-      "captured_at": "2026-12-11T17:54:40Z",
+      "captured_at": "2026-12-11T19:54:08Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -191,6 +191,196 @@
           ]
         }
       ]
+    },
+    {
+      "event_id": "72478772",
+      "home": "Elche CF",
+      "away": "Sevilla FC",
+      "kickoff": "2026-12-11T20:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72036346",
+      "home": "Angers SCO",
+      "away": "Strasbourg Alsace",
+      "kickoff": "2026-12-12T19:45:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72036352",
+      "home": "Le Havre AC",
+      "away": "Le Mans FC",
+      "kickoff": "2026-12-12T19:45:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72036358",
+      "home": "OGC Nice",
+      "away": "Racing Club De Lens",
+      "kickoff": "2026-12-12T19:45:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945470",
+      "home": "Como 1907",
+      "away": "Bologna FC",
+      "kickoff": "2026-12-12T19:45:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72478776",
+      "home": "Levante UD",
+      "away": "Deportivo Alaves",
+      "kickoff": "2026-12-12T13:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945468",
+      "home": "Cagliari Calcio",
+      "away": "Venezia FC",
+      "kickoff": "2026-12-12T14:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72513364",
+      "home": "Borussia Dortmund",
+      "away": "FC Augsburg",
+      "kickoff": "2026-12-12T14:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72513366",
+      "home": "VfB Stuttgart",
+      "away": "Union Berlin",
+      "kickoff": "2026-12-12T14:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72513376",
+      "home": "1. FC Cologne",
+      "away": "RB Leipzig",
+      "kickoff": "2026-12-12T14:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72513380",
+      "home": "SC Paderborn 07",
+      "away": "SV 07 Elversberg",
+      "kickoff": "2026-12-12T14:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221484",
+      "home": "Fulham FC",
+      "away": "Brentford FC",
+      "kickoff": "2026-12-12T15:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221488",
+      "home": "Ipswich Town",
+      "away": "Newcastle United",
+      "kickoff": "2026-12-12T15:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221490",
+      "home": "Liverpool FC",
+      "away": "Leeds United",
+      "kickoff": "2026-12-12T15:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72036360",
+      "home": "Paris Saint-Germain",
+      "away": "Paris FC",
+      "kickoff": "2026-12-12T16:15:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "71945480",
+      "home": "US Lecce",
+      "away": "Sassuolo Calcio",
+      "kickoff": "2026-12-12T17:00:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72221492",
+      "home": "Manchester City",
+      "away": "Chelsea FC",
+      "kickoff": "2026-12-12T17:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72513372",
+      "home": "Borussia Monchengladbach",
+      "away": "Eintracht Frankfurt",
+      "kickoff": "2026-12-12T17:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
+    },
+    {
+      "event_id": "72478778",
+      "home": "Malaga CF",
+      "away": "FC Barcelona",
+      "kickoff": "2026-12-12T17:30:00Z",
+      "captured_at": "2026-12-11T19:54:08Z",
+      "bookmaker": "Bet365",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": []
     }
   ]
 }
