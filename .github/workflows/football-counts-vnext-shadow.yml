@@ -465,8 +465,13 @@ jobs:
           set +e
           python scripts/goalkeeper-saves-alerts.py --send
           alert_exit=$?
+          # One Bet365 follow-up per open GK pick once its keeper price is read (unconfirmed).
+          python scripts/gk-bet365-followup.py || echo "::warning::GK Bet365 follow-up failed"
           set -e
           git add data/goalkeeper-saves/gk-saves-telegram-state.json
+          if [[ -f data/goalkeeper-saves/gk-bet365-followup-state.json ]]; then
+            git add data/goalkeeper-saves/gk-bet365-followup-state.json
+          fi
           if ! git diff --cached --quiet; then
             git commit -m "chore: record GK Telegram delivery receipts"
             bash scripts/ci-safe-push.sh golden-with-speed-insights
