@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T21:54:19Z",
+  "generated_at": "2026-12-11T01:38:58Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -51,6 +51,12 @@
   "latest_scan": {
     "scored_rows": 0,
     "scored_fixtures": 0,
-    "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-09. Left out: stale_price=33."
-  }
+    "club_matching": {
+      "source": "legacy",
+      "matched": 0,
+      "lookups": 0,
+      "legacy_fallbacks": 0
+    }
+  },
+  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-09. Left out: outside_capture_window=1253, stale_price=242."
 }

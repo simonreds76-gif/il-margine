@@ -1,13 +1,13 @@
 {
-  "fetched_at": "2026-12-10T10:02:53Z",
+  "fetched_at": "2026-12-11T01:38:42Z",
   "leagues": {
     "bundesliga": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
       "api_football_max_requests": 10,
-      "api_football_requests_remaining_after_league": 9,
-      "api_football_requests_used": 1,
+      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 2,
       "fetch_error": null,
       "fixtures": {
         "2026-08-28|bayern munich|stuttgart": {
@@ -2065,23 +2065,24 @@
       },
       "football_data_count": 108,
       "football_data_latest": "2026-12-06",
-      "lag_days": 4,
+      "lag_days": 5,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
+        "2026-12-10",
         "2026-12-11",
         "2026-12-12",
         "2026-12-13"
       ],
-      "target_fixture_count": 1,
-      "unresolved_fixture_count": 1
+      "target_fixture_count": 2,
+      "unresolved_fixture_count": 2
     },
     "epl": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 9,
-      "api_football_requests_remaining_after_league": 8,
+      "api_football_max_requests": 8,
+      "api_football_requests_remaining_after_league": 7,
       "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
@@ -4748,7 +4749,7 @@
       },
       "football_data_count": 140,
       "football_data_latest": "2026-12-06",
-      "lag_days": 4,
+      "lag_days": 5,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
@@ -4763,8 +4764,8 @@
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 8,
-      "api_football_requests_remaining_after_league": 6,
+      "api_football_max_requests": 7,
+      "api_football_requests_remaining_after_league": 5,
       "api_football_requests_used": 2,
       "fetch_error": null,
       "fixtures": {
@@ -7659,7 +7660,7 @@
       },
       "football_data_count": 152,
       "football_data_latest": "2026-12-07",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
@@ -7675,9 +7676,9 @@
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 10,
-      "api_football_requests_remaining_after_league": 6,
-      "api_football_requests_used": 0,
+      "api_football_max_requests": 5,
+      "api_football_requests_remaining_after_league": 4,
+      "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
         "2026-08-21|marseille|strasbourg": {
@@ -9906,23 +9907,26 @@
       },
       "football_data_count": 117,
       "football_data_latest": "2026-12-06",
-      "lag_days": 4,
+      "lag_days": 5,
       "source": "football-data",
       "source_latest": "2026-12-06",
       "target_dates": [
         "2026-10-30",
         "2026-10-31",
-        "2026-11-01"
+        "2026-11-01",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12"
       ],
-      "target_fixture_count": 1,
-      "unresolved_fixture_count": 0
+      "target_fixture_count": 2,
+      "unresolved_fixture_count": 1
     },
     "serie-a": {
       "api_football_count": 0,
       "api_football_error": null,
       "api_football_latest": null,
-      "api_football_max_requests": 6,
-      "api_football_requests_remaining_after_league": 5,
+      "api_football_max_requests": 4,
+      "api_football_requests_remaining_after_league": 3,
       "api_football_requests_used": 1,
       "fetch_error": null,
       "fixtures": {
@@ -12589,7 +12593,7 @@
       },
       "football_data_count": 140,
       "football_data_latest": "2026-12-07",
-      "lag_days": 3,
+      "lag_days": 4,
       "source": "football-data",
       "source_latest": "2026-12-07",
       "target_dates": [
@@ -12601,5 +12605,5 @@
       "unresolved_fixture_count": 1
     }
   },
-  "snapshot_date": "2026-12-10"
+  "snapshot_date": "2026-12-11"
 }
