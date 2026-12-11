@@ -15,6 +15,7 @@ const imageMap = "./data/identity/map.json.gz";
 const readers = [
   "/admin/models",
   "/api/admin/model-signals",
+  "/api/admin/bets",
   "/",
   "/player-props",
   "/tips/*",

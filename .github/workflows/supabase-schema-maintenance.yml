@@ -14,13 +14,14 @@ on:
           - telegram-clicks
           - football-image-retry
           - football-image-takedowns
+          - football-tip-identities
 
 permissions:
   contents: read
 
 jobs:
   migrate:
-    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns'
+    if: inputs.task != 'football-image-retry' && inputs.task != 'football-image-takedowns' && inputs.task != 'football-tip-identities'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -67,7 +68,7 @@ jobs:
   football-image-schema:
     if: >-
       github.ref == 'refs/heads/golden-with-speed-insights' &&
-      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns')
+      (inputs.task == 'football-image-retry' || inputs.task == 'football-image-takedowns' || inputs.task == 'football-tip-identities')
     runs-on: ubuntu-latest
     steps:
       - name: Block retired football feed on this runner
@@ -95,6 +96,9 @@ jobs:
             football-image-takedowns)
               sql=db/migrations/20261211_football_image_takedowns.sql
               verify=scripts/tests/football-image-takedown-schema.sql ;;
+            football-tip-identities)
+              sql=db/migrations/20261211_football_tip_identities.sql
+              verify=scripts/tests/football-tip-identity-schema.sql ;;
             *) exit 2 ;;
           esac
           psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 --single-transaction -f "$sql" -f "$verify" -c "notify pgrst, 'reload schema'"

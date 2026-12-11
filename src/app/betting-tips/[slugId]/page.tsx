@@ -8,7 +8,7 @@ import MarketBadge from "@/components/MarketBadge";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import TipPageTracker from "@/components/TipPageTracker";
 import TipPortraits from "@/components/TipPortraits";
-import { getTipArtwork } from "@/lib/tip-artwork";
+import { getTipArtwork, tipFixtureClubSrc, tipPagePlayerName } from "@/lib/tip-artwork";
 import TipTeamCrest from "@/components/TipTeamCrest";
 import { smallTeamLogo } from "@/lib/small-team-logo";
 import ToolEmblem from "@/components/ToolEmblem";
@@ -53,7 +53,9 @@ function resultClasses(status: string): string {
   return "border-amber-400/25 bg-amber-400/10 text-amber-200";
 }
 
-const selectionLabel = tipSelectionLabel;
+function selectionLabel(bet: SeoTipBet) {
+  return tipSelectionLabel({ ...bet, player: tipPagePlayerName(bet) });
+}
 
 function bookmakerFor(bet: SeoTipBet) {
   const value = bet.bookmaker as SeoTipBet["bookmaker"] | SeoTipBet["bookmaker"][];
@@ -242,12 +244,12 @@ export default async function BettingPreviewPage({ params }: PageProps) {
             {clubs ? (
               <h1 aria-label={fixture.seed.event} className="grid max-w-4xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-3 text-2xl font-black tracking-[-0.035em] text-white sm:gap-6 sm:text-4xl md:text-5xl">
                 <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
-                  <TipTeamCrest team={clubs[1]} src={smallTeamLogo(resolveTeamLogoPath(clubs[1], fixture.seed.category))} />
+                  <TipTeamCrest team={clubs[1]} src={smallTeamLogo(tipFixtureClubSrc(fixture.seed, 0, clubs[1], resolveTeamLogoPath))} />
                   <span className="break-words">{clubs[1]}</span>
                 </span>
                 <span className="text-sm font-medium uppercase tracking-widest text-slate-500"> {clubs[2]} </span>
                 <span className="flex min-w-0 flex-col items-center gap-4 text-center md:flex-row md:text-left">
-                  <TipTeamCrest team={clubs[3]} src={smallTeamLogo(resolveTeamLogoPath(clubs[3], fixture.seed.category))} />
+                  <TipTeamCrest team={clubs[3]} src={smallTeamLogo(tipFixtureClubSrc(fixture.seed, 1, clubs[3], resolveTeamLogoPath))} />
                   <span className="break-words">{clubs[3]}</span>
                 </span>
               </h1>

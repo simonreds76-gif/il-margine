@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import type { TipIdentityFields } from "./tip-identity-match";
 import { getSupabaseAdmin, hasSupabaseAdminConfig } from "@/lib/supabase-server";
 import {
   assessTipSeoReadiness,
@@ -11,7 +12,7 @@ import {
   type TipSeoAssessment,
 } from "@/lib/tip-seo";
 
-export type SeoTipBet = {
+export type SeoTipBet = TipIdentityFields & {
   id: number;
   market: string;
   category: string;

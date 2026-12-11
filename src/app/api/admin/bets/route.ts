@@ -7,6 +7,11 @@ import { postPlayerPropTipToTelegram } from "@/lib/player-props-telegram";
 import { slugifyTip } from "@/lib/slugify";
 import { tipPreviewPath } from "@/lib/tip-seo";
 import { correctFootballClubNames } from "@/lib/football-club-names";
+import {
+  emptyTipIdentity, resolveTipIdentityForWrite, stripTipIdentityFields, tipIdentityColumnMissing,
+  TIP_IDENTITY_INPUT_COLUMNS,
+} from "@/lib/tip-stored-identity";
+import type { TipIdentityInput } from "@/lib/tip-identity-match";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const COOKIE_NAME = "admin_session";
@@ -20,6 +25,7 @@ type RevalidationBet = {
 };
 
 const REVALIDATION_BET_COLUMNS = "id, market, event, match_date";
+const POSTED_BET_COLUMNS = "id, market, category, event, player, selection, odds, stake, match_date, notes, bookmaker:bookmakers(name, short_name)";
 
 function revalidatePublicBetSurfaces(
   bets: Array<RevalidationBet | null | undefined>,
@@ -75,15 +81,18 @@ export async function POST(req: Request) {
   } catch {
     return NextResponse.json({ error: "Server misconfigured: add SUPABASE_SERVICE_ROLE_KEY in Vercel." }, { status: 500 });
   }
-  const body = await req.json();
+  const body = stripTipIdentityFields(await req.json());
   if (body.market === "props" && typeof body.event === "string") {
     body.event = correctFootballClubNames(body.event);
   }
-  const { data, error } = await supabase
-    .from("bets")
-    .insert([body])
-    .select("id, market, category, event, player, selection, odds, stake, match_date, notes, bookmaker:bookmakers(name, short_name)")
-    .single();
+  const identity = resolveTipIdentityForWrite(body as TipIdentityInput);
+  const insert = (bet: typeof body) => supabase.from("bets").insert([bet]).select(POSTED_BET_COLUMNS).single();
+  let result = await insert({ ...body, ...identity });
+  if (Object.keys(identity).length && tipIdentityColumnMissing(result.error)) {
+    console.warn("[tip identity] Saving tip without IDs until the schema is ready");
+    result = await insert(body);
+  }
+  const { data, error } = result;
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
   revalidatePublicBetSurfaces([data]);
@@ -137,12 +146,13 @@ export async function PATCH(req: Request) {
   } catch {
     return NextResponse.json({ error: "Server misconfigured: add SUPABASE_SERVICE_ROLE_KEY in Vercel." }, { status: 500 });
   }
-  const { id, ...updates } = await req.json();
+  const body = stripTipIdentityFields(await req.json());
+  const { id, ...updates } = body;
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
 
   const { data: previousBet, error: previousError } = await supabase
     .from("bets")
-    .select(REVALIDATION_BET_COLUMNS)
+    .select(`${REVALIDATION_BET_COLUMNS}, category, player`)
     .eq("id", Number(id))
     .single();
   if (previousError || !previousBet) {
@@ -153,13 +163,29 @@ export async function PATCH(req: Request) {
     updates.event = correctFootballClubNames(updates.event);
   }
 
-  const { data: updatedBet, error } = await supabase
-    .from("bets")
-    .update(updates)
-    .eq("id", Number(id))
-    .select(REVALIDATION_BET_COLUMNS)
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+  const nextTip = { ...previousBet, ...updates } as TipIdentityInput;
+  const changedIdentity = (previousBet.market === "props" || nextTip.market === "props") &&
+    TIP_IDENTITY_INPUT_COLUMNS.some(key => Object.hasOwn(updates, key) && updates[key] !== previousBet[key]);
+  const identity = changedIdentity ? { ...emptyTipIdentity, ...resolveTipIdentityForWrite(nextTip) } : {};
+  const update = (fields: typeof updates) => {
+    let query = supabase.from("bets").update(fields).eq("id", Number(id));
+    if (changedIdentity) {
+      for (const key of TIP_IDENTITY_INPUT_COLUMNS) {
+        const value = previousBet[key];
+        query = value === null ? query.is(key, null) : query.eq(key, value);
+      }
+    }
+    return query.select(REVALIDATION_BET_COLUMNS).single();
+  };
+  let result = await update({ ...updates, ...identity });
+  if (changedIdentity && tipIdentityColumnMissing(result.error)) result = await update(updates);
+  const { data: updatedBet, error } = result;
+  if (error) {
+    if (changedIdentity && error.code === "PGRST116") {
+      return NextResponse.json({ error: "Tip changed while editing. Refresh and try again." }, { status: 409 });
+    }
+    return NextResponse.json({ error: error.message }, { status: 400 });
+  }
   // Share images show the original pick, price and stake, never its result.
   // A settlement still refreshes pages/metadata/portraits, but need not render
   // identical PNGs again. Unknown fields fail safe to image invalidation.

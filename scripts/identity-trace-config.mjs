@@ -4,6 +4,7 @@ export const identityPack = "./data/identity/map.json.gz";
 export const identityTraceIncludes = {
   "/admin/models": [identityPack],
   "/api/admin/model-signals": [identityPack],
+  "/api/admin/bets": [identityPack],
   "/": [identityPack],
   "/player-props": [identityPack],
   "/tips/*": [identityPack],

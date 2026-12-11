@@ -8,9 +8,9 @@ const { gzipSync } = require('node:zlib');
 const { isBuiltin } = require('node:module');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '../..');
-function harness({ empty = false, queryError = false, savedSquads = false, updateError = false, unauthorized = false, allowPost = false, identityRoot } = {}) {
+function harness({ empty = false, queryError = false, savedSquads = false, updateError = false, unauthorized = false, allowPost = false, identityRoot, insertError } = {}) {
   const cache = new Map();
-  const cachedValues = new Map(), invalidations = [], paths = [];
+  const cachedValues = new Map(), invalidations = [], paths = [], insertions = [];
   let fetches = 0, queries = 0;
   const cached = (fn, parts = [], options = {}) => {
     return async (...args) => {
@@ -40,8 +40,19 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
       if(id === '@/lib/player-props-telegram') return {postPlayerPropTipToTelegram:()=>{if(allowPost)return {status:'posted'};throw new Error('Editing must not send Telegram');}};
       if(id === '@/lib/supabase-server') return {getSupabaseAdmin:()=>({from:()=>({
         select:()=>({eq:()=>({maybeSingle:async()=>{queries++;return {data:empty?null:{...pick},error:queryError ? {message:'unavailable'} : null};},single:async()=>({data:{...pick},error:null})})}),
-        update:updates=>({eq:()=>({select:()=>({single:async()=>{if(updateError)return {data:null,error:{message:'Update rejected'}};Object.assign(pick,updates);return {data:{...pick},error:null};}})})}),
-        insert:rows=>({select:()=>({single:async()=>({data:{...pick,...rows[0]},error:null})})}),
+        update:updates=>{
+          const query={eq:()=>query,is:()=>query,select:()=>({single:async()=>{
+            if(updateError)return {data:null,error:{message:'Update rejected'}};
+            Object.assign(pick,updates);
+            return {data:{...pick},error:null};
+          }})};
+          return query;
+        },
+        insert:rows=>({select:()=>({single:async()=>{
+          insertions.push({...rows[0]});
+          const error=insertError?.(rows[0]);
+          return error ? {data:null,error} : {data:{...pick,...rows[0]},error:null};
+        }})}),
         delete:()=>({eq:async()=>({error:null})}),
       })})};
       return load(id.startsWith('@/')?path.join(root,'src',id.slice(2)):path.resolve(path.dirname(file),id));
@@ -50,7 +61,7 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
     vm.runInThisContext('(function(require,module,exports,fetch,process){'+code+'\n})',{filename:file})(req,module,module.exports,mockedFetch,{cwd:()=>identityRoot ?? root,env:{ADMIN_PASSWORD:'portrait-test-only'}});
     return module.exports;
   };
-  return {load,pick,invalidations,paths,counts:()=>({fetches,queries})};
+  return {load,pick,invalidations,paths,insertions,counts:()=>({fetches,queries})};
 }
 
 test('saved football photos work on both fixture sides and stale thumbnail URLs without an upstream read', async () => {
@@ -128,7 +139,7 @@ const bobcekTip = {
   event: 'Udinese vs Frosinone', match_date: '2026-12-11',
 };
 
-function fixtureArtwork(t, players) {
+function fixtureIdentityHarness(t, players, options = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tip-identity-map-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clubs = Object.fromEntries(
@@ -143,8 +154,11 @@ function fixtureArtwork(t, players) {
   };
   fs.mkdirSync(path.join(dir, 'data/identity'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'data/identity/map.json.gz'), gzipSync(JSON.stringify(pack)));
-  const h = harness({ savedSquads: true, identityRoot: dir });
-  return h.load(path.join(root, 'src/lib/tip-artwork.ts')).getTipArtwork;
+  return harness({ savedSquads: true, identityRoot: dir, ...options });
+}
+
+function fixtureArtwork(t, players) {
+  return fixtureIdentityHarness(t, players).load(path.join(root, 'src/lib/tip-artwork.ts')).getTipArtwork;
 }
 
 function fixturePlayer(name, club, image = savedImage, spellings = []) {
@@ -214,6 +228,61 @@ test('all saved props tips retain their photo or use the appropriate badge or pl
     if (legacyPhoto) assert.ok(['map', 'legacy'].includes(category), 'legacy photo lost for tip ' + row.id);
   }
   console.log('Props portrait replay', JSON.stringify({ tips: rows.length, ...totals }));
+});
+
+test('admin posting stores the resolved IDs, keeps posted text and ignores client-supplied identity', async (t) => {
+  const h = fixtureIdentityHarness(t, {
+    'IMP-010225': fixturePlayer('Tomáš Bobček', 'IMC-00004'),
+  }, {allowPost:true});
+  const {POST} = h.load(path.join(root,'src/app/api/admin/bets/route.ts'));
+  const req = body => new Request('https://example.test/api/admin/bets', {method:'POST',body:JSON.stringify(body)});
+  assert.equal((await POST(req({...bobcekTip,player_identity_id:'IMP-999999'}))).status,200);
+  const [saved] = h.insertions;
+  assert.equal(saved.player,'Bobcek');
+  assert.equal(saved.player_identity_id,'IMP-010225');
+  assert.equal(saved.home_club_identity_id,'IMC-00003');
+  assert.equal(saved.away_club_identity_id,'IMC-00004');
+  assert.equal(saved.identity_rule,'fixture-name-suffix');
+  assert.ok(Number.isFinite(Date.parse(saved.identity_linked_at)));
+  assert.equal((await POST(req({...bobcekTip,player:'Unmatched',player_identity_id:'IMP-999999'}))).status,200);
+  assert.equal(h.insertions[1].player_identity_id,undefined);
+});
+
+test('posting stays available before the reviewed schema reaches the database cache', async (t) => {
+  const h = fixtureIdentityHarness(t, {
+    'IMP-010225': fixturePlayer('Tomáš Bobček', 'IMC-00004'),
+  }, {allowPost:true,insertError:row=>row.player_identity_id ? {
+      code:'PGRST204',message:"Could not find the 'player_identity_id' column of 'bets' in the schema cache",
+    } : null});
+  const {POST} = h.load(path.join(root,'src/app/api/admin/bets/route.ts'));
+  const request = new Request('https://example.test/api/admin/bets',{method:'POST',body:JSON.stringify(bobcekTip)});
+  assert.equal((await POST(request)).status,200);
+  assert.equal(h.insertions.length,2);
+  assert.equal(h.insertions[1].player_identity_id,undefined);
+});
+
+test('stored IDs drive photos and page names without changing the posted card label; blocks keep the placeholder', (t) => {
+  const h = fixtureIdentityHarness(t, {
+    'IMP-010225': fixturePlayer('Tomáš Bobček', 'IMC-00004'),
+    'IMP-000549': fixturePlayer('Arda Güler', 'IMC-00002', blockedImage),
+  });
+  const {getTipArtwork,tipPagePlayerName} = h.load(path.join(root,'src/lib/tip-artwork.ts'));
+  const saved = {...bobcekTip, event:'Wrong name vs Unknown',player_identity_id:'IMP-010225',
+    home_club_identity_id:'IMC-00003',away_club_identity_id:'IMC-00004'};
+  assert.equal(getTipArtwork(saved)[0].src,'/api/img/player/IMP-010225/256?v=3c716fea8e45');
+  assert.equal(getTipArtwork(saved)[0].name,'Bobcek');
+  assert.equal(tipPagePlayerName(saved),'Tomáš Bobček');
+  assert.equal(getTipArtwork({...gulerTip,player_identity_id:'IMP-000549'})[0].src,playerPlaceholder);
+  assert.equal(tipPagePlayerName({...gulerTip,player_identity_id:'IMP-000549'}),'Arda Güler');
+});
+
+test('the preview uses reviewed IDs only for unchanged evidence and production uses stored data', () => {
+  const h = harness();
+  const {tipIdentityForDisplay} = h.load(path.join(root,'src/lib/tip-stored-identity.ts'));
+  assert.equal(tipIdentityForDisplay(bobcekTip,false).player_identity_id,undefined);
+  assert.equal(tipIdentityForDisplay(bobcekTip,true).player_identity_id,'IMP-010225');
+  assert.equal(tipIdentityForDisplay({...bobcekTip, player:'Corrected'},true).player_identity_id,undefined);
+  assert.equal(tipIdentityForDisplay({...bobcekTip, player_identity_id:'IMP-000001'},true).player_identity_id,'IMP-000001');
 });
 
 test('current ATP Berrettini shorthand resolves to the verified Matteo portrait',()=>{

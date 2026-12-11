@@ -1,17 +1,21 @@
 import { isIdentityImage } from "@/lib/identity-image-params";
 import { unstable_cache } from "next/cache";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { getTipArtwork } from "@/lib/tip-artwork";
+import { getTipArtwork, type PickIdentity } from "@/lib/tip-artwork";
+import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
 
 export const runtime = "nodejs";
 export const maxDuration = 15;
 
 const readPick = (id: number) => unstable_cache(async () => {
-  const { data, error } = await getSupabaseAdmin().from("bets")
-    .select("market, category, event, player, match_date").eq("id", id).maybeSingle();
-  if (error) throw new Error("Pick lookup unavailable");
-  return data;
-}, ["tip-portrait-pick-v3", String(id)], { revalidate: 60, tags: [`tip-portrait:${id}`] })();
+  const supabase = getSupabaseAdmin();
+  const columns = "id, market, category, event, player, match_date";
+  const read = (select: string) => supabase.from("bets").select(select).eq("id", id).maybeSingle();
+  let result = await read(`${columns}, ${TIP_IDENTITY_ID_COLUMNS}`);
+  if (tipIdentityColumnMissing(result.error)) result = await read(columns);
+  if (result.error) throw new Error("Pick lookup unavailable");
+  return result.data as unknown as PickIdentity | null;
+}, ["tip-portrait-pick-v4", String(id)], { revalidate: 60, tags: [`tip-portrait:${id}`] })();
 
 function portraitRedirect(source: string, request: Request) {
   const width = new URL(request.url).searchParams.get("thumb");
