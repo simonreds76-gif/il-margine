@@ -536,8 +536,8 @@
         "Alisson",
         "Miloš Kerkez",
         "Jérémy Jacquet",
-        "Virgil van Dijk",
         "Ronald Araújo",
+        "Joe Gomez",
         "Dominik Szoboszlai",
         "Trey Nyoni",
         "Rio Ngumoha",
@@ -554,7 +554,7 @@
         "Jayden Bogle",
         "Ethan Ampadu",
         "Ao Tanaka",
-        "Noah Okafor",
+        "Lukas Nmecha",
         "Dominic Calvert-Lewin",
         "Harry Wilson"
       ],
@@ -589,16 +589,6 @@
           "lineup_player_key": "377ec5a66399e2ff7b4d4ff0"
         },
         {
-          "name": "Virgil van Dijk",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "60d6c56343b634e4cb746db9"
-        },
-        {
           "name": "Ronald Araújo",
           "line_index": -1,
           "line_size": 0,
@@ -607,6 +597,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "76b1534891f48894e1428e90"
+        },
+        {
+          "name": "Joe Gomez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d63a4ceedbe97e0cd68dce92"
         },
         {
           "name": "Dominik Szoboszlai",
@@ -750,14 +750,14 @@
           "lineup_player_key": "c874397a600f0c2461a51b82"
         },
         {
-          "name": "Noah Okafor",
+          "name": "Lukas Nmecha",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "8e36f060bfd5d46a22c152f2"
+          "lineup_player_key": "8309af261bb3bd320f56650f"
         },
         {
           "name": "Dominic Calvert-Lewin",
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-12T15:00:00+00:00",
       "home_team": "Liverpool",
       "away_team": "Leeds United",
-      "observed_at": "2026-12-11T07:09:38.578346+00:00",
-      "changed_at": "2026-12-11T07:09:38.578346+00:00",
+      "observed_at": "2026-12-11T17:25:02.573688+00:00",
+      "changed_at": "2026-12-11T17:25:02.573688+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1585,13 +1585,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Carl Rushworth",
+        "Jay DaSilva",
+        "Ethan Pinnock",
+        "Bobby Thomas",
+        "Milan van Ewijk",
+        "Stephen Mfuni",
+        "Matt Grimes",
+        "Gustavo Hamer",
+        "Jack Rudoni",
+        "Tatsuhiro Sakamoto",
+        "Brandon Thomas-Asante"
+      ],
+      "away_players": [
+        "Zion Suzuki",
+        "Ian Maatsen",
+        "Victor Lindelöf",
+        "João Gomes",
+        "Matty Cash",
+        "Johan Manzambi",
+        "Boubacar Kamara",
+        "Pau Torres",
+        "Leon Goretzka",
+        "John McGinn",
+        "Nicolas Jackson"
+      ],
+      "home_starters": [
+        {
+          "name": "Carl Rushworth",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jay DaSilva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cf696d0f669853710de6ff42"
+        },
+        {
+          "name": "Ethan Pinnock",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8771d7be1104a752f803f2a8"
+        },
+        {
+          "name": "Bobby Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "125498e74cb892a3ed9b7138"
+        },
+        {
+          "name": "Milan van Ewijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d0e19dc102d5246f722724e9"
+        },
+        {
+          "name": "Stephen Mfuni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9cada4eb98e4154e6df17311"
+        },
+        {
+          "name": "Matt Grimes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5a3c2dcc9b03c6170d86cf00"
+        },
+        {
+          "name": "Gustavo Hamer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cc0b731f68113e8e2427d583"
+        },
+        {
+          "name": "Jack Rudoni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c795dd7ae941f8bcf49d440d"
+        },
+        {
+          "name": "Tatsuhiro Sakamoto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "313962ffbe18eb63c9667efa"
+        },
+        {
+          "name": "Brandon Thomas-Asante",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a94395d5d3d28afa92a3edea"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Zion Suzuki",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ian Maatsen",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8d730960bc31b8f37e0f0e03"
+        },
+        {
+          "name": "Victor Lindelöf",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5ddc73440f0c2a2e15f6251f"
+        },
+        {
+          "name": "João Gomes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9a385948f7178064d46a01f8"
+        },
+        {
+          "name": "Matty Cash",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20307f347cf0538f861a1e00"
+        },
+        {
+          "name": "Johan Manzambi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7b3625b4735bdf05ec943de7"
+        },
+        {
+          "name": "Boubacar Kamara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8be6eb5f410bbb2248bb8051"
+        },
+        {
+          "name": "Pau Torres",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "31cab8b8169a90419e572b2a"
+        },
+        {
+          "name": "Leon Goretzka",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "247d5827b777800f271065d0"
+        },
+        {
+          "name": "John McGinn",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ef02cb3a0d9a6ba5034f2282"
+        },
+        {
+          "name": "Nicolas Jackson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a87f63142adc76c7d122e95c"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-36503894229d96bc3c49ef2d",
@@ -1599,8 +1843,10 @@
       "kickoff_utc": "2026-12-13T16:30:00+00:00",
       "home_team": "Coventry City",
       "away_team": "Aston Villa",
-      "observed_at": "2026-12-10T00:53:45.433311+00:00",
-      "changed_at": "2026-12-10T00:53:45.433311+00:00"
+      "observed_at": "2026-12-11T17:25:02.573688+00:00",
+      "changed_at": "2026-12-11T17:25:02.573688+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
