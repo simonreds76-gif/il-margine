@@ -12,6 +12,10 @@ GOLDEN = 'golden-with-speed-insights'
 GOLDEN_REF = 'refs/heads/' + GOLDEN
 
 
+class GoldenAdvanced(RuntimeError):
+    """The validated tree is stale and must be staged again."""
+
+
 def production_commit(deployment):
     meta = deployment.get('meta') or {}
     values = [meta.get(k) for k in ('githubCommitSha', 'gitCommitSha') if meta.get(k)]
@@ -33,7 +37,7 @@ def golden_head(run, root):
 
 def require_golden_head(run, root, sha):
     if golden_head(run, root) != sha:
-        raise RuntimeError('Golden advanced during release; stage and verify again')
+        raise GoldenAdvanced('Golden advanced during release; stage and verify again')
 
 
 def golden_base(run, root, live_sha):
@@ -58,7 +62,15 @@ def save_golden(run, root, base, sha):
     if sha != base:
         run(['git', 'merge-base', '--is-ancestor', base, sha], root)
         # A concurrent writer's commit cannot be overwritten by this fast-forward-only push.
-        run(['git', 'push', 'origin', sha + ':' + GOLDEN_REF], root)
+        try:
+            run(['git', 'push', 'origin', sha + ':' + GOLDEN_REF], root)
+        except (RuntimeError, subprocess.CalledProcessError) as error:
+            remote = golden_head(run, root)
+            if remote == sha:
+                return  # Accepted despite the lost or failed push response.
+            if remote != base:
+                raise GoldenAdvanced('Golden advanced during release; stage and verify again') from error
+            raise
     require_golden_head(run, root, sha)
 
 
