@@ -251,7 +251,8 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
                     receipt["prop_snapshot_error"] = type(error).__name__
     except Exception as error:   # a refused or failed request must never touch the saved prices
         status = "ERROR"
-        receipt["error"] = getattr(error, "reason", type(error).__name__)
+        detail = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
+        receipt["error"] = getattr(error, "reason", None) or detail[:160]
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, sort_keys=True, indent=1) + "\n", encoding="utf-8")
     if rows:
