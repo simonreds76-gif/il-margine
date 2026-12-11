@@ -144,6 +144,11 @@ class CollectTests(Base):
         self.assertEqual(receipt["status"], "ERROR")
         self.assertEqual(self.saved(), [old])
 
+    def test_a_failed_request_names_what_went_wrong(self):
+        receipt = M.collect(self.root, NOW, fetch=Fake(fail=ValueError("Requested Bet365.com board was not confirmed")),
+                            key_present=True)
+        self.assertEqual(receipt["error"], "ValueError: Requested Bet365.com board was not confirmed")
+
     def test_newer_moviodds_price_replaces_the_overnight_one_but_never_the_reverse(self):
         old = dict(match_date="2026-12-11", home_team="Hamburger SV", away_team="FC Schalke 04", player_team="Hamburger SV",
                    player_name="Bakery Jatta", bookmaker="Bet365", odds_decimal=5.0, captured_at="2026-12-09T06:08:00Z",
