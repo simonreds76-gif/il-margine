@@ -27,7 +27,8 @@ def club(value):
 DECORATION = {"fc", "afc", "ac", "as", "ssc", "sc", "us", "rc", "cf", "cd", "ud", "sd", "club", "calcio",
               "de", "racing", "alsace", "estac", "olympique", "vfb", "vfl", "tsg", "sv", "1"}
 WORD_ALIASES = {"lyonnais": "lyon", "cologne": "koln"}
-CORE_ALIASES = {"parissg": "parissaintgermain", "psg": "parissaintgermain"}
+CORE_ALIASES = {"parissg": "parissaintgermain", "psg": "parissaintgermain", "intermilan": "inter",
+                "internazionale": "inter", "internazionalemilano": "inter"}
 
 def _core(value):
     import re, unicodedata
