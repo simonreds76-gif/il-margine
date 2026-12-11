@@ -1,13 +1,14 @@
 {
-  "deferred_not_due": 4,
-  "generated_at": "2026-12-11T17:38:28.789578+00:00",
-  "needs_review": 1,
-  "pending_due": 1,
-  "pending_total": 5,
-  "reason_counts": {
-    "keeper save totals disagree": 1
-  },
-  "requests_used": 5,
-  "settled": 4,
-  "status": "PARTIAL"
+    "deferred_not_due": 4,
+    "generated_at": "2026-12-11T17:38:28.789578+00:00",
+    "needs_review": 0,
+    "pending_due": 0,
+    "pending_total": 4,
+    "reason_counts": {},
+    "requests_used": 5,
+    "reviewed_corrections": [
+        "settlement-corrections-20261211.json"
+    ],
+    "settled": 5,
+    "status": "OK"
 }
