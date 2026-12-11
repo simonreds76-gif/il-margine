@@ -68,6 +68,15 @@ def prop_observations(doc, capture):
                     yield row
 
 
+def archive_time(value):
+    """Normalize a MoviOdds timestamp to UTC, retaining sub-microsecond precision."""
+    normalized = utc(value)
+    if not normalized:
+        return None
+    fraction = re.search(r"(\.\d+)(?:Z|[+-]\d{2}:\d{2})$", value)
+    return normalized[:19], fraction[1].rstrip("0").rstrip(".") if fraction else ""
+
+
 def moviodds_observations(doc):
     if (doc["schemaVersion"], doc["source"], doc["bookmaker"]) != (1, "moviodds", "Bet365"):
         raise ValueError("Invalid MoviOdds Bet365 archive header")
@@ -83,23 +92,28 @@ def moviodds_observations(doc):
     required = {"group_id", "side", "line", "team", "handicap", "odds", "price_ts", "suspended"}
     if not required.issubset(fields) or len(set(fields)) != len(fields):
         raise ValueError("Invalid MoviOdds archive columns")
+    polls = {gid:archive_time(group.get("polled_at")) for gid,group in doc.get("groups", {}).items()
+             if gid in MOVIODDS_MARKETS}
     for quote in doc["quotes"]:
         raw = dict(zip(fields, quote, strict=True))
-        market = MOVIODDS_MARKETS.get(str(raw["group_id"]))
+        gid = str(raw["group_id"])
+        market = MOVIODDS_MARKETS.get(gid)
         threshold = re.fullmatch(r"([1-9][0-9]*)\+", str(raw["side"]))
-        captured = utc(raw["price_ts"])
+        poll = polls.get(gid)
         name = raw["line"]
-        if not (market and threshold and captured and isinstance(name, str) and name.strip()) or raw["suspended"]:
+        if not (poll and threshold and isinstance(name, str) and name.strip()) or raw["suspended"]:
+            continue
+        changed = archive_time(raw["price_ts"])
+        if not changed or changed > poll:
             continue
         line = int(threshold[1]) - .5
         if raw["handicap"] is not None and decimal(raw["handicap"]) != line:
             continue
-        # The archive supplies UTC nanoseconds. Use them verbatim when already in UTC.
-        if raw["price_ts"].endswith("Z"):
-            captured = raw["price_ts"]
+        captured = "".join(poll) + "Z"
         base = dict(source=MOVIODDS_SOURCE, source_event=str(doc["fixture_id"]), source_player=None,
                     scope=scope, market=market, line=line, name=name, club_text=raw["team"],
                     home_text=doc["home_team"], away_text=doc["away_team"], kickoff=kickoff, captured_at=captured,
+                    price_ts=raw["price_ts"],
                     offset_minutes=(datetime.fromisoformat(captured)-datetime.fromisoformat(kickoff)).total_seconds()/60,
                     capture_kind="moviodds", capture_status="saved", scheduled_offset_minutes=None)
         row = price_record(base, "Bet365", "over", raw["odds"])

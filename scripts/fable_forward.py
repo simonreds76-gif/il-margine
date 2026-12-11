@@ -35,7 +35,7 @@ DATASET_FIELDS = (*COLUMNS, "kickoff","capture_label","capture_kind","capture_st
                   "source_book","theo_model","theo_horizon","theo_selected","bet365_t50_captured_at","theo_t50_captured_at",
                   "theo_t50_fair_odds","theo_t50_model","theo_t50_horizon","t50_status",
                   "theo_descriptive_at","theo_descriptive_fair_odds","theo_descriptive_model","theo_descriptive_horizon",
-                  "starts_history","source")
+                  "starts_history","source","price_ts")
 DEFAULT_ROOT = Path("D:/IlMargine")
 STATSHUB_SOURCE = "statshub"
 

@@ -17,10 +17,12 @@ AT = "2026-12-09T19:30:00Z"
 
 class ForwardInputs(unittest.TestCase):
     def test_moviodds_keeps_market_threshold_and_exact_price_time(self):
-        at = "2026-12-09T19:10:00.123456789Z"
+        at = "2026-12-09T12:10:00.123456789Z"
+        poll = "2026-12-09T19:10:00Z"
         doc = dict(schemaVersion=1, source="moviodds", bookmaker="Bet365", fixture_id=8,
                    league="champions-league", home_team="Arsenal", away_team="Real Madrid",
                    kickoff_utc="2026-12-09T20:00:00Z", read_at="2026-12-09T19:18:00Z",
+                   groups={gid:{"polled_at":poll} for gid in ("50921","50538","177759","177868","50922")},
                    fields=["group_id", "side", "line", "team", "handicap", "odds", "price_ts", "suspended"],
                    quotes=[
                        ["50921", "2+", "Arda Guler", "Real Madrid", None, 1.90, at, False],
@@ -32,6 +34,7 @@ class ForwardInputs(unittest.TestCase):
                        ["50921", "2+", "Arda Guler", "Real Madrid", "2.5", 1.90, at, False],
                        ["50921", "2+", "Arda Guler", "Real Madrid", "1.5", 1.90, None, False],
                        ["50921", "2+", "Arda Guler", "Real Madrid", "1.5", 1.90, at, True],
+                       ["50921", "3+", "Arda Guler", "Real Madrid", "2.5", 1.90, "2026-12-09T19:10:00.000000001Z", False],
                    ])
         rows = list(moviodds_observations(doc))
         self.assertEqual([(r["market"], r["line"]) for r in rows],
@@ -39,12 +42,19 @@ class ForwardInputs(unittest.TestCase):
                           ("fouls_won", .5), ("tackles", .5)])
         for row in rows:
             self.assertEqual((row["source"], row["book"], row["side"], row["captured_at"]),
-                             ("moviodds_bet365", "Bet365", "over", at))
+                             ("moviodds_bet365", "Bet365", "over", poll))
+            self.assertEqual(row["price_ts"], at)
+            self.assertEqual(row["offset_minutes"], -50)
             self.assertEqual(row["club_text"], "Real Madrid")
         stock = dict(rows[0], source="statshub", capture_kind="fixture")
         valid, conflicts, _ = choose_observations([rows[0], rows[0], stock])
         self.assertEqual(len(valid), 2)
         self.assertFalse(conflicts)
+        stored = dict(rows[0],fixture="88",player_identity_id="IMP-000001",price=1.90)
+        companion = dict(stored,source="statshub")
+        self.assertEqual(bet365_agreement([stored,companion])["by_window"]["T-50"]["agree"],1)
+        doc["groups"].clear()
+        self.assertEqual(list(moviodds_observations(doc)),[])
 
     def test_bet365_agreement_uses_contract_and_nearest_read_in_same_window(self):
         base = dict(kind="price", book="Bet365", fixture="88", kickoff="2026-12-09T20:00:00Z",
