@@ -44,6 +44,33 @@ def upcoming(events, now, hours=8):
     return sorted(out, key=lambda e: e["scheduled_at"])
 
 
+def discover_all(get, days):
+    """Every football match on the given days, all leagues, following pages."""
+    found = {}
+    for day in days:
+        cursor = ""
+        for _ in range(60):
+            params = {"sport": "football", "date": str(day), "limit": 100}
+            if cursor:
+                params["cursor"] = cursor
+            status, body = get("/v1/events", params)
+            if status != 200:
+                break
+            found.update({e["id"]: e for e in body.get("data") or []})
+            cursor = (body.get("page") or {}).get("next_cursor")
+            if not cursor:
+                break
+    return found
+
+
+def poll_gap(batches, calls_left, seconds_left, floor=30):
+    """Seconds between polls so the remaining run fits the daily allowance (never faster than floor)."""
+    if batches <= 0 or calls_left <= 0:
+        return floor
+    polls = max(1, calls_left // batches)
+    return max(floor, int(seconds_left // polls))
+
+
 def batches(ids, size=20):
     return [ids[i:i + size] for i in range(0, len(ids), size)]
 
@@ -108,13 +135,7 @@ def main():
         return r.status_code, (r.json() if r.status_code == 200 else {})
 
     def discover(now):
-        found = []
-        for day in {now.date(), (now + timedelta(hours=8)).date()}:
-            for league in LEAGUES:
-                status, body = get("/v1/events", {"sport": "football", "league": league, "date": str(day), "limit": 100})
-                if status == 200:
-                    found += body.get("data") or []
-        return {e["id"]: e for e in found}
+        return discover_all(get, sorted({now.date(), (now + timedelta(hours=8)).date()}))
 
     started = datetime.now(timezone.utc)
     end = started + timedelta(minutes=minutes)
@@ -147,10 +168,12 @@ def main():
         if now - last_flush >= timedelta(minutes=10):
             save_chunk(out, now, pending)
             pending, last_flush = [], now
-        time.sleep(max(1, interval - (datetime.now(timezone.utc) - now).total_seconds()))
+        left = (end - datetime.now(timezone.utc)).total_seconds()
+        gap = poll_gap(len(groups), DAILY_ALLOWANCE - 500 - calls - 60, left, interval)
+        time.sleep(max(1, gap - (datetime.now(timezone.utc) - now).total_seconds()))
     save_chunk(out, datetime.now(timezone.utc), pending)
     meta = {"started": iso(started), "ended": iso(datetime.now(timezone.utc)), "calls": calls, "errors": errors,
-            "events": [{"id": e["id"], "league": LEAGUES.get(e["league"]["id"]), "home": e["home_team"]["name"],
+            "events": [{"id": e["id"], "league": LEAGUES.get(e["league"]["id"], e["league"].get("name")), "home": e["home_team"]["name"],
                         "away": e["away_team"]["name"], "scheduled_at": e["scheduled_at"]} for e in events.values()]}
     day = Path(out) / started.strftime("%Y-%m-%d")
     day.mkdir(parents=True, exist_ok=True)

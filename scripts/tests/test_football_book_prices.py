@@ -86,3 +86,17 @@ class Run(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AllLeagues(unittest.TestCase):
+    def test_default_asks_every_league_without_a_league_filter(self):
+        calls = []
+
+        def get(path, params):
+            calls.append(dict(params))
+            return 200, {"results": [row("pinnacle")], "next": None}
+
+        rows, n = fb.sweep(get, markets=("1x2",), since="2026-12-12T11:00:00Z")
+        self.assertEqual(n, 1)
+        self.assertNotIn("league_id", calls[0])
+        self.assertEqual(calls[0]["updated_after"], "2026-12-12T11:00:00Z")

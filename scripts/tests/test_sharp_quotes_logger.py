@@ -66,3 +66,23 @@ class Saving(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AllLeagues(unittest.TestCase):
+    def test_discovery_reads_every_league_across_pages(self):
+        pages = {"": {"data": [event(1, 2)], "page": {"next_cursor": "c2"}},
+                 "c2": {"data": [event(2, 3)], "page": {"next_cursor": None}}}
+        calls = []
+
+        def get(path, params):
+            calls.append(dict(params))
+            return 200, pages[params.get("cursor", "")]
+
+        found = sq.discover_all(get, ["2026-12-12"])
+        self.assertEqual(sorted(found), ["evt_1", "evt_2"])
+        self.assertTrue(all("league" not in c for c in calls))
+
+    def test_poll_gap_stretches_so_the_day_fits_the_allowance(self):
+        # 20 batches a poll, 4,000 calls left, 4 hours left: 200 polls fit, so one every 72 seconds
+        self.assertEqual(sq.poll_gap(batches=20, calls_left=4000, seconds_left=4 * 3600, floor=30), 72)
+        self.assertEqual(sq.poll_gap(batches=2, calls_left=4000, seconds_left=4 * 3600, floor=30), 30)
