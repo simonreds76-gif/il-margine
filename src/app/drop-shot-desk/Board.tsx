@@ -24,7 +24,7 @@ type Scope = "upcoming" | "all";
 /** Upcoming matches can be ranked by the move, its detection or the scheduled start. */
 const SORTS: { value: Exclude<DropOrder, "oldest">; label: string; note: string }[] = [
   { value: "largest", label: "Largest", note: "largest rise first" },
-  { value: "newest", label: "Newest", note: "latest detection first, largest first within a scan" },
+  { value: "newest", label: "Newest", note: "latest match detection first, largest open drop leads" },
   { value: "soonest", label: "Starting soonest", note: "earliest scheduled match first" },
 ];
 const NO_VENUES: VenueMap = {};
@@ -308,8 +308,10 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const scanLate = Boolean(!archive && today && scanSeen !== undefined && scanSeen !== null && at !== null && at >= scanSeen + SCAN_VALIDITY_MS);
   const upcoming = useMemo(() => (archive ? [] : matching.filter(r => isUpcomingListing(r, at, scanLate))), [archive, matching, at, scanLate]);
   const order = upcomingOnly ? upcomingOrder : "oldest";
-  const groups = useMemo(() => groupDrops(archive ? matching : orderDrops(upcomingOnly ? upcoming : matching, order)),
-    [archive, matching, upcoming, upcomingOnly, order]);
+  const groups = useMemo(() => groupDrops(
+    archive ? matching : orderDrops(upcomingOnly ? upcoming : matching, order),
+    order === "newest" && !scanLate,
+  ), [archive, matching, upcoming, upcomingOnly, order, scanLate]);
   const rows = useMemo(() => groups.flatMap(group => group.drops), [groups]);
   const index = Math.max(0, rows.findIndex(m => moveKey(m) === selectedKey));
   const m = rows.length ? rows[index] : undefined;
@@ -477,7 +479,9 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     return f.priced === false ? "Listed · awaiting odds" : "Revised scheduled start";
   }
   const plural = (n: number, one: string, many: string) => n + " " + (n === 1 ? one : many);
-  const sortNote = SORTS.find(s => s.value === order)?.note ?? "earliest detection first";
+  const sortNote = order === "newest" && scanLate
+    ? "latest match detection first"
+    : SORTS.find(s => s.value === order)?.note ?? "earliest detection first";
   const blank = !moves.length
     ? (archive
       ? "No recorded drops are in the replay."
