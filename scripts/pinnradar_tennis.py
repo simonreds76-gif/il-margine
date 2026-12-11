@@ -240,6 +240,15 @@ def board_rows(board, observed):
             "listings":listings, "in_play_fixtures":sorted(in_play_fixtures), "period_status_counts":dict(period_status),"events":rows}
 
 
+def board_summary(snap):
+    """One log line that says why a capture is empty: no events sent, or events without open prices."""
+    def listed(counts):
+        return ", ".join(f"{k} {v}" for k, v in sorted(counts.items()) if v) or "none"
+    return (f"PinnRadar board: {snap.get('events_received', 0)} events received; "
+            f"{len(snap.get('events', {}))} priced pre-match; excluded {listed(snap.get('excluded', {}))}; "
+            f"period status {listed(snap.get('period_status_counts', {}))}.")
+
+
 def detection(previous, current, before, observed):
     if not previous or previous["fixture"] != current["fixture"] or previous["id"] != current["id"] or previous["start"] != current["start"]:
         return None
@@ -531,6 +540,7 @@ def run():
         print("Reusing the saved quarter-hour snapshot. No provider call.")
     if os.getenv("VERIFY_PRIVATE_SNAPSHOT")=="true":
         store.verify_snapshot("snapshots/"+path,snap)
+    print(board_summary(snap))
     if snap["excluded"].get("unavailable_or_unverified_market",0) and not snap["events"] and not snap.get("listings"):
         raise ValueError(f"No verified match-winner rows; period status counts: {snap['period_status_counts']}")
     # Recover a saved snapshot if a prior job stopped between storage and projection.
