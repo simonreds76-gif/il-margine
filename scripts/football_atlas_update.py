@@ -21,6 +21,11 @@ import time
 import unicodedata
 import urllib.request
 
+from atlas_production_release import (
+    GOLDEN, GoldenAdvanced, deployment_request, production_commit, request_publisher_ops_alert,
+    require_golden_head, retry_golden_release, stage_football, verify_golden_deployment,
+)
+
 HERE = Path(__file__).resolve().parent
 UTC = timezone.utc
 LEAGUES = {'premier-league': (1980, 36), 'serie-a': (2436, 34),
@@ -452,10 +457,23 @@ def verify_live(fetch, checks, timeout=180):
 
 
 def publish(config, helper, version, path, status):
-    from atlas_production_release import (
-        GOLDEN, deployment_request, require_golden_head, stage_football, verify_golden_deployment,
+    checkout, state = Path(config['checkout']), Path(config['stateDirectory'])
+
+    def save():
+        write(state / 'publish-status.json', status)
+
+    def alert_on_failure():
+        # The hosted weekly workflow already alerts on a non-zero exit.
+        if not getattr(helper, 'project_scoped_api', None):
+            request_publisher_ops_alert(helper.run, checkout)
+
+    return retry_golden_release(
+        lambda: publish_once(config, helper, version, path, status),
+        status, save, alert_on_failure,
     )
 
+
+def publish_once(config, helper, version, path, status):
     checkout, state = Path(config['checkout']), Path(config['stateDirectory'])
     run = helper.run
     vercel = shutil.which('vercel.cmd') or shutil.which('vercel')
@@ -474,19 +492,15 @@ def publish(config, helper, version, path, status):
         response = run(args, checkout, timeout=120)
         return json.loads(response) if response.strip() else {}
     before = api('/v4/aliases/ilmargine.bet')['deploymentId']
-    if config.get('expectedProductionId', before) != before:
-        raise RuntimeError('Production advanced before build; restage on golden')
-    if config.get('releaseBranch') is None:
-        live = api('/v13/deployments/' + before)
-        helper.validate_deployment_identity(live, expected_id=before)
-        checkout, _, _, sha = stage_football(checkout, state, live, run, validate=helper.check_static_budget)
-        (checkout / '.vercel').mkdir(exist_ok=True)
-        write(checkout / '.vercel/project.json',
-              {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})
-    else:
-        sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
-        if config['releaseBranch'] != GOLDEN or config.get('releaseSha') != sha:
-            raise RuntimeError('Expected an exact staged golden commit')
+    live = api('/v13/deployments/' + before)
+    helper.validate_deployment_identity(live, expected_id=before)
+    checkout, release_branch, base, sha = stage_football(
+        checkout, state, live, run, validate=helper.check_static_budget)
+    status.update(productionBaseSha=production_commit(live), goldenBaseSha=base,
+                  releaseBranch=release_branch, releaseSha=sha)
+    (checkout / '.vercel').mkdir(exist_ok=True)
+    write(checkout / '.vercel/project.json',
+          {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})
     require_golden_head(run, checkout, sha)
     prior_path = state / 'deployment-state.json'
     prior = read(prior_path) if prior_path.exists() else {}
@@ -605,7 +619,9 @@ def main():
             print(json.dumps(result))
         except Exception as exc:
             message = f'{args.action} failed: {type(exc).__name__}: {str(exc)[:1800]}'
-            write(state / (args.action + '-status.json'), {'status': 'failed', 'checkedAt': datetime.now(UTC).isoformat(), 'error': message})
+            if not isinstance(exc, GoldenAdvanced):
+                write(state / (args.action + '-status.json'),
+                      {'status': 'failed', 'checkedAt': datetime.now(UTC).isoformat(), 'error': message})
             try:
                 alert(config, message + '\nThe last published archive has been retained unless promotion already completed.')
             except Exception as alert_error:

@@ -1,11 +1,15 @@
 import json, subprocess, tempfile, unittest
 from pathlib import Path
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock, patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from atlas_production_release import (
  GOLDEN, deployment_request, production_commit, football_paths, preserve_history,
  require_golden_head, stage_football, verify_golden_deployment,
 )
+
+import football_atlas_update as football
 
 class MetadataTests(unittest.TestCase):
  def test_all_supported_exact_sources(self):
@@ -119,5 +123,46 @@ class ReleaseIntegration(unittest.TestCase):
    refs = run(['git','ls-remote','--heads','origin'])
    self.assertNotIn('codex/football-atlas-release-',refs)
    self.assertTrue((source/'public/football-atlas/index-old.json').exists())
+
+   fixture(source,'latest',[[1,2],[3,4],[5,6]])
+   run(['git','add','.']);run(['git','commit','-m','next football archive'])
+   bot = run(['git','commit-tree',sha+'^{tree}','-p',sha,'-m','concurrent bot']).strip()
+   published = []
+   validated = []
+   push_attempts = []
+   def concurrent_run(args, cwd=None, **kwargs):
+    if args[:3] == ['git','push','origin'] and str(args[3]).endswith(':'+golden_ref):
+     push_attempts.append(args[3])
+     if len(push_attempts) == 1:
+      run(['git','push','origin',bot+':'+golden_ref])
+    return run(args,cwd,**kwargs)
+   def publish_once(config, helper, version, path, status):
+    published.append(stage_football(Path(config['checkout']),root/'race',deployment,helper.run,
+                                    validate=lambda checkout: validated.append(checkout)))
+   helper = SimpleNamespace(run=concurrent_run)
+   status = {}
+   with patch.object(football,'publish_once',publish_once), \
+        patch.object(football,'request_publisher_ops_alert') as alert:
+    football.publish({'checkout':source,'stateDirectory':root/'race'},helper,'latest',
+                     Path('public/football-atlas/index-latest.json'),status)
+   alert.assert_not_called()
+   self.assertEqual((len(push_attempts),len(validated),status['publicationAttempt']),(2,2,2))
+   target, _, restored_base, final = published[0]
+   self.assertEqual(restored_base,bot)
+   self.assertEqual(run(['git','rev-parse',final+'^'],target).strip(),bot)
+   self.assertEqual(run(['git','ls-remote','origin',golden_ref]).split()[0],final)
+
+ def test_football_exhaustion_persists_failure_and_requests_one_alert(self):
+  with tempfile.TemporaryDirectory() as td:
+   root = Path(td)
+   status = {}
+   with patch.object(football,'publish_once',side_effect=football.GoldenAdvanced('golden moved')) as attempt, \
+        patch.object(football,'request_publisher_ops_alert') as alert:
+    with self.assertRaisesRegex(football.GoldenAdvanced,'3 attempts'):
+     football.publish({'checkout':root,'stateDirectory':root},
+                      SimpleNamespace(run=Mock()),'new',Path('public/index.json'),status)
+   self.assertEqual(attempt.call_count,3)
+   self.assertEqual(json.loads((root/'publish-status.json').read_text())['publicationAttempt'],3)
+   alert.assert_called_once()
 
 if __name__=='__main__':unittest.main()
