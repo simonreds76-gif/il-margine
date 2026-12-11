@@ -2,7 +2,10 @@ import json, subprocess, tempfile, unittest
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from atlas_production_release import production_commit, football_paths, preserve_history, stage_football
+from atlas_production_release import (
+ GOLDEN, deployment_request, production_commit, football_paths, preserve_history,
+ require_golden_head, stage_football, verify_golden_deployment,
+)
 
 class MetadataTests(unittest.TestCase):
  def test_all_supported_exact_sources(self):
@@ -11,6 +14,25 @@ class MetadataTests(unittest.TestCase):
  def test_missing_invalid_conflicting_all_fail_closed(self):
   for d in ({},{'meta':{'gitCommitSha':'main'}},{'meta':{'gitCommitSha':'b'*40,'githubCommitSha':'a'*40}},{'meta':{'gitCommitSha':'a'*40},'gitSource':{'sha':'b'*40}}):
    with self.assertRaises(RuntimeError):production_commit(d)
+ def test_only_the_exact_golden_deployment_can_be_promoted(self):
+  sha = 'a' * 40
+  request = deployment_request('project', sha)
+  self.assertEqual(request['gitSource']['ref'], GOLDEN)
+  self.assertEqual(request['gitSource']['sha'], sha)
+  self.assertIs(request['autoAssignCustomDomains'], False)
+  verify_golden_deployment({'meta': {'githubCommitSha': sha, 'githubCommitRef': GOLDEN}}, sha)
+  for deployment in (
+      {'meta': {'githubCommitSha': sha}},
+      {'meta': {'githubCommitSha': sha, 'githubCommitRef': 'preview'}},
+      {'meta': {'githubCommitSha': 'b' * 40, 'githubCommitRef': GOLDEN}},
+  ):
+   with self.subTest(deployment=deployment), self.assertRaises(RuntimeError):
+    verify_golden_deployment(deployment, sha)
+
+ def test_advanced_golden_rejects_a_previously_verified_commit(self):
+  with self.assertRaisesRegex(RuntimeError, 'Golden advanced'):
+   require_golden_head(lambda args, root: 'b' * 40 + '\trefs/heads/' + GOLDEN, '.', 'a' * 40)
+
 
 def write(root,path,data):
  p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(data),encoding='utf-8')
@@ -68,16 +90,34 @@ class ReleaseIntegration(unittest.TestCase):
    write(source,retired_file,{'old':True});write(source,retained_file,{'prior':True})
    fixture(source,'old',[[1,2]]);write(source,'src/ui.json',{'design':'current'});write(source,'src/tennis.json',{'version':'latest'})
    run(['git','add','.']);run(['git','commit','-m','live']);base=run(['git','rev-parse','HEAD']).strip();run(['git','push','origin','HEAD:live'])
+   golden_ref='refs/heads/golden-with-speed-insights'
+   write(source,'src/ui.json',{'design':'golden changes'})
+   write(source,'vercel.json',{'git':{'deploymentEnabled':{'golden-with-speed-insights':False}}})
+   run(['git','add','.']);run(['git','commit','-m','golden UI']);golden=run(['git','rev-parse','HEAD']).strip()
+   run(['git','push','origin','HEAD:'+golden_ref])
+   run(['git','checkout','-b','capture',base])
    run(['git','rm','--',retired_file])
    fixture(source,'new',[[1,2],[3,4]]);write(source,'src/ui.json',{'design':'obsolete'});write(source,'src/tennis.json',{'version':'obsolete'})
    run(['git','add','.']);run(['git','commit','-m','publisher'])
    deployment={'meta':{'gitCommitSha':base}}
-   target,branch,prior,sha=stage_football(source,root/'state',deployment,run)
+   other = run(['git','rev-parse','HEAD']).strip()
+   with self.assertRaisesRegex(RuntimeError,'outside golden'):
+    stage_football(source,root/'state',{'meta':{'gitCommitSha':other}},run,validate=lambda root: None)
+   def fail_preflight(target):
+    raise RuntimeError('static budget exceeded')
+   with self.assertRaisesRegex(RuntimeError,'static budget exceeded'):
+    stage_football(source,root/'state',deployment,run,validate=fail_preflight)
+   self.assertEqual(run(['git','ls-remote','origin',golden_ref]).split()[0],golden)
+   target,branch,prior,sha=stage_football(source,root/'state',deployment,run,validate=lambda root: None)
    self.assertFalse((target/retired_file).exists());self.assertTrue((target/retained_file).exists())
    self.assertTrue(run(['git','show',base+':'+retired_file],target))
-   self.assertEqual(prior,base);self.assertEqual(json.loads((target/'src/ui.json').read_text()),{'design':'current'});self.assertEqual(json.loads((target/'src/tennis.json').read_text()),{'version':'latest'})
-   self.assertEqual(stage_football(source,root/'state',deployment,run)[-1],sha)
-   self.assertEqual(run(['git','rev-parse',sha+'^'],target).strip(),base)
+   self.assertEqual(prior,golden);self.assertEqual(json.loads((target/'src/ui.json').read_text()),{'design':'golden changes'});self.assertEqual(json.loads((target/'src/tennis.json').read_text()),{'version':'latest'})
+   self.assertEqual(branch,'golden-with-speed-insights')
+   self.assertEqual(run(['git','ls-remote','origin',golden_ref]).split()[0],sha)
+   self.assertEqual(stage_football(source,root/'state',deployment,run,validate=lambda root: None)[-1],sha)
+   self.assertEqual(run(['git','rev-parse',sha+'^'],target).strip(),golden)
+   refs = run(['git','ls-remote','--heads','origin'])
+   self.assertNotIn('codex/football-atlas-release-',refs)
    self.assertTrue((source/'public/football-atlas/index-old.json').exists())
 
 if __name__=='__main__':unittest.main()

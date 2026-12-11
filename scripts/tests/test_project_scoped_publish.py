@@ -9,7 +9,7 @@ import atlas_production_release as release
 class Tests(unittest.TestCase):
  def transport(self):
   helper=SimpleNamespace(run=Mock(),TEAM='team-test',PROJECT='project-test',validate_deployment_identity=Mock(),check_static_budget=Mock())
-  response=Mock();response.json.return_value={'deploymentId':'live-id'}
+  response=Mock();response.json.return_value={'deploymentId':'live-id','meta':{'githubCommitSha':'a'*40}}
   with patch.dict(os.environ,{'VERCEL_TOKEN':'test-only-not-a-key'}),patch.object(w.legacy,'load_module',return_value=helper),patch.object(w.requests,'get',return_value=response),patch.object(release,'stage_football',return_value=(Path('.'),'release','a'*40,'b'*40)),patch.object(w.legacy,'publish'):
    w.publish(Path('.'),{'version':'new','indexUrl':'/football-atlas/test.json'},{})
   return helper.project_scoped_api

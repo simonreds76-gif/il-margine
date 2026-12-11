@@ -55,7 +55,7 @@ class ScopeTests(unittest.TestCase):
 
 class DeploymentIdentityTests(unittest.TestCase):
  def candidate(self):
-  return {'id':'dpl_candidate','ownerId':M.TEAM,'team':{'id':M.TEAM},'projectId':M.PROJECT,'target':'production','meta':{'githubCommitSha':'a'*40}}
+  return {'id':'dpl_candidate','ownerId':M.TEAM,'team':{'id':M.TEAM},'projectId':M.PROJECT,'target':'production','meta':{'githubCommitSha':'a'*40,'githubCommitRef':M.GOLDEN}}
  def test_exact_candidate_is_accepted(self):
   M.validate_deployment_identity(self.candidate(),expected_sha='a'*40,expected_id='dpl_candidate')
  def test_other_project_team_preview_or_commit_are_rejected(self):
@@ -101,15 +101,27 @@ class DataReleaseIntegration(unittest.TestCase):
     archive(f'202611{day}-aaaaaaaaaaaa')
    (source/'homepage.txt').write_text('current live design')
    git('add','.');git('commit','-m','live');base=git('rev-parse','HEAD');git('push','origin','HEAD:live')
+   golden_ref='refs/heads/golden-with-speed-insights'
+   (source/'homepage.txt').write_text('new golden design')
+   (source/'vercel.json').write_text('{"git":{"deploymentEnabled":{"golden-with-speed-insights":false}}}')
+   git('add','.');git('commit','-m','golden UI');golden=git('rev-parse','HEAD')
+   git('push','origin','HEAD:'+golden_ref)
+   git('checkout','-b','capture',base)
    (source/'homepage.txt').write_text('outdated publisher design');archive('20261107-bbbbbbbbbbbb')
    portrait=source/M.CATALOGUE;portrait.parent.mkdir(parents=True,exist_ok=True);portrait.write_text('[{"name":"Known Player","src":"/portrait.jpg"}]')
    git('add','.');git('commit','-m','diverged data branch')
    deployment={'meta':{'githubCommitSha':base}}
    with patch.object(M,'validate_live_history') as validate,patch.object(M,'check_static_budget') as budget:
     dest,branch,prior,commit=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
+    for pointer in ('return-atlas-release.json', 'tennis-matchup-release.json'):
+     published = json.loads(git('show', f'{commit}:src/data/{pointer}'))
+     self.assertEqual(published['version'], '20261107-bbbbbbbbbbbb')
     again=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
-   self.assertEqual((dest/'homepage.txt').read_text(),'current live design')
-   self.assertEqual(prior,base);self.assertEqual(again[-1],commit);self.assertEqual(validate.call_count,2)
+   self.assertEqual((dest/'homepage.txt').read_text(),'new golden design')
+   self.assertEqual(prior,golden);self.assertEqual(again[-1],commit);self.assertEqual(validate.call_count,2)
+   self.assertEqual(branch,'golden-with-speed-insights')
+   self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],commit)
+   self.assertNotIn('codex/atlas-release-',git('ls-remote','--heads','origin'))
    self.assertEqual(budget.call_count,2)
    for route in ['return-atlas','tennis-matchup']:
     self.assertEqual(sorted(p.name for p in (dest/'public'/route/'data').iterdir()),
@@ -117,12 +129,13 @@ class DataReleaseIntegration(unittest.TestCase):
     # Release-only retention: source and original production Git records survive.
     self.assertTrue((source/'public'/route/'data/20261101-aaaaaaaaaaaa/index.json').exists())
     self.assertEqual(git('show',f'{base}:public/{route}/data/20261101-aaaaaaaaaaaa/index.json'),'{}')
-   self.assertEqual(git('show',f'{commit}:homepage.txt'),'current live design')
+   self.assertEqual(git('show',f'{commit}:homepage.txt'),'new golden design')
    self.assertEqual((dest/M.CATALOGUE).read_bytes(),portrait.read_bytes())
    portrait.write_text('[{"name":"Known Player","src":"/new.jpg"}]')
    with patch.object(M,'validate_live_history'),patch.object(M,'check_static_budget'):
     changed=M.stage_on_production(source,root/'state',deployment,worktree_root=root/'worktrees')
-   self.assertNotEqual(changed[1],branch)
+   self.assertEqual(changed[1],branch)
+   self.assertNotEqual(changed[-1],commit)
    self.assertEqual((changed[0]/M.CATALOGUE).read_bytes(),portrait.read_bytes())
    self.assertTrue((dest/'public/return-atlas/data/20261106-aaaaaaaaaaaa/index.json').exists())
    self.assertIn('20261107-bbbbbbbbbbbb',(dest/'src/data/return-atlas-release.json').read_text())

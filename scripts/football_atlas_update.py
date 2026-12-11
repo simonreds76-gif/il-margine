@@ -452,6 +452,10 @@ def verify_live(fetch, checks, timeout=180):
 
 
 def publish(config, helper, version, path, status):
+    from atlas_production_release import (
+        GOLDEN, deployment_request, require_golden_head, stage_football, verify_golden_deployment,
+    )
+
     checkout, state = Path(config['checkout']), Path(config['stateDirectory'])
     run = helper.run
     vercel = shutil.which('vercel.cmd') or shutil.which('vercel')
@@ -471,19 +475,28 @@ def publish(config, helper, version, path, status):
         return json.loads(response) if response.strip() else {}
     before = api('/v4/aliases/ilmargine.bet')['deploymentId']
     if config.get('expectedProductionId', before) != before:
-        raise RuntimeError('Production advanced before build; restage on current production')
-    release_branch = config.get('releaseBranch', helper.BRANCH)
-    sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
+        raise RuntimeError('Production advanced before build; restage on golden')
+    if config.get('releaseBranch') is None:
+        live = api('/v13/deployments/' + before)
+        helper.validate_deployment_identity(live, expected_id=before)
+        checkout, _, _, sha = stage_football(checkout, state, live, run, validate=helper.check_static_budget)
+        (checkout / '.vercel').mkdir(exist_ok=True)
+        write(checkout / '.vercel/project.json',
+              {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})
+    else:
+        sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
+        if config['releaseBranch'] != GOLDEN or config.get('releaseSha') != sha:
+            raise RuntimeError('Expected an exact staged golden commit')
+    require_golden_head(run, checkout, sha)
     prior_path = state / 'deployment-state.json'
     prior = read(prior_path) if prior_path.exists() else {}
-    if prior.get('sha') == sha and prior.get('id'):
+    if prior.get('ref') == GOLDEN and prior.get('sha') == sha and prior.get('id'):
         deployment = api('/v13/deployments/' + prior['id'])
         if deployment.get('readyState') in ('ERROR', 'CANCELED'):
             raise RuntimeError('Previous candidate build failed; review before creating another deployment')
     else:
-        deployment = api('/v13/deployments', {'target': 'production', 'name': 'il-margine', 'project': helper.PROJECT,
-                          'autoAssignCustomDomains': False, 'gitSource': {'type': 'github', 'repoId': '1148849644', 'ref': release_branch, 'sha': sha}})
-        write(prior_path, {'sha': sha, 'id': deployment['id']})
+        deployment = api('/v13/deployments', deployment_request(helper.PROJECT, sha))
+        write(prior_path, {'ref': GOLDEN, 'sha': sha, 'id': deployment['id']})
     status.update(deploymentId=deployment['id'], status='building')
     write(state / 'publish-status.json', status)
     deadline = time.monotonic() + 1800
@@ -493,9 +506,9 @@ def publish(config, helper, version, path, status):
         time.sleep(30)
         deployment = api('/v13/deployments/' + deployment['id'])
     if (deployment.get('projectId') != helper.PROJECT or deployment.get('ownerId') != helper.TEAM
-            or deployment.get('target') != 'production'
-            or deployment.get('meta', {}).get('githubCommitSha') != sha):
-        raise ValueError('Candidate deployment project, team, target or commit mismatch')
+            or deployment.get('target') != 'production'):
+        raise ValueError('Candidate deployment project, team or target mismatch')
+    verify_golden_deployment(deployment, sha)
     url = 'https://' + deployment['url']
     def candidate_get(route):
         # Full URLs resolve the deployment directly. The path + --deployment form
@@ -536,8 +549,9 @@ def publish(config, helper, version, path, status):
         for route in extension_routes:
             if json.loads(candidate_get(route)) != read(checkout / 'public' / route.lstrip('/')):
                 raise ValueError('Candidate Championship history differs from validated data')
-    if api('/v4/aliases/ilmargine.bet')['deploymentId'] != before or run(['git', 'ls-remote', 'origin', 'refs/heads/' + release_branch], checkout).split()[0] != sha:
+    if api('/v4/aliases/ilmargine.bet')['deploymentId'] != before:
         raise RuntimeError('Another release advanced; refusing to replace newer production')
+    require_golden_head(run, checkout, sha)
     # Same promotion endpoint used by the CLI, without its personal-user lookup.
     api(f'/v10/projects/{helper.PROJECT}/promote/{deployment["id"]}', {})
     deadline = time.monotonic() + 180
