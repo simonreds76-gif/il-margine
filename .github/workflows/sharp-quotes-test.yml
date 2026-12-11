@@ -13,6 +13,9 @@ on:
       run_minutes:
         description: "Minutes to log (max 330)"
         required: false
+      window_hours:
+        description: "Matches kicking off within this many hours (default 8)"
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -66,6 +69,7 @@ jobs:
         env:
           INFERSPORTS_API_KEY: ${{ secrets.INFERSPORTS_API_KEY }}
           RUN_MINUTES: ${{ inputs.run_minutes || '330' }}
+          WINDOW_HOURS: ${{ inputs.window_hours || '8' }}
         run: python scripts/sharp_quotes_logger.py .sharp-archive/prices/sharp-quotes
       - name: Save to the private copy
         if: always() && steps.once.outputs.go == 'yes'
