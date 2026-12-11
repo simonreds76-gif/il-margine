@@ -6,8 +6,11 @@ import { foldNameText } from "./player-name-matching";
 import { localFootballPlayer } from "./local-football-portrait";
 import { resolveTeamLogoPath, resolveVerifiedTeamLogoPath } from "./team-logos";
 import type { TipPortrait } from "./tip-artwork-types";
+import { imageFor, siteIdentities } from "./identity-images";
+import type { TipIdentityFields } from "./tip-identity-match";
+import { tipIdentityForDisplay } from "./tip-stored-identity";
 
-type PickIdentity = { id?: number; market: string; category: string; event: string; player: string | null; match_date?: string | null };
+export type PickIdentity = TipIdentityFields & { id?: number; market: string; category: string; event: string; player: string | null; match_date?: string | null };
 const key = (name: string) => foldNameText(name).toLowerCase().replace(/[^a-z0-9]/g, "");
 // Verified editorial surname shorthand in current ATP picks. Full names still
 // resolve exactly, and ambiguous names outside this context remain unresolved.
@@ -42,12 +45,33 @@ function tipClub(name:string,league:string,legacy: (name:string,league:string)=>
   return mapped===undefined?legacy(name,league):mapped;
 }
 
+export function tipPagePlayerName(pick: PickIdentity): string | null {
+  const { player_identity_id: saved } = tipIdentityForDisplay(pick);
+  if (!saved) return pick.player;
+  const map = siteIdentities();
+  const id = map?.lookupPublic({kind:"players",id:saved})?.id ?? saved;
+  return map?.displayName("players",id) ?? pick.player;
+}
+
+export function tipFixtureClubSrc(pick: PickIdentity, side: 0 | 1, name: string,
+  legacy: (name: string, league: string) => string | null): string | null {
+  const stored = tipIdentityForDisplay(pick);
+  const saved = side === 0 ? stored.home_club_identity_id : stored.away_club_identity_id;
+  if (!saved) return legacy(name, pick.category);
+  const map = siteIdentities();
+  const id = map?.lookupPublic({kind:"clubs",id:saved})?.id ?? saved;
+  const meta = map?.image("clubs",id) ?? null;
+  const badge = imageFor({kind:"club",id,size:128},meta);
+  if (meta?.blocked) return null;
+  return badge.placeholder ? resolveVerifiedTeamLogoPath(name,pick.category) : badge.src;
+}
+
 export function getPropFixtureBadges(pick: PickIdentity): TipPortrait[] {
   if (pick.market !== "props" || !pick.player?.trim()) return [];
   const sides = participants(pick.event);
   if (sides.length !== 2 || sides.some((club) => key(club) === key(pick.player!))) return [];
-  const badges = sides.map((name): TipPortrait => ({
-    name, src: tipClub(name,pick.category), kind: "club",
+  const badges = sides.map((name, index): TipPortrait => ({
+    name, src: tipFixtureClubSrc(pick, index === 0 ? 0 : 1, name, tipClub), kind: "club",
   }));
   return badges.every((badge) => badge.src) && badges[0].src !== badges[1].src ? badges : [];
 }
@@ -76,6 +100,13 @@ export function getTipArtwork(pick: PickIdentity): TipPortrait[] {
     return sides.map((name) => tennisPortrait(useCurrentAtpShorthand ? currentAtpPortraitAliases[key(name)] ?? name : name));
   }
   const name = pick.player?.trim();
+  const saved = tipIdentityForDisplay(pick).player_identity_id;
+  if (name && saved) {
+    const map = siteIdentities();
+    const id = map?.lookupPublic({kind:"players",id:saved})?.id ?? saved;
+    const chosen = imageFor({kind:"player",id,size:256},map?.image("players",id) ?? null);
+    return [{name,src:chosen.src,kind:"player"}];
+  }
   const clubPortraits = sides.map((club): TipPortrait => ({ name: club, src: tipClub(club,pick.category,resolveTeamLogoPath), kind: "club" }));
   if (!name || sides.some((club) => key(club) === key(name))) return clubPortraits;
 

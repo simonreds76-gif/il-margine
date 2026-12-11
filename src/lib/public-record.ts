@@ -1,5 +1,7 @@
 import "server-only";
 import { getTipArtwork } from "@/lib/tip-artwork";
+import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
+import type { TipIdentityFields } from "@/lib/tip-identity-match";
 import type { MarketStats } from "@/lib/supabase";
 import { buildMonthlyRows, type MonthlyBetRow } from "@/lib/monthly-record";
 import { readRecordPages } from "@/lib/read-record-pages";
@@ -31,7 +33,7 @@ function emptyMarketPayload() {
   return { pending: [], recent: [], stats: [], progression: [] };
 }
 
-type ProgressionBetRow = {
+type ProgressionBetRow = TipIdentityFields & {
   odds: number | string | null;
   id: number;
   market: string | null;
@@ -75,6 +77,9 @@ function buildProgressionRows(rows: ProgressionBetRow[]) {
       artwork: row.market === "props" ? getTipArtwork({
         id: row.id, market: "props", category: row.category || "", event: row.event || "",
         match_date: row.match_date,
+        player_identity_id: row.player_identity_id,
+        home_club_identity_id: row.home_club_identity_id,
+        away_club_identity_id: row.away_club_identity_id,
         player: /^(over|under) \d/i.test(row.player || "") && !/^(over|under) \d/i.test(row.selection || "") ? row.selection : row.player,
       }) : undefined,
       odds: row.odds != null && Number(row.odds) > 1 ? Number(row.odds) : null,
@@ -172,6 +177,7 @@ export async function fetchMarketPayload(scope: "tennis" | "props") {
 
   const supabase = getSupabaseAdmin();
   const market = MARKET_BY_SCOPE[scope];
+  let readIdentity = market === "props";
 
   const [pendingResponse, recentResponse, categoryStatsResponse, progressionResponse] = await withTimeout(
     Promise.all([
@@ -194,12 +200,17 @@ export async function fetchMarketPayload(scope: "tennis" | "props") {
         .limit(MARKET_RECENT_LIMIT),
       supabase.from("category_stats").select("*").eq("market", market),
       readRecordPages<ProgressionBetRow>(async (from, to) => {
-        const result = await supabase.from("bets")
-          .select("id, market, category, event, player, selection, odds, status, stake, profit_loss, match_date, settled_at, posted_at")
+        const columns = "id, market, category, event, player, selection, odds, status, stake, profit_loss, match_date, settled_at, posted_at";
+        const read = (select: string) => supabase.from("bets").select(select)
           .eq("market", market).in("status", ["won", "lost"])
           .not("profit_loss", "is", null).order("id", { ascending: true }).range(from, to);
+        let result = await read(readIdentity ? `${columns}, ${TIP_IDENTITY_ID_COLUMNS}` : columns);
+        if (readIdentity && tipIdentityColumnMissing(result.error)) {
+          readIdentity = false;
+          result = await read(columns);
+        }
         if (result.error) throw new Error("Could not read the complete settled record");
-        return (result.data ?? []) as ProgressionBetRow[];
+        return (result.data ?? []) as unknown as ProgressionBetRow[];
       }).then(data => ({ data, error: null })),
     ]),
     `public ${scope} record query`,

@@ -7,7 +7,7 @@ import { slugifyTip, parseTipSlugId } from "@/lib/slugify";
 import { tipShareDetails } from "@/lib/tip-share";
 import BookmakerLogo from "@/components/BookmakerLogo";
 import TipPortraits from "@/components/TipPortraits";
-import { getPropFixtureBadges, getTipArtwork } from "@/lib/tip-artwork";
+import { getPropFixtureBadges, getTipArtwork, tipPagePlayerName } from "@/lib/tip-artwork";
 import MarketBadge from "@/components/MarketBadge";
 import PropsAlertsCta from "@/components/PropsAlertsCta";
 import TipPageTracker from "@/components/TipPageTracker";
@@ -67,10 +67,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const canonicalSlug = slugifyTip(bet.event, bet.id);
   const title = `${bet.event} - ${bet.selection} | Betting Tip`;
+  const fullName = tipPagePlayerName(bet);
   const description =
     bet.market === "tennis"
       ? `Tennis tip: ${bet.event}. ${bet.selection} at ${formatOdds(bet.odds)}. ${bet.category}. Il Margine.`
-      : `Player props tip: ${bet.event}. ${bet.player ? bet.player + " - " : ""}${bet.selection} at ${formatOdds(bet.odds)}. Il Margine.`;
+      : `Player props tip: ${bet.event}. ${fullName ? fullName + " - " : ""}${bet.selection} at ${formatOdds(bet.odds)}. Il Margine.`;
   const url = `${BASE_URL}/tips/${canonicalSlug}`;
   const social = tipShareDetails([bet]);
   const socialImage = `${url}/opengraph-image?v=brand-text-v1`;
@@ -142,7 +143,7 @@ export default async function TipPage({ params }: PageProps) {
           ? "bg-red-500/20 text-red-400"
           : "bg-slate-500/20 text-slate-400";
 
-  const heroName = bet.player || displaySelection(bet.selection);
+  const heroName = tipPagePlayerName(bet) || displaySelection(bet.selection);
   const heroSelection = bet.player ? displaySelection(bet.selection) : null;
   const postedLabel = formatAuditTimestamp(bet.posted_at);
   const settledLabel = formatAuditTimestamp(bet.settled_at);
