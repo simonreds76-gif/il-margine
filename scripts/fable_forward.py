@@ -18,7 +18,7 @@ from fable_dataset import collect_match, observation, resource, setup, sheet_id_
 from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, moviodds_observations,
                                   prop_observations, value_observations)
 from fable_fouls import nonnegative
-from football_identity_names import ClubNames
+from football_identity_names import ClubNames, folded
 from football_identity_review import disputed_keys
 from football_prop_names import NameIndex, apply_names, decide, fixture_index, source_key, utc
 from football_prop_projection import restore_sheet_ids, squad_observations
@@ -282,6 +282,38 @@ def dated_start_history(db,working,feed,native_people):
     return as_of
 
 
+def fixture_club_lookup(club_names, clubs, scheduled):
+    canonical = defaultdict(set)
+    for cid,row in clubs.items():
+        if row.get("name") and not row.get("national"):
+            canonical[folded(row["name"])].add(cid)
+
+    @lru_cache(maxsize=None)
+    def club_hits(scope, text):
+        if not text:
+            return set()
+        if scope == "champions-league":
+            # The native registry includes names such as Bodø/Glimt that the spelling index omits.
+            return club_names.find(None,text) or canonical.get(folded(text),set())
+        return club_names.find(scope,text)
+
+    def unique(ids):
+        return next(iter(ids)) if len(ids)==1 else None
+
+    @lru_cache(maxsize=None)
+    def resolve_clubs(scope, kickoff, home_text, away_text, club_text):
+        homes,aways=[club_hits(scope,text) for text in (home_text,away_text)]
+        possible=[(home,away) for home,away in scheduled.get((scope,kickoff),())
+                  if home in homes and away in aways]
+        home,away=possible[0] if len(possible)==1 else (unique(homes),unique(aways))
+        stated=club_hits(scope,club_text)
+        if len(possible)==1:
+            stated=stated & {home,away} or stated
+        return home,away,unique(stated) or ("unknown" if club_text else None)
+
+    return resolve_clubs
+
+
 def resolve(args, captured, cutoff):
     root=args.archive
     identity=root/"identity"
@@ -291,23 +323,9 @@ def resolve(args, captured, cutoff):
     native_people={p["ids"]["feed"]:pid for pid,p in people.items() if p["ids"].get("feed")
                    and p.get("status")=="confirmed" and not p.get("merged_into")}
 
-    @lru_cache(maxsize=None)
-    def club(scope,name):
-        hits=club_names.find(None if scope=="champions-league" else scope,name) if name else set()
-        return next(iter(hits)) if len(hits)==1 else None
-
     mapped={}
     names={}
     requested={}
-    for row in captured:
-        scope=row["scope"]
-        home,away=[club(scope,row[k]) for k in ("home_text","away_text")]
-        stated=club(scope,row.get("club_text"))
-        n=dict(source=row.get("source",STATSHUB_SOURCE),event=row["source_event"],kickoff=row["kickoff"],home=home,away=away,
-               name=row["name"],club=stated if stated or not row.get("club_text") else "unknown",source_id=row["source_player"])
-        names.setdefault(source_key(n), n)
-        mapped[row["key"]]=source_key(n)
-        requested.setdefault((row["kickoff"],home,away),set()).add(scope)
     outcomes={}
     checked={}
     known={}
@@ -317,19 +335,35 @@ def resolve(args, captured, cutoff):
         setup(working)
         setup(history_working)
         candidates=[]
+        fixture_rows=[]
+        scheduled=defaultdict(set)
         for eid,competition,when,h,a in db.execute("""select match_id,competition,when_utc,home_id,away_id
              from fixture where provider=? and when_utc>=? and when_utc<?""",
              (args.feed,args.first,args.last+"T24")):
             scope=COMPETITIONS.get(competition)
-            if not scope or not h or not a or not utc(when) or utc(when)>=cutoff:
+            kickoff=utc(when)
+            if not scope or not h or not a or not kickoff or kickoff>=cutoff:
                 continue
-            home,away=native_clubs.get(int(h)),native_clubs.get(int(a))
             known[eid]=scope
-            key=(utc(when),home,away)
-            if not (home and away and scope in requested.get(key,set())):
+            home,away=native_clubs.get(int(h)),native_clubs.get(int(a))
+            if home and away and home!=away:
+                fixture_rows.append((eid,scope,kickoff,int(h),int(a),home,away))
+                scheduled[scope,kickoff].add((home,away))
+        clubs_for_fixture=fixture_club_lookup(club_names,clubs,scheduled)
+        for row in captured:
+            scope,kickoff=row["scope"],row["kickoff"]
+            home,away,stated=clubs_for_fixture(scope,kickoff,row["home_text"],row["away_text"],row.get("club_text"))
+            n=dict(source=row.get("source",STATSHUB_SOURCE),event=row["source_event"],kickoff=kickoff,home=home,away=away,
+                   name=row["name"],club=stated,source_id=row["source_player"])
+            key=source_key(n)
+            names.setdefault(key,n)
+            mapped[row["key"]]=key
+            requested.setdefault((kickoff,home,away),set()).add(scope)
+        for eid,scope,kickoff,h,a,home,away in fixture_rows:
+            if scope not in requested.get((kickoff,home,away),set()):
                 continue
             try:
-                p,why=native_result(db,working,args.feed,eid,int(h),int(a),native_people)
+                p,why=native_result(db,working,args.feed,eid,h,a,native_people)
             except (AttributeError,TypeError,KeyError,ValueError) as error:
                 p,why=None,"invalid-native-evidence"
                 errors[eid]=str(error)
@@ -337,11 +371,11 @@ def resolve(args, captured, cutoff):
                 p,why=None,"held-sheet"
             checked[eid]=why
             if not p:
-                candidates.append(dict(id=eid,kickoff=utc(when),home=home,away=away,sheet=None,error=why))
+                candidates.append(dict(id=eid,kickoff=kickoff,home=home,away=away,sheet=None,error=why))
                 continue
             sheet,facts,market_checks=p
             outcomes[eid]=facts,market_checks
-            candidates.append(dict(id=eid,kickoff=utc(when),home=home,away=away,sheet={home:sheet["home"],away:sheet["away"]}))
+            candidates.append(dict(id=eid,kickoff=kickoff,home=home,away=away,sheet={home:sheet["home"],away:sheet["away"]}))
         decisions=resolve_moviodds_names(people,[n for n in names.values() if n["source"]==MOVIODDS_SOURCE],candidates)
         hub_names=[n for n in names.values() if n["source"]==STATSHUB_SOURCE]
         decisions.update((source_key(r),r) for r in apply_names(people,review,hub_names,candidates,cutoff[:10],squad_observations(root)))
