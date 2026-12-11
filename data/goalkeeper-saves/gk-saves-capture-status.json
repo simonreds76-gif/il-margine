@@ -8,10 +8,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 5,
+      "events_with_save_markets": 14,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 34
+      "unnamed_or_team_lines": 91
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -20,7 +20,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 5,
+      "events_with_any_market": 14,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -63,37 +63,46 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 19,
+      "attempted": 46,
       "legacy_fallbacks": 0,
-      "matched": 19
+      "matched": 46
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 56,
+      "current_quotes": 166,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 5,
+    "matched": 14,
     "missing": [],
-    "requests": 9,
-    "rows": 399
+    "requests": 19,
+    "rows": 1136
   },
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945486": "2026-12-11T13:54:39Z",
-    "72036348": "2026-12-11T13:54:39Z",
-    "72478772": "2026-12-11T13:54:39Z",
-    "72478776": "2026-12-11T13:54:39Z",
-    "72513374": "2026-12-11T13:54:39Z"
+    "71945468": "2026-12-11T15:54:27Z",
+    "71945486": "2026-12-11T15:54:27Z",
+    "72036348": "2026-12-11T15:54:27Z",
+    "72221484": "2026-12-11T15:54:27Z",
+    "72221488": "2026-12-11T15:54:27Z",
+    "72221490": "2026-12-11T15:54:27Z",
+    "72478772": "2026-12-11T15:54:27Z",
+    "72478776": "2026-12-11T15:54:27Z",
+    "72478784": "2026-12-11T15:54:27Z",
+    "72513364": "2026-12-11T15:54:27Z",
+    "72513366": "2026-12-11T15:54:27Z",
+    "72513374": "2026-12-11T15:54:27Z",
+    "72513376": "2026-12-11T15:54:27Z",
+    "72513380": "2026-12-11T15:54:27Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 5,
-  "events_supported": 5,
-  "events_with_lines": 5,
-  "generated_at": "2026-12-11T13:54:39Z",
+  "events_selected": 14,
+  "events_supported": 14,
+  "events_with_lines": 14,
+  "generated_at": "2026-12-11T15:54:27Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -102,27 +111,27 @@
   "last_publication_at": "2026-12-11T01:38:21Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 5,
+      "with_prices": 5
     },
     "epl": {
-      "selected": 0,
-      "with_prices": 0
+      "selected": 3,
+      "with_prices": 3
     },
     "la-liga": {
-      "selected": 2,
-      "with_prices": 2
+      "selected": 3,
+      "with_prices": 3
     },
     "ligue-1": {
       "selected": 1,
       "with_prices": 1
     },
     "serie-a": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 2,
+      "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 353,
+  "market_inventory_rows_added": 979,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -180,7 +189,7 @@
     ],
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-11T13:54:44.701851+00:00",
+    "received_at": "2026-12-11T15:54:34.612015+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -189,16 +198,72 @@
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 2,
-  "rows_added": 34,
-  "rows_observed": 34,
+  "requests_used": 3,
+  "rows_added": 91,
+  "rows_observed": 91,
   "selected_events": [
     {
-      "away": "Deportivo Alaves",
+      "away": "Venezia FC",
+      "competition": "Italy - Serie A",
+      "home": "Cagliari Calcio",
+      "id": 71945468,
+      "kickoff_at": "2026-12-12T14:00:00Z"
+    },
+    {
+      "away": "FC Augsburg",
+      "competition": "Germany - Bundesliga",
+      "home": "Borussia Dortmund",
+      "id": 72513364,
+      "kickoff_at": "2026-12-12T14:30:00Z"
+    },
+    {
+      "away": "Union Berlin",
+      "competition": "Germany - Bundesliga",
+      "home": "VfB Stuttgart",
+      "id": 72513366,
+      "kickoff_at": "2026-12-12T14:30:00Z"
+    },
+    {
+      "away": "RB Leipzig",
+      "competition": "Germany - Bundesliga",
+      "home": "1. FC Cologne",
+      "id": 72513376,
+      "kickoff_at": "2026-12-12T14:30:00Z"
+    },
+    {
+      "away": "SV 07 Elversberg",
+      "competition": "Germany - Bundesliga",
+      "home": "SC Paderborn 07",
+      "id": 72513380,
+      "kickoff_at": "2026-12-12T14:30:00Z"
+    },
+    {
+      "away": "Brentford FC",
+      "competition": "England - Premier League",
+      "home": "Fulham FC",
+      "id": 72221484,
+      "kickoff_at": "2026-12-12T15:00:00Z"
+    },
+    {
+      "away": "Newcastle United",
+      "competition": "England - Premier League",
+      "home": "Ipswich Town",
+      "id": 72221488,
+      "kickoff_at": "2026-12-12T15:00:00Z"
+    },
+    {
+      "away": "Leeds United",
+      "competition": "England - Premier League",
+      "home": "Liverpool FC",
+      "id": 72221490,
+      "kickoff_at": "2026-12-12T15:00:00Z"
+    },
+    {
+      "away": "Rayo Vallecano",
       "competition": "Spain - LaLiga",
-      "home": "Levante UD",
-      "id": 72478776,
-      "kickoff_at": "2026-12-12T13:00:00Z"
+      "home": "Villarreal CF",
+      "id": 72478784,
+      "kickoff_at": "2026-12-12T15:15:00Z"
     },
     {
       "away": "Schalke 04",
@@ -227,8 +292,15 @@
       "home": "Elche CF",
       "id": 72478772,
       "kickoff_at": "2026-12-11T20:00:00Z"
+    },
+    {
+      "away": "Deportivo Alaves",
+      "competition": "Spain - LaLiga",
+      "home": "Levante UD",
+      "id": 72478776,
+      "kickoff_at": "2026-12-12T13:00:00Z"
     }
   ],
   "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 5
+  "three_way_events": 14
 }
