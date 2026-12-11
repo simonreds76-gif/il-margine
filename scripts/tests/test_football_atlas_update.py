@@ -2,10 +2,13 @@ import copy
 from datetime import datetime, timedelta, timezone
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 spec = importlib.util.spec_from_file_location('update', Path(__file__).parents[1] / 'football_atlas_update.py')
 u = importlib.util.module_from_spec(spec)
@@ -123,18 +126,23 @@ class ScopedPublicationTests(unittest.TestCase):
             (root / 'src/data').mkdir(parents=True)
             u.write(root / 'src/data/manager-atlas-release.json', {'version': 'manager-test', 'indexUrl': '/manager-atlas/index-test.json'})
             u.write(root / 'src/data/atlas-fixtures.json', {'version': 'board-test', 'evidenceUrl': '/football-atlas/fixtures/evidence-test.json'})
+            sha = 'a' * 40
+            golden = 'golden-with-speed-insights'
+            git_ref = 'refs/heads/' + golden
             deployment = {'id': 'dpl_test', 'readyState': 'READY', 'projectId': 'project', 'ownerId': 'team',
-                          'target': 'preview' if wrong_target else 'production', 'meta': {'githubCommitSha': 'sha'}, 'url': 'test.vercel.app'}
-            u.write(state / 'deployment-state.json', {'sha': 'sha', 'id': 'dpl_test'})
+                          'target': 'preview' if wrong_target else 'production',
+                          'meta': {'githubCommitSha': sha, 'githubCommitRef': golden}, 'url': 'test.vercel.app'}
+            u.write(state / 'deployment-state.json', {'ref': golden, 'sha': sha, 'id': 'dpl_test'})
             calls = []
             promoted = False
             def run(args, *positional, **kwargs):
                 nonlocal promoted
                 calls.append(args)
                 if args[:2] == ['git', 'rev-parse']:
-                    return 'sha\n'
+                    return sha + '\n'
                 if args[:2] == ['git', 'ls-remote']:
-                    return ('new-sha' if advanced else 'sha') + '\tbranch\n'
+                    remote = 'b' * 40 if advanced and sum(c[:2] == ['git', 'ls-remote'] for c in calls) > 1 else sha
+                    return remote + '\t' + git_ref + '\n'
                 if args[1] == 'api':
                     route = args[2].split('?')[0]
                     if route == '/v4/aliases/ilmargine.bet':
@@ -162,10 +170,10 @@ class ScopedPublicationTests(unittest.TestCase):
             with patch.object(u.shutil, 'which', return_value='vercel'):
                 if corrupt or wrong_target or advanced:
                     with self.assertRaises((ValueError, RuntimeError)):
-                        u.publish({'checkout': root, 'stateDirectory': state}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
+                        u.publish({'checkout': root, 'stateDirectory': state, 'releaseBranch': golden, 'releaseSha': sha}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
                     self.assertFalse(promoted)
                 else:
-                    u.publish({'checkout': root, 'stateDirectory': state}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
+                    u.publish({'checkout': root, 'stateDirectory': state, 'releaseBranch': golden, 'releaseSha': sha}, helper, 'football-test', Path('public/football-atlas/index-test.json'), status)
                     self.assertTrue(promoted)
                     self.assertEqual(status['status'], 'published')
                     self.assertEqual(len([args for args in calls if args[1] == 'curl']), 6)

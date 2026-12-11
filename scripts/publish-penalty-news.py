@@ -15,13 +15,17 @@ import sys
 import time
 import requests
 
+from atlas_production_release import (
+    GOLDEN, deployment_request, golden_base, production_commit, require_golden_head, save_golden,
+    verify_golden_deployment,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 BRANCH = 'codex/fair-odds-daily-pitch-20260908'
 TEAM = 'team_UgA9caW5xCBxDyssrOuTQz7S'
 PROJECT = 'prj_OnvAAAzkpLa5N9uZI3Iy2mwEj6IL'
-DATA = 'data/penalty-news/articles.json'
+DATA = 'src/data/penalty-news.json'
 CHECKPOINT = 'data/penalty-news/capture-state.json'
-PUBLICATION_PREFIX = 'codex/penalty-news-publish-'
 
 
 class GitFailure(RuntimeError):
@@ -187,61 +191,46 @@ def vercel_read(path):
         time.sleep(delay)
 
 
-def news_tree(live_sha, source_sha, state):
-    """Overlay only validated news files onto the exact production tree."""
-    live_data = json.loads(run('git', 'show', live_sha + ':' + DATA))
+def news_tree(base_sha, source_sha, state):
+    """Overlay only validated news files onto the verified golden tree."""
+    archive = 'data/penalty-news/articles.json'
+    golden_path = archive if run('git', 'ls-tree', '--name-only', base_sha, '--', archive) else DATA
+    golden_data = json.loads(run('git', 'show', base_sha + ':' + golden_path))
     source_data = json.loads(run('git', 'show', source_sha + ':' + DATA))
-    live_articles = {a['id']: a for a in live_data['articles']}
+    golden_articles = {a['id']: a for a in golden_data['articles']}
     source_articles = {a['id']: a for a in source_data['articles']}
-    if (source_data['generatedAt'] < live_data['generatedAt'] or
-            set(live_articles) - set(source_articles) or
-            any(source_articles[k].get('updatedAt', '') < a.get('updatedAt', '') for k, a in live_articles.items())):
+    if (source_data['generatedAt'] < golden_data['generatedAt'] or
+            set(golden_articles) - set(source_articles) or
+            any(source_articles[k].get('updatedAt', '') < a.get('updatedAt', '') for k, a in golden_articles.items())):
         raise RuntimeError('News source would remove or regress published reports')
     index = state / 'publication.index'
     index.unlink(missing_ok=True)
     env = dict(os.environ, GIT_INDEX_FILE=str(index.resolve()))
-    run('git', 'read-tree', live_sha, env=env)
-    for path in (DATA, CHECKPOINT):
+    run('git', 'read-tree', base_sha, env=env)
+    for path, destination in ((DATA, golden_path), (CHECKPOINT, CHECKPOINT)):
         entry = run('git', 'ls-tree', source_sha, '--', path).split()
         if len(entry) != 4 or entry[0] != '100644' or entry[1] != 'blob' or entry[3] != path:
             raise RuntimeError('Expected a regular news data file')
-        run('git', 'update-index', '--add', '--cacheinfo', entry[0], entry[2], path, env=env)
-    # The explicit staged build below owns publication. Prevent an additional
-    # automatic Git preview for its private candidate branch, preserving every
-    # other setting from the exact live deployment.
-    config = json.loads(run('git', 'show', live_sha + ':vercel.json'))
-    rules = config.setdefault('git', {}).get('deploymentEnabled', True)
-    if rules is not False:
-        if rules is True:
-            rules = {}
-        # A broad true wildcard would override the narrow false rule on Vercel.
-        if any(value is True for value in rules.values()):
-            raise RuntimeError('Review conflicting automatic deployment rules before news publication')
-        rules[PUBLICATION_PREFIX + '*'] = False
-        config['git']['deploymentEnabled'] = rules
-        blob = run('git', 'hash-object', '-w', '--stdin', input_text=json.dumps(config, indent=2) + '\n')
-        run('git', 'update-index', '--cacheinfo', '100644', blob, 'vercel.json', env=env)
+        run('git', 'update-index', '--add', '--cacheinfo', entry[0], entry[2], destination, env=env)
     tree = run('git', 'write-tree', env=env)
-    changed = set(run('git', 'diff-tree', '--name-only', '-r', live_sha + '^{tree}', tree).splitlines())
-    if changed - {DATA, CHECKPOINT, 'vercel.json'}:
+    changed = set(run('git', 'diff-tree', '--name-only', '-r', base_sha + '^{tree}', tree).splitlines())
+    if changed - {golden_path, CHECKPOINT}:
         raise RuntimeError('Candidate contains changes outside news data')
     return tree
 
 
+def release_git(args, _root):
+    return run(*args)
+
+
 def publication_candidate(live_sha, source_sha, state):
-    run('git', 'fetch', '--no-tags', 'origin', live_sha)
-    tree = news_tree(live_sha, source_sha, state)
-    ref = PUBLICATION_PREFIX + live_sha[:12] + '-' + tree[:12]
-    existing = run('git', 'ls-remote', 'origin', 'refs/heads/' + ref)
-    if existing:
-        sha = existing.split()[0]
-        run('git', 'fetch', '--no-tags', 'origin', ref)
-        if run('git', 'show', '-s', '--format=%P', sha) != live_sha or run('git', 'rev-parse', sha + '^{tree}') != tree:
-            raise RuntimeError('Existing publication candidate does not match live parent and news tree')
-    else:
-        sha = run('git', 'commit-tree', tree, '-p', live_sha, '-m', 'data: publish verified penalty news on current live site')
-        run('git', 'push', 'origin', sha + ':refs/heads/' + ref)
-    return sha, ref
+    base = golden_base(release_git, ROOT, live_sha)
+    tree = news_tree(base, source_sha, state)
+    current = run('git', 'rev-parse', base + '^{tree}')
+    sha = (base if tree == current else
+           run('git', 'commit-tree', tree, '-p', base, '-m', 'data: publish verified penalty news on golden'))
+    save_golden(release_git, ROOT, base, sha)
+    return sha, GOLDEN
 
 
 def main():
@@ -316,9 +305,7 @@ def main():
 
     alias = api('/v4/aliases/ilmargine.bet')['deploymentId']
     live = api('/v13/deployments/' + alias)
-    live_sha = live.get('meta', {}).get('githubCommitSha')
-    if not live_sha:
-        raise RuntimeError('Cannot verify current production ancestry')
+    live_sha = production_commit(live)
     data = json.loads(run('git', 'show', source_sha + ':' + DATA))
     version = data['generatedAt']
     # The collector changes this revision only when the published packet changes.
@@ -331,11 +318,10 @@ def main():
         if capture['errors'] or capture['excluded']:
             raise RuntimeError('Capture incomplete; unresolved fixtures saved for retry')
         return
-    sha, publication_ref = publication_candidate(live_sha, source_sha, args.state)
+    sha, _ = publication_candidate(live_sha, source_sha, args.state)
+    require_golden_head(release_git, ROOT, sha)
     request = args.state / 'deployment-request.json'
-    request.write_text(json.dumps({'target': 'production', 'name': 'il-margine', 'project': PROJECT,
-                                  'autoAssignCustomDomains': False,
-                                  'gitSource': {'type': 'github', 'repoId': '1148849644', 'ref': publication_ref, 'sha': sha}}))
+    request.write_text(json.dumps(deployment_request(PROJECT, sha)))
     deployment = api('/v13/deployments', '-X', 'POST', '--input', request)
     for _ in range(60):
         deployment = api('/v13/deployments/' + deployment['id'])
@@ -346,6 +332,10 @@ def main():
         time.sleep(30)
     else:
         raise RuntimeError('Candidate build timed out; public alias unchanged')
+    if (deployment.get('projectId') != PROJECT or deployment.get('ownerId') != TEAM
+            or deployment.get('target') != 'production'):
+        raise RuntimeError('Candidate deployment project, team or target mismatch')
+    verify_golden_deployment(deployment, sha)
     url = 'https://' + deployment['url']
     page = deployment_page(vercel, url, '/penalty-news')
     if f'data-news-version="{version}"' not in page or re.search(r'<meta[^>]+name="robots"[^>]+content="[^"]*noindex', page):
@@ -357,6 +347,7 @@ def main():
     verify_current_news(source_sha)
     if api('/v4/aliases/ilmargine.bet')['deploymentId'] != alias:
         raise RuntimeError('Public deployment changed; refusing stale promotion')
+    require_golden_head(release_git, ROOT, sha)
     # The API avoids the CLI's personal-user lookup with a project token.
     api(f'/v10/projects/{PROJECT}/promote/{deployment["id"]}', '-X', 'POST')
     deadline = time.monotonic() + 180

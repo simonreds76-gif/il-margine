@@ -1,10 +1,11 @@
 name: Penalty News Daily
 
-# Reuse the existing daily cycle, including when settlement itself fails.
+# Reuse existing half-hourly hot checks and the daily reconciliation cycle.
+# Run even when the upstream pricing/review job fails; news captures independently.
 # Neither hierarchy decisions nor Telegram delivery gate article creation.
 on:
   workflow_run:
-    workflows: [Goalscorer Settlement]
+    workflows: [Goalscorer Settlement, Goalscorer Hot Live Poll]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -12,6 +13,11 @@ on:
         description: Collect and validate without publishing
         type: boolean
         default: true
+      mode:
+        description: Incremental post-match batch or full daily reconciliation
+        type: choice
+        options: [post-match, daily]
+        default: post-match
 
 permissions:
   contents: write
@@ -22,13 +28,29 @@ concurrency:
 
 jobs:
   news:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.display_title != 'Private match evidence rehearsal'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v4
         with:
           ref: codex/fair-odds-daily-pitch-20260908
+          # Keep the commit graph for promotion ancestry checks, but fetch only
+          # news-related file contents rather than the historical model archives.
           fetch-depth: 0
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /config/penalty-news-publication.json
+            /data/penalty-news/
+            /data/goalscorer/team-logo-map.json
+            /scripts/build-penalty-news.py
+            /scripts/publish-penalty-news.py
+            /scripts/atlas_production_release.py
+            /scripts/penalty_news_context.py
+            /scripts/tests/test_penalty_news.py
+            /src/data/penalty-news.json
       - name: Check public launch status
         id: launch
         run: |
@@ -41,6 +63,21 @@ jobs:
               out.write(f'enabled={str(enabled).lower()}\n')
           print('Public news enabled' if enabled else 'Penalty News remains on preview; no publication')
           PY
+      - name: Load shared football calendar and quota controls
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/soccer_data_feed.py
+            /scripts/hosted_match_store.py
+            /scripts/hosted_match_consumers.py
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/football_feed_news.py
+
       - uses: actions/setup-python@v5
         if: steps.launch.outputs.enabled == 'true'
         with:
@@ -60,15 +97,22 @@ jobs:
       - name: Collect, validate and publish independently
         if: steps.launch.outputs.enabled == 'true'
         env:
+          FOOTBALL_SHARED_FEED: "1"
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VERCEL_TOKEN: ${{ secrets.FOOTBALL_ATLAS_VERCEL_TOKEN }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          CAPTURE_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || github.event.workflow_run.name == 'Goalscorer Hot Live Poll' && 'post-match' || 'daily' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [ "$DRY_RUN" = 'true' ]; then
-            python scripts/publish-penalty-news.py --dry-run --state "$RUNNER_TEMP/penalty-news-evidence"
+            python scripts/publish-penalty-news.py --dry-run --mode "$CAPTURE_MODE" --state "$RUNNER_TEMP/penalty-news-evidence"
           else
-            python scripts/publish-penalty-news.py --state "$RUNNER_TEMP/penalty-news-evidence"
+            python scripts/publish-penalty-news.py --mode "$CAPTURE_MODE" --state "$RUNNER_TEMP/penalty-news-evidence"
           fi
       - uses: actions/upload-artifact@v4
         if: always() && steps.launch.outputs.enabled == 'true'

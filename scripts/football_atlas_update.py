@@ -74,6 +74,56 @@ def get_json(url):
         return json.load(response)
 
 
+CALENDAR_COPY_HOURS = 36
+
+
+def calendar_fetcher(primary=None, folder=None, now=None, football_data='env'):
+    """goaloo first. If it refuses (it blocks cloud servers, 10 Dec 2026), use the calendar copy the PC saves under
+    GOALOO_CALENDAR_DIR/<season>/<file> as {savedAt, url, payload}, brought up to date by football-data.org (kickoff
+    moves, postponements, status, scores). If football-data.org is unavailable, the copy must be under
+    CALENDAR_COPY_HOURS old, as before."""
+    primary = primary or get_json
+    folder = folder if folder is not None else os.environ.get('GOALOO_CALENDAR_DIR') or None
+    if football_data == 'env':
+        football_data = overlay_module().client_from_env()
+
+    def fetch(url):
+        try:
+            return primary(url)
+        except Exception as error:
+            if not folder:
+                raise
+            season, name = url.rstrip('/').split('/')[-2:]
+            path = Path(folder) / season / name
+            if not path.exists():
+                raise
+            saved = read(path)
+            age = (now or datetime.now(UTC)) - dt(saved['savedAt'])
+            league = int(re.fullmatch(r's(\d+)_en\.json', name)[1]) if re.fullmatch(r's(\d+)_en\.json', name) else None
+            fd = overlay_module()
+            if football_data and league in fd.COMPETITIONS:
+                try:
+                    payload = copy.deepcopy(saved['payload'])
+                    report = fd.overlay(payload, football_data(fd.COMPETITIONS[league], int(season[:4])), fd.COMPETITIONS[league])
+                    print(f'goaloo refused ({type(error).__name__}); using the PC copy of {season}/{name} saved '
+                          f'{saved["savedAt"]}, updated by football-data.org ({report["matched"]} matches, {report["changed"]} changed)')
+                    return payload
+                except Exception as update_error:
+                    print(f'football-data.org could not update {season}/{name} ({type(update_error).__name__}: {update_error})')
+            if age > timedelta(hours=CALENDAR_COPY_HOURS):
+                raise RuntimeError(f'goaloo refused ({type(error).__name__}) and the PC copy of {name} is {age} old') from error
+            print(f'goaloo refused ({type(error).__name__}); using the PC copy of {season}/{name} saved {saved["savedAt"]}')
+            return saved['payload']
+    return fetch
+
+
+def overlay_module():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import football_data_overlay
+    return football_data_overlay
+
+
 def database(state):
     db = sqlite3.connect(state / 'archive.sqlite', timeout=30)
     db.row_factory = sqlite3.Row
@@ -104,7 +154,7 @@ def calendar(config, now, force=False, fetcher=None):
         for league, (_, lid) in LEAGUES.items():
             season = f'{season_year}-{season_year+1}'
             url = f'https://football.goaloo.com/jsData/matchResult/json/{season}/s{lid}_en.json'
-            payload = (fetcher or get_json)(url)
+            payload = (fetcher or calendar_fetcher())(url)
             teams = {r[0]: r[1] for r in payload['TeamInfo']}
             rows = list(walk(payload['ScheduleList']))
             if len(rows) < 200:
@@ -402,6 +452,10 @@ def verify_live(fetch, checks, timeout=180):
 
 
 def publish(config, helper, version, path, status):
+    from atlas_production_release import (
+        GOLDEN, deployment_request, require_golden_head, stage_football, verify_golden_deployment,
+    )
+
     checkout, state = Path(config['checkout']), Path(config['stateDirectory'])
     run = helper.run
     vercel = shutil.which('vercel.cmd') or shutil.which('vercel')
@@ -410,6 +464,8 @@ def publish(config, helper, version, path, status):
     (checkout / '.vercel').mkdir(exist_ok=True)
     write(checkout / '.vercel/project.json', {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})
     def api(route, body=None):
+        if getattr(helper, 'project_scoped_api', None):
+            return helper.project_scoped_api(route, body)
         args = [vercel, 'api', route + ('&' if '?' in route else '?') + 'teamId=' + helper.TEAM, '--raw']
         if body is not None:
             request = state / 'deploy-request.json'
@@ -418,17 +474,29 @@ def publish(config, helper, version, path, status):
         response = run(args, checkout, timeout=120)
         return json.loads(response) if response.strip() else {}
     before = api('/v4/aliases/ilmargine.bet')['deploymentId']
-    sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
+    if config.get('expectedProductionId', before) != before:
+        raise RuntimeError('Production advanced before build; restage on golden')
+    if config.get('releaseBranch') is None:
+        live = api('/v13/deployments/' + before)
+        helper.validate_deployment_identity(live, expected_id=before)
+        checkout, _, _, sha = stage_football(checkout, state, live, run, validate=helper.check_static_budget)
+        (checkout / '.vercel').mkdir(exist_ok=True)
+        write(checkout / '.vercel/project.json',
+              {'projectId': helper.PROJECT, 'orgId': helper.TEAM, 'projectName': 'il-margine'})
+    else:
+        sha = run(['git', 'rev-parse', 'HEAD'], checkout).strip()
+        if config['releaseBranch'] != GOLDEN or config.get('releaseSha') != sha:
+            raise RuntimeError('Expected an exact staged golden commit')
+    require_golden_head(run, checkout, sha)
     prior_path = state / 'deployment-state.json'
     prior = read(prior_path) if prior_path.exists() else {}
-    if prior.get('sha') == sha and prior.get('id'):
+    if prior.get('ref') == GOLDEN and prior.get('sha') == sha and prior.get('id'):
         deployment = api('/v13/deployments/' + prior['id'])
         if deployment.get('readyState') in ('ERROR', 'CANCELED'):
             raise RuntimeError('Previous candidate build failed; review before creating another deployment')
     else:
-        deployment = api('/v13/deployments', {'target': 'production', 'name': 'il-margine', 'project': helper.PROJECT,
-                          'autoAssignCustomDomains': False, 'gitSource': {'type': 'github', 'repoId': '1148849644', 'ref': helper.BRANCH, 'sha': sha}})
-        write(prior_path, {'sha': sha, 'id': deployment['id']})
+        deployment = api('/v13/deployments', deployment_request(helper.PROJECT, sha))
+        write(prior_path, {'ref': GOLDEN, 'sha': sha, 'id': deployment['id']})
     status.update(deploymentId=deployment['id'], status='building')
     write(state / 'publish-status.json', status)
     deadline = time.monotonic() + 1800
@@ -438,9 +506,9 @@ def publish(config, helper, version, path, status):
         time.sleep(30)
         deployment = api('/v13/deployments/' + deployment['id'])
     if (deployment.get('projectId') != helper.PROJECT or deployment.get('ownerId') != helper.TEAM
-            or deployment.get('target') != 'production'
-            or deployment.get('meta', {}).get('githubCommitSha') != sha):
-        raise ValueError('Candidate deployment project, team, target or commit mismatch')
+            or deployment.get('target') != 'production'):
+        raise ValueError('Candidate deployment project, team or target mismatch')
+    verify_golden_deployment(deployment, sha)
     url = 'https://' + deployment['url']
     def candidate_get(route):
         # Full URLs resolve the deployment directly. The path + --deployment form
@@ -481,8 +549,9 @@ def publish(config, helper, version, path, status):
         for route in extension_routes:
             if json.loads(candidate_get(route)) != read(checkout / 'public' / route.lstrip('/')):
                 raise ValueError('Candidate Championship history differs from validated data')
-    if api('/v4/aliases/ilmargine.bet')['deploymentId'] != before or run(['git', 'ls-remote', 'origin', 'refs/heads/' + helper.BRANCH], checkout).split()[0] != sha:
+    if api('/v4/aliases/ilmargine.bet')['deploymentId'] != before:
         raise RuntimeError('Another release advanced; refusing to replace newer production')
+    require_golden_head(run, checkout, sha)
     # Same promotion endpoint used by the CLI, without its personal-user lookup.
     api(f'/v10/projects/{helper.PROJECT}/promote/{deployment["id"]}', {})
     deadline = time.monotonic() + 180

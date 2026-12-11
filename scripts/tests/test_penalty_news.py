@@ -252,7 +252,7 @@ class PublicationLiveTree(unittest.TestCase):
             git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid');git('config','commit.gpgsign','false')
             for path in (publisher.DATA,publisher.CHECKPOINT):(root/path).parent.mkdir(parents=True,exist_ok=True)
             packet={'generatedAt':'2026-10-27T12:00:00Z','articles':[{'id':'a','updatedAt':'2026-10-27T12:00:00Z'}]}
-            live_config={'ignoreCommand':'original build guard','git':{'deploymentEnabled':{'main':False}},'headers':[{'source':'/','headers':[]}]}
+            live_config={'ignoreCommand':'original build guard','git':{'deploymentEnabled':{'main':False,'golden-with-speed-insights':False}},'headers':[{'source':'/','headers':[]}]}
             (root/'vercel.json').write_text(json.dumps(live_config))
             (root/publisher.DATA).write_text(json.dumps(packet));(root/publisher.CHECKPOINT).write_text('{}');(root/'layout.txt').write_text('base')
             git('add','.');git('commit','-qm','base');base=git('rev-parse','HEAD')
@@ -260,18 +260,53 @@ class PublicationLiveTree(unittest.TestCase):
             (root/publisher.DATA).write_text(json.dumps(packet));(root/publisher.CHECKPOINT).write_text('{"captured":true}');(root/'layout.txt').write_text('stale source layout')
             git('add','.');git('commit','-qm','source');source=git('rev-parse','HEAD')
             git('checkout','-qb','live',base);(root/'layout.txt').write_text('current live UI');git('add','.');git('commit','-qm','live');live=git('rev-parse','HEAD')
+            golden_ref='refs/heads/golden-with-speed-insights'
+            git('init','--bare',str(root/'remote.git'))
+            git('remote','add','origin',str(root/'remote.git'))
+            (root/'layout.txt').write_text('newer golden UI');git('add','layout.txt');git('commit','-qm','golden')
+            golden=git('rev-parse','HEAD');git('push','origin','HEAD:'+golden_ref)
             evidence=root/'evidence';evidence.mkdir()
-            with patch.object(publisher,'ROOT',root):tree=publisher.news_tree(live,source,evidence)
-            self.assertEqual(git('show',tree+':layout.txt'),'current live UI')
-            self.assertEqual(json.loads(git('show',tree+':'+publisher.DATA)),packet)
-            self.assertEqual(set(git('diff-tree','--name-only','-r',live+'^{tree}',tree).splitlines()),{publisher.DATA,publisher.CHECKPOINT,'vercel.json'})
-            published_config=json.loads(git('show',tree+':vercel.json'))
-            self.assertFalse(published_config['git']['deploymentEnabled'].pop(publisher.PUBLICATION_PREFIX+'*'))
-            self.assertEqual(published_config,live_config)
-            self.assertEqual(git('rev-parse','HEAD'),live)
+            with patch.object(publisher,'ROOT',root):sha,ref=publisher.publication_candidate(live,source,evidence)
+            self.assertEqual(ref,'golden-with-speed-insights')
+            self.assertEqual(git('ls-remote','origin',golden_ref).split()[0],sha)
+            self.assertEqual(git('show',sha+':layout.txt'),'newer golden UI')
+            self.assertEqual(json.loads(git('show',sha+':'+publisher.DATA)),packet)
+            self.assertEqual(set(git('diff-tree','--name-only','-r',golden,sha).splitlines()),{publisher.DATA,publisher.CHECKPOINT})
+            self.assertEqual(json.loads(git('show',sha+':vercel.json')),live_config)
+            self.assertEqual(git('rev-parse','HEAD'),golden)
             self.assertEqual(len(json.loads((root/publisher.DATA).read_text())['articles']),1)
             with patch.object(publisher,'ROOT',root),self.assertRaisesRegex(RuntimeError,'regress'):
                 publisher.news_tree(source,live,evidence)
+
+    def test_publication_updates_relocated_archive_without_recreating_old_site_file(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            def git(*args):
+                return subprocess.check_output(["git", *args], cwd=root, text=True).strip()
+            git("init", "-q")
+            git("config", "user.name", "Test")
+            git("config", "user.email", "test@example.invalid")
+            archive = "data/penalty-news/articles.json"
+            original = root / publisher.DATA
+            original.parent.mkdir(parents=True)
+            checkpoint = root / publisher.CHECKPOINT
+            checkpoint.parent.mkdir(parents=True)
+            checkpoint.write_text("{}")
+            (root / "vercel.json").write_text("{}")
+            original.write_text('{"generatedAt":"1","articles":[]}')
+            git("add", ".")
+            git("-c", "commit.gpgsign=false", "commit", "-qm", "base")
+            base = git("rev-parse", "HEAD")
+            original.write_text('{"generatedAt":"2","articles":[{"id":"new"}]}')
+            git("-c", "commit.gpgsign=false", "commit", "-qam", "new article")
+            source = git("rev-parse", "HEAD")
+            git("checkout", "-q", "--detach", base)
+            git("mv", publisher.DATA, archive)
+            git("-c", "commit.gpgsign=false", "commit", "-qm", "relocate archive")
+            with patch.object(publisher, "ROOT", root):
+                tree = publisher.news_tree("HEAD", source, root)
+            self.assertEqual(git("show", tree + ":" + archive), git("show", source + ":" + publisher.DATA))
+            self.assertEqual(git("ls-tree", tree, "--", publisher.DATA), "")
 
     def run_current_news(self, capture=None):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp:
@@ -290,7 +325,7 @@ class PublicationLiveTree(unittest.TestCase):
                 if len(args)>1 and args[1]=='scripts/build-penalty-news.py':return ''
                 if args[:2]==('vercel','api'):
                     if '/aliases/' in args[2]:return '{"deploymentId":"live"}'
-                    return '{"id":"live","url":"live.vercel.app","meta":{"githubCommitSha":"different-live-sha"}}'
+                    return '{"id":"live","url":"live.vercel.app","meta":{"githubCommitSha":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}}'
                 if args[:2]==('vercel','curl'):return '<main data-news-version="same">current articles</main>'
                 raise AssertionError('Unexpected command '+str(args))
             def api_read(path):
@@ -465,6 +500,30 @@ class PostMatchCapture(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'date'):
             news.validate_fixture(self.payload, dict(expected, kickoff='2026-10-19T12:00:00Z'))
 
+    def test_rematch_html_cannot_substitute_for_the_requested_match(self):
+        fixture = dict(matchId="123", leagueId=47, homeId="1", awayId="2", kickoff="2026-10-18T12:00:00Z")
+        wrong = deepcopy(self.payload)
+        wrong["props"]["pageProps"]["general"].update(matchId=456, leagueId=141)
+        page = "/matches/home-vs-away/abcd#123"
+        index = Mock()
+        index.json.return_value = {"id":123, "pageUrl":page}
+        def html(payload):
+            return Mock(text='<script id="__NEXT_DATA__">' + json.dumps(payload) + '</script>')
+        get = Mock(side_effect=[index, html(self.payload)])
+        self.assertEqual(news.read_match_packet(get, fixture, "now")["payload"], self.payload)
+        self.assertEqual(get.call_count, 2)
+        exact = Mock()
+        exact.json.return_value = self.payload["props"]["pageProps"]
+        get = Mock(side_effect=[index, html(wrong), exact])
+        packet = news.read_match_packet(get, fixture, "now")
+        self.assertEqual(packet["payload"], self.payload)
+        self.assertEqual(packet["evidenceUrl"], "https://www.fotmob.com/api/data/matchDetails?matchId=123")
+        get.assert_called_with(packet["evidenceUrl"])
+        self.assertEqual(packet["sourceUrl"], "https://www.fotmob.com"+page)
+        exact.json.return_value = wrong["props"]["pageProps"]
+        with self.assertRaisesRegex(ValueError, "identity"):
+            news.read_match_packet(Mock(side_effect=[index, html(wrong), exact]), fixture, "now")
+
     def test_batch_bounded_and_failed_fixtures_not_lost_outside_window(self):
         records = {str(i): {'status': 'pending', 'inWindow': False} for i in range(20)}
         due, deferred = news.due_matches(records, 'post-match', '2026-10-25T12:00:00+00:00', 16)
@@ -503,6 +562,27 @@ class PostMatchCapture(unittest.TestCase):
         with patch.object(news, 'ROOT', root), patch('sys.argv', args):
             news.main()
         return news.read(root / 'evidence/report.json', {})
+
+    def test_season_group_ids_publish_only_matching_parent_leagues(self):
+        for group, parent, slug in [(1000005083, 54, 'bundesliga'), (1000006325, 53, 'ligue-1')]:
+            with self.subTest(parent=parent), tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+                root = Path(tmp)
+                payload = deepcopy(self.payload)
+                payload['props']['pageProps']['general'].update(leagueId=group, parentLeagueId=parent)
+                evidence = self.capture_fixture(root, payload)
+                calendar = evidence / 'fixtures-20261018.json'
+                section = news.read(calendar, {})['leagues'][0]
+                section.update(id=group, primaryId=parent)
+                # The explicit parent distinguishes this fixture from cup competitions.
+                cup = dict(section, id=47, primaryId=999, matches=[dict(section['matches'][0], id=456)])
+                news.atomic_write(calendar, {'leagues': [section, cup]})
+                report = self.capture(root)
+                self.assertEqual((report['matchesChecked'], report['errors']), (1, []))
+                self.assertEqual(news.read(root / 'news.json', {})['articles'][0]['league'], slug)
+                fixture = news.read(root / 'state.json', {})['matches']['123']['fixture']
+                self.assertEqual(fixture['leagueId'], parent)
+                with self.assertRaisesRegex(ValueError, 'identity'):
+                    news.validate_fixture(payload, dict(fixture, leagueId=47))
 
     def test_second_run_does_not_fetch_completed_match_or_change_article(self):
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent) as tmp:
@@ -603,3 +683,11 @@ class PostMatchCapture(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class ProductionCommitMetadata(unittest.TestCase):
+    def test_git_and_cli(self):
+        for key in ('gitCommitSha', 'githubCommitSha'):
+            self.assertEqual(publisher.production_commit({'meta':{key:'a'*40}}),'a'*40)
+    def test_conflict_or_unverified(self):
+        for meta in ({}, {'gitCommitSha':'main'}, {'gitCommitSha':'b'*40,'githubCommitSha':'a'*40}):
+            with self.assertRaises(RuntimeError):publisher.production_commit({'meta':meta})
