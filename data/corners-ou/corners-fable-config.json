@@ -40,7 +40,8 @@
     "Bet365",
     "Grosvenor",
     "Paddy Power",
-    "Kambi"
+    "Kambi",
+    "Ladbrokes"
   ],
   "minimum_edge": 0.05,
   "max_price_age_hours": 3,
@@ -54,5 +55,11 @@
     "min_price": 1.5,
     "max_price": 3.0,
     "since": "2026-12-07T22:00:00+00:00"
+  },
+  "bookmakers_added": {
+    "2026-12-11": [
+      "Ladbrokes"
+    ],
+    "reason": "Simone: take the best price across every bookmaker we capture. Model and frozen parameters unchanged; selections before this date are unaffected."
   }
 }
