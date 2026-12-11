@@ -17,7 +17,7 @@ type Entity = {
 };
 type Pack = Record<Kind,Record<string,Entity>> & {version: number};
 type Query = {kind: Kind; id?: string; name?: string; source_id?: string; source?: string;
-  club?: string; date?: string; country?: string; league?: string; mode?: Mode};
+  club?: string; date?: string; country?: string; league?: string; leagues?: readonly string[]; mode?: Mode};
 type Candidate = {id: string; status: Status; club?: string; display?: boolean; exact?: boolean};
 type ScopedHit = {id: string; name: string | null; status: Status; confirmedDisplay: boolean;
   clubs: Set<string>; exact: boolean};
@@ -99,6 +99,16 @@ export class IdentityMap {
     return this.lookupScoped(q,q.club ? [q.club] : []);
   }
 
+  lookupExactClubName(name: string, leagues: readonly string[], alias?: { id: string; name: string; league: string }): Result | null {
+    if (!leagues.length) return null;
+    const query = { kind: "clubs", name, leagues, mode: "confirmed-only" } as const;
+    const hits = this.scopedHits(query, []);
+    if (!alias) return this.resultForHits(hits, query.mode);
+    if (!hits || !leagues.includes(alias.league) || [...hits.keys()].some(id => id !== alias.id)) return null;
+    const canonical = this.lookupScoped({ ...query, name: alias.name, leagues: [alias.league] }, []);
+    return canonical?.id === alias.id ? canonical : null;
+  }
+
   lookupFixturePlayer(name:string,date:string,clubs:readonly string[]):Result|null {
     return this.lookupScoped({kind:"players",name,date,mode:"confirmed-only"},clubs);
   }
@@ -124,11 +134,13 @@ export class IdentityMap {
   }
 
   private lookupScoped(q: Query, clubs: readonly string[]): Result | null {
-    const hits = this.scopedHits(q, clubs);
+    return this.resultForHits(this.scopedHits(q, clubs), q.mode ?? "confirmed-only");
+  }
+
+  private resultForHits(hits: Map<string, ScopedHit> | null, mode: Mode): Result | null {
     if (hits?.size !== 1) return null;
     const [hit] = hits.values();
     const status = hit.confirmedDisplay ? "confirmed" : hit.status;
-    const mode = q.mode ?? "confirmed-only";
     if (status === "review" || (status === "probable" && mode === "confirmed-only")) return null;
     return { id: hit.id, status, mode };
   }
@@ -172,6 +184,8 @@ export class IdentityMap {
       const countries=r.country ? [fold(r.country)] : leagues.map(l=>fold(this.data.leagues[l]?.country));
       if (q.country && !countries.includes(fold(q.country))) continue;
       if (q.league && !leagues.includes(q.league)) continue;
+      const allowedLeagues = q.leagues;
+      if (allowedLeagues && !leagues.some(league => allowedLeagues.includes(league))) continue;
       const previous = hits.get(id);
       const matchedClubs = previous?.clubs ?? new Set<string>();
       if (artworkCandidates) for (const spell of spells) matchedClubs.add(spell.club);

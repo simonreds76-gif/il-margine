@@ -19,11 +19,11 @@ const { classifyTipIdentity } = require("../src/lib/tip-identity-match.ts");
 const outcomes = () => ({ linked: 0, ambiguous: 0, unmatched: 0, skipped: 0 });
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 
-function auditTips(lookup, tips, seed) {
+function auditTips(lookup, tips, seed, scope) {
   const result = { totals: outcomes(), byLeague: {}, reasons: {}, linked: [], ambiguous: [], unmatched: [], skipped: [] };
   for (const tip of tips) {
     const league = normalizeBetCategory(tip.category);
-    const { outcome, ...detail } = classifyTipIdentity(lookup, tip);
+    const { outcome, ...detail } = classifyTipIdentity(lookup, tip, scope);
     const record = { id: tip.id, status: tip.status, league, category: tip.category,
       event: tip.event, match_date: tip.match_date, player: tip.player, ...detail };
     result[outcome].push(record);
@@ -47,8 +47,10 @@ function asCsv(rows, fields) {
 }
 
 function main(args) {
-  if (args.length !== 3) throw new Error("Usage: node scripts/tip-identity-dry-run.cjs <map.json.gz> <tips.json> <output-directory>");
-  const [mapFile, tipsFile, output] = args;
+  const [mapFile, tipsFile, output, scope = "expanded"] = args;
+  if (args.length < 3 || args.length > 4 || !["domestic", "champions-league", "expanded"].includes(scope)) {
+    throw new Error("Usage: node scripts/tip-identity-dry-run.cjs <map.json.gz> <tips.json> <output-directory> [domestic|champions-league|expanded]");
+  }
   const started = performance.now();
   const tipBytes = fs.readFileSync(tipsFile);
   const mapSha256 = sha256(fs.readFileSync(mapFile));
@@ -58,7 +60,7 @@ function main(args) {
   if (!Array.isArray(tips) || !tips.length || new Set(tips.map(tip => tip.id)).size !== tips.length) {
     throw new Error("Expected a non-empty export with one row per tip");
   }
-  const result = auditTips(IdentityMap.load(mapFile), tips, seed);
+  const result = auditTips(IdentityMap.load(mapFile), tips, seed, scope);
   const fields = ["id", "status", "league", "category", "event", "match_date", "player"];
   const linkedFields = [...fields, "player_identity_id", "home_club_identity_id", "away_club_identity_id",
     "identity_rule", "full_name", "club"];
@@ -70,7 +72,7 @@ function main(args) {
     ["review-unmatched.csv", result.unmatched, [...fields, "reason"]],
     ["review-skipped.csv", result.skipped, [...fields, "reason"]],
   ]) fs.writeFileSync(path.join(output, filename), asCsv(rows, columns), "utf8");
-  const report = { mode: "dry-run", inputRows: tips.length,
+  const report = { mode: "dry-run", scope, inputRows: tips.length,
     pending: tips.filter(row => row.status === "pending").length, mapSha256, tipsSha256, seed,
     totals: result.totals, byLeague: result.byLeague, reasons: result.reasons,
     elapsedMs: Math.round(performance.now() - started) };
