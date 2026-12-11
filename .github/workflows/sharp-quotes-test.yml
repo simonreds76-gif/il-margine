@@ -34,7 +34,7 @@ jobs:
         run: |
           now=$(date -u +%Y-%m-%dT%H:%M)
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then echo "go=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if [[ "$now" > "2026-12-12T11:45" && "$now" < "2026-12-12T14:00" ]]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
+          if [[ ( "$now" > "2026-12-12T11:45" && "$now" < "2026-12-12T14:00" ) || ( "$now" > "2026-12-13T11:45" && "$now" < "2026-12-13T14:00" ) ]]; then echo "go=yes" >> "$GITHUB_OUTPUT"; else echo "go=no" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v5
         if: steps.gate.outputs.go == 'yes'
         with:
