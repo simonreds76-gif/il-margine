@@ -188,6 +188,8 @@ def settle_signals(
     odds_index: Optional[Dict[str, List[dict]]] = None,
     *,
     club_matches=None,
+    approved_results=None,
+    now=None,
 ) -> Tuple[int, int]:
     """Update pending signals in-place. Returns (settled_count, still_pending)."""
     settled = 0
@@ -216,7 +218,12 @@ def settle_signals(
         except ValueError:
             still_pending += 1
             continue
-        prior_fixture = resolve_fixture_result(results_lookup, sig_date_obj, home, away)
+        if approved_results is not None:
+            from football_count_results import exact_result
+            kickoff = sig.get("kickoff_utc") or sig.get("kickoff_iso") or sig.get("kick_off")
+            prior_fixture = exact_result(dict(sig, match_date=sig_date_str, kickoff_utc=kickoff), approved_results, now)
+        else:
+            prior_fixture = resolve_fixture_result(results_lookup, sig_date_obj, home, away)
         match_data = prior_fixture
         if match_data is None and club_matches:
             match_data = club_matches.fixture(league, sig_date_obj, home, away)
@@ -231,7 +238,7 @@ def settle_signals(
         venue = team_side(sig.get("team", ""), home, away, league=league, club_matches=club_matches,
                           normalize=_norm_team)
         if venue is None:
-            if prior_fixture is None:
+            if prior_fixture is None or approved_results is not None:
                 still_pending += 1
                 continue
             venue = "home"  # Existing fallback for legacy-matched fixtures.
@@ -342,7 +349,13 @@ def main() -> None:
         print(f"  Loaded {len(manual_results)} manual settlement override result(s)")
 
     club_matches = load_settlement_clubs(_snapshot_payload)
-    settled, still_pending = settle_signals(signals, all_results, odds_index, club_matches=club_matches)
+    from football_count_results import count_result_index, waiting_count_results
+    clock = datetime.now(timezone.utc)
+    approved = count_result_index(ROOT, clock)
+    settled, still_pending = settle_signals(signals, {}, odds_index, approved_results=approved, now=clock)
+    waiting = waiting_count_results(signals, approved, clock, "shots")
+    if waiting:
+        print(f"Team Shots waiting for verified counts {waiting}")
     if club_matches:
         club_matches.report()
     print(f"\n  Settled: {settled}, still pending: {still_pending}")

@@ -446,6 +446,9 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
     ]
 
     club_matches = load_settlement_clubs(_snapshot_payload)
+    from football_count_results import count_result_index, exact_result
+    result_clock = datetime.now(UTC)
+    approved = count_result_index(ROOT, result_clock)
     previously_settled = {_canonical_bet_identity(row) for row in existing_source_rows
                           if (row.get("settled") or "").strip() == "yes"}
     rows: List[dict] = []
@@ -487,8 +490,13 @@ def settle_all(target_date: Optional[str] = None, snapshot_date: Optional[str] =
 
         league = (bet.get("league") or "").strip().lower()
         known_result = (bet.get("settled") or "").strip() == "yes" or _canonical_bet_identity(bet) in previously_settled
-        result = resolve_pending_fixture(actual, match_date, parts[0], parts[1], league=league,
-                                         club_matches=None if known_result else club_matches)
+        lookup_row = dict(match_date=match_date.isoformat(), kickoff_utc=kick_off_raw,
+                          home_team=parts[0], away_team=parts[1], league=league)
+        if known_result:
+            # Existing settlements retain their locked grade further below.
+            result = None
+        else:
+            result = exact_result(lookup_row, approved, result_clock)
 
         line_val = float(bet.get("line", 0))
         side = bet.get("side", "")

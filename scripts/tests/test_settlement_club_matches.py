@@ -143,7 +143,7 @@ class SettlementClubMatchesTest(TestCase):
                                             lambda league, name: NAMES.get(league, {}).get(name_key(name)))
             self.assertIsNone(matches.fixture("epl", DAY, "Northern Wanderers", "Coastal Athletic"))
 
-    def test_shortlist_only_uses_map_for_pending_bets_including_cached_duplicates(self):
+    def test_shortlist_holds_public_only_results_and_retains_cached_settlements(self):
         import csv
         from tempfile import TemporaryDirectory
 
@@ -175,7 +175,7 @@ class SettlementClubMatchesTest(TestCase):
                 settled, audit = shortlist.settle_all()
             self.assertEqual(ledger.read_bytes(), before)
         by_line = {row["line"]: row for row in settled}
-        self.assertEqual(audit["settled_this_run"], 1)
+        self.assertEqual(audit["settled_this_run"], 0)
         self.assertEqual(by_line["10.5"]["actual_total_corners"], "15")
         self.assertEqual(by_line["10.5"]["won"], "yes")
-        self.assertEqual(by_line["8.5"]["actual_total_corners"], 9)
+        self.assertEqual(by_line["8.5"]["settled"], "pending")

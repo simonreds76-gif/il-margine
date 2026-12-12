@@ -261,8 +261,14 @@ class Settling(unittest.TestCase):
         return T.register([], scored([board("Abe Away", "away", line, 2.80)])[0], CONFIG, NOW)[0]
 
     def settle(self, ledger, match):
-        matches = league([match])
-        return T.settle(ledger, {"epl": matches}, forms(matches), KICK + timedelta(hours=4))
+        from football_count_results import identity
+        now = KICK + timedelta(hours=4)
+        keeper = match["lineups"]["away"]["starters"][0]
+        saves = next(p["s"]["saves"] for p in match["players"] if p["id"] == keeper["id"])
+        result = {} if match["date"] != KICK.date().isoformat() else {
+            identity(ledger[0]): {"fixture_kickoff": KICK.isoformat(), "observed_at":now.isoformat(),
+                "keepers":{"away":{"name":keeper["name"], "saves":saves, "source":"private-feed"}}}}
+        return T.settle(ledger, result, now)
 
     def test_the_bet_is_settled_on_the_starting_keeper_own_saves(self):
         ledger = self.bet()

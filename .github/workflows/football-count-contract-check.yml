@@ -56,6 +56,7 @@ jobs:
           scripts.tests.test_football_count_evidence_isolation
           scripts.tests.test_football_vnext_shadow
           scripts.tests.test_football_count_pending_queue
+          scripts.tests.test_approved_count_sources
           scripts.tests.test_football_best_prices
           scripts.tests.test_team_shots_opponent_shadow
           scripts.tests.test_corners_candidate_evidence

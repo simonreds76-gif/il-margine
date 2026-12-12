@@ -398,7 +398,13 @@ def main():
     left_out.update(skipped)
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     follow_closing(ledger, prices, now)
-    settle(ledger, count_result_index(ROOT, now), now)
+    from football_count_results import waiting_count_results
+    results = count_result_index(ROOT, now)
+    settled_now = settle(ledger, results, now)
+    print(f"Corners Fable settled this run {settled_now}")
+    waiting = waiting_count_results(ledger, results, now, "corners")
+    if waiting:
+        print(f"Corners Fable waiting for verified counts {waiting}")
     history_to = max((rows[-1]["date"] for rows in matches.values() if rows), default="")
     reads = Counter(read_notes.values())
     fixtures = len({row["match_id"] for row in candidates})
