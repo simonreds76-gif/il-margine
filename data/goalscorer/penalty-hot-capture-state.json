@@ -361,9 +361,14 @@
     "13781567369537994063": "2026-12-11",
     "17531288257244859940": "2026-12-11"
   },
-  "updated_at": "2026-12-12T14:54:58.988739+00:00",
+  "updated_at": "2026-12-12T15:24:10.722719+00:00",
   "checked_this_run": 1,
-  "errors": [],
+  "errors": [
+    {
+      "match_id": "3771567381442395629",
+      "reason": "Awaiting matching final fixture and score on the shared calendar"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16580,7 +16585,7 @@
         },
         "status": {
           "utcTime": "2026-12-12T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16606,7 +16611,7 @@
         },
         "status": {
           "utcTime": "2026-12-12T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16632,7 +16637,7 @@
         },
         "status": {
           "utcTime": "2026-12-12T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16685,7 +16690,7 @@
         "status": {
           "utcTime": "2026-12-12T13:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -16693,7 +16698,28 @@
       "report_key": "3771567381442395629",
       "state": "pending",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T15:24:10.722719+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "toni martinez",
+          64,
+          0,
+          "scored"
+        ],
+        [
+          "away",
+          "toni martinez",
+          90,
+          12,
+          "scored"
+        ]
+      ],
+      "reason": "Awaiting matching final fixture and score on the shared calendar",
+      "next_attempt": "2026-12-12T16:24:10.722719+00:00"
     },
     "114291696130528290": {
       "league": "la-liga",
@@ -16710,7 +16736,7 @@
         },
         "status": {
           "utcTime": "2026-12-12T15:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -17813,14 +17839,14 @@
     },
     "20261210": {
       "ok": true,
-      "checked_at": "2026-12-12T11:55:34.389622+00:00",
+      "checked_at": "2026-12-12T15:24:10.722719+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-12T14:54:58.988739+00:00",
+      "checked_at": "2026-12-12T15:24:10.722719+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -17832,7 +17858,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-12T14:54:58.988739+00:00",
+      "checked_at": "2026-12-12T15:24:10.722719+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
