@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T18:55:03Z",
+  "generated_at": "2026-12-12T19:25:48Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 12,
+    "missing_player_history": 10,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 1,
-    "fixtures_with_expected_lineups": 5,
+    "fixtures_with_expected_lineups": 4,
     "fixtures_clean": 1,
-    "fixtures_degraded": 5,
+    "fixtures_degraded": 4,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -38,219 +38,13 @@
   "fixtures": [
     {
       "match_date": "2026-12-12",
-      "home_team": "Málaga",
-      "away_team": "Barcelona",
-      "league": "la-liga",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Alfonso Herrero",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Carlos Puga",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ángel Recio",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Berrocal",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Oscar Gonzalez",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Cruz",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Rafa Rodríguez",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pablo Martínez",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Dani Lorenzo",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Adrián Niño",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Chupete",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Joan García",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jules Koundé",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pau Cubarsí",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Eric García",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Gerard Martín",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Fermín López",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Rodri",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Dani Olmo",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Karim Adeyemi",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Raphinha",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Anthony Gordon",
-          "status": "plausible",
-          "known_team_keys": [
-            "barcelona"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
-    {
-      "match_date": "2026-12-12",
       "home_team": "Real Betis",
       "away_team": "Racing de Santander",
       "league": "la-liga",
       "competition": "",
       "bookmaker": "",
-      "lineup_input": "expected_xi",
-      "trust_tier": "T2",
+      "lineup_input": "confirmed_xi",
+      "trust_tier": "T1",
       "corruption_score": 0.0,
       "corruption_flags": [],
       "home_player_checks": [
@@ -280,7 +74,7 @@
           "flags": []
         },
         {
-          "name": "Valentín Gómez",
+          "name": "Diego Llorente",
           "status": "plausible",
           "known_team_keys": [
             "real betis"
@@ -298,15 +92,6 @@
           "flags": []
         },
         {
-          "name": "Nelson Deossa",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Marc Roca",
           "status": "plausible",
           "known_team_keys": [
@@ -316,7 +101,16 @@
           "flags": []
         },
         {
-          "name": "Aitor Ruibal",
+          "name": "Nelson Deossa",
+          "status": "plausible",
+          "known_team_keys": [
+            "real betis"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Rodrigo Riquelme",
           "status": "plausible",
           "known_team_keys": [
             "real betis"
@@ -377,11 +171,9 @@
           "flags": []
         },
         {
-          "name": "Jeanuël Belocian",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
+          "name": "Facundo González",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -404,7 +196,7 @@
           "flags": []
         },
         {
-          "name": "Iván Martín",
+          "name": "André Almeida",
           "status": "plausible",
           "known_team_keys": [
             "racing santander"
