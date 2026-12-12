@@ -65,12 +65,10 @@ class IdentityReview(unittest.TestCase):
         self.assertEqual(open_count(self.review), 1)
         self.assertEqual(report["open_items"], 1)
         self.assertEqual(report["open_by_kind"], {"pitchapi-old-log-collision": 1})
-        keys = [reports.fingerprint(k) for k in self.review]
-        stale = {"scheduled": {k: [SOON] for k in keys}}
-        self.assertEqual(notice.current_report(stale, self.review)["scheduled"], {keys[1]: [SOON]})
+        self.assertNotIn(reports.fingerprint(key), report["scheduled"])
 
 
-    def test_next_48_hours_checks_all_fixtures_counts_each_open_decision_once(self):
+    def test_review_schedule_retains_future_fixtures_but_notice_uses_today(self):
         self.games = {"1":{"kickoff":SOON}, "2":{"kickoff":LATER}, "3":{"kickoff":"2026-12-12T12:00:00Z"},
                       "past":{"kickoff":"2026-12-10T11:59:59Z"}, "4":{"kickoff":"2026-12-12T12:00:01Z"}}
         self.review = {
@@ -85,9 +83,11 @@ class IdentityReview(unittest.TestCase):
         report, _, _ = self.reports()
         self.assertEqual(report["open_items"],7)
         self.assertEqual(sum(report["open_by_kind"].values()),7)
-        self.assertEqual(len(notice.due(report,NOW)),3)
-        self.assertEqual(len(notice.due(report,instant("2026-12-12T12:00:01Z"))),2)
-        self.assertEqual(len(notice.due(report,instant("2026-12-15T12:00:00Z"))),0)
+        self.assertEqual(len(report["scheduled"]), 4)
+        self.assertEqual(notice.due(report, NOW), {})
+        self.assertEqual(len(notice.due(report, instant("2026-12-11T09:59:00Z"))), 2)
+        self.assertEqual(len(notice.due(report, instant("2026-12-12T12:00:01Z"))), 1)
+        self.assertEqual(notice.due(report, instant("2026-12-15T12:00:00Z")), {})
 
     def test_native_and_pitchapi_refs_are_namespaced_and_bad_fixture_cannot_break_reporting(self):
         native = self.archive/"match-evidence-v1/fixtures"
@@ -105,7 +105,7 @@ class IdentityReview(unittest.TestCase):
                      "club":{"kind":"unknown-club","team_id":89},
                      "conflict":{"kind":"club-conflict","player":"IMP-000001"}}
         report, _, _ = self.reports()
-        self.assertEqual(len(notice.due(report,NOW)),7)
+        self.assertEqual(len(report["scheduled"]),7)
 
     def test_population_is_distinct_per_active_link_and_excludes_ineligible_records(self):
         self.row["spellings"] += [source("Alex Jones"),source("registry name",source="feed"),
@@ -162,13 +162,14 @@ class IdentityReview(unittest.TestCase):
         report,_,_=self.reports()
         state=self.archive/"receipt.json"
         send=Mock(return_value=False)
+        now = instant("2026-12-11T09:59:00Z")
         with self.assertRaises(RuntimeError):
-            notice.deliver(report,NOW,state,send)
+            notice.deliver(report,now,state,send)
         self.assertFalse(state.exists())
         send.return_value=True
-        self.assertTrue(notice.deliver(report,NOW,state,send))
+        self.assertTrue(notice.deliver(report,now,state,send))
         send.assert_called_with("2 names on today's boards need a decision.")
-        self.assertFalse(notice.deliver(report,NOW,state,send))
+        self.assertFalse(notice.deliver(report,now,state,send))
         self.assertFalse(notice.deliver(report,instant("2026-12-15T12:00:00Z"),state,send))
         self.assertNotIn("private spelling",state.read_text())
         self.assertEqual(send.call_count,2)
@@ -193,7 +194,7 @@ class IdentityReview(unittest.TestCase):
             "source":"oddsdirect_bet365", "bookmaker":"Bet365","market":"anytime_goalscorer",
             "fixtures":[{"fixture_id":"bad","kickoff":SOON,"players":None}]})
         self.review={"bad":{"kind":"bet365-fixture","fixture":"bad","reason":"bad-fixture"}}
-        self.assertEqual(len(notice.due(self.reports()[0],NOW)),1)
+        self.assertEqual(len(self.reports()[0]["scheduled"]),1)
 
     def test_held_spelling_on_a_bet365_board_stays_urgent_if_the_source_link_was_withdrawn(self):
         self.games={"1":{"kickoff":SOON,"competition":"England Premier League","home":"North",
@@ -203,7 +204,7 @@ class IdentityReview(unittest.TestCase):
         row=next(i for i,link in enumerate(draw["links"],1) if link["spelling"]=="Alex Jones")
         reports.record_dispute(draw,row,self.review)
         reports.apply_disputes(self.people,self.clubs,self.review)
-        self.assertEqual(len(notice.due(self.reports()[0],NOW)),1)
+        self.assertEqual(len(self.reports()[0]["scheduled"]),1)
 
     def test_writer_saves_report_and_dispute_replay_drops_dependent_club_inferences(self):
         from test_football_bet365_names import Bet365Names
@@ -250,14 +251,6 @@ class IdentityReview(unittest.TestCase):
         self.assertNotIn("pitchapi",fixture.people["P1"]["ids"])
         self.assertEqual(fixture.people["P2"]["ids"]["pitchapi"],"p_b")
 
-    def test_hourly_notice_rechecks_manual_resolutions_since_last_report(self):
-        self.games={"1":{"kickoff":SOON}}
-        self.review={"a":{"kind":"bet365-player","fixture":"1"},"b":{"kind":"bet365-club","fixture":"1"}}
-        report,_,_=self.reports()
-        self.review["a"]["status"]="resolved"
-        self.assertEqual(len(notice.due(notice.current_report(report,self.review),NOW)),1)
-        self.review["b"]["status"]="resolved"
-        self.assertEqual(len(notice.due(notice.current_report(report,self.review),NOW)),0)
 
     def test_held_spelling_table_entry_cannot_supply_a_club_link_on_replay(self):
         from test_football_pitchapi_map import PitchMap
@@ -322,3 +315,59 @@ new AsyncFunction("github","context","core",process.argv[1])({rest:{actions}},{r
         self.assertEqual((link["club"],link["club_context"],link["club_as_of"]),
                          ("North","latest-confirmed-spell","2026-12-08"))
         self.assertEqual(link["last_seen"],"2026-01-01")
+class DisplayedNotice(unittest.TestCase):
+    def setUp(self):
+        self.start = "2026-12-12T20:00:00Z"
+        self.now = instant("2026-12-12T19:49:28Z")
+        self.clubs = {
+            "home-id": {"name": "North FC", "spellings": [{"text": "North", "status": "confirmed"}]},
+            "away-id": {"name": "East Albion"},
+        }
+        self.lab = {"fixtures": [{"kickoffUtc": self.start, "teams": [
+            {"name": "North FC", "players": [{"name": "Álex Jones"}], "substitutes": []},
+            {"name": "East Albion", "players": [{"name": "Alex Jones"}], "substitutes": []},
+        ]}]}
+        self.rows = {
+            "raw": {"kind": "statshub-player", "text": "Raw Price Name", "club": "home-id"},
+            "club": {"kind": "club-spelling", "text": "North FC"},
+            "wrong-fixture": {"kind": "bet365-player", "text": "Alex Jones", "home": "North",
+                              "away": "West", "side": "home"},
+            "duplicate": {"kind": "bet365-player", "text": "Alex Jones", "home": "North",
+                          "away": "East Albion", "side": "home"},
+            "shown": {"kind": "statshub-player", "text": "Alex Jones", "club": "home-id"},
+            "resolved": {"kind": "statshub-player", "text": "Alex Jones", "club": "away-id", "status": "resolved"},
+            "pitchapi-player/p_bench": {"kind": "pitchapi-player"},
+        }
+        self.pitch = {"fixtures": [{"time_utc": self.start, "home_team": "North", "away_team": "East Albion",
+                                   "home": {"starters": [], "subs": [{"id": "p_bench", "name": "Bench Only"}]}, "away": {}}]}
+
+    def report(self, extra=()):
+        from football_identity_display import displayed_report
+        queue = {"scheduled": {reports.fingerprint(key): [self.start] for key in self.rows}}
+        return displayed_report(queue, self.rows, self.lab, self.clubs, self.pitch, extra)
+
+    def test_counts_named_players_on_the_actual_board_once(self):
+        before = copy.deepcopy(self.rows)
+        self.assertEqual(len(notice.due(self.report(), self.now)), 1)
+        self.assertEqual(self.rows, before)
+        del self.rows["duplicate"], self.rows["shown"]
+        self.assertEqual(notice.due(self.report(), self.now), {})
+        # Only the fixture directory supplies this unmapped substitute before the Board publishes it.
+        self.lab["fixtures"][0]["teams"][0]["substitutes"] = ["Bench Only"]
+        self.assertEqual(len(notice.due(self.report(), self.now)), 1)
+        self.rows["pitchapi-player/p_bench"]["status"] = "out-of-scope"
+        self.assertEqual(notice.due(self.report(), self.now), {})
+
+    def test_a_displayed_signal_can_make_a_name_actionable(self):
+        self.rows["shown"]["text"] = "Published Keeper"
+        del self.rows["duplicate"]
+        signals = [{"kickoff_at": self.start, "home_team": "North", "away_team": "East Albion",
+                    "team": "North", "goalkeeper": "Published Keeper"}]
+        self.assertEqual(len(notice.due(self.report(signals), self.now)), 1)
+
+    def test_today_boundary_is_london_midnight_and_past_kickoffs_do_not_count(self):
+        now = instant("2026-06-12T21:30:00Z")
+        report = {"scheduled": {"past": ["2026-06-12T21:20:00Z"],
+                                "tonight": ["2026-06-12T22:45:00Z"],
+                                "tomorrow": ["2026-06-12T23:05:00Z"]}}
+        self.assertEqual(list(notice.due(report, now)), ["tonight"])

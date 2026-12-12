@@ -89,6 +89,10 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/football_identity_notice.py
+            /scripts/football_identity_display.py
+            /scripts/football_identity_names.py
+            /scripts/football_team_names.py
+            /scripts/player_name_matching.py
             /scripts/football_identity_review.py
       - name: Read the private review schedule
         uses: actions/checkout@v5
@@ -102,13 +106,25 @@ jobs:
           sparse-checkout: |
             /identity/review-report.json
             /identity/review.json
-      - name: Read the existing ops sender
+            /identity/clubs.json
+      - name: Read the saved signal boards and the existing ops sender
         uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
           path: ops
           persist-credentials: false
-          sparse-checkout: scripts
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv
+            /data/goalkeeper-saves/gk-saves-v1-candidates.csv
+            /data/goalkeeper-saves/gk-saves-v1-provisional.csv
+            /data/goalkeeper-saves/gk-saves-fable-shadow.csv
+            /data/goalkeeper-saves/gk-saves-fable-candidates.csv
+            /data/assist-value/assist-value-shadow-board.csv
+            /data/assist-value/assist-value-shadow-signals.csv
+            /data/goalscorer/goalscorer-monitor-snapshot.json
+            /data/goalscorer/pitchapi-upcoming-lineups.json
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -142,17 +158,22 @@ jobs:
           path: ${{ runner.temp }}/identity-notice
           github-token: ${{ github.token }}
           run-id: ${{ steps.prior.outputs.run_id }}
-      - name: Check the next 48 hours
+      - name: Check today's displayed players
         id: notice
         env:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: >-
-          python scripts/football_identity_notice.py
-          --report private-report/identity/review-report.json
-          --review private-report/identity/review.json
-          --receipt "$RUNNER_TEMP/identity-notice/receipt.json"
-          --ops-sender ops/scripts/ops-alert-check.py
+          LAB_BOARD_URL: ${{ vars.FAIR_ODDS_LAB_BOARD_URL || 'https://jsuu8rjgs8aaukun.public.blob.vercel-storage.com/fair-odds-lab/daily-board.json' }}
+        run: |
+          curl --fail --silent --show-error --max-time 15 --max-filesize 5000000 "$LAB_BOARD_URL" -o "$RUNNER_TEMP/identity-lab-board.json"
+          python scripts/football_identity_notice.py \
+            --report private-report/identity/review-report.json \
+            --review private-report/identity/review.json \
+            --clubs private-report/identity/clubs.json \
+            --lab-board "$RUNNER_TEMP/identity-lab-board.json" \
+            --saved-boards ops \
+            --receipt "$RUNNER_TEMP/identity-notice/receipt.json" \
+            --ops-sender ops/scripts/ops-alert-check.py
       - name: Save acknowledged notice fingerprints
         if: steps.notice.outputs.sent == 'true'
         uses: actions/upload-artifact@v4
