@@ -64,6 +64,11 @@ export function utcClock(t: When, seconds = false) {
 export function utcStamp(t: When, seconds = false) {
   return valid(t) ? utcDate(t) + " · " + utcClock(t, seconds) + " UTC" : "—";
 }
+// Time only when it is the same day as now; an earlier day also shows its date.
+export function observedStamp(t: When, now: number | null, seconds = false) {
+  if (!valid(t)) return "—";
+  return now !== null && utcDate(t) === utcDate(now) ? utcClock(t, seconds) + " UTC" : utcStamp(t, seconds);
+}
 
 export function timeToStart(start: number, now: number) {
   const remaining = start - now;
