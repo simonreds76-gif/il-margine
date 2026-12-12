@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from settlement_audit import build_settlement_audit, load_settlement_overrides, write_audit
-from football_count_results import count_result_index, exact_result
+from football_count_results import count_result_index, exact_result, waiting_count_results
 from football_team_names import football_form_team_key
 from settlement_club_matches import load_settlement_clubs, resolve_pending_fixture, team_side
 from settlement_utils import (
@@ -240,6 +240,8 @@ def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, e
         row["result"] = market_result
         row["pnl_units"] = round(pnl, 3)
         row["settled_at"] = now
+        if exact_results is not None:
+            row["settlement_source"] = fixture.get("source", "") + " | " + fixture.get("evidence_path", "")
         settled += 1
     return settled
 
@@ -325,6 +327,18 @@ def main() -> None:
         source_freshness=source_freshness,
         overrides=overrides,
     )
+    for audit, rows, exact_evidence, metric in (
+        (team_audit, team_rows, team_exact, "shots"),
+        (corners_audit, corner_rows, corner_exact, "corners"),
+    ):
+        if exact_evidence is None:
+            continue
+        waiting = waiting_count_results(rows, exact_evidence, now_utc, metric)
+        audit["waiting_for_result"] = waiting
+        if waiting:
+            detail = ", ".join(f"{count} {reason}" for reason, count in waiting.items())
+            print(f"{audit['model']} has {sum(waiting.values())} overdue open selection(s) ({detail})")
+
     write_audit(args.team_audit, team_audit)
     write_audit(args.corners_audit, corners_audit)
 

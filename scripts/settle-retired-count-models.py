@@ -89,8 +89,14 @@ def main() -> int:
         for step in STEPS:
             print(">", " ".join(Path(part).name if part.endswith(".py") else part.replace(str(ROOT) + "/", "") for part in step))
             subprocess.run([sys.executable, *step], cwd=ROOT, check=True)
+    elif any(str(row.get("result") or "").strip().lower() in ("", "pending")
+             for path in (SHOTS_LEDGER, CORNERS_LEDGER) for row in read(path)):
+        # Old tickets can still resolve when verified evidence arrives.
+        # Skip closing-price updates outside the recent window.
+        for step in STEPS[2:]:
+            subprocess.run([sys.executable, *step], cwd=ROOT, check=True)
     else:
-        print("Team Shots v4 and Corners v3: nothing recent left open.")
+        print("Team Shots v4 and Corners v3: nothing left open.")
     ledger = read(opponent.LEDGER)
     if still_due(ledger, now):
         config = json.loads(opponent.CONFIG.read_text(encoding="utf8"))

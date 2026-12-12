@@ -20,12 +20,11 @@ if str(_RS_REPO_ROOT) not in sys.path:
 from scripts._lib.run_status import run_status
 
 from api_football_match_stats import fetch_api_football_results
-from football_count_results import snapshot_index, identity, stamp, count
+from football_count_results import snapshot_index, identity, stamp, count, has_required_counts, verified_supplement_index
 from settlement_utils import (
     LEAGUE_CODES,
     ROOT,
     build_fixture_key,
-    collect_target_dates,
     ensure_snapshot_dir,
     normalize_team_name,
     parse_isoish_date,
@@ -169,7 +168,10 @@ def load_pending_rows(paths: list[str]) -> list[dict]:
                 # Do not treat arbitrary candidate CSVs as published picks.
                 published_count = path.parent.resolve() == family.resolve() and path.name in COUNT_SIGNAL_NAMES
                 if status == "pending" or (published_count and pick_id and not status):
-                    rows.append(dict(row))
+                    candidate = dict(row)
+                    if path.parent.resolve() == family.resolve() and path.name in COUNT_LEDGER_NAMES + COUNT_SIGNAL_NAMES:
+                        candidate["_settlement_count"] = "corners" if path.name.startswith("corners-") else "shots"
+                    rows.append(candidate)
     # A settled CLV row takes precedence over its original blank signal row.
     # Fixture-level deduplication below also combines selections across models.
     unique: dict[str, dict] = {}
@@ -192,12 +194,12 @@ def load_pending_rows(paths: list[str]) -> list[dict]:
             fixture = results.get(identity(row))
             if fixture and stamp(fixture["observed_at"]) >= kickoff + timedelta(hours=3) and all(count(fixture.get(s + "_shots")) is not None for s in ("home", "away")):
                 continue
-            unique.setdefault("paired|" + row["contract_id"], dict(row, result="pending", pick_id="paired|" + row["contract_id"]))
+            unique.setdefault("paired|" + row["contract_id"], dict(row, result="pending", pick_id="paired|" + row["contract_id"], _settlement_count="shots"))
     if any(p.parent.resolve() == family.resolve() and p.name in COUNT_LEDGER_NAMES + COUNT_SIGNAL_NAMES for p in resolved):
         from corners_candidate_evidence import pending_result_fixtures
         try:
             for row in pending_result_fixtures(ROOT, datetime.now(UTC)):
-                unique.setdefault(row['pick_id'], row)
+                unique.setdefault(row['pick_id'], dict(row, _settlement_count='corners', _research_only=True))
         except Exception as exc:
             print('::warning::Corners opportunity result queue needs review: '+str(exc))
     return list(unique.values())
@@ -215,52 +217,91 @@ def _split_match(row: dict) -> tuple[str, str]:
     return "", ""
 
 
-def collect_target_fixtures(rows: List[dict]) -> Dict[str, List[dict]]:
+def collect_target_fixtures(rows: List[dict], *, now=None) -> Dict[str, List[dict]]:
     fixtures_by_league: Dict[str, List[dict]] = {}
-    seen: set[str] = set()
+    fixtures = {}
     for row in rows:
         league = str(row.get("league", "") or "").strip()
         if not league:
             continue
-        raw_date = ""
-        for field in ("kick_off", "kickoff_iso", "kickoff_utc", "match_date", "fixture_date", "date", "file_date"):
-            raw_date = str(row.get(field, "") or "").strip()
-            if raw_date:
-                break
-        match_date = parse_isoish_date(raw_date)
+        kickoff = next((t for field in ("kickoff_utc", "kickoff_iso", "kick_off")
+                        if len(str(row.get(field) or "")) > 10
+                        and (t := stamp(row[field])) is not None), None)
+        raw_date = next((str(row[field]).strip() for field in (
+            "kick_off", "kickoff_iso", "kickoff_utc", "match_date", "fixture_date", "date", "file_date"
+        ) if str(row.get(field) or "").strip()), "")
+        match_date = kickoff.date() if kickoff else parse_isoish_date(raw_date)
         if match_date is None:
             continue
+        metric = row.get("_settlement_count")
+        if now is not None:
+            if kickoff and now < kickoff + timedelta(hours=3):
+                continue
+            if not kickoff and (metric or match_date >= now.date()):
+                continue
         home_team, away_team = _split_match(row)
         if not home_team or not away_team:
             continue
-        key = f"{league}|{match_date.isoformat()}|{normalize_team_name(home_team)}|{normalize_team_name(away_team)}"
-        if key in seen:
-            continue
-        seen.add(key)
-        fixtures_by_league.setdefault(league, []).append(
-            {
-                "date": match_date.isoformat(),
-                "home_team": home_team,
-                "away_team": away_team,
-            }
-        )
+        key = (league, build_fixture_key(match_date, home_team, away_team))
+        if key not in fixtures:
+            fixture = dict(date=match_date.isoformat(), home_team=home_team, away_team=away_team,
+                           required_counts=[], kickoffs=set(), research_only=True)
+            fixtures[key] = fixture
+            fixtures_by_league.setdefault(league, []).append(fixture)
+        fixture = fixtures[key]
+        if metric and metric not in fixture["required_counts"]:
+            fixture["required_counts"].append(metric)
+        if kickoff and metric:
+            fixture["kickoffs"].add(kickoff.isoformat())
+        if not row.get("_research_only") and not str(row.get("pick_id") or "").startswith("paired|"):
+            fixture["research_only"] = False
+    for group in fixtures_by_league.values():
+        for fixture in group:
+            times = fixture.pop("kickoffs")
+            fixture["required_counts"].sort()
+            if len(times) == 1:
+                fixture["kickoff_utc"] = times.pop()
+            elif times:
+                fixture["conflicting_kickoffs"] = True
+        # Requests for real overdue selections take precedence over forecast-only rows.
+        group.sort(key=lambda f: (f["research_only"], f["date"]))
     return fixtures_by_league
 
 
 def fixture_present(results: Dict[str, dict], fixture: dict) -> bool:
     try:
         match_date = datetime.fromisoformat(str(fixture["date"])).date()
-    except ValueError:
+    except (KeyError, ValueError):
         return False
-    for delta in (-1, 0, 1):
-        key = build_fixture_key(
-            match_date + timedelta(days=delta),
-            fixture["home_team"],
-            fixture["away_team"],
-        )
-        if key in results:
+    required = fixture.get("required_counts", ())
+    for delta in (0,) if required else (0, 1, -1):
+        key = build_fixture_key(match_date + timedelta(days=delta), fixture["home_team"], fixture["away_team"])
+        if key in results and has_required_counts(results[key], required):
             return True
     return False
+
+
+def covered_by_supplement(supplement, league, fixture):
+    evidence = supplement.get(identity(dict(fixture, league=league)))
+    return bool(evidence and fixture.get("required_counts")
+                and evidence["fixture_kickoff"] == fixture.get("kickoff_utc")
+                and has_required_counts(evidence, fixture["required_counts"]))
+
+
+def fallback_priority(unresolved):
+    return sorted(unresolved, key=lambda league: (
+        not any(not fixture["research_only"] for fixture in unresolved[league]), league))
+
+
+def merge_fallback_result(existing, supplement):
+    if not existing:
+        return supplement
+    additions = {field: value for field, value in supplement.items()
+                 if value is not None and existing.get(field) is None
+                 and field not in {"source", "home_team", "away_team"}}
+    if not additions:
+        return existing
+    return {**existing, **additions, "supplement_source": supplement.get("source")}
 
 
 def main() -> int:
@@ -284,13 +325,11 @@ def main() -> int:
     load_env()
     snapshot_day = parse_isoish_date(args.date or "") or datetime.now(UTC).date()
     pending_paths = args.pending_paths or [str(path.relative_to(ROOT)) for path in DEFAULT_PENDING_PATHS]
+    now = datetime.now(UTC)
     pending_rows = load_pending_rows(pending_paths)
-    target_dates_by_league = collect_target_dates(
-        pending_rows,
-        kickoff_fields=("kick_off", "kickoff_iso", "kickoff_utc"),
-        date_fields=("match_date", "fixture_date", "date", "file_date"),
-    )
-    target_fixtures_by_league = collect_target_fixtures(pending_rows)
+    target_fixtures_by_league = collect_target_fixtures(pending_rows, now=now)
+    target_dates_by_league = {league: {fixture["date"] for fixture in targets}
+                              for league, targets in target_fixtures_by_league.items()}
 
     payload: dict = {
         "snapshot_date": snapshot_day.isoformat(),
@@ -299,17 +338,17 @@ def main() -> int:
     }
     api_football_requests_remaining = max(0, args.api_football_max_requests)
 
-    for league in sorted(LEAGUE_CODES.keys()):
-        fixtures, freshness = fetch_football_data_results(league)
-
+    snapshots = {league: fetch_football_data_results(league) for league in sorted(LEAGUE_CODES)}
+    supplement = verified_supplement_index(ROOT, now)
+    unresolved = {league: [fixture for fixture in target_fixtures_by_league.get(league, [])
+                           if not fixture.get("conflicting_kickoffs") and not fixture_present(fixtures, fixture)
+                           and not covered_by_supplement(supplement, league, fixture)]
+                  for league, (fixtures, _freshness) in snapshots.items()}
+    for league in fallback_priority(unresolved):
+        fixtures, freshness = snapshots[league]
         target_dates = target_dates_by_league.get(league, set())
         merged = dict(fixtures)
-
-        unresolved_fixtures = [
-            fixture
-            for fixture in target_fixtures_by_league.get(league, [])
-            if not fixture_present(merged, fixture)
-        ]
+        unresolved_fixtures = unresolved[league]
         api_football_results: Dict[str, dict] = {}
         api_football_meta = {
             "error": None,
@@ -329,7 +368,7 @@ def main() -> int:
                 api_football_requests_remaining - int(api_football_meta.get("requests_used", 0) or 0),
             )
             for key, row in api_football_results.items():
-                merged.setdefault(key, row)
+                merged[key] = merge_fallback_result(merged.get(key), row)
 
         payload["leagues"][league] = {
             "source": "football-data",
