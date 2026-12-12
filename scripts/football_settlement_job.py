@@ -190,17 +190,9 @@ def inspect(mode,feed,old,previous,now):
     cases={}
     todo=[]
     deferred=0
-    reviewed=0
     for league,path in ledgers(mode):
         fields,rows=csv_rows(path)
         files[path]=(fields,rows)
-        if mode=="keeper":
-            check=[r for r in rows if pending(mode,r) and r["contract_scope"]=="named_player" and not old["recorded_quote_issue"](r)]
-            reviewed=old["apply_reviewed_voids"](check,ROOT,goalkeeper=True,now=now)
-            for r in check:
-                if r["status"]=="void":
-                    r["settlement_source"]="reviewed_nonplayed_fixture"
-            if reviewed:changed.add(path)
         for row in rows:
             if not pending(mode,row):continue
             lg=league or row["league"]
@@ -222,7 +214,7 @@ def inspect(mode,feed,old,previous,now):
         return (0 if recent else 1,prior.get("last_attempt") or "",-(start.timestamp() if start else 0))
     reads={}
     alternates={}
-    count=reviewed
+    count=0
     stamp=now.isoformat(timespec="seconds")
     for cid,prior,path,row,league,start in sorted(todo,key=order):
         first=prior.get("first_seen") or stamp
