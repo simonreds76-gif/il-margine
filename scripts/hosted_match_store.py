@@ -1,11 +1,33 @@
 """Versioned, private football evidence. Consumer reads never contact an upstream API."""
 import base64
+from datetime import datetime, timezone
 import gzip
 import hashlib
 import json
 import re
 
 PREFIX = "match-evidence-v1/"
+
+
+def daily_receipt_path(day):
+    return PREFIX + f"receipts/latest-complete/{day}.json"
+
+
+def complete_daily_receipt(receipt):
+    listed = receipt.get("listed")
+    return (receipt.get("mode") == "daily" and type(listed) is int and listed >= 0
+            and not receipt.get("invalid") and not str(receipt.get("stop") or "").startswith("football service"))
+
+
+def save_receipt(store, name, receipt):
+    store.put(PREFIX + f"receipts/{name}.json", receipt)
+    if not complete_daily_receipt(receipt):
+        return
+    checked = datetime.fromisoformat(receipt["at"]).astimezone(timezone.utc)
+    path = daily_receipt_path(checked.date())
+    previous = store.get(path)
+    if previous is None or datetime.fromisoformat(previous["at"]) < checked:
+        store.put(path, {"receipt": name, "at": receipt["at"]})
 
 
 def packed(doc):

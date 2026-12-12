@@ -8,7 +8,7 @@ import time
 
 import requests
 
-from hosted_match_store import PREFIX, checksum, current_path, load_payload, save_observation
+from hosted_match_store import PREFIX, checksum, current_path, load_payload, save_observation, save_receipt
 from published_team_context_job import ORIGIN_HASH, dated
 from soccer_data_feed import PrivateStore
 
@@ -364,7 +364,7 @@ def main():
     result = collect(store,reader,start,end,[args.league] if args.league else LEAGUES,replay)
     result.update(at=datetime.now(UTC).isoformat(),mode="replay" if replay else "daily")
     key = os.environ.get("GITHUB_RUN_ID",str(time.time_ns())) + "-" + os.environ.get("GITHUB_RUN_ATTEMPT","1")
-    store.put(PREFIX+"receipts/"+key+".json",result)
+    save_receipt(store,key,result)
     print(json.dumps(result))
     if result["stop"]:
         print("::warning::Football collection stopped early. Outstanding coverage is recorded in the private receipt.")

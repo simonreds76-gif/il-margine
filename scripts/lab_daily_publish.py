@@ -4,13 +4,13 @@ import base64
 import gzip
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 import re
 import time
 
 import requests
-from hosted_match_store import PREFIX
+from hosted_match_store import PREFIX, complete_daily_receipt, daily_receipt_path
 from lab_public_profiles import run_profiles, stamp
 from lab_public_offers import get_offers
 from soccer_data_feed import PrivateStore, dt
@@ -92,6 +92,44 @@ def archive_receipt_for(store, name):
     raise ValueError("Missing archive receipt")
 
 
+def receipt_window(receipt):
+    window = receipt.get("window")
+    if not isinstance(window, list) or len(window) != 2:
+        raise ValueError("Incomplete daily archive receipt window")
+    start, end = (date.fromisoformat(day) for day in window)
+    if end < start:
+        raise ValueError("Invalid daily archive receipt window")
+    return start, end
+
+
+def daily_archive_receipt(store, name, now):
+    receipt = archive_receipt_for(store, name)
+    checked = dt(receipt["at"])
+    if receipt.get("mode") != "daily" or checked > now:
+        raise ValueError("Invalid daily archive receipt mode or timestamp")
+    window = receipt_window(receipt)
+    if not window[0] <= checked.date() <= window[1]:
+        raise ValueError("Daily archive receipt timestamp falls outside its window")
+    if complete_daily_receipt(receipt):
+        return receipt
+    if "listed" not in receipt or receipt["listed"] is not None or receipt.get("stop") != "daily hosted allowance":
+        raise ValueError("Insufficient verified match evidence: incomplete daily archive receipt")
+
+    checkpoint = store.get(daily_receipt_path(checked.date())) or {}
+    fallback_id = checkpoint.get("receipt", "")
+    if re.fullmatch(r"[0-9]+-[0-9]+", fallback_id):
+        fallback = store.get(PREFIX + f"receipts/{fallback_id}.json") or {}
+        if complete_daily_receipt(fallback) and fallback.get("at") == checkpoint.get("at"):
+            timestamp = dt(fallback["at"])
+            start, end = receipt_window(fallback)
+            if (timestamp.date() == checked.date() and timestamp <= checked
+                    and start <= window[0] and end >= window[1]):
+                print(f"Daily calendar allowance reached. Using complete receipt {fallback_id}.")
+                return fallback
+
+    raise ValueError("Insufficient verified match evidence: no complete daily receipt covers the requested window")
+
+
 def run(data, archive_receipt=None, write=False, prices=False, now=None):
     now=now or datetime.now(timezone.utc)
     def read(name):return json.loads((data/name).read_text("utf-8"))
@@ -103,7 +141,7 @@ def run(data, archive_receipt=None, write=False, prices=False, now=None):
     manifest.update(schema=1,season=seed["season"])
     old_clubs=previous.get("clubs",{})
     if archive_receipt:
-        receipt=archive_receipt_for(store,archive_receipt)
+        receipt=daily_archive_receipt(store,archive_receipt,now)
         if dt(receipt["at"]) < dt(state.get("through", seed["asOf"])):
             if not old_clubs or receipt.get("mode") != "daily":
                 raise ValueError("Out-of-order archive receipt")
