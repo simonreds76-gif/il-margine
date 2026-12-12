@@ -1,9 +1,7 @@
 name: Football book prices
 run-name: Football book prices
-# Saves per-bookmaker football prices that changed since the last run (sharp, UK and Italian books; main
-# markets; our leagues) to the private archive, prices/football-books/. Runs after each 15-minute tennis capture,
-# which is the reliable clock on this repo; the provider re-reads its books every 15 minutes. Script:
-# scripts/football_book_prices.py.
+# Read all pre-match prices for the next 48 hours. Save first sightings and price changes to
+# prices/football-books/ in the private archive. The tennis capture supplies the 15-minute clock.
 on:
   workflow_run:
     workflows: ['Private tennis price moves']
