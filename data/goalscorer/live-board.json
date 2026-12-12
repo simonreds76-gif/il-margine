@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T21:26:17Z",
+  "generated_at": "2026-12-12T22:25:06Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 6,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 6,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -36,216 +36,6 @@
     "avg_ev": 0.0
   },
   "fixtures": [
-    {
-      "match_date": "2026-12-12",
-      "home_team": "Como",
-      "away_team": "Bologna",
-      "league": "serie-a",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Jean Butez",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Trevoh Chalobah",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Marc Oliver Kempf",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jacobo Ramón",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Kaiki",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Lucas Da Cunha",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Samuele Ricci",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jayden Addai",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nico Paz",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Martin Baturina",
-          "status": "plausible",
-          "known_team_keys": [
-            "como"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Anastasios Douvikas",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Łukasz Skorupski",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Matteo Darmian",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nicolò Casale",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Arthur Theate",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nadir Zortea",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Tommaso Pobega",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Lewis Ferguson",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Miranda",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Riccardo Orsolini",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jens Odgaard",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nicolò Cambiaghi",
-          "status": "plausible",
-          "known_team_keys": [
-            "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
     {
       "match_date": "2026-12-13",
       "home_team": "Inter",
