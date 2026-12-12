@@ -368,16 +368,12 @@
     "9962990019394509687": "2026-12-12",
     "15827644045454798082": "2026-12-12",
     "11593393073134275250": "2026-12-12",
-    "205395637496986911": "2026-12-12"
+    "205395637496986911": "2026-12-12",
+    "18342692518199484463": "2026-12-12"
   },
-  "updated_at": "2026-12-12T17:56:59.110646+00:00",
-  "checked_this_run": 6,
-  "errors": [
-    {
-      "match_id": "3771567381442395629",
-      "reason": "Final shot coverage unavailable"
-    }
-  ],
+  "updated_at": "2026-12-12T18:24:07.771916+00:00",
+  "checked_this_run": 1,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -17034,15 +17030,31 @@
         "status": {
           "utcTime": "2026-12-12T16:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "18342692518199484463",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T18:24:07.771916+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "vitinha",
+          10,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-12T18:24:07.771916+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "2563522709115497631": {
       "league": "ligue-1",
@@ -17844,7 +17856,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-12T14:54:58.988739+00:00",
+      "checked_at": "2026-12-12T18:24:07.771916+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -17935,7 +17947,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-12T17:56:59.110646+00:00",
+      "checked_at": "2026-12-12T18:24:07.771916+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -17947,7 +17959,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-12T17:56:59.110646+00:00",
+      "checked_at": "2026-12-12T18:24:07.771916+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -17978,8 +17990,8 @@
   "coverage": {
     "expected": 381,
     "linked_duplicate_ids": 3,
-    "verified": 369,
-    "pending": 12,
+    "verified": 370,
+    "pending": 11,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,

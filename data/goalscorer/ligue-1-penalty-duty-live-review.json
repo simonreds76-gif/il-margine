@@ -1,9 +1,82 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T17:56:59.110646+00:00",
+  "generated_at": "2026-12-12T18:24:07.771916+00:00",
   "league": "ligue-1",
-  "row_count": 1,
+  "row_count": 2,
   "rows": [
+    {
+      "date": "2026-12-12",
+      "league": "ligue-1",
+      "review_source": "verified_match_report",
+      "match": "Paris Saint-Germain vs Paris FC",
+      "team": "Paris Saint-Germain",
+      "opponent": "Paris FC",
+      "actual_taker": "Vitinha",
+      "actual_role_pre_match": "secondary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "10",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Ousmane Dembélé",
+      "secondary_pre_match": "Vitinha",
+      "tertiary_pre_match": "Khvicha Kvaratskhelia",
+      "primary_lineup_status": "unknown",
+      "secondary_lineup_status": "confirmed_starter",
+      "tertiary_lineup_status": "unknown",
+      "active_taker_pre_match": "Vitinha",
+      "active_slot_pre_match": "secondary",
+      "team_lineup_status": "unknown",
+      "review_type": "expected_backup_held",
+      "review_priority": "low",
+      "editorial_note": "Vitinha took 1 penalty attempt and scored for Paris Saint-Germain vs Paris FC. Primary pre-match: Ousmane Dembélé (unknown). Secondary pre-match: Vitinha (confirmed_starter). Pre-match active slot was secondary -> Vitinha. Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
+      "context_generated_at": "2026-12-12T17:26:16Z",
+      "context_source_path": "data/goalscorer/ligue-1/penalty-duty-context.json",
+      "actual_taker_match_status": "Yes - started, off 76'",
+      "primary_on_pitch_at_penalty": "No - bench, on 63'",
+      "secondary_on_pitch_at_penalty": "Yes - started, off 76'",
+      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 76'",
+      "event_evidence": [
+        {
+          "id": "review|ligue-1|18342692518199484463|2941678370330118615",
+          "source_event_id": "2941678370330118615",
+          "match_id": "18342692518199484463",
+          "source_url": "",
+          "observed_at": "2026-12-12T18:24:21+00:00",
+          "event_date": "2026-12-12",
+          "season": "2026/27",
+          "team": "Paris Saint-Germain",
+          "taker": "Vitinha",
+          "primary": "Ousmane Dembélé",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Ousmane Dembélé",
+            "minute": 10,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "229744",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 63,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 10,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Paris Saint-Germain vs Paris FC",
+          "event_result": "scored"
+        }
+      ]
+    },
     {
       "date": "2026-12-05",
       "league": "ligue-1",
@@ -94,6 +167,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261212"
+    ]
   }
 }
