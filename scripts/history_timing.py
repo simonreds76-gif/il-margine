@@ -129,11 +129,11 @@ class History:
 EMPTY = History()
 
 
-def read_a(body, end):
+def read_a(body, end, *, allowed=REFERENCES + COMPARISONS):
     """Retain pre-kickoff evidence separately from the deduplicated timing series."""
     result = {}
     for name, book in (body.get("bookmakers") or {}).items():
-        if name not in REFERENCES + COMPARISONS:
+        if name not in allowed:
             continue
         outcomes = book.get("markets", {}).get("101", {}).get("outcomes", {})
         history = History()

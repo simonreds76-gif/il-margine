@@ -29,16 +29,21 @@ def events():
 
 
 def history(i):
-    points = [dict(createdAt=(BASE + timedelta(seconds=t)).isoformat(), active=True, price=p)
-              for t, p in [(0, 2), (100, 3), (200, 4), (250, 5), (7200, 6)]]
-    return {"fixtureId": f"a{i}", "bookmakers": {"sisal.it": {"markets": {"101": {"outcomes": {
-        "101": {"players": {"0": points}}}}}}}}
+    def book(prices):
+        points = [dict(createdAt=(BASE + timedelta(seconds=t)).isoformat(), active=True, price=p)
+                  for t, p in prices]
+        return {"markets": {"101": {"outcomes": {"101": {"players": {"0": points}}}}}}
+    return {"fixtureId": f"a{i}", "bookmakers": {
+        "ladbrokes": book([(0, 2), (100, 3), (200, 4), (250, 5), (7200, 6)]),
+        "singbet": book([(0, 20), (40, 25)]),  # exactly 1pp
+        "pinnacle": book([(0, 10), (70, 12.5), (7200, 9)]),  # exactly 2pp before kickoff
+    }}
 
 
 def movements(i):
     def point(t, p):
         return {"timestamp": int(BASE.timestamp() * 1000 + t * 1000), "home": str(p), "draw": 3, "away": 4}
-    return {"eventid": str(i), "bookmaker": "Sisal IT", "opening": point(0, 2),
+    return {"eventid": str(i), "bookmaker": "Ladbrokes", "opening": point(0, 2),
             "movements": [point(0, 2), point(110, 3), point(230, 4), point(300, 8)],
             "latest": point(300, 8)}
 
@@ -63,13 +68,13 @@ def get(url, *, params, timeout, allow_redirects):
             assert params["sportId"] == 10 and params["statusId"] == 2
             return Reply([dict(fixtureId=f"a{r['id']}", participant1Name=r["home"], participant2Name=r["away"],
                                statusId=2, tournamentId=TEAMS[r["id"]-1][2], startTime=r["date"]) for r in events()])
-        assert url.endswith("/historical-odds") and params["bookmakers"] == "sisal.it"
+        assert url.endswith("/historical-odds") and params["bookmakers"] == "singbet,pinnacle,ladbrokes"
         return Reply(history(int(params["fixtureId"][1:])))
     assert url.startswith("https://api.odds-api.io/v3/") and params["apiKey"] == "hidden-b"
     if url.endswith("/events"):
         assert params["status"] == "settled" and params["sport"] == "football" and "league" not in params
         return Reply(events())
-    assert url.endswith("/odds/movements") and params["market"] == "ML" and params["bookmaker"] == "Sisal IT"
+    assert url.endswith("/odds/movements") and params["market"] == "ML" and params["bookmaker"] == "Ladbrokes"
     return Reply(movements(params["eventId"]))
 
 
@@ -91,11 +96,35 @@ class CrossCheck(unittest.TestCase):
         self.assertEqual(report["changes_b"], 12)
         self.assertEqual((report["matched"], report["a_only"], report["b_only"]), (8, 4, 4))
         self.assertEqual((report["median_seconds"], report["max_seconds"]), (20, 30))
-        for token in ("hidden", "http", "sisal", "ipswich", "2026-12-12"):
+        for token in ("hidden", "http", "ladbrokes", "ipswich", "2026-12-12"):
             self.assertNotIn(token, json.dumps(report).lower())
 
+    def test_lag_both_feeds_same_calls_from_midnight_uk(self, sleep):
+        for minute in (0, 10):
+            result, calls = self.run_check(now=NOW.replace(minute=minute))
+            self.assertEqual((calls.call_count, result["quota_a"]), (11, 1))
+            for feed, crown, pinnacle in (("a", 1, 0.5), ("b", 1.1667, 0.6667)):
+                lag = result["lag"][feed]
+                self.assertEqual(lag["reference_1"]["1pp"]["median_minutes"], crown)
+                self.assertEqual(lag["reference_1"]["2pp"]["moves"], 0)
+                for threshold in ("1pp", "2pp"):
+                    view = lag["reference_2"][threshold]
+                    self.assertEqual((view["moves"], view["followed"]), (4, 4))
+                    self.assertEqual(view["median_minutes"], pinnacle)
+
+    def test_missing_second_history_keeps_first_feed_lag(self, sleep):
+        def missing(url, **kw):
+            if url.endswith("/odds/movements"):
+                return Reply({}, status=404)
+            return get(url, **kw)
+        report, calls = self.run_check(missing)
+        self.assertEqual((calls.call_count, report["fixtures"]), (11, 0))
+        self.assertEqual(report["lag"]["a"]["reference_2"]["2pp"]["followed"], 4)
+        self.assertEqual(report["lag"]["b"]["reference_2"]["2pp"]["unavailable"], 4)
+        self.assertEqual(report["a_only"], 0)
+
     def test_one_side_only_does_not_match_other_fixture_or_outcome(self, sleep):
-        first = check.read_b(movements(1), BASE + timedelta(hours=1))
+        first = check.read_b(movements(1), BASE + timedelta(hours=1)).legs
         other = [first[1], first[0], first[2]]
         result = check.compare([(first, other), (first, [[], [], []]), ([[], [], []], first)])
         self.assertEqual((result["matched"], result["a_only"], result["b_only"]), (0, 6, 6))

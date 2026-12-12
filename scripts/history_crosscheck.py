@@ -14,8 +14,9 @@ import history_timing as source
 from prop_history_budget import (Budget, CROSSCHECK_CAP, CROSSCHECK_DAY, DAILY_STOP, balance,
                                  history_limit, hour_share, moment)
 
-BOOK_A = "sisal.it"
-BOOK_B = "Sisal IT"
+BOOK_A = "ladbrokes"
+BOOK_B = "Ladbrokes"
+HISTORY_BOOKS = (*source.REFERENCES, BOOK_A)
 LEAGUES = {17: "england-premier-league", 23: "italy-serie-a"}
 WINDOW = {"from": "2026-12-12T13:59:00Z", "to": "2026-12-12T15:01:00Z"}
 
@@ -23,8 +24,8 @@ WINDOW = {"from": "2026-12-12T13:59:00Z", "to": "2026-12-12T15:01:00Z"}
 def read_b(body, end):
     """Collapse repeated opening/latest quotes. Never join across missing or conflicting quotes."""
     rows = [body.get("opening"), *(body.get("movements") or []), body.get("latest")]
-    legs = []
-    for side in ("home", "draw", "away"):
+    history = source.History()
+    for index, side in enumerate(("home", "draw", "away")):
         values = {}
         for row in rows:
             if not row:
@@ -36,9 +37,21 @@ def read_b(body, end):
             price = Decimal(str(value)) if value else None
             if price is not None and (not price.is_finite() or price <= 1):
                 price = None
+            history.raw[index, t, price is not None, price] += 1
             values[t] = price if values.get(t, price) == price else None
-        legs.append(sorted(values.items()))
-    return legs
+        history.legs[index] = sorted(values.items())
+    return history
+
+
+def lag_views(histories):
+    """Use the same reference moves for each feed's independently observed quotes."""
+    return {
+        feed: {
+            f"reference_{i}": {f"{pp}pp": source.reactions(histories, ref, book, pp) for pp in (1, 2)}
+            for i, ref in enumerate(source.REFERENCES, 1)
+        }
+        for feed, book in (("a", BOOK_A), ("b", BOOK_B))
+    }
 
 
 def transitions(legs):
@@ -166,7 +179,7 @@ def paired_ids(rows_a, rows_b):
     return pairs
 
 
-def collect(a, b):
+def collect(a, b, histories):
     source.remaining(a.get("/account"), source.KEEP + 1)
     raw = a.get("/fixtures", sportId=10, statusId=2, **WINDOW)
     rows_a = raw if isinstance(raw, list) else raw.get("data") or raw.get("fixtures") or []
@@ -181,11 +194,13 @@ def collect(a, b):
             break
         if a.calls >= 6:
             raise RuntimeError("Request limit")
-        first = a.get("/historical-odds", fixtureId=aid, bookmakers=BOOK_A)
+        first = a.get("/historical-odds", fixtureId=aid, bookmakers=",".join(HISTORY_BOOKS))
         if str(first.get("fixtureId", aid)) != str(aid):
             raise ValueError("Wrong fixture")
-        history = source.read_a(first, end).get(BOOK_A)
-        if not history or not any(any(p for _, p in leg) for leg in history.legs):
+        books = source.read_a(first, end, allowed=HISTORY_BOOKS)
+        histories.append(books)
+        history = books.get(BOOK_A, source.EMPTY)
+        if not books:
             continue
         second = b.get(bid)
         if not second:
@@ -193,22 +208,24 @@ def collect(a, b):
         if (str(second.get("eventid", second.get("eventId", bid))) != str(bid)
                 or second.get("bookmaker", "").casefold() != BOOK_B.casefold()):
             raise ValueError("Wrong event or source")
-        legs = read_b(second, end)
-        if any(any(p for _, p in leg) for leg in legs):
-            fixtures.append((history.legs, legs))
+        books[BOOK_B] = read_b(second, end)
+        if all(any(p for leg in h.legs for _, p in leg) for h in (history, books[BOOK_B])):
+            fixtures.append((history.legs, books[BOOK_B].legs))
     return fixtures, len(pairs)
 
 
 def run(ledger, clock):
     a, b = source.Reader(), SharedReader(ledger, clock)
     fixtures, paired = [], 0
+    histories = []
     b.stop = b.preflight()
     if not b.stop:
         try:
-            fixtures, paired = collect(a, b)
+            fixtures, paired = collect(a, b, histories)
         except Exception:
             b.error = True
     result = compare(fixtures)
+    result["lag"] = lag_views(histories)
     result.update(calls=dict(a=a.calls, **b.calls), quota_a=a.counted, codes_a=a.codes, codes_b=b.codes,
                   paired_ids=paired, missing_histories=paired - len(fixtures), reserve=b.budget.reserve,
                   remaining=b.budget.last["allowance_left"],
