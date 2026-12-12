@@ -12,6 +12,7 @@ on:
       - scripts/football_publication_due.py
       - scripts/test_football_publication_due.py
       - scripts/football_player_map.py
+      - scripts/football_portrait_decisions.py
       - scripts/football_identity_review.py
       - scripts/football_identity_notice.py
       - scripts/tests/test_football_identity_review.py
@@ -232,6 +233,7 @@ jobs:
           sparse-checkout: |
             /registry/state.json
             /identity/players.json
+            /identity/portrait-decisions.json
             /identity/takedowns.json
             /identity/clubs.json
             /identity/leagues.json

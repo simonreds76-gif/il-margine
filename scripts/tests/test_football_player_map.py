@@ -75,6 +75,121 @@ class PlayerMap(unittest.TestCase):
     def snapshot(self):
         return {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
+    def decisions(self, *edits):
+        path = self.root / "identity/decisions.jsonl"
+        row = dict(scope="atlas-portrait", key="atlas-portrait/2026-27/club/alex",
+                   club_id="IMC-00001", name="Alex Silva", date="2026-01-01",
+                   action="link", player_id="IMP-000002", status="probable")
+        path.write_text("".join(json.dumps(dict(row, **op)) + "\n" for op in edits))
+        return path
+
+    def test_last_portrait_decision_wins_without_rewriting_history(self):
+        self.build()
+        old = self.read("players")
+        self.decisions(dict(player_id="IMP-000001", status="confirmed"), {})
+        before = self.snapshot()
+        self.assertEqual(self.build(dry=True)["portrait_decisions"]["probable"], 1)
+        self.assertEqual(self.snapshot(), before)
+        self.build()
+        decisions = self.read("portrait-decisions")
+        self.assertEqual(list(decisions.values()), [{"id": "IMP-000002", "status": "probable"}])
+        self.assertEqual(self.read("players"), old)
+        state = self.snapshot()
+        self.build()
+        self.assertEqual(self.snapshot(), state)
+        self.decisions({}, dict(action="hold", player_id=None, status="review"))
+        self.build()
+        self.assertEqual(list(self.read("portrait-decisions").values()), [{"status": "review"}])
+
+    def test_missing_id_requires_real_registration_and_unique_evidence(self):
+        missing = dict(action="missing-map-id", player_id=None, status="unmapped")
+        self.decisions(missing)
+        self.build()
+        self.assertEqual(self.read("portrait-decisions")["atlas-portrait/2026-27/club/alex"],
+                         {"status": "review"})
+        self.decisions(dict(missing, evidence={"native": {"id": 102}}))
+        self.build()
+        self.assertEqual(list(self.read("portrait-decisions").values()),
+                         [{"id": "IMP-000002", "status": "confirmed"}])
+        self.decisions(dict(missing, name="Unknown", evidence={"native": {"id": 999}}))
+        self.build()
+        self.assertEqual(len(self.read("players")), 2)
+        self.assertEqual(list(self.read("portrait-decisions").values()), [{"status":"unmapped"}])
+
+    def test_bad_decision_cannot_publish_an_automatic_replacement(self):
+        for edit in [dict(player_id="IMP-999999"), dict(key="../../unsafe"), dict(action="guess")]:
+            self.decisions(edit)
+            before = self.snapshot()
+            with self.assertRaises(ValueError):
+                self.build()
+            self.assertEqual(before, self.snapshot())
+
+    def test_scheduled_run_reads_log_and_stages_result(self):
+        script = (ROOT/"scripts/replay_football_players.sh").read_text()
+        self.assertIn("/identity/decisions.jsonl", script)
+        self.assertIn("git add -- identity/portrait-decisions.json", script)
+        workflow = (ROOT/".github/workflows/football-identity-map.yml").read_text()
+        self.assertIn("/identity/portrait-decisions.json", workflow)
+
+    def test_admin_birth_date_survives_registry_replay_and_merge(self):
+        self.decisions(dict(birth_date="2002-08-15", status="confirmed"))
+        self.build()
+        self.assertEqual(self.read("players")["IMP-000002"]["date_of_birth"], "2002-08-15")
+        snap = self.snapshot()
+        self.build()
+        self.assertEqual(snap, self.snapshot())
+        people = self.read("players")
+        people["IMP-000002"]["merged_into"] = "IMP-000001"
+        self.put("identity/players.json", people)
+        self.decisions(dict(status="confirmed"))
+        self.build()
+        self.assertEqual(list(self.read("portrait-decisions").values())[0]["id"], "IMP-000001")
+
+    def test_registered_later_matches_only_a_unique_dated_club(self):
+        self.decisions(dict(action="missing-map-id", player_id=None, status="unmapped",
+                            name="Future Name"))
+        self.registry["102"]["name"] = "Future Name"
+        self.put("registry/players.json", self.registry)
+        self.build()
+        self.assertEqual(list(self.read("portrait-decisions").values()),
+                         [{"id": "IMP-000002", "status":"probable"}])
+
+    def test_public_portrait_pack_keeps_admin_scope_and_takedowns(self):
+        from football_public_export import export_map
+        self.decisions(dict(status="confirmed", birth_date="2002-08-15"),
+                       dict(key="atlas-portrait/2026-27/club/alex-2", status="probable"))
+        self.build()
+        state = json.loads((self.root/"registry/state.json").read_bytes())
+        self.put("registry/state.json", dict(state, teams={}))
+        people = self.read("players")
+        people["IMP-000002"]["image"]["blocked"] = True
+        self.put("identity/players.json", people)
+        target = self.root/"map.gz"
+        export_map(self.root, target)
+        raw = gzip.decompress(target.read_bytes())
+        doc = json.loads(raw)
+        self.assertEqual(doc["atlas_portraits"], {"atlas-portrait/2026-27/club/alex": "IMP-000002",
+                                                "atlas-portrait/2026-27/club/alex-2": None})
+        self.assertTrue(doc["players"]["IMP-000002"]["image"]["blocked"])
+        self.assertNotIn(b"2002-08-15", raw)
+
+    def test_only_verified_native_sheet_can_supply_a_missing_registration(self):
+        self.decisions(dict(action="missing-map-id", status="unmapped", player_id=None,
+                            name="Youth Player", evidence={"native": {
+                                "fixture":"15","id":909,"name":"Youth Player","date":"2026-01-05",
+                                "opp":"IMC-00002","shirt":23}}))
+        fixture = dict(id="15", kickoff="2026-01-05T14:00:00Z", home="IMC-00001", away="IMC-00002",
+                       sheet={"IMC-00001":[[909,"Youth Player"]],"IMC-00002":[[102,"Alex Silva"]]},
+                       kit={"IMC-00001":[["Youth Player","G",23]]})
+        path = self.root / "identity/prop-name-evidence.json.gz"
+        for patch in [{"error":"held-sheet"}, {"home":"IMC-00003"}, {"kickoff":"2026-01-06T14:00:00Z"},
+                      {"kit":{}}, {"sheet":{"IMC-00001":[[908,"Youth Player"]]}} , {}]:
+            path.write_bytes(gzip.compress(json.dumps(dict(version=1, names=[], fixtures=[dict(fixture,**patch)])).encode()))
+            self.build()
+            self.assertEqual(len(self.read("players")), 2 if patch else 3)
+        self.assertEqual(self.read("players")["IMP-000003"]["ids"], {"feed":909})
+        self.assertEqual(list(self.read("portrait-decisions").values()), [{"id":"IMP-000003","status":"confirmed"}])
+
     def test_native_ids_metadata_archive_only_bench_and_historical_spells(self):
         self.lineup(1, "2026-02-10", [101], bench=[900])
         self.lineup(2, "2026-02-11", [800], status="predicted")

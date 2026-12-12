@@ -11,6 +11,8 @@ git sparse-checkout add --stdin <<'PATHS'
 /match-evidence-v1/fixtures/*/current.json
 /match-evidence-v1/bodies/*/*.json
 /identity/players.json
+/identity/decisions.jsonl
+/identity/portrait-decisions.json
 /identity/club-replay.json.gz
 /identity/verified-lineups.json.gz
 /identity/review.json
@@ -24,6 +26,7 @@ if [ -f identity/prop-name-evidence.json.gz ]; then
 fi
 python ../scripts/football_player_map.py --archive . --pitchapi-root ../golden-inputs --bet365-scorers --review-report
 if [ -f identity/prop-starter-coverage.json.gz ]; then git add -- identity/prop-starter-coverage.json.gz; fi
+if [ -f identity/portrait-decisions.json ]; then git add -- identity/portrait-decisions.json; fi
 git add -- identity/review-report.json identity/spot-checks/
 git add -- identity/bet365-scorer-evidence.json.gz
 git add -- identity/players.json identity/review.json identity/verified-lineups.json.gz
