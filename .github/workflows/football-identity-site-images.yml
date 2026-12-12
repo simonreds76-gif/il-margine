@@ -3,6 +3,11 @@ on:
   pull_request:
     branches: [golden-with-speed-insights]
     paths:
+      - 'src/app/admin/page.tsx'
+      - 'src/app/api/admin/bets/route.ts'
+      - 'src/lib/tip-identity-match.ts'
+      - 'src/components/AdminPickPreview.tsx'
+      - 'scripts/tests/admin-pick-preview.test.cjs'
       - 'src/lib/*image*.ts'
       - 'src/lib/identity-map.ts'
       - 'src/lib/admin-football-identity.ts'
@@ -61,6 +66,7 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --test scripts/tests/player-portrait-fallback.test.cjs scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-map.test.cjs scripts/tests/identity-export-off.test.cjs scripts/tests/identity-traces.test.cjs scripts/tests/admin-football-identity.test.cjs
+      - run: node --test scripts/tests/admin-pick-preview.test.cjs
       - name: Test shared retry state against disposable PostgreSQL
         env:
           PGHOST: localhost
