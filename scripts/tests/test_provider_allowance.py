@@ -1,0 +1,111 @@
+import io
+import sys
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github/actions/provider-allowance"))
+from provider_allowance import Budget, Denied, Meter, SnapshotStore, policy_for, provider_for, run
+
+
+class InMemory:
+    def __init__(self, collide=False):
+        self.days = {}
+        self.collide = collide
+
+    def read(self, key):
+        return self.days.get(key)
+
+    def write(self, key, old, new):
+        if self.collide:
+            self.collide = False
+            return False
+        self.days[key] = new
+        return True
+
+
+class ProviderBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.store = InMemory(collide=True)
+        self.warnings = []
+        self.clock = datetime(2026, 12, 12, 18, 28, tzinfo=timezone.utc)
+        self.meter = Meter(self.store, clock=lambda: self.clock, warn=self.warnings.append)
+        self.policy = Budget(daily=10, gk=4, scorer=3, burst=10, interval=60, gk_burst=0)
+
+    def take(self, actor, count):
+        for _ in range(count):
+            self.meter.take("moviodds", actor, actor, self.policy)
+
+    def test_shared_store_reserves_keeper_then_scorer_and_warns_only_once(self):
+        self.take("research", 3)
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            self.take("research", 1)
+        self.take("scorer", 3)
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            self.take("scorer", 1)
+        self.take("gk", 4)
+        with self.assertRaisesRegex(Denied, "daily cap"):
+            self.take("gk", 1)
+        self.assertEqual(len(self.warnings), 1)
+        self.assertIn("8/10", self.warnings[0])
+        for count in ("research=3", "scorer=3", "gk=2"):
+            self.assertIn(count, self.warnings[0])
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["used"], 10)
+
+    def test_burst_headroom_and_utc_day_reset(self):
+        burst = Budget(daily=20, gk=0, scorer=0, burst=4, interval=3600, gk_burst=1)
+        for _ in range(3):
+            self.meter.take("odds-api-io", "research", "prop-history", burst)
+        with self.assertRaisesRegex(Denied, "rate headroom"):
+            self.meter.take("odds-api-io", "research", "prop-history", burst)
+        self.meter.take("odds-api-io", "gk", "keepers", burst)
+        self.clock = datetime(2026, 12, 13, 0, 0, tzinfo=timezone.utc)
+        self.meter.take("odds-api-io", "research", "prop-history", burst)
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2026-12-13")["used"], 1)
+
+    def test_scope_and_policy_do_not_mix_other_odds_providers(self):
+        self.assertEqual(provider_for("https://moviodds.com/quotes"), "moviodds")
+        self.assertEqual(provider_for("https://api.odds-api.io/v3/odds"), "odds-api-io")
+        self.assertIsNone(provider_for("https://api.the-odds-api.com/v4/sports"))
+        self.assertIsNone(provider_for("https://api.odds-api.io.example.com/v3/odds"))
+        self.assertLessEqual(policy_for("moviodds").daily * 31, 5000)
+
+
+    def test_store_revision_guard_and_counter_update(self):
+        import io
+        import json
+        from urllib.parse import parse_qs, urlsplit
+
+        requests = []
+        def wire(request, timeout):
+            requests.append(request)
+            return io.BytesIO(b'[{"payload": {"revision": 1, "used": 1}}]')
+
+        store = SnapshotStore("https://test.invalid", "test-only-secret", wire)
+        key = "provider-budget-moviodds-2026-12-12"
+        self.assertEqual(store.read(key)["used"], 1)
+        self.assertTrue(store.write(key, {"revision": 1}, {"revision": 2, "used": 2}))
+        update = requests[-1]
+        self.assertEqual(update.get_method(), "PATCH")
+        self.assertEqual(parse_qs(urlsplit(update.full_url).query)["payload->>revision"], ["eq.1"])
+        self.assertEqual(json.loads(update.data)["payload"]["used"], 2)
+        self.assertNotIn("test-only-secret", update.full_url)
+
+    def test_successful_script_that_caught_429_still_fails_at_runner(self):
+        import requests
+
+        def provider(_path, run_name):
+            reply = requests.get("https://api.odds-api.io/v3/events?apiKey=test-only-secret")
+            self.assertEqual(reply.status_code, 429)
+            print("https://api.odds-api.io/v3/events?apiKey=test-only-secret")
+
+        with patch("provider_allowance.SnapshotStore", return_value=self.store), \
+                patch("runpy.run_path", side_effect=provider), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=429)), \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            result = run(Path("history_timing.py"), [])
+        self.assertEqual(result, 1)
+        self.assertIn("odds-api-io HTTP 429", output.getvalue())
+        self.assertNotIn("test-only-secret", output.getvalue())
