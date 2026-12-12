@@ -518,8 +518,11 @@ def main() -> None:
 
     team_key_func = _team_key_func()
     roster_by_team = _load_understat_rosters(Path(args.player_log), team_key_func)
-    from football_feed_fixtures import fixture_output
+    from football_feed_fixtures import fixture_output, shared
+    from feed_upcoming_lineups import save_archived_formations
+    from fotmob_saved_formations import LEAGUES
     fixture_output(sys.modules[__name__], args, roster_by_team, team_key_func)
+    save_archived_formations(Path(args.out), LEAGUES[args.league_id], shared())
 
 
 if __name__ == "__main__":

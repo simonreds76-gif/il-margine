@@ -1,11 +1,15 @@
 """Read corroborating XIs through the private football connection."""
+import json
 import os
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from datetime import timedelta
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 
 import requests
 
 import fair_odds_board as board
+from fotmob_saved_formations import formation
 import lineup_cross_check as check
 from shots_fable import alike
 
@@ -91,6 +95,83 @@ def collect(fixtures, saved, get, now):
         elif packet.get("event_id") == event["id"] and packet.get("lineup_status") in {"predicted", "unavailable"}:
             held.pop(key, None)
     return list(held.values())
+
+
+def archived_formations(reader, league, fixture, kickoff, now, identity=None):
+    """Read display-only shapes, including an official sheet archived after kickoff."""
+    from hosted_match_consumers import BAD
+
+    shapes = board.saved_feed_formations(fixture)
+    try:
+        doc = reader.find(league, kickoff, fixture["home_team"], fixture["away_team"])
+        packet = reader.payload(doc, "lineups", stage="confirmed", before=now)
+        entry = _confirmed(doc["fixture"], packet)
+    except BAD:
+        return shapes
+    if entry:
+        sources = {"board": check._board_players(fixture), "private feed": check._sheet_players(entry)}
+        ids = check._source_identities(identity, fixture, None, sources)
+        for side in check.SIDES:
+            if check._unmatched(sources["board"][side], sources["private feed"][side],
+                                ids["board"][side], ids["private feed"][side]):
+                shapes.pop(side, None)
+            elif shape := formation(entry[side].get("formation")):
+                shapes[side] = shape
+    return shapes
+
+
+def save_archived_formations(path, league, feed):
+    """Save verified archive shapes separately from player ordering and XI evidence."""
+    from hosted_match_consumers import BAD, session
+
+    payload = board.read_json(path)
+    now = feed.clock()
+    scope = os.getenv("GOALSCORER_PREMATCH_FIXTURES")
+    fixture_ids = set(json.loads(scope)) if scope is not None else None
+    due = [(fixture, kickoff) for fixture in payload.get("fixtures", [])
+           if fixture.get("fixture_id") and fixture.get("lineup_type") == "standard"
+           and (fixture_ids is None or fixture["fixture_id"] in fixture_ids)
+           and (kickoff := board.instant(fixture.get("kickoff_utc")))
+           and now - RETAIN <= kickoff <= now + timedelta(minutes=75)
+           and all(check.complete_xi(fixture.get(side + "_players") or []) for side in check.SIDES)]
+    if not due:
+        return
+    try:
+        reader = session(feed)
+    except BAD:
+        print("::warning::Private formation archive unavailable.")
+        return
+    if reader is None:
+        return
+
+    identity = check.load_identities(board.ROOT)
+    changed = False
+    for fixture, kickoff in due:
+        shapes = archived_formations(reader, league, fixture, kickoff, now, identity)
+        if shapes:
+            saved = dict(fixture_id=fixture["fixture_id"], kickoff_utc=fixture["kickoff_utc"],
+                         lineup_fingerprint=board.fingerprint(fixture), **shapes)
+            if saved != fixture.get("feed_formations"):
+                fixture["feed_formations"] = saved
+                changed = True
+        elif "feed_formations" in fixture:
+            fixture.pop("feed_formations")
+            changed = True
+
+    if changed:
+        temp = None
+        try:
+            with NamedTemporaryFile("w", dir=path.parent, encoding="utf-8", delete=False) as handle:
+                temp = Path(handle.name)
+                json.dump(payload, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+            temp.replace(path)
+        except OSError:
+            print("::warning::Private formation metadata could not be saved.")
+        finally:
+            if temp is not None:
+                with suppress(OSError):
+                    temp.unlink(missing_ok=True)
 
 
 class FeedConnectionError(Exception):
