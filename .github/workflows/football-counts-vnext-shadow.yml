@@ -259,20 +259,26 @@ jobs:
             echo "Daily discovery mode: team prices for seven days; GK prices for the next 24 hours."
           fi
           if [ -n "${ODDS_API_KEY:-}${ODDS_API_IO_KEY:-}${BETS_API_KEY:-}" ]; then
-            python scripts/team-shots-scrape-odds.py "${TEAM_ARGS[@]}"
-            # v4 reads the canonical archive, not dated inbox files. Archive
-            # every capture before scoring so fresh Bet365 prices are visible.
-            python scripts/team-shots-odds-archive.py
+            if python scripts/team-shots-scrape-odds.py "${TEAM_ARGS[@]}"; then
+              # Archive fresh prices before scoring reads the canonical archive.
+              python scripts/team-shots-odds-archive.py || echo "::warning::Team Shots price archive failed."
+            else
+              echo "::warning::Team Shots price capture failed (exit $?). Continuing with GK Saves v1."
+            fi
             if [ -n "${ODDS_API_KEY:-}${ODDS_API_IO_KEY:-}" ]; then
               # GK hard cap: one discovery plus three ten-event batches.
               # Expected and confirmed starting GKs can qualify; first odds stay locked.
-              python scripts/goalkeeper-saves-capture.py "${GK_ARGS[@]}"
+              if python scripts/goalkeeper-saves-capture.py "${GK_ARGS[@]}"; then
+                echo "GK Saves v1 capture completed."
+              else
+                echo "::warning::GK Saves v1 capture failed (exit $?). Continuing with saved evidence."
+              fi
               python scripts/goalkeeper-saves-shadow.py
             else
               echo "::warning::Odds-API key missing; GK Saves v1 capture skipped without affecting Team Shots."
             fi
             if [[ "$NEAR_KICKOFF" != "true" ]]; then
-              python scripts/football-count-market-coverage.py
+              python scripts/football-count-market-coverage.py || echo "::warning::Football count market coverage refresh failed."
             fi
           else
             echo "::warning::No team-shots odds key; Team Shots v4 cannot emit this scan."
