@@ -1,0 +1,28 @@
+--- a/fixture-props.js
++++ b/fixture-props.js
+@@ -4,4 +4,6 @@
+ const valueBase=String.raw`D:\IlMargine\benchmark\statshub\by-fixture`;
+ const origin='https://www.statshub.com', fields=['eventId','playerId','playerName','teamName','statType','line','oddsType','books'];
++const theoDir=process.env.STATSHUB_THEO_FULL_LADDER_DIR;
++const theo=theoDir?require('./statshub-theo-full-ladder.cjs'):null;
+ const competitionIds=Object.freeze([1,33,36,42,4,1462]);
+ const inScope=f=>competitionIds.includes(Number(f?.tournamentId));
+@@ -44,5 +46,6 @@
+  if(s.nextRetry>t)return false;
+  const p=pending(s,t);
+- return t-s.lastDiscovery>=discovery||p.due.length>0||p.expired.length>0||s.moreCatchups;
++ return t-s.lastDiscovery>=discovery||p.due.length>0||p.expired.length>0||s.moreCatchups
++   ||(theo&&theo.dueFixtures(Object.values(s.fixtures).filter(inScope),theoDir,t).length>0);
+ }
+ function offWindow(a,b,power){
+@@ -300,4 +303,10 @@
+   await p.waitForLoadState('domcontentloaded',{timeout:12000});await position(b,ctx,p);
+   const summary=await runPage(p,base,JSON.parse(process.env.STATSHUB_POWER_AUDIT||'null'),request,valueBase);
++  if(theo&&!summary.error){
++   try{
++    const state=read(sfile(base),initial(Date.now()));
++    summary.theoFullLadder=await theo.captureDueTheo(p,Object.values(state.fixtures).filter(inScope),theoDir);
++   }catch{summary.theoFullLadder={error:'THEO_LADDER_CAPTURE_FAILED'};}
++  }
+   console.log(JSON.stringify(summary));if(summary.error)process.exitCode=1;
+  }finally{
