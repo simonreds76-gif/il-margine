@@ -30,3 +30,7 @@ class Comparison(unittest.TestCase):
         self.assertEqual(result["missing_events"], 4)
         self.assertNotIn("secret-address", json.dumps(result))
         self.assertNotIn("pinnacle", json.dumps(result))
+        self.assertEqual(result["missing_selections"], 24)
+        self.assertEqual(result["missing_raw_events"], 4)
+        self.assertEqual(result["epl"]["excluded_late"], 6)
+        self.assertEqual(result["epl"]["excluded_books"], 6)
