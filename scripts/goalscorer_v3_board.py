@@ -447,9 +447,11 @@ def main():
     pitch_payload = BOARD.read_json(ROOT / SHEETS_FILE)
     pitch_by_fixture = CHECK.sheets_by_fixture(pitch_payload)
     feed_by_fixture = CHECK.sheets_by_fixture(BOARD.read_json(ROOT / CHECK.FEED_SHEETS_FILE))
+    identities = CHECK.load_identities(ROOT)
     for idx, (league, fixture) in enumerate(matches_in):
         pitch_sheet = CHECK.sheet_for(pitch_by_fixture, league, fixture)
-        _, _, alternate = CHECK.consensus(fixture, pitch_sheet, CHECK.sheet_for(feed_by_fixture, league, fixture))
+        _, _, alternate = CHECK.consensus(
+            fixture, pitch_sheet, CHECK.sheet_for(feed_by_fixture, league, fixture), identities=identities)
         if alternate:
             matches_in[idx] = (league, CHECK.apply_alternate(fixture, alternate))
     projected = project(matches_in, matches)

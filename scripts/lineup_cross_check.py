@@ -5,8 +5,10 @@ import unicodedata
 from collections import Counter
 from datetime import datetime, timedelta
 from itertools import combinations
+from pathlib import Path
 
 from goalscorer_penalty_utils import best_name_match
+from identity_map import IdentityMap, fold as identity_fold
 
 AGREED, DIFFERENT, BOARD_ONLY, SHEET_ONLY, FEED_ONLY, NEITHER = (
     "agreed", "different", "board_only", "sheet_only", "feed_only", "neither"
@@ -70,29 +72,117 @@ def _board_players(fixture):
     return {side: fixture.get(side + "_players") or [] for side in SIDES}
 
 
-def _unmatched(left, right):
-    # Reserve exact matches before trying aliases, independent of the published order.
+def load_identities(root):
+    path = Path(root) / "data/identity/map.json.gz"
+    try:
+        return IdentityMap.load(path)
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError, KeyError, EOFError):
+        print("::warning::Starter identity map unavailable; using name matching.")
+        return None
+
+
+def _dated_squad(identity, club, day):
+    if not club or not day:
+        return {}
+    return {key: row for key, row in identity.data["players"].items()
+            if row.get("status") == "confirmed" and not row.get("merged_into")
+            and any(spell.get("club") == club and spell.get("status") == "confirmed"
+                    and spell["from"] <= day <= (spell.get("to") or day)
+                    for spell in row.get("clubs", []))}
+
+
+def _unique_short_form(name, squad, observed):
+    matches = set()
+    for person, row in squad.items():
+        for label in {identity_fold(row.get("name")), identity_fold(row.get("short_name"))} - {""}:
+            # An abbreviated name must fit one member of the dated club squad.
+            # To extend a registered short name, the short form and exactly one
+            # expansion must also occur among the confirmed sheets.
+            if label.startswith(name + " ") or (
+                name.startswith(label + " ") and label in observed
+                and {value for value in observed if value.startswith(label + " ")} == {name}
+            ):
+                matches.add(person)
+    return next(iter(matches)) if len(matches) == 1 else None
+
+
+def _source_identities(identity, fixture, pitch, sources):
+    maps = {source: {side: {} for side in SIDES} for source in sources}
+    if identity is None:
+        return maps
+    day = str(fixture.get("match_date") or fixture.get("kickoff_utc") or "")[:10]
+    for side in SIDES:
+        pitch_side = ((pitch or {}).get(side) or {})
+        club_match = identity.lookup_public({"kind": "clubs", "name": fixture.get(side + "_team")})
+        if not club_match and pitch_side.get("team_id"):
+            club_match = identity.lookup_public({"kind": "clubs", "source": "pitchapi",
+                                                 "source_id": pitch_side["team_id"]})
+        club = (club_match or {}).get("id")
+        squad = _dated_squad(identity, club, day)
+        if not squad:
+            continue
+        pitch_ids = {row.get("name"): row.get("id") for row in pitch_side.get("starters") or []}
+        observed = {identity_fold(name) for names in sources.values() for name in names[side]}
+        for source, names in sources.items():
+            for name in names[side]:
+                by_name = identity.lookup({"kind": "players", "name": name, "club": club,
+                                           "date": day, "mode": "live"}) or {}
+                provider_id = pitch_ids.get(name) if source == "PitchAPI" else None
+                by_id = identity.lookup({"kind": "players", "source_id": provider_id,
+                                         "source": "pitchapi", "mode": "live"}) if provider_id else None
+                eligible = {match.get("id") for match in (by_name, by_id or {})} & squad.keys()
+                if by_id and by_id.get("status") == "confirmed" and by_id.get("id") in eligible:
+                    maps[source][side][name] = by_id["id"]
+                elif len(eligible) == 1:
+                    maps[source][side][name] = next(iter(eligible))
+                elif not eligible:
+                    person = _unique_short_form(identity_fold(name), squad, observed)
+                    if person:
+                        maps[source][side][name] = person
+    return maps
+
+
+def _unmatched(left, right, left_ids=None, right_ids=None):
+    left_ids, right_ids = left_ids or {}, right_ids or {}
     left = {_fold(name): name for name in left}
     right = {_fold(name): name for name in right}
+
+    def by_id(names, ids):
+        counts = Counter(ids.get(name) for name in names.values())
+        return {ids[name]: key for key, name in names.items() if name in ids and counts[ids[name]] == 1}
+
+    def compatible(a, b):
+        return not (left_ids.get(a) and right_ids.get(b) and left_ids[a] != right_ids[b])
+
+    left_people, right_people = by_id(left, left_ids), by_id(right, right_ids)
+    for person in left_people.keys() & right_people.keys():
+        del left[left_people[person]], right[right_people[person]]
+    # Reserve unambiguous folded matches before trying legacy name aliases.
     for key in left.keys() & right.keys():
-        del left[key], right[key]
+        if compatible(left[key], right[key]):
+            del left[key], right[key]
     matches = set()
     for name in left.values():
-        match = best_name_match(name, right.values(), minimum_score=82)
-        if match and best_name_match(match, left.values(), minimum_score=82) == name:
+        match = best_name_match(name, [other for other in right.values() if compatible(name, other)],
+                                minimum_score=82)
+        if match and best_name_match(match, [other for other in left.values() if compatible(other, match)],
+                                     minimum_score=82) == name:
             matches.add(match)
     return len(left) - len(matches)
 
 
-def _difference(left, right):
-    return sum(_unmatched(left[side], right[side]) for side in SIDES)
+def _difference(left, right, left_ids=None, right_ids=None):
+    return sum(_unmatched(left[side], right[side], (left_ids or {}).get(side),
+                          (right_ids or {}).get(side)) for side in SIDES)
 
 
 def differing(fixture, sheet):
     return _difference(_board_players(fixture), _sheet_players(sheet))
 
 
-def consensus(fixture, pitch, feed=None):
+def consensus(fixture, pitch, feed=None, *, identities=None):
     """Return the verdict, confirmed conflicts (source names and counts), and an alternate XI."""
     players = _board_players(fixture)
     sources = {}
@@ -107,9 +197,10 @@ def consensus(fixture, pitch, feed=None):
     if len(sources) < 2:
         lone = next(iter(sources), None)
         return {"board": BOARD_ONLY, "PitchAPI": SHEET_ONLY, "private feed": FEED_ONLY, None: NEITHER}[lone], [], None
+    ids = _source_identities(identities, fixture, pitch, sources)
     conflicts = []
     for (left_name, left), (right_name, right) in combinations(sources.items(), 2):
-        if count := _difference(left, right):
+        if count := _difference(left, right, ids[left_name], ids[right_name]):
             conflicts.append((left_name, right_name, count))
     if conflicts:
         return DIFFERENT, conflicts, None

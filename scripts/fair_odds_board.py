@@ -204,6 +204,7 @@ def build_board(root=ROOT, now=None):
     switched=board_uses_new_model(root)
     sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE))
     feed=CHECK.sheets_by_fixture(read_json(root/CHECK.FEED_SHEETS_FILE))
+    identities=CHECK.load_identities(root)
     verdicts=Counter(); unmatched=0
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
@@ -238,7 +239,7 @@ def build_board(root=ROOT, now=None):
             kickoff=instant(f.get('kickoff_utc'))
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
             sheet=CHECK.sheet_for(sheets,league,f)
-            verdict, conflicts, alternate=CHECK.consensus(f,sheet,CHECK.sheet_for(feed,league,f))
+            verdict, conflicts, alternate=CHECK.consensus(f,sheet,CHECK.sheet_for(feed,league,f),identities=identities)
             verdicts[verdict]+=1
             for left,right,count in conflicts:
                 print(f"Confirmed XI disagreement for {league} {f['home_team']} v {f['away_team']} "
