@@ -128,7 +128,27 @@ def full(get, game, since=None):
     return rows
 
 
+def window(get,start):
+    end=start+timedelta(hours=48)
+    p=dict(date_from=str(start.date()),date_to=str(end.date()),status="upcoming",limit=200)
+    rows=read(get, "/api/v2/events/", p)
+    return sorted({r["id"] for r in rows if r["status"]=="upcoming" and start<datetime.fromisoformat(r["event_date"])<=end})
+
+
 def main():
+    get=fb.client()
+    games=window(get,utc())
+    emit("Diagnostic counts", games=len(games))
+    counts=[]
+    for game in games[::max(1,len(games)//20)]:
+        time.sleep(0.28)
+        status,body=get(ODDS,dict(event_id=game,is_live="false",limit=200))
+        if status==200:
+            counts.append(body["count"])
+    emit("Diagnostic counts",sample=len(counts),rows=sum(counts),maximum=max(counts),pages=sum(max(1,(n+199)//200) for n in counts))
+
+
+def paired_probe():
     get = fb.client()
     games = discover(get)[:5]
     if len(games) != 5:

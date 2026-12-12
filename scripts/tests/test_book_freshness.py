@@ -6,6 +6,14 @@ import book_freshness as f
 
 
 class Reads(unittest.TestCase):
+    def test_48h_discovery_and_boundaries_no_league(self):
+        start=f.datetime.fromisoformat("2026-12-12T15:00:00Z")
+        def get(path, p):
+            self.assertEqual(p, dict(date_from="2026-12-12",date_to="2026-12-14",status="upcoming",limit=200))
+            return 200,{"results":[dict(id=n+1,event_date=(start+f.timedelta(hours=h)).isoformat(),status="upcoming")
+                                    for n,h in enumerate([0,1,48,49])]}
+        self.assertEqual(f.window(get,start),[2,3])
+
     def test_pages_keep_filters_and_ignore_foreign_urls(self):
         calls = []
         def get(path, params):
