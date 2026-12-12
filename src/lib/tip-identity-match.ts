@@ -13,6 +13,7 @@ export type TipIdentityInput = TipIdentityFields & {
   category: string | null;
   event: string | null;
   player: string | null;
+  selection?: string | null;
   match_date?: string | null;
 };
 

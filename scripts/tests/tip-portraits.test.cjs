@@ -183,6 +183,44 @@ test('a blocked identity wins even for an explicitly retained local exception', 
   assert.equal(artwork(pick)[0].src,playerPlaceholder);
 });
 
+test('historical player links require the original pick and never override stored IDs or bypass a block', (t) => {
+  const tip = {id:1, player:"Saka ", event:"Arsenal vs Chelsea", market:"props", category:"pl", match_date:"2026-02-04"};
+  const row = fixturePlayer('Bukayo Saka','IMC-00001',blockedImage);
+  const h = fixtureIdentityHarness(t, {'IMP-000999':row});
+  const {tipIdentityForDisplay: get} = h.load(path.join(root,'src/lib/tip-stored-identity.ts'));
+  const pid = get(tip,false).player_identity_id;
+  assert.match(pid ?? "", /^IMP-[0-9]{6}$/);
+  assert.equal(get({...tip,player:"Saka"},false).player_identity_id,pid);
+  for(const edit of [{id:999999},{event:"Chelsea vs Arsenal"},{match_date:"2026-02-05"},
+    {market:"tennis"},{player:"Else"},{category:"other"}]){
+    assert.equal(get({...tip,...edit},false).player_identity_id,undefined);
+  }
+  assert.equal(get({...tip,player_identity_id:"IMP-000999"},false).player_identity_id,"IMP-000999");
+  const artwork = fixtureArtwork(t, {[pid]:row});
+  assert.equal(artwork(tip)[0].src,playerPlaceholder);
+});
+
+test('the historical list contains only guarded player links including reversed records', () => {
+  const {tipIdentityForDisplay: get} = harness().load(path.join(root,'src/lib/tip-stored-identity.ts'));
+  const links = require('../../src/data/historical-tip-players.json');
+  assert.equal(links.length,464);
+  assert.equal(new Set(links.map(r=>r.id)).size,464);
+  for(const {id,player,category,event,match_date,player_identity_id} of links){
+    const tip = {id, player, category, event, match_date, market:'props'};
+    assert.match(player_identity_id,/^IMP-[0-9]{6}$/);
+    const saved = get(tip,false);
+    assert.equal(saved.player_identity_id,player_identity_id);
+    assert.equal(saved.home_club_identity_id,undefined);
+    assert.equal(saved.away_club_identity_id,undefined);
+    if(id===942){
+      const reversed={...tip, player:'Over 1.5 Tackles',selection:'Vojvoda'};
+      assert.equal(get(reversed,false).player_identity_id,player_identity_id);
+      assert.equal(get({...reversed,selection:'Changed'},false).player_identity_id,undefined);
+    }
+  }
+  for(const id of [929,930]) assert.ok(!links.some(r=>r.id===id));
+});
+
 test('all saved props tips retain their photo or use the appropriate badge or placeholder', {
   skip: process.env.PROPS_PORTRAIT_REPLAY ? false : 'requires a saved full props tip export',
 }, () => {

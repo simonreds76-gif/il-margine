@@ -9,7 +9,7 @@ export const maxDuration = 15;
 
 const readPick = (id: number) => unstable_cache(async () => {
   const supabase = getSupabaseAdmin();
-  const columns = "id, market, category, event, player, match_date";
+  const columns = "id, market, category, event, player, selection, match_date";
   const read = (select: string) => supabase.from("bets").select(select).eq("id", id).maybeSingle();
   let result = await read(`${columns}, ${TIP_IDENTITY_ID_COLUMNS}`);
   if (tipIdentityColumnMissing(result.error)) result = await read(columns);

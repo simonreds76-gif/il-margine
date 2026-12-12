@@ -1,4 +1,5 @@
 import "server-only";
+import historical from "../data/historical-tip-players.json";
 import reviewed from "../data/reviewed-tip-identity-links.json";
 import { siteIdentities } from "./identity-images";
 import { classifyTipIdentity, type TipIdentityFields, type TipIdentityInput } from "./tip-identity-match";
@@ -14,11 +15,21 @@ export const emptyTipIdentity = {
   identity_rule: null,
 };
 
+const historicalById = new Map(historical.map(row => [row.id, row]));
 const reviewedById = new Map(reviewed.map(row => [row.id, row]));
 
 export function tipIdentityForDisplay(tip: TipIdentityInput, preview = process.env.VERCEL_ENV === "preview"): TipIdentityFields {
   if (tip.market !== "props") return {};
-  if (!preview || tip.player_identity_id || !tip.id) return tip;
+  if (tip.player_identity_id || !tip.id) return tip;
+  // These player-only links use dated club evidence. Guard against subsequent edits.
+  // Some older records put the player in selection. The public record swaps it back.
+  const linked = historicalById.get(tip.id);
+  if (linked && tip.match_date === linked.match_date && tip.category === linked.category &&
+      tip.event === linked.event) {
+    const player = /^(over|under) \d/i.test(tip.player ?? "") ? tip.selection : tip.player;
+    if (player?.trim() === linked.player) return {...tip, player_identity_id: linked.player_identity_id};
+  }
+  if (!preview) return tip;
   // A preview runs before the migration. Rehearse only the reviewed rows
   // and require the same posted evidence the backfill will check.
   const row = reviewedById.get(tip.id);
