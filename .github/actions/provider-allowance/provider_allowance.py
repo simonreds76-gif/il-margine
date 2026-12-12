@@ -28,10 +28,10 @@ class Budget:
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
 # Reserve the GK slot before the scorer and research allowances.
-# The Odds-API.io daily envelope is our own budget. Its Free hourly limit is 100.
+# Odds-API.io Free allows 500 per UTC day and 100 per hour.
 POLICIES = {
     "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12),
-    "odds-api-io": Budget(daily=250, gk=32, scorer=60, burst=100, interval=3600, gk_burst=4, scorer_burst=8),
+    "odds-api-io": Budget(daily=500, gk=40, scorer=195, burst=100, interval=3600, gk_burst=5, scorer_burst=15),
 }
 HOSTS = {"moviodds.com": "moviodds", "api.odds-api.io": "odds-api-io"}
 
@@ -59,12 +59,13 @@ class StoreFailure(RuntimeError):
 class SnapshotStore:
     """Compare and swap the revision in an existing private snapshot row."""
 
-    def __init__(self, origin, key, request=urlopen):
+    def __init__(self, origin, key, request=urlopen, *, timeout=12):
         if not origin or not key or urlsplit(origin).scheme != "https":
             raise StoreFailure("provider budget store is not configured")
         self.endpoint = origin.rstrip("/") + "/rest/v1/goalscorer_live_snapshot"
         self.headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
         self.request = request
+        self.timeout = timeout
 
     def _call(self, verb, filters, row=None, prefer=None):
         headers = dict(self.headers)
@@ -74,7 +75,7 @@ class SnapshotStore:
         request = Request(self.endpoint + query, method=verb, headers=headers,
                           data=json.dumps(row).encode() if row is not None else None)
         try:
-            with self.request(request, timeout=12) as result:
+            with self.request(request, timeout=self.timeout) as result:
                 return json.load(result)
         except (HTTPError, URLError, TimeoutError, ValueError) as exc:
             raise StoreFailure(f"provider budget store request failed ({type(exc).__name__})") from None
@@ -105,7 +106,73 @@ class Meter:
         self.clock = clock
         self.warn = warn
 
-    def take(self, provider, tier, actor, policy=None):
+    def _warn(self, provider, record, daily):
+        usage = ", ".join(f"{name}={count}" for name, count in sorted(record["users"].items()))
+        self.warn(f"::warning::{provider} daily budget {record['used']}/{daily} attempted calls ({usage})")
+
+    def _update(self, provider, at, change):
+        key = f"provider-budget-{provider}-{at.date().isoformat()}"
+        for tries in range(8):
+            old = self.store.read(key)
+            record = dict(old or {})
+            if not change(record):
+                return
+            record["revision"] = (old or {}).get("revision", 0) + 1
+            daily = policy_for(provider).daily
+            reached = record["used"] * 5 >= daily * 4 and not record.get("warned")
+            record["warned"] = bool(record.get("warned") or reached)
+            if self.store.write(key, old, record):
+                if reached:
+                    self._warn(provider, record, daily)
+                return
+            time.sleep(0.05 * (tries + 1))
+        raise StoreFailure("provider budget changed during every update attempt")
+
+    def import_history(self, actor, legacy, at):
+        """Carry over pre-cutover requests once per day, in the same provider row."""
+        if not legacy:
+            return
+
+        def import_day(record):
+            history = dict(record.get("history", {}))
+            if history.get("imported"):
+                return False
+            count = legacy["used"]
+            record["used"] = record.get("used", 0) + count
+            for field, name in (("users", actor), ("tiers", "research")):
+                counts = dict(record.get(field, {}))
+                counts[name] = counts.get(name, 0) + count
+                record[field] = counts
+            for bucket in (record, history):
+                hours = dict(bucket.get("hours", {}))
+                for hour, calls in legacy["hours"].items():
+                    hours[hour] = hours.get(hour, 0) + calls
+                bucket["hours"] = hours
+            record["recent"] = record.get("recent", []) + legacy["recent"]
+            history["used"] = history.get("used", 0) + count
+            history["imported"] = True
+            history["balance"] = history.get("balance") or legacy["balance"]
+            history["rate_limited"] = history.get("rate_limited") or legacy["rate_limited"]
+            record["history"] = history
+            return True
+
+        self._update("odds-api-io", at, import_day)
+
+    def observe_history(self, at, status, headers):
+        from prop_history_budget import balance
+
+        def note(record):
+            history = dict(record["history"])
+            previous = history.get("balance") or {}
+            if previous.get("at", "") <= at.isoformat():
+                history["balance"] = {"at": at.isoformat(), **balance(headers)}
+            history["rate_limited"] = bool(history.get("rate_limited") or status == 429)
+            record["history"] = history
+            return True
+
+        self._update("odds-api-io", at, note)
+
+    def take(self, provider, tier, actor, policy=None, *, history_options=None):
         policy = policy or policy_for(provider)
         for tries in range(8):
             at = self.clock().astimezone(timezone.utc)
@@ -115,29 +182,35 @@ class Meter:
             used = snapshot.get("used", 0)
             users = dict(snapshot.get("users", {}))
             tiers = dict(snapshot.get("tiers", {}))
-            if used >= policy.daily:
+            keeper = tier == "gk"
+            if used >= policy.daily and not keeper:
                 raise Denied(provider, "daily cap", hard=True)
             headroom = max(0, policy.gk - tiers.get("gk", 0)) if tier != "gk" else 0
             if tier == "research":
                 headroom += max(0, policy.scorer - tiers.get("scorer", 0))
-            if used + headroom >= policy.daily:
+            if used + headroom >= policy.daily and not keeper:
                 raise Denied(provider, "daily priority headroom")
             timestamp = int(at.timestamp())
             cutoff = timestamp - policy.interval
             recent = [entry for entry in snapshot.get("recent", []) if entry[0] > cutoff]
+            prior = {}
             previous = []
             if timestamp % 86400 < policy.interval:
                 day = (at - timedelta(days=1)).date().isoformat()
                 prior = self.store.read(f"provider-budget-{provider}-{day}") or {}
                 previous = [entry for entry in prior.get("recent", []) if entry[0] > cutoff]
             window = recent + previous
-            if len(window) >= policy.burst:
+            if len(window) >= policy.burst and not keeper:
                 raise Denied(provider, "rate cap", hard=True)
             reserved = max(0, policy.gk_burst - sum(t == "gk" for _, t in window)) if tier != "gk" else 0
             if tier == "research":
                 reserved += max(0, policy.scorer_burst - sum(t == "scorer" for _, t in window))
-            if len(window) + reserved >= policy.burst:
+            if len(window) + reserved >= policy.burst and not keeper:
                 raise Denied(provider, "rate headroom")
+            if history_options is not None:
+                from prop_history_budget import history_stop
+                if reason := history_stop(at, snapshot, *history_options, previous_day=prior.get("history")):
+                    raise Denied(provider, reason)
             used += 1
             reached = used * 5 >= policy.daily * 4 and not snapshot.get("warned")
             users[actor] = users.get(actor, 0) + 1
@@ -146,13 +219,17 @@ class Meter:
             hour = at.strftime("%H")
             hours = dict(snapshot.get("hours", {}))
             hours[hour] = hours.get(hour, 0) + 1
-            new = {"revision": snapshot.get("revision", 0) + 1, "used": used, "users": users, "tiers": tiers,
+            new = {**snapshot, "revision": snapshot.get("revision", 0) + 1, "used": used, "users": users, "tiers": tiers,
                    "hours": hours, "recent": recent, "warned": bool(reached or snapshot.get("warned"))}
+            if history_options is not None:
+                history = dict(snapshot.get("history", {}))
+                history_hours = dict(history.get("hours", {}))
+                history_hours[hour] = history_hours.get(hour, 0) + 1
+                new["history"] = {**history, "used": history.get("used", 0) + 1, "hours": history_hours}
             if self.store.write(key, old, new):
                 if reached:
-                    usage = ", ".join(f"{name}={count}" for name, count in sorted(users.items()))
-                    self.warn(f"::warning::{provider} daily budget {used}/{policy.daily} attempted calls ({usage})")
-                return
+                    self._warn(provider, new, policy.daily)
+                return at
             time.sleep(0.05 * (tries + 1))
         raise StoreFailure("provider budget changed during every reservation attempt")
 
@@ -205,30 +282,49 @@ def run(script, args):
     original = requests.sessions.Session.send
     open_url = OpenerDirector.open
     popen = subprocess.Popen
-    meter = Meter(SnapshotStore(
-        os.environ.get("PROVIDER_ALLOWANCE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL"),
-        os.environ.get("PROVIDER_ALLOWANCE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY"),
-    ))
     stdout, stderr = sys.stdout, sys.stderr
     previous_argv, previous_path = sys.argv, list(sys.path)
     actor, tier = actor_for(script), tier_for(script)
-    attempts, errors, held, stopped = {}, set(), set(), set()
+    attempts, errors, held, stopped, bypassed = {}, set(), set(), set(), set()
+    meter = None
+    history_options = None
+
+    def get_meter():
+        nonlocal meter
+        if meter is None:
+            meter = Meter(SnapshotStore(
+                os.environ.get("PROVIDER_ALLOWANCE_URL") or os.environ.get("NEXT_PUBLIC_SUPABASE_URL"),
+                os.environ.get("PROVIDER_ALLOWANCE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY"),
+                timeout=3 if tier == "gk" else 12,
+            ))
+        return meter
+
+    def configure_history(out, daily_budget, reserve):
+        nonlocal history_options
+        from prop_history_budget import legacy_usage
+        history_options = (daily_budget, reserve)
+        now = utc_now()
+        get_meter().import_history(actor, legacy_usage(out, now), now)
 
     def charge(provider):
-        if provider in stopped:
+        if provider in stopped and tier != "gk":
             raise Denied(provider, "provider refused earlier in this run", hard=True)
-        try:
-            meter.take(provider, tier, actor)
-        except Denied as exc:
-            (errors if exc.hard else held).add(str(exc))
-            raise
-        except StoreFailure as exc:
-            errors.add(str(exc))
-            if tier != "gk":
-                raise
-            # Keeper capture must remain available during a meter outage.
-            print("::warning::Keeper budget reservation unavailable; continuing capture.")
+        at = None
+        if provider not in bypassed:
+            try:
+                options = history_options if provider == "odds-api-io" else None
+                at = get_meter().take(provider, tier, actor, history_options=options)
+            except Exception as exc:
+                if tier == "gk":
+                    bypassed.add(provider)
+                    print(f"::warning::Keeper budget reservation unavailable for {provider}; continuing capture ({type(exc).__name__}).")
+                else:
+                    if isinstance(exc, Denied):
+                        (errors if exc.hard else held).add(str(exc))
+                    raise
         attempts[provider] = attempts.get(provider, 0) + 1
+        return at
+
     def outcome(provider, status):
         if provider and status in {401, 403, 429}:
             errors.add(f"{provider} HTTP {status}")
@@ -237,10 +333,17 @@ def run(script, args):
 
     def metered(session, request, **kwargs):
         provider = provider_for(request.url)
-        if provider:
-            charge(provider)
-        response = original(session, request, **kwargs)
+        at = charge(provider) if provider else None
+        history_request = at and provider == "odds-api-io" and history_options is not None
+        try:
+            response = original(session, request, **kwargs)
+        except requests.RequestException:
+            if history_request:
+                get_meter().observe_history(at, None, {})
+            raise
         outcome(provider, response.status_code)
+        if history_request:
+            get_meter().observe_history(at, response.status_code, response.headers)
         return response
 
     def metered_open(opener, request, *args, **kwargs):
@@ -272,7 +375,8 @@ def run(script, args):
     sys.path.insert(0, str(script.parent.resolve()))
     result = 0
     try:
-        runpy.run_path(str(script.resolve()), run_name="__main__")
+        options = {"init_globals": {"configure_provider_history": configure_history}} if script.stem == "prop_price_history" else {}
+        runpy.run_path(str(script.resolve()), run_name="__main__", **options)
     except Denied:
         pass
     except SystemExit as exc:

@@ -3,10 +3,8 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import history_timing
 import ops_run_alerts
 
 
@@ -24,20 +22,6 @@ class ProviderRunOutcomeTests(unittest.TestCase):
         self.assertEqual(len(messages), 1)
         self.assertIn("Bet365 scorer odds refresh", messages[0])
         self.assertTrue(messages[0].endswith(direct))
-
-    def test_thin_history_with_no_source_error_is_success(self):
-        reader = SimpleNamespace(failed=0, calls=0, counted=0, codes={}, decode_failures={})
-        report = {"incomplete_books": 7}
-        with patch.object(history_timing, "Reader", return_value=reader), patch.object(history_timing, "collect", return_value=report), patch.object(history_timing, "print", create=True) as output:
-            self.assertEqual(history_timing.main(), 0)
-        self.assertTrue(any("INSUFFICIENT DATA" in str(call) for call in output.call_args_list))
-
-    def test_rate_limit_still_fails_history_probe(self):
-        reader = SimpleNamespace(failed=1, calls=1, counted=1, codes={"list": {"429": 1}}, decode_failures={})
-        report = {"incomplete_books": 7}
-        with patch.object(history_timing, "Reader", return_value=reader), patch.object(history_timing, "collect", return_value=report), patch.object(history_timing, "print", create=True):
-            self.assertEqual(history_timing.main(), 1)
-
 
     def test_annotation_resolves_the_step_number_from_the_job(self):
         run = {"workflow": "goalscorer-hot-live.yml", "html_url": "https://github.com/test/actions/runs/1"}

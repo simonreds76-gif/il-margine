@@ -2,8 +2,8 @@ name: Prop price history
 run-name: Prop price history
 on:
   # Runs itself once an hour: it follows the :00 tick of the quarter-hourly price clock, which is started
-  # from outside GitHub and runs day and night. The script stops on its own at the hourly reserve and the
-  # daily budget, and asks for nothing once every month is saved.
+  # from outside GitHub and runs day and night. The shared provider ledger enforces the hourly reserve
+  # and daily budget. The downloader asks for nothing once every month is saved.
   workflow_run:
     workflows: ['Private tennis price moves']
     types: [completed]

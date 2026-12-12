@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github/actions/provider-allowance"))
-from provider_allowance import Budget, Denied, Meter, SnapshotStore, policy_for, provider_for, run
+from provider_allowance import Budget, Denied, Meter, SnapshotStore, StoreFailure, policy_for, provider_for, run
 
 
 class InMemory:
@@ -46,13 +46,14 @@ class ProviderBudgetTests(unittest.TestCase):
         with self.assertRaisesRegex(Denied, "priority headroom"):
             self.take("scorer", 1)
         self.take("gk", 4)
+        self.take("gk", 1)
         with self.assertRaisesRegex(Denied, "daily cap"):
-            self.take("gk", 1)
+            self.take("research", 1)
         self.assertEqual(len(self.warnings), 1)
         self.assertIn("8/10", self.warnings[0])
         for count in ("research=3", "scorer=3", "gk=2"):
             self.assertIn(count, self.warnings[0])
-        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["used"], 10)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["used"], 11)
 
     def test_burst_headroom_and_utc_day_reset(self):
         burst = Budget(daily=20, gk=0, scorer=0, burst=4, interval=3600, gk_burst=1)
@@ -109,3 +110,55 @@ class ProviderBudgetTests(unittest.TestCase):
         self.assertEqual(result, 1)
         self.assertIn("odds-api-io HTTP 429", output.getvalue())
         self.assertNotIn("test-only-secret", output.getvalue())
+
+    def test_keeper_capture_reaches_provider_when_budget_gate_fails(self):
+        import requests
+
+        def capture(_path, run_name):
+            for _ in range(2):
+                self.assertEqual(requests.get("https://moviodds.com/quotes").status_code, 200)
+
+        problems = (StoreFailure("unreadable"), TimeoutError(), ValueError("invalid balance"),
+                    Denied("moviodds", "daily cap", hard=True))
+        for error in problems:
+            with self.subTest(error=type(error).__name__), \
+                    patch("provider_allowance.SnapshotStore", return_value=self.store), \
+                    patch.object(Meter, "take", side_effect=error) as allowance, \
+                    patch("runpy.run_path", side_effect=capture), \
+                    patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=200)) as send, \
+                    patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 0)
+                self.assertEqual(allowance.call_count, 1)
+                self.assertEqual(send.call_count, 2)
+                self.assertEqual(output.getvalue().count("::warning::"), 1)
+                self.assertIn("continuing capture", output.getvalue())
+
+        with patch("provider_allowance.SnapshotStore", side_effect=StoreFailure("unconfigured")), \
+                patch("runpy.run_path", side_effect=capture), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=200)) as send, \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 0)
+            self.assertEqual(send.call_count, 2)
+            self.assertIn("continuing capture", output.getvalue())
+
+    def test_odds_api_uses_published_daily_budget_and_warns_at_400(self):
+        self.assertEqual(policy_for("odds-api-io").daily, 500)
+        key = "provider-budget-odds-api-io-2026-12-12"
+        self.store.days[key] = {"revision": 1, "used": 399}
+        self.meter.take("odds-api-io", "gk", "keeper")
+        self.assertIn("400/500", self.warnings[0])
+
+    def test_keeper_budget_outage_does_not_hide_real_provider_refusal(self):
+        import requests
+
+        def capture(_path, run_name):
+            self.assertEqual(requests.get("https://moviodds.com/quotes").status_code, 429)
+
+        with patch("provider_allowance.SnapshotStore", side_effect=StoreFailure("unconfigured")), \
+                patch("runpy.run_path", side_effect=capture), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=429)) as send, \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 1)
+        self.assertEqual(send.call_count, 1)
+        self.assertIn("continuing capture", output.getvalue())
+        self.assertIn("::error::moviodds HTTP 429", output.getvalue())

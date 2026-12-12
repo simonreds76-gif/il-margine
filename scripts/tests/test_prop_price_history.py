@@ -99,25 +99,6 @@ class PriceHistory(unittest.TestCase):
             self.assertEqual(report["stopped"], "refused (HTTP 403)")
             self.assertTrue((Path(folder) / "epl" / "2026-02.json.gz").exists() or (Path(folder) / "epl" / "2026-01.json.gz").exists())
 
-    def test_the_days_own_budget_is_never_exceeded_across_runs_and_starts_again_next_day(self):
-        with tempfile.TemporaryDirectory() as folder:
-            provider = Provider()
-            first = history.download(provider, Path(folder), ["epl"], "Paddy Power,Sisal IT", start="2026-01", now=NOW,
-                                     max_requests=50, reserve=10, daily_budget=3)
-            self.assertEqual((first["requests"], first["stopped"]), (3, "daily budget"))
-            second = history.download(provider, Path(folder), ["epl"], "Paddy Power,Sisal IT", start="2026-01", now=NOW,
-                                      max_requests=50, reserve=10, daily_budget=3)
-            self.assertEqual((second["requests"], second["stopped"]), (0, "daily budget"))
-            ledger = json.loads((Path(folder) / "_usage.json").read_text())
-            self.assertEqual(ledger["days"]["2026-02-10"], 3)
-            self.assertEqual(len(ledger["runs"]), 1)
-            tomorrow = NOW.replace(day=11)
-            third = history.download(provider, Path(folder), ["epl"], "Paddy Power,Sisal IT", start="2026-01", now=tomorrow,
-                                     max_requests=50, reserve=10, daily_budget=3)
-            self.assertEqual(third["requests"], 3)
-
-
-
 
 class MissingMatch(Provider):
     """The provider has no history for match 11 and answers 404 for it."""
@@ -202,8 +183,8 @@ class MissingListing(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             provider = self.Unknown({"england-premier-league"})
             report = history.download(provider, Path(folder), ["epl", "serie-a"], "Paddy Power", start="2026-01", now=NOW,
-                                      max_requests=50, reserve=10)
-            self.assertEqual(report["stopped"], "hourly pacing")
+                                      max_requests=5, reserve=10)
+            self.assertEqual(report["stopped"], "cap")
             self.assertEqual(report["listings_missing"], 2)
             later = history.download(provider, Path(folder), ["epl", "serie-a"], "Paddy Power", start="2026-01",
                                      now=NOW.replace(hour=13))
