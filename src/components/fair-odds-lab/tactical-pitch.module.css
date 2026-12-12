@@ -195,10 +195,46 @@
  .marker {min-height:46px;}
  .penalty { left:calc(50% + 7px); width:16px; height:16px; top:0; }
 }
-/* Phones: on the tight 4- and 5-player rows "Our fair 12.97" broke over two lines. Keep it on one line as "Fair 12.97"; the key above the pitch still explains it. */
+/* Keep the same compact price/name stack on shared, separate and club pitches.
+   The list and price details keep their existing typography and full labels. */
 @media(max-width:760px) {
- .placed .fairLine {flex-wrap:nowrap;white-space:nowrap;gap:0 2px;}
- .placed .fairOur {display:none;}
- .placed .fairLabel {text-transform:capitalize;}
- .placed .bookLine {gap:3px;}
+ .sharedField .placed {width:var(--phone-cell,20%);}
+ .field:has(.atg),.board[data-compact=true] .field:has(.atg) {min-height:calc(var(--pitch-rows) * 128px);}
+ :is(.sharedField .placed,.field .pinSingle) {
+   gap:2px;
+   container: pitch-player / inline-size;
+   -webkit-text-size-adjust:100%;
+   text-size-adjust:100%;
+ }
+ :is(.sharedField .placed,.field .pinSingle) .marker {
+   display:grid;
+   grid-template-rows:34px 25px;
+   justify-items:center;
+   align-items:start;
+   align-content:start;
+   gap:2px;
+ }
+ :is(.sharedField .placed,.field .pinSingle) .token {width:34px;height:34px;}
+ :is(.sharedField .placed,.field .pinSingle) .name {
+   font-size:clamp(10px,2.8vw,12px);
+   line-height:1.12;
+   max-height:25px;
+   padding-inline:2px;
+   white-space:normal;
+   overflow-wrap:normal;
+   word-break:normal;
+   text-wrap:wrap;
+   overflow:hidden;
+   text-overflow:ellipsis;
+ }
+ :is(.sharedField .placed,.field .pinSingle) .fairLine {flex-wrap:nowrap;white-space:nowrap;gap:0 2px;}
+ :is(.sharedField .placed,.field .pinSingle) .fairOur {display:none;}
+ :is(.sharedField .placed,.field .pinSingle) .fairLabel {text-transform:capitalize;}
+ :is(.sharedField .placed,.field .pinSingle) .bookMark {width:17px;height:14px;min-width:0;flex:0 1 auto;}
+ :is(.sharedField .placed,.field .pinSingle) .bookMark[data-brand=Bet365] {width:20px;}
+ :is(.sharedField .placed,.field .pinSingle) .bookLine b {font-size:12px;}
+ :is(.sharedField .placed,.field .pinSingle) .bookText {min-width:0;overflow:hidden;text-overflow:ellipsis;}
+ @container pitch-player (max-width:50px) {
+   .fairLabel {display:none;}
+ }
 }
