@@ -149,7 +149,7 @@ class Tests(unittest.TestCase):
             self.assertEqual((cases[cid]["priority"],cases[cid]["stage"]),("escalated","review"))
             _,_,retry,_,_=inspect("keeper",store,old,cases,self.now+timedelta(days=1))
             self.assertEqual(retry[cid]["first_seen"],cases[cid]["first_seen"])
-            with patch("football_settlement_job.archived_keeper",return_value=3):
+            with patch("football_settlement_job.approved_keeper",return_value=(3,"private-feed")):
                 _,changes,resolved,n,_=inspect("keeper",store,old,retry,self.now+timedelta(days=2))
                 self.assertEqual((resolved,changes,n),({},{path},1))
                 _,changes,resolved,n,_=inspect("keeper",store,old,resolved,self.now+timedelta(days=2))

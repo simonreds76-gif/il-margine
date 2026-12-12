@@ -123,6 +123,14 @@ jobs:
           PARTIAL: ${{ github.event.inputs.rebuild_only == 'true' || github.event.inputs.gk_only == 'true' || github.event.inputs.settlement_only == 'true' }}
         run: python .football-feed/scripts/daily_run_gate.py --marker data/football-form/daily-run.json
 
+      - name: Prepare approved count settlement evidence
+        if: ${{ steps.daily.outputs.daily == 'true' && hashFiles('.github/actions/prepare-approved-count-results/action.yml') != '' }}
+        uses: ./.github/actions/prepare-approved-count-results
+        with:
+          connection-url: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          connection-key: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          pitchapi-key: ${{ secrets.PITCHAPI_API_KEY }}
+
       - name: Settle verified keeper tickets and flag overdue cases
         if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
