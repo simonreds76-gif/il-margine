@@ -442,6 +442,28 @@ def publish(checkout, version, status, save):
     )
 
 
+def verify_candidate_portraits(checkout, vercel, url):
+    # Bound the HTTP transfer and the CLI's separate deployment-protection lookup.
+    command = [
+        vercel, 'curl', '/tennis-matchup/portraits.json', '--deployment', url, '--',
+        '--fail', '--silent', '--show-error', '--connect-timeout', '5', '--max-time', '12',
+        '--retry', '1', '--retry-delay', '1', '--retry-max-time', '15',
+    ]
+    started = time.monotonic()
+    for attempt in (1, 2):
+        try:
+            portraits = run(command, checkout, timeout=35)
+            break
+        except subprocess.TimeoutExpired as problem:
+            if attempt == 2:
+                raise RuntimeError('Candidate portraits verification timed out after two attempts') from problem
+            print('Candidate portraits request timed out; retrying the same deployment.', flush=True)
+            time.sleep(1)
+    if json.loads(portraits) != read_json(checkout / CATALOGUE):
+        raise RuntimeError('Candidate portraits failed catalogue validation')
+    print(f'Candidate portraits verified in {time.monotonic() - started:.1f}s.', flush=True)
+
+
 def publish_once(checkout, version, status, save):
     # Authenticated curl requires an explicitly linked project even with --deployment.
     # Public IDs only; CLI credentials stay in the user's existing secure store.
@@ -503,10 +525,7 @@ def publish_once(checkout, version, status, save):
     if matchup['version'] not in page or json.loads(manifest).get('totalMatches') != matchup['matches']:
         raise RuntimeError('Candidate Matchup Lab failed snapshot validation')
     if release_fingerprint(checkout):
-        portraits = run([vercel, 'curl', '/tennis-matchup/portraits.json', '--deployment', url,
-                        '--', '--fail', '--silent'], checkout, timeout=90)
-        if json.loads(portraits) != read_json(checkout / CATALOGUE):
-            raise RuntimeError('Candidate portraits failed catalogue validation')
+        verify_candidate_portraits(checkout, vercel, url)
     context_path=checkout/'public/tennis-matchday/context.json'
     if context_path.exists():
         context_response=run([vercel,'curl','/tennis-matchday/context.json','--deployment',url,'--','--fail','--silent'],checkout,timeout=120)
