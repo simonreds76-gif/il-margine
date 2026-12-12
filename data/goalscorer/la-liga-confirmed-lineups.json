@@ -1,19 +1,19 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Mathew Ryan",
         "Nacho Pérez",
-        "Ifeanyi Ndukwe",
         "Adrián de la Fuente",
+        "Aïssa Mandi",
         "Marc Santos",
-        "Roger Brugué",
-        "Jon Ander Olasagasti",
+        "Enzo Bardeli",
         "Daniel Requena",
-        "Thiago Fernández",
+        "Jon Ander Olasagasti",
+        "Roger Brugué",
         "Iván Romero",
         "Petar Ratkov"
       ],
@@ -21,14 +21,14 @@
         "Antonio Sivera",
         "Nahuel Tenaglia",
         "Ville Koski",
-        "Jonny Otto",
-        "Denis Suárez",
+        "Nicolás Valentini",
+        "Youssef Enriquez",
         "Ángel Pérez",
-        "Pablo Ibáñez",
+        "Ander Guevara",
         "Antonio Blanco",
-        "Abde Rebbach",
-        "Toni Martínez",
-        "Mariano Díaz"
+        "Denis Suárez",
+        "Mariano Díaz",
+        "Toni Martínez"
       ],
       "home_starters": [
         {
@@ -51,16 +51,6 @@
           "lineup_player_key": "d5e8600757237fc4a55db603"
         },
         {
-          "name": "Ifeanyi Ndukwe",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "6cc86f7d24837a2606a6897d"
-        },
-        {
           "name": "Adrián de la Fuente",
           "line_index": -1,
           "line_size": 0,
@@ -69,6 +59,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "01c5b7bfac999d79bbf22d2d"
+        },
+        {
+          "name": "Aïssa Mandi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "296cb270ea04d083227328c7"
         },
         {
           "name": "Marc Santos",
@@ -81,24 +81,14 @@
           "lineup_player_key": "4ca2e7871e22154af9c6a583"
         },
         {
-          "name": "Roger Brugué",
+          "name": "Enzo Bardeli",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fd465f17874cde02dbb89503"
-        },
-        {
-          "name": "Jon Ander Olasagasti",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c1db65306a7c0bbfb611b0a7"
+          "lineup_player_key": "aa3f37599f4913c6b17d7839"
         },
         {
           "name": "Daniel Requena",
@@ -111,14 +101,24 @@
           "lineup_player_key": "2d6a6e7ca9be3ce1e210ffad"
         },
         {
-          "name": "Thiago Fernández",
+          "name": "Jon Ander Olasagasti",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fbba8092688680da047dab30"
+          "lineup_player_key": "c1db65306a7c0bbfb611b0a7"
+        },
+        {
+          "name": "Roger Brugué",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fd465f17874cde02dbb89503"
         },
         {
           "name": "Iván Romero",
@@ -172,24 +172,24 @@
           "lineup_player_key": "fd551e3e7927b623a4e481e2"
         },
         {
-          "name": "Jonny Otto",
+          "name": "Nicolás Valentini",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9e0f2bccbfe97f2a721ce69f"
+          "lineup_player_key": "426ff1acff9e238b743732fa"
         },
         {
-          "name": "Denis Suárez",
+          "name": "Youssef Enriquez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5ede4dc2c43ad2283efaaa0d"
+          "lineup_player_key": "1934bb8c3da71ccff28cedf4"
         },
         {
           "name": "Ángel Pérez",
@@ -202,14 +202,14 @@
           "lineup_player_key": "26eee661f184118e31bf270e"
         },
         {
-          "name": "Pablo Ibáñez",
+          "name": "Ander Guevara",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "56f108410cda135cdd2eb059"
+          "lineup_player_key": "c90d17db35cdf1c1c00368ed"
         },
         {
           "name": "Antonio Blanco",
@@ -222,24 +222,14 @@
           "lineup_player_key": "e905afd557b46eebff05aa56"
         },
         {
-          "name": "Abde Rebbach",
+          "name": "Denis Suárez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "4480c5ec8d3d919f944eb536"
-        },
-        {
-          "name": "Toni Martínez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f166d124706334f4289ac5d2"
+          "lineup_player_key": "5ede4dc2c43ad2283efaaa0d"
         },
         {
           "name": "Mariano Díaz",
@@ -250,6 +240,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "63c1ae246b9eafdd93a8d4ad"
+        },
+        {
+          "name": "Toni Martínez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f166d124706334f4289ac5d2"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-12T13:00:00+00:00",
       "home_team": "Levante UD",
       "away_team": "Deportivo Alavés",
-      "observed_at": "2026-12-12T11:55:55.408098+00:00",
-      "changed_at": "2026-12-12T11:55:55.408098+00:00",
+      "observed_at": "2026-12-12T12:25:09.016674+00:00",
+      "changed_at": "2026-12-12T12:25:09.016674+00:00",
       "home_formation": "",
       "away_formation": ""
     },
