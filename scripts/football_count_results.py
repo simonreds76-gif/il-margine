@@ -1,6 +1,7 @@
 """Local, exact-fixture count evidence. Never changes a forecast or its odds."""
 from __future__ import annotations
 import json
+from hashlib import sha256
 import math
 import os
 import csv
@@ -137,7 +138,8 @@ def count_result_index(root: Path, now: datetime):
         counts, provenance, pending = decide_counts(sources.get("private-feed", {}), sources.get("pitchapi", {}), check)
         data = dict(home_team=ident[2], away_team=ident[3], fixture_kickoff=kickoff.isoformat(),
                     observed_at=now.isoformat(), pending_counts=pending, count_sources=provenance,
-                    source="approved count evidence", evidence_path="verified completed fixture")
+                    source="approved count evidence", evidence_path="verified completed fixture",
+                    count_evidence_sha256=sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest())
         data["keepers"], data["keeper_pending"] = choose_keepers(
             sources.get("private-feed", {}).get("keepers", {}), sources.get("pitchapi", {}).get("keepers", {}))
         for metric, (home, away) in counts.items():

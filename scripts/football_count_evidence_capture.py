@@ -53,7 +53,17 @@ def pending_fixtures(root, now):
                 item = games.setdefault(kickoff, {"home":home, "away":away, "keepers":False})
                 item["keepers"] |= name.startswith("goalkeeper-saves/")
     due = [(ident, *next(iter(games.items()))) for ident, games in fixtures.items() if len(games) == 1]
-    return sorted(due, key=lambda r: r[1], reverse=True)
+    from corners_candidate_evidence import pending_result_fixtures
+    queued = {ident for ident, _, _ in due}
+    research = []
+    for fixture in pending_result_fixtures(root, now):
+        ko = time_of(fixture["kickoff_utc"])
+        home, away = fixture["home_team"], fixture["away_team"]
+        ident = (ko.date().isoformat(), fixture["league"], key(home), key(away))
+        if ident not in queued:
+            research.append((ident, ko, dict(home=home, away=away, keepers=False)))
+            queued.add(ident)
+    return sorted(due, key=lambda r: r[1], reverse=True) + sorted(research, key=lambda r: r[1], reverse=True)
 
 
 def keeper_selection(players):
