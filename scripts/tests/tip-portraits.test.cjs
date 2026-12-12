@@ -203,8 +203,8 @@ test('historical player links require the original pick and never override store
 test('the historical list contains only guarded player links including reversed records', () => {
   const {tipIdentityForDisplay: get} = harness().load(path.join(root,'src/lib/tip-stored-identity.ts'));
   const links = require('../../src/data/historical-tip-players.json');
-  assert.equal(links.length,464);
-  assert.equal(new Set(links.map(r=>r.id)).size,464);
+  assert.equal(links.length,466);
+  assert.equal(new Set(links.map(r=>r.id)).size,466);
   for(const {id,player,category,event,match_date,player_identity_id} of links){
     const tip = {id, player, category, event, match_date, market:'props'};
     assert.match(player_identity_id,/^IMP-[0-9]{6}$/);
@@ -218,7 +218,7 @@ test('the historical list contains only guarded player links including reversed 
       assert.equal(get({...reversed,selection:'Changed'},false).player_identity_id,undefined);
     }
   }
-  for(const id of [929,930]) assert.ok(!links.some(r=>r.id===id));
+  for(const id of [929,930]) assert.equal(links.find(r=>r.id===id)?.player_identity_id,'IMP-001011');
 });
 
 test('all saved props tips retain their photo or use the appropriate badge or placeholder', {

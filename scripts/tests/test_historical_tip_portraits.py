@@ -76,3 +76,23 @@ class HistoricalPortraitTest(unittest.TestCase):
         self.assertFalse(self.sight)
         cup_sightings(cups, {"team":{"a"}}, self.people, self.sight, {})
         self.assertEqual(self.match("2026-01-31"), ("p","a","dated-appearance"))
+
+    def test_reviewed_monza_pair_only_between_documented_monza_dates(self):
+        from historical_tip_portraits import reviewed_transfer
+        tip = dict(id=929, player="Ziolkowski", market="props", category="seriea",
+                   event="Parma vs Monza", match_date="2026-09-06")
+        pid = "IMP-001011"
+        club = "IMC-00688"
+        obs = {pid:{"2026-08-24":{"IMC-00065"}, "2026-09-01":{club}, "2026-11-08":{club}}}
+        people = {pid:dict(name="Jan Ziółkowski",status="confirmed",clubs=[
+            dict(club=club,status="confirmed",**{"from":"2026-11-29","to":None})])}
+        def resolve(**updates):
+            return reviewed_transfer({**tip,**updates}, people, obs, {club})
+        for n in [929,930]:
+            self.assertEqual(resolve(id=n),(pid,club,"reviewed-monza-spell"))
+        for change in [dict(id=928),dict(match_date="2026-08-24"),dict(event="Roma vs Parma"),dict(player="Jan")]:
+            self.assertIsNone(resolve(**change))
+        obs[pid]["2026-09-05"]={"IMC-00065"}
+        self.assertIsNone(resolve())
+        del obs[pid]["2026-09-05"],obs[pid]["2026-09-01"]
+        self.assertIsNone(resolve())

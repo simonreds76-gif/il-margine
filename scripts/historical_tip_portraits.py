@@ -171,6 +171,31 @@ def cup_sightings(cups, club_names, people, obs, decisions):
                 obs.setdefault(pid, {}).setdefault(appearance["date"][:10], set()).add(team)
 
 
+def reviewed_transfer(tip, people, history, clubs):
+    # Reviewed exception to the 14-day queue. Roma on 24 Aug, then 23 minutes for
+    # Monza in the cup on 1 Sep and a Monza league appearance on 8 Nov.
+    # Both tips are 6 Sep. Do not infer the contractual transfer or loan date.
+    pid, club = "IMP-001011", "IMC-00688"
+    if (tip["id"] not in (929, 930) or tip["match_date"] != "2026-09-06"
+            or tip["event"] != "Parma vs Monza" or tip["category"] != "seriea"
+            or key(posted(tip)) != "ziolkowski" or club not in clubs):
+        return None
+    row = people.get(pid, {})
+    if (row.get("status") != "confirmed" or row.get("merged_into")
+            or key(row.get("name")) != "janziolkowski"):
+        return None
+    days = history.get(pid, {})
+    if (days.get("2026-08-24") != {"IMC-00065"} or days.get("2026-09-01") != {club}
+            or days.get("2026-11-08") != {club}):
+        return None
+    if any(teams != {club} for d, teams in days.items() if "2026-09-01" <= d <= "2026-11-08"):
+        return None
+    if any(s["club"] != club or s["status"] != "confirmed" for s in row["clubs"]
+           if s["from"] <= tip["match_date"] <= (s.get("to") or "9999-12-31")):
+        return None
+    return pid, club, "reviewed-monza-spell"
+
+
 def build(tips, people, clubs, pack, db, provider, cups):
     history = dated_observations(db, people, clubs, provider)
     by_name = index_names(people)
@@ -196,6 +221,8 @@ def build(tips, people, clubs, pack, db, provider, cups):
         if any(len(ids) > 1 for ids in options):
             continue
         match = choose(day, posted(tip), set().union(*options), by_name, people, history)
+        if not match:
+            match = reviewed_transfer(tip, people, history, set().union(*options))
         if not match:
             continue
         pid, team, rule = match
