@@ -12,7 +12,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -30,4 +30,40 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           MAX_PAGES: ${{ inputs.max_pages || '25' }}
-        run: python scripts/football_odds_plan_probe.py
+        run: |
+          python -m unittest discover -s scripts/tests -p test_football_book_prices.py
+          python - <<'PY'
+          import sys, gzip, json, tempfile, time, logging, traceback
+          from pathlib import Path
+          sys.path.insert(0, "scripts")
+          import football_book_prices as f
+          logging.disable(logging.CRITICAL)
+          def now():
+              return f.datetime.now(f.timezone.utc)
+          try:
+              get = f.client()
+              with tempfile.TemporaryDirectory() as tmp:
+                  root = Path(tmp)
+                  prior = {}
+                  for i in range(2):
+                      start = now()
+                      result = f.run(get, root, start, clock=now)
+                      print("Run counts", json.dumps(dict(result,seconds=int((now()-start).total_seconds()))),flush=True)
+                      current = json.loads((root/"state.json").read_text())["prices"]
+                      total = sum(len(lines) for lines in current.values())
+                      expected = sum(v != prior.get(event,{}).get(k) for event, lines in current.items() for k,v in lines.items())
+                      path = root/start.strftime("%Y-%m-%d/%H%M%S.jsonl.gz")
+                      valid = 0
+                      if path.exists():
+                          with gzip.open(path,"rt") as stream:
+                              for line in stream:
+                                  row=json.loads(line)
+                                  valid += (row["capture_method"]=="full_diff" and row["observed_at"].endswith("Z")
+                                            and row["market"] in f.MARKETS and f.book(row) in f.BOOKS and not row["is_live"])
+                      print("Check counts",json.dumps(dict(valid=valid,expected=expected,total=total,priced=sum(bool(a) for a in current.values()),state_bytes=(root/"state.json").stat().st_size)),flush=True)
+                      assert expected == valid == result["rows"]
+                      prior=current
+          except BaseException as e:
+              print("Probe failures",json.dumps(dict(failures=1,line=traceback.extract_tb(e.__traceback__)[-1].lineno)))
+              raise SystemExit(1) from None
+          PY
