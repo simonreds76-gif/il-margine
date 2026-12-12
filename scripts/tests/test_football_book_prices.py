@@ -1,11 +1,13 @@
 """Regression tests for full pre-match snapshots. No credentials or network."""
 import gzip
+import io
 import json
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import football_book_prices as fb
@@ -127,6 +129,23 @@ class Capture(unittest.TestCase):
     def test_kickoff_during_fetch_is_excluded(self):
         self.assertEqual(self.capture(clock=lambda: NOW + timedelta(hours=3))[0], [])
 
+    def test_incomplete_discovery_does_not_prune_current_prices(self):
+        self.capture()
+        prior = self.state.read_bytes()
+        self.feed.pages[None, ""] = (200, dict(results=[fixture(2)], next="?offset=200"))
+        self.feed.pages[None, "200"] = (500, {})
+        with self.assertRaises(fb.SourceError):
+            self.capture(15)
+        self.assertEqual(self.state.read_bytes(), prior)
+
+    def test_second_page_observation_time_and_unknown_league(self):
+        self.feed.events = [dict(fixture(), league_id=9999)]
+        self.feed.pages[1, ""] = (200, dict(results=[quote()], next="?offset=200"))
+        self.feed.pages[1, "200"] = (200, dict(results=[quote(outcome="DRAW")], next=None))
+        times = iter([NOW, NOW + timedelta(seconds=1), NOW + timedelta(seconds=4)])
+        rows, _ = self.capture(clock=lambda: next(times))
+        self.assertEqual([r["observed_at"] for r in rows], ["2026-12-12T15:00:06Z", "2026-12-12T15:00:09Z"])
+
     def test_removed_lines_do_not_live_forever(self):
         self.capture()
         self.feed.prices[1] = []
@@ -136,6 +155,30 @@ class Capture(unittest.TestCase):
 
 
 class RateLimit(unittest.TestCase):
+    def test_cli_reports_only_counts_when_connection_setup_fails(self):
+        with (patch.object(fb, "client", side_effect=RuntimeError("private-address")),
+              patch("sys.stdout", new=io.StringIO()) as log):
+            with self.assertRaises(SystemExit) as error:
+                fb.main()
+            self.assertEqual(error.exception.code, 1)
+            self.assertNotIn("private-address", log.getvalue())
+            self.assertIn('"aborted": 1', log.getvalue())
+
+    def test_rate_limited_run_stops_without_overwriting_any_prices(self):
+        def refuse(path, params):
+            if path.endswith("events/"):
+                return 200, dict(results=[fixture(), fixture(2)]), 0
+            if params["event_id"] == 1:
+                return 200, dict(results=[quote()]), 0
+            return 429, {}, 5
+
+        get = fb.PacedClient(refuse, sleep=lambda _: None)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(fb.SourceError):
+                fb.run(get, tmp, NOW)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+            self.assertEqual(get.requests, 5)
+
     def test_requests_include_retries_respect_pacing_and_retry_after(self):
         ticks = [0.]
         starts = []

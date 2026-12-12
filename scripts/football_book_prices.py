@@ -226,12 +226,16 @@ def client():
 
 
 def main():
-    get = client()
+    get = None
     try:
+        get = client()
         receipt = run(get, sys.argv[1], datetime.now(timezone.utc), clock=lambda: datetime.now(timezone.utc))
-    except SourceError:
-        print("Football book prices:", json.dumps(dict(requests=get.requests, rows=0, aborted=1)))
-        raise
+    except Exception as exc:
+        # Do not emit connection errors, response bodies or URLs in Actions.
+        counts = dict(requests=getattr(get, "requests", 0), rows=0, aborted=1,
+                      setup_failed=int(get is None), source_failed=int(isinstance(exc, SourceError)))
+        print("Football book prices:", json.dumps(counts))
+        raise SystemExit(1) from None
     print("Football book prices:", json.dumps(receipt))
 
 
