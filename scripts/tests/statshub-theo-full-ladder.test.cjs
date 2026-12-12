@@ -1,7 +1,11 @@
 "use strict";
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const {captureFullLadder} = require("../statshub-theo-full-ladder.cjs");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const {gunzipSync} = require("node:zlib");
+const {captureDueTheo,captureFullLadder,dueFixtures} = require("../statshub-theo-full-ladder.cjs");
 const sample = require("./fixtures/statshub-villarreal-rayo-theo-shots.json");
 
 const fixture = {id:"16462544", start:1797088500, tournamentId:8,
@@ -75,3 +79,46 @@ test("keeps an incomplete page and rejects conflicting copies without another ca
     assert.ok(result.rows.every(r=>r.marketType==="onTargetScoringAttempt" && r.side==="under"));
     assert.equal(result.markets[2].status,"RATE_LIMIT");
 });
+
+for (const recovered of [true,false]) {
+    test(`a saved partial retries only failed markets once (${recovered?"recovered":"failed again"})`, async t => {
+        const folder = fs.mkdtempSync(path.join(os.tmpdir(),"theo-partial-retry-"));
+        t.after(()=>fs.rmSync(folder,{recursive:true,force:true}));
+        const file = path.join(folder,fixture.id,`theo-full-ladder-${fixture.start}.json.gz`);
+        const load = ()=>JSON.parse(gunzipSync(fs.readFileSync(file)));
+        const failed = "onTargetScoringAttempt";
+        let time = at;
+        const calls = [];
+        const options = {now:()=>time,request:async (_,request)=>{
+            const marketType = new URL(request,"https://www.statshub.com").searchParams.get("marketType");
+            calls.push(marketType);
+            if (time!==at) assert.equal(load().retryStartedAt,new Date(time).toISOString());
+            if (marketType===failed && (time===at || !recovered)) return {code:"READ_FAILED"};
+            return {at:time,data:{...sample,data:sample.data.map(row=>({...row,marketType}))}};
+        }};
+        await captureDueTheo({},[fixture],folder,options);
+        const first = load();
+        assert.equal(first.status,"partial");
+        assert.deepEqual(calls,["shots",failed,"goalkeeperSaves"]);
+        assert.deepEqual(dueFixtures([fixture],folder,fixture.start*1000-40*60000),[]);
+        time += 2*60000;
+        assert.deepEqual(dueFixtures([fixture],folder,time),[fixture]);
+        await captureDueTheo({},[fixture],folder,options);
+        const merged = load();
+        assert.equal(merged.status,recovered?"done":"partial");
+        assert.deepEqual(calls,["shots",failed,"goalkeeperSaves",failed]);
+        assert.deepEqual(merged.markets.filter(m=>m.marketType!==failed),
+            first.markets.filter(m=>m.marketType!==failed));
+        assert.deepEqual(merged.rows.filter(r=>r.marketType!==failed),first.rows);
+        const retry = merged.markets.find(m=>m.marketType===failed);
+        assert.equal(retry.status,recovered?"done":"READ_FAILED");
+        assert.equal(retry.at,recovered?new Date(time).toISOString():null);
+        assert.equal(retry.priorAttempt.status,"READ_FAILED");
+        assert.deepEqual(fs.readdirSync(path.dirname(file)),[path.basename(file)]);
+        time += 60000;
+        assert.deepEqual(dueFixtures([fixture],folder,time),[]);
+        await captureDueTheo({},[fixture],folder,options);
+        assert.equal(calls.length,4);
+        assert.deepEqual(load(),merged);
+    });
+}
