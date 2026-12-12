@@ -79,7 +79,8 @@ def download(get, out, leagues, books, start, now, max_requests=6, reserve=45, d
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
     budget = Budget(now, ledger, daily_budget, reserve)
     day = budget.day
-    report.update(reserved=reservations(now), history_cap=budget.cap, hourly_share=hour_share(now, now.hour),
+    report.update(reserved=reservations(now), history_cap=budget.cap, crosscheck_reserved=budget.crosscheck,
+                  hourly_share=hour_share(now, now.hour),
                   hourly_reserve=budget.reserve, shared_cutoff=DAILY_STOP)
 
     def ask(path, missing_ok=False, **params):

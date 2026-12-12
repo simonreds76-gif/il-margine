@@ -1,9 +1,14 @@
 """UTC budget for the historical downloader only. No network or live-job changes."""
 from collections import Counter
 from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
 
 DAILY_LIMIT = 500
 DAILY_STOP = DAILY_LIMIT * 80 // 100
+CROSSCHECK_DAY = "2026-12-13"
+CROSSCHECK_CAP = 5
 # One extra request per goalkeeper capture. Prices run on :10, not the lineup-only :40.
 # Tennis includes the fallback and two batches of up to 13 multi-event calls per slot.
 CAPTURES = (8, *range(9, 22, 2))
@@ -67,6 +72,20 @@ def balance(headers):
             "reset_at": reset.strftime("%Y-%m-%dT%H:%M:%SZ") if reset else None}
 
 
+def apply_crosscheck_reservations(budget, starts):
+    """Book each earlier manual dispatch at its full cap without modifying the archive ledger."""
+    for value in starts:
+        at = moment(value)
+        if not at:
+            raise ValueError("Invalid reservation time")
+        if at.date() == budget.now.date() and budget.day == CROSSCHECK_DAY:
+            budget.crosscheck += CROSSCHECK_CAP
+            budget.own[at.hour] += CROSSCHECK_CAP
+            if at.hour == budget.hour:
+                # There is no new balance in the archive after a read-only check.
+                budget.hold = "cross-check window"
+
+
 class Budget:
     def __init__(self, now, ledger, daily_budget, reserve):
         self.now = now.astimezone(timezone.utc)
@@ -77,7 +96,11 @@ class Budget:
         self.spent = int(ledger["days"].get(self.day, 0))
         self.own = Counter()
         self.observed = Counter()
+        self.crosscheck = 0
         self.hold = None
+        if self.day == CROSSCHECK_DAY and os.environ.get("HISTORY_RESERVATIONS"):
+            data = json.loads(Path(os.environ["HISTORY_RESERVATIONS"]).read_text(encoding="utf-8"))
+            apply_crosscheck_reservations(self, data["earlier"])
         self.last = balance({})
         for run in ledger["runs"]:
             at = moment(run["at"])
@@ -118,10 +141,10 @@ class Budget:
     def estimated(self):
         # Headers describe an hourly window, not a shared daily balance.
         excess = sum(max(0, used - scheduled(self.now, hour)) for hour, used in self.observed.items())
-        return self.spent + scheduled_through(self.now) + excess
+        return self.spent + self.crosscheck + scheduled_through(self.now) + excess
 
     def stop(self):
-        if self.spent >= self.cap:
+        if self.spent + self.crosscheck >= self.cap:
             return "daily budget"
         if self.estimated() >= DAILY_STOP:
             return "daily cutoff"
