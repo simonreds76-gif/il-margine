@@ -17,7 +17,6 @@ function harness({ archived = false, savedSquads = true } = {}) {
     const module = { exports: {} }; modules.set(file, module);
     const req = id => {
       if (id === 'server-only') return {};
-      if (id === '../data/football-squad-portraits.json' && !savedSquads) return [];
       if (id === 'next/cache') return { unstable_cache: cached };
       if (id === '@/lib/club-penalty-takers') return { getClubPenaltyTeam: async (league, club) => league === 'bundesliga' && club === 'sv-elversberg' ? { team: 'SV Elversberg', logoPath:'/team-logos/bundesliga/sv-elversberg.png', isArchived: archived, verifiedNames: ['Noel Futkeu', 'Lukas Petkov'] } : undefined };
       return load(id.startsWith('@/') ? path.join(root, 'src', id.slice(2)) : path.resolve(path.dirname(file), id));
@@ -31,15 +30,12 @@ function harness({ archived = false, savedSquads = true } = {}) {
   return { load, fetches: () => fetches, get: (params = {}) => route.GET(new Request('https://example.test'), { params: Promise.resolve({ league: 'bundesliga', club: 'sv-elversberg', player: 'noelfutkeu', ...params }) }) };
 }
 
-test('published penalty takers resolve to the saved photo or their own club badge', async () => {
-  for (const savedSquads of [true, false]) {
-    const h = harness({savedSquads});
-    const response = await h.get();
-    assert.equal(response.status, 307);
-    if (savedSquads) assert.ok(response.headers.get('location').startsWith('/players/football/'));
-    else assert.equal(response.headers.get('location'), '/team-logos/bundesliga/sv-elversberg.png');
-    assert.equal(h.fetches(), 0);
-  }
+test('published penalty takers use their own club badge without the archive', async () => {
+  const h = harness();
+  const response = await h.get();
+  assert.equal(response.status, 307);
+  assert.equal(response.headers.get('location'), '/team-logos/bundesliga/sv-elversberg.png');
+  assert.equal(h.fetches(), 0);
 });
 test('unknown or archived takers cannot trigger external lookups', async () => {
   const h = harness();

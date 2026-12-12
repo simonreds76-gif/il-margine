@@ -15,7 +15,6 @@ import { BASE_URL } from "@/lib/config";
 import previewHighlights from "../../../public/fair-odds-lab/highlights.json";
 import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { footballArtwork } from "@/lib/football-identity-artwork";
-import { localFootballPortrait } from "@/lib/local-football-portrait";
 
 export const metadata: Metadata = {
   title: "Goalscorer Fair Odds Lab: Lineups & Prices",
@@ -32,8 +31,7 @@ async function readClock() { return Date.now(); }
 function highlightPortrait(h: Highlight) {
   const image=footballArtwork({kind:"player",name:h.player,clubs:h.team?[h.team]:h.match.split(/\s+v(?:s)?\.?\s+/i),date:h.kickoff??h.date,league:h.league,size:96});
   if(image!==undefined)return image??undefined;
-  const saved = localFootballPortrait(h.player, h.team ? [h.team] : h.match.split(/\s+v(?:s)?\.?\s+/i));
-  return saved?.src ?? (savedFootballPhoto(h.player_photo_url) ? h.player_photo_url : undefined);
+  return savedFootballPhoto(h.player_photo_url) ? h.player_photo_url : undefined;
 }
 
 const count = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && value >= 0;

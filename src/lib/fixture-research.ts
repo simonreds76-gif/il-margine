@@ -9,7 +9,6 @@ import { latestPlayedLeagueDate, researchClub, researchPlayer, researchSnapshot 
 import type { ResearchClub, ResearchQuote } from "./football-research";
 import { isDailyBoard, type BoardFixture, type DailyBoard } from "@/components/fair-odds-lab/daily-board-data";
 import { footballArtwork } from "./football-identity-artwork";
-import { localFootballPortrait } from "./local-football-portrait";
 import archive from "@/data/football-lab-replay.json";
 import { tacticalChangeTime, tacticalLineups } from "./football-tactical-lineups";
 import { researchCupClub } from "./football-research-cups";
@@ -148,7 +147,7 @@ async function buildFixtureResearch(fixture: BoardFixture, snapshot: DailyBoard,
             line: boardPlayer && Number.isInteger(boardPlayer.lineIndex) ? boardPlayer.lineIndex! : null,
             signal: boardPlayer && nameKeys.filter(k => k === researchNameKey(boardPlayer.name)).length === 1
               ? signalFor(signals.rows, fixture.league, fixture.kickoffUtc, boardPlayer.name) : null,
-            number: player.number ?? boardPlayer?.number ?? null, image: identityUnconfirmed ? null : footballArtwork({kind:"player",name:lookupName,clubs:[team.name],date:fixture.date,league:fixture.league,size:96}) ?? localFootballPortrait(lookupName, [team.name])?.src ?? null,
+            number: player.number ?? boardPlayer?.number ?? null, image: identityUnconfirmed ? null : footballArtwork({kind:"player",name:lookupName,clubs:[team.name],date:fixture.date,league:fixture.league,size:96}) ?? null,
             expectedMinutes: model?.minutes ?? null, penalty: guide ? guide.name === player.name : null,
             penaltyGuideHref: guide?.name === player.name ? guide.href : null,
             penaltyGuideRank: guide?.name === player.name ? guide.rank : null,
@@ -213,7 +212,7 @@ export function lastConfirmedClubXI(slug: string) {
       name:match.name, formation:match.formation, status:"confirmed", observedAt:null,
       players:match.players.map(p => {
         const profile = researchPlayer(club,p.name);
-        return {...p, row:null, slot:null, image:footballArtwork({kind:"player",name:p.name,clubs:[club.name],date:match.date,size:96}) ?? localFootballPortrait(p.name,[club.name])?.src ?? null,
+        return {...p, row:null, slot:null, image:footballArtwork({kind:"player",name:p.name,clubs:[club.name],date:match.date,size:96}) ?? null,
           href:profile ? `/football-atlas/clubs/${slug}?player=${encodeURIComponent(profile.slug)}#players` : null};
       }),
     },

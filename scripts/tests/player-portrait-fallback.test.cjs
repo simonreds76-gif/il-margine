@@ -73,3 +73,22 @@ test("all football portrait surfaces use the guarded renderer", () => {
     assert.match(fs.readFileSync(path.join(root,file+".tsx"),"utf8"), /<TipPortraits playerName=/,file);
   }
 });
+
+test("each saved props record renders a photo or a fallback, including a failed request", {
+  skip: !process.env.PROPS_PORTRAIT_REPLAY,
+}, () => {
+  const { getTipArtwork } = require("@/lib/tip-artwork");
+  const Tips = require("@/components/TipPortraits").default;
+  const rows = JSON.parse(fs.readFileSync(process.env.PROPS_PORTRAIT_REPLAY, "utf8"));
+  const kept = new Set();
+  for (const row of rows) {
+    const playerName = /^(over|under) \d/i.test(row.player ?? "") && !/^(over|under) \d/i.test(row.selection ?? "")
+      ? row.selection : row.player;
+    const portraits = getTipArtwork({...row, player:playerName});
+    for (const p of portraits) if (p.src?.startsWith("/players/football/")) kept.add(p.src);
+    const html = render(Tips,{playerName, portraits});
+    assert.match(html, /<img|aria-hidden="true"/, String(row.id));
+    assert.match(render(Tips,{playerName, portraits:[]}), /aria-hidden="true"/, String(row.id));
+  }
+  assert.ok(kept.size <= 49);
+});

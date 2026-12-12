@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 from scripts._lib.run_status import run_status
 
 DEFAULT_RESULTS_DIR = ROOT / "data" / "goalscorer" / "match-results"
-DEFAULT_ALIAS_PATH = ROOT / "data" / "goalscorer" / "fotmob-player-aliases.json"
+DEFAULT_ALIAS_PATH = ROOT / "data" / "goalscorer" / "settlement-name-aliases.json"
 SUPER_SUB_BOOKMAKER_TOKENS = {"bet365"}
 SUPER_SUB_POLICY = "bet365_automatic_20260909"
 

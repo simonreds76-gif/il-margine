@@ -8,7 +8,6 @@ import { researchClub, researchSnapshot, researchMetricCatalog, researchClubMetr
 import { publishedClub } from "@/lib/published-football-research";
 import { researchCupClub } from "@/lib/football-research-cups";
 import { atlasPortrait, footballArtwork } from "@/lib/football-identity-artwork";
-import { localFootballPortrait } from "@/lib/local-football-portrait";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
 import ClubForm from "./ClubForm";
 import styles from "./club.module.css";
@@ -50,7 +49,7 @@ export default async function ClubPage({ params }: Props) {
       slug: member.slug, name, position: domestic?.position || member.position,
       matches: (domestic?.matches ?? []).map(m => ({...m, competition: club.league})),
       cupMatches: cup?.players[member.slug] ?? [], domestic: Boolean(domestic),
-      image: atlasPortrait(season, club.slug, member.slug) ?? footballArtwork({kind:"player", name, clubs:[club.name], league:club.league, date:asOf, size:96}) ?? localFootballPortrait(name, [club.name])?.src ?? null,
+      image: atlasPortrait(season, club.slug, member.slug) ?? footballArtwork({kind:"player", name, clubs:[club.name], league:club.league, date:asOf, size:96}) ?? null,
     };
   }).sort((a,b) => a.name.localeCompare(b.name,"en-GB"));
 
