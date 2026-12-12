@@ -356,12 +356,13 @@
     "2109273669824300000": "2026-12-11",
     "6821471578098789720": "2026-12-11",
     "2963147828768734324": "2026-12-12",
-    "16239483238426769883": "2026-12-11",
+    "16239483238426769883": "2026-12-12",
     "12245821072814773812": "2026-12-12",
-    "13781567369537994063": "2026-12-11",
-    "17531288257244859940": "2026-12-11",
+    "13781567369537994063": "2026-12-12",
+    "17531288257244859940": "2026-12-12",
     "784962708022799074": "2026-12-12",
     "13219736932115386265": "2026-12-12",
+    "15415933753426275628": "2026-12-12",
     "6672927758519537419": "2026-12-12",
     "4295337037849974126": "2026-12-12",
     "12998546996669658495": "2026-12-12",
@@ -372,13 +373,20 @@
     "11593393073134275250": "2026-12-12",
     "205395637496986911": "2026-12-12",
     "3988051316365915713": "2026-12-12",
-    "18342692518199484463": "2026-12-12"
+    "18342692518199484463": "2026-12-12",
+    "2563522709115497631": "2026-12-12",
+    "4236093736475466532": "2026-12-12",
+    "10687838232204336368": "2026-12-12"
   },
-  "updated_at": "2026-12-12T21:25:42.356485+00:00",
-  "checked_this_run": 11,
+  "updated_at": "2026-12-12T21:55:09.687398+00:00",
+  "checked_this_run": 9,
   "errors": [
     {
-      "match_id": "11548043913785291915",
+      "match_id": "1579755740390538700",
+      "reason": "Final shot coverage unavailable"
+    },
+    {
+      "match_id": "3771567381442395629",
       "reason": "Final shot coverage unavailable"
     }
   ],
@@ -16394,12 +16402,12 @@
       "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-11T03:24:11.586628+00:00",
-      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -16462,12 +16470,12 @@
       "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-11T03:24:11.586628+00:00",
-      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -16496,12 +16504,12 @@
       "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-11T03:24:11.586628+00:00",
-      "last_attempt": "2026-12-11T21:54:46.447440+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-11T21:54:46.447440+00:00",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -16589,15 +16597,23 @@
         "status": {
           "utcTime": "2026-12-12T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "15415933753426275628",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "6672927758519537419": {
       "league": "epl",
@@ -16760,8 +16776,8 @@
       "state": "pending",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T20:54:20.539348+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -16780,7 +16796,7 @@
         ]
       ],
       "reason": "Final shot coverage unavailable",
-      "next_attempt": "2026-12-12T21:54:20.539348+00:00"
+      "next_attempt": "2026-12-12T22:55:09.687398+00:00"
     },
     "114291696130528290": {
       "league": "la-liga",
@@ -17118,15 +17134,23 @@
         "status": {
           "utcTime": "2026-12-12T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "2563522709115497631",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "1579755740390538700": {
       "league": "ligue-1",
@@ -17144,7 +17168,7 @@
         "status": {
           "utcTime": "2026-12-12T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -17152,7 +17176,21 @@
       "report_key": "1579755740390538700",
       "state": "pending",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "kandet diawara",
+          90,
+          10,
+          "scored"
+        ]
+      ],
+      "reason": "Final shot coverage unavailable",
+      "next_attempt": "2026-12-12T22:55:09.687398+00:00"
     },
     "4236093736475466532": {
       "league": "ligue-1",
@@ -17170,15 +17208,23 @@
         "status": {
           "utcTime": "2026-12-12T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "4236093736475466532",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "10687838232204336368": {
       "league": "ligue-1",
@@ -17196,15 +17242,23 @@
         "status": {
           "utcTime": "2026-12-12T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "10687838232204336368",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T21:55:09.687398+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -17902,7 +17956,7 @@
     },
     "20261205": {
       "ok": true,
-      "checked_at": "2026-12-12T18:24:07.771916+00:00",
+      "checked_at": "2026-12-12T21:55:09.687398+00:00",
       "expected": 25,
       "match_ids": [
         "10112913333197061590",
@@ -17993,7 +18047,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-12T21:25:42.356485+00:00",
+      "checked_at": "2026-12-12T21:55:09.687398+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -18005,7 +18059,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-12T21:25:42.356485+00:00",
+      "checked_at": "2026-12-12T21:55:09.687398+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -18036,8 +18090,8 @@
   "coverage": {
     "expected": 381,
     "linked_duplicate_ids": 3,
-    "verified": 373,
-    "pending": 8,
+    "verified": 377,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
