@@ -103,6 +103,7 @@ export function classifyTipIdentity(lookup: IdentityMap, tip: TipIdentityInput, 
   return {
     outcome: "linked" as const,
     player_identity_id: candidate.id,
+    player_club_identity_id: candidate.clubs.length === 1 ? candidate.clubs[0] : null,
     home_club_identity_id: home,
     away_club_identity_id: away,
     identity_rule: candidate.exact ? "fixture-exact-name-or-spelling" : "fixture-name-suffix",

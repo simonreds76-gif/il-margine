@@ -11,7 +11,8 @@ import {
   emptyTipIdentity, resolveTipIdentityForWrite, stripTipIdentityFields, tipIdentityColumnMissing,
   TIP_IDENTITY_INPUT_COLUMNS,
 } from "@/lib/tip-stored-identity";
-import type { TipIdentityInput } from "@/lib/tip-identity-match";
+import { classifyTipIdentity, type TipIdentityInput } from "@/lib/tip-identity-match";
+import { imageFor, siteIdentities } from "@/lib/identity-images";
 
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const COOKIE_NAME = "admin_session";
@@ -71,6 +72,34 @@ async function isAdmin(): Promise<boolean> {
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   return token === getSignedToken();
+}
+
+// Read-only. Posting resolves the fields again and never trusts a preview response.
+export async function GET(req: Request) {
+  const reply = (value: unknown, status = 200) =>
+    NextResponse.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
+  if (!(await isAdmin())) return reply({ error: "Unauthorized" }, 401);
+  const params = new URL(req.url).searchParams;
+  if (params.get("market") !== "props") return reply({ outcome: "skipped" });
+  try {
+    const map = siteIdentities();
+    if (!map) return reply({ outcome: "unavailable" });
+    const match = classifyTipIdentity(map, {
+      market: "props", category: params.get("category"), match_date: params.get("match_date"),
+      event: correctFootballClubNames(params.get("event") ?? ""), player: params.get("player"),
+    });
+    if (match.outcome !== "linked") return reply({ outcome: match.outcome });
+    const clubID = match.player_club_identity_id;
+    if (!clubID) return reply({ outcome: "ambiguous" });
+    const playerID = match.player_identity_id;
+    return reply({
+      outcome: "linked", name: match.full_name, club: match.club,
+      photo: imageFor({ kind: "player", id: playerID, size: 96 }, map.image("players", playerID)).src,
+      badge: imageFor({ kind: "club", id: clubID, size: 64 }, map.image("clubs", clubID)).src,
+    });
+  } catch {
+    return reply({ outcome: "unavailable" });
+  }
 }
 
 export async function POST(req: Request) {

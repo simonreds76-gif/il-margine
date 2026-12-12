@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
+import AdminPickPreview from "@/components/AdminPickPreview";
 import BookmakerThumb from "@/components/BookmakerThumb";
 import { supabase, Bet, Bookmaker } from "@/lib/supabase";
 import { formatOdds } from "@/lib/format";
@@ -883,6 +884,7 @@ export default function AdminPanel() {
                   onChange={(e) => setForm({ ...form, player: e.target.value })}
                   className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
                 />
+                <AdminPickPreview pick={form} />
               </div>
             )}
 
@@ -1436,6 +1438,7 @@ export default function AdminPanel() {
                     onChange={(e) => setEditForm({ ...editForm, player: e.target.value })}
                     className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
                   />
+                  <AdminPickPreview pick={editForm} />
                 </div>
               )}
               <div>
