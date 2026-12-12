@@ -3,6 +3,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -39,7 +40,56 @@ class Timing(unittest.TestCase):
     def test_sort_deduplicate_and_exclude_kickoff(self):
         quotes = book(END - timedelta(hours=1), [2, 2.5, 2])
         data = probe.read_a({"bookmakers": {"sisal.it": quotes}}, END)
-        self.assertEqual([float(p) for _, p in data["sisal.it"][0]], [2, 2.5, 2])
+        self.assertEqual([float(p) for _, p in data["sisal.it"].legs[0]], [2, 2.5, 2])
+
+    def test_unavailability_reasons_are_exclusive_and_keep_suspensions_separate(self):
+        ref = ticks((0, 2), (10, 3))
+        cases = [
+            ([], set(), True, "no_book_history"),
+            ([], set(), False, "no_outcome_history"),
+            (ticks((20, 2)), set(), False, "no_prior_quote"),
+            (ticks((0, 2), (5, None)), {at(5)}, False, "inactive_at_move"),
+            (ticks((0, 2), (10, None)), {at(10)}, False, "inactive_at_move"),
+            (ticks((0, 2), (30, None)), {at(30)}, False, "inactive_before_follow"),
+            (ticks((0, 2), (12, None)), set(), False, "invalid_or_conflicting"),
+        ]
+        for target, inactive, empty, reason in cases:
+            with self.subTest(reason=reason):
+                counts = probe.Counter()
+                self.assertEqual(probe.delays(ref, target, 2, counts, inactive, empty), ([], 0, 1))
+                self.assertEqual(counts, {reason: 1})
+
+    def test_gap_stats_exclude_openers_cross_fixture_and_suspended_intervals(self):
+        def fixture(offset):
+            quotes = book(BASE, [2, 3, 2])
+            points = quotes["markets"]["101"]["outcomes"]["101"]["players"]["0"]
+            points[:] = [{"createdAt": at(offset + t).isoformat(), "active": bool(p), "price": p}
+                         for t, p in [(0, 2), (60, 3), (120, 2), (240, 3), (270, None),
+                                      (300, 2), (360, 3), (540, 2)]]
+            # A simultaneous change on a second outcome is one book update.
+            quotes["markets"]["101"]["outcomes"]["102"] = {"players": {"0": points}}
+            return probe.read_a({"bookmakers": {"sisal.it": quotes}}, END)
+        data = probe.coverage([fixture(0), fixture(1800)], "sisal.it")
+        self.assertEqual(data["reopenings"], 4)
+        self.assertEqual(data["change_gaps"], {"n": 6, "median_minutes": 2, "p90_minutes": 3})
+        self.assertEqual(data["outcome_gaps"]["n"], 12)
+        self.assertEqual(probe.gap_summary([])["median_minutes"], None)
+        self.assertEqual(probe.gap_summary([4])["p90_minutes"], 4)
+        self.assertEqual(probe.gap_summary([1, 3])["p90_minutes"], 2.8)
+
+    def test_raw_identity_checks_all_rows_and_samples_preserve_precision(self):
+        quotes = book(BASE, [2, 3, 2])
+        points = quotes["markets"]["101"]["outcomes"]["101"]["players"]["0"]
+        points[:] = [{"createdAt": at(i+0.123456).isoformat(), "active": True, "price": 2}
+                     for i in reversed(range(9))]
+        other = json.loads(json.dumps(quotes))
+        other["markets"]["101"]["outcomes"]["101"]["players"]["0"][1]["price"] = 4
+        def fixture(x):
+            return probe.read_a({"bookmakers": {"sisal.it": quotes, "snai.it": x}}, END)
+        pair = probe.pair_counts([fixture(quotes), fixture(other), {}], "sisal.it", "snai.it")
+        self.assertEqual(pair, {"comparable": 2, "identical": 1})
+        self.assertEqual(probe.raw_sample(fixture(quotes)["sisal.it"]),
+                         [at(i+0.123456).isoformat() for i in (0, 2, 4, 6, 8)])
 
     def test_exact_one_point_and_two_nested_views(self):
         ref = ticks((0, 20), (10, 25), (20, 20), (30, 10), (40, 10.01))
@@ -246,12 +296,61 @@ class Reads(unittest.TestCase):
         summary = json.loads(out.getvalue().splitlines()[-1])
         self.assertEqual((summary["requests"], summary["quota_calls"]), (39, 2))
 
+    def test_suspension_in_raw_quotes_contributes_one_unavailable_reason(self, sleep):
+        quotes = book(BASE, [2, 3, 2])
+        points = quotes["markets"]["101"]["outcomes"]["101"]["players"]["0"]
+        points.append(dict(createdAt=at(30).isoformat(), price=2, active=False))
+        data = probe.read_a({"bookmakers": {"sisal.it": quotes, "pinnacle": book(BASE, [2, 3, 2])}}, at(3600))
+        row = probe.reactions([data], "pinnacle", "sisal.it", 2)
+        self.assertEqual(row["unavailable_reasons"], {"inactive_at_move": 1})
+        self.assertEqual(row["unavailable"], sum(row["unavailable_reasons"].values()))
+        self.assertEqual(row["followed"], 1)
+
+    def test_empty_and_incomplete_success_real_errors_fail(self, sleep):
+        def empty(url, **kw):
+            if url.endswith("/historical-odds"):
+                return Reply({"bookmakers": {}})
+            return get(url, **kw)
+        for fn, exit_code, flag in [(empty, 0, "INSUFFICIENT DATA"),
+                                    (lambda *a, **kw: Reply({"error": "private-a"}), 1, "ERROR"),
+                                    (lambda *a, **kw: Reply({}, 500), 1, "ERROR")]:
+            out = io.StringIO()
+            with patch("history_timing.requests.get", side_effect=fn), contextlib.redirect_stdout(out):
+                self.assertEqual(probe.main(), exit_code)
+            self.assertIn(flag, out.getvalue())
+
+    def test_only_artifact_has_timestamp_samples_and_slugs_no_prices_or_secrets(self, sleep):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "samples.json"
+            summary = Path(folder) / "summary.md"
+            out = io.StringIO()
+            with patch.dict(os.environ, {"TIMING_REPORT": str(path), "GITHUB_STEP_SUMMARY": str(summary)}), contextlib.redirect_stdout(out):
+                with patch("history_timing.requests.get", side_effect=get) as call:
+                    self.assertEqual(probe.main(), 0)
+                    self.assertEqual(call.call_count, 39)
+            report = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(len(report["matches"]), 12)
+            self.assertEqual(report["summary"]["pair_1"]["identical"], 12)
+            self.assertEqual(report["summary"]["pair_2"]["identical"], 12)
+            self.assertIn("INVESTIGATE DATA", out.getvalue())
+            self.assertIn("INSUFFICIENT DATA", summary.read_text(encoding="utf-8"))
+            self.assertIn("INVESTIGATE DATA", summary.read_text(encoding="utf-8"))
+            for match in report["matches"]:
+                self.assertEqual(set(match["createdAt"]), set(",".join(BATCHES).split(",")))
+                self.assertTrue(all(len(times) == 3 for times in match["createdAt"].values()))
+            for token in ("private-a", "apiKey", "http", '"price"'):
+                self.assertNotIn(token, path.read_text(encoding="utf-8"))
+            self.assertNotIn("createdAt", out.getvalue())
+            self.assertNotIn("sisal.it", out.getvalue())
+
     def test_main_only_manual_read_only_workflow(self, sleep):
         path = Path(__file__).resolve().parents[2] / ".github/workflows/history-timing.yml"
         text = path.read_text(encoding="utf-8")
         self.assertIn("on:\n  workflow_dispatch:\n\npermissions:\n  contents: read", text)
         self.assertIn("if: github.ref == 'refs/heads/main'", text)
         self.assertIn("persist-credentials: false", text)
+        self.assertIn("actions/upload-artifact@", text)
+        self.assertIn("TIMING_REPORT:", text)
         self.assertEqual(text.count("secrets."), 1)
         self.assertIn("secrets.ODDSPAPI_API_KEY", text)
         for token in ("schedule:", "environment:", "ODDS_API_KEY", "ODDS_API_IO_KEY"):
