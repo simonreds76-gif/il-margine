@@ -1,4 +1,4 @@
-import Image from "next/image";
+import PlayerPortrait from "@/components/PlayerPortrait";
 import Link from "next/link";
 import { ukFootballBookLogo, ukFootballBookName } from "@/lib/football-uk-prices";
 import { BookMark } from "./PitchOdds";
@@ -26,7 +26,7 @@ export function LabHitsSection({ highlights, record, publishedAt }: { highlights
     {highlights.length > 0 ? <ol>{highlights.map(h => {
       const book = ukFootballBookName(h.bestBookmaker), logo = ukFootballBookLogo(h.bestBookmaker);
       const row = <>
-        <span className="lh-face">{h.playerPhotoUrl && <Image unoptimized src={h.playerPhotoUrl} width={36} height={36} alt="" />}</span>
+        <span className="lh-face"><PlayerPortrait name={h.player} src={h.playerPhotoUrl} size={36}/></span>
         <b>{h.player}</b>
         <span className="lh-ev">{signedMetric(priceGapPercent(h.bestOdds, h.fairOdds), "%")}</span>
         <small>{h.match} · {date(h.kickoff ?? h.date) ?? h.date}{h.kind === "issued_call" ? " · Published signal" : h.kind === "price_comparison" ? " · Tracked price comparison" : ""}</small>

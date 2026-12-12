@@ -173,7 +173,7 @@ export default function TodaysEdge({ picks, lastSettled = null, last7Profit = nu
                   <span className={styles.open} aria-hidden="true">↗</span>
                 </div>
                 <div className={styles.identityRow}>
-                  <TipPortraits portraits={pick.artwork} />
+                  <TipPortraits playerName={pick.market === "props" ? pick.player : null} portraits={pick.artwork} />
                   <div className={styles.pickText}>
                     <h3>{pick.event}</h3>
                     <p className={styles.selection}>{pick.market === "tennis" ? tipSelectionLabel(pick) : <>{pick.player ? `${pick.player.trim()} · ` : ""}{pick.selection}</>}</p>

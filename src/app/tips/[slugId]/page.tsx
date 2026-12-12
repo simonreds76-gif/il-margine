@@ -174,7 +174,7 @@ export default async function TipPage({ params }: PageProps) {
           </div>
 
           <div className="mb-3 flex items-center gap-4">
-            <TipPortraits portraits={getTipArtwork(bet)} size="hero" />
+            <TipPortraits playerName={bet.market === "props" ? bet.player : null} portraits={getTipArtwork(bet)} size="hero" />
             <h1 className="min-w-0 break-words text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white">
               {heroName}
             </h1>

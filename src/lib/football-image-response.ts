@@ -108,7 +108,7 @@ type Services = {
   now: () => number;
 };
 export const playerShape =
-  '<circle cx="32" cy="22" r="12"/><path d="M8 62c0-15 10-25 24-25s24 10 24 25z"/>';
+  '<path data-shirt="true" d="M20 9l7-3q5 8 10 0l7 3 15 10-8 12-7-4v30H20V27l-7 4-8-12Z"/>';
 export const shieldShape =
   '<path d="M32 4 55 12v18c0 14-10 24-23 31C19 54 9 44 9 30V12z"/>';
 function placeholder(q: ImageQuery, ttl: number, label = "") {

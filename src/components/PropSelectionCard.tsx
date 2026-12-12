@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import TipPortraits from "@/components/TipPortraits";
-import PropMarketIcon from "@/components/PropMarketIcon";
 import BookmakerLogo from "@/components/BookmakerLogo";
 import BetMobileMeta from "@/components/BetMobileMeta";
 import type { Bookmaker } from "@/lib/supabase";
@@ -21,7 +20,7 @@ export default function PropSelectionCard({ row, market, href, bookmaker, groupe
   const content = <>
     <div className={`flex items-start gap-3 ${grouped ? "max-[359px]:grid max-[359px]:grid-cols-[auto_minmax(0,1fr)]" : ""}`}>
       <span className="flex min-h-12 shrink-0 items-center justify-center">
-        {row.artwork?.length ? <TipPortraits portraits={row.artwork} size="card" /> : <span className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-700 bg-slate-800 text-slate-400"><PropMarketIcon market={market} className="h-7 w-7" /></span>}
+        <TipPortraits playerName={player} portraits={row.artwork} size="card" />
       </span>
       <div className="min-w-0 flex-1">
         <p className="break-words text-base font-semibold leading-5 text-slate-100">{player}</p>

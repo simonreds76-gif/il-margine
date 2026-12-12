@@ -101,7 +101,7 @@ export default function PublicBetsTable({
                 <span className="flex items-center gap-2">
                   {!isSettled && (
                     <span className="w-[68px] shrink-0">
-                      <TipPortraits portraits={bet.artwork} size="compact" />
+                      <TipPortraits playerName={bet.market === "props" ? bet.player : null} portraits={bet.artwork} size="compact" />
                     </span>
                   )}
                   <span className="min-w-0 break-words">{bet.event}</span>

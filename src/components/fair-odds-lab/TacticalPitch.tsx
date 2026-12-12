@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import PlayerPortrait from "@/components/PlayerPortrait";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ClubCrest } from "./ClubCrest";
@@ -71,8 +71,7 @@ function TeamCaption({team,side}: {team:PitchSide;side:number}) {
 }
 
 function PlayerToken({player:p,label}: {player:PitchPlayer;label:string}) {
-  return <><span className={styles.token}>{p.image ? <Image unoptimized src={p.image} width={48} height={48} alt=""/> :
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="m13 7 4-2q3 4 6 0l4 2 8 6-5 7-4-3v17H14V17l-4 3-5-7Z"/></svg>}
+  return <><span className={styles.token}><PlayerPortrait name={p.name} src={p.image} size={48}/>
     {p.number != null && p.number!=="" && <i>{p.number}</i>}</span>
     <span className={styles.name}>{label}</span></>;
 }

@@ -15,7 +15,7 @@ type Entity = {
   ids?: Record<string,{value: string; status: Status}>;
   spellings?: {text: string; source?: string; status: Status; club?: string}[];
 };
-type Pack = Record<Kind,Record<string,Entity>> & {version: number};
+type Pack = Record<Kind,Record<string,Entity>> & {version: number; atlas_portraits?: Record<string,string|null>; atlas_images?: Record<string,ImageMeta>};
 type Query = {kind: Kind; id?: string; name?: string; source_id?: string; source?: string;
   club?: string; date?: string; country?: string; league?: string; leagues?: readonly string[]; mode?: Mode};
 type Candidate = {id: string; status: Status; club?: string; display?: boolean; exact?: boolean};
@@ -84,7 +84,16 @@ export class IdentityMap {
     return new IdentityMap(JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")));
   }
 
+  atlasChoice(scope: string) {
+    const choices = this.data.atlas_portraits;
+    return choices && Object.hasOwn(choices,scope) ? choices[scope] : undefined;
+  }
+
   image(kind:Kind,id:string):ImageMeta|null {
+    const extra = this.data.atlas_images;
+    if (kind === "players" && extra && Object.hasOwn(extra,id) && !Object.hasOwn(this.data.players,id)) {
+      return extra[id];
+    }
     const records=this.data[kind];
     const row=Object.hasOwn(records,id) ? records[id] : null;
     if (!row || row.merged_into || !row.image || (row.status !== "confirmed" && !row.image.blocked)) return null;
