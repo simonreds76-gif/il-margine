@@ -14,6 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
+from prop_history_budget import Budget, DAILY_STOP, balance, hour_share, reservations
 
 BASE = "https://api.odds-api.io/v3"
 LEAGUES = {"epl": ["england-premier-league"], "serie-a": ["italy-serie-a"],
@@ -66,30 +67,42 @@ def write(path, value):
         handle.write(data)
 
 
-def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, daily_budget=250):
-    """The provider shows only its hourly allowance, so the day's total spent here is counted in a small ledger."""
+def download(get, out, leagues, books, start, now, max_requests=6, reserve=45, daily_budget=135):
+    """Share one persistent UTC allowance between automatic and manual history reads."""
+    now = now.astimezone(timezone.utc)
+    # Leave room for the provider's pacing delay before the UTC hour changes.
+    deadline = time.monotonic() + 3600 - now.minute * 60 - now.second - now.microsecond / 1e6 - 2
     wanted = [name.strip() for name in books.split(",") if name.strip()]
     report = {"requests": 0, "matches_saved": 0, "matches_unavailable": 0, "matches_listed": 0, "listings_missing": 0, "stopped": "finished", "allowance_left": None}
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
     ledger_path = out / "_usage.json"
     ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
-    day = now.strftime("%Y-%m-%d")
-    spent_before = int(ledger["days"].get(day, 0))
+    budget = Budget(now, ledger, daily_budget, reserve)
+    day = budget.day
+    report.update(reserved=reservations(now), history_cap=budget.cap, hourly_share=hour_share(now, now.hour),
+                  hourly_reserve=budget.reserve, shared_cutoff=DAILY_STOP)
 
     def ask(path, missing_ok=False, **params):
+        if time.monotonic() >= deadline:
+            raise Stop("hour changed")
+        reason = budget.stop()
+        if reason:
+            raise Stop(reason)
         if report["requests"] >= max_requests:
             raise Stop("cap")
-        if spent_before + report["requests"] >= daily_budget:
-            raise Stop("daily budget")
         report["requests"] += 1
-        status, body, remaining = get(path, **params)
-        report["allowance_left"] = remaining
+        try:
+            status, body, headers = get(path, **params)
+        except requests.RequestException:
+            budget.record(balance({}))
+            raise Stop("transport error") from None
+        budget.record(balance(headers))
         if status == 404 and missing_ok:
             # The provider has nothing filed for this one match or league name; it must never block the rest.
-            return None, remaining is not None and remaining <= reserve
+            return None, budget.low()
         if status != 200:
             raise Stop(f"refused (HTTP {status})")
-        return body, remaining is not None and remaining <= reserve
+        return body, budget.low()
 
     try:
         for league in leagues:
@@ -99,23 +112,35 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
                 saved = read(path)
                 begin, end, closed = window(label, now)
                 low = False
-                if not saved.get("listed"):
-                    rows, answered = [], False
-                    for slug in slugs:
+                # Repeatedly listing the open month could use up every hour's share.
+                if not saved.get("listed") and saved.get("listed_on") != day:
+                    rows, answered = [], saved.get("had_reply", False)
+                    for index in range(saved.get("next_slug", 0), len(slugs)):
+                        slug = slugs[index]
                         # A league name the provider does not know answers 404: try the next name, never stop the run.
                         body, low = ask("/historical/events", missing_ok=True, sport="football", league=slug,
                                         **{"from": stamp(begin), "to": stamp(end)})
                         answered = answered or body is not None
                         rows = body if isinstance(body, list) else (body or {}).get("data") or (body or {}).get("events") or []
-                        if rows or low:
+                        if rows:
                             break
+                        if index + 1 < len(slugs):
+                            saved.update(next_slug=index + 1, had_reply=answered)
+                            write(path, saved)
+                            if low:
+                                raise Stop("allowance")
+                    saved.pop("next_slug", None)
+                    saved.pop("had_reply", None)
                     for row in rows:
                         saved["events"].setdefault(str(row["id"]), {"id": row["id"], "date": row.get("date"), "home": row.get("home"),
                                                                     "away": row.get("away"), "books": {}, "asked": []})
                     if answered:
                         saved["listed"] = closed
+                        if not closed:
+                            saved["listed_on"] = day
                     else:
-                        report["listings_missing"] += 1   # no list this time: asked again next run
+                        report["listings_missing"] += 1
+                        saved["listed_on"] = day  # No list this time. Try again tomorrow.
                     report["matches_listed"] += len(rows)
                     write(path, saved)
                     if low:
@@ -148,13 +173,15 @@ def download(get, out, leagues, books, start, now, max_requests=60, reserve=45, 
     except Stop as reason:
         report["stopped"] = str(reason)
     finally:
+        report.update(budget.last, spent_today=budget.spent, shared_used_estimate=budget.estimated(),
+                      observed_other=budget.observed[now.hour])
         if report["requests"]:
-            ledger["days"][day] = spent_before + report["requests"]
-            ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"],
-                                                 "allowance_left": report["allowance_left"], "stopped": report["stopped"]}])[-400:]
+            ledger["days"][day] = budget.spent
+            ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"], **budget.last,
+                                                 "observed_other": report["observed_other"],
+                                                 "stopped": report["stopped"]}])[-400:]
             out.mkdir(parents=True, exist_ok=True)
             ledger_path.write_text(json.dumps(ledger, sort_keys=True, indent=1) + "\n")
-    report["spent_today"] = spent_before + report["requests"]
     return report
 
 
@@ -162,12 +189,11 @@ def provider(key, pause=time.sleep):
     def get(path, **params):
         pause(1.2)
         reply = requests.get(BASE + path, params={**params, "apiKey": key}, timeout=40, allow_redirects=False)
-        left = reply.headers.get("x-ratelimit-remaining", "")
         try:
             body = reply.json()
         except ValueError:
             body = None
-        return reply.status_code, body, int(left) if left.isdigit() else None
+        return reply.status_code, body, reply.headers
     return get
 
 
@@ -182,9 +208,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--books", required=True)
     parser.add_argument("--start", default="2025-12")
-    parser.add_argument("--max-requests", type=int, default=60)
+    parser.add_argument("--max-requests", type=int, default=6)
     parser.add_argument("--reserve", type=int, default=45)
-    parser.add_argument("--daily-budget", type=int, default=250)
+    parser.add_argument("--daily-budget", type=int, default=135)
     parser.add_argument("--league", nargs="+", default=list(LEAGUES))
     args = parser.parse_args()
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()

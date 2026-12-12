@@ -20,14 +20,17 @@ class Provider:
                                    {"id": 12, "home": "C", "away": "D", "date": "2026-01-17T15:00:00Z"}],
                        "2026-02": [{"id": 21, "home": "A", "away": "C", "date": "2026-02-07T15:00:00Z"}]}
 
+    def headers(self):
+        return {"x-ratelimit-remaining": str(self.remaining), "x-ratelimit-limit": "100"}
+
     def __call__(self, path, **params):
         self.calls.append((path, dict(params)))
         self.remaining -= 1
         if path == "/historical/events":
-            return 200, self.events.get(params["from"][:7], []), self.remaining
+            return 200, self.events.get(params["from"][:7], []), self.headers()
         books = params["bookmakers"].split(",")
         return 200, {"id": params["eventId"], "bookmakers": {
-            book: [{"name": "Player Shots", "updatedAt": "x", "odds": [{"label": "P", "hdp": 0.5, "over": "1.8"}]}] for book in books}}, self.remaining
+            book: [{"name": "Player Shots", "updatedAt": "x", "odds": [{"label": "P", "hdp": 0.5, "over": "1.8"}]}] for book in books}}, self.headers()
 
 
 def run(provider, folder, books="Paddy Power,Sisal IT", limit=50, reserve=10, now=NOW):
@@ -49,19 +52,19 @@ class PriceHistory(unittest.TestCase):
             self.assertEqual(sorted(january["events"]), ["11", "12"])
             self.assertEqual(sorted(january["events"]["11"]["books"]), ["Paddy Power", "Sisal IT"])
             provider.calls.clear()
-            again = run(provider, folder)
+            again = run(provider, folder, now=NOW.replace(day=11))
             self.assertEqual([c[0] for c in provider.calls], ["/historical/events"])
             self.assertEqual(provider.calls[0][1]["from"][:7], "2026-02")
             self.assertEqual(again["matches_saved"], 0)
 
     def test_the_run_stops_when_the_shared_allowance_runs_low_and_carries_on_next_time(self):
         with tempfile.TemporaryDirectory() as folder:
-            provider = Provider(remaining=13)
+            provider = Provider(remaining=48)
             report = run(provider, folder, reserve=10)
             self.assertEqual(report["stopped"], "allowance")
             self.assertLessEqual(report["requests"], 3)
             provider.remaining = 90
-            run(provider, folder)
+            run(provider, folder, now=NOW.replace(hour=13))
             self.assertEqual(len(saved(folder, "2026-01")["events"]["12"]["books"]), 2)
             self.assertEqual(len(saved(folder, "2026-02")["events"]["21"]["books"]), 2)
 
@@ -70,7 +73,7 @@ class PriceHistory(unittest.TestCase):
             provider = Provider()
             run(provider, folder)
             provider.calls.clear()
-            run(provider, folder, books="Paddy Power,Ladbrokes")
+            run(provider, folder, books="Paddy Power,Ladbrokes", now=NOW.replace(hour=13))
             asked = [c[1]["bookmakers"] for c in provider.calls if c[0] == "/historical/odds"]
             self.assertEqual(asked, ["Ladbrokes", "Ladbrokes", "Ladbrokes"])
             self.assertEqual(sorted(saved(folder, "2026-01")["events"]["11"]["books"]), ["Ladbrokes", "Paddy Power", "Sisal IT"])
@@ -88,7 +91,7 @@ class PriceHistory(unittest.TestCase):
             def refusing(path, **params):
                 if path == "/historical/odds" and params["eventId"] == 12:
                     provider.calls.append((path, dict(params)))
-                    return 403, {"error": "no"}, 50
+                    return 403, {"error": "no"}, {"x-ratelimit-remaining": "50"}
                 return original(path, **params)
 
             report = history.download(refusing, Path(folder), ["epl"], "Paddy Power,Sisal IT", start="2026-01", now=NOW,
@@ -122,7 +125,7 @@ class MissingMatch(Provider):
         if path == "/historical/odds" and params["eventId"] == 11:
             self.calls.append((path, dict(params)))
             self.remaining -= 1
-            return 404, {"error": "not found"}, self.remaining
+            return 404, {"error": "not found"}, self.headers()
         return super().__call__(path, **params)
 
 
@@ -147,7 +150,7 @@ class NoHistoryForOneMatch(unittest.TestCase):
             def __call__(self, path, **params):
                 if path == "/historical/odds":
                     self.calls.append((path, dict(params)))
-                    return 429, None, self.remaining
+                    return 429, None, self.headers()
                 return super().__call__(path, **params)
         with tempfile.TemporaryDirectory() as folder:
             report = run(Refusing(), folder)
@@ -182,7 +185,7 @@ class MissingListing(unittest.TestCase):
             if path == "/historical/events" and params["league"] in self.unknown:
                 self.calls.append((path, dict(params)))
                 self.remaining -= 1
-                return 404, {"error": "not found"}, self.remaining
+                return 404, {"error": "not found"}, self.headers()
             return super().__call__(path, **params)
 
     def test_an_unknown_league_name_is_skipped_and_the_next_name_is_tried(self):
@@ -195,14 +198,21 @@ class MissingListing(unittest.TestCase):
                              ["spain-la-liga", "spain-laliga"])
             self.assertEqual(report["matches_saved"], 1)
 
-    def test_a_league_with_no_list_never_blocks_the_other_leagues_and_is_tried_again_next_time(self):
+    def test_a_missing_league_allows_progress_next_hour_and_is_checked_again_next_day(self):
         with tempfile.TemporaryDirectory() as folder:
             provider = self.Unknown({"england-premier-league"})
             report = history.download(provider, Path(folder), ["epl", "serie-a"], "Paddy Power", start="2026-01", now=NOW,
                                       max_requests=50, reserve=10)
-            self.assertEqual(report["stopped"], "finished")
+            self.assertEqual(report["stopped"], "hourly pacing")
             self.assertEqual(report["listings_missing"], 2)
-            self.assertEqual(report["matches_saved"], 3)          # serie-a's three matches
+            later = history.download(provider, Path(folder), ["epl", "serie-a"], "Paddy Power", start="2026-01",
+                                     now=NOW.replace(hour=13))
+            self.assertEqual(later["stopped"], "finished")
+            self.assertEqual(later["listings_missing"], 0)
+            self.assertEqual(report["matches_saved"] + later["matches_saved"], 3)
+            next_day = history.download(provider, Path(folder), ["epl"], "Paddy Power", start="2026-01",
+                                        now=NOW.replace(day=11))
+            self.assertEqual(next_day["listings_missing"], 2)
             with gzip.open(Path(folder) / "epl" / "2026-01.json.gz", "rt", encoding="utf-8") as handle:
                 self.assertFalse(json.load(handle).get("listed"))     # asked again on the next run
 
