@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Jean Butez",
-        "Álex Valle",
-        "Jacobo Ramón",
-        "Marc Oliver Kempf",
         "Yan Couto",
-        "Lucas Da Cunha",
+        "Jacobo Ramón",
+        "Trevoh Chalobah",
+        "Kaiki",
         "Máximo Perrone",
-        "Martin Baturina",
-        "Nico Paz",
+        "Lucas Da Cunha",
         "Assane Diao",
+        "Nico Paz",
+        "Martin Baturina",
         "Anastasios Douvikas"
       ],
       "away_players": [
         "Łukasz Skorupski",
+        "Matteo Darmian",
         "Nicolò Casale",
         "Arthur Theate",
-        "Torbjørn Heggem",
-        "Juan Miranda",
         "Nadir Zortea",
         "Lewis Ferguson",
         "Tommaso Pobega",
+        "Juan Miranda",
+        "Riccardo Orsolini",
         "Nicolò Cambiaghi",
-        "Roberto Piccoli",
-        "Federico Bernardeschi"
+        "Roberto Piccoli"
       ],
       "home_starters": [
         {
@@ -41,14 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Álex Valle",
+          "name": "Yan Couto",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d0eb795c8c08c3e6d1a5e64e"
+          "lineup_player_key": "ddffe7cf202fc2c21f49cbf3"
         },
         {
           "name": "Jacobo Ramón",
@@ -61,34 +61,24 @@
           "lineup_player_key": "b4528b073a7bfdcc2cb40220"
         },
         {
-          "name": "Marc Oliver Kempf",
+          "name": "Trevoh Chalobah",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "44af2cda8a29dd9366fd328e"
+          "lineup_player_key": "c692b2c829f6e1e0ce4b0a45"
         },
         {
-          "name": "Yan Couto",
+          "name": "Kaiki",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ddffe7cf202fc2c21f49cbf3"
-        },
-        {
-          "name": "Lucas Da Cunha",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "12dc1d27a99be8cbbb8069d3"
+          "lineup_player_key": "02a48a58ea6a591d1af41c31"
         },
         {
           "name": "Máximo Perrone",
@@ -101,14 +91,24 @@
           "lineup_player_key": "d018081ef8f450ce3550a910"
         },
         {
-          "name": "Martin Baturina",
+          "name": "Lucas Da Cunha",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6e3fe45c7d988d81aae8ed64"
+          "lineup_player_key": "12dc1d27a99be8cbbb8069d3"
+        },
+        {
+          "name": "Assane Diao",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "32eb68999e1e79e60c1f0296"
         },
         {
           "name": "Nico Paz",
@@ -121,14 +121,14 @@
           "lineup_player_key": "147a415bb81a878a712cc7af"
         },
         {
-          "name": "Assane Diao",
+          "name": "Martin Baturina",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "32eb68999e1e79e60c1f0296"
+          "lineup_player_key": "6e3fe45c7d988d81aae8ed64"
         },
         {
           "name": "Anastasios Douvikas",
@@ -152,6 +152,16 @@
           "position_id": ""
         },
         {
+          "name": "Matteo Darmian",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ebbbd5bc365886783ad58b85"
+        },
+        {
           "name": "Nicolò Casale",
           "line_index": -1,
           "line_size": 0,
@@ -170,26 +180,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e61383434acefabdf1cf4319"
-        },
-        {
-          "name": "Torbjørn Heggem",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7d685a48ad5b4332da018afe"
-        },
-        {
-          "name": "Juan Miranda",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fecf9b81206da523b1666e12"
         },
         {
           "name": "Nadir Zortea",
@@ -222,6 +212,26 @@
           "lineup_player_key": "9c1c29acc23ac06c5df58df6"
         },
         {
+          "name": "Juan Miranda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fecf9b81206da523b1666e12"
+        },
+        {
+          "name": "Riccardo Orsolini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "59eba2c017c69e5182c80b95"
+        },
+        {
           "name": "Nicolò Cambiaghi",
           "line_index": -1,
           "line_size": 0,
@@ -240,16 +250,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "cb8c581c33196c4a28a186fc"
-        },
-        {
-          "name": "Federico Bernardeschi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20670838cf9aa3c9df454779"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-12T19:45:00+00:00",
       "home_team": "Como",
       "away_team": "Bologna",
-      "observed_at": "2026-12-12T07:10:43.760845+00:00",
-      "changed_at": "2026-12-12T07:10:43.760845+00:00",
+      "observed_at": "2026-12-12T18:54:54.803717+00:00",
+      "changed_at": "2026-12-12T18:54:54.803717+00:00",
       "home_formation": "",
       "away_formation": ""
     },
