@@ -261,34 +261,33 @@ def follow_closing(ledger, price_rows, now):
                        published_to_close_clv=round(float(row["book_price_at_publication"]) / last[1] - 1, 6))
 
 
-def settle(ledger, matches, forms, now):
-    """Settle on the starting goalkeeper's own saves in the saved event data; void if the named goalkeeper did not start."""
-    played = defaultdict(list)
-    for league, rows in matches.items():
-        for match in rows:
-            played[(league, match["home"]["tid"], match["away"]["tid"])].append(match)
+def settle(ledger, results, now):
+    """Grade the named starter only when an approved source verified the player."""
+    from football_count_results import exact_result, stamp
+    reasons = Counter()
     done = 0
     for row in ledger:
         if SETTLE.is_settled(row) or row.get("result") == "void":
             continue
-        row["result"] = "pending"
-        form = forms.get(row.get("league"))
-        kickoff = PUB.parse_dt(row.get("kickoff_utc"))
-        if form is None or not kickoff or kickoff > now:
+        kickoff = stamp(row.get("kickoff_utc"))
+        if not kickoff or now < kickoff + dt.timedelta(hours=3):
             continue
-        home, away = SHOTS.team_id(row["home_team"], form.names), SHOTS.team_id(row["away_team"], form.names)
-        near = [(kickoff.date() + dt.timedelta(days=offset)).isoformat() for offset in (0, 1, -1)]
-        found = [match for match in played.get((row["league"], home, away), ()) if match["date"] in near]
-        keeper = found[0][row["venue"]]["keeper"] if len(found) == 1 else None
-        if not keeper or keeper.get("saves") is None:
+        evidence = exact_result(row, results, now) or {}
+        side = row.get("venue")
+        keeper = evidence.get("keepers", {}).get(side)
+        if not keeper:
+            reasons[evidence.get("keeper_pending", {}).get(side, "approved keeper evidence missing")] += 1
             continue
         if same_keeper(row["goalkeeper"], keeper["name"]):
             outcome, profit = SETTLE.settle_market("over", float(row["line"]), float(keeper["saves"]), float(row["book_price_at_publication"]))
-            row.update(actual_saves=int(keeper["saves"]), result=outcome, pnl_units=round(profit * float(row.get("stake_units") or 1), 3))
+            row.update(actual_saves=keeper["saves"], result=outcome, pnl_units=round(profit * float(row.get("stake_units") or 1), 3))
         else:
             row.update(result="void", pnl_units=0.0)
         row.update(started_goalkeeper=keeper["name"], settled_at=PUB.fmt_dt(now))
-        done += SETTLE.is_settled(row)
+        done += 1
+    if reasons:
+        print("GK Saves Fable waiting for results (" + ", ".join(f"{n} {reason}" for reason,n in sorted(reasons.items())) + ")")
+    print(f"GK Saves Fable settled this run {done}")
     return done
 
 
@@ -405,7 +404,8 @@ def main():
     ledger, new = register(PUB.load_csv(LEDGER) if LEDGER.exists() else [], candidates, config, now)
     if any(not row.get("closing_odds") for row in ledger):
         follow_closing(ledger, PUB.load_csv(PRICE_HISTORY), now)
-    settle(ledger, matches, forms, now)
+    from football_count_results import count_result_index
+    settle(ledger, count_result_index(ROOT, now), now)
     history_to = max((rows[-1]["date"] for rows in matches.values() if rows), default="")
     keepers = len({row["team_scope"] for row in candidates})
     limits = config["other_lines"]

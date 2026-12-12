@@ -121,7 +121,7 @@ class DueResultsTests(unittest.TestCase):
         young = self.row("2026-12-12T17:00:00Z", home_team="Napoli")
         evidence = {("2026-11-01", "ligue-1", "lyon", "angers"): {"total_corners": 8}}
         self.assertEqual(waiting_count_results([row, other, young], evidence, DAILY, "corners"),
-                         {"no exact result": 1, "result on a different date": 1})
+                         {"approved sources missing": 1, "result on a different date": 1})
         self.assertEqual(waiting_count_results([young], evidence, DAILY, "corners"), {})
 
 

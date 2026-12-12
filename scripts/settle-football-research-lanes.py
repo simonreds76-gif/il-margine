@@ -210,7 +210,7 @@ def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *
         row["pnl_units"] = round(pnl, 3)
         row["settled_at"] = now
         if exact_results is not None:
-            row['settlement_source']=fixture.get('source','')+' | '+fixture.get('evidence_path','')
+            row['settlement_source']=fixture.get('count_sources', {}).get('shots', fixture.get('source',''))+' | '+fixture.get('evidence_path','')
         settled += 1
     return settled
 
@@ -244,7 +244,7 @@ def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, e
         row["pnl_units"] = round(pnl, 3)
         row["settled_at"] = now
         if exact_results is not None:
-            row["settlement_source"] = fixture.get("source", "") + " | " + fixture.get("evidence_path", "")
+            row["settlement_source"] = fixture.get("count_sources", {}).get("corners", fixture.get("source", "")) + " | " + fixture.get("evidence_path", "")
         settled += 1
     return settled
 
@@ -274,32 +274,16 @@ def main() -> None:
     else:
         print(f"Loaded {len(snapshot_results)} snapshot result(s) from {_display(snapshot_path)}")
 
-    manual_results = load_manual_settlement_results(OVERRIDES_PATH)
-    team_results = {**snapshot_results, **manual_results}
-
-    historical_corners = load_historical_corner_results()
-    corner_results = {**historical_corners, **snapshot_results}
-    corner_results = merge_manual_corner_results(corner_results, manual_results)
-    if historical_corners:
-        print(f"Loaded {len(historical_corners)} historical corner fallback result(s)")
-    if manual_results:
-        print(f"Loaded {len(manual_results)} manual settlement override result(s)")
-
     team_rows: list[dict[str, Any]] = [dict(row) for row in load_csv(args.team_shots)]
     corner_rows: list[dict[str, Any]] = [dict(row) for row in load_csv(args.corners)]
 
     # vNext lanes use league/date/orientation-exact evidence. Legacy callers retain
     # their existing path; historical settled rows are never rewritten.
     exact = count_result_index(ROOT,datetime.now(timezone.utc))
-    team_exact = exact if args.team_model in {"team_shots_v4", "team-shots-v4-shadow"} else None
-    corner_exact = exact if args.corners_model in {"corners_v3", "corners-v3-shadow"} else None
-    club_matches = load_settlement_clubs(_payload) if team_exact is None or corner_exact is None else None
-    team_settled = settle_team_shots(team_rows, team_results, exact_results=team_exact, club_matches=club_matches)
+    team_exact = corner_exact = exact
+    team_settled = settle_team_shots(team_rows, {}, exact_results=team_exact)
     review_ids = bookmaker_review_pick_ids(ROOT)
-    corner_settled = settle_corners(corner_rows, corner_results, exact_results=corner_exact,
-                                    club_matches=club_matches, review_ids=review_ids)
-    if club_matches:
-        club_matches.report()
+    corner_settled = settle_corners(corner_rows, {}, exact_results=corner_exact, review_ids=review_ids)
 
     if team_rows:
         write_csv(args.team_shots, team_rows, extras=("actual_team_shots", "settled_at"))

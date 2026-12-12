@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime,timezone,timedelta
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'scripts'))
 from football_team_names import football_form_team_key as key
-from football_count_results import count_result_index,exact_result,identity
+from football_count_results import count_result_index,verified_base_index,exact_result,identity
 def load(name,path):
  s=importlib.util.spec_from_file_location(name,ROOT/'scripts'/path);m=importlib.util.module_from_spec(s);sys.modules[name]=m;s.loader.exec_module(m);return m
 V=load('identity_vnext','publish-football-vnext-shadow.py')
@@ -53,7 +53,8 @@ class CountIdentityRecovery(unittest.TestCase):
    b=dict(a,team='Strasbourg',opponent='Rennes',venue='away',shots_for=12,shots_against=15)
    def write(rows):
     with path.open('w',newline='') as h:w=csv.DictWriter(h,fieldnames=list(a));w.writeheader();w.writerows(rows)
-   write([a,b]);self.assertEqual(count_result_index(root,NOW)[identity(self.fixture())]['home_shots'],15)
+   write([a,b]);self.assertEqual(verified_base_index(root,NOW)[identity(self.fixture())]['home_shots'],15)
+   self.assertEqual(count_result_index(root,NOW),{})
    write([a]);self.assertEqual(count_result_index(root,NOW),{})
    write([a,dict(b,shots_against=99)]);self.assertEqual(count_result_index(root,NOW),{})
    write([dict(a,match_source='forecast'),dict(b,match_source='forecast')]);self.assertEqual(count_result_index(root,NOW),{})

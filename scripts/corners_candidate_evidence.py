@@ -443,7 +443,8 @@ def settle(root, output, now):
         if result is None or result.get('total_corners') is None:
             pending += 1
             continue
-        if result.get('source') not in {'football-data', 'fotmob_verified_fulltime', 'fotmob', 'api-football'}:
+        source = result.get('count_sources', {}).get('corners')
+        if source not in {'private-feed', 'pitchapi'}:
             pending += 1
             continue
         # Explicit incomplete/abandoned status is never interpreted as a loss.
@@ -474,20 +475,19 @@ def settle(root, output, now):
                     or source.scheme != 'https'
                     or not (host == 'paddypower.com' or host.endswith('.paddypower.com'))
                     or isinstance(proof.get('regulation_corners'), bool)
-                    or verified_total is None):
+                    or verified_total != total):
                 awaiting_bookmaker.add(row['fixture_id'])
                 pending += 1
                 continue
             bookmaker_evidence = dict(bookmaker_result=proof, bookmaker_result_sha256=file_hash(proof_path),
                                       ordinary_regulation_corners=total)
-            total = verified_total
         body = dict(contract_id=contract, forecast_record_id=row['record_id'],
             schedule_evidence_record_id=schedule['record_id'], resolved_fixture=schedule['fixture'],
             total_corners=total, over_won=total > row['line'],
             home_corners=result.get('home_corners'), away_corners=result.get('away_corners'),
             match_status=match_status or 'completed_result_source_contract',
-            result_source=result['source'], evidence_path=result['evidence_path'],
-            evidence_sha256=file_hash(evidence), **bookmaker_evidence)
+            result_source=source, evidence_path=result['evidence_path'],
+            evidence_sha256=result.get('count_evidence_sha256') or file_hash(evidence), **bookmaker_evidence)
         # A changed source file or later fetch of the same count is not a new result.
         result_id = digest({k:v for k,v in body.items() if k not in {'evidence_sha256','schedule_evidence_record_id'}})
         added += retain(output / 'results' / (result_id + '.json'),

@@ -54,6 +54,14 @@ class EvidenceTests(unittest.TestCase):
             league='epl',home_team='Arsenal',away_team='Chelsea',line=10.5,side=s,
             odds_decimal=.99/p,bookmaker='Pinnacle') for s,p in [('over',prob),('under',1-prob)]]
 
+    def approve_counts(self, now, home, away):
+        path = self.root / "approved-counts.json"
+        fixture = dict(fixture=["2026-11-12", "epl", "arsenal", "chelsea"],
+                       kickoff=self.quotes[0]["kickoff_iso"])
+        record = dict(fixture, observed_at=now.isoformat(), counts={"corners":[home,away]})
+        E.atomic(path, {"version":1,"fixtures":[dict(fixture, **{"private-feed":record})]})
+        return patch.dict("os.environ", FOOTBALL_COUNT_SETTLEMENT_FILE=str(path))
+
     def board(self, quotes=None):
         quotes=self.quotes if quotes is None else quotes
         write_csv(self.root/E.INPUTS[2],quotes)
@@ -146,10 +154,13 @@ class EvidenceTests(unittest.TestCase):
         result=dict(home_team='Arsenal',away_team='Chelsea',home_corners=7,away_corners=4,total_corners=11,source='football-data')
         path=self.root/'data/results-snapshot/2026-11-12.json'
         def put(r):E.atomic(path,dict(fetched_at=later.isoformat(),leagues={'epl':{'fixtures':{'2026-11-12|Arsenal|Chelsea':r}}}))
-        put(result);self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],1)
+        put(result)
         self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],0)
-        put(dict(result,home_corners=6,total_corners=10))
-        self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],1)
+        with self.approve_counts(later,7,4):
+            self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],1)
+            self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],0)
+        with self.approve_counts(later,6,4):
+            self.assertEqual(E.settle(self.root,self.output,later)['new_result_observations'],1)
         self.assertEqual(before,{p:p.read_bytes() for p in before})
 
     def test_new_book_rules_require_prospective_prices_and_exact_paddy_result(self):
@@ -168,6 +179,9 @@ class EvidenceTests(unittest.TestCase):
                        away_corners=4, total_corners=10, source='football-data', status='ft')
         E.atomic(self.root/'data/results-snapshot/2026-11-12.json', dict(fetched_at=later.isoformat(),
                  leagues={'epl': {'fixtures': {'2026-11-12|Arsenal|Chelsea': fixture}}}))
+        approved = self.approve_counts(later,6,4)
+        approved.start()
+        self.addCleanup(approved.stop)
         settled = E.settle(self.root, self.output, later)
         self.assertEqual((settled['new_result_observations'], settled['pending']), (1, 1))
         paddy = next(r for r in self.observations() if r['bookmaker']=='Paddy Power' and r['research_eligible'])
@@ -179,10 +193,12 @@ class EvidenceTests(unittest.TestCase):
         E.atomic(receipt, dict(proof, kickoff_utc=later.isoformat()))
         self.assertEqual(E.settle(self.root, self.output, later)['pending'], 1)
         E.atomic(receipt, proof)
+        self.assertEqual(E.settle(self.root, self.output, later)['pending'], 1)
+        E.atomic(receipt, dict(proof, regulation_corners=10))
         self.assertEqual(E.settle(self.root, self.output, later)['new_result_observations'], 1)
         self.assertEqual(E.settle(self.root, self.output, later)['new_result_observations'], 0)
         results = [E.read_json(p) for p in (self.output/'results').glob('*.json')]
-        self.assertEqual({r['over_won'] for r in results}, {True, False})
+        self.assertEqual({r['over_won'] for r in results}, {False})
 
     def test_unfinished_or_other_date_outcomes_stay_pending(self):
         self.board();E.collect(self.root,NOW,self.output)

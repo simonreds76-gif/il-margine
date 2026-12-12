@@ -1,12 +1,15 @@
 """Local, exact-fixture count evidence. Never changes a forecast or its odds."""
 from __future__ import annotations
 import json
+from hashlib import sha256
 import math
+import os
 import csv
 from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from football_team_names import football_form_team_key as key
+from football_count_source_policy import decide_counts, exact_source_record, METRICS, choose_keepers
 
 def stamp(value):
     try:
@@ -107,20 +110,50 @@ def verified_supplement_index(root: Path, now: datetime):
 
 
 def count_result_index(root: Path, now: datetime):
-    results=verified_base_index(root,now)
-    for records in (verified_supplement_index(root, now), snapshot_index(root, now)):
-        for ident, row in records.items():
-            old = results.get(ident, {})
-            conflicts = set(old.get("conflicting_counts", ()))
-            conflicts.update(k for k in ("home_shots", "away_shots", "total_corners")
-                             if count(old.get(k)) is not None and count(row.get(k)) is not None and count(old[k]) != count(row[k]))
-            results[ident] = {**old, **{k: v for k, v in row.items() if v is not None}}
-            if conflicts:
-                results[ident]["conflicting_counts"] = sorted(conflicts)
-    return results
+    """Produce settlement facts only from verified private-feed or PitchAPI receipts."""
+    file = os.environ.get("FOOTBALL_COUNT_SETTLEMENT_FILE")
+    if not file:
+        return {}
+    try:
+        payload = json.loads(Path(file).read_text(encoding="utf-8"))
+        if payload.get("version") != 1 or not isinstance(payload.get("fixtures"), list):
+            return {}
+    except (OSError, ValueError, AttributeError):
+        return {}
+    cross_checks = verified_supplement_index(root, now)
+    results, duplicate = {}, set()
+    for item in payload["fixtures"]:
+        ident = tuple(item.get("fixture") or ())
+        kickoff = stamp(item.get("kickoff"))
+        if len(ident) != 4 or not kickoff or ident[0] != kickoff.date().isoformat():
+            continue
+        sources = {}
+        for source in ("private-feed", "pitchapi"):
+            record = item.get(source)
+            if exact_source_record(record, ident, kickoff, now):
+                sources[source] = record.get("counts", {})
+        espn = cross_checks.get(ident, {})
+        check = {metric: (espn.get("home_" + metric), espn.get("away_" + metric)) for metric in METRICS} if (
+            stamp(espn.get("fixture_kickoff")) == kickoff) else {}
+        counts, provenance, pending = decide_counts(sources.get("private-feed", {}), sources.get("pitchapi", {}), check)
+        data = dict(home_team=ident[2], away_team=ident[3], fixture_kickoff=kickoff.isoformat(),
+                    observed_at=now.isoformat(), pending_counts=pending, count_sources=provenance,
+                    source="approved count evidence", evidence_path="verified completed fixture",
+                    count_evidence_sha256=sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest())
+        data["keepers"], data["keeper_pending"] = choose_keepers(
+            sources.get("private-feed", {}).get("keepers", {}), sources.get("pitchapi", {}).get("keepers", {}))
+        for metric, (home, away) in counts.items():
+            data["home_" + metric], data["away_" + metric] = home, away
+            if metric == "corners":
+                data["total_corners"] = home + away
+        if ident in results:
+            duplicate.add(ident)
+        results[ident] = data
+    return {ident: data for ident, data in results.items() if ident not in duplicate}
+
 
 def exact_result(row, results, now):
-    kickoff=stamp(row.get('kickoff_utc'))
+    kickoff=stamp(row.get('kickoff_utc') or row.get('kickoff_iso') or row.get('kick_off') or row.get('kickoff_at'))
     result=results.get(identity(row))
     if not kickoff or now<kickoff+timedelta(hours=3) or not result or result.get('conflicting_counts'):return None
     if result.get("fixture_kickoff") and stamp(result["fixture_kickoff"]) != kickoff:
@@ -144,7 +177,7 @@ def waiting_count_results(rows, results, now, metric, *, review_ids=()):
     for row in rows:
         if str(row.get("result") or "").strip().lower() not in ("", "pending"):
             continue
-        kickoff = stamp(row.get("kickoff_utc"))
+        kickoff = stamp(row.get("kickoff_utc") or row.get("kickoff_iso") or row.get("kick_off") or row.get("kickoff_at"))
         if not kickoff or now < kickoff + timedelta(hours=3):
             continue
         if row.get("pick_id") in review_ids:
@@ -155,13 +188,13 @@ def waiting_count_results(rows, results, now, metric, *, review_ids=()):
         if evidence is None:
             dates = {(kickoff.date() + timedelta(days=d)).isoformat() for d in (-1, 1)}
             reason = ("result on a different date" if any((d, *ident[1:]) in results for d in dates)
-                      else "no exact result")
+                      else "approved sources missing")
         elif evidence.get("conflicting_counts"):
             reason = "conflicting counts"
         elif not exact_result(row, results, now):
             reason = "no verified post-match result"
         elif not has_required_counts(evidence, [metric]):
-            reason = f"missing {metric} counts"
+            reason = evidence.get("pending_counts", {}).get(metric, f"missing {metric} counts")
         else:
             reason = "selection needs review"
         waiting[reason] += 1
