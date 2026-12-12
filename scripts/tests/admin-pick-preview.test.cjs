@@ -92,3 +92,92 @@ test("changing player cancels an in-flight preview and hides the previous answer
   await reading;
   assert.equal(updates,0);
 });
+
+const suggest = async (get, field, q, extra={}) => {
+  const res = await get(request({suggest:field,q,...extra}));
+  assert.match(res.headers.get("cache-control"),/no-store/);
+  return (await res.json()).suggestions;
+};
+test("admin-only suggestions for either side exclude the opponent, even before choosing the date",async t=>{
+  const get=setup(t);
+  signedIn=false;
+  try {assert.equal((await get(request({suggest:"home",q:"Ud"}))).status,401);} finally {signedIn=true;}
+  assert.deepEqual((await suggest(get,"home","uD",{event:"ud vs Frosinone",match_date:""})),
+    [{name:"Udinese",badge:"/api/img/club/IMC-00001/64?v=0123456789ab"}]);
+  assert.equal((await suggest(get,"away","frO",{event:"Udinese v fro"}))[0].name,"Frosinone");
+  assert.deepEqual(await suggest(get,"away","ud",{event:"Udinese vs ud"}),[]);
+  for(const category of ["pl","worldcup","other"]) assert.deepEqual(await suggest(get,"home","Ud",{category}),[]);
+  assert.deepEqual(await suggest(get,"home","u"),[]);
+  assert.deepEqual(await suggest(get,"home","a".repeat(200)),[]);
+});
+test("fold accents, case, punctuation and scoped aliases and recheck every proposed name on save",async t=>{
+  const get=setup(t,{"IMP-010225":{...person,name:"Enzo Fernández",
+    spellings:[{text:"E. Fernández",status:"confirmed",club:"IMC-00002"}]},
+    "IMP-010226":{...person,name:"Enzo Fernández",clubs:[{...person.clubs[0],club:"IMC-00003"}]},
+    "IMP-010227":{...person,name:"Jean-Luc D’Or",image:{...packImage,blocked:true}}});
+  for(const q of ["ENZO fer","fernand","enzo fernandez","e. fer"]){
+    const rows=await suggest(get,"player",q);
+    assert.deepEqual(rows,[{name:"Enzo Fernández",club:"Frosinone",photo:"/api/img/player/IMP-010225/96?v=0123456789ab",badge:"/api/img/club/IMC-00002/64?v=0123456789ab"}]);
+    const linked=await (await get(request({player:rows[0].name}))).json();
+    assert.equal(linked.outcome,"linked");
+    assert.equal(linked.photo,rows[0].photo);
+  }
+  for(const q of ["jean lu","d'or","dor"])assert.equal((await suggest(get,"player",q))[0].photo,"/images/placeholder-player.svg");
+  for(const change of [{match_date:"2026-11-30"},{event:"Udinese vs Udinese"},{event:"Udinese vs Unknown"},{match_date:""}])
+    assert.deepEqual(await suggest(get,"player","Enzo",change),[]);
+});
+test("two dated clubs can both supply a surname, no hidden tie break or oversized response",async t=>{
+  const people=Object.fromEntries(Array.from({length:12},(_,i)=>["IMP-"+(100000+i),{...person,
+    name:"Name "+i+" Bobček",clubs:[{...person.clubs[0],club:i%2?"IMC-00001":"IMC-00002"}]}]));
+  const get=setup(t,people);
+  const matches=await suggest(get,"player","BOB");
+  assert.equal(matches.length,8);
+  assert.equal(new Set(matches.map(x=>x.club)).size,2);
+  assert.deepEqual(await suggest(get,"player","bob",{event:"Udinese vs nope"}),[]);
+});
+test("autocomplete on create and edit preserves the opposite club and keyboard choices",()=>{
+  const {default:Input,activeSide,applyChoice,choiceIndex}=require("@/components/AdminPickInput");
+  const page=fs.readFileSync(path.join(root,"app/admin/page.tsx"),"utf8");
+  for(const pick of ["form","editForm"])for(const field of ["event","player"])
+    assert.ok(page.includes('<AdminPickInput pick={'+pick+'} field="'+field+'"'));
+  assert.equal(activeSide("Udinese vs Fro",2),"home");
+  assert.equal(activeSide("Udinese vs Fro",14),"away");
+  assert.equal(activeSide("Paris Saint-Germain",19),"home");
+  assert.equal(applyChoice("Ud","home","Udinese"),"Udinese vs ");
+  assert.equal(applyChoice("Ud v Roma","home","Udinese"),"Udinese v Roma");
+  assert.equal(applyChoice("Udinese - Ro","away","Roma"),"Udinese - Roma");
+  assert.equal(applyChoice("enzo fer","player","Enzo Fernández"),"Enzo Fernández");
+  assert.equal(choiceIndex(1,-1),0);
+  assert.equal(choiceIndex(2,-1),-1);
+  assert.equal(choiceIndex(2,1),1);
+  const html=market=>renderToStaticMarkup(React.createElement(Input,{pick:{...fields,market},field:"player",onChange:()=>{}}));
+  assert.match(html("props"),/role="combobox"/);
+  assert.doesNotMatch(html("tennis"),/role="combobox"/);
+});
+
+test("club completion for football events never enables player lookup outside props",async t=>{
+  const get=setup(t);
+  for(const market of ["atg","betbuilders"]){
+    assert.equal((await suggest(get,"home","Ud",{market}))[0].name,"Udinese");
+    assert.equal(await suggest(get,"player","Bob",{market}),undefined);
+  }
+  assert.equal(await suggest(get,"home","Ud",{market:"tennis"}),undefined);
+});
+test("the picker offers reviewed aliases even when absent from the pack, and validates canonical IDs",async()=>{
+  const {IdentityMap}=require("@/lib/identity-map");
+  const {pickSuggestions}=require("@/lib/admin-pick-suggestions");
+  const club={name:"Real Racing Club",status:"confirmed",leagues_seen:["IML-0003"],image:packImage};
+  const pack={version:1,leagues:{"IML-0003":{name:"La Liga",country:"Spain",status:"confirmed"}},
+    clubs:{"IMC-00784":club},players:{}};
+  const query=()=>pickSuggestions(new IdentityMap(pack),new URLSearchParams({
+    market:"props",category:"laliga",event:"racing de s",q:"racing de s",suggest:"home"}));
+  assert.equal(query()[0].name,club.name);
+  pack.clubs={"IMC-00999":club};
+  assert.deepEqual(query(),[]);
+});
+test("an unresolved suggestion request must not submit the form on Enter",()=>{
+  const {preventPickSubmit}=require("@/components/AdminPickInput");
+  assert.equal(preventPickSubmit("Enter",true),true);
+  assert.equal(preventPickSubmit("Enter",false),false);
+  assert.equal(preventPickSubmit("Tab",true),false);
+});

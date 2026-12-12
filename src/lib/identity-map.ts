@@ -80,6 +80,32 @@ export class IdentityMap {
     }
   }
 
+  /** Server-side picker only. Never return the underlying records to the browser. */
+  pickNames(kind: "clubs" | "players", prefix: string, clubs: string[], date: string) {
+    const hits: { id: string; name: string; rank: number }[] = [];
+    const key = (s: string) => fold(s).replace(/['’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const q = key(prefix);
+    if (q.length < 2 || q.length > 80 || (kind === "players" && (!dateOK(date) || clubs.length !== 2))) return hits;
+    for (const [id, row] of Object.entries(this.data[kind])) {
+      if (!row.name || row.merged_into || row.status !== "confirmed") continue;
+      const sides = kind === "players" ? (row.clubs ?? []).filter(s => clubs.includes(s.club) &&
+        s.from <= date && (!s.to || date <= s.to) && s.status !== "review") : [];
+      if (kind === "players" && !sides.length) continue;
+      const names = [row.name, row.short_name, ...(row.spellings ?? [])
+        .filter(s => s.status !== "review" && (!s.club || sides.some(c => c.club === s.club))).map(s => s.text)];
+      let rank = 3;
+      for (const text of names) {
+        if (!text) continue;
+        const name = key(text);
+        if (name === q) { rank = 0; break; }
+        if (name.startsWith(q)) rank = 1;
+        else if (name.includes(" " + q)) rank = Math.min(rank, 2);
+      }
+      if (rank < 3) hits.push({ id, name: row.name, rank });
+    }
+    return hits.sort((a,b) => a.rank - b.rank || a.name.localeCompare(b.name));
+  }
+
   static load(path = join(process.cwd(),"data","identity","map.json.gz")): IdentityMap {
     return new IdentityMap(JSON.parse(gunzipSync(readFileSync(path)).toString("utf8")));
   }

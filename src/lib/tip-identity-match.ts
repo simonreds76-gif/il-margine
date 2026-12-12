@@ -50,6 +50,35 @@ function leagueId(lookup: IdentityMap, category: string) {
   return lookup.lookupPublic({ kind: "leagues", name, country })?.id;
 }
 
+export function tipClubScope(lookup: IdentityMap, category: string | null, scope: TipIdentityScope = "expanded") {
+  const league = normalizeBetCategory(category);
+  const championsLeague = league === "ucl" && scope !== "domestic";
+  if (!championsLeague && !Object.hasOwn(leagues, league)) return null;
+  const categories = championsLeague ? Object.keys(leagues) : [league];
+  const allowed = categories.map(category => leagueId(lookup, category)).filter((id): id is string => Boolean(id));
+  function resolve(name: string) {
+    if (!allowed.length || !name) return undefined;
+    const key = foldNameText(name).toLowerCase().trim().replace(/\s+/gu, " ");
+    const alias = scope === "expanded" && Object.hasOwn(reviewedClubAliases, key)
+      ? reviewedClubAliases[key as keyof typeof reviewedClubAliases] : undefined;
+    if (alias && categories.includes(alias[0])) {
+      const [category, id, canonical] = alias;
+      const aliasLeague = leagueId(lookup, category);
+      return aliasLeague ? lookup.lookupExactClubName(name, allowed, { id, name: canonical, league: aliasLeague })?.id : undefined;
+    }
+    if (championsLeague) return lookup.lookupExactClubName(name, allowed)?.id;
+    const [, country] = leagues[league];
+    return lookup.lookupPublic({ kind: "clubs", name, country, league: allowed[0] })?.id;
+  }
+  function aliases(text: string) {
+    const prefix = foldNameText(text).trim().toLowerCase().replace(/\s+/gu, " ");
+    return Object.entries(reviewedClubAliases).flatMap(([alias, [category, id, name]]) =>
+      alias.startsWith(prefix) && categories.includes(category) && resolve(alias) === id
+        ? [{ id, name, rank: 1 }] : []);
+  }
+  return { allowed, resolve, aliases };
+}
+
 export function classifyTipIdentity(lookup: IdentityMap, tip: TipIdentityInput, scope: TipIdentityScope = "expanded") {
   const skip = (reason: string) => ({ outcome: "skipped" as const, reason });
   if (tip.market !== "props") return skip("market-out-of-scope");
@@ -66,22 +95,9 @@ export function classifyTipIdentity(lookup: IdentityMap, tip: TipIdentityInput, 
     .split(/\s+(?:vs?\.?|versus)\s+|\s+[–—-]\s+/i).map(name => name.trim());
   if (sides.length !== 2 || !sides.every(Boolean)) return skip("fixture-sides-unparseable");
 
-  const categories = championsLeague ? Object.keys(leagues) : [league];
-  const allowed = categories.map(category => leagueId(lookup, category)).filter((id): id is string => Boolean(id));
-  if (!allowed.length) return skip("league-unresolved");
-  const clubs = sides.map(name => {
-    const key = foldNameText(name).toLowerCase().trim().replace(/\s+/gu, " ");
-    const alias = scope === "expanded" && Object.hasOwn(reviewedClubAliases, key)
-      ? reviewedClubAliases[key as keyof typeof reviewedClubAliases] : undefined;
-    if (alias && categories.includes(alias[0])) {
-      const [category, id, canonical] = alias;
-      const aliasLeague = leagueId(lookup, category);
-      return aliasLeague ? lookup.lookupExactClubName(name, allowed, { id, name: canonical, league: aliasLeague })?.id : undefined;
-    }
-    if (championsLeague) return lookup.lookupExactClubName(name, allowed)?.id;
-    const [, country] = leagues[league];
-    return lookup.lookupPublic({ kind: "clubs", name, country, league: allowed[0] })?.id;
-  });
+  const context = tipClubScope(lookup, league, scope);
+  if (!context?.allowed.length) return skip("league-unresolved");
+  const clubs = sides.map(context.resolve);
   const [home, away] = clubs;
   if (!home || !away) return skip(!home && !away ? "both-clubs-unresolved" : !home ? "home-club-unresolved" : "away-club-unresolved");
   if (home === away) return skip("same-club-on-both-sides");

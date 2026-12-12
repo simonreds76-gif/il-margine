@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
+import AdminPickInput from "@/components/AdminPickInput";
 import AdminPickPreview from "@/components/AdminPickPreview";
 import BookmakerThumb from "@/components/BookmakerThumb";
 import { supabase, Bet, Bookmaker } from "@/lib/supabase";
@@ -851,14 +852,7 @@ export default function AdminPanel() {
             {/* Event */}
             <div>
               <label className="block text-xs text-slate-500 mb-1">Event</label>
-              <input
-                type="text"
-                placeholder="e.g. Arsenal vs Chelsea"
-                value={form.event}
-                onChange={(e) => setForm({ ...form, event: e.target.value })}
-                required
-                className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
-              />
+              <AdminPickInput pick={form} field="event" placeholder="e.g. Arsenal vs Chelsea" onChange={text => setForm(prev => ({ ...prev, event: text }))} />
             </div>
 
             {/* Match date */}
@@ -877,13 +871,7 @@ export default function AdminPanel() {
             {(form.market === "props" || form.market === "tennis") && (
               <div>
                 <label className="block text-xs text-slate-500 mb-1">Player</label>
-                <input
-                  type="text"
-                  placeholder={form.market === "tennis" ? "e.g. Buse (for match odds / ML)" : "e.g. Saka"}
-                  value={form.player}
-                  onChange={(e) => setForm({ ...form, player: e.target.value })}
-                  className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
-                />
+                <AdminPickInput pick={form} field="player" placeholder={form.market === "tennis" ? "e.g. Buse (for match odds / ML)" : "e.g. Saka"} onChange={text => setForm(prev => ({ ...prev, player: text }))} />
                 <AdminPickPreview pick={form} />
               </div>
             )}
@@ -1397,13 +1385,7 @@ export default function AdminPanel() {
               </div>
               <div>
                 <label className="block text-xs text-slate-500 mb-1">Event</label>
-                <input
-                  type="text"
-                  value={editForm.event}
-                  onChange={(e) => setEditForm({ ...editForm, event: e.target.value })}
-                  required
-                  className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
-                />
+                <AdminPickInput pick={editForm} field="event" onChange={text => setEditForm(prev => ({ ...prev, event: text }))} />
               </div>
               <div>
                 <label className="block text-xs text-slate-500 mb-1">Match date</label>
@@ -1432,12 +1414,7 @@ export default function AdminPanel() {
               {(editForm.market === "props" || editForm.market === "tennis") && (
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">Player</label>
-                  <input
-                    type="text"
-                    value={editForm.player}
-                    onChange={(e) => setEditForm({ ...editForm, player: e.target.value })}
-                    className="w-full bg-slate-800 border border-slate-700 rounded px-4 py-3 focus:outline-none focus:border-emerald-500"
-                  />
+                  <AdminPickInput pick={editForm} field="player" onChange={text => setEditForm(prev => ({ ...prev, player: text }))} />
                   <AdminPickPreview pick={editForm} />
                 </div>
               )}
