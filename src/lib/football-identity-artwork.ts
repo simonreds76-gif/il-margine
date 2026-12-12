@@ -27,6 +27,14 @@ type Artwork = {
   clubs?: string[];
   date?: string | null;
 };
+// Undefined permits the ordinary matcher. A hold or blocked image is terminal.
+export function atlasPortrait(season: string, club: string, player: string, map = siteIdentities()) {
+  const key = ["atlas-portrait", season.replace("/", "-"), club, player].join("/");
+  const id = map?.atlasChoice(key);
+  if (id === undefined) return undefined;
+  return imageFor({kind:"player", id:id ?? "", size:96}, id ? map?.image("players",id) : null).src;
+}
+
 export function footballArtwork(
   input: Artwork,
   map = siteIdentities(),

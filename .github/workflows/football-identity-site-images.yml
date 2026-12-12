@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --test scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-map.test.cjs scripts/tests/identity-export-off.test.cjs scripts/tests/identity-traces.test.cjs scripts/tests/admin-football-identity.test.cjs
+      - run: node --test scripts/tests/player-portrait-fallback.test.cjs scripts/tests/identity-images.test.cjs scripts/tests/identity-image-retry.test.cjs scripts/tests/identity-map.test.cjs scripts/tests/identity-export-off.test.cjs scripts/tests/identity-traces.test.cjs scripts/tests/admin-football-identity.test.cjs
       - name: Test shared retry state against disposable PostgreSQL
         env:
           PGHOST: localhost

@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import Image from "next/image";
+import PlayerPortrait from "@/components/PlayerPortrait";
 import type { ResearchClubMatch, ResearchMetric, ResearchPlayer, ResearchPlayerMatch } from "@/lib/football-research";
 import PlayerEvidence from "./PlayerEvidence";
 import AppearanceRole from "@/components/fair-odds-lab/AppearanceRole";
@@ -65,7 +65,7 @@ function PlayerForm({ players, venue, fixtureCount, catalog, competitionLabel, s
     {!chosen && options.length > 0 && <p className={styles.empty} aria-live="polite">Choose a player to open their {competitionLabel} record.</p>}
     {chosen ? <>
       <div aria-live="polite" className={styles.playerIdentity}>
-        {chosen.player.image && <Image unoptimized src={chosen.player.image} width={52} height={52} alt="" />}
+        <PlayerPortrait name={chosen.player.name} src={chosen.player.image} size={52}/>
         <div><h3>{chosen.player.name}</h3>
         <p>{[chosen.player.position, `${chosen.rows.length} recorded appearance${chosen.rows.length === 1 ? "" : "s"}`,
           `${chosen.rows.reduce((n, m) => n + m.minutes, 0)} min`].filter(Boolean).join(" · ")}</p></div>

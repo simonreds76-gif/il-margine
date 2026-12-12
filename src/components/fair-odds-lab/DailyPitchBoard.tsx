@@ -1,5 +1,6 @@
 "use client";
 
+import PlayerPortrait from "@/components/PlayerPortrait";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ function PlayerPanel({ fixture: f, team, side, player: p, now, close }: { fixtur
   const book = a.quote ? ukFootballBookName(a.quote.bookmaker) : null;
   const prices = (p.atgPrices ?? []).filter(q => Date.parse(q.capturedAt) < Date.parse(f.kickoffUtc));
   return <aside id="lab-player" className="lb-player" tabIndex={-1} aria-label={`${p.name} goalscorer prices`}>
-    <header><span className="lb-face">{p.image ? <Image unoptimized src={p.image} width={56} height={56} alt="" /> : <span aria-hidden="true">{p.number ?? ""}</span>}</span>
+    <header><span className="lb-face"><PlayerPortrait name={p.name} src={p.image} size={56}/></span>
       <div><h3>{p.name}</h3><p>{[team.name, p.role, f.lineupStatus === "confirmed" ? "Confirmed starter" : "Expected starter"].filter(Boolean).join(" · ")}</p></div>
       <button type="button" className="lb-close" aria-label="Close player prices" onClick={close}>×</button></header>
     <section className="lb-form" aria-label={f.competition + " player stats"}>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
+import PlayerPortrait from "@/components/PlayerPortrait";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FixtureResearch, FixturePlayer } from "@/lib/fixture-research";
 import type { ResearchMetric,ResearchPlayerMatch } from "@/lib/football-research";
@@ -75,8 +75,7 @@ function PlayerFrame({ sheet, close, children }: { sheet: boolean; close: () => 
 }
 
 function Portrait({ player }: { player: FixturePlayer }) {
-  const initials = player.name.split(/\s+/).filter(Boolean).map(w => w[0]).filter((_,i,all) => i === 0 || i === all.length-1).join("");
-  return player.image ? <Image unoptimized width={42} height={42} src={player.image} alt="" /> : <span className="shirt-initials">{player.number ?? initials}</span>;
+  return <PlayerPortrait name={player.name} src={player.image} size={42}/>;
 }
 
 function Stats({ player, peer, data, competition, scopeName, catalog,venue }: { player: FixturePlayer; peer?: FixturePlayer; data: FixtureResearch; competition:string; scopeName:string; catalog:ResearchMetric[]; venue:string }) {

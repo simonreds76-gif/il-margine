@@ -304,7 +304,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                           </span>
                           <span className="text-xs text-slate-500">{copy.competition || bet.category}</span>
                         </div>
-                        <div className="flex items-center gap-3"><TipPortraits portraits={getTipArtwork(bet)} /><h3 className="min-w-0 break-words text-lg font-bold text-white">{selectionLabel(bet)}</h3></div>
+                        <div className="flex items-center gap-3"><TipPortraits playerName={bet.market === "props" ? bet.player : null} portraits={getTipArtwork(bet)} /><h3 className="min-w-0 break-words text-lg font-bold text-white">{selectionLabel(bet)}</h3></div>
                       </div>
 
                       <div className="tip-facts sm:min-w-[300px]">

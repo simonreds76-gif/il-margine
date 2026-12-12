@@ -152,7 +152,7 @@ test("export off renders local player and badge placeholders and serves valid im
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("content-type"), "image/svg+xml");
     assert.match(res.headers.get("cache-control"), /max-age=0|no-store/);
-    assert.match(await res.text(), kind === "player" ? /<circle\b/ : /<path\b/);
+    assert.match(await res.text(), kind === "player" ? /data-shirt=/ : /<path\b/);
   }
   const bad = await GET(new Request("https://example.test"), {
     params: Promise.resolve({ kind: "player", id: "junk", size: "96" }),
