@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T19:25:20Z",
+  "generated_at": "2026-12-12T20:24:14Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -22,10 +22,10 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 2,
-    "fixtures_with_expected_lineups": 5,
-    "fixtures_clean": 2,
-    "fixtures_degraded": 5,
+    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_expected_lineups": 6,
+    "fixtures_clean": 1,
+    "fixtures_degraded": 6,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -240,214 +240,6 @@
           "status": "plausible",
           "known_team_keys": [
             "bologna"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
-    {
-      "match_date": "2026-12-12",
-      "home_team": "Lecce",
-      "away_team": "Sassuolo",
-      "league": "serie-a",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Wladimiro Falcone",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Danilo Veiga",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jamil Siebert",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Tiago Gabriel",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Antonino Gallo",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Lassana Coulibaly",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Oumar Ngom",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Youssef Maleh",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Konan N'Dri",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Willem Geubbels",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Joël Monteiro",
-          "status": "plausible",
-          "known_team_keys": [
-            "lecce"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Arijanet Murić",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ignace Van der Brempt",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jay Idzes",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Duje Ćaleta-Car",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Rafael Obrador",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ibrahim Sulemana",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nemanja Matić",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Kristian Thorstvedt",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Domenico Berardi",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Sebastiano Esposito",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Armand Laurienté",
-          "status": "plausible",
-          "known_team_keys": [
-            "sassuolo"
           ],
           "score": 0.0,
           "flags": []
@@ -1486,6 +1278,208 @@
           "status": "plausible",
           "known_team_keys": [
             "genoa"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2026-12-14",
+      "home_team": "Juventus",
+      "away_team": "Monza",
+      "league": "serie-a",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Guglielmo Vicario",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Andrea Cambiaso",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jhon Lucumí",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gleison Bremer",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pierre Kalulu",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Weston McKennie",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Douglas Luiz",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pape Matar Sarr",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Kerim Alajbegović",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jérémie Boga",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Francisco Conceição",
+          "status": "plausible",
+          "known_team_keys": [
+            "juventus"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Noel Törnqvist",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ricardo Mangas",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Saba Goglichidze",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jan Ziółkowski",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "roma"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Adam Bakoune",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Leonardo Colombo",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Manga Foe Ondoa",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Mathis Mout",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Jay Robinson",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Gustavo Varela",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Exequiel Zeballos",
+          "status": "plausible",
+          "known_team_keys": [
+            "monza"
           ],
           "score": 0.0,
           "flags": []

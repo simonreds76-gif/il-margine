@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T19:25:48Z",
+  "generated_at": "2026-12-12T20:24:30Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 10,
+    "missing_player_history": 12,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -23,9 +23,9 @@
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
     "fixtures_with_confirmed_lineups": 1,
-    "fixtures_with_expected_lineups": 4,
+    "fixtures_with_expected_lineups": 5,
     "fixtures_clean": 1,
-    "fixtures_degraded": 4,
+    "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
     "confirmed_bench_rows": 0,
@@ -1052,6 +1052,210 @@
           "status": "plausible",
           "known_team_keys": [
             "getafe"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ]
+    },
+    {
+      "match_date": "2026-12-14",
+      "home_team": "Espanyol",
+      "away_team": "Celta Vigo",
+      "league": "la-liga",
+      "competition": "",
+      "bookmaker": "",
+      "lineup_input": "expected_xi",
+      "trust_tier": "T2",
+      "corruption_score": 0.0,
+      "corruption_flags": [],
+      "home_player_checks": [
+        {
+          "name": "Ángel Fortuño",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Quilindschy Hartman",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Leandro Cabrera",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Clemens Riedel",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "José Ángel López",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Edu Expósito",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pol Lozano",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Bryan Zaragoza",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Javier Hernández",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alejandro Santiago Vargas",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pere Milla",
+          "status": "plausible",
+          "known_team_keys": [
+            "espanyol"
+          ],
+          "score": 0.0,
+          "flags": []
+        }
+      ],
+      "away_player_checks": [
+        {
+          "name": "Ionuț Radu",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Yoel Lago",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Marcos Alonso",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Carl Starfelt",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Javi Galán",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Javi Rodríguez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo Burcio",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Ilaix Moriba",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Williot Swedberg",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Pablo Durán",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo González",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
           ],
           "score": 0.0,
           "flags": []
