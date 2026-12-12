@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const {randomUUID} = require("node:crypto");
-const {gzipSync} = require("node:zlib");
+const {gzipSync,gunzipSync} = require("node:zlib");
 
 const KIND = "theo-full-ladder";
 const MARKETS = ["shots", "onTargetScoringAttempt", "goalkeeperSaves"];
@@ -11,6 +11,7 @@ const HORIZONS = ["short", "medium", "long", "extraLong"];
 const origin = "https://www.statshub.com";
 const minute = 60000;
 const stop = new Set(["SIGN_IN", "ACCESS_DENIED", "RATE_LIMIT"]);
+const retryable = new Set(["READ_FAILED","INCOMPLETE_PAGE","MIXED_FIXTURE","MIXED_MARKET","ROW_SCHEMA"]);
 
 function windowFor(fixture) {
     if (!/^\d{1,20}$/.test(fixture.id) || !Number.isSafeInteger(fixture.start) || fixture.start < 1e9)
@@ -87,11 +88,15 @@ function normalize(rows, at) {
     return {rows:[...unique].filter(([key])=>!conflicts.has(key)).map(([,row])=>row),invalid,conflicts:conflicts.size};
 }
 
-async function captureFullLadder(page, fixture, {now=Date.now,request=requestOnce}={}) {
+function captureStatus(markets) {
+    return markets.length===MARKETS.length && markets.every(m=>m.status==="done" && !m.conflicts && !m.invalid) ? "done" : "partial";
+}
+
+async function captureFullLadder(page, fixture, {now=Date.now,request=requestOnce,marketTypes=MARKETS}={}) {
     const [earliest,deadline] = windowFor(fixture);
     if (now()<earliest || now()>=deadline) throw new Error("WINDOW_EXPIRED");
     const markets = [], rows = [];
-    for (const marketType of MARKETS) {
+    for (const marketType of marketTypes) {
         if (now()>=deadline) break;
         const result = await request(page,requestPath(String(fixture.id),marketType),deadline)
             .catch(()=>({code:"READ_FAILED"}));
@@ -128,19 +133,61 @@ async function captureFullLadder(page, fixture, {now=Date.now,request=requestOnc
         if (stop.has(status)) break;
     }
     const {id,start,tournamentId,home,away} = fixture;
-    const status = markets.length===MARKETS.length && markets.every(m=>m.status==="done" && !m.conflicts && !m.invalid) ? "done" : "partial";
-    return {schemaVersion:1,capture_kind:KIND,fixture:{id,start,tournamentId,home,away},status,markets,rows};
+    return {schemaVersion:1,capture_kind:KIND,fixture:{id,start,tournamentId,home,away},status:captureStatus(markets),markets,rows};
 }
 
 function targetFor(folder, fixture) {
     return path.join(folder,String(fixture.id),`${KIND}-${fixture.start}.json.gz`);
 }
 
+function readCapture(target,fixture) {
+    let capture;
+    try {
+        capture = JSON.parse(gunzipSync(fs.readFileSync(target)));
+    } catch (error) {
+        if (error.code==="ENOENT") return null;
+        throw new Error("CAPTURE_READ_FAILED");
+    }
+    if (capture?.schemaVersion!==1 || capture.capture_kind!==KIND ||
+        String(capture.fixture?.id)!==String(fixture.id) || capture.fixture?.start!==fixture.start ||
+        !Array.isArray(capture.markets) || !Array.isArray(capture.rows)) throw new Error("CAPTURE_SCHEMA");
+    return capture;
+}
+
+function retryMarkets(capture) {
+    if (capture.status!=="partial" || capture.retryStartedAt || capture.markets.some(m=>stop.has(m.status))) return [];
+    return MARKETS.filter(type=>capture.markets.some(m=>m.marketType===type && retryable.has(m.status)));
+}
+
 function dueFixtures(fixtures, folder, now) {
     return fixtures.filter(f=>{
         const [earliest,deadline] = windowFor(f);
-        return now>=earliest && now<deadline && !fs.existsSync(targetFor(folder,f));
+        if (now<earliest || now>=deadline) return false;
+        const capture = readCapture(targetFor(folder,f),f);
+        return !capture || retryMarkets(capture).length>0;
     }).sort((a,b)=>a.start-b.start);
+}
+
+function saveCapture(target, capture, replace=false) {
+    const scratch = target+"."+randomUUID()+".tmp";
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    try {
+        fs.writeFileSync(scratch,gzipSync(JSON.stringify(capture)),{flag:"wx"});
+        if (replace) fs.renameSync(scratch,target);
+        else fs.linkSync(scratch,target);
+    } catch (error) {
+        if (replace || error.code!=="EEXIST") throw error;
+    } finally {
+        fs.rmSync(scratch,{force:true});
+    }
+}
+
+function mergeRetry(saved, retry) {
+    const updates = new Map(retry.markets.map(m=>[m.marketType,m]));
+    const markets = saved.markets.map(m=>updates.has(m.marketType) ?
+        {...updates.get(m.marketType),priorAttempt:m} : m);
+    const rows = saved.rows.filter(r=>!updates.has(r.marketType)).concat(retry.rows);
+    return {...saved,status:captureStatus(markets),markets,rows};
 }
 
 async function captureDueTheo(page, fixtures, folder, options={}) {
@@ -148,20 +195,21 @@ async function captureDueTheo(page, fixtures, folder, options={}) {
     const summary = {done:0,partial:0,rows:0};
     for (const fixture of dueFixtures(fixtures,folder,now())) {
         if (now()>=windowFor(fixture)[1]) continue;
-        const capture = await captureFullLadder(page,fixture,options);
-        const target = targetFor(folder,fixture), scratch = target+"."+randomUUID()+".tmp";
-        fs.mkdirSync(path.dirname(target),{recursive:true});
-        try {
-            fs.writeFileSync(scratch,gzipSync(JSON.stringify(capture)),{flag:"wx"});
-            fs.linkSync(scratch,target);
-        } catch (error) {
-            if (error.code!=="EEXIST") throw error;
-        } finally {
-            fs.rmSync(scratch,{force:true});
+        const target = targetFor(folder,fixture);
+        const saved = readCapture(target,fixture);
+        const marketTypes = saved ? retryMarkets(saved) : MARKETS;
+        if (!marketTypes.length) continue;
+        if (saved) {
+            // The fixture collector owns the task lock. Record the attempt before the HTTP calls.
+            saved.retryStartedAt = new Date(now()).toISOString();
+            saveCapture(target,saved,true);
         }
+        const attempt = await captureFullLadder(page,fixture,{...options,marketTypes});
+        const capture = saved ? mergeRetry(saved,attempt) : attempt;
+        saveCapture(target,capture,!!saved);
         summary[capture.status]++;
-        summary.rows+=capture.rows.length;
-        if (capture.markets.some(m=>stop.has(m.status))) break;
+        summary.rows+=attempt.rows.length;
+        if (attempt.markets.some(m=>stop.has(m.status))) break;
     }
     return summary;
 }
