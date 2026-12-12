@@ -1,27 +1,25 @@
-"""Count open decisions on upcoming boards and send one aggregate through the ops Telegram sender."""
+"""Count open decisions for displayed players with a kickoff today in London."""
 import argparse
 import contextlib
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import hashlib
 import io
 import json
 import os
 from pathlib import Path
 import runpy
+from zoneinfo import ZoneInfo
 
-from football_identity_review import fingerprint, is_open
-
-
-def current_report(report, review):
-    active = {fingerprint(k) for k, row in review.items() if is_open(row)}
-    return dict(report, scheduled={k: v for k, v in report["scheduled"].items() if k in active})
+from football_identity_display import displayed_report, saved_signals
+from football_identity_review import kickoff
 
 
 def due(report, now):
-    end = now + timedelta(hours=48)
+    zone = ZoneInfo("Europe/London")
+    today = now.astimezone(zone).date()
     result = {}
     for key, times in report["scheduled"].items():
-        inside = [t for t in times if now <= datetime.fromisoformat(t.replace("Z", "+00:00")) <= end]
+        inside = [t for t in times if (at := kickoff(t)) and at >= now and at.astimezone(zone).date() == today]
         if inside:
             result[key] = inside
     return result
@@ -50,6 +48,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument("--review", type=Path, required=True)
+    parser.add_argument("--clubs", type=Path, required=True)
+    parser.add_argument("--lab-board", type=Path, required=True)
+    parser.add_argument("--saved-boards", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--ops-sender", type=Path, required=True)
     args = parser.parse_args()
@@ -64,7 +65,13 @@ def main():
         with contextlib.redirect_stderr(io.StringIO()):
             return runpy.run_path(str(args.ops_sender))["post_telegram"](token, chat, line)
     try:
-        report = current_report(json.loads(args.report.read_bytes()), json.loads(args.review.read_bytes()))
+        saved = args.saved_boards
+        report = displayed_report(
+            json.loads(args.report.read_bytes()), json.loads(args.review.read_bytes()),
+            json.loads(args.lab_board.read_bytes()), json.loads(args.clubs.read_bytes()),
+            json.loads((saved / "data/goalscorer/pitchapi-upcoming-lineups.json").read_bytes()),
+            saved_signals(saved),
+        )
         sent = deliver(report, datetime.now(timezone.utc), args.receipt, send)
     except (ValueError, OSError, KeyError, TypeError, RuntimeError):
         parser.exit(1, "Could not complete the identity review notice. Check the report and Telegram configuration.\n")
