@@ -1,6 +1,8 @@
 """Read the common calendar for the goalscorer planner and existing fixture files."""
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
+import json
+import os
 from pathlib import Path
 
 from football_feed_consumers import game_id, scheduled
@@ -38,16 +40,26 @@ def fixture_output(legacy, args, roster, team_key):
     end = start + timedelta(days=args.days_ahead)
     old = legacy._read_existing_fixtures(path)
     fixtures = scheduled(league,start,end,old,feed)
+    raw_scope = os.getenv("GOALSCORER_PREMATCH_FIXTURES")
+    scope = set(json.loads(raw_scope)) if raw_scope is not None else None
+    if scope is not None:
+        fixtures = [row for row in fixtures if row["fixture_id"] in scope]
     calendar,_ = feed.calendar(league)
     by_id = {game_id(league,f):f for f in calendar}
     for row in fixtures:
         f = by_id[row["fixture_id"]]
         until = dt(f["utc_date"]) - feed.clock()
         # A confirmed row is read again until kickoff: a confirmed flag has carried the wrong XI before.
-        if not -timedelta(minutes=15) < until <= lineup_horizon():
+        in_window = (timedelta(0) <= until <= timedelta(minutes=75) if scope is not None
+                     else -timedelta(minutes=15) < until <= lineup_horizon())
+        if not in_window:
             continue
         try:
-            if row["lineup_type"] == "standard":
+            if scope is not None:
+                packet = fixture_lineup(feed, league, f, ttl=timedelta(minutes=9))
+                if row["lineup_type"] == "standard" and packet.get("confirmed") is not True:
+                    continue
+            elif row["lineup_type"] == "standard":
                 # Only a later confirmed team sheet replaces a confirmed one. The archive is read
                 # for this, so the daily allowance stays with the fixtures still waiting.
                 packet = archived_lineup(feed, league, f)
@@ -75,7 +87,13 @@ def fixture_output(legacy, args, roster, team_key):
             row.update(updated,lineup_type="standard" if confirmed else "predicted")
         except Pending as exc:
             print(f"Lineup pending for {row['home_team']} v {row['away_team']}: {exc}")
-    merged,_ = legacy._preserve_future_fixtures(path,fixtures,args.date,end.strftime("%Y%m%d"))
+    if scope is None:
+        merged,_ = legacy._preserve_future_fixtures(path,fixtures,args.date,end.strftime("%Y%m%d"))
+    else:
+        updates = {legacy._fixture_key(row): row for row in fixtures}
+        merged = {legacy._fixture_key(row): row for row in old}
+        merged.update(updates)
+        merged = sorted(merged.values(), key=legacy._fixture_key)
     legacy.write_output(path,merged)
     print(f"{league}: {len(fixtures)} fixtures in window, {feed.used} new football feed requests")
 
