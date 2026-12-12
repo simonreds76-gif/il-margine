@@ -62,9 +62,9 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
 /* Row summary of one record: all three past returns, never only the best one,
    with the number of priced meetings they come from. Results (wins, draws,
    wins) are a separate, labelled figure so they cannot be read as returns. */
-function Brief({ label, record, unavailable, stale, names, manager = false }: { label: string; record: RecordSummary; unavailable: boolean; stale: boolean; names: string[]; manager?: boolean }) {
+function Brief({ label, record, unavailable, stale, names, manager = false, historyPending = false }: { label: string; record: RecordSummary; unavailable: boolean; stale: boolean; names: string[]; manager?: boolean; historyPending?: boolean }) {
   const meetings = record.meetings ?? record.count, results = record.results;
-  if (unavailable) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager ROI' : 'Club ROI'}</em></span><small>Identity pending</small></span>;
+  if (unavailable) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager ROI' : 'Club ROI'}</em></span><small>{historyPending ? 'History pending' : 'Identity pending'}</small></span>;
   if (!meetings) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager ROI' : 'Club ROI'}</em></span><small>No meetings</small></span>;
   const priced = record.count > 0, short = priced && record.count < 3;
   const heads = manager ? ['Home mgr', 'Draw', 'Away mgr'] : ['Home', 'Draw', 'Away'];
@@ -171,7 +171,8 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
   const [open, setOpen] = useState(Boolean(initialKind));
   const [clubsOpen, setClubsOpen] = useState(initialKind === 'clubs');
   const [managersOpen, setManagersOpen] = useState(initialKind === 'managers');
-  const unavailable = !f.home.manager?.id || !f.away.manager?.id;
+  const reviewedWithoutHistory = f.home.manager?.status === 'reviewed-display' || f.away.manager?.status === 'reviewed-display';
+  const unavailable = reviewedWithoutHistory || !f.home.manager?.id || !f.away.manager?.id;
   const paired = bothPositiveOutcomes(f, stale);
   const clubNames = [f.home.name, f.away.name];
   const managerNames = [f.home.manager?.name ?? 'Manager unconfirmed', f.away.manager?.name ?? 'Manager unconfirmed'];
@@ -195,7 +196,7 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
           <Team club={f.home} side="home" league={f.league} />
           <Team club={f.away} side="away" league={f.league} />
           <Brief label="Clubs" record={f.clubs} unavailable={false} stale={stale} names={clubNames} />
-          <Brief label="Managers" record={f.managers} unavailable={unavailable} stale={stale} names={managerNames} manager />
+          <Brief label="Managers" record={f.managers} unavailable={unavailable} stale={stale} names={managerNames} manager historyPending={reviewedWithoutHistory} />
           <span className="fm-chev"><Icon name="chevron" /></span>
           <span className="sr-only">Open or close the full club and manager returns.</span>
         </span>
