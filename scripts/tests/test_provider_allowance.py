@@ -1,5 +1,7 @@
 import io
+import os
 import sys
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -72,6 +74,62 @@ class ProviderBudgetTests(unittest.TestCase):
         self.assertIsNone(provider_for("https://api.the-odds-api.com/v4/sports"))
         self.assertIsNone(provider_for("https://api.odds-api.io.example.com/v3/odds"))
         self.assertLessEqual(policy_for("moviodds").daily * 31, 5000)
+
+    def test_midnight_crosscheck_uses_history_share_and_leaves_morning_keeper_headroom(self):
+        from prop_history_budget import CROSSCHECK_CAP, history_limit
+
+        self.clock = datetime(2026, 12, 13, 0, 8, tzinfo=timezone.utc)
+        dispatches = ["2026-12-13T00:01:00Z"]
+        self.meter.import_crosschecks(dispatches, self.clock)
+        self.meter.import_crosschecks(dispatches, self.clock)
+        key = "provider-budget-odds-api-io-2026-12-13"
+        record = self.store.read(key)
+        self.assertEqual(record["used"], CROSSCHECK_CAP)
+        self.assertEqual(record["users"]["History cross-check (reserved)"], CROSSCHECK_CAP)
+        self.assertEqual(record["history"]["used"], CROSSCHECK_CAP)
+        with self.assertRaisesRegex(Denied, "history hourly pacing"):
+            self.meter.take("odds-api-io", "research", "Prop history", history_options=(135, 45))
+
+        self.clock = datetime(2026, 12, 13, 8, 15, tzinfo=timezone.utc)
+        self.assertEqual(history_limit(self.clock) - CROSSCHECK_CAP, 130)
+        for _ in range(95):
+            self.meter.take("odds-api-io", "scorer", "Hot poll")
+        with self.assertRaisesRegex(Denied, "rate headroom"):
+            self.meter.take("odds-api-io", "scorer", "Hot poll")
+        for _ in range(5):
+            self.meter.take("odds-api-io", "gk", "GK Saves v1")
+        self.assertEqual(self.store.read(key)["users"]["GK Saves v1"], 5)
+
+    def test_hot_poll_reports_captured_child_attempts_and_zero_for_unused_provider(self):
+        import subprocess
+        from provider_allowance import report_run
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            counts = root / "attempts.jsonl"
+            child = root / "goalkeeper-saves-capture.py"
+            child.write_text(
+                "import requests\n"
+                "def send(self, request, **kwargs):\n"
+                "    return requests.Response()\n"
+                "requests.adapters.HTTPAdapter.send = send\n"
+                "requests.get('https://api.odds-api.io/v3/events', stream=True)\n",
+                encoding="utf-8",
+            )
+
+            def launches_child(_path, run_name):
+                result = subprocess.run([sys.executable, str(child)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            env = {"PROVIDER_ALLOWANCE_COUNTS": str(counts), "PROVIDER_ALLOWANCE_URL": "",
+                   "PROVIDER_ALLOWANCE_KEY": "", "NEXT_PUBLIC_SUPABASE_URL": "",
+                   "SUPABASE_SERVICE_ROLE_KEY": "", "GITHUB_STEP_SUMMARY": ""}
+            with patch.dict(os.environ, env), patch("runpy.run_path", side_effect=launches_child):
+                self.assertEqual(run(root / "goalscorer-live-hosted.py", []), 0)
+            with patch.dict(os.environ, env), patch("sys.stdout", new_callable=io.StringIO) as output:
+                report_run(counts)
+            self.assertIn("odds-api-io=1", output.getvalue())
+            self.assertIn("moviodds=0", output.getvalue())
 
 
     def test_store_revision_guard_and_counter_update(self):

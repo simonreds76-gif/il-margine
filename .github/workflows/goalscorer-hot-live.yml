@@ -223,7 +223,10 @@ jobs:
           echo "FOOTBALL_TEAM_XG_FILE=$RUNNER_TEMP/football-team-xg.json" >> "$GITHUB_ENV"
 
       - name: Install provider allowance runner
+        id: provider_meter
         uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
+      - name: Set provider count file for this poll
+        run: echo "PROVIDER_ALLOWANCE_COUNTS=$RUNNER_TEMP/goalscorer-provider-counts.jsonl" >> "$GITHUB_ENV"
       - name: Run hosted hot live poll
         if: "!inputs.penalty_only && (inputs.clock_slot == '' || steps.clock.outputs.enabled == 'true')"
         env:
@@ -459,6 +462,10 @@ jobs:
             fi
           done
           python .penalty-hot-tools/scripts/penalty_review_hot.py --check-health
+
+      - name: Report provider requests for this poll
+        if: ${{ !cancelled() && steps.provider_meter.outcome == 'success' }}
+        run: python "$PROVIDER_ALLOWANCE_RUN" --report "$RUNNER_TEMP/goalscorer-provider-counts.jsonl"
 
       - name: Report a hard scorer provider failure after publication
         if: ${{ !cancelled() && steps.moviodds.outcome == 'failure' }}

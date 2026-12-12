@@ -7,6 +7,7 @@ import runpy
 import subprocess
 import sys
 import time
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -128,14 +129,14 @@ class Meter:
             time.sleep(0.05 * (tries + 1))
         raise StoreFailure("provider budget changed during every update attempt")
 
-    def import_history(self, actor, legacy, at):
+    def import_history(self, actor, legacy, at, *, marker="imported"):
         """Carry over pre-cutover requests once per day, in the same provider row."""
         if not legacy:
             return
 
         def import_day(record):
             history = dict(record.get("history", {}))
-            if history.get("imported"):
+            if history.get(marker):
                 return False
             count = legacy["used"]
             record["used"] = record.get("used", 0) + count
@@ -150,13 +151,34 @@ class Meter:
                 bucket["hours"] = hours
             record["recent"] = record.get("recent", []) + legacy["recent"]
             history["used"] = history.get("used", 0) + count
-            history["imported"] = True
+            history[marker] = True
             history["balance"] = history.get("balance") or legacy["balance"]
             history["rate_limited"] = history.get("rate_limited") or legacy["rate_limited"]
             record["history"] = history
             return True
 
         self._update("odds-api-io", at, import_day)
+
+    def import_crosschecks(self, starts, at):
+        from prop_history_budget import CROSSCHECK_CAP, CROSSCHECK_DAY, moment
+
+        if at.date().isoformat() != CROSSCHECK_DAY:
+            return 0
+        dispatches = set()
+        for value in starts:
+            started = moment(value)
+            if started is None or started.date() != at.date() or started > at:
+                raise ValueError("Invalid cross-check reservation time")
+            dispatches.add(started)
+        for started in sorted(dispatches):
+            self.import_history("History cross-check (reserved)", {
+                "used": CROSSCHECK_CAP,
+                "hours": {started.strftime("%H"): CROSSCHECK_CAP},
+                "recent": [[int(started.timestamp()), "research"]] * CROSSCHECK_CAP,
+                "balance": None,
+                "rate_limited": False,
+            }, at, marker=f"crosscheck:{started.isoformat()}")
+        return CROSSCHECK_CAP * len(dispatches)
 
     def observe_history(self, at, status, headers):
         from prop_history_budget import balance
@@ -256,6 +278,16 @@ def summary(text):
             handle.write(text + "\n")
 
 
+def report_run(path):
+    totals = Counter({provider: 0 for provider in POLICIES})
+    if path.is_file():
+        with path.open(encoding="utf-8") as handle:
+            for row in handle:
+                totals.update(json.loads(row))
+    workflow = os.environ.get("GITHUB_WORKFLOW", "this run")
+    summary(f"Provider calls for {workflow}: " + ", ".join(f"{name}={n}" for name, n in sorted(totals.items())))
+
+
 class RedactedStream:
     def __init__(self, stream):
         self.stream = stream
@@ -301,10 +333,11 @@ def run(script, args):
 
     def configure_history(out, daily_budget, reserve):
         nonlocal history_options
-        from prop_history_budget import legacy_usage
+        from prop_history_budget import crosscheck_starts, legacy_usage
         history_options = (daily_budget, reserve)
         now = utc_now()
         get_meter().import_history(actor, legacy_usage(out, now), now)
+        return get_meter().import_crosschecks(crosscheck_starts(now), now)
 
     def charge(provider):
         if provider in stopped and tier != "gk":
@@ -388,6 +421,9 @@ def run(script, args):
         sys.stdout, sys.stderr = stdout, stderr
         sys.argv, sys.path[:] = previous_argv, previous_path
         if attempts:
+            if counts_path := os.environ.get("PROVIDER_ALLOWANCE_COUNTS"):
+                with open(counts_path, "a", encoding="utf-8") as handle:
+                    handle.write(json.dumps(attempts) + "\n")
             summary(f"Provider calls for {actor}: " + ", ".join(f"{name}={n}" for name, n in sorted(attempts.items())))
         if held:
             summary("INSUFFICIENT DATA — " + ", ".join(sorted(held)))
@@ -397,6 +433,9 @@ def run(script, args):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--report":
+        report_run(Path(sys.argv[2]))
+        raise SystemExit(0)
     if len(sys.argv) < 2:
-        raise SystemExit("Usage: provider_allowance.py SCRIPT [ARGS...]")
+        raise SystemExit("Usage: provider_allowance.py SCRIPT [ARGS...] or --report COUNTS_FILE")
     raise SystemExit(run(Path(sys.argv[1]), sys.argv[2:]))

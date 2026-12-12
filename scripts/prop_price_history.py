@@ -210,7 +210,7 @@ def main(configure=None):
         sys.exit("No Odds-API.io key in the environment")
     if configure is None:
         sys.exit("Run prop_price_history.py through the shared provider allowance runner.")
-    configure(args.out, args.daily_budget, args.reserve)
+    crosscheck_reserved = configure(args.out, args.daily_budget, args.reserve)
     try:
         report = download(provider(key), args.out, args.league, args.books, args.start, datetime.now(timezone.utc),
                           args.max_requests, args.reserve, args.daily_budget)
@@ -218,7 +218,8 @@ def main(configure=None):
         sys.exit(f"The download failed: {type(problem).__name__}")
     held = sum(len(read(path)["events"]) for path in args.out.glob("*/*.json.gz"))
     priced = sum(1 for path in args.out.glob("*/*.json.gz") for event in read(path)["events"].values() if event["books"])
-    print(json.dumps({**report, "matches_held": held, "matches_with_prices": priced}))
+    print(json.dumps({**report, "crosscheck_reserved": crosscheck_reserved,
+                      "matches_held": held, "matches_with_prices": priced}))
     if warning_for(report):
         print(warning_for(report))
     if report["stopped"] == "transport error":

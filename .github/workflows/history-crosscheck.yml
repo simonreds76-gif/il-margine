@@ -1,0 +1,53 @@
+name: History cross-check
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: prop-price-history
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            .github/workflows
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Check calculations offline
+        run: python -m unittest discover -s scripts/tests -p 'test_history*.py'
+      - name: Read the shared usage ledger
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          persist-credentials: false
+          path: archive-copy
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/odds-api-io/_usage.json
+      - name: Check prior reservations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CROSSCHECK: 'true'
+          HISTORY_RESERVATIONS: ${{ runner.temp }}/history-reservations.json
+        run: python scripts/history_reservations.py
+      - name: Compare recorded changes
+        env:
+          HISTORY_RESERVATIONS: ${{ runner.temp }}/history-reservations.json
+          HISTORY_LEDGER: archive-copy/prices/odds-api-io/_usage.json
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python scripts/history_crosscheck.py

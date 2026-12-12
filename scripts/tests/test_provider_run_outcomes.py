@@ -43,4 +43,4 @@ class ProviderRunOutcomeTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / ".github/workflows/football-counts-vnext-shadow.yml"
         block = path.read_text(encoding="utf-8").split("      - name: Capture paired market prices", 1)[1]
         self.assertLess(block.index("scripts/goalkeeper-saves-capture.py"), block.index("scripts/team-shots-scrape-odds.py"))
-        self.assertIn("steps.paired.outputs.research_failed", block)
+        self.assertIn("::warning::Team Shots price capture failed", block)
