@@ -63,6 +63,18 @@ def discover_all(get, days):
     return found
 
 
+def answer(send):
+    """One request; a network failure (timeout, reset) is returned as status 0 so the run carries on."""
+    try:
+        r = send()
+    except Exception:  # requests' timeouts and connection errors must never end a 5-hour run
+        return 0, {}
+    try:
+        return r.status_code, (r.json() if r.status_code == 200 else {})
+    except ValueError:
+        return r.status_code, {}
+
+
 def poll_gap(batches, calls_left, seconds_left, floor=30):
     """Seconds between polls so the remaining run fits the daily allowance (never faster than floor)."""
     if batches <= 0 or calls_left <= 0:
@@ -125,14 +137,12 @@ def main():
     def get(path, params=None):
         nonlocal calls
         calls += 1
-        r = http.get(BASE + path, params=params, timeout=20, allow_redirects=False)
-        return r.status_code, (r.json() if r.status_code == 200 else {})
+        return answer(lambda: http.get(BASE + path, params=params, timeout=20, allow_redirects=False))
 
     def post(path, body):
         nonlocal calls
         calls += 1
-        r = http.post(BASE + path, json=body, timeout=20, allow_redirects=False)
-        return r.status_code, (r.json() if r.status_code == 200 else {})
+        return answer(lambda: http.post(BASE + path, json=body, timeout=20, allow_redirects=False))
 
     def discover(now):
         return discover_all(get, sorted({now.date(), (now + timedelta(hours=8)).date()}))
@@ -158,6 +168,8 @@ def main():
                 errors[str(status)] = errors.get(str(status), 0) + 1
                 if status == 429:
                     time.sleep(30)
+                elif status == 0:
+                    time.sleep(5)  # network blip: brief pause, then carry on
                 continue
             got = quotes_by_event(body)
             answered += 1

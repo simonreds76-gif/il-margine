@@ -86,3 +86,17 @@ class AllLeagues(unittest.TestCase):
         # 20 batches a poll, 4,000 calls left, 4 hours left: 200 polls fit, so one every 72 seconds
         self.assertEqual(sq.poll_gap(batches=20, calls_left=4000, seconds_left=4 * 3600, floor=30), 72)
         self.assertEqual(sq.poll_gap(batches=2, calls_left=4000, seconds_left=4 * 3600, floor=30), 30)
+
+
+class NetworkErrors(unittest.TestCase):
+    def test_a_timeout_is_counted_not_fatal(self):
+        def send():
+            raise TimeoutError("timed out")
+        self.assertEqual(sq.answer(send), (0, {}))
+
+    def test_a_good_answer_passes_through(self):
+        class R:
+            status_code = 200
+            def json(self):
+                return {"data": []}
+        self.assertEqual(sq.answer(lambda: R()), (200, {"data": []}))
