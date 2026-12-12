@@ -19,7 +19,7 @@ export function previewKey({ market, category, event, player, match_date }: Pick
   return new URLSearchParams({ market, category, event, player, match_date }).toString();
 }
 
-function PreviewImage({ src, player = false }: { src: string; player?: boolean }) {
+export function PreviewImage({ src, player = false }: { src: string; player?: boolean }) {
   const [failed, setFailed] = useState(false);
   const fallback = player ? "/images/placeholder-player.svg" : "/images/placeholder-shield.svg";
   const size = player ? 48 : 30;

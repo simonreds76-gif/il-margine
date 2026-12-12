@@ -1,3 +1,4 @@
+import { pickSuggestions } from "@/lib/admin-pick-suggestions";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createHmac } from "crypto";
@@ -80,10 +81,13 @@ export async function GET(req: Request) {
     NextResponse.json(value, { status, headers: { "Cache-Control": "private, no-store" } });
   if (!(await isAdmin())) return reply({ error: "Unauthorized" }, 401);
   const params = new URL(req.url).searchParams;
-  if (params.get("market") !== "props") return reply({ outcome: "skipped" });
+  const footballSide = ["atg", "betbuilders"].includes(params.get("market") ?? "") &&
+    ["home", "away"].includes(params.get("suggest") ?? "");
+  if (params.get("market") !== "props" && !footballSide) return reply({ outcome: "skipped" });
   try {
     const map = siteIdentities();
     if (!map) return reply({ outcome: "unavailable" });
+    if (params.has("suggest")) return reply({ suggestions: pickSuggestions(map, params) });
     const match = classifyTipIdentity(map, {
       market: "props", category: params.get("category"), match_date: params.get("match_date"),
       event: correctFootballClubNames(params.get("event") ?? ""), player: params.get("player"),
