@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import math
 import csv
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from football_team_names import football_form_team_key as key
@@ -49,23 +49,124 @@ def verified_base_index(root: Path, now: datetime):
             observed_at=now.isoformat(),evidence_path=str(path.relative_to(root)))
     return result
 
+def verified_supplement_index(root: Path, now: datetime):
+    form = root / "data/football-form"
+    supplement = form / "count-input-supplement.json"
+    receipt = form / "count-input-completed-check.json"
+    if not supplement.is_file() or not receipt.is_file():
+        return {}
+    try:
+        blocks = json.loads(receipt.read_text(encoding="utf-8-sig"))["leagues"]
+        records = json.loads(supplement.read_text(encoding="utf-8-sig"))
+    except (ValueError, KeyError):
+        return {}
+    events = {(league, str(f["event_id"])): f
+              for league, block in blocks.items() if block.get("status") == "VERIFIED"
+              for f in block.get("completed", [])}
+    results = {}
+    ambiguous = set()
+    for record in records.values():
+        rows = record.get("rows") or []
+        if len(rows) != 2 or any(row.get("match_source") != "espn_verified_fulltime" for row in rows):
+            continue
+        sides = {row.get("venue"): row for row in rows}
+        if set(sides) != {"home", "away"}:
+            continue
+        home, away = sides["home"], sides["away"]
+        fixture = events.get((home.get("league"), str(record.get("espn_event_id"))))
+        if not fixture:
+            continue
+        ident = identity(fixture)
+        kickoff, observed = stamp(fixture.get("kickoff")), stamp(record.get("observed_at"))
+        if (not kickoff or not observed or not kickoff + timedelta(hours=3) <= observed <= now
+                or ident[0] != kickoff.date().isoformat() or any(identity(row) != ident for row in rows)):
+            continue
+        if (key(home.get("team")) != ident[2] or key(home.get("opponent")) != ident[3]
+                or key(away.get("team")) != ident[3] or key(away.get("opponent")) != ident[2]):
+            continue
+        if any(count(row.get("goals_for")) != fixture[side + "_goals"]
+               or count(row.get("goals_against")) != fixture[opposite + "_goals"]
+               for side, opposite, row in (("home", "away", home), ("away", "home", away))):
+            continue
+        evidence = {}
+        for metric in ("shots", "corners"):
+            h, a = count(home.get(metric + "_for")), count(away.get(metric + "_for"))
+            if h is not None and a is not None and h == count(away.get(metric + "_against")) and a == count(home.get(metric + "_against")):
+                evidence.update({f"home_{metric}": h, f"away_{metric}": a})
+                if metric == "corners":
+                    evidence["total_corners"] = h + a
+        if not evidence:
+            continue
+        if ident in results:
+            ambiguous.add(ident)
+        results[ident] = dict(evidence, source="espn_verified_fulltime",
+                              home_team=fixture["home_team"], away_team=fixture["away_team"],
+                              observed_at=observed.isoformat(), fixture_kickoff=kickoff.isoformat(),
+                              evidence_path=str(supplement.relative_to(root)))
+    return {ident: item for ident, item in results.items() if ident not in ambiguous}
+
+
 def count_result_index(root: Path, now: datetime):
     results=verified_base_index(root,now)
-    for ident,row in snapshot_index(root,now).items():
-        old=results.get(ident,{})
-        conflicts=[k for k in ('home_shots','away_shots','total_corners')
-                   if count(old.get(k)) is not None and count(row.get(k)) is not None and count(old[k])!=count(row[k])]
-        results[ident]=dict(old,**row)
-        if conflicts:results[ident]['conflicting_counts']=conflicts
+    for records in (verified_supplement_index(root, now), snapshot_index(root, now)):
+        for ident, row in records.items():
+            old = results.get(ident, {})
+            conflicts = set(old.get("conflicting_counts", ()))
+            conflicts.update(k for k in ("home_shots", "away_shots", "total_corners")
+                             if count(old.get(k)) is not None and count(row.get(k)) is not None and count(old[k]) != count(row[k]))
+            results[ident] = {**old, **{k: v for k, v in row.items() if v is not None}}
+            if conflicts:
+                results[ident]["conflicting_counts"] = sorted(conflicts)
     return results
 
 def exact_result(row, results, now):
     kickoff=stamp(row.get('kickoff_utc'))
     result=results.get(identity(row))
     if not kickoff or now<kickoff+timedelta(hours=3) or not result or result.get('conflicting_counts'):return None
+    if result.get("fixture_kickoff") and stamp(result["fixture_kickoff"]) != kickoff:
+        return None
     observed=stamp(result.get('observed_at'))
     if observed is None or observed<kickoff+timedelta(hours=3) or observed>now:return None
     return result
+
+def has_required_counts(result, required):
+    for metric in required:
+        if metric == "corners" and count(result.get("total_corners")) is not None:
+            continue
+        if any(count(result.get(f"{side}_{metric}")) is None for side in ("home", "away")):
+            return False
+    return True
+
+
+def waiting_count_results(rows, results, now, metric, *, review_ids=()):
+    """Count unresolved selections once their normal settlement window has opened."""
+    waiting = Counter()
+    for row in rows:
+        if str(row.get("result") or "").strip().lower() not in ("", "pending"):
+            continue
+        kickoff = stamp(row.get("kickoff_utc"))
+        if not kickoff or now < kickoff + timedelta(hours=3):
+            continue
+        if row.get("pick_id") in review_ids:
+            waiting["bookmaker treatment under review"] += 1
+            continue
+        ident = identity(row)
+        evidence = results.get(ident)
+        if evidence is None:
+            dates = {(kickoff.date() + timedelta(days=d)).isoformat() for d in (-1, 1)}
+            reason = ("result on a different date" if any((d, *ident[1:]) in results for d in dates)
+                      else "no exact result")
+        elif evidence.get("conflicting_counts"):
+            reason = "conflicting counts"
+        elif not exact_result(row, results, now):
+            reason = "no verified post-match result"
+        elif not has_required_counts(evidence, [metric]):
+            reason = f"missing {metric} counts"
+        else:
+            reason = "selection needs review"
+        waiting[reason] += 1
+    return dict(sorted(waiting.items()))
+
 
 def snapshot_index(root: Path, now: datetime):
     """Keep dated evidence, including corrections, without arbitrary +/-day joins."""

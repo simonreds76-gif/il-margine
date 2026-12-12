@@ -17,6 +17,7 @@ from typing import Dict, Iterable, List, Optional
 
 import requests
 
+from football_count_results import stamp
 from settlement_utils import build_fixture_key, normalize_team_name
 
 BASE_URL = "https://v3.football.api-sports.io"
@@ -176,7 +177,9 @@ def fetch_api_football_results(
         if fixture_date:
             unresolved_by_date[fixture_date].append(fixture)
 
-    for fixture_date in sorted(unresolved_by_date):
+    days = sorted(unresolved_by_date, key=lambda day: (
+        all(f.get("research_only") for f in unresolved_by_date[day]), day))
+    for fixture_date in days:
         if requests_used >= max_requests:
             break
         try:
@@ -186,6 +189,7 @@ def fetch_api_football_results(
 
         season = _season_for_day(day)
         try:
+            requests_used += 1
             payload = _request(
                 "fixtures",
                 {
@@ -201,32 +205,38 @@ def fetch_api_football_results(
                 "requests_used": requests_used,
                 "api_football_latest": matched_latest,
             }
-        requests_used += 1
 
         response_rows = payload.get("response") or []
-        fixtures_by_match = {}
+        fixtures_by_match = defaultdict(list)
         for row in response_rows:
             teams = row.get("teams") or {}
             home_name = normalize_team_name(str((teams.get("home") or {}).get("name") or ""))
             away_name = normalize_team_name(str((teams.get("away") or {}).get("name") or ""))
             if not home_name or not away_name:
                 continue
-            fixtures_by_match[(home_name, away_name)] = row
+            fixtures_by_match[(home_name, away_name)].append(row)
 
         for target in unresolved_by_date[fixture_date]:
             if requests_used >= max_requests:
                 break
             home_norm = normalize_team_name(str(target.get("home_team") or ""))
             away_norm = normalize_team_name(str(target.get("away_team") or ""))
-            fixture_row = fixtures_by_match.get((home_norm, away_norm))
-            if not fixture_row:
+            matches = fixtures_by_match.get((home_norm, away_norm), [])
+            kickoff = stamp(target.get("kickoff_utc"))
+            if kickoff:
+                matches = [row for row in matches if stamp(row["fixture"].get("date")) == kickoff
+                           and row["fixture"].get("status", {}).get("short") == "FT"
+                           and _safe_int((row.get("league") or {}).get("id")) == config["league_id"]]
+            if len(matches) != 1:
                 continue
+            fixture_row = matches[0]
 
             fixture_id = _safe_int((fixture_row.get("fixture") or {}).get("id"))
             if not fixture_id:
                 continue
 
             try:
+                requests_used += 1
                 stats_payload = _request("fixtures/statistics", {"fixture": fixture_id})
             except Exception as exc:
                 return results, {
@@ -234,11 +244,15 @@ def fetch_api_football_results(
                     "requests_used": requests_used,
                     "api_football_latest": matched_latest,
                 }
-            requests_used += 1
 
             stats_response = stats_payload.get("response") or []
             if len(stats_response) < 2:
                 continue
+            if kickoff:
+                expected_ids = {_safe_int(fixture_row["teams"][side].get("id")) for side in ("home", "away")}
+                stat_ids = [_safe_int(row.get("team", {}).get("id")) for row in stats_response]
+                if None in expected_ids or len(expected_ids) != 2 or sorted(stat_ids, key=str) != sorted(expected_ids, key=str):
+                    continue
 
             parsed = parse_fixture_statistics(
                 fixture_row,
