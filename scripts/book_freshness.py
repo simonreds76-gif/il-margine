@@ -137,15 +137,26 @@ def window(get,start):
 
 def main():
     get=fb.client()
-    games=window(get,utc())
-    emit("Diagnostic counts", games=len(games))
+    start=utc()
+    end=start+timedelta(hours=48)
+    for params in ({"status":"upcoming"},{"league_id":1},{},{"status":"scheduled"}):
+        try:
+            rows=read(get,"/api/v2/events/",dict(date_from=str(start.date()),date_to=str(end.date()),limit=200,**params))
+        except Incomplete:
+            emit("Diagnostic counts",errors=1)
+            continue
+        upcoming=[r for r in rows if start < datetime.fromisoformat(r["event_date"]) <= end]
+        emit("Diagnostic counts",total=len(rows),window=len(upcoming),leagues=len({r.get("league_id") for r in upcoming}),
+             **{v:sum(r["status"]==v for r in upcoming) for v in ("upcoming","scheduled","not_started","postponed","cancelled","pending","finished","live")})
+        if not params:
+            games=[r["id"] for r in upcoming]
     counts=[]
     for game in games[::max(1,len(games)//20)]:
         time.sleep(0.28)
         status,body=get(ODDS,dict(event_id=game,is_live="false",limit=200))
         if status==200:
             counts.append(body["count"])
-    emit("Diagnostic counts",sample=len(counts),rows=sum(counts),maximum=max(counts),pages=sum(max(1,(n+199)//200) for n in counts))
+    emit("Diagnostic counts",sample=len(counts),rows=sum(counts),maximum=max(counts,default=0),pages=sum(max(1,(n+199)//200) for n in counts))
 
 
 def paired_probe():
