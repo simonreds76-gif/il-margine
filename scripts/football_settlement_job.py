@@ -13,7 +13,7 @@ from pathlib import Path
 
 import requests
 
-from football_settlement_evidence import (CacheOnlyFeed, Evidence, SettlementFeed,
+from football_settlement_evidence import (CacheOnlyFeed, Evidence, SettlementFeed, archived_keeper,
                                          club, same_club, keeper, lineup_scorer, require, reviewed_scorer, scorer)
 from soccer_data_feed import LEAGUES, Pending, dt, opaque
 from hosted_match_consumers import verify_selected
@@ -147,52 +147,24 @@ def apply_scorer(row,result,old,now):
                      ("super_sub_settlement_policy",old["SUPER_SUB_POLICY"] if row["best_bookmaker"].casefold()=="bet365" else "named_player_only")):
         if name in row:row[name]=val
 
-def approved_keeper(row, league, start, now, results, lookup):
-    side = row.get("venue")
-    require(side in {"home", "away"} and same_club(row["team"], row[side + "_team"]),
-            "selected keeper team needs identification")
-    pick = dict(row, league=league, match_date=start.date().isoformat(), kickoff_utc=start.isoformat())
-    result = lookup(pick, results, now) or {}
-    allowed = {"private-feed", "pitchapi"}
-    if row.get("contract_scope") == "team_goalkeeper_" + side:
-        require(club(row["bookmaker"]) in {"grosvenor","paddypower"}, "verify team keeper contract")
-        value = result.get(side + "_saves")
-        source = result.get("count_sources", {}).get("saves")
-        require(source in allowed and type(value) is int and value >= 0,
-                result.get("pending_counts", {}).get("saves", "approved team saves missing"))
-        return value, source
-    require(row.get("contract_scope") == "named_player" and club(row["bookmaker"]) == "bet365",
-            "verify named keeper terms")
-    keeper = result.get("keepers", {}).get(side) or {}
-    source = keeper.get("source")
-    require(source in allowed, result.get("keeper_pending", {}).get(side, "approved keeper evidence missing"))
-    require(bool(keeper.get("name")), "approved starting goalkeeper missing")
-    if club(row["goalkeeper"]) != club(keeper["name"]):
-        raise Pending("approved starting goalkeeper does not match the locked name")
-    value = keeper.get("saves")
-    require(type(value) is int and value >= 0, "approved keeper saves missing")
-    return value, source
-
-
 def inspect(mode,feed,old,previous,now):
     evidence=Evidence(feed)
-    keeper_results, keeper_lookup = {}, lambda *_: None
-    if mode == "keeper":
-        sys.path.insert(0, str(SCRIPTS))
-        try:
-            from football_count_results import count_result_index, exact_result
-        except ImportError:
-            pass
-        else:
-            keeper_results, keeper_lookup = count_result_index(ROOT, now), exact_result
     files={}
     changed=set()
     cases={}
     todo=[]
     deferred=0
+    reviewed=0
     for league,path in ledgers(mode):
         fields,rows=csv_rows(path)
         files[path]=(fields,rows)
+        if mode=="keeper":
+            check=[r for r in rows if pending(mode,r) and r["contract_scope"]=="named_player" and not old["recorded_quote_issue"](r)]
+            reviewed=old["apply_reviewed_voids"](check,ROOT,goalkeeper=True,now=now)
+            for r in check:
+                if r["status"]=="void":
+                    r["settlement_source"]="reviewed_nonplayed_fixture"
+            if reviewed:changed.add(path)
         for row in rows:
             if not pending(mode,row):continue
             lg=league or row["league"]
@@ -214,7 +186,7 @@ def inspect(mode,feed,old,previous,now):
         return (0 if recent else 1,prior.get("last_attempt") or "",-(start.timestamp() if start else 0))
     reads={}
     alternates={}
-    count=0
+    count=reviewed
     stamp=now.isoformat(timespec="seconds")
     for cid,prior,path,row,league,start in sorted(todo,key=order):
         first=prior.get("first_seen") or stamp
@@ -223,14 +195,18 @@ def inspect(mode,feed,old,previous,now):
             require(start is not None,"kickoff timezone or fixture date missing")
             if mode=="keeper":
                 require(not old["recorded_quote_issue"](row),"original odds or saves line quarantined")
-                actual, source = approved_keeper(row, league, start, now, keeper_results, keeper_lookup)
-                candidate = dict(row)
-                apply_keeper(candidate, actual, old, stamp)
-                candidate["settlement_source"] = source + " | verified completed fixture"
-                changed.add(path)
-                row.update(candidate)
-                count += 1
-                continue
+                try:
+                    actual=archived_keeper(row,old.get("comparisons",[]),start)
+                except Pending:
+                    pass
+                else:
+                    candidate=dict(row)
+                    verify_selected(feed,league,None,mode,row,actual,kickoff=start)
+                    apply_keeper(candidate,actual,old,stamp)
+                    changed.add(path)
+                    row.update(candidate)
+                    count+=1
+                    continue
             elif old.get("reviewed"):
                 try:
                     result=reviewed_scorer(row,league,start,old["reviewed"],scorer_names(row,old))
@@ -316,6 +292,13 @@ def main():
     old=runpy.run_path(str(SCRIPTS/runtime))
     if mode=="keeper":
         old["odds"]=csv_rows(old["DEFAULT_ODDS"])[1]
+        from skyline_store import fetch
+        try:
+            archive=((fetch(ROOT) or {}).get("payload",{}).get("keeper_source_comparison",{})
+                     .get("archive",{}).get("fixtures",{}))
+            old["comparisons"]=[versions[-1] for versions in archive.values() if versions]
+        except (requests.RequestException,ValueError,KeyError):
+            old["comparisons"]=[]
     else:
         old["aliases"]=old["_load_aliases"](old["DEFAULT_ALIAS_PATH"])
     feed=CacheOnlyFeed() if args.preview else SettlementFeed()
