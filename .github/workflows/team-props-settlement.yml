@@ -31,6 +31,14 @@ jobs:
       - name: Install Python deps
         run: pip install requests
 
+      - name: Prepare approved count settlement evidence
+        if: ${{ hashFiles('.github/actions/prepare-approved-count-results/action.yml') != '' }}
+        uses: ./.github/actions/prepare-approved-count-results
+        with:
+          connection-url: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          connection-key: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          pitchapi-key: ${{ secrets.PITCHAPI_API_KEY }}
+
       - name: Generate team-props run id
         run: echo "TEAM_PROPS_RUN_ID=$(python -c 'import uuid; print(uuid.uuid4())')" >> "$GITHUB_ENV"
 

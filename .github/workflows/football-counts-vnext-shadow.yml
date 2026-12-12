@@ -100,6 +100,7 @@ jobs:
             /scripts/football_public_export.py
             /scripts/player_name_matching.py
             /scripts/football_settlement_job.py
+            /scripts/keeper_settlement_shadow.py
             /scripts/football_settlement_evidence.py
             /scripts/soccer_data_feed.py
             /scripts/hosted_match_store.py
@@ -123,6 +124,20 @@ jobs:
           PARTIAL: ${{ github.event.inputs.rebuild_only == 'true' || github.event.inputs.gk_only == 'true' || github.event.inputs.settlement_only == 'true' }}
         run: python .football-feed/scripts/daily_run_gate.py --marker data/football-form/daily-run.json
 
+      - name: Prepare approved count settlement evidence
+        if: ${{ steps.daily.outputs.daily == 'true' && hashFiles('.github/actions/prepare-approved-count-results/action.yml') != '' }}
+        continue-on-error: true
+        uses: ./.github/actions/prepare-approved-count-results
+        with:
+          connection-url: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          connection-key: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          pitchapi-key: ${{ secrets.PITCHAPI_API_KEY }}
+
+      - name: Snapshot open keeper picks for the shadow
+        if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        run: cp data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv "$RUNNER_TEMP/keeper-before.csv"
+
       - name: Settle verified keeper tickets and flag overdue cases
         if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
@@ -141,6 +156,29 @@ jobs:
             bash scripts/ci-safe-push.sh golden-with-speed-insights
           fi
           python .football-feed/scripts/football_settlement_job.py keeper --publish-review
+
+      - name: Compare GK Saves v1 shadow grades
+        id: keeper_shadow
+        if: steps.season.outputs.active == 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
+        continue-on-error: true
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          python .football-feed/scripts/keeper_settlement_shadow.py compare \
+            --before "$RUNNER_TEMP/keeper-before.csv" \
+            --after data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv \
+            --out "$RUNNER_TEMP/keeper-settlement-shadow.json"
+
+      - name: Save keeper shadow comparisons
+        if: steps.keeper_shadow.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: gk-v1-settlement-shadow-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/keeper-settlement-shadow.json
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Load verified published team xG for upcoming forecasts
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true'
