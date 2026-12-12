@@ -14,17 +14,17 @@ on:
         type: string
         default: 'Paddy Power'
       max_requests:
-        description: Most requests this run may spend
+        description: Maximum requests this run, within the shared UTC hourly history budget
         type: string
-        default: '60'
+        default: '6'
       reserve:
-        description: Stop when the shared hourly allowance falls to this many
+        description: Minimum hourly balance for live jobs (at least 45)
         type: string
         default: '45'
       daily_budget:
-        description: Most requests all of today's runs together may spend
+        description: Daily ceiling before the 80% cutoff (135 until January 2027, then 54)
         type: string
-        default: '250'
+        default: '135'
       leagues:
         description: Leagues to read (space separated)
         type: string
@@ -65,10 +65,10 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
           BOOKS: ${{ inputs.books || 'Paddy Power,Ladbrokes' }}
-          MAX_REQUESTS: ${{ inputs.max_requests || '50' }}
+          MAX_REQUESTS: ${{ inputs.max_requests || '6' }}
           RESERVE: ${{ inputs.reserve || '45' }}
           LEAGUES: ${{ inputs.leagues || 'bundesliga ligue-1 epl serie-a la-liga' }}
-          DAILY_BUDGET: ${{ inputs.daily_budget || '250' }}
+          DAILY_BUDGET: ${{ inputs.daily_budget || '135' }}
         run: |
           read -r -a leagues <<< "$LEAGUES"
           python scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
