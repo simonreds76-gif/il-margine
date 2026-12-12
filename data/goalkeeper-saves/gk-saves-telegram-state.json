@@ -5543,7 +5543,12 @@
         "display_prices": []
       },
       "message_id": 1236,
-      "sent_at": "2026-12-11T17:56:00.510712+00:00"
+      "sent_at": "2026-12-11T17:56:00.510712+00:00",
+      "bet365_followup": {
+        "status": "claimed",
+        "run_token": "48994114970:1",
+        "claimed_at": "2026-12-12T15:54:42.674193+00:00"
+      }
     },
     "grosvenor|71945470|łukasz skorupski|3.5|over": {
       "status": "sent",
@@ -5661,17 +5666,22 @@
         "price_checked_at": "2026-12-12T11:55:00.043960+00:00"
       },
       "message_id": 1266,
-      "sent_at": "2026-12-12T11:55:00.441371+00:00"
+      "sent_at": "2026-12-12T11:55:00.441371+00:00",
+      "bet365_followup": {
+        "status": "claimed",
+        "run_token": "48994114970:1",
+        "claimed_at": "2026-12-12T15:54:42.674193+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2026-12-12T13:54:53.168037+00:00",
+      "checked_at": "2026-12-12T15:54:42.674193+00:00",
       "added": 0,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2026-12-12T13:54:53.168037+00:00",
+      "checked_at": "2026-12-12T15:54:42.674193+00:00",
       "added": 0,
       "suppressed": {}
     }
