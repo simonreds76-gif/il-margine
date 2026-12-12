@@ -26,6 +26,50 @@ const recordLinks: Record<string,string> = {
  strict:'model=tennis&view=tennis-strict-archive', volume_200:'model=tennis&view=tennis-volume200-archive',challenger:'model=tennis&view=tennis-challenger-ml-v2-archive',spread_v1:'model=handicaps&view=tennis-spreadv1-archive',
  props:'model=props',gk:'model=saves',gk_fable:'model=saves-fable',team_shots_fable:'model=shots',corners_fable:'model=corners',astra:'model=astra',tennis_astrissimo:'model=astrissimo',tennis_hardcourt_scout:'model=scout',tennis_indoor_paper:'model=indoor',tennis_indoor_expansion:'model=indoor-expansion','aces-v4':'model=aces4'
 };
+function GoalkeeperBookComparison({ models }: { models: Awaited<ReturnType<typeof readAdminModels>>["goalkeeperRoi"] }) {
+  return (
+    <section className="mt-4 rounded-2xl border border-slate-700/70 bg-slate-900/60 p-5">
+      <h3 className="text-lg font-semibold text-white">Goalkeeper saves ROI by book</h3>
+      <p className="mt-2 text-sm text-slate-400">
+        Reprices settled signals at the last saved price per book before each signal. Best available uses the highest
+        of those prices, including unconfirmed quotes. For Bet365, unconfirmed means the capture lacks separate
+        bookmaker verification. ROI uses each model&apos;s recorded stakes.
+      </p>
+      <div className="mt-4 grid gap-5 lg:grid-cols-2">
+        {models.map(model => (
+          <div key={model.label} className="min-w-0 overflow-x-auto">
+            <table className="w-full whitespace-nowrap text-right text-sm tabular-nums">
+              <caption className="pb-2 text-left font-medium text-slate-200">{model.label}</caption>
+              <thead className="text-xs text-slate-400">
+                <tr>
+                  <th scope="col" className="py-2 pr-3 text-left">Book</th>
+                  <th scope="col" className="px-2">ROI</th>
+                  <th scope="col" className="px-2">Priced / settled</th>
+                  <th scope="col" className="px-2">Verified</th>
+                  <th scope="col" className="px-2">Unconfirmed</th>
+                  <th scope="col" className="pl-2">Backfilled</th>
+                </tr>
+              </thead>
+              <tbody>
+                {model.lines.map(line => (
+                  <tr key={line.book} className="border-t border-slate-700/70">
+                    <th scope="row" className="py-2 pr-3 text-left font-medium">{line.book}</th>
+                    <td className={`px-2 ${tone(line.roi)}`}>{line.roi === null ? "—" : signed(line.roi * 100, "%")}</td>
+                    <td className="px-2">{line.settled} / {model.eligible}</td>
+                    <td className="px-2">{line.verified}</td>
+                    <td className="px-2">{line.unconfirmed}</td>
+                    <td className="pl-2">{line.backfilled}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function ModelCard({r, now, history}: {r: ModelRow; now: number; history?: ProfitHistory}) {
   const age = snapshotAge(r.date, now);
   return <article id={`model-${r.id}`} className="scroll-mt-24 min-w-0 rounded-2xl border border-slate-700/70 bg-slate-900/60 p-5">
@@ -48,6 +92,7 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
   const families = monitorFamilies(data.rows);
   const card = (r: ModelRow) => <ModelCard key={r.id} r={r} now={data.checkedAt} history={data.histories[r.id]} />;
   const panels: Record<string, React.ReactNode> = {
+    keepers: <GoalkeeperBookComparison models={data.goalkeeperRoi} />,
     shape: <MatchShapePanel value={data.matchShape} />,
     breaks: data.breakpointC ? <BreakPointPaperPanel value={data.breakpointC} /> : <p>Awaiting a break-point report.</p>,
     sisal: data.sisal5050 ? <Sisal5050Panel value={data.sisal5050} page={Number(params.sisalPage) || 1} /> : <p>Awaiting a Sisal report.</p>,

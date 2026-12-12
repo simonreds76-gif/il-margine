@@ -30,6 +30,7 @@ from shots_fable_identity_shadow import RunMatcher
 import shots_fable as SHOTS
 from football_fixture_identity import archive_index
 from goalkeeper_quote_integrity import current_quote_issue
+from goalkeeper_signal_quotes import track_quotes
 from goalkeeper_saves_live import normalize_person, person_match_score
 
 
@@ -431,6 +432,7 @@ def main():
         return
     extras = [*V.FIELDS, *EXTRA_FIELDS]
     SETTLE.write_csv(LEDGER, ledger, extras=extras)
+    track_quotes(SAVES, "fable", ledger, new, PRICE_HISTORY)
     SETTLE.write_csv(CANDIDATES, candidates, extras=extras)
     STATUS.write_text(json.dumps(payload, indent=2, default=str) + "\n", encoding="utf8")
     if new:

@@ -1,4 +1,4 @@
-"""Comparison-only Paddy Power full-match saves from the existing football poll."""
+"""Comparison-only full-match saves from the existing football poll."""
 import re
 from datetime import timedelta
 
@@ -12,7 +12,7 @@ def unavailable(item):
         str(item.get('status', '')).casefold() in {'live', 'inplay', 'in-play', 'suspended', 'closed', 'settled', 'finished'})
 
 
-def capture_paddy_prices(events, now):
+def capture_comparison_prices(events, now, bookmaker):
     """Keep only explicit team or named contracts, with both observation times."""
     rows = []
     for event in events:
@@ -20,7 +20,7 @@ def capture_paddy_prices(events, now):
         home, away = event.get('home'), event.get('away')
         if unavailable(event) or not kickoff or kickoff <= now or not all((event.get('id'), home, away)):
             continue
-        for market in (event.get('bookmakers') or {}).get('Paddy Power', []) or []:
+        for market in (event.get('bookmakers') or {}).get(bookmaker, []) or []:
             if not isinstance(market, dict) or unavailable(market):
                 continue
             name = normalize_market_name(market.get('name'))
@@ -61,6 +61,10 @@ def capture_paddy_prices(events, now):
                                      line=line, side=direction, odds=odds, captured_at=updated.isoformat(),
                                      checked_at=now.isoformat()))
     return rows
+
+
+def capture_paddy_prices(events, now):
+    return capture_comparison_prices(events, now, "Paddy Power")
 
 
 def matching_paddy_prices(row, snapshot, bet365_names, venue, now):

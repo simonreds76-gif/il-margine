@@ -19,7 +19,8 @@ from typing import Any
 import requests
 
 from aerial_market_capture import retain_headed_markets
-from paddy_keeper_prices import capture_paddy_prices
+from paddy_keeper_prices import capture_comparison_prices
+from goalkeeper_signal_quotes import COMPARISON_HISTORY, comparison_quote
 
 from football_count_markets import (
     append_market_inventory,
@@ -361,10 +362,10 @@ def save_market_coverage(payload: list[dict[str, Any]], bookmakers: str, bet365_
     return coverage
 
 
-def append_rows(path: Path, rows: list[dict[str, Any]]) -> int:
+def append_rows(path: Path, rows: list[dict[str, Any]], *, extra_fields=()) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     existing: set[tuple[str, ...]] = set()
-    fields=list(FIELDS)
+    fields=[*FIELDS, *extra_fields]
     if path.exists() and path.stat().st_size:
         with path.open(newline="", encoding="utf-8-sig") as handle:
             reader=csv.DictReader(handle)
@@ -372,7 +373,7 @@ def append_rows(path: Path, rows: list[dict[str, Any]]) -> int:
             old_rows=list(reader)
             for row in old_rows:
                 existing.add(tuple(str(row.get(key) or "") for key in ("captured_at", "event_id", "bookmaker", "player", "line", "side")))
-        fields=old_fields+[f for f in FIELDS if f not in old_fields]
+        fields=old_fields+[f for f in fields if f not in old_fields]
         if fields != old_fields:
             # Append the new evidence column atomically. Keep every existing
             # value and unknown column; never shift an old CSV row's fields.
@@ -420,7 +421,7 @@ def failing_since(source: dict[str, Any], previous: dict[str, Any], now_text: st
 def save_unconfirmed(held: list[dict[str, Any]], now: datetime, latest: Path = UNCONFIRMED_LATEST,
                      history: Path = UNCONFIRMED_HISTORY) -> int:
     """Latest unconfirmed Bet365 keeper price per keeper and line for matches not yet started,
-    plus an append-only copy for the spot-check comparison. Never read by the trackers."""
+    plus an append-only copy for spot checks and pre-signal price comparisons."""
     try:
         saved = json.loads(latest.read_text(encoding="utf-8")).get("rows", [])
     except (OSError, ValueError, AttributeError):
@@ -597,6 +598,14 @@ def main() -> None:
                          payload, event_index, captured_at)
     inventory_added = append_market_inventory(args.market_inventory, inventory_rows)
     added = append_rows(args.history, rows)
+    checked_at = datetime.now(UTC)
+    paddy = capture_comparison_prices(payload, checked_at, "Paddy Power")
+    ladbrokes = capture_comparison_prices(payload, checked_at, "Ladbrokes")
+    comparison_rows = [comparison_quote(row, book)
+                       for book, offers in (("Paddy Power", paddy), ("Ladbrokes", ladbrokes))
+                       for row in offers]
+    if comparison_rows:
+        append_rows(args.history.parent / COMPARISON_HISTORY, comparison_rows, extra_fields=("checked_at",))
     market_names = sorted(
         {
             str(row.get("market_name") or "")
@@ -634,7 +643,7 @@ def main() -> None:
         "market_inventory_rows_added": inventory_added,
         "market_names_observed": market_names,
         "bookmaker_coverage": save_market_coverage(payload, args.bookmaker, moviodds_health),
-        "paddy_keeper_comparison": capture_paddy_prices(payload, datetime.now(UTC)),
+        "paddy_keeper_comparison": paddy,
         "capture_mode": capture_mode,
         "publication_recovery": publication_recovery,
         "last_publication_at": captured_at if capture_mode == "publication" else previous.get("last_publication_at"),
