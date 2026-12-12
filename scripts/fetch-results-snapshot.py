@@ -20,6 +20,7 @@ if str(_RS_REPO_ROOT) not in sys.path:
 from scripts._lib.run_status import run_status
 
 from api_football_match_stats import fetch_api_football_results
+from football_count_reconciliation import bookmaker_review_pick_ids
 from football_count_results import snapshot_index, identity, stamp, count, has_required_counts, verified_supplement_index
 from settlement_utils import (
     LEAGUE_CODES,
@@ -217,10 +218,12 @@ def _split_match(row: dict) -> tuple[str, str]:
     return "", ""
 
 
-def collect_target_fixtures(rows: List[dict], *, now=None) -> Dict[str, List[dict]]:
+def collect_target_fixtures(rows: List[dict], *, now=None, review_ids=()) -> Dict[str, List[dict]]:
     fixtures_by_league: Dict[str, List[dict]] = {}
     fixtures = {}
     for row in rows:
+        if row.get("pick_id") in review_ids:
+            continue
         league = str(row.get("league", "") or "").strip()
         if not league:
             continue
@@ -327,7 +330,7 @@ def main() -> int:
     pending_paths = args.pending_paths or [str(path.relative_to(ROOT)) for path in DEFAULT_PENDING_PATHS]
     now = datetime.now(UTC)
     pending_rows = load_pending_rows(pending_paths)
-    target_fixtures_by_league = collect_target_fixtures(pending_rows, now=now)
+    target_fixtures_by_league = collect_target_fixtures(pending_rows, now=now, review_ids=bookmaker_review_pick_ids(ROOT))
     target_dates_by_league = {league: {fixture["date"] for fixture in targets}
                               for league, targets in target_fixtures_by_league.items()}
 

@@ -138,7 +138,7 @@ def has_required_counts(result, required):
     return True
 
 
-def waiting_count_results(rows, results, now, metric):
+def waiting_count_results(rows, results, now, metric, *, review_ids=()):
     """Count unresolved selections once their normal settlement window has opened."""
     waiting = Counter()
     for row in rows:
@@ -146,6 +146,9 @@ def waiting_count_results(rows, results, now, metric):
             continue
         kickoff = stamp(row.get("kickoff_utc"))
         if not kickoff or now < kickoff + timedelta(hours=3):
+            continue
+        if row.get("pick_id") in review_ids:
+            waiting["bookmaker treatment under review"] += 1
             continue
         ident = identity(row)
         evidence = results.get(ident)

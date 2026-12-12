@@ -2,9 +2,18 @@
 import json
 from pathlib import Path
 
+def reconciliation_cases(root):
+    path = Path(root) / "config/football-count-reconciliations.json"
+    return json.loads(path.read_text(encoding="utf-8")).get("cases", []) if path.exists() else []
+
+
+def bookmaker_review_pick_ids(root):
+    return {case["retained_pick_id"] for case in reconciliation_cases(root)
+            if case.get("first_selection_settlement") == "REVIEW_REQUIRED"}
+
+
 def reconcile(rows,root):
-    path=Path(root)/'config/football-count-reconciliations.json'
-    cases=json.loads(path.read_text(encoding='utf8')).get('cases',[]) if path.exists() else []
+    cases = reconciliation_cases(root)
     by_id={r.get('pick_id'):r for r in rows}; excluded=[]; applied=[]
     for case in cases:
         duplicate=by_id.get(case['duplicate_pick_id']); original=by_id.get(case['retained_pick_id'])

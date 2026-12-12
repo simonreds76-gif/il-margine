@@ -178,5 +178,23 @@ class DueResultsTests(unittest.TestCase):
             path.write_text(json.dumps({"record":record}))
             self.assertEqual(verified_supplement_index(root, DAILY), {})
 
+
+    def test_documented_bookmaker_hold_is_reported_without_retrying_a_result_fetch(self):
+        from football_count_reconciliation import bookmaker_review_pick_ids
+        from football_count_results import waiting_count_results
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root/"config").mkdir()
+            (root/"config/football-count-reconciliations.json").write_text(json.dumps({"cases": [
+                {"retained_pick_id":"original", "first_selection_settlement":"REVIEW_REQUIRED"},
+                {"retained_pick_id":"resolved", "first_selection_settlement":"RESOLVED"},
+            ]}))
+            held = bookmaker_review_pick_ids(root)
+            old_pick = self.row(pick_id="original")
+            self.assertEqual(held, {"original"})
+            self.assertEqual(F.collect_target_fixtures([old_pick], now=DAILY, review_ids=held), {})
+            self.assertEqual(waiting_count_results([old_pick], {}, DAILY, "corners", review_ids=held),
+                             {"bookmaker treatment under review": 1})
+
 if __name__ == "__main__":
     unittest.main()

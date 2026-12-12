@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping
 
 from settlement_audit import build_settlement_audit, load_settlement_overrides, write_audit
+from football_count_reconciliation import bookmaker_review_pick_ids
 from football_count_results import count_result_index, exact_result, waiting_count_results
 from football_team_names import football_form_team_key
 from settlement_club_matches import load_settlement_clubs, resolve_pending_fixture, team_side
@@ -214,7 +215,7 @@ def settle_team_shots(rows: list[dict[str, Any]], results: Mapping[str, dict], *
     return settled
 
 
-def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None, club_matches=None) -> int:
+def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, exact_results=None, club_matches=None, review_ids=()) -> int:
     settled = 0
     now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     for row in rows:
@@ -224,6 +225,8 @@ def settle_corners(rows: list[dict[str, Any]], results: Mapping[str, dict], *, e
         row["result"] = "pending"
         fixture = exact_result(row,exact_results,datetime.now(timezone.utc)) if exact_results is not None else result_for_fixture(results, row, club_matches=club_matches)
         if not fixture:
+            continue
+        if row.get("pick_id") in review_ids:
             continue
         total = fixture.get("total_corners")
         if total is None and fixture.get("home_corners") is not None and fixture.get("away_corners") is not None:
@@ -292,7 +295,9 @@ def main() -> None:
     corner_exact = exact if args.corners_model in {"corners_v3", "corners-v3-shadow"} else None
     club_matches = load_settlement_clubs(_payload) if team_exact is None or corner_exact is None else None
     team_settled = settle_team_shots(team_rows, team_results, exact_results=team_exact, club_matches=club_matches)
-    corner_settled = settle_corners(corner_rows, corner_results, exact_results=corner_exact, club_matches=club_matches)
+    review_ids = bookmaker_review_pick_ids(ROOT)
+    corner_settled = settle_corners(corner_rows, corner_results, exact_results=corner_exact,
+                                    club_matches=club_matches, review_ids=review_ids)
     if club_matches:
         club_matches.report()
 
@@ -333,7 +338,7 @@ def main() -> None:
     ):
         if exact_evidence is None:
             continue
-        waiting = waiting_count_results(rows, exact_evidence, now_utc, metric)
+        waiting = waiting_count_results(rows, exact_evidence, now_utc, metric, review_ids=review_ids)
         audit["waiting_for_result"] = waiting
         if waiting:
             detail = ", ".join(f"{count} {reason}" for reason, count in waiting.items())
