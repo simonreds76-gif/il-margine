@@ -123,10 +123,10 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
         if crons:
             if path.name in config.get("expected_disabled_workflows", []):
                 state = state_for(path.name)
-                if state == "disabled_manually":
+                if state in {"disabled_manually", "deleted"}:
                     disabled.append(path.name)
                     continue
-                errors.append(f"{path.name}: expected disabled_manually, GitHub state is {state}")
+                errors.append(f"{path.name}: expected a verified inactive workflow, GitHub state is {state}")
             actual_scheduled[path.name] = crons
 
     missing_registration = sorted(set(actual_scheduled) - set(registered_files))

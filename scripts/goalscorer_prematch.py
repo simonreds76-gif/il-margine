@@ -1,0 +1,105 @@
+"""Run the scoped Fair Odds Lab refresh against the saved upcoming fixture slate."""
+import argparse
+import json
+import os
+import runpy
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+WINDOW = timedelta(minutes=75)
+ROOT = Path(__file__).resolve().parents[1]
+LINEUP_LEAGUE_IDS = {"serie-a": 55, "epl": 47, "la-liga": 87, "bundesliga": 54, "ligue-1": 53}
+SCOPE_ENV = "GOALSCORER_PREMATCH_FIXTURES"
+
+
+def fixtures_in_window(fixtures, now):
+    from fair_odds_board import instant
+
+    return [(league, fixture) for league, fixture in fixtures
+            if (kickoff := instant(fixture.get("kickoff_utc"))) and timedelta(0) <= kickoff - now <= WINDOW]
+
+
+def scope_ids():
+    value = os.getenv(SCOPE_ENV)
+    return set(json.loads(value)) if value is not None else None
+
+
+def due_fixtures(now):
+    from goalscorer_v3_board import lineup_fixtures
+
+    # Include the exact kickoff boundary here, then apply the strict UTC window.
+    candidates = [(league, row) for league, row in lineup_fixtures(ROOT, now - timedelta(seconds=1))
+                  if row.get("fixture_id")]
+    return fixtures_in_window(candidates, now)
+
+
+def refresh(fixtures):
+    import feed_upcoming_lineups as feed
+    import fair_odds_board as board
+    import goalscorer_v3_board as model
+    import lineup_cross_check as check
+    import pitchapi_upcoming_lineups as pitch
+
+    fixtures = fixtures_in_window(fixtures, datetime.now(timezone.utc))
+    if not fixtures:
+        return False
+    ids = {f["fixture_id"] for _, f in fixtures}
+    os.environ[SCOPE_ENV] = json.dumps(sorted(ids))
+    matchdays = sorted({(league, board.instant(f["kickoff_utc"]).strftime("%Y%m%d")) for league, f in fixtures})
+    preferred_log = runpy.run_path(str(ROOT / "scripts/run-goalscorer-pipeline.py"))["preferred_player_log"]
+    for league, matchday in matchdays:
+        prefix = "" if league == "serie-a" else league + "-"
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/fotmob-fetch-lineups.py"),
+                                 "--league-id", str(LINEUP_LEAGUE_IDS[league]), "--date", matchday,
+                                 "--player-log", str(preferred_log(league)),
+                                 "--out", f"data/goalscorer/{prefix}confirmed-lineups.json"], cwd=ROOT)
+        if result.returncode:
+            print(f"::warning::Board line-up refresh failed for {league} ({result.returncode}); "
+                  "continuing with the saved XI and external sources.")
+
+    # Re-read after the primary refresh. Recent matches stay in both caches so
+    # confirmation does not disappear from the board as soon as a match starts.
+    now = datetime.now(timezone.utc)
+    retained = model.lineup_fixtures(ROOT, now - timedelta(hours=4))
+    due = [(league, f) for league, f in fixtures_in_window(retained, now) if f.get("fixture_id") in ids]
+    if not due:
+        print("Fair Odds Lab: the fixture window closed before the board rebuild.")
+        return False
+    os.environ[SCOPE_ENV] = json.dumps(sorted(f["fixture_id"] for _, f in due))
+
+    path = ROOT / check.FEED_SHEETS_FILE
+    previous = board.read_json(path).get("fixtures", [])
+    try:
+        with feed.client() as get:
+            saved = feed.collect(due, previous, get, now)
+    except feed.FeedConnectionError as error:
+        print(f"::warning::{error}; retained saved XIs.")
+    else:
+        if saved != previous:
+            path.write_text(json.dumps({"fixtures": saved}, ensure_ascii=False, separators=(",", ":")) + "\n",
+                            encoding="utf-8")
+
+    pitch.main()
+    subprocess.run([sys.executable, str(ROOT / "scripts/goalscorer_v3_board.py")], check=True, cwd=ROOT)
+    board.write_board()
+    return True
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Only report whether the saved slate has a fixture due")
+    args = parser.parse_args()
+    now = datetime.now(timezone.utc)
+    due = due_fixtures(now)
+    print(f"Fair Odds Lab: {len(due)} fixtures inside the 75-minute pre-kickoff window.")
+    completed = bool(due) if args.check else bool(due and refresh(due))
+    if os.environ.get("GITHUB_OUTPUT"):
+        field = "due" if args.check else "rebuilt"
+        with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+            print(f"{field}={str(completed).lower()}", file=output)
+
+
+if __name__ == "__main__":
+    main()

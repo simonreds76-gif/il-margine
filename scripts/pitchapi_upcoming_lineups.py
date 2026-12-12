@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_odds_board as BOARD
+from goalscorer_prematch import WINDOW as PREMATCH_WINDOW, scope_ids
 import goalscorer_v3_board as V3
 import shots_fable as NAMES
 from goalscorer_v3_board import by_clubs  # noqa: F401  (read-back of the saved file lives with its reader)
@@ -100,10 +101,10 @@ def _fetch(league, fixture, kickoff, get, listings, stamp):
         listings[league] = (answer if isinstance(answer, list) else (answer or {}).get("matches")) or []
     timed = [match for match in listings[league]
              if BOARD.instant(match.get("time_utc")) and abs(BOARD.instant(match.get("time_utc")) - kickoff) <= KICKOFF_SLACK]
-    # A club plays one match at a time, so either side names the fixture.
+    # Confirm both clubs before allowing this sheet to corroborate another source.
     found = [match for match in timed
              if NAMES.alike(fixture.get("home_team", ""), (match.get("home_team") or {}).get("name") or "")
-             or NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")]
+             and NAMES.alike(fixture.get("away_team", ""), (match.get("away_team") or {}).get("name") or "")]
     if len(found) != 1:
         return None, f"{len(listings[league])} listed, {len(timed)} at this kick-off, {len(found)} with this club"
     sheets = get(f"/matches/{found[0]['id']}/lineups") or {}
@@ -114,29 +115,44 @@ def _fetch(league, fixture, kickoff, get, listings, stamp):
                 away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away), ""
 
 
-def collect(fixtures, get, now, saved=None, notes=None):
+def collect(fixtures, get, now, saved=None, notes=None, *, scope=None):
     """[(league, line-up file fixture)] in; one entry for each fixture PitchAPI has a full sheet for.
 
     `notes`, when given, collects one line for each fixture asked for and left without a sheet.
 
     `saved` is the last run's entries. A sheet is asked for again only when it can have changed: inside 30 hours of
     kick-off, not yet confirmed on both sides, and either three hours old or inside the last 100 minutes."""
-    held = {(entry.get("league"), entry.get("home_team"), entry.get("away_team")): entry for entry in saved or []}
+    def key_for(league, entry, kickoff):
+        return league, entry.get("home_team"), entry.get("away_team"), kickoff.date().isoformat() if kickoff else None
+
+    held = {key_for(entry.get("league"), entry, BOARD.instant(entry.get("time_utc"))): entry
+            for entry in saved or []}
     listings, out, done = {}, [], set()
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     for league, fixture in fixtures:
-        key = (league, fixture.get("home_team"), fixture.get("away_team"))
+        kickoff, fresh = BOARD.instant(fixture.get("kickoff_utc")), None
+        key = key_for(league, fixture, kickoff)
         if key in done:
             continue
-        kickoff, fresh = BOARD.instant(fixture.get("kickoff_utc")), None
-        if kickoff and kickoff - now <= WINDOW and _due(held.get(key), kickoff, now):
+        if scope is None:
+            fetch = kickoff and dt.timedelta(0) <= kickoff - now <= WINDOW and _due(held.get(key), kickoff, now)
+        else:
+            fetch = (fixture.get("fixture_id") in scope and kickoff
+                     and dt.timedelta(0) <= kickoff - now <= PREMATCH_WINDOW)
+        if fetch:
             try:
                 fresh, why = _fetch(league, fixture, kickoff, get, listings, stamp)
             except Exception as problem:      # one bad answer must not cost the other fixtures their sheets
                 fresh, why = None, f"request failed ({type(problem).__name__})"
             if why and notes is not None:
                 notes.append(f"{league}: {fixture.get('home_team')} v {fixture.get('away_team')}: {why}")
-        entry = fresh or held.get(key)
+        previous = held.get(key)
+        if fresh and previous and all(fresh[field] == previous.get(field) for field in
+                                      ("match_id", "time_utc", "home", "away")):
+            # Keep the first confirmed capture time while the lineup is unchanged.
+            if all(fresh[side]["confirmed"] for side in ("home", "away")):
+                fresh = previous
+        entry = fresh or previous
         if entry:
             out.append(entry)
             done.add(key)
@@ -149,10 +165,11 @@ def main():
         print("No PitchAPI key in this job; team sheets not refreshed.")
         return 0
     now = dt.datetime.now(dt.timezone.utc)
-    fixtures = V3.lineup_fixtures(ROOT, now)
+    fixtures = V3.lineup_fixtures(ROOT, now - dt.timedelta(hours=4))
     path = ROOT / V3.SHEETS_FILE
+    previous = BOARD.read_json(path).get("fixtures", [])
     notes = []
-    entries = collect(fixtures, get, now, BOARD.read_json(path, {}).get("fixtures", []) if path.exists() else [], notes)
+    entries = collect(fixtures, get, now, previous, notes, scope=scope_ids())
     for note in notes:
         print(note)
     for entry in entries:
@@ -162,7 +179,7 @@ def main():
     print(f"{len(entries)} of {len(fixtures)} upcoming fixtures have a PitchAPI team sheet")
     if refusal_note(get):
         print(refusal_note(get))
-    if entries:
+    if entries != previous:
         path.write_text(json.dumps(dict(fetched_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"), fixtures=entries), ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     return 0
 

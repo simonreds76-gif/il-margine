@@ -55,21 +55,23 @@ class AutomationBudgetTests(unittest.TestCase):
         self.assertEqual(report["workflow_directory"], str(workflows))
         self.assertEqual(report["status"], "PASS", report["errors"])
 
-    def test_only_a_verified_disabled_pilot_is_excluded(self):
+    def test_only_a_verified_inactive_pilot_is_excluded(self):
         with tempfile.TemporaryDirectory() as directory:
             folder = Path(directory)
             (folder / "pilot.yaml").write_text("on:\n  schedule:\n    - cron: '0 10 20-24 11 *'\n")
             cfg = {"github_workflows": [], "provider_limits": {}, "expected_disabled_workflows": ["pilot.yaml"]}
-            for state in ("active", "unverified", "disabled_manually"):
+            for state in ("active", "unverified", "disabled_manually", "deleted"):
                 result = AUDIT["build_report"](cfg, folder, state_for=lambda name: state)
-                self.assertEqual(result["status"], "PASS" if state == "disabled_manually" else "FAIL")
+                self.assertEqual(result["status"], "PASS" if state in {"disabled_manually", "deleted"} else "FAIL")
             cfg["expected_disabled_workflows"] = []
             self.assertEqual(AUDIT["build_report"](cfg, folder)["status"], "FAIL")
 
     def test_drop_desk_and_bookings_have_separate_provider_envelopes(self):
         report = AUDIT["build_report"](CONFIG, self.effective, state_for=lambda _: "disabled_manually")
         self.assertEqual(report["providers"]["tennis_board"]["max_requests_in_one_day"], 96)
-        self.assertEqual(report["providers"]["football_research"]["max_requests_in_one_day"], 268)
+        self.assertEqual(report["providers"]["referee_booking_reads"]["max_requests_in_one_day"], 440)
+        # Johnny's legacy workflow is retired. It no longer spends football research reads.
+        self.assertEqual(report["providers"]["football_research"]["max_requests_in_one_day"], 0)
         self.assertIsNone(report["database"]["registered_reads_per_week_max"])
 
     def test_assist_collects_three_weekend_snapshots_without_database_access(self) -> None:

@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fair_odds_board as BOARD
+from goalscorer_prematch import fixtures_in_window, scope_ids
 import goalscorer_v3 as L
 import lineup_cross_check as CHECK
 import pitchapi_store as STORE
@@ -437,9 +438,23 @@ def main():
         now = dt.datetime.fromisoformat(args.now.replace("Z", "+00:00"))
     matches = load_history()
     matches_in = lineup_fixtures(ROOT, now)
+    scope = scope_ids()
+    if scope is not None:
+        matches_in = [(league, fixture) for league, fixture in fixtures_in_window(matches_in, now)
+                      if fixture.get("fixture_id") in scope]
+        if not matches_in:
+            return
+    pitch_payload = BOARD.read_json(ROOT / SHEETS_FILE)
+    pitch_by_fixture = CHECK.sheets_by_fixture(pitch_payload)
+    feed_by_fixture = CHECK.sheets_by_fixture(BOARD.read_json(ROOT / CHECK.FEED_SHEETS_FILE))
+    for idx, (league, fixture) in enumerate(matches_in):
+        pitch_sheet = CHECK.sheet_for(pitch_by_fixture, league, fixture)
+        _, _, alternate = CHECK.consensus(fixture, pitch_sheet, CHECK.sheet_for(feed_by_fixture, league, fixture))
+        if alternate:
+            matches_in[idx] = (league, CHECK.apply_alternate(fixture, alternate))
     projected = project(matches_in, matches)
     fixtures = [(league, filled) for (league, _), (filled, _) in zip(matches_in, projected)]
-    sheets = by_clubs(BOARD.read_json(ROOT / SHEETS_FILE, {}))
+    sheets = by_clubs(pitch_payload)
     saved = saved_price_rows(ROOT)
     rows, skipped = forecast_many(fixtures, matches, match_lines(ROOT, matches, now, saved=saved), now, taker_lists(ROOT), sheets,
                                   last_played(saved, club_names(matches), now))
@@ -468,13 +483,22 @@ def main():
     if args.dry_run:
         return
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    scoped_keys = defaultdict(set)
+    for league, fixture in matches_in:
+        scoped_keys[league].add(BOARD.fixture_key(fixture))
     for league in LEAGUES:
+        if scope is not None and not scoped_keys[league]:
+            continue
         path = preview_path(ROOT, league)
-        previous = BOARD.read_json(path, {}).get("players", []) if path.exists() else []
-        fresh = {(row["match_date"], row["home_team"], row["away_team"]) for row in by_league[league]}
+        previous = BOARD.read_json(path)
+        fresh = {BOARD.fixture_key(row) for row in by_league[league]}
         # Prices made before a kick-off stay as they were once the match has started.
-        kept = [row for row in previous if (row["match_date"], row["home_team"], row["away_team"]) not in fresh
+        kept = [row for row in previous.get("players", []) if BOARD.fixture_key(row) not in fresh
                 and row["match_date"] >= (now - dt.timedelta(days=3)).date().isoformat()]
+        if scope is not None:
+            for field, rows in (("unpriced", unpriced), ("projected", projections)):
+                rows[league].extend(row for row in previous.get(field, [])
+                                    if BOARD.fixture_key(row) not in scoped_keys[league])
         if by_league[league] or kept or unpriced[league] or projections[league] or path.exists():
             path.parent.mkdir(parents=True, exist_ok=True)
             # `unpriced` tells the board why a fixture has no model price, so it never falls back to another model's.

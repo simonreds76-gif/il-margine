@@ -25,7 +25,7 @@ NEW_MODEL_FILE = 'fair-odds-player-forecasts-v3.json'
 HELD_QUOTES_FILE = 'data/goalscorer/board-latest-quotes.json'
 # Anytime-scorer odds rarely shorten fast: a price collected after the XI was set stays usable until kickoff, for up to 36 hours.
 PRICE_HOLD=timedelta(hours=36)
-SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI's team sheets, the second line-up source
+SHEETS_FILE = 'data/goalscorer/pitchapi-upcoming-lineups.json'   # PitchAPI team sheets
 # No value gap is published when the bookmaker's price or our fair odds are above this (same rule as the page, scorer-comparison.ts): in the
 # 10 Dec 2026 test against Paddy Power closing prices the model's gaps at longer odds lost clearly.
 VALUE_MAX_ODDS = 10.0
@@ -202,8 +202,9 @@ def build_board(root=ROOT, now=None):
                 norm(row.get('canonical_player_name') or row.get('player_name')))
     raw_quotes=latest_bookmaker_quotes(root,now)
     switched=board_uses_new_model(root)
-    # A line-up reads "confirmed" only when our own source and PitchAPI's team sheet agree (lineup_cross_check.py).
-    sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE)); verdicts=Counter(); unmatched=0
+    sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE))
+    feed=CHECK.sheets_by_fixture(read_json(root/CHECK.FEED_SHEETS_FILE))
+    verdicts=Counter(); unmatched=0
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
         lineup_payload=read_json(root/'data/goalscorer'/f'{prefix}confirmed-lineups.json')
@@ -234,6 +235,17 @@ def build_board(root=ROOT, now=None):
         hierarchy=read_json(root/'data/goalscorer'/f'{league}-penalty-takers.json')
         hierarchy={norm(k):v for k,v in hierarchy.items() if isinstance(v,dict)}
         for f in lineup_payload.get('fixtures',[]):
+            kickoff=instant(f.get('kickoff_utc'))
+            if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
+            sheet=CHECK.sheet_for(sheets,league,f)
+            verdict, conflicts, alternate=CHECK.consensus(f,sheet,CHECK.sheet_for(feed,league,f))
+            verdicts[verdict]+=1
+            for left,right,count in conflicts:
+                print(f"Confirmed XI disagreement for {league} {f['home_team']} v {f['away_team']} "
+                      f"at {f['kickoff_utc']}: {left} and {right} differ by {count} starters.")
+                unmatched+=count
+            if alternate:
+                f=CHECK.apply_alternate(f,alternate)
             projection=projected.get(price_key(f)[:3])
             source=None
             if projection:
@@ -242,8 +254,6 @@ def build_board(root=ROOT, now=None):
                     f=dict(f,lineup_type=f.get('lineup_type') if len(missing)<2 and f.get('lineup_type')!='pending' else 'predicted',
                            **{side+key:projection[side+key] for side in missing for key in ('_players','_starters','_formation') if side+key in projection})
                     source=projection['lineup_source'][missing[0]] if len(missing)==2 else 'partly_'+projection['lineup_source'][missing[0]]
-            kickoff=instant(f.get('kickoff_utc'))
-            if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
             # The API supplies fixture-wide scorer names without player_team.
             # Resolve against BOTH lineups, rejecting any name shared by two players.
             fixture_prefix=price_key(f)[:3]
@@ -343,14 +353,12 @@ def build_board(root=ROOT, now=None):
                     substitutes=f.get(side+'_subs',[]),activePenaltyTaker=duty.get('active_taker') or None,
                     penaltyInheritedFrom=duty.get('inherited_from') if duty.get('penalty_transfer') else None,
                     lineupComplete=len(players)==11 and len({norm(p['name']) for p in players})==11))
-            sheet=CHECK.sheet_for(sheets,league,f); verdict=CHECK.compare(f,sheet); verdicts[verdict]+=1
-            if verdict==CHECK.DIFFERENT: unmatched+=CHECK.differing(f,sheet)
             has_price=any(player['modelProbability'] for team in teams for player in team['players'])
             fixtures.append(dict(id=fixture_id(league,f),league=league,competition=label,
                 lineupSource=source,
                 modelNotPriced=None if has_price else NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[0],
                 kickoffUtc=kickoff.isoformat(),date=kickoff.astimezone(ZoneInfo('Europe/London')).date().isoformat(),
-                lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if f.get('lineup_type') in ('standard','predicted') else 'pending',
+                lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if verdict==CHECK.DIFFERENT or f.get('lineup_type') in ('standard','predicted') else 'pending',
                 lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams))
     if fixtures: print(CHECK.summary(verdicts,unmatched))
     return dict(schemaVersion=1,generatedAt=now.isoformat(),referenceBookmaker='Bet365',
