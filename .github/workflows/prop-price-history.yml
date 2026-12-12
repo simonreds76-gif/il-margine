@@ -85,4 +85,8 @@ jobs:
           fi
           git commit --quiet -m "Price history $(date -u +%F)"
           git pull --quiet --rebase
-          git push --quiet
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not push to the private archive after 3 tries."; exit 1
