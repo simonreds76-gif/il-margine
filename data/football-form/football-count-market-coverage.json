@@ -6,21 +6,23 @@
         "Paddy Power"
       ],
       "competitions": [
+        "Bundesliga",
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Ligue 1",
         "Premier League",
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 31,
-      "paired_price_events": 24,
+      "events": 46,
+      "paired_price_events": 39,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals",
         "Bookings Totals HT"
       ],
-      "rows": 61,
+      "rows": 104,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "match_fouls_total": {
@@ -55,13 +57,13 @@
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 29,
+      "events": 37,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player To Be Fouled"
       ],
-      "rows": 29,
+      "rows": 37,
       "status": "MARKET_NAME_ONLY"
     },
     "player_fouls_committed": {
@@ -70,6 +72,7 @@
         "Paddy Power"
       ],
       "competitions": [
+        "Bundesliga",
         "England - Premier League",
         "Italy - Serie A",
         "La Liga",
@@ -78,13 +81,13 @@
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 42,
+      "events": 53,
       "paired_price_events": 0,
       "pairing_unknown_events": 9,
       "raw_market_names": [
         "Player Fouls"
       ],
-      "rows": 49,
+      "rows": 76,
       "status": "MARKET_NAME_ONLY"
     },
     "team_cards_total": {
@@ -93,21 +96,23 @@
         "Paddy Power"
       ],
       "competitions": [
+        "Bundesliga",
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Ligue 1",
         "Premier League",
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 31,
-      "paired_price_events": 24,
+      "events": 46,
+      "paired_price_events": 39,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals Away",
         "Bookings Totals Home"
       ],
-      "rows": 82,
+      "rows": 130,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "team_fouls_total": {
@@ -121,7 +126,7 @@
       "status": "NOT_OBSERVED"
     }
   },
-  "generated_at": "2026-12-11T01:38:27Z",
+  "generated_at": "2026-12-12T01:36:29Z",
   "policy": {
     "definition_gate": "Bookmaker settlement definitions must be reconciled against the result source before ROI is scored.",
     "live_staking": "BLOCKED",

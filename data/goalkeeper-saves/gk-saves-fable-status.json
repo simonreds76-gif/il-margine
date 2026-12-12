@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T19:54:49Z",
+  "generated_at": "2026-12-12T01:37:26Z",
   "activated_at": "2026-12-08T09:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "GK Saves Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 6,
+    "signals": 7,
     "settled": 0,
     "void": 0,
-    "pending": 6,
+    "pending": 7,
     "wins": 0,
     "losses": 0,
     "pnl_units": 0,
@@ -22,16 +22,16 @@
     "mean_clv": null,
     "overdue": 0
   },
-  "history_to": "2026-12-09",
+  "history_to": "2026-12-11",
   "latest_scan": {
     "scored_rows": 66,
     "scored_fixtures": 20,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 90,
-      "lookups": 90,
+      "matched": 89,
+      "lookups": 89,
       "legacy_fallbacks": 1
     },
-    "explanation": "131 fresh prices; 66 lines scored for 40 goalkeeper(s); 1 new selection(s). One 1u paper selection per goalkeeper per match: overs only, every line priced 1.50 to 3.00 at the highest price on the saves price board, best edge from 5%; void if the named goalkeeper does not start; real stake 0. Event data to 2026-12-09. Match odds: 45 fixtures from this scan's own prices, 3 from the public file. Left out: line_no_longer_offered=1, price_outside_range=65, stale_price=1, starter_not_identified=2."
+    "explanation": "131 fresh prices; 66 lines scored for 40 goalkeeper(s); 1 new selection(s). One 1u paper selection per goalkeeper per match: overs only, every line priced 1.50 to 3.00 at the highest price on the saves price board, best edge from 5%; void if the named goalkeeper does not start; real stake 0. Event data to 2026-12-11. Match odds: 47 fixtures from this scan's own prices, 4 from the public file. Left out: price_outside_range=65, stale_price=2, starter_not_identified=2."
   }
 }

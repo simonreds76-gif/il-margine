@@ -1,6 +1,6 @@
 # Corners CLV Monitor: `corners_v3`
 
-Generated: 2026-12-11T01:38:58Z
+Generated: 2026-12-12T01:37:02Z
 Picks input: `data/football-form/corners-v3-shadow-signals.csv`
 Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
@@ -12,7 +12,7 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 - Open/pending: 10
 - Settled PnL: -58.04u
 - Picks with close: 165
-- True-close coverage (<=120m): 88/337 (26.1%)
+- True-close coverage (<=120m): 88/338 (26.0%)
 - Average true-close CLV: +1.20% (n=88)
 - Hard-guard blocked: 0
 - Average published-to-close CLV: +1.43%
