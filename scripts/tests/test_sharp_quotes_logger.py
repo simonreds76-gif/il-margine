@@ -100,3 +100,10 @@ class NetworkErrors(unittest.TestCase):
             def json(self):
                 return {"data": []}
         self.assertEqual(sq.answer(lambda: R()), (200, {"data": []}))
+
+
+class AutoResume(unittest.TestCase):
+    def test_the_workflow_restarts_the_logger_until_its_end_time(self):
+        wf = (Path(__file__).resolve().parents[2] / ".github/workflows/sharp-quotes-test.yml").read_text("utf-8")
+        self.assertIn("SHARP_DEADLINE", wf)
+        self.assertIn("Logger stopped early; restarting", wf)

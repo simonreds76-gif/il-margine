@@ -70,7 +70,19 @@ jobs:
           INFERSPORTS_API_KEY: ${{ secrets.INFERSPORTS_API_KEY }}
           RUN_MINUTES: ${{ inputs.run_minutes || '330' }}
           WINDOW_HOURS: ${{ inputs.window_hours || '8' }}
-        run: python scripts/sharp_quotes_logger.py .sharp-archive/prices/sharp-quotes
+        shell: bash
+        run: |
+          # Keep logging until the planned end time; if the logger stops early for any reason, restart it.
+          SHARP_DEADLINE=$(( $(date +%s) + RUN_MINUTES * 60 ))
+          while true; do
+            left=$(( (SHARP_DEADLINE - $(date +%s)) / 60 ))
+            [ "$left" -lt 2 ] && break
+            if RUN_MINUTES=$left python scripts/sharp_quotes_logger.py .sharp-archive/prices/sharp-quotes; then
+              break
+            fi
+            echo "Logger stopped early; restarting with $left minutes left."
+            sleep 15
+          done
       - name: Save to the private copy
         if: always() && steps.once.outputs.go == 'yes'
         shell: bash
