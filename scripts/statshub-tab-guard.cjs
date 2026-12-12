@@ -1,7 +1,8 @@
 'use strict';
 // Only the Windows launcher invokes the CLI, after verifying the dedicated profile owns the listener.
 const origin='https://www.statshub.com';
-const threshold=5;
+const alertThreshold=5, stopThreshold=10;
+const blankPage=/^(?:about:(?:blank|newtab)|(?:chrome|opera):\/\/(?:newtab|new-tab-page|startpage)\/?)$/i;
 function localEndpoint(value){
  let u;try{u=new URL(value)}catch{throw Error('TAB_GUARD_DEBUG')}
  if(u.protocol!=='ws:'||!['127.0.0.1','[::1]','localhost'].includes(u.hostname)||u.port!=='9222'||
@@ -9,6 +10,7 @@ function localEndpoint(value){
  return u.href;
 }
 function classify(tab){
+ if(typeof tab.url==='string'&&blankPage.test(tab.url))return 'blank';
  let u;try{u=new URL(tab.url)}catch{return ''}
  if(u.origin!==origin)return '';
  if(u.pathname==='/prop-screener'){
@@ -35,7 +37,7 @@ async function sweepTabs(browser,preserve=''){
   }
  }
  const remaining=(await browser.list()).filter(t=>t.type==='page').length;
- return {before:before.length,closed,remaining,overLimit:remaining>threshold};
+ return {before:before.length,closed,remaining,overLimit:remaining>alertThreshold,stopCapture:remaining>stopThreshold};
 }
 async function withCaptureTab(ctx,url,action,{waitUntil='commit',timeout=20000}={}){
  const page=await ctx.newPage();
@@ -92,7 +94,7 @@ async function main(){
  try{
   const summary=await sweepTabs(b,preserve);
   console.log(JSON.stringify(summary));
-  if(summary.overLimit)process.exitCode=20;
+  if(summary.stopCapture)process.exitCode=20;
  }finally{b.disconnect()}
 }
 if(require.main===module)main().catch(e=>{

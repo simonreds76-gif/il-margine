@@ -44,12 +44,12 @@ index b08a944..3943c50 100644
 +        Write-Launcher ('TAB_GUARD phase='+$phase+' before='+[int]$summary.before+' closed='+[int]$summary.closed+' remaining='+$remaining)
 +      }
 +    } catch { }
-+    if($guardCode -ne 0 -or $null -eq $remaining){
-+      $reason=if($guardCode -eq 20){'TAB_GUARD_OVER_LIMIT'}else{'TAB_GUARD_FAILED'}
-+      Write-TabGuardAlert $phase $reason $remaining
++    if($guardCode -notin @(0,20) -or $null -eq $remaining){
++      Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $remaining
 +      return $false
 +    }
-+    return $true
++    if($summary.overLimit){Write-TabGuardAlert $phase 'TAB_GUARD_OVER_LIMIT' $remaining}
++    return ($guardCode -eq 0)
 +  } catch {
 +    Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $null
 +    return $false

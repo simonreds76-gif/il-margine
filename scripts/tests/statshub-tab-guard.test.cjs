@@ -15,7 +15,7 @@ test('clears 14 restored dedicated tabs without closing unrelated pages and keep
    tab('legacy',site+'/value-bets-v2?when=24h&act=1'),
    ...Array.from({length:10},(_,i)=>tab('f'+i,home+'?_ilmargine_fixture=1'))]);
  const s=await sweepTabs(browser);
- assert.deepEqual(s,{before:14,closed:12,remaining:2,overLimit:false});
+ assert.deepEqual(s,{before:14,closed:12,remaining:2,overLimit:false,stopCapture:false});
  assert.deepEqual((await browser.list()).map(t=>t.targetId),['anchor','user']);
 });
 test('fixture run preserves temporary daily job tabs if the other lock is held',async()=>{
@@ -32,11 +32,28 @@ test('daily run preserves temporary fixture tabs when the fixture lock is held',
  const s=await sweepTabs(browser,'fixture');
  assert.equal(s.remaining,2); assert.deepEqual(browser.closed,['daily']);
 });
-test('alerts from a recount when six tabs remain, including rejected closes',async()=>{
+test('clears only recognized unattached blank pages in the dedicated browser',async()=>{
+ const browser=fake([tab('anchor',home),tab('blank','about:blank'),tab('newtab','chrome://newtab/'),
+   tab('opera','opera://startpage'),tab('similar','chrome://new-tab-page/'),
+   tab('attached-blank','about:blank',{attached:true}),tab('internal-settings','opera://settings'),
+   tab('external','https://example.org/about:blank'),tab('maybe-navigating',''),
+   tab('frame','about:blank',{type:'iframe'})]);
+ assert.deepEqual(await sweepTabs(browser,'daily'),{before:9,closed:4,remaining:5,overLimit:false,stopCapture:false});
+ assert.deepEqual(browser.closed,['blank','newtab','opera','similar']);
+});
+test('alerts from a recount when six tabs remain, including rejected closes, and allows capture',async()=>{
  const browser=fake([tab('anchor',home),tab('left',home+'?_ilmargine_fixture=1'),
    ...Array.from({length:4},(_,i)=>tab(String(i),'https://example.org/'+i))],['left']);
  const s=await sweepTabs(browser);
- assert.deepEqual(s,{before:6,closed:0,remaining:6,overLimit:true});
+ assert.deepEqual(s,{before:6,closed:0,remaining:6,overLimit:true,stopCapture:false});
+});
+test('continues with ten remaining tabs and only stops above ten',async()=>{
+ for(const remaining of [10,11]){
+  const browser=fake([tab('anchor',home),tab('blank','about:blank'),
+    ...Array.from({length:remaining-1},(_,i)=>tab(String(i),'https://example.org/'+i))]);
+  assert.deepEqual(await sweepTabs(browser),{before:remaining+1,closed:1,remaining,overLimit:true,
+    stopCapture:remaining>10});
+ }
 });
 test('never closes attached tabs, other origins, or similarly named paths',async()=>{
  const browser=fake([tab('anchor',home),tab('attached',home+'?_ilmargine_fixture=1',{attached:true}),

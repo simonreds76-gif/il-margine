@@ -41,6 +41,9 @@ on:
       - scripts/statshub-theo-fixture-hook.patch
       - scripts/tests/statshub-theo-full-ladder.test.cjs
       - scripts/tests/fixtures/statshub-villarreal-rayo-theo-shots.json
+      - scripts/statshub-tab-guard.cjs
+      - scripts/statshub-tab-guard.patch
+      - scripts/tests/statshub-tab-guard.test.cjs
       - scripts/test_football_prop_names.py
       - scripts/test_football_shots_extract.py
       - scripts/test_prop_projection.py
@@ -100,7 +103,7 @@ jobs:
           (cd scripts && python -m unittest test_football_prop_names test_football_shots_extract test_prop_projection test_prop_safeguards test_prop_capture test_malformed_prop test_prop_coverage test_shots_research test_prop_repeated)
           python -B -m unittest discover -s scripts/tests -p test_football_evidence_handoff.py
           (cd scripts && python -E -s -B -m unittest discover -s fable_checks)
-          node --test scripts/tests/statshub-theo-full-ladder.test.cjs
+          node --test scripts/tests/statshub-theo-full-ladder.test.cjs scripts/tests/statshub-tab-guard.test.cjs
           python -m unittest discover -s scripts/tests -p test_football_identity_map.py
           (cd scripts && python -m unittest test_football_public_export test_football_publication_due test_football_private_image_index)
           python -m unittest discover -s scripts/tests -p test_football_player_map.py
