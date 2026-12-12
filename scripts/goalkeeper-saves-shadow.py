@@ -13,6 +13,7 @@ from typing import Any
 
 from football_team_names import football_form_team_key
 from goalkeeper_price_selection import best_offers, stamp as price_stamp
+from goalkeeper_signal_quotes import track_quotes
 from goalkeeper_alert_prices import listed_keeper_sides, load_sources, unconfirmed_keeper_sides
 from goalkeeper_quote_integrity import current_quote_issue, recorded_quote_issue, annotate_records, bind_resolved_keeper, withdrawn_keeper_price
 from goalkeeper_forecast_evidence import archive as archive_forecast_inputs, source_hashes
@@ -584,6 +585,7 @@ def main() -> None:
         except ValueError:
             continue
     added, signals = append_signals(args.signals, fresh_candidates, generated_at)
+    track_quotes(args.signals.parent, "v1", signals, signals[-added:] if added else [], args.history)
     payload = report_payload(
         effective_candidates,
         signals,

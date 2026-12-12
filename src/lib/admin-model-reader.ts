@@ -3,6 +3,8 @@ import { isAdminSession } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { propsBreakdowns, footballModel } from "@/lib/monitor-breakdowns";
 import { readTeamShotsLiveFile } from "@/lib/team-shots-live-files";
+import { goalkeeperBookRoi, type GoalkeeperComparison } from "@/lib/goalkeeper-book-roi";
+import { parseMonitorCsv } from "@/lib/monitor-csv";
 import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
 import { footballPaperModels, lineRoleSplit, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
@@ -17,12 +19,14 @@ export async function readAdminModels() {
       return error ? null : obj(data);
     } catch { return null; }
   };
-  const [tennis, football, gkLedger, gkReport, countsRaw, ...paper] = await Promise.all([
+  const [tennis, football, gkLedger, gkReport, countsRaw, v1Quotes, fableQuotes, ...paper] = await Promise.all([
     read("tennis_evidence_v1", 'generated_at:payload->>generated_at,sections:payload->sections,props_ledger:payload->admin_files->>"props-record",histories:payload->admin_profit_histories,active:payload->admin_active_models'),
     read("corners_state", 'generated_at:payload->>generated_at,report:payload->files->"data/football-form/weekly-research-report.json"'),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv").catch(() => null),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-report.json").catch(() => null),
     readTeamShotsLiveFile("data/football-form/football-counts-vnext-gate.json").catch(() => null),
+    readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-pre-signal-quotes.json").catch(() => null),
+    readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-fable-pre-signal-quotes.json").catch(() => null),
     ...footballPaperModels.flatMap(m => [readTeamShotsLiveFile(m.status).catch(() => null), readTeamShotsLiveFile(m.ledger).catch(() => null)]),
   ]);
   let report: unknown = null;
@@ -34,6 +38,15 @@ export async function readAdminModels() {
   try { keeper = obj(JSON.parse(gkReport || "{}")); } catch { /* Keep existing summary on an unavailable source. */ }
   const parse = (raw: string | null) => { try { return obj(JSON.parse(raw || "{}")); } catch { return {}; } };
   const counts = parse(countsRaw);
+  const quoteSignals = (raw: string | null, model: GoalkeeperComparison["model"]) => {
+    const snapshot = parse(raw) as Partial<GoalkeeperComparison>;
+    return snapshot.version === 1 && snapshot.model === model ? snapshot.signals : undefined;
+  };
+  const fableLedger = paper[2 * footballPaperModels.findIndex(model => model.id === "gk_fable") + 1];
+  const goalkeeperRoi = [
+    { label: "Goalkeeper Saves v1", ...goalkeeperBookRoi("v1", parseMonitorCsv(gkLedger), quoteSignals(v1Quotes, "v1")) },
+    { label: "GK Saves Fable 5.2", ...goalkeeperBookRoi("fable", parseMonitorCsv(fableLedger), quoteSignals(fableQuotes, "fable")) },
+  ];
   const rows = withoutRetired(modelRows(tennis?.sections, report)).filter(r => !r.id.startsWith("props-"));
   const gk = rows.find(r=>r.id==="gk"), evidence=obj(keeper.evidence);
   if (gk && typeof evidence.settled==="number" && typeof evidence.pnl_units==="number") {
@@ -85,7 +98,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, activeAvailable:Array.isArray(active.rows), activeWarnings:[...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
+  return { rows, histories, goalkeeperRoi, activeAvailable:Array.isArray(active.rows), activeWarnings:[...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };

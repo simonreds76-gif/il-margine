@@ -6,7 +6,7 @@ const ts = require('typescript');
 function load(file, dependencies = {}) {
   const exports = {};
   const code = ts.transpileModule(fs.readFileSync(file, 'utf8'), {compilerOptions: {module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2021}}).outputText;
-  vm.runInNewContext(code, {exports, require: id => {if (id in dependencies) return dependencies[id]; if(id==='@/lib/admin-football-models')return load('src/lib/admin-football-models.ts'); if(id==='@/lib/corners-live-files')return {readCornersLiveFile:async()=>null}; if(id==='@/lib/team-shots-live-files')return {readTeamShotsLiveFile:async()=>null}; if(id==='@/lib/model-profit-history')return {compactHistory:()=>({}),reconciledHistory:()=>({})}; if(id==='@/lib/monitor-breakdowns')return {propsBreakdowns:()=>({rows:[],histories:{}}),footballModel:(id,name)=>({row:{id,name},history:{}})}; throw new Error(id);}, AbortSignal, Date, Error});
+  vm.runInNewContext(code, {exports, require: id => {if (id in dependencies) return dependencies[id]; if(id==='@/lib/admin-football-models')return load('src/lib/admin-football-models.ts'); if(id==='@/lib/goalkeeper-book-roi')return load('src/lib/goalkeeper-book-roi.ts'); if(id==='@/lib/monitor-csv')return load('src/lib/monitor-csv.ts'); if(id==='@/lib/corners-live-files')return {readCornersLiveFile:async()=>null}; if(id==='@/lib/team-shots-live-files')return {readTeamShotsLiveFile:async()=>null}; if(id==='@/lib/model-profit-history')return {compactHistory:()=>({}),reconciledHistory:()=>({})}; if(id==='@/lib/monitor-breakdowns')return {propsBreakdowns:()=>({rows:[],histories:{}}),footballModel:(id,name)=>({row:{id,name},history:{}})}; throw new Error(id);}, AbortSignal, Date, Error});
   return exports;
 }
 const summary = load('src/lib/admin-model-summary.ts');
@@ -56,4 +56,30 @@ test('one failed source does not hide the other source', async () => {
   const result = await reader.readAdminModels();
   assert.equal(result.sources[0].available, false); assert.equal(result.sources[2].available, true);
   assert.equal(result.rows.find(r => r.id === 'gk').roi, 50);
+});
+
+test('keeper ROI uses the saved quote file matched to each model ledger', async () => {
+  const at = '2026-12-12T11:54:15Z';
+  const price = (model, id, book, odds) => JSON.stringify({version: 1, model, signals: {
+    [id]: {signal_at: at, backfilled: true, quotes: [
+      {bookmaker: book, odds_decimal: odds, captured_at: '2026-12-12T11:53:00Z', verification: 'verified'},
+    ]},
+  }});
+  const fixtures = {
+    'gk-saves-v1-shadow-signals.csv': `signal_id,created_at,status,stake_units\nv,${at},won,0.5\n`,
+    'gk-saves-fable-shadow.csv': `pick_id,published_at_utc,result,stake_units\nf,${at},lost,1\n`,
+    'gk-saves-v1-pre-signal-quotes.json': price('v1', 'v', 'Grosvenor', 2.5),
+    'gk-saves-fable-pre-signal-quotes.json': price('fable', 'f', 'Bet365', 3.1),
+  };
+  const reader = load('src/lib/admin-model-reader.ts', {
+    'server-only': {},
+    '@/lib/admin-auth': {isAdminSession: async () => true},
+    '@/lib/admin-model-summary': summary,
+    '@/lib/team-shots-live-files': {readTeamShotsLiveFile: async (path) => fixtures[path.split('/').at(-1)] ?? null},
+    '@/lib/supabase-server': {getSupabaseAdmin: () => { throw new Error('unavailable'); }},
+  });
+  const { goalkeeperRoi } = await reader.readAdminModels();
+  assert.equal(goalkeeperRoi[0].lines.find(line => line.book === 'Grosvenor').roi, 1.5);
+  assert.equal(goalkeeperRoi[1].lines.find(line => line.book === 'Bet365').roi, -1);
+  assert.equal(goalkeeperRoi[1].lines[0].backfilled, 1);
 });
