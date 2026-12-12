@@ -1,0 +1,54 @@
+name: Ops Alert Check watchdog
+
+on:
+  workflow_run:
+    workflows:
+      - Goalscorer Hot Live Poll
+      - Prop price history
+      - Private tennis price moves
+      - Fair Odds Lab Pre-kickoff Line-ups
+      - Football book prices
+      - Pinnacle Capture History
+      - Live data to golden
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ops-alert-watchdog
+  cancel-in-progress: false
+
+jobs:
+  ops-alert-watchdog:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops_alert_watchdog.py
+      - name: Check whether Ops Alert Check has run in the last two hours
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python3 scripts/ops_alert_watchdog.py
+      - name: Remember the acknowledged outage alert
+        if: steps.check.outputs.receipt != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.check.outputs.receipt }}
+          path: ${{ runner.temp }}/ops-alert-watchdog-receipt.txt
+          retention-days: 90
+          if-no-files-found: error
+          overwrite: true
