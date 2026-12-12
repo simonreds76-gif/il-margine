@@ -1,6 +1,7 @@
 {
-  "generated_at": "2026-12-12T17:57:57.644530Z",
+  "generated_at": "2026-12-12T18:27:19.443322Z",
   "source_file": [
+    "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
     "data/goalscorer/epl/goalscorer-live-comparison.csv",
     "data/goalscorer/la-liga/goalscorer-live-comparison.csv",
@@ -34,11 +35,10 @@
     "post_kickoff_visibility_minutes": 150,
     "completed_fixture_filter": "fotmob_status_with_150_minute_fallback"
   },
-  "fixtures_evaluated": 32,
+  "fixtures_evaluated": 29,
   "signals_qualifying": 0,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 81,
-    "model_market_gap_gt_10pp": 1
+    "incomplete_prediction_roster": 83
   },
   "extreme_gap_quarantine": {
     "eligible_rows": 0,
