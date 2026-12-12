@@ -13,6 +13,69 @@ from lab_public_profiles import club_registry, exact_sides, stamp, update_club
 from lab_daily_publish import PREFIX, archive_receipt_for, content_artifact, run, verify_manifest
 
 
+class DailyReceiptTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026, 12, 12, 22, 48, tzinfo=timezone.utc)
+        self.complete = dict(at="2026-12-12T22:24:12Z", mode="daily", listed=95,
+                             window=["2026-12-09", "2026-12-14"], invalid=0, stop=None)
+        self.incomplete = dict(self.complete, at="2026-12-12T22:43:36Z", listed=None,
+                               stop="daily hosted allowance")
+        self.docs = {}
+
+        class Store:
+            def get(_, path):
+                return self.docs.get(path)
+
+            def put(_, path, doc):
+                self.docs[path] = doc
+
+        self.store = Store()
+
+    def test_calendar_allowance_uses_the_real_same_day_complete_receipt(self):
+        from hosted_match_store import save_receipt
+        from lab_daily_publish import daily_archive_receipt
+
+        save_receipt(self.store, "100-1", self.complete)
+        save_receipt(self.store, "101-1", self.incomplete)
+
+        self.assertEqual(daily_archive_receipt(self.store, "100-1", self.now), self.complete)
+        self.assertEqual(daily_archive_receipt(self.store, "101-1", self.now), self.complete)
+        self.assertEqual(self.docs[PREFIX + "receipts/101-1.json"], self.incomplete)
+
+    def test_no_fallback_for_invalid_receipts_or_a_different_window(self):
+        from hosted_match_store import save_receipt
+        from lab_daily_publish import daily_archive_receipt
+
+        save_receipt(self.store, "100-1", self.complete)
+        bad = [
+            dict(self.incomplete, mode="replay"),
+            dict(self.incomplete, at="2026-12-12T23:01:00Z"),
+            dict(self.incomplete, stop="football service returned HTTP 401"),
+            dict(self.complete, listed=True),
+            dict(self.complete, listed=-1),
+            dict(self.incomplete, window=["2026-12-08", "2026-12-14"]),
+        ]
+        for receipt in bad:
+            with self.subTest(receipt=receipt):
+                self.docs[PREFIX + "receipts/101-1.json"] = receipt
+                with self.assertRaises(ValueError):
+                    daily_archive_receipt(self.store, "101-1", self.now)
+        self.docs[PREFIX + "receipts/101-1.json"] = dict(self.incomplete, at="2026-12-13T00:10:00Z")
+        tomorrow = datetime(2026, 12, 13, 0, 30, tzinfo=timezone.utc)
+        with self.assertRaisesRegex(ValueError, "complete daily receipt"):
+            daily_archive_receipt(self.store, "101-1", tomorrow)
+
+    def test_newer_incomplete_or_invalid_collection_does_not_replace_the_pointer(self):
+        from hosted_match_store import daily_receipt_path, save_receipt
+
+        save_receipt(self.store, "100-1", self.complete)
+        save_receipt(self.store, "101-1", self.incomplete)
+        save_receipt(self.store, "102-1", dict(self.complete, at="2026-12-12T22:44:00Z", invalid=1))
+        save_receipt(self.store, "99-1", dict(self.complete, at="2026-12-12T20:00:00Z"))
+        self.assertEqual(self.docs[daily_receipt_path("2026-12-12")],
+                         {"receipt": "100-1", "at": self.complete["at"]})
+
+
 class PublicationChecks(unittest.TestCase):
     def test_prices_captured_during_collection_are_visible_to_the_public_reader(self):
         started = datetime(2026, 12, 4, 10, 47, 24, tzinfo=timezone.utc)
@@ -34,7 +97,8 @@ class PublicationChecks(unittest.TestCase):
                   patch("lab_daily_publish.load_state") as load):
                 previous = dict(clubs={"bologna": dict(complete=True)})
                 load.return_value = dict(through=stamp(started), manifest=previous)
-                storage.return_value.get.return_value = dict(at=stamp(started-timedelta(hours=1)), mode="daily")
+                storage.return_value.get.return_value = dict(at=stamp(started-timedelta(hours=1)), mode="daily", listed=18,
+                                                            window=["2026-12-03", "2026-12-06"])
                 self.assertEqual(run(folder, "123-1", now=started), previous)
                 offers.assert_not_called()
                 clock.now.return_value = finished
