@@ -1,6 +1,6 @@
 name: Football book prices
 run-name: Football book prices
-# Read all pre-match prices for the next 48 hours. Save first sightings and price changes to
+# Overlap delayed pre-match reads by 30 minutes. Save first sightings and price changes to
 # prices/football-books/ in the private archive. The tennis capture supplies the 15-minute clock.
 on:
   workflow_run:

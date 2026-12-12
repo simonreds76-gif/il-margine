@@ -1,8 +1,8 @@
-"""Full pre-match price snapshots, diffed locally for the private football-books archive.
+"""Overlapping pre-match price reads for the private football-books archive.
 
-Each run pages all upcoming events, then reads all pre-match prices per event.
-The state holds current prices. Dated JSONL files contain first sightings and
-price changes only. Provider timestamps are retained but never drive capture.
+Read from 30 minutes before the previous start to cover delayed publication.
+Keep last-seen prices across quiet reads. Dated JSONL files contain first
+sightings and changes only, timestamped when we observed the page.
 """
 from __future__ import annotations
 
@@ -27,6 +27,8 @@ BOOKS = frozenset({
     "sisal", "snai", "goldbet", "lottomatica", "eurobetit", "bet365it", "betflagit", "planetwin365", "williamhillit",
 })
 MAX_PAGES = 400
+FEED_DELAY_MINUTES = 15
+OVERLAP = timedelta(minutes=30)
 
 
 class SourceError(Exception):
@@ -94,10 +96,13 @@ def fixtures(get, start):
     return sorted(found.items(), key=lambda item: (item[1], item[0]))
 
 
-def snapshot(get, event, kickoff, clock):
-    """An event-scoped read includes all markets, so filter after paging."""
+def event_changes(get, event, kickoff, clock, previous_start):
+    """Scope each walk to one fixture to keep offsets shallow, including on first run."""
+    filters = dict(event_id=event, is_live="false")
+    if previous_start:
+        filters["updated_after"] = stamp(datetime.fromisoformat(previous_start) - OVERLAP)
     quotes = {}
-    for batch in pages(get, "/api/v2/odds/", event_id=event, is_live="false"):
+    for batch in pages(get, "/api/v2/odds/", **filters):
         observed = clock()
         if observed >= kickoff:
             return None
@@ -112,14 +117,17 @@ def snapshot(get, event, kickoff, clock):
             if line is not None:
                 line = format(Decimal(str(line)).normalize(), "f")
             key = json.dumps([book(row), row["market"], line, row["outcome"]], separators=(",", ":"))
-            quotes[key] = dict(row, observed_at=stamp(observed), capture_method="full_diff")
+            quotes[key] = dict(row, observed_at=stamp(observed), feed_delay_minutes=FEED_DELAY_MINUTES,
+                               capture_method="overlap_diff" if previous_start else "full_diff")
     return quotes
 
 
 def run(get, folder, now, *, clock=None):
     folder = Path(folder)
     state_path = folder / "state.json"
-    prior = json.loads(state_path.read_text("utf-8")).get("prices", {}) if state_path.exists() else {}
+    state = json.loads(state_path.read_text("utf-8")) if state_path.exists() else {}
+    prior = state.get("prices", {})
+    retry_starts = {}
     now = now.astimezone(timezone.utc)
     clock = clock or (lambda: now)
     calls = 0
@@ -139,17 +147,20 @@ def run(get, folder, now, *, clock=None):
             continue
         eid = str(event)
         previous = prior.get(eid, {})
+        previous_start = state.get("retry_starts", {}).get(eid, state.get("last_start"))
         try:
-            rows = snapshot(read, event, kickoff, clock)
+            rows = event_changes(read, event, kickoff, clock, previous_start)
         except PageError:
             failed += 1
             prices[eid] = previous
+            retry_starts[eid] = previous_start
             continue
         if rows is None:
             expired += 1
             continue
         completed += 1
-        prices[eid] = {}
+        # A line absent from the response may simply be unchanged.
+        prices[eid] = previous.copy()
         for key, row in rows.items():
             value = str(Decimal(str(row["decimal_odds"])).normalize())
             prices[eid][key] = value
@@ -167,7 +178,8 @@ def run(get, folder, now, *, clock=None):
             for row in changed:
                 out.write(json.dumps(row, sort_keys=True).encode() + b"\n")
     folder.mkdir(parents=True, exist_ok=True)
-    state = dict(last_start=stamp(now), last_rows=len(changed), last_calls=requests, prices=prices)
+    state = dict(last_start=stamp(now), last_rows=len(changed), last_calls=requests,
+                 prices=prices, retry_starts=retry_starts)
     tmp = state_path.with_suffix(".tmp")
     tmp.write_text(json.dumps(state, sort_keys=True, separators=(",", ":")) + "\n", "utf-8")
     tmp.replace(state_path)

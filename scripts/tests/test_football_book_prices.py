@@ -60,7 +60,9 @@ class Capture(unittest.TestCase):
         self.state.write_text(json.dumps(dict(last_start="2026-12-11T00:00:00Z")))
         rows, receipt = self.capture(clock=lambda: NOW + timedelta(seconds=7))
         self.assertEqual(receipt["requests"], 2)
-        self.assertEqual(rows, [dict(quote(), observed_at="2026-12-12T15:00:12Z", capture_method="full_diff")])
+        self.assertEqual(rows, [dict(quote(), observed_at="2026-12-12T15:00:12Z", capture_method="overlap_diff",
+                                    feed_delay_minutes=15)])
+        self.assertEqual(self.feed.calls[-1][1]["updated_after"], "2026-12-10T23:30:00Z")
         self.feed.prices[1] = [quote(decimal_odds=2, updated_at="later", movement="SHORTENING")]
         self.assertEqual(self.capture(15)[0], [])
         self.assertFalse((self.folder / "2026-12-12/151505.jsonl.gz").exists())
@@ -68,13 +70,25 @@ class Capture(unittest.TestCase):
         self.assertEqual(len(self.capture(30)[0]), 2)
         self.assertEqual(self.capture(45)[0], [])
         for path, p in self.feed.calls:
-            self.assertNotIn("updated_after", p)
             self.assertNotIn("league_id", p)
             if path == "/api/v2/odds/":
+                self.assertIn("updated_after", p)
                 self.assertEqual(p["is_live"], "false")
                 self.assertEqual(p["event_id"], 1)
+            else:
+                self.assertNotIn("updated_after", p)
+
+    def test_overlap_is_relative_to_actual_previous_start_even_after_gaps(self):
+        self.capture()
+        self.assertNotIn("updated_after", self.feed.calls[-1][1])
+        self.feed.prices[1] = [quote(decimal_odds="2.20")]
+        self.assertEqual(len(self.capture(52)[0]), 1)
+        self.assertEqual(self.feed.calls[-1][1]["updated_after"], "2026-12-12T14:30:05Z")
+        self.assertEqual(self.capture(61)[0], [])
+        self.assertEqual(self.feed.calls[-1][1]["updated_after"], "2026-12-12T15:22:05Z")
 
     def test_offset_then_cursor_keep_scope_and_ignore_unrelated_url_parameters(self):
+        self.state.write_text(json.dumps(dict(last_start="2026-12-12T14:45:00Z")))
         self.feed.pages = {
             (None, ""): (200, dict(results=[fixture()], next="?limit=200&offset=200")),
             (None, "200"): (200, dict(results=[fixture(2)], next=None)),
@@ -87,6 +101,7 @@ class Capture(unittest.TestCase):
         self.assertEqual((len(rows), receipt["requests"]), (4, 6))
         self.assertTrue(all(path in ("/api/v2/events/", "/api/v2/odds/") for path,_ in self.feed.calls))
         self.assertTrue(all(not ("cursor" in p and "offset" in p) for _, p in self.feed.calls))
+        self.assertEqual({p["updated_after"] for _,p in self.feed.calls if "event_id" in p}, {"2026-12-12T14:15:00Z"})
 
     def test_scope_and_identity(self):
         self.feed.events = [fixture(1), fixture(2, 48), fixture(3, 48.001), fixture(4, 0),
@@ -114,6 +129,8 @@ class Capture(unittest.TestCase):
         self.assertTrue(receipt["failed"])
         self.feed.pages.clear()
         self.assertEqual(self.capture(30)[0], [])
+        cutoffs = {p["event_id"]: p["updated_after"] for _, p in self.feed.calls[-2:]}
+        self.assertEqual(cutoffs, {1: "2026-12-12T14:30:05Z", 2: "2026-12-12T14:45:05Z"})
 
     def test_all_failed_repeated_paging_or_incomplete_discovery_preserves_state(self):
         self.capture()
@@ -146,12 +163,23 @@ class Capture(unittest.TestCase):
         rows, _ = self.capture(clock=lambda: next(times))
         self.assertEqual([r["observed_at"] for r in rows], ["2026-12-12T15:00:06Z", "2026-12-12T15:00:09Z"])
 
-    def test_removed_lines_do_not_live_forever(self):
+    def test_silent_deltas_preserve_prices_until_fixture_leaves_window(self):
         self.capture()
         self.feed.prices[1] = []
         self.assertEqual(self.capture(15)[0], [])
         self.feed.prices[1] = [quote()]
-        self.assertEqual(len(self.capture(30)[0]), 1)
+        self.assertEqual(self.capture(30)[0], [])
+        self.feed.events = []
+        self.capture(45)
+        self.assertEqual(json.loads(self.state.read_text())["prices"], {})
+
+    def test_partial_market_update_does_not_forget_other_outcomes(self):
+        self.feed.prices[1] = [quote(), quote(outcome="AWAY", decimal_odds=3)]
+        self.capture()
+        self.feed.prices[1] = [quote(decimal_odds=1.9), quote(decimal_odds=1.9)]
+        self.assertEqual(len(self.capture(15)[0]), 1)
+        self.feed.prices[1] = [quote(outcome="AWAY", decimal_odds=3)]
+        self.assertEqual(self.capture(30)[0], [])
 
 
 class RateLimit(unittest.TestCase):
