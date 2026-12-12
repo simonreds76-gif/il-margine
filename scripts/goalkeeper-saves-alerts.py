@@ -16,7 +16,9 @@ from pathlib import Path
 import requests
 from goalkeeper_price_selection import alert_price_check, contract_key, number
 from goalkeeper_quote_integrity import current_quote_issue, withdrawn_keeper_price, REGIONAL_INCIDENT
-from goalkeeper_alert_prices import format_prices, load_sources, paired_prices, unconfirmed_comparison
+from goalkeeper_alert_prices import (
+    GENERIC_KEEPERS, display_with_latest_bet365, format_prices, keeper_name, load_sources, paired_prices,
+)
 from goalkeeper_delivery import digest_keys, pick_keys, read_receipts, three_books, telegram_text_matches
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -121,7 +123,7 @@ def grosvenor_stands_alone(row):
             and row.get('alert_model') != 'keeper_watch_v1')
 
 
-def checked_alert_prices(row, offers, now, sources):
+def checked_alert_prices(row, offers, now, sources, held=()):
     reason, comparison = alert_price_check(row, offers, now)
     if sources is None or reason not in (None, 'better_bookmaker_price_available'):
         return reason, comparison, []
@@ -131,10 +133,12 @@ def checked_alert_prices(row, offers, now, sources):
             # The locked Grosvenor price is still offered and no verified Bet365
             # quote exists for this contract. Send it alone; the message states
             # that Bet365 could not be verified.
-            return None, comparison, []
+            return None, comparison, display_with_latest_bet365(row, [], held, sources, now)
         return reason or 'awaiting_fresh_bet365_grosvenor_pair', comparison, []
     # The locked paper price is still offered. A better current quote leads
     # the comparison without changing that record or issuing a second pick.
+    if grosvenor_stands_alone(row):
+        display = display_with_latest_bet365(row, display, held, sources, now)
     return None, comparison, display
 
 
@@ -150,14 +154,11 @@ def claim(rows, state, token, now, offers=None, sources=None, digest_sent=frozen
         comparison = []
         display = []
         if not reason and offers is not None:
-            reason, comparison, display = checked_alert_prices(row, offers, now, sources)
+            reason, comparison, display = checked_alert_prices(row, offers, now, sources, held)
         if reason:
             rejected[reason] = rejected.get(reason, 0) + 1
             continue
         signal = dict(row)
-        if not display and held and sources is not None and grosvenor_stands_alone(row):
-            # No verified Bet365 pair yet: show Bet365's feed price beside the tracked price, marked unconfirmed.
-            display = unconfirmed_comparison(row, held, sources, now)
         if display:
             signal['display_prices'] = display
             if prior_claim(signal, entries) or pick_keys(signal) & digest_sent:
@@ -170,6 +171,60 @@ def claim(rows, state, token, now, offers=None, sources=None, digest_sent=frozen
     if rows:
         state.setdefault('preparation_checks', {})['keeper_watch' if rows[0].get('alert_model') == 'keeper_watch_v1' else 'current'] = dict(checked_at=now.isoformat(), added=added, suppressed=rejected)
     return added
+
+def load_held_prices(folder):
+    path = folder / 'bet365-unconfirmed-latest.json'
+    try:
+        snapshot = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        snapshot = {}
+    if not isinstance(snapshot, dict):
+        snapshot = {}
+    generated = stamp(snapshot.get('generated_at'))
+    rows = snapshot.get('rows')
+    rows = [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
+    print(f"GK alert held Bet365 prices: {len(rows)} rows; file generated "
+          f"{generated.isoformat() if generated else 'unavailable'}")
+    return rows
+
+
+def better_bet365_quote(item, offers, now, sources, held):
+    row = item.get('signal') or {}
+    sent_at = stamp(item.get('sent_at'))
+    kickoff = stamp(row.get('kickoff_at'))
+    price = number(row.get('odds_decimal'))
+    parent = item.get('message_id')
+    if (item.get('status') != 'sent' or item.get('withdrawn_at') or str(row.get('status')).casefold() != 'pending'
+            or not sent_at or sent_at > now or not kickoff or kickoff <= now
+            or type(parent) is not int or parent <= 0 or price is None
+            or not grosvenor_stands_alone(row) or not contract_key(row) or current_quote_issue(row)):
+        return None
+    original = [*(row.get('display_prices') or []), *(row.get('price_comparison') or [])]
+    if any(str(q.get('bookmaker') or '').casefold() != 'grosvenor' for q in original):
+        return None
+    current = display_with_latest_bet365(row, paired_prices(row, offers, now, sources), held, sources, now)
+    keeper = str(row.get('goalkeeper') or '').strip()
+    quotes = [q for q in current if q['bookmaker'].casefold() == 'bet365' and q['goalkeeper']
+              and (keeper.casefold() in GENERIC_KEEPERS or keeper_name(q['goalkeeper']) == keeper_name(keeper))]
+    return quotes[0] if len(quotes) == 1 and quotes[0]['odds'] > price + 1e-8 else None
+
+
+def claim_bet365_followups(entries, token, now, offers, sources, held):
+    count = 0
+    for item in entries.values():
+        if 'bet365_followup' in item or not better_bet365_quote(item, offers, now, sources, held):
+            continue
+        item['bet365_followup'] = {'status': 'claimed', 'run_token': token, 'claimed_at': now.isoformat()}
+        count += 1
+    return count
+
+
+def bet365_followup_message(row, quote):
+    odds = f"{quote['odds']:.3f}".rstrip('0').rstrip('.')
+    note = ' (unconfirmed feed quote)' if quote['observed_only'] else ''
+    return (f"Bet365 update · {row['home_team']} v {row['away_team']} · "
+            f"{quote['goalkeeper']} {row['side']} {float(row['line']):g} saves at {odds}{note}")
+
 
 def comparison_note(row, coverage, now):
     if row.get('display_prices'):
@@ -282,6 +337,63 @@ def withdraw_disputed_alerts(entries, bot, chat, save):
     return failures
 
 
+def deliver(item, bot, chat, render, save, reply_to=None):
+    """Make one Telegram attempt after the workflow has pushed the claim."""
+    item['status'] = 'delivery_unconfirmed'
+    save()
+    try:
+        body = render()
+        params = {'chat_id': chat, 'text': body, 'disable_web_page_preview': True}
+        if reply_to is None:
+            params['parse_mode'] = 'HTML'
+        else:
+            params['reply_parameters'] = {'message_id': reply_to}
+        response = requests.post(f'https://api.telegram.org/bot{bot}/sendMessage', json=params, timeout=20)
+        payload = response.json()
+        # A structured rejection is definitive. Response text and exception
+        # URLs are excluded from receipts because they could expose credentials.
+        if payload.get('ok') is False:
+            item.update(status='delivery_rejected', error_kind='telegram_rejected',
+                        http_status=response.status_code)
+            save()
+            print(f'GK alert rejected: HTTP {response.status_code}; review required')
+            return None, None
+        if not response.ok or payload.get('ok') is not True:
+            raise ValueError('Invalid Telegram response')
+        result = payload['result']
+        item.update(status='sent', message_id=result['message_id'], sent_at=datetime.now(timezone.utc).isoformat())
+    except Exception as exc:
+        kind = ('timeout' if isinstance(exc, requests.exceptions.Timeout) else
+                'connection_error' if isinstance(exc, requests.exceptions.ConnectionError) else
+                'invalid_response' if isinstance(exc, (ValueError, KeyError, TypeError)) else 'delivery_error')
+        item['error_kind'] = kind
+        save()
+        print(f'GK alert delivery unconfirmed: {kind}; review required')
+        return None, None
+    save()
+    return result, body
+
+
+def send_bet365_followups(entries, token, offers, sources, held, bot, chat, save):
+    sent = failed = 0
+    for item in entries.values():
+        receipt = item.get('bet365_followup') or {}
+        if receipt.get('status') != 'claimed' or receipt.get('run_token') != token:
+            continue
+        quote = better_bet365_quote(item, offers, datetime.now(timezone.utc), sources, held)
+        if not quote:
+            # No HTTP attempt occurred. Let a later poll claim an eligible price.
+            del item['bet365_followup']
+            save()
+            continue
+        receipt['quote'] = quote
+        result, _ = deliver(receipt, bot, chat, lambda: bet365_followup_message(item['signal'], quote),
+                            save, reply_to=item['message_id'])
+        sent += result is not None
+        failed += result is None
+    return sent, failed
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--prepare',action='store_true');p.add_argument('--send',action='store_true');p.add_argument('--state',type=Path,default=STATE);p.add_argument('--ledger',type=Path,default=LEDGER);p.add_argument('--report',type=Path,default=REPORT);p.add_argument('--candidates',type=Path,default=CANDIDATES);a=p.parse_args()
     if a.prepare == a.send: p.error('Choose exactly one of --prepare or --send')
@@ -292,20 +404,19 @@ def main():
     with a.candidates.open(encoding='utf-8-sig',newline='') if a.candidates.exists() else io.StringIO('') as f:
         offers=list(csv.DictReader(f))
     sources = load_sources(a.candidates.parent)
+    held = load_held_prices(a.candidates.parent)
     digest_sent = digest_keys(read_receipts(a.state.parent.parent / 'football-form' / 'football-daily-signal-digest-state.json','sent'))
     def save():
         a.state.parent.mkdir(parents=True,exist_ok=True);tmp=a.state.with_suffix('.tmp');tmp.write_text(json.dumps(state,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');tmp.replace(a.state)
     if a.prepare:
         with a.ledger.open(encoding='utf-8-sig',newline='') as f: rows=list(csv.DictReader(f))
         now=datetime.now(timezone.utc)
-        held_path=a.candidates.parent/'bet365-unconfirmed-latest.json'
-        try:
-            held=json.loads(held_path.read_text(encoding='utf-8')).get('rows') or [] if held_path.exists() else []
-        except (ValueError, OSError):
-            held=[]
         count=claim(rows,state,token,now,offers,sources,digest_sent,held=held)
         watch_count=claim(keeper_watch_rows(a.report,now),state,token,now,offers,sources,digest_sent)
-        save();print(f'GK alert claims prepared: current {count}; Keeper Watch paper {watch_count}');return
+        followup_count=claim_bet365_followups(state['signals'],token,now,offers,sources,held)
+        save()
+        print(f'GK alert claims prepared: current {count}; Keeper Watch paper {watch_count}; Bet365 replies {followup_count}')
+        return
     try:
         coverage = json.loads((a.candidates.parent/'gk-saves-capture-status.json').read_text(encoding='utf-8'))
     except (OSError, ValueError):
@@ -318,7 +429,7 @@ def main():
         reason = 'fixture_already_notified_or_claimed' if prior_claim(item['signal'], state['signals'], key) or pick_keys(item['signal']) & digest_sent else None
         if not reason:
             now = datetime.now(timezone.utc)
-            reason, comparison, display = checked_alert_prices(item['signal'], offers, now, sources)
+            reason, comparison, display = checked_alert_prices(item['signal'], offers, now, sources, held)
             if not reason:
                 item['signal'].update(display_prices=display, price_comparison=comparison, price_checked_at=now.isoformat())
                 if prior_claim(item['signal'], state['signals'], key) or pick_keys(item['signal']) & digest_sent:
@@ -333,30 +444,18 @@ def main():
             if reason == 'better_bookmaker_price_available':
                 item['retryable_before_http'] = True
             item.update(status='suppressed_before_send',suppression_reason=reason);save();continue
-        # Persist uncertainty before HTTP. A replay cannot assume Telegram rejected it.
-        item['status']='delivery_unconfirmed';save()
-        try:
-            body = message(item['signal'],coverage)
-            r=requests.post(f'https://api.telegram.org/bot{bot}/sendMessage',json={'chat_id':chat,'text':body,'parse_mode':'HTML','disable_web_page_preview':True},timeout=20)
-            payload=r.json()
-            # A structured rejection confirms that this attempt was not accepted.
-            # Never persist the response text or exception URL: either can expose credentials.
-            if payload.get('ok') is False:
-                item.update(status='delivery_rejected',error_kind='telegram_rejected',http_status=r.status_code)
-                failed+=1;save();print(f'GK alert rejected: HTTP {r.status_code}; review required');continue
-            if not r.ok or payload.get('ok') is not True: raise ValueError('Invalid Telegram response')
-            item.update(status='sent',message_id=payload['result']['message_id'],sent_at=datetime.now(timezone.utc).isoformat());sent+=1
-            if three_books(item['signal'].get('display_prices', [])):
-                item['three_book_text_verified'] = telegram_text_matches(payload['result'], body, rich=True)
-        except Exception as exc:
-            kind = ('timeout' if isinstance(exc, requests.exceptions.Timeout) else
-                    'connection_error' if isinstance(exc, requests.exceptions.ConnectionError) else
-                    'invalid_response' if isinstance(exc, (ValueError, KeyError, TypeError)) else 'delivery_error')
-            item['error_kind']=kind
-            failed+=1
-            print(f'GK alert delivery unconfirmed: {kind}; review required')
-        save()
-    print(f'GK alerts: {sent} sent; {failed} failed or unconfirmed; no automatic resend of ambiguous deliveries')
+        result, body = deliver(item, bot, chat, lambda: message(item['signal'],coverage), save)
+        if result is None:
+            failed += 1
+            continue
+        sent += 1
+        if three_books(item['signal'].get('display_prices', [])):
+            item['three_book_text_verified'] = telegram_text_matches(result, body, rich=True)
+            save()
+    replies, reply_failures = send_bet365_followups(state['signals'],token,offers,sources,held,bot,chat,save)
+    failed += reply_failures
+    print(f'GK alerts: {sent} sent; {replies} Bet365 replies; {failed} failed or unconfirmed; '
+          'no automatic resend of ambiguous deliveries')
     if failed: raise SystemExit(1)
 
 if __name__=='__main__':main()

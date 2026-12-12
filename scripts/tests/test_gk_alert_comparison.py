@@ -53,7 +53,8 @@ class Comparison(unittest.TestCase):
 
     def claimed(self, row, held_rows):
         state = {}
-        with patch.object(alerts, "checked_alert_prices", return_value=(None, [], [])):
+        with patch.object(alerts, "alert_price_check", return_value=(None, [])), \
+                patch.object(alerts, "paired_prices", return_value=[]):
             self.assertEqual(alerts.claim([row], state, "run:1", NOW, [row], SOURCES, held=held_rows), 1)
         return state["signals"]["s1"]["signal"]
 
