@@ -212,9 +212,11 @@ def run(script, args):
     stdout, stderr = sys.stdout, sys.stderr
     previous_argv, previous_path = sys.argv, list(sys.path)
     actor, tier = actor_for(script), tier_for(script)
-    attempts, errors, held = {}, set(), set()
+    attempts, errors, held, stopped = {}, set(), set(), set()
 
     def charge(provider):
+        if provider in stopped:
+            raise Denied(provider, "provider refused earlier in this run", hard=True)
         try:
             meter.take(provider, tier, actor)
         except Denied as exc:
@@ -230,6 +232,8 @@ def run(script, args):
     def outcome(provider, status):
         if provider and status in {401, 403, 429}:
             errors.add(f"{provider} HTTP {status}")
+        if provider and status in {401, 429}:
+            stopped.add(provider)
 
     def metered(session, request, **kwargs):
         provider = provider_for(request.url)

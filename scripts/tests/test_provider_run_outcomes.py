@@ -54,3 +54,9 @@ class ProviderRunOutcomeTests(unittest.TestCase):
         self.assertEqual(len(first), 1)
         self.assertIn("keeper=30, scorer=50", first[0])
         self.assertEqual(ops_run_alerts.daily_budget_alerts(store, policy, state, clock), [])
+
+    def test_keeper_capture_precedes_research_in_the_scheduled_step(self):
+        path = Path(__file__).resolve().parents[2] / ".github/workflows/football-counts-vnext-shadow.yml"
+        block = path.read_text(encoding="utf-8").split("      - name: Capture paired market prices", 1)[1]
+        self.assertLess(block.index("scripts/goalkeeper-saves-capture.py"), block.index("scripts/team-shots-scrape-odds.py"))
+        self.assertIn("steps.paired.outputs.research_failed", block)
