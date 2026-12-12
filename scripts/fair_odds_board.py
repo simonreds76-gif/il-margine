@@ -12,6 +12,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from collections import Counter
 import lineup_cross_check as CHECK
+import fotmob_saved_formations as FORMATIONS
 from goalscorer_penalty_utils import penalty_transfer_info, best_name_match
 
 from player_name_matching import fold_name_text
@@ -190,6 +191,16 @@ def hold_quotes(root, now):
     (root/HELD_QUOTES_FILE).write_text(json.dumps(dict(schemaVersion=1,quotes=quotes),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     return quotes
 
+def _sheet_formations(fixture, sheet):
+    if (not sheet or sheet.get("fixture_id") not in (None, fixture.get("fixture_id"))
+            or not CHECK._confirmed_sheet(sheet, CHECK._sheet_players(sheet))):
+        return {}
+    if sheet["home"].get("team_id") == sheet["away"].get("team_id"):
+        return {}
+    return {side: FORMATIONS.formation(sheet[side].get("formation"))
+            for side in CHECK.SIDES if sheet[side].get("team_id")}
+
+
 def build_board(root=ROOT, now=None):
     now=now or datetime.now(timezone.utc)
     fixtures=[]
@@ -204,6 +215,7 @@ def build_board(root=ROOT, now=None):
     switched=board_uses_new_model(root)
     sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE))
     feed=CHECK.sheets_by_fixture(read_json(root/CHECK.FEED_SHEETS_FILE))
+    saved_formations=FORMATIONS.by_fixture(read_json(root/FORMATIONS.FORMATIONS_FILE))
     identities=CHECK.load_identities(root)
     verdicts=Counter(); unmatched=0
     for league,label in LEAGUES.items():
@@ -239,7 +251,12 @@ def build_board(root=ROOT, now=None):
             kickoff=instant(f.get('kickoff_utc'))
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
             sheet=CHECK.sheet_for(sheets,league,f)
-            verdict, conflicts, alternate=CHECK.consensus(f,sheet,CHECK.sheet_for(feed,league,f),identities=identities)
+            feed_sheet=CHECK.sheet_for(feed,league,f)
+            verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,identities=identities)
+            if verdict==CHECK.AGREED:
+                captured_shapes=FORMATIONS.for_fixture(saved_formations,league,f)
+                feed_shapes=_sheet_formations(f,feed_sheet)
+                pitch_shapes=_sheet_formations(f,sheet)
             verdicts[verdict]+=1
             for left,right,count in conflicts:
                 print(f"Confirmed XI disagreement for {league} {f['home_team']} v {f['away_team']} "
@@ -349,7 +366,11 @@ def build_board(root=ROOT, now=None):
                 team_logos=logos.get(league,{}).get('teams',{})
                 logo=next((v.get('logo_path') for k,v in team_logos.items() if norm(k)==norm(team) or norm(v.get('fotmob_name'))==norm(team)),None)
                 kit=kits.get(norm(team),{})
-                teams.append(dict(name=team,formation=f.get(side+'_formation',''),players=players,logoPath=logo,
+                shape=f.get(side+'_formation','')
+                if verdict==CHECK.AGREED:
+                    shape=(captured_shapes.get(side) or feed_shapes.get(side) or pitch_shapes.get(side)
+                           or (FORMATIONS.formation(shape) if not alternate else ""))
+                teams.append(dict(name=team,formation=shape,players=players,logoPath=logo,
                     primaryColor=kit.get('primary'),secondaryColor=kit.get('secondary'),
                     substitutes=f.get(side+'_subs',[]),activePenaltyTaker=duty.get('active_taker') or None,
                     penaltyInheritedFrom=duty.get('inherited_from') if duty.get('penalty_transfer') else None,
