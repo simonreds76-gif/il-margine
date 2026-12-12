@@ -1,6 +1,14 @@
 name: History timing
 on:
   workflow_dispatch:
+    inputs:
+      sample:
+        description: "Original 4 (cap 17) or expanded 12 (cap 29). No retries."
+        type: choice
+        default: original
+        options:
+          - original
+          - expanded
 
 permissions:
   contents: read
@@ -29,5 +37,5 @@ jobs:
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-          ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
+          SAMPLE_SIZE: ${{ inputs.sample }}
         run: python scripts/history_timing.py

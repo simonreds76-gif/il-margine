@@ -4,7 +4,7 @@ import os
 import re
 import statistics
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
@@ -13,6 +13,7 @@ import requests
 from oddspapi_probe import BASE, KEEP, remaining
 
 LIMIT = 17
+EXPANDED_LIMIT = 29
 START = datetime(2026, 12, 12, tzinfo=timezone.utc)
 # Pin the sample by ordered team names and exact UTC kickoff. Never substitute games.
 SAMPLE = (
@@ -29,18 +30,30 @@ EMPTY = ((), (), ())
 class Reader:
     """Shared limit for both services, including lists, allowance and failed attempts."""
 
-    def __init__(self):
+    def __init__(self, extended=False):
+        self.limit = EXPANDED_LIMIT if extended else LIMIT
+        self.size = 12 if extended else 4
         self.keys = {"A": os.getenv("ODDSPAPI_API_KEY", "").strip(),
-                     "B": (os.getenv("ODDS_API_KEY") or os.getenv("ODDS_API_IO_KEY") or "").strip()}
+                     "B": os.getenv("ODDS_API_KEY", "").strip()}
         if not all(self.keys.values()):
             raise ValueError("Missing configuration")
         self.calls = {"A": 0, "B": 0}
         self.last = {}
         self.failed = 0
+        self.codes = defaultdict(Counter)
+        self.decode_failures = Counter()
+        self.stopped = set()
+        self.skipped = Counter()
 
-    def get(self, source, path, **params):
-        if sum(self.calls.values()) >= LIMIT:
+    def get(self, source, path, *, group=0, **params):
+        if sum(self.calls.values()) >= self.limit:
             raise RuntimeError("Request limit")
+        kind = {"/account": "account", "/fixtures": "list", "/historical/events": "list",
+                "/historical-odds": "history", "/odds/movements": "history"}[path]
+        label = f"{source}.{kind}" + (f"_{group}" if group else "")
+        if source in self.stopped or (source, kind) in self.stopped:
+            self.skipped[label] += 1
+            return {}
         base = BASE if source == "A" else "https://api.odds-api.io/v3"
         if source in self.last:
             interval = 5.3 if source == "A" else 1.5
@@ -48,11 +61,20 @@ class Reader:
         self.calls[source] += 1
         try:
             response = requests.get(base + path, params={**params, "apiKey": self.keys[source]},
-                                    timeout=40, allow_redirects=False)
+                                    timeout=20 if self.size == 12 else 40, allow_redirects=False)
+        except requests.RequestException:
+            self.codes[label]["no_status"] += 1
+        else:
+            self.codes[label][str(response.status_code)] += 1
+            if response.status_code in (401, 429):
+                self.stopped.add(source)
+            elif response.status_code == 403:
+                self.stopped.add((source, kind))
             if response.status_code == 200:
-                return response.json()
-        except (requests.RequestException, ValueError):
-            pass  # Exception messages can contain credentials.
+                try:
+                    return response.json()
+                except ValueError:
+                    self.decode_failures[label] += 1
         finally:
             self.last[source] = time.monotonic()
         self.failed += 1
@@ -74,15 +96,31 @@ def club(name):
 
 
 def identify(rows, target, source):
-    home, away, hour = target
+    home, away, kickoff = target
     if source == "A":
         h, a, t, key = "participant1Name", "participant2Name", "startTime", "fixtureId"
     else:
         h, a, t, key = "home", "away", "date", "id"
     matches = [r[key] for r in rows if r.get(key) and not r.get("replacedBy")
                and (source != "A" or r.get("statusId") == 2)
-               and club(r[h]) == home and club(r[a]) == away and timestamp(r[t]) == START.replace(hour=hour)]
+               and club(r[h]) == home and club(r[a]) == away and timestamp(r[t]) == kickoff]
     return matches[0] if len(matches) == 1 else None
+
+
+def targets(games, rows, size):
+    fixed = [(home, away, START.replace(hour=hour)) for home, away, hour in games]
+    if size == 4:
+        return fixed
+    # Select before reading any prices. A missing B match never changes the A sample.
+    candidates = set()
+    for row in rows:
+        if row.get("statusId") != 2 or not row.get("fixtureId"):
+            continue
+        t = timestamp(row["startTime"])
+        if START - timedelta(days=7) <= t < START:
+            candidates.add((club(row["participant1Name"]), club(row["participant2Name"]), t))
+    ordered = sorted(candidates, key=lambda k: (-k[2].timestamp(), k[0], k[1]))
+    return fixed + [k for k in ordered if identify(rows, k, "A") is not None][:4]
 
 
 def timeline(entries, end):
@@ -139,12 +177,24 @@ def changes(series):
             yield t, before, after
 
 
+def qualifies(before, after):
+    # |1/before - 1/after| >= 0.02, without division or rounding.
+    return 50 * abs(after - before) >= before * after
+
+
+def reference_counts(fixtures, ref):
+    legs = [a.get(ref, EMPTY) for a, _ in fixtures]
+    counts = [sum(p is not None for side in game for _, p in side) for game in legs]
+    deltas = [qualifies(x, y) for game in legs for side in game for _, x, y in changes(side)]
+    return dict(fixtures=sum(n > 0 for n in counts), active_points=sum(counts),
+                changes=len(deltas), moves=sum(deltas))
+
+
 def delays(reference, comparison):
     """Independent triggers. The first qualifying tick at or after each trigger can serve several."""
     lags, never, unavailable = [], 0, 0
     for t, before, after in changes(reference):
-        # |1/before - 1/after| >= 0.02, without division or rounding.
-        if 50 * abs(after - before) < before * after:
+        if not qualifies(before, after):
             continue
         last = None
         for when, current in comparison:
@@ -220,26 +270,30 @@ def listed(body, key):
 
 def collect(reader):
     # Keep the existing reserve even if every remaining A request is metered.
-    remaining(reader.get("A", "/account"), KEEP + len(SAMPLE) + sum(len(games) for _, _, games in SAMPLE))
-    window = {"from": START.strftime("%Y-%m-%dT00:00:00Z"), "to": START.strftime("%Y-%m-%dT23:59:59Z")}
+    remaining(reader.get("A", "/account"), KEEP + len(SAMPLE) + reader.size)
+    earliest = START - timedelta(days=7) if reader.size == 12 else START
+    window = {"from": earliest.strftime("%Y-%m-%dT00:00:00Z"), "to": START.strftime("%Y-%m-%dT23:59:59Z")}
     fixtures = []
     found_a = found_b = paired = 0
-    for tournament, league, games in SAMPLE:
-        rows_a = listed(reader.get("A", "/fixtures", tournamentId=tournament, statusId=2, **window), "fixtures")
-        rows_b = listed(reader.get("B", "/historical/events", sport="football", league=league, **window), "events")
-        for target in games:
+    for group, (tournament, league, games) in enumerate(SAMPLE, 1):
+        rows_a = listed(reader.get("A", "/fixtures", group=group, tournamentId=tournament,
+                                   statusId=2, **window), "fixtures")
+        rows_b = listed(reader.get("B", "/historical/events", group=group, sport="football",
+                                   league=league, **window), "events")
+        for target in targets(games, rows_a, reader.size):
             aid, bid = identify(rows_a, target, "A"), identify(rows_b, target, "B")
             found_a += aid is not None
             found_b += bid is not None
             if aid is None:
                 continue
-            end = START.replace(hour=target[2])
-            raw = reader.get("A", "/historical-odds", fixtureId=aid, bookmakers=",".join((*REFERENCES, COMPARISONS[0])))
+            end = target[2]
+            raw = reader.get("A", "/historical-odds", group=group, fixtureId=aid,
+                             bookmakers=",".join((*REFERENCES, COMPARISONS[0])))
             a = read_a(raw, end) if str(raw.get("fixtureId", aid)) == str(aid) else {}
             b = {}
             if bid is not None:
                 paired += 1
-                raw = reader.get("B", "/odds/movements", eventId=bid, bookmaker=LABELS[0], market="ML")
+                raw = reader.get("B", "/odds/movements", group=group, eventId=bid, bookmaker=LABELS[0], market="ML")
                 if str(raw.get("eventid", raw.get("eventId", bid))) == str(bid):
                     b = read_b(raw, end)
             fixtures.append((a, b))
@@ -247,34 +301,42 @@ def collect(reader):
     def coverage(source, name):
         return sum(any(p for leg in pair[source].get(name, EMPTY) for _, p in leg) for pair in fixtures)
 
-    report = dict(fixtures_a=found_a, fixtures_b=found_b, paired_fixtures=paired)
+    report = dict(target=reader.size, fixtures_a=found_a, fixtures_b=found_b, paired_fixtures=paired)
     for i, ref in enumerate(REFERENCES, 1):
-        row = {"fixtures": coverage(0, ref)}
+        row = reference_counts(fixtures, ref)
         for j, name in enumerate(COMPARISONS, 1):
-            row[f"comparison_{j}"] = reactions(fixtures, ref, name)
+            if j > 1 and not coverage(0, name):
+                row[f"comparison_{j}"] = dict(requested=False, fixtures=0)
+            else:
+                row[f"comparison_{j}"] = reactions(fixtures, ref, name)
         report[f"reference_{i}"] = row
     for j, name in enumerate(COMPARISONS, 1):
-        report[f"comparison_{j}"] = dict(fixtures_a=coverage(0, name), fixtures_b=coverage(1, name),
-                                         **compare(fixtures, name))
+        counts = dict(requested=j == 1, fixtures_a=coverage(0, name), fixtures_b=coverage(1, name))
+        if j == 1 or counts["fixtures_a"] or counts["fixtures_b"]:
+            counts.update(compare(fixtures, name))
+            if counts["status"] == "OK" and counts["paired_histories"] < reader.size:
+                counts["status"] = "INSUFFICIENT DATA"
+        report[f"comparison_{j}"] = counts
     return report
 
 
 def main():
     reader = None
     try:
-        reader = Reader()
+        reader = Reader(extended=os.getenv("SAMPLE_SIZE") == "expanded")
         report = collect(reader)
         print(json.dumps(report, indent=2))
-        incomplete = (report["comparison_1"]["paired_histories"] != 4 or
-                      any(report[ref]["fixtures"] != 4 for ref in ("reference_1", "reference_2")))
+        incomplete = (report["comparison_1"]["paired_histories"] != reader.size or
+                      any(report[ref]["fixtures"] != reader.size for ref in ("reference_1", "reference_2")))
         return int(bool(reader.failed) or incomplete)
     except Exception:
         print("INSUFFICIENT DATA")
         return 1
     finally:
         if reader:
-            print(json.dumps(dict(requests=reader.calls, total=sum(reader.calls.values()),
-                                  failed=reader.failed, limit=LIMIT)))
+            print(json.dumps(dict(requests=reader.calls, total=sum(reader.calls.values()), failed=reader.failed,
+                                  limit=reader.limit, codes=reader.codes, decode_failures=reader.decode_failures,
+                                  skipped=reader.skipped)))
 
 
 if __name__ == "__main__":
