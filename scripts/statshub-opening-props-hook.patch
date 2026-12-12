@@ -1,0 +1,36 @@
+--- a/fixture-props.js
++++ b/fixture-props.js
+@@ -5,6 +5,8 @@
+ const origin='https://www.statshub.com', fields=['eventId','playerId','playerName','teamName','statType','line','oddsType','books'];
+ const theoDir=process.env.STATSHUB_THEO_FULL_LADDER_DIR;
+ const theo=theoDir?require('./statshub-theo-full-ladder.cjs'):null;
++const openingDir=process.env.STATSHUB_OPENING_PROPS_DIR;
++const opening=openingDir?require('./statshub-opening-props.cjs'):null;
+ const competitionIds=Object.freeze([1,33,36,42,4,1462]);
+ const inScope=f=>competitionIds.includes(Number(f?.tournamentId));
+ const offsets=[...Array.from({length:16},(_,i)=>-2880+i*180),-120,-50,-10];
+@@ -46,7 +48,8 @@
+  if(s.nextRetry>t)return false;
+  const p=pending(s,t);
+  return t-s.lastDiscovery>=discovery||p.due.length>0||p.expired.length>0||s.moreCatchups
+-   ||(theo&&theo.dueFixtures(Object.values(s.fixtures).filter(inScope),theoDir,t).length>0);
++   ||(theo&&theo.dueFixtures(Object.values(s.fixtures).filter(inScope),theoDir,t).length>0)
++   ||(opening&&opening.due(Object.values(s.fixtures),openingDir,t));
+ }
+ function offWindow(a,b,power){
+  if(!power?.available||!Array.isArray(power.spans))return null;
+@@ -307,6 +310,14 @@
+      summary.theoFullLadder=await theo.captureDueTheo(p,Object.values(state.fixtures).filter(inScope),theoDir);
+     }catch{summary.theoFullLadder={error:'THEO_LADDER_CAPTURE_FAILED'};}
+    }
++   if(opening&&!summary.error&&!summary.theoFullLadder?.error&&!summary.theoFullLadder?.partial){
++    try{
++     const state=read(sfile(base),initial(Date.now()));
++     summary.openingProps=await opening.captureDue(p,Object.values(state.fixtures),openingDir,{
++      baseUrl:propsURL,filterParam:'statTypes',discoverCups:true,
++     });
++    }catch{summary.openingProps={error:'OPENING_PROPS_CAPTURE_FAILED'};}
++   }
+    console.log(JSON.stringify(summary));if(summary.error)process.exitCode=1;
+   },{waitUntil:'domcontentloaded'});
+  }finally{
