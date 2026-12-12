@@ -361,14 +361,16 @@
     "13781567369537994063": "2026-12-11",
     "17531288257244859940": "2026-12-11",
     "784962708022799074": "2026-12-12",
+    "6672927758519537419": "2026-12-12",
     "4295337037849974126": "2026-12-12",
     "12998546996669658495": "2026-12-12",
+    "114291696130528290": "2026-12-12",
     "9962990019394509687": "2026-12-12",
     "11593393073134275250": "2026-12-12",
     "205395637496986911": "2026-12-12"
   },
-  "updated_at": "2026-12-12T16:55:25.976127+00:00",
-  "checked_this_run": 9,
+  "updated_at": "2026-12-12T17:24:33.100825+00:00",
+  "checked_this_run": 2,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -16542,7 +16544,7 @@
         },
         "status": {
           "utcTime": "2026-12-12T17:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -16595,15 +16597,23 @@
         "status": {
           "utcTime": "2026-12-12T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "6672927758519537419",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T17:24:33.100825+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T17:24:33.100825+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "4295337037849974126": {
       "league": "epl",
@@ -16762,15 +16772,23 @@
         "status": {
           "utcTime": "2026-12-12T15:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-12",
       "report_key": "114291696130528290",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
-      "pending_since": "2026-12-12T03:19:19.212148+00:00"
+      "pending_since": "2026-12-12T03:19:19.212148+00:00",
+      "last_attempt": "2026-12-12T17:24:33.100825+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-12T17:24:33.100825+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "11548043913785291915": {
       "league": "la-liga",
@@ -17886,7 +17904,7 @@
     },
     "20261208": {
       "ok": true,
-      "checked_at": "2026-12-12T13:55:39.638484+00:00",
+      "checked_at": "2026-12-12T17:24:33.100825+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -17909,7 +17927,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-12T16:55:25.976127+00:00",
+      "checked_at": "2026-12-12T17:24:33.100825+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -17921,7 +17939,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-12T16:55:25.976127+00:00",
+      "checked_at": "2026-12-12T17:24:33.100825+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -17952,8 +17970,8 @@
   "coverage": {
     "expected": 381,
     "linked_duplicate_ids": 3,
-    "verified": 366,
-    "pending": 15,
+    "verified": 368,
+    "pending": 13,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
