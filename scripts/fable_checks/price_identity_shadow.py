@@ -11,6 +11,7 @@ import re
 import sqlite3
 
 import fable_forward as fw
+from fable_checks.oddsdirect_shadow_inputs import ODDSDIRECT_SOURCE, read_oddsdirect
 from football_identity_review import fingerprint
 from football_prop_names import exact
 
@@ -159,6 +160,9 @@ class Index:
                 fingerprint(pid, "spelling", src, link["name"], club) in self.blocked or
                 (sid and fingerprint(pid, "id", src, sid) in self.blocked)):
             return None, None, "disputed-link"
+        if link["source"] == ODDSDIRECT_SOURCE and odds_disputed(
+                dict(link, player=pid, linked_club=club), self.people, self.blocked):
+            return None, None, "disputed-link"
         return pid, club, "scoped-id-sheet" if claims else "map-name-sheet"
 
 def sheet_only(db, feed, eid, home, away):
@@ -246,13 +250,26 @@ def quarantine(names, proposals):
             proposals[k] = (None, None, "source-id-collision")
 
 
+def odds_disputed(link, people, blocked):
+    pid, club, name = link["player"], link["linked_club"], link["name"]
+    for source in ("bet365", ODDSDIRECT_SOURCE):
+        if (fingerprint(pid, "spelling", source, name, club) in blocked or
+                people[pid].get("links", {}).get(source, {}).get("status") == "review"):
+            return True
+    return False
+
+
 def compare(args, db, observed, cutoff):
     people, clubs, review = [fw.document(args.archive/"identity"/(k+".json")) for k in ("players","clubs","review")]
     names, keys, games, outcomes, checks, extra = fixtures(args, db, observed, people, clubs, review)
     # apply_names rebuilds automatic claims in memory. Never use those to corroborate themselves.
     frozen = Index(fw.document(args.archive/"identity/players.json"), fw.disputed_keys(review))
-    feed = fw.MOVIODDS_SOURCE
-    decisions = fw.resolve_moviodds_names(people, [n for n in names.values() if n["source"] == feed], games)
+    direct_sources = {fw.MOVIODDS_SOURCE, ODDSDIRECT_SOURCE}
+    direct_names = [n for n in names.values() if n["source"] in direct_sources]
+    decisions = fw.resolve_moviodds_names(people, direct_names, games)
+    for link in decisions.values():
+        if link["source"] == ODDSDIRECT_SOURCE and link["player"] and odds_disputed(link, people, frozen.blocked):
+            link.update(player=None, linked_club=None, reason="disputed-spelling", status="review")
     hub = [n for n in names.values() if n["source"] == fw.STATSHUB_SOURCE]
     decisions.update((fw.source_key(n), n) for n in fw.apply_names(
         people, review, hub, games, cutoff[:10], fw.squad_observations(args.archive)))
@@ -298,7 +315,7 @@ def compare(args, db, observed, cutoff):
         source = c["source"]
         yield dict(key=q["key"], source=source, book=fw.canonical_book(q["book"]), scope=q["scope"],
                    source_event=c["event"], fixture=eid, kickoff=c["kickoff"], captured_at=q["captured_at"],
-                   price_ts=q.get("price_ts"), offset_minutes=q["offset_minutes"], capture=fw.label(q),
+                   price_ts=q.get("price_ts"), offset_minutes=q["offset_minutes"], capture="archive-update" if source == ODDSDIRECT_SOURCE else fw.label(q),
                    sheet_observed_at=observed_at.get(eid), identity_status="probable" if pid else None,
                    market=q["market"], line=q["line"], side=q["side"],
                    price=q["decimal_odds"], name=c["name"], stated_club=c["club"], source_player=c["source_id"],
@@ -368,8 +385,11 @@ def report(rows, output):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("archive", "golden", "warehouse", "props", "value", "out"):
+    for name in ("archive", "golden", "warehouse", "out"):
         parser.add_argument("--"+name, type=Path, required=True)
+    parser.add_argument("--props", type=Path)
+    parser.add_argument("--value", type=Path)
+    parser.add_argument("--oddsdirect-only", action="store_true")
     for name in ("first", "last"):
         parser.add_argument("--"+name, type=date.fromisoformat, required=True)
     parser.add_argument("--feed", default="bsd")
@@ -381,9 +401,16 @@ def main():
     if args.out.exists():
         parser.error("Choose a new audit directory")
     revision = (args.archive/"revision.txt").read_text(encoding="ascii").strip()
-    raw, inputs, errors, _ = fw.read_inputs(args, cutoff)
-    if errors:
-        raise ValueError(f"Invalid input files: {len(errors)}")
+    adapter_rejections = {}
+    if args.oddsdirect_only:
+        raw, files, adapter_rejections = read_oddsdirect(args, cutoff)
+    else:
+        if args.props is None or args.value is None:
+            parser.error("--props and --value are required for the forward inputs")
+        raw, inputs, errors, _ = fw.read_inputs(args, cutoff)
+        if errors:
+            raise ValueError(f"Invalid input files: {len(errors)}")
+        files = len(inputs)
     observed, rejected = unique_observations(raw)
     # Include Theo observations in the existing source-ID conflict checks, never in the price denominator.
     prices, price_rejections = unique_observations(r for r in raw if r["kind"] == "price")
@@ -397,7 +424,10 @@ def main():
         db.execute("begin")
         audit = report(compare(args, db, observed, cutoff), args.out)
     audit.update(archive=revision, first=args.first, last=args.last, observed_sha256=checksum.hexdigest(),
-                 all_rejections=rejected, price_rejections=price_rejections, inputs=len(inputs))
+                 all_rejections=rejected, price_rejections=price_rejections, inputs=files)
+    if args.oddsdirect_only:
+        audit.pop("bet365_agreement")
+        audit["adapter_rejections"] = adapter_rejections
     (args.out/"report.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
     print(json.dumps(audit["coverage"][0]))
 
