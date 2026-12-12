@@ -16,3 +16,15 @@ Use a new output directory each time. The CSV includes private names, IDs and pr
 * Bet365 comparisons use the same kickoff window and a maximum five-minute gap across StatsHub and MoviOdds. An empty intersection has an undefined agreement rate.
 
 Run the tests with `python -E -s -B -m unittest discover -s fable_checks`. To stop using the shadow, omit the manual command. There is no live switch.
+
+## OddsDirect Bet365 archive
+
+For the separate OddsDirect replay, use `--oddsdirect-only` in place of `--props` and `--value`. Point `--archive` at a frozen private archive containing `prices/oddsdirect-bet365/captures/`. Copy the warehouse and alias inputs first.
+
+The baseline applies the exact verified-sheet name rule to these stored quotes. The proposed pass uses the same scoped player-ID rules as the forward audit. Both passes use the same price universe and outcome checks. For a match with a confirmed sheet and a shots-total mismatch, report proposed identity coverage separately from the accepted fixtures. All results from the excluded match stay out of the result join.
+
+The adapter takes full-match shots, shots on target, fouls committed, fouls won and tackles. This archive represents `N+` as an integer threshold on a player selection. Convert it to `over N−0.5`. Filter suspended and unrecognised contracts. The capture timestamp is when the collector read the price. The vendor selection ID identifies a price selection and does not identify a player. The ledger retains unresolved quotes for coverage.
+
+```text
+python -B -m fable_checks.price_identity_shadow --oddsdirect-only --archive ARCHIVE --warehouse SNAPSHOT.sqlite3 --golden GOLDEN_ALIAS_INPUTS --first 2026-12-08 --last 2026-12-11 --out NEW_PRIVATE_DIRECTORY
+```
