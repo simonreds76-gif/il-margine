@@ -410,15 +410,14 @@ def archived_lineup(feed, league, f):
         return None
 
 
-def fixture_lineup(feed, league, fixture):
+def fixture_lineup(feed, league, fixture, *, ttl=timedelta(minutes=30)):
     if dt(fixture["utc_date"])-feed.clock() > timedelta(minutes=75):
         alternative = archived_lineup(feed, league, fixture)
         if alternative is None:
             raise Pending("Awaiting proposed or confirmed lineups")
         return alternative
     try:
-        original = feed.read("matches/" + fixture["id"] + "/lineups",
-                             ttl=timedelta(minutes=30))["body"]["data"]
+        original = feed.read("matches/" + fixture["id"] + "/lineups", ttl=ttl)["body"]["data"]
     except (Pending, requests.RequestException) as error:
         secondary = archived_lineup(feed, league, fixture)
         if secondary is None:

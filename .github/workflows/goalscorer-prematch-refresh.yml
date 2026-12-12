@@ -1,0 +1,103 @@
+name: Fair Odds Lab Pre-kickoff Line-ups
+
+on:
+  schedule:
+    - cron: "5,15,25,35,45,55 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  due:
+    if: vars.FAIR_ODDS_LAB_PREMATCH_ENABLED == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    outputs:
+      due: ${{ steps.plan.outputs.due }}
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/goalscorer/*confirmed-lineups.json
+      - name: Find fixtures within 75 minutes of kickoff
+        id: plan
+        run: python3 scripts/goalscorer_prematch.py --check
+
+  refresh:
+    needs: due
+    if: needs.due.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: golden-with-speed-insights-branch-writes
+      cancel-in-progress: false
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+      - name: Load the shared football feed
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .football-feed
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/football_feed_fixtures.py
+            /scripts/football_feed_consumers.py
+            /scripts/soccer_data_feed.py
+            /scripts/hosted_match_consumers.py
+            /scripts/hosted_match_store.py
+            /scripts/published_team_context_job.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install line-up client dependency
+        run: python -m pip install requests
+      - name: Refresh due line-ups and build the daily board
+        id: board
+        env:
+          PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
+          FOOTBALL_HOSTED_MATCH_EVIDENCE: "1"
+          SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
+          PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/goalscorer_prematch.py
+      - name: Retain line-up evidence and board artifacts for the next poll
+        if: steps.board.outputs.rebuilt == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          shopt -s nullglob
+          for file in data/goalscorer/*confirmed-lineups.json \
+              data/goalscorer/feed-event-lineups.json \
+              data/goalscorer/pitchapi-upcoming-lineups.json \
+              data/goalscorer/board-latest-quotes.json \
+              data/goalscorer/fair-odds-player-forecasts-v3.json \
+              data/goalscorer/*/fair-odds-player-forecasts-v3.json \
+              public/fair-odds-lab/daily-board.json; do
+            if [ -f "$file" ]; then git add -f -- "$file"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh near-kickoff Fair Odds Lab line-ups"
+            bash scripts/ci-safe-push.sh golden-with-speed-insights
+          fi
+      - name: Publish the daily board
+        if: steps.board.outputs.rebuilt == 'true'
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: |
+          python -m pip install -r scripts/requirements-blob.txt
+          python scripts/upload-fair-odds-lab-blob.py --daily-board-only --require-token
