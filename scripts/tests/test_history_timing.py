@@ -150,7 +150,10 @@ class Reads(unittest.TestCase):
         for role in ("reference_1", "reference_2"):
             self.assertEqual(report[role]["comparison_1"]["followed"], 8)
             self.assertEqual(report[role]["comparison_2"]["followed"], 8)
-            self.assertEqual(report[role]["comparison_3"]["unavailable"], 8)
+            self.assertEqual(report[role]["comparison_3"], {"requested": False, "fixtures": 0})
+            self.assertEqual(report[role]["changes"], 8)
+            self.assertEqual(report[role]["moves"], 8)
+            self.assertEqual(report[role]["active_points"], 12)
         for token in ("private-", "http", "ipswich", "sisal", "pinnacle", "2026-", "2.5"):
             self.assertNotIn(token, json.dumps(report).lower())
 
@@ -176,7 +179,11 @@ class Reads(unittest.TestCase):
     def test_workflow_is_manual_read_only_and_main_only(self, sleep):
         workflow = Path(__file__).resolve().parents[2] / ".github/workflows/history-timing.yml"
         text = workflow.read_text(encoding="utf-8")
-        self.assertIn("on:\n  workflow_dispatch:\n\npermissions:\n  contents: read", text)
+        self.assertIn("on:\n  workflow_dispatch:\n    inputs:", text)
+        self.assertIn("permissions:\n  contents: read", text)
+        self.assertIn("default: original", text)
+        self.assertIn("secrets.ODDS_API_KEY", text)
+        self.assertNotIn("ODDS_API_IO_KEY", text)
         self.assertIn("if: github.ref == 'refs/heads/main'", text)
         self.assertIn("persist-credentials: false", text)
         self.assertNotIn("schedule:", text)
@@ -184,10 +191,10 @@ class Reads(unittest.TestCase):
 
     def test_wrong_kickoff_duplicate_reversed_and_unsettled_do_not_match(self, sleep):
         rows = fixtures("A", 17)
-        target = ("fulham", "brentford", 15)
+        target = ("fulham", "brentford", BASE.replace(hour=15))
         self.assertEqual(probe.identify(rows, target, "A"), "f17-2")
         self.assertIsNone(probe.identify(rows + [rows[2]], target, "A"))
-        self.assertIsNone(probe.identify(rows, ("brentford", "fulham", 15), "A"))
+        self.assertIsNone(probe.identify(rows, ("brentford", "fulham", BASE.replace(hour=15)), "A"))
         rows[2]["statusId"] = 1
         self.assertIsNone(probe.identify(rows, target, "A"))
         rows = fixtures("B", 17)
@@ -218,6 +225,132 @@ class Reads(unittest.TestCase):
             with self.assertRaises(ValueError):
                 probe.collect(probe.Reader())
             self.assertEqual(call.call_count, 1)
+
+    def test_aggregate_statuses_separate_one_failed_list_from_three_failed_histories(self, sleep):
+        # Synthetic status codes. The original job only retained the failure count.
+        def failure(url, **kw):
+            if url.endswith("/odds/movements") or kw["params"].get("league") == "italy-serie-a":
+                reply = Reply({"error": "private-a private-b"})
+                reply.status_code = 404 if url.endswith("/odds/movements") else 503
+                return reply
+            return get(url, **kw)
+
+        out = io.StringIO()
+        with patch("history_timing.requests.get", side_effect=failure), contextlib.redirect_stdout(out):
+            self.assertEqual(probe.main(), 1)
+        report, summary = out.getvalue().rsplit("\n", 2)[:2]
+        report, summary = json.loads(report), json.loads(summary)
+        self.assertEqual(summary["requests"], {"A": 7, "B": 5})
+        self.assertEqual(summary["failed"], 4)
+        self.assertEqual(summary["codes"]["B.history_1"], {"404": 3})
+        self.assertEqual(summary["codes"]["B.list_2"], {"503": 1})
+        self.assertEqual(report["paired_fixtures"], 3)
+        self.assertEqual(report["comparison_1"]["changes_b"], 0)
+        self.assertEqual(report["reference_1"]["comparison_1"]["followed"], 8)
+        for token in ("private-", "2026-", "http", "ipswich", "Sisal", "apiKey"):
+            self.assertNotIn(token, out.getvalue())
+
+    def test_missing_history_static_and_subthreshold_are_distinct(self, sleep):
+        for series, expected in [
+            ([], (0, 0, 0, 0)),
+            (ticks((0, 2)), (1, 1, 0, 0)),
+            (ticks((0, 2), (1, 2.01)), (1, 2, 1, 0)),
+            (ticks((0, 2), (1, 3)), (1, 2, 1, 1)),
+        ]:
+            counts = probe.reference_counts([({"r": [series, [], []]}, {})], "r")
+            self.assertEqual(tuple(counts[k] for k in ("fixtures", "active_points", "changes", "moves")), expected)
+
+    def test_expanded_has_fixed_cap_no_additional_lists_and_no_extra_books(self, sleep):
+        def more(url, **kw):
+            reply = get(url, **kw)
+            if url.endswith(("/fixtures", "/historical/events")):
+                self.assertEqual(kw["params"]["from"], "2026-12-05T00:00:00Z")
+                original = reply.data[0]
+                for day in (5, 9, 8, 7, 6, 10):
+                    t = BASE.replace(day=day, minute=30).isoformat()
+                    if "fixtureId" in original:
+                        reply.data.append(dict(original, startTime=t, fixtureId=original["fixtureId"]+str(day)))
+                    else:
+                        reply.data.append(dict(original, date=t, id=original["id"]*100+day))
+            return reply
+
+        with patch("history_timing.requests.get", side_effect=more) as call:
+            reader = probe.Reader(extended=True)
+            report = probe.collect(reader)
+            self.assertEqual(report["paired_fixtures"], 12)
+            self.assertEqual(reader.calls, {"A": 15, "B": 14})
+            self.assertEqual(reader.limit, 29)
+            with self.assertRaises(RuntimeError):
+                reader.get("B", "/historical/events")
+            self.assertEqual(call.call_count, 29)
+            extra = [c.kwargs["params"]["fixtureId"] for c in call.call_args_list
+                     if c.args[0].endswith("/historical-odds")]
+            self.assertEqual(extra[3:7], ["f17-010", "f17-09", "f17-08", "f17-07"])
+
+    def test_non_status_failures_are_counted_and_never_rendered(self, sleep):
+        reader = probe.Reader()
+        with patch("history_timing.requests.get", side_effect=probe.requests.Timeout("private-b")):
+            reader.get("A", "/account")
+        with patch("history_timing.requests.get", return_value=Reply({})) as call:
+            call.return_value.json = lambda: json.loads("invalid")
+            reader.get("A", "/account")
+        self.assertEqual(reader.codes["A.account"], {"no_status": 1, "200": 1})
+        self.assertEqual(reader.decode_failures, {"A.account": 1})
+        self.assertEqual(reader.failed, 2)
+
+    def test_stop_after_auth_or_rate_failure_without_losing_other_source(self, sleep):
+        for status in (401, 403, 429):
+            with self.subTest(status=status):
+                denied = Reply({})
+                denied.status_code = status
+                reader = probe.Reader()
+                with patch("history_timing.requests.get", side_effect=[denied, Reply({})]) as call:
+                    reader.get("B", "/odds/movements", group=1)
+                    reader.get("B", "/odds/movements", group=1)
+                    reader.get("A", "/fixtures", group=1)
+                    self.assertEqual(reader.calls, {"A": 1, "B": 1})
+                    self.assertEqual(call.call_count, 2)
+                    self.assertEqual(reader.skipped, {"B.history_1": 1})
+                    self.assertEqual(reader.failed, 1)
+
+    def test_existing_primary_required_no_fallback_or_provider_calls(self, sleep):
+        with patch.dict(os.environ, {"ODDS_API_KEY": "", "ODDS_API_IO_KEY": "unused"}):
+            with patch("history_timing.requests.get") as call:
+                with self.assertRaises(ValueError):
+                    probe.Reader()
+                call.assert_not_called()
+
+    def test_full_expanded_success_uses_existing_keys_and_returns_success(self, sleep):
+        def expanded(url, **kw):
+            reply = get(url, **kw)
+            if url.endswith(("/fixtures", "/historical/events")):
+                original = reply.data[0]
+                for day in (8, 9, 10, 11):
+                    t = BASE.replace(day=day, hour=15).isoformat()
+                    if "fixtureId" in original:
+                        reply.data.append(dict(original, startTime=t, fixtureId=str(day)))
+                    else:
+                        reply.data.append(dict(original, date=t, id=day))
+            if url.endswith(("/historical-odds", "/odds/movements")):
+                params = kw["params"]
+                value = str(params.get("fixtureId", params.get("eventId")))
+                if value in ("8", "9", "10", "11"):
+                    offset = timedelta(days=12-int(value))
+                    if "fixtureId" in params:
+                        for record in reply.data["bookmakers"].values():
+                            for point in record["markets"]["101"]["outcomes"]["101"]["players"]["0"]:
+                                point["createdAt"] = (probe.timestamp(point["createdAt"])-offset).isoformat()
+                    else:
+                        for point in [reply.data["opening"], *reply.data["movements"], reply.data["latest"]]:
+                            point["timestamp"] -= int(offset.total_seconds())*1000
+            return reply
+
+        out = io.StringIO()
+        with patch.dict(os.environ, {"SAMPLE_SIZE": "expanded"}), contextlib.redirect_stdout(out):
+            with patch("history_timing.requests.get", side_effect=expanded) as call:
+                self.assertEqual(probe.main(), 0)
+                self.assertEqual(call.call_count, 29)
+        self.assertNotIn("private-", out.getvalue())
 
 
 if __name__ == "__main__":
