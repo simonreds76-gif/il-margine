@@ -1590,15 +1590,15 @@
       "away_status": "Expected XI",
       "home_players": [
         "Karl Hein",
-        "Olivier Deman",
-        "Amos Pieper",
         "Mick Schmetgens",
         "Marco Friedl",
+        "Amos Pieper",
+        "Justin Njinmah",
         "Youri Regeer",
         "Ludovit Reis",
         "Marco Grüll",
         "Chuki",
-        "Justin Njinmah",
+        "Eren Dinkçi",
         "Niclas Füllkrug"
       ],
       "away_players": [
@@ -1606,13 +1606,13 @@
         "Miguel Gutiérrez",
         "Edmond Tapsoba",
         "Jarell Quansah",
-        "Guéla Doué",
+        "Lucas Vázquez",
         "Aleix García",
         "Ezequiel Fernández",
-        "Patrik Schick",
+        "Afonso Moreira",
         "Ibrahim Maza",
-        "Montrell Culbreath",
-        "Christian Kofane"
+        "Moussa Diaby",
+        "Patrik Schick"
       ],
       "home_starters": [
         {
@@ -1623,26 +1623,6 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
-        },
-        {
-          "name": "Olivier Deman",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7ba10fa8a76bdc4c758c35a1"
-        },
-        {
-          "name": "Amos Pieper",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "db27277a08862598928d836d"
         },
         {
           "name": "Mick Schmetgens",
@@ -1663,6 +1643,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "64c759a1af228a87b8e6bfb9"
+        },
+        {
+          "name": "Amos Pieper",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "db27277a08862598928d836d"
+        },
+        {
+          "name": "Justin Njinmah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "296993a22d98448d7a7e9864"
         },
         {
           "name": "Youri Regeer",
@@ -1705,14 +1705,14 @@
           "lineup_player_key": "d5d1de127f4e600c059a02d8"
         },
         {
-          "name": "Justin Njinmah",
+          "name": "Eren Dinkçi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "296993a22d98448d7a7e9864"
+          "lineup_player_key": "30a01109abb04b2633967666"
         },
         {
           "name": "Niclas Füllkrug",
@@ -1766,14 +1766,14 @@
           "lineup_player_key": "50063ba212c0664e9e3c3716"
         },
         {
-          "name": "Guéla Doué",
+          "name": "Lucas Vázquez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1801e08299d5270c6b323676"
+          "lineup_player_key": "e767f54a1d22af0c78a4ef45"
         },
         {
           "name": "Aleix García",
@@ -1796,14 +1796,14 @@
           "lineup_player_key": "5ef5da01d23fd444cab42cef"
         },
         {
-          "name": "Patrik Schick",
+          "name": "Afonso Moreira",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "75b319c4fd5a374e202f46da"
+          "lineup_player_key": "30e813fb7a568147d312575f"
         },
         {
           "name": "Ibrahim Maza",
@@ -1816,24 +1816,24 @@
           "lineup_player_key": "ebc979b42ede5596e01ddaa1"
         },
         {
-          "name": "Montrell Culbreath",
+          "name": "Moussa Diaby",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6d43fcd7211949a2b05fcf20"
+          "lineup_player_key": "9a9e65bee295766d569fb304"
         },
         {
-          "name": "Christian Kofane",
+          "name": "Patrik Schick",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "8c3fea383c94bf3d7fee3995"
+          "lineup_player_key": "75b319c4fd5a374e202f46da"
         }
       ],
       "home_subs": [],
@@ -1843,8 +1843,8 @@
       "kickoff_utc": "2026-12-13T18:30:00+00:00",
       "home_team": "SV Werder Bremen",
       "away_team": "Bayer 04 Leverkusen",
-      "observed_at": "2026-12-11T18:55:59.398598+00:00",
-      "changed_at": "2026-12-11T18:55:59.398598+00:00",
+      "observed_at": "2026-12-12T03:20:37.952462+00:00",
+      "changed_at": "2026-12-12T03:20:37.952462+00:00",
       "home_formation": "",
       "away_formation": ""
     },
