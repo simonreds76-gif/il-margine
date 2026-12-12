@@ -5545,9 +5545,20 @@
       "message_id": 1236,
       "sent_at": "2026-12-11T17:56:00.510712+00:00",
       "bet365_followup": {
-        "status": "claimed",
+        "status": "sent",
         "run_token": "48994114970:1",
-        "claimed_at": "2026-12-12T15:54:42.674193+00:00"
+        "claimed_at": "2026-12-12T15:54:42.674193+00:00",
+        "quote": {
+          "market_view": "",
+          "bookmaker": "Bet365",
+          "odds": 2.25,
+          "goalkeeper": "Arijanet Muric",
+          "contract_scope": "named_player",
+          "captured_at": "2026-12-12T14:25:53Z",
+          "observed_only": true
+        },
+        "message_id": 1267,
+        "sent_at": "2026-12-12T15:54:53.427894+00:00"
       }
     },
     "grosvenor|71945470|łukasz skorupski|3.5|over": {
@@ -5668,9 +5679,20 @@
       "message_id": 1266,
       "sent_at": "2026-12-12T11:55:00.441371+00:00",
       "bet365_followup": {
-        "status": "claimed",
+        "status": "sent",
         "run_token": "48994114970:1",
-        "claimed_at": "2026-12-12T15:54:42.674193+00:00"
+        "claimed_at": "2026-12-12T15:54:42.674193+00:00",
+        "quote": {
+          "market_view": "",
+          "bookmaker": "Bet365",
+          "odds": 2.625,
+          "goalkeeper": "Mile Svilar",
+          "contract_scope": "named_player",
+          "captured_at": "2026-12-12T11:24:26Z",
+          "observed_only": true
+        },
+        "message_id": 1268,
+        "sent_at": "2026-12-12T15:54:53.785341+00:00"
       }
     }
   },
