@@ -238,17 +238,19 @@ def client():
 
 
 def main():
+    started = time.monotonic()
     get = None
     try:
         get = client()
         receipt = run(get, sys.argv[1], datetime.now(timezone.utc), clock=lambda: datetime.now(timezone.utc))
     except Exception as exc:
         # Do not emit connection errors, response bodies or URLs in Actions.
-        counts = dict(requests=getattr(get, "requests", 0), rows=0, aborted=1,
-                      setup_failed=int(get is None), source_failed=int(isinstance(exc, SourceError)))
-        print("Football book prices:", json.dumps(counts))
-        raise SystemExit(1) from None
+        receipt = dict(requests=getattr(get, "requests", 0), rows=0, aborted=1,
+                       setup_failed=int(get is None), source_failed=int(isinstance(exc, SourceError)))
+    receipt["duration_seconds"] = round(time.monotonic() - started, 1)
     print("Football book prices:", json.dumps(receipt))
+    if receipt.get("aborted"):
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

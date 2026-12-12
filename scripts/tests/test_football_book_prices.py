@@ -183,7 +183,16 @@ class Capture(unittest.TestCase):
         self.assertEqual(self.capture(30)[0], [])
 
 
-class RateLimit(unittest.TestCase):
+class RunSummary(unittest.TestCase):
+    def test_cli_logs_elapsed_seconds_with_counts(self):
+        with (patch.object(fb, "client"), patch.object(fb, "run", return_value={"requests": 254, "rows": 1043}),
+              patch.object(sys, "argv", ["collector", "archive"]),
+              patch.object(fb.time, "monotonic", side_effect=[25.0, 529.5]),
+              patch("sys.stdout", new=io.StringIO()) as log):
+            fb.main()
+        self.assertEqual(json.loads(log.getvalue().removeprefix("Football book prices: ")),
+                         {"requests": 254, "rows": 1043, "duration_seconds": 504.5})
+
     def test_cli_reports_only_counts_when_connection_setup_fails(self):
         with (patch.object(fb, "client", side_effect=RuntimeError("private-address")),
               patch("sys.stdout", new=io.StringIO()) as log):
@@ -192,7 +201,10 @@ class RateLimit(unittest.TestCase):
             self.assertEqual(error.exception.code, 1)
             self.assertNotIn("private-address", log.getvalue())
             self.assertIn('"aborted": 1', log.getvalue())
+            self.assertIn('"duration_seconds":', log.getvalue())
 
+
+class RateLimit(unittest.TestCase):
     def test_rate_limited_run_stops_without_overwriting_any_prices(self):
         def refuse(path, params):
             if path.endswith("events/"):
