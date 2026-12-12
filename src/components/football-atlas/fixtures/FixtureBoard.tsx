@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { researchClubSlug } from '@/lib/football-research-links';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { Club, EvidencePayload, EvidenceRow, FixtureBoard as Board, FixtureCard, RecordSummary, FixtureEvidence } from './types';
+import { managerRowsForMode } from './reviewed-coaches';
 import { bothPositiveOutcomes, matchesHistoryFilter, type HistoryFilter, type OutcomeFilter } from './history-filter';
 
 /* Football Matchday browser. The past return is the product, so it is on the
@@ -53,7 +54,7 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
     <Photo src={club.crest} />
     <span className="fm-names">
       <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{clubSlug ? <Link className="fm-club-profile" prefetch={false} href={'/football-atlas/clubs/' + clubSlug} aria-label={'Explore ' + club.name + ' season profile'}>{club.name}<span aria-hidden="true"> ↗</span></Link> : club.name}</strong>
-      <span><span className="sr-only">Manager: </span>{club.manager?.name ?? 'Manager to be confirmed'}{club.manager?.status === 'unmatched' && <small>Archive identity pending</small>}</span>
+      <span><span className="sr-only">Manager: </span>{club.manager?.name ?? 'Manager to be confirmed'}{(club.managerReview === 'archive-mismatch' || club.manager?.status === 'unmatched') && <small>Archive identity pending</small>}</span>
     </span>
     <Photo src={managerPhoto(club.manager?.portrait)} manager />
   </span>;
@@ -64,18 +65,18 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
    wins) are a separate, labelled figure so they cannot be read as returns. */
 function Brief({ label, record, unavailable, stale, names, manager = false, historyPending = false }: { label: string; record: RecordSummary; unavailable: boolean; stale: boolean; names: string[]; manager?: boolean; historyPending?: boolean }) {
   const meetings = record.meetings ?? record.count, results = record.results;
-  if (unavailable) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager ROI' : 'Club ROI'}</em></span><small>{historyPending ? 'History pending' : 'Identity pending'}</small></span>;
-  if (!meetings) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager ROI' : 'Club ROI'}</em></span><small>No meetings</small></span>;
+  if (unavailable) return <span className="fm-brief fm-brief-none"><small>{historyPending ? 'Manager archive pending' : 'Manager unconfirmed'}</small></span>;
+  if (!meetings) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager H2H' : 'Club ROI'}</em></span><small>No meetings</small></span>;
   const priced = record.count > 0, short = priced && record.count < 3;
   const heads = manager ? ['Home mgr', 'Draw', 'Away mgr'] : ['Home', 'Draw', 'Away'];
   const spoken = manager ? [`${names[0]}’s team`, 'the draw', `${names[1]}’s team`] : [names[0], 'the draw', names[1]];
   return <span className="fm-brief">
     <span className="fm-brief-head">
-      <em>{manager ? 'Manager ROI' : 'Club ROI'}</em>
+      <em>{manager ? (priced ? 'Manager ROI' : 'Manager H2H') : 'Club ROI'}</em>
       <small data-short={short}>{priced ? `${record.count} priced` : 'No prices'}{short ? ' · short' : ''}</small>
       {results && results.length === 3 && <small className="fm-wdw" aria-hidden="true">W–D–W {results.join('–')}</small>}
     </span>
-    <span className="fm-roi3" aria-hidden="true">{record.outcomes.slice(0, 3).map((outcome, i) => <span key={i} data-positive={priced && outcome.positive && !stale}><i>{heads[i]}</i><b>{priced ? roiText(outcome.roi) : '—'}</b></span>)}</span>
+    {(!manager || priced) && <span className="fm-roi3" aria-hidden="true">{record.outcomes.slice(0, 3).map((outcome, i) => <span key={i} data-positive={priced && outcome.positive && !stale}><i>{heads[i]}</i><b>{priced ? roiText(outcome.roi) : '—'}</b></span>)}</span>}
     <span className="sr-only">
       {label} past returns{priced ? ` from ${plural(record.count, 'priced meeting')}: ${record.outcomes.slice(0, 3).map((outcome, i) => `1 unit on ${spoken[i]} ${roiText(outcome.roi)}`).join(', ')}.` : ': no recorded prices.'}
       {results && results.length === 3 ? ` Results in ${plural(meetings, 'meeting')}: ${names[0]} ${plural(results[0], 'win')}, ${plural(results[1], 'draw')}, ${names[1]} ${plural(results[2], 'win')}. ` : ' '}
@@ -96,7 +97,7 @@ function RecordBlock({ kind, record, unavailable, stale, paired, names, covered 
       {!unavailable && record.count > 0 && record.count < 6 && <small>{record.count < 3 ? 'Short history' : 'Few meetings'}</small>}
     </div>
     <p className="fm-record-scope">{kind === 'Clubs' ? 'These two clubs · home & away, both venues' : 'These two managers · across clubs, home & away'}</p>
-    <H2HRecord compact showCoverage={false} coverageLabel={covered && kind === 'Clubs' ? 'covered leagues only' : 'top-five leagues only'} results={unavailable ? null : record.results ?? null} meetings={unavailable ? null : meetings} names={names} details={returns} />
+    <H2HRecord compact showCoverage={false} coverageLabel={covered && kind === 'Clubs' ? 'covered leagues only' : 'top-five leagues only'} results={unavailable ? null : record.results ?? null} meetings={unavailable ? null : meetings} names={names} details={kind === 'Managers' && record.count === 0 ? undefined : returns} />
     <p className="fm-record-coverage">
       {!unavailable && meetings > 0 && <strong>{plural(meetings, 'meeting')} · {record.count} with odds{record.firstDate && record.lastDate && <> · {record.firstDate.slice(0, 4)}{record.firstDate.slice(0, 4) === record.lastDate.slice(0, 4) ? '' : ` to ${record.lastDate.slice(0, 4)}`}</>}</strong>}
       <span>{covered ? (kind === 'Managers' ? 'Top-five leagues only · since 2012/13' : 'Top five + Championship · since 2012/13') : 'Top-five leagues only · since 2012/13'}</span>
@@ -109,10 +110,14 @@ function RecordBlock({ kind, record, unavailable, stale, paired, names, covered 
 function Meetings({ kind, fixture: f, rows, loading, error, retry, unavailable, open, onToggle }: {
   kind: 'clubs' | 'managers'; fixture: FixtureCard; rows: EvidenceRow[] | null; loading: boolean; error: string; retry: () => void; unavailable: boolean; open: boolean; onToggle: (open: boolean) => void;
 }) {
-  const [mode, setMode] = useState<'returns' | 'results'>('returns');
+  const summary = f[kind];
+  const hasReturns = kind === 'clubs' || summary.count > 0;
+  const [selectedMode, setMode] = useState<'returns' | 'results'>('returns');
+  const mode = hasReturns ? selectedMode : 'results';
   const [outcome, setOutcome] = useState(0);
   const [limit, setLimit] = useState(10);
-  const summary = f[kind], selected = summary.outcomes[outcome];
+  const selected = summary.outcomes[outcome];
+  const displayedRows = kind === 'managers' && rows ? managerRowsForMode(rows, mode) : rows;
   const labels = [f.home.name, 'The draw', f.away.name];
   const sides = kind === 'clubs' ? [f.home.name, f.away.name] : [f.home.manager?.name ?? 'the home manager', f.away.manager?.name ?? 'the away manager'];
   const noun = kind === 'managers' ? 'manager meetings' : 'club meetings';
@@ -121,25 +126,25 @@ function Meetings({ kind, fixture: f, rows, loading, error, retry, unavailable, 
     <div className="fm-meetings-body">
       <p className="fm-orientation">{kind === 'managers' ? `The ${f.home.name} column follows ${f.home.manager?.name ?? 'the home manager'} across clubs and venues. The ${f.away.name} column follows ${f.away.manager?.name ?? 'the away manager'}.` : `The ${f.home.name} column follows ${f.home.name} in every meeting, including when they played away.`} The list shows each match’s actual home and away teams.</p>
       <div className="fm-meetings-bar">
-        <div className="fm-seg" role="group" aria-label={`Detail shown for ${noun}`}>
+        {hasReturns && <div className="fm-seg" role="group" aria-label={`Detail shown for ${noun}`}>
           <button type="button" aria-pressed={mode === 'returns'} onClick={() => setMode('returns')}>Prices &amp; returns</button>
           <button type="button" aria-pressed={mode === 'results'} onClick={() => setMode('results')}>Results only</button>
-        </div>
+        </div>}
         {mode === 'returns' && <label className="fm-select">1u on<select value={outcome} onChange={e => setOutcome(Number(e.target.value))}>{labels.map((label, i) => <option key={i} value={i}>{label}{i !== 1 && kind === 'managers' ? ' manager’s team' : ''}</option>)}</select></label>}
       </div>
 
       {mode === 'returns' && summary.count > 0 && <>
         <p className="fm-detail-profit">{labels[outcome]}{outcome !== 1 && kind === 'managers' ? ' manager’s team' : ''}: <strong>{number(selected.roi ?? 0)}% ROI · {number(selected.profit, 2)}u</strong> from {summary.count} priced meetings.</p>
-        <div className="fm-stats"><div><span>Result frequency</span><strong>{summary.results?.[outcome] ?? selected.wins} of {summary.meetings ?? summary.count}</strong></div><div><span>Expected by the odds</span><strong>{selected.expectedWins.toFixed(1)} of {summary.count}</strong></div><div><span>Without biggest win</span><strong>{selected.withoutBest === null ? 'No winning bet' : `${number(selected.withoutBest, 2)}u`}</strong></div></div>
+        <div className="fm-stats"><div><span>Result frequency</span><strong>{kind === 'managers' ? selected.wins : summary.results?.[outcome] ?? selected.wins} of {kind === 'managers' ? summary.count : summary.meetings ?? summary.count}</strong></div><div><span>Expected by the odds</span><strong>{selected.expectedWins.toFixed(1)} of {summary.count}</strong></div><div><span>Without biggest win</span><strong>{selected.withoutBest === null ? 'No winning bet' : `${number(selected.withoutBest, 2)}u`}</strong></div></div>
         <p className="fm-small">{dateText(summary.firstDate!)} {summary.firstDate!.slice(0, 4)} to {dateText(summary.lastDate!)} {summary.lastDate!.slice(0, 4)}. The odds-based figure adds the chances implied by each match’s prices after removing the margin. These are prices recorded before past matches, not current odds.</p>
       </>}
 
       {loading && <p className="fm-note" role="status">Loading the match history…</p>}
       {error && <p className="fm-note" role="alert">{error} <button type="button" onClick={retry}>Retry</button></p>}
-      {rows && (rows.length ? <>
+      {displayedRows && (displayedRows.length ? <>
         <p className="fm-ledger-key" aria-hidden="true"><span><i data-side="0" />{sides[0]} won</span><span><i data-side="1" />Draw</span><span><i data-side="2" />{sides[1]} won</span></p>
         {mode === 'returns' && <div className="fm-ledger-heading" aria-hidden="true"><span>Meeting</span><span>Price</span><span>Return</span></div>}
-        <ol className="fm-ledger" data-mode={mode}>{rows.slice(0, limit).map(r => {
+        <ol className="fm-ledger" data-mode={mode}>{displayedRows.slice(0, limit).map(r => {
           // Read from the recorded score: which of today's two sides won that meeting.
           const won = r.score[0] === r.score[1] ? 1 : (r.score[0] > r.score[1]) === r.firstWasHome ? 0 : 2;
           return <li key={r.id}>
@@ -156,7 +161,7 @@ function Meetings({ kind, fixture: f, rows, loading, error, retry, unavailable, 
             </>}
           </li>;
         })}</ol>
-        {rows.length > limit && <button type="button" className="fm-more" onClick={() => setLimit(limit + 20)}>Show more {noun}</button>}
+        {displayedRows.length > limit && <button type="button" className="fm-more" onClick={() => setLimit(limit + 20)}>Show more {noun}</button>}
       </> : <p className="fm-note">{kind === 'managers' && unavailable ? 'We are checking the manager identity before calculating this record. Club history is available separately.' : 'No verified meetings in the covered league archive.'}</p>)}
     </div>
   </details>;
@@ -171,8 +176,8 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
   const [open, setOpen] = useState(Boolean(initialKind));
   const [clubsOpen, setClubsOpen] = useState(initialKind === 'clubs');
   const [managersOpen, setManagersOpen] = useState(initialKind === 'managers');
-  const reviewedWithoutHistory = f.home.manager?.status === 'reviewed-display' || f.away.manager?.status === 'reviewed-display';
-  const unavailable = reviewedWithoutHistory || !f.home.manager?.id || !f.away.manager?.id;
+  const reviewedWithoutHistory = f.managerHistory === 'archive-mismatch';
+  const unavailable = f.managerHistory !== 'matched';
   const paired = bothPositiveOutcomes(f, stale);
   const clubNames = [f.home.name, f.away.name];
   const managerNames = [f.home.manager?.name ?? 'Manager unconfirmed', f.away.manager?.name ?? 'Manager unconfirmed'];
@@ -206,7 +211,7 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
         {researchHref && <div className="fm-links"><Link href={researchHref} prefetch={false}>Explore the starting XIs, player form and odds ↗</Link></div>}
         <div className="fm-records">
           <RecordBlock covered={covered && additional > 0} kind="Clubs" record={f.clubs} unavailable={false} stale={stale} paired={paired} names={clubNames} />
-          <RecordBlock covered={covered} kind="Managers" record={f.managers} unavailable={unavailable} stale={stale} paired={paired} names={managerNames} />
+          {!unavailable && <RecordBlock covered={covered} kind="Managers" record={f.managers} unavailable={false} stale={stale} paired={paired} names={managerNames} />}
         </div>
         <p className="fm-method">Past ROI: 1u on the named side or the draw in every meeting with odds, at the price recorded before that match. Past prices, not current odds, and not a prediction. <a href="#fixture-guide">How to read it ↗</a></p>
         <p className="fm-context">
@@ -218,7 +223,7 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
 
         <div className="fm-evidence">
           <Meetings kind="clubs" fixture={f} rows={evidence ? evidence.clubs : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={unavailable} open={clubsOpen} onToggle={toggleList(setClubsOpen)} />
-          <Meetings kind="managers" fixture={f} rows={unavailable ? [] : evidence ? evidence.managers : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={unavailable} open={managersOpen} onToggle={toggleList(setManagersOpen)} />
+          {!unavailable && <Meetings kind="managers" fixture={f} rows={evidence ? evidence.managers : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={false} open={managersOpen} onToggle={toggleList(setManagersOpen)} />}
         </div>
 
         <div className="fm-links"><Link href="/manager-atlas" prefetch={false}>Explore Manager Atlas ↗</Link><Link href={covered ? '/football-atlas?scope=covered' : '/football-atlas'} prefetch={false}>Explore club returns ↗</Link></div>
