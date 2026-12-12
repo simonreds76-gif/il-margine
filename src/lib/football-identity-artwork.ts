@@ -47,9 +47,19 @@ export function footballArtwork(
     ? map.lookupPublic({ kind: "leagues", name: scope[0], country: scope[1] })
         ?.id
     : undefined;
-  const club = (text: string) =>
-    map.lookupPublic({ kind: "clubs", name: text, league, country: scope?.[1] })
-      ?.id;
+  const club = (text: string) => {
+    const direct = map.lookupPublic({ kind: "clubs", name: text, league, country: scope?.[1] });
+    if (direct || kind !== "player" || input.clubs?.length !== 1 || !league || scope !== leagues.laliga)
+      return direct?.id;
+    // Board spellings. Require the canonical club and ID to agree in La Liga,
+    // and reject competing identities before checking the player's dated spell.
+    const alias = text === "Racing de Santander"
+      ? { id: "IMC-00784", name: "Real Racing Club", league }
+      : text === "Deportivo La Coru\u00f1a"
+        ? { id: "IMC-00662", name: "Deportivo de A Coru\u00f1a", league }
+        : undefined;
+    return alias ? map.lookupExactClubName(text, [league], alias)?.id : undefined;
+  };
   let id: string | undefined;
   if (kind === "player" && input.date) {
     const clubs = (input.clubs ?? []).map(club);

@@ -8,7 +8,7 @@ const { gzipSync } = require('node:zlib');
 const { isBuiltin } = require('node:module');
 const ts = require('typescript');
 const root = path.resolve(__dirname, '../..');
-function harness({ empty = false, queryError = false, savedSquads = false, updateError = false, unauthorized = false, allowPost = false, identityRoot, insertError } = {}) {
+function harness({ empty = false, queryError = false, updateError = false, unauthorized = false, allowPost = false, identityRoot, insertError } = {}) {
   const cache = new Map();
   const cachedValues = new Map(), invalidations = [], paths = [], insertions = [];
   let fetches = 0, queries = 0;
@@ -29,7 +29,6 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
     const req = (id) => {
       if(!identityRoot && id.endsWith('/football-identity-artwork')) return {footballArtwork:()=>undefined}; // pre-export legacy picks
       if(id === 'server-only') return {};
-      if(id === '../data/football-squad-portraits.json' && !savedSquads) return [];
       if(isBuiltin(id)) return require(id);
       if(id === 'next/cache') return {unstable_cache:cached,revalidatePath:p=>paths.push(p),revalidateTag:(tag,profile)=>{
         invalidations.push({tag,profile});
@@ -64,68 +63,41 @@ function harness({ empty = false, queryError = false, savedSquads = false, updat
   return {load,pick,invalidations,paths,insertions,counts:()=>({fetches,queries})};
 }
 
-test('saved football photos work on both fixture sides and stale thumbnail URLs without an upstream read', async () => {
-  const h = harness({ savedSquads: true });
+test('only the 49 outside-league files survive and only on their published tips', async () => {
+  const h = harness();
   const artwork = h.load(path.join(root, 'src/lib/tip-artwork.ts')).getTipArtwork;
-  const { GET } = h.load(path.join(root, 'src/app/api/tip-portrait/[id]/route.ts'));
-  Object.assign(h.pick, { category: 'bundesliga', event: 'Bayer Leverkusen vs Padeborn', player: 'Noll' });
-  const [noll] = artwork(h.pick);
-  assert.match(noll.src, /^\/players\/football\/nahuel-noll-[a-f0-9]{12}\.webp$/);
-  assert.equal(artwork({ ...h.pick, event: 'SC Paderborn 07 vs Bayer Leverkusen', player: 'Nahuel Noll' })[0].src, noll.src);
-  assert.notEqual(artwork({ ...h.pick, event: 'Rennes vs Auxerre' })[0].src, noll.src);
-  assert.notEqual(artwork({ ...h.pick, player: 'Another Noll' })[0].src, noll.src);
-  const res = await GET(new Request('https://example.test/api/tip-portrait/123?thumb=96'), { params: Promise.resolve({ id: '123' }) });
-  assert.equal(res.headers.get('location'), '/_next/image?url=' + encodeURIComponent(noll.src) + '&w=96&q=75');
-  assert.equal(h.counts().fetches, 0);
-  for (const row of require('../../src/data/football-player-portraits.json')) {
-    const bytes = fs.readFileSync(path.join(root, 'public', row.src));
-    const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  const tips = require('../../src/data/retained-tip-portraits.json');
+  const files = new Set(tips.map(row => row.file));
+  assert.equal(files.size, 49);
+  assert.equal(new Set(tips.map(t => t.id)).size, 59);
+  const dir = path.join(root, 'public/players/football');
+  assert.deepEqual(fs.readdirSync(dir).sort(), [...files].sort());
+  for (const file of files) {
+    const bytes = fs.readFileSync(path.join(dir, file));
+    const hash = require('node:crypto').createHash('sha256').update(bytes).digest('hex').slice(0,12);
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-    assert.ok(row.src.endsWith('-' + hash + '.webp'));
+    assert.ok(file.endsWith('-' + hash + '.webp'));
   }
-});
-
-test('club-scoped saved photos cover European tips without depending on a remote image', () => {
-  const h=harness({savedSquads:true});
-  const {localFootballPortrait:photo}=h.load(path.join(root,'src/lib/local-football-portrait.ts'));
-  for(const [name,club] of [['Vinicius Junior','Real Madrid'],['Botheim','Viking FK'],['David Zima','Slavia Prague'],['Futkeu','SV Elversberg'],['Charlie Cresswell','Stade Rennais']]) {
-    const saved=photo(name,[club]);
-    assert.match(saved?.src ?? '',/^\/players\/football\/[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
-    assert.ok(fs.existsSync(path.join(root,'public',saved.src)));
-    assert.equal(photo(name,['Unknown FC']),null);
+  for (const {id,player,event,file} of tips) {
+    const pick = {id,player,event,category:'ucl',market:'props'};
+    const src = '/players/football/' + file;
+    assert.equal(artwork(pick)[0]?.src,src);
+    for (const change of [{id:999999},{player:'Another'},{event:'New vs Clubs'},{market:'goals'}]) {
+      assert.ok(!artwork({...pick,...change}).some(p=>p.src===src));
+    }
   }
+  Object.assign(h.pick, { ...tips[0], market:'props', category:'ucl' });
+  const {GET} = h.load(path.join(root, 'src/app/api/tip-portrait/[id]/route.ts'));
+  const id = String(h.pick.id);
+  const res = await GET(new Request('https://example.test/api/tip-portrait/'+id+'?thumb=96'), {params:Promise.resolve({id})});
+  assert.equal(res.headers.get('location'), '/_next/image?url=' + encodeURIComponent('/players/football/'+tips[0].file) + '&w=96&q=75');
   assert.equal(h.counts().fetches,0);
 });
 
-test('saved squad files and compact club indexes agree with their content hashes',()=>{
-  const groups=require('../../src/data/football-squad-portraits.json');
-  const indexes=require('../../src/data/football-portrait-clubs.json');
-  const {foldNameText}=harness().load(path.join(root,'src/lib/player-name-matching.ts'));
-  const key=s=>foldNameText(s).toLowerCase().replace(/[^a-z0-9]/g,'');
-  const crypto=require('node:crypto'),seen=new Set();
-  const checked=(url,ext)=>{
-    const bytes=fs.readFileSync(path.join(root,'public',url));
-    assert.ok(url.endsWith('-'+crypto.createHash('sha256').update(bytes).digest('hex').slice(0,12)+ext),url);
-    return bytes;
-  };
-  for(const group of groups){
-    const url=indexes[key(group.clubs[0])], lookup=JSON.parse(checked(url,'.json'));
-    assert.ok(group.clubs.every(c=>indexes[key(c)]===url));
-    const aliases=new Map();
-    for(const player of group.players){
-      if(player.file && !seen.has(player.file)){
-        assert.match(player.file,/^[a-z0-9-]+-[a-f0-9]{12}\.webp$/);
-        assert.equal(checked('/players/football/'+player.file,'.webp').toString('ascii',8,12),'WEBP');
-        seen.add(player.file);
-      }
-      for(const n of new Set([player.name,...player.aliases].map(key).filter(Boolean))){
-        const rows=aliases.get(n) || []; rows.push(player.file); aliases.set(n,rows);
-      }
-    }
-    assert.deepEqual(lookup,Object.fromEntries([...aliases].filter(([,values])=>values.length===1 && values[0]).map(([n,values])=>[n,values[0]])));
-  }
+test('the three legacy indexes have been retired',()=>{
+  for(const name of ['football-player-portraits','football-squad-portraits','football-portrait-clubs'])
+    assert.ok(!fs.existsSync(path.join(root,'src/data',name+'.json')));
 });
-
 
 const playerPlaceholder = '/images/placeholder-player.svg';
 const blockedImage = { blocked: true, saved: false, version: null };
@@ -154,7 +126,7 @@ function fixtureIdentityHarness(t, players, options = {}) {
   };
   fs.mkdirSync(path.join(dir, 'data/identity'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'data/identity/map.json.gz'), gzipSync(JSON.stringify(pack)));
-  return harness({ savedSquads: true, identityRoot: dir, ...options });
+  return harness({ identityRoot: dir, ...options });
 }
 
 function fixtureArtwork(t, players) {
@@ -184,18 +156,17 @@ test('old shorthand tips use unique folded surnames across both fixture clubs, i
   assert.notEqual(artwork({ ...gulerTip, match_date: '2026-11-27' })[0].src, photo);
 });
 
-test('missing or ambiguous fixture identities leave the older photo and badge fallbacks available', (t) => {
+test('missing or ambiguous fixture identities cannot resurrect retired images', (t) => {
   const artwork = fixtureArtwork(t, {
     'IMP-000549': fixturePlayer('Arda Güler', 'IMC-00002'),
     'IMP-000099': fixturePlayer('Someone Güler', 'IMC-00001', savedImage),
   });
-  assert.match(artwork(gulerTip)[0].src, /^\/players\/football\/arda-guler-/);
-  assert.match(artwork(bobcekTip)[0].src, /^\/players\/football\/tomas-bobcek-/);
+  for (const tip of [gulerTip,bobcekTip]) assert.ok(artwork(tip).every(p=>p.kind==='club'));
   const noPhoto = { ...gulerTip, player: 'Unknown' };
   assert.ok(artwork(noPhoto).every((row) => row.kind === 'club' && row.src?.startsWith('/team-logos/')));
 });
 
-test('a taken-down surname match shows the placeholder even when the earlier portrait remains on disk', (t) => {
+test('a taken-down surname match keeps the placeholder', (t) => {
   const artwork = fixtureArtwork(t, {
     'IMP-000549': fixturePlayer('Arda Güler', 'IMC-00002', blockedImage),
   });
@@ -204,11 +175,57 @@ test('a taken-down surname match shows the placeholder even when the earlier por
   ]);
 });
 
+test('a blocked identity wins even for an explicitly retained local exception', (t) => {
+  const { id, event, player } = require('../../src/data/retained-tip-portraits.json')[0];
+  const artwork = fixtureArtwork(t, { 'IMP-000549': fixturePlayer(player, 'IMC-00002', blockedImage) });
+  const pick = {...gulerTip, id, event, player, player_identity_id:'IMP-000549',
+    home_club_identity_id:'IMC-00001', away_club_identity_id:'IMC-00002'};
+  assert.equal(artwork(pick)[0].src,playerPlaceholder);
+});
+
+test('historical player links require the original pick and never override stored IDs or bypass a block', (t) => {
+  const tip = {id:1, player:"Saka ", event:"Arsenal vs Chelsea", market:"props", category:"pl", match_date:"2026-02-04"};
+  const row = fixturePlayer('Bukayo Saka','IMC-00001',blockedImage);
+  const h = fixtureIdentityHarness(t, {'IMP-000999':row});
+  const {tipIdentityForDisplay: get} = h.load(path.join(root,'src/lib/tip-stored-identity.ts'));
+  const pid = get(tip,false).player_identity_id;
+  assert.match(pid ?? "", /^IMP-[0-9]{6}$/);
+  assert.equal(get({...tip,player:"Saka"},false).player_identity_id,pid);
+  for(const edit of [{id:999999},{event:"Chelsea vs Arsenal"},{match_date:"2026-02-05"},
+    {market:"tennis"},{player:"Else"},{category:"other"}]){
+    assert.equal(get({...tip,...edit},false).player_identity_id,undefined);
+  }
+  assert.equal(get({...tip,player_identity_id:"IMP-000999"},false).player_identity_id,"IMP-000999");
+  const artwork = fixtureArtwork(t, {[pid]:row});
+  assert.equal(artwork(tip)[0].src,playerPlaceholder);
+});
+
+test('the historical list contains only guarded player links including reversed records', () => {
+  const {tipIdentityForDisplay: get} = harness().load(path.join(root,'src/lib/tip-stored-identity.ts'));
+  const links = require('../../src/data/historical-tip-players.json');
+  assert.equal(links.length,466);
+  assert.equal(new Set(links.map(r=>r.id)).size,466);
+  for(const {id,player,category,event,match_date,player_identity_id} of links){
+    const tip = {id, player, category, event, match_date, market:'props'};
+    assert.match(player_identity_id,/^IMP-[0-9]{6}$/);
+    const saved = get(tip,false);
+    assert.equal(saved.player_identity_id,player_identity_id);
+    assert.equal(saved.home_club_identity_id,undefined);
+    assert.equal(saved.away_club_identity_id,undefined);
+    if(id===942){
+      const reversed={...tip, player:'Over 1.5 Tackles',selection:'Vojvoda'};
+      assert.equal(get(reversed,false).player_identity_id,player_identity_id);
+      assert.equal(get({...reversed,selection:'Changed'},false).player_identity_id,undefined);
+    }
+  }
+  for(const id of [929,930]) assert.equal(links.find(r=>r.id===id)?.player_identity_id,'IMP-001011');
+});
+
 test('all saved props tips retain their photo or use the appropriate badge or placeholder', {
   skip: process.env.PROPS_PORTRAIT_REPLAY ? false : 'requires a saved full props tip export',
 }, () => {
   const rows = JSON.parse(fs.readFileSync(process.env.PROPS_PORTRAIT_REPLAY, 'utf8'));
-  const h = harness({ savedSquads: true, identityRoot: root });
+  const h = harness({ identityRoot: root });
   const { getTipArtwork } = h.load(path.join(root, 'src/lib/tip-artwork.ts'));
   const totals = { map: 0, legacy: 0, badge: 0, placeholder: 0 };
   assert.ok(rows.some((row) => row.status === 'pending'));
@@ -225,7 +242,7 @@ test('all saved props tips retain their photo or use the appropriate badge or pl
       : cards.some((card) => card.kind === 'club' && card.src && !card.src.includes('placeholder-')) ? 'badge'
       : 'placeholder';
     totals[category]++;
-    if (legacyPhoto) assert.ok(['map', 'legacy'].includes(category), 'legacy photo lost for tip ' + row.id);
+    if (legacyPhoto && category !== 'map' && category !== 'legacy') assert.ok(player?.trim(), 'no initials for tip ' + row.id);
   }
   console.log('Props portrait replay', JSON.stringify({ tips: rows.length, ...totals }));
 });

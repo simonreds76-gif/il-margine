@@ -1,7 +1,6 @@
 import "server-only";
 import clubBadges from "../data/club-badges.json";
 import { correctFootballClubNames } from "@/lib/football-club-names";
-import { localFootballPortrait } from "./local-football-portrait";
 
 import { cache } from "react";
 import { promises as fs } from "node:fs";
@@ -445,7 +444,7 @@ function mapTeam(
     secondary: verifiedNames[1] ?? "",
     tertiary: verifiedNames[2] ?? "",
     verifiedNames,
-    portraitUrls: verifiedNames.map(name => localFootballPortrait(name, [team])?.src ?? (logoPath || null)),
+    portraitUrls: verifiedNames.map(() => logoPath || null),
     hierarchyDepth,
     hierarchyStatus: isArchived ? "confirmed" : entry.hierarchy_status ?? (entry.primary ? "probable" : "unknown"),
     primaryConfidence: entry.confidence?.primary ?? (entry.primary ? "medium" : "low"),

@@ -1,20 +1,13 @@
-"""Attach a saved Il Margine photograph only on an unambiguous club/player match."""
+"""Keep only validated identity URLs. Lab resolves missing portraits at display time."""
 from __future__ import annotations
 
 import json
 import re
-from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
-from player_name_matching import fold_name_text
-
 CACHE = "lab-highlight-portrait-evidence.json"
-CATALOGUE = Path(".local-portraits/src/data")
-
-
-def key(value):
-    return re.sub(r"[^a-z0-9]", "", fold_name_text(value or "").lower())
+PLAYER_IMAGE = re.compile(r"/api/img/player/IMP-[0-9]{6}/(?:96|256)\?v=(?:1|[a-f0-9]{12})")
 
 
 def read(path, default):
@@ -24,37 +17,14 @@ def read(path, default):
         return default
 
 
-def local_photos(root):
-    index = defaultdict(set)
-
-    def add(player, clubs, src):
-        if not re.fullmatch(r"/players/football/[A-Za-z0-9._-]+", src or ""):
-            src = None
-        for club in clubs:
-            for name in [player.get("name"), *player.get("aliases", [])]:
-                if key(club) and key(name):
-                    index[key(club), key(name)].add((key(player.get("name")), src))
-
-    for squad in read(root / "football-squad-portraits.json", []):
-        for player in squad.get("players", []):
-            filename = player.get("file")
-            add(player, squad["clubs"], "/players/football/" + filename if filename else None)
-    for saved in read(root / "football-player-portraits.json", []):
-        add(saved, saved["clubs"], saved.get("src"))
-    return index
-
-
-def enrich(highlights, input_dir: Path, *, catalogue=CATALOGUE, now=None):
-    index = local_photos(catalogue)
+def enrich(highlights, input_dir: Path, *, now=None):
     output, missing = [], []
     for original in highlights:
         row = dict(original)
-        matches = index.get((key(row.get("team")), key(row.get("player"))), set())
-        saved = row.get("player_photo_url") or ""
-        if not re.fullmatch(r"/players/football/[A-Za-z0-9._-]+", saved):
-            row["player_photo_url"] = next(iter(matches))[1] if len(matches) == 1 else None
-        if not row.get("player_photo_url"):
-            missing.append(dict(id=row["id"], player=row["player"], reason="no_unique_local_portrait"))
+        saved = row.get("player_photo_url")
+        if not isinstance(saved, str) or not PLAYER_IMAGE.fullmatch(saved):
+            row["player_photo_url"] = None
+            missing.append(dict(id=row["id"], player=row["player"], reason="resolve_on_site"))
         output.append(row)
     coverage = dict(checked_at=(now or datetime.now(timezone.utc)).isoformat(), highlights=len(output),
                     with_photo=len(output)-len(missing), missing=missing, team_requests=0, image_requests=0)

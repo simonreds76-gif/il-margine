@@ -29,7 +29,7 @@ from scripts._lib.run_status import run_status
 DEFAULT_SIGNALS = ROOT / "data" / "assist-value" / "assist-value-shadow-signals.csv"
 DEFAULT_SUMMARY = ROOT / "data" / "assist-value" / "assist-value-shadow-performance.txt"
 DEFAULT_RESULTS_DIR = ROOT / "data" / "goalscorer" / "match-results"
-DEFAULT_ALIAS_PATH = ROOT / "data" / "goalscorer" / "fotmob-player-aliases.json"
+DEFAULT_ALIAS_PATH = ROOT / "data" / "goalscorer" / "settlement-name-aliases.json"
 
 OUTPUT_FIELDS = [
     "settled",
@@ -385,7 +385,7 @@ def main() -> int:
     parser.add_argument("--signals", default=str(DEFAULT_SIGNALS), help="Assist shadow signals CSV path")
     parser.add_argument("--summary", default=str(DEFAULT_SUMMARY), help="Assist shadow performance TXT path")
     parser.add_argument("--match-results-dir", default=str(DEFAULT_RESULTS_DIR), help="Directory of FotMob match result JSON files")
-    parser.add_argument("--alias-path", default=str(DEFAULT_ALIAS_PATH), help="Optional FotMob player alias JSON path")
+    parser.add_argument("--alias-path", default=str(DEFAULT_ALIAS_PATH), help="Optional settlement player alias JSON path")
     parser.add_argument("--resettle", action="store_true", help="Recompute existing settled shadow rows from current FotMob assist payloads")
     parser.add_argument("--dry-run", action="store_true", help="Print the settlement summary without writing CSV/report files")
     args = parser.parse_args()

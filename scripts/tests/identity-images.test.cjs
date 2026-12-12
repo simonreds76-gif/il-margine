@@ -148,6 +148,49 @@ test("fixture artwork permits unique unconfirmed name evidence only across two k
   assert.equal(choose(), "/api/img/player/" + key + "/96?v=" + ver);
   assert.equal(choose({ clubs: ["North"] }), undefined);
 });
+test("Lab portraits require the reviewed La Liga club, the right date and a unique confirmed player", () => {
+  const { IdentityMap } = require("../../src/lib/identity-map.ts");
+  const { createRequire } = require("node:module");
+  const filename = path.resolve("src/lib/football-identity-artwork.ts");
+  const mod = { exports: {} }, req = createRequire(filename);
+  const js = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+  }).outputText;
+  new Function("module", "exports", "require", js)(mod, mod.exports, (id) =>
+    id === "server-only" ? {} : req(id),
+  );
+  for (const [team, club, name] of [
+    ["Deportivo La Coruña", "IMC-00662", "Deportivo de A Coruña"],
+    ["Racing de Santander", "IMC-00784", "Real Racing Club"],
+  ]) {
+    const league = "IML-0003";
+    const entity = { name, leagues_seen: [league], status: "confirmed",
+      spellings: [{ text: team, status: "probable" }] };
+    const player = { name: "Áda", status: "confirmed", image: saved,
+      clubs: [{ club, from: "2026-12-01", to: null, status: "confirmed" }] };
+    const pack = { version: 1, clubs: { [club]: entity }, players: { [key]: player },
+      leagues: { [league]: { name: "La Liga", country: "Spain", status: "confirmed" } } };
+    const choose = (other = {}) => mod.exports.footballArtwork({
+      kind: "player", name: "Ada", clubs: [team], date: "2026-12-12",
+      size: 96, league: "la-liga", ...other,
+    }, new IdentityMap(pack));
+    assert.equal(choose(), "/api/img/player/" + key + "/96?v=" + ver);
+    assert.equal(choose({ date: "2026-11-30" }), undefined);
+    assert.equal(choose({ league: "epl" }), undefined);
+    assert.equal(choose({ kind: "club", name: team }), undefined);
+    player.image = { ...saved, blocked: true };
+    assert.equal(choose(), "/images/placeholder-player.svg");
+    player.image = saved;
+    pack.players["IMP-000002"] = player;
+    assert.equal(choose(), undefined);
+    delete pack.players["IMP-000002"];
+    pack.clubs["IMC-00999"] = { ...entity, name: "Other" };
+    assert.equal(choose(), undefined);
+    delete pack.clubs["IMC-00999"];
+    entity.name = "Different club";
+    assert.equal(choose(), undefined);
+  }
+});
 test("choose versioned saved or on-demand route, blocked or unknown always neutral", () => {
   assert.deepEqual(imageFor(query, saved), {
     src: "/api/img/player/IMP-000001/96?v=" + ver,

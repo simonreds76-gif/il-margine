@@ -3,7 +3,7 @@ import { footballArtwork } from "./football-identity-artwork";
 import { tennisTeamFlag } from "./tennis-team-flags";
 import { resolveTennisPortrait } from "./tennis-portrait.mjs";
 import { foldNameText } from "./player-name-matching";
-import { localFootballPlayer } from "./local-football-portrait";
+import retainedTips from "../data/retained-tip-portraits.json";
 import { resolveTeamLogoPath, resolveVerifiedTeamLogoPath } from "./team-logos";
 import type { TipPortrait } from "./tip-artwork-types";
 import { imageFor, siteIdentities } from "./identity-images";
@@ -112,12 +112,11 @@ export function getTipArtwork(pick: PickIdentity): TipPortrait[] {
 
   const mapped=footballArtwork({kind:"player",name,clubs:sides,date:pick.match_date,league:pick.category,size:256});
   if(mapped!==undefined)return [{name,src:mapped,kind:"player"}];
-  const local = localFootballPlayer(name, sides);
-  if (local) {
-    const badge = resolveVerifiedTeamLogoPath(local.clubs[0], pick.category);
-    if (local.src) return [{ name: local.name, src: local.src, kind: "player", fallbackSrc: badge }];
-    return [{ name: local.clubs[0], src: badge, kind: "club" }];
-  }
+  // Only historical tips outside the export may use their original local file.
+  // Identity matches (including blocked images) have already returned above.
+  const retained = pick.market === "props" && retainedTips.find(row =>
+    row.id === pick.id && row.event === pick.event && row.player === name);
+  if (retained) return [{ name: retained.name, src: "/players/football/" + retained.file, kind: "player" }];
   const known = footballPlayers.find((row) => [row.name, row.alias].some((alias) => key(alias) === key(name))
     && sides.some((club) => key(club) === key(row.club) || (resolveTeamLogoPath(club, pick.category) != null && resolveTeamLogoPath(club, pick.category) === resolveTeamLogoPath(row.club, pick.category))));
   if (known) return [{ name: known.club, src: resolveVerifiedTeamLogoPath(known.club, pick.category), kind: "club" }];
