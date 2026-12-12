@@ -191,6 +191,15 @@ def hold_quotes(root, now):
     (root/HELD_QUOTES_FILE).write_text(json.dumps(dict(schemaVersion=1,quotes=quotes),ensure_ascii=False,separators=(',',':'))+'\n',encoding='utf-8')
     return quotes
 
+def saved_feed_formations(fixture):
+    saved = fixture.get("feed_formations")
+    if (not isinstance(saved, dict) or saved.get("fixture_id") != fixture.get("fixture_id")
+            or saved.get("kickoff_utc") != fixture.get("kickoff_utc")
+            or saved.get("lineup_fingerprint") != fingerprint(fixture)):
+        return {}
+    return {side: shape for side in CHECK.SIDES if (shape := FORMATIONS.formation(saved.get(side)))}
+
+
 def _sheet_formations(fixture, sheet):
     if (not sheet or sheet.get("fixture_id") not in (None, fixture.get("fixture_id"))
             or not CHECK._confirmed_sheet(sheet, CHECK._sheet_players(sheet))):
@@ -255,7 +264,8 @@ def build_board(root=ROOT, now=None):
             verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,identities=identities)
             if verdict==CHECK.AGREED:
                 captured_shapes=FORMATIONS.for_fixture(saved_formations,league,f)
-                feed_shapes=_sheet_formations(f,feed_sheet)
+                feed_shapes={**saved_feed_formations(f),
+                             **{s:v for s,v in _sheet_formations(f,feed_sheet).items() if v}}
                 pitch_shapes=_sheet_formations(f,sheet)
             verdicts[verdict]+=1
             for left,right,count in conflicts:
@@ -367,10 +377,14 @@ def build_board(root=ROOT, now=None):
                 logo=next((v.get('logo_path') for k,v in team_logos.items() if norm(k)==norm(team) or norm(v.get('fotmob_name'))==norm(team)),None)
                 kit=kits.get(norm(team),{})
                 shape=f.get(side+'_formation','')
+                formation_source=None
                 if verdict==CHECK.AGREED:
-                    shape=(captured_shapes.get(side) or feed_shapes.get(side) or pitch_shapes.get(side)
-                           or (FORMATIONS.formation(shape) if not alternate else ""))
-                teams.append(dict(name=team,formation=shape,players=players,logoPath=logo,
+                    shape,formation_source=next(((value, name) for value,name in (
+                        (captured_shapes.get(side),'fotmob'), (feed_shapes.get(side),'feed'),
+                        (pitch_shapes.get(side),'pitchapi'),
+                        (FORMATIONS.formation(shape) if not alternate else '', 'lineup'),
+                    ) if value), ('', None))
+                teams.append(dict(name=team,formation=shape,formationSource=formation_source,players=players,logoPath=logo,
                     primaryColor=kit.get('primary'),secondaryColor=kit.get('secondary'),
                     substitutes=f.get(side+'_subs',[]),activePenaltyTaker=duty.get('active_taker') or None,
                     penaltyInheritedFrom=duty.get('inherited_from') if duty.get('penalty_transfer') else None,
