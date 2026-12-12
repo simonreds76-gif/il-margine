@@ -97,7 +97,7 @@ def run(get, folder, now, leagues=LEAGUES, markets=MARKETS):
             "failed": failed}
 
 
-def main():
+def client():
     import requests
     from hosted_match_store import checksum
     from published_team_context_job import ORIGIN_HASH
@@ -117,7 +117,11 @@ def main():
             time.sleep(min(60, int(res.headers.get("Retry-After") or 10)))
         return 429, {}
 
-    receipt = run(get, sys.argv[1], datetime.now(timezone.utc))
+    return get
+
+
+def main():
+    receipt = run(client(), sys.argv[1], datetime.now(timezone.utc))
     print("Football book prices:", json.dumps(receipt))
 
 

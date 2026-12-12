@@ -30,4 +30,4 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           MAX_PAGES: ${{ inputs.max_pages || '25' }}
-        run: python scripts/football_odds_plan_probe.py
+        run: python scripts/book_coverage_probe.py
