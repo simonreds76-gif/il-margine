@@ -13,7 +13,7 @@ import { DESK_REFRESH_EVENT, DESK_REFRESH_STATE_EVENT } from "./RefreshBoard";
 import {
   SCAN_VALIDITY_MINUTES, SCAN_VALIDITY_MS, availability, buildRoundups, cutoffOf, defaultRoundup, delta, dropPct, isOpen, isUpcomingListing,
   isQualifying, largestHidden, moveKey, outcomeLabel, outcomeOf, paper, displayedLimit, groupDrops, matchKey, orderDrops, percent, price,
-  tally, timeToStart, units, utcClock, utcDate, utcStamp,
+  tally, timeToStart, units, observedStamp, utcClock, utcDate, utcStamp,
 } from "./desk";
 import type { DeskFixture, DeskMove, DropOrder } from "./desk";
 
@@ -141,7 +141,7 @@ function DropRow({ move: r, selected, archive, at, stale, venue, onChoose }: {
         </span>
       </span>
       <span className={styles.itemFoot}>
-        <span className={styles.itemWhen}>observed <time dateTime={r.after}>{archive ? utcStamp(r.after, true) : utcClock(r.after, true) + " UTC"}</time></span>
+        <span className={styles.itemWhen}>observed <time dateTime={r.after}>{archive ? utcStamp(r.after, true) : observedStamp(r.after, at, true)}</time></span>
         <Spark move={r} />
       </span>
       <RowLimit move={r} />
@@ -683,7 +683,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             {!showOut && m.notified && <span className={styles.pill} data-outcome={outcome}>{outcomeLabel(m)}</span>}
             {archive
               ? <span>{pl === null ? "Not settled in the replay" : "Historical replay · 1u at the price at detection"}</span>
-              : <span>{m.notified || m.alertedAt ? "Private alert delivered" : "Observed drop"}{m.alertedAt ? " · sent " + utcClock(m.alertedAt, true) + " UTC" : ""}</span>}
+              : <span>{m.notified || m.alertedAt ? "Private alert delivered" : "Observed drop"}{m.alertedAt ? " · sent " + observedStamp(m.alertedAt, at, true) : ""}</span>}
             {ownRoundup && <button type="button" className={styles.linkish} onClick={() => toRoundup(ownRoundup.id)}>In the {utcClock(ownRoundup.at)} UTC roundup</button>}
           </div>
         </div>
