@@ -152,19 +152,25 @@ jobs:
           python .football-feed/scripts/published_team_context_job.py read --output "$RUNNER_TEMP/football-team-xg.json"
           echo "FOOTBALL_TEAM_XG_FILE=$RUNNER_TEMP/football-team-xg.json" >> "$GITHUB_ENV"
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Recover goalkeeper capture only
         if: steps.season.outputs.active == 'true' && github.event.inputs.gk_only == 'true'
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          python scripts/goalkeeper-saves-capture.py --days-ahead 2 --max-events 30 --kickoff-within-minutes 1440 --capture-mode publication
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/goalkeeper-saves-capture.py --days-ahead 2 --max-events 30 --kickoff-within-minutes 1440 --capture-mode publication
           python scripts/goalkeeper-saves-shadow.py
           python scripts/team-shots-live-snapshot.py
 
       - name: Refresh current-season count inputs
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && steps.daily.outputs.daily == 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         shell: bash
         run: |
@@ -176,7 +182,7 @@ jobs:
           # registered inputs; generic offseason league staleness is reported.
           python scripts/build-football-form-layer.py
           PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py
-          python scripts/refresh-football-count-inputs.py
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/refresh-football-count-inputs.py
           if [ -n "${API_FOOTBALL_KEY:-}" ]; then
             # Free access is date-limited. Accumulate recent results prospectively;
             # historical backfills stay available as an explicit CLI operation.
@@ -231,6 +237,8 @@ jobs:
       - name: Capture paired market prices
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.rebuild_only != 'true' && github.event.inputs.gk_only != 'true'
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           ODDSDIRECT_COUNTS_FILE: ${{ runner.temp }}/bet365-counts.json
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
@@ -259,14 +267,14 @@ jobs:
             echo "Daily discovery mode: team prices for seven days; GK prices for the next 24 hours."
           fi
           if [ -n "${ODDS_API_KEY:-}${ODDS_API_IO_KEY:-}${BETS_API_KEY:-}" ]; then
-            python scripts/team-shots-scrape-odds.py "${TEAM_ARGS[@]}"
+            python "$PROVIDER_ALLOWANCE_RUN" scripts/team-shots-scrape-odds.py "${TEAM_ARGS[@]}"
             # v4 reads the canonical archive, not dated inbox files. Archive
             # every capture before scoring so fresh Bet365 prices are visible.
             python scripts/team-shots-odds-archive.py
             if [ -n "${ODDS_API_KEY:-}${ODDS_API_IO_KEY:-}" ]; then
               # GK hard cap: one discovery plus three ten-event batches.
               # Expected and confirmed starting GKs can qualify; first odds stay locked.
-              python scripts/goalkeeper-saves-capture.py "${GK_ARGS[@]}"
+              python "$PROVIDER_ALLOWANCE_RUN" scripts/goalkeeper-saves-capture.py "${GK_ARGS[@]}"
               python scripts/goalkeeper-saves-shadow.py
             else
               echo "::warning::Odds-API key missing; GK Saves v1 capture skipped without affecting Team Shots."
@@ -300,13 +308,16 @@ jobs:
       - name: Score current vNext shadow board
         if: steps.season.outputs.active == 'true' && github.event.inputs.settlement_only != 'true' && github.event.inputs.gk_only != 'true'
         shell: bash
+        env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           # Team Shots v4, Corners v3 and Opponent Shots were retired on
           # 7 Dec 2026: nothing scores their boards or registers for them any
           # more. Count inputs are still refreshed because the Fable trackers
           # settle from them.
           PYTHONPATH="$PWD/scripts" python .football-feed/scripts/check_completed_count_inputs.py --if-due
-          python scripts/refresh-football-count-inputs.py
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/refresh-football-count-inputs.py
           if [[ "${{ steps.daily.outputs.daily }}" == "true" ]]; then
             # Daily close-out: follow and settle what the retired models
             # already registered. It adds nothing and stops by itself.

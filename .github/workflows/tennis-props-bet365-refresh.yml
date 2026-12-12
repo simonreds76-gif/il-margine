@@ -84,9 +84,13 @@ jobs:
             echo "No usable morning capture found; running fallback API call."
           fi
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Scrape Bet365 tennis player props
         if: ${{ steps.fallback_guard.outputs.skip != 'true' }}
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           DAYS_AHEAD: ${{ github.event.inputs.days_ahead || '3' }}
           MAX_EVENTS: ${{ github.event.inputs.max_events || '128' }}
@@ -97,7 +101,7 @@ jobs:
           if [ "${PROBE_MARKETS}" = "true" ]; then
             EXTRA_ARGS="--probe-markets"
           fi
-          python scripts/tennis-props-scrape-bet365.py \
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis-props-scrape-bet365.py \
             --date "$(date -u +%F)" \
             --days-ahead "${DAYS_AHEAD}" \
             --max-events "${MAX_EVENTS}" \
@@ -107,10 +111,12 @@ jobs:
       - name: Scrape BetMGM Most Aces 1X2
         if: ${{ always() && github.event.inputs.price_shape_probe != 'true' && (github.event_name == 'workflow_dispatch' || github.event.schedule == '25 15 * * *') }}
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           DAYS_AHEAD: ${{ github.event.inputs.days_ahead || '3' }}
           MAX_EVENTS: ${{ github.event.inputs.max_events || '128' }}
         run: |
-          python scripts/tennis-most-aces-capture.py \
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis-most-aces-capture.py \
             --date "$(date -u +%F)" \
             --days-ahead "${DAYS_AHEAD}" \
             --max-events "${MAX_EVENTS}" \

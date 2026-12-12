@@ -61,15 +61,19 @@ jobs:
       - name: Fit team-shots v2 calibration diagnostics
         run: python scripts/team-shots-fit-calibration.py --predictions data/team-shots/team-shots-predictions.v2-nb.csv --params-out data/team-shots/team-shots-calibration-params.v2-nb.json --diag-out data/team-shots/team-shots-calibration-diagnostics.v2-nb.txt
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Optional upcoming + compare + shadow
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_KEY }}
           BETS_API_KEY: ${{ secrets.BETS_API_KEY }}
         run: |
           if [ -n "${ODDS_API_KEY:-}${ODDS_API_IO_KEY:-}${BETS_API_KEY:-}" ]; then
-            python scripts/team-shots-scrape-odds.py --all-leagues --bookmakers "Bet365" --days-ahead 7
+            python "$PROVIDER_ALLOWANCE_RUN" scripts/team-shots-scrape-odds.py --all-leagues --bookmakers "Bet365" --days-ahead 7
             python scripts/team-shots-odds-archive.py
             python scripts/team_shots_upcoming.py --days-ahead 7
             python scripts/team-shots-compare.py --min-edge 0.05

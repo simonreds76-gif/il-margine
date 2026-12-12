@@ -60,8 +60,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet requests
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Read past prices into the private copy
+        id: capture
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
           BOOKS: ${{ inputs.books || 'Paddy Power,Ladbrokes' }}
@@ -71,9 +76,10 @@ jobs:
           DAILY_BUDGET: ${{ inputs.daily_budget || '135' }}
         run: |
           read -r -a leagues <<< "$LEAGUES"
-          python scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/prop_price_history.py --out archive-copy/prices/odds-api-io --books "$BOOKS" \
             --max-requests "$MAX_REQUESTS" --reserve "$RESERVE" --daily-budget "$DAILY_BUDGET" --league "${leagues[@]}"
       - name: Save the private copy
+        if: ${{ !cancelled() && (steps.capture.outcome == 'success' || steps.capture.outcome == 'failure') }}
         working-directory: archive-copy
         run: |
           git config user.name "github-actions[bot]"

@@ -37,10 +37,14 @@ jobs:
             echo "THE_ODDS_API_KEY=${{ secrets.THE_ODDS_API_KEY }}" >> .env.local
           fi
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Scrape odds
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
-        run: python scripts/team-shots-scrape-odds.py --all-leagues --bookmakers "Bet365" --days-ahead 7
+        run: python "$PROVIDER_ALLOWANCE_RUN" scripts/team-shots-scrape-odds.py --all-leagues --bookmakers "Bet365" --days-ahead 7
 
       - name: Archive odds
         run: python scripts/team-shots-odds-archive.py

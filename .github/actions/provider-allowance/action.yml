@@ -1,0 +1,7 @@
+name: Install provider allowance runner
+description: Set the runner path for shared Odds-API.io and MoviOdds request accounting.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: printf 'PROVIDER_ALLOWANCE_RUN=%s/provider_allowance.py\n' "$GITHUB_ACTION_PATH" >> "$GITHUB_ENV"
