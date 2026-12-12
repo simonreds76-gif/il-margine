@@ -1,0 +1,178 @@
+diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
+index b08a944..3943c50 100644
+--- a/Run-Capture.ps1
++++ b/Run-Capture.ps1
+@@ -53,6 +53,66 @@ function Get-Dedicated {
+     $_.ExecutablePath -match $exePattern -and $_.CommandLine -match $profileArg -and $_.CommandLine -notmatch '(?:^|\s)--type='
+   })
+ }
++
++function Invoke-TabGuard([string]$phase) {
++  # Keep tabs from the other lane if it is already active. Hold its lock during
++  # cleanup when it is idle so a new run cannot create a tab in the middle.
++  $fixtureLane=$Kind -eq 'fixtureprops'
++  $other=if($fixtureLane){'capture.lock'}else{'fixture-capture.lock'}
++  $preserve=if($fixtureLane){'daily'}else{'fixture'}
++  $otherLock=$null
++  $guardProcess=$null
++  try {
++    try {
++      $otherLock=[IO.File]::Open((Join-Path $root $other),'Open','ReadWrite','None')
++      $preserve=''
++    } catch [IO.IOException] { }
++    catch [UnauthorizedAccessException] { }
++    $start=[Diagnostics.ProcessStartInfo]::new()
++    $start.FileName='C:\Program Files\nodejs\node.exe'
++    $start.Arguments='"'+(Join-Path $root 'statshub-tab-guard.cjs')+'" '+$preserve
++    $start.UseShellExecute=$false
++    $start.CreateNoWindow=$true
++    $start.RedirectStandardOutput=$true
++    $start.RedirectStandardError=$true
++    $guardProcess=[Diagnostics.Process]::Start($start)
++    $stdout=$guardProcess.StandardOutput.ReadToEndAsync()
++    $stderr=$guardProcess.StandardError.ReadToEndAsync()
++    if(!$guardProcess.WaitForExit(25000)){
++      $guardProcess.Kill() # Only the Node helper created by this invocation.
++      throw 'TAB_GUARD_TIMEOUT'
++    }
++    $guardCode=$guardProcess.ExitCode
++    $remaining=$null
++    try {
++      $summary=$stdout.Result | ConvertFrom-Json -ErrorAction Stop
++      if($null -ne $summary.remaining) {
++        $remaining=[int]$summary.remaining
++        Write-Launcher ('TAB_GUARD phase='+$phase+' before='+[int]$summary.before+' closed='+[int]$summary.closed+' remaining='+$remaining)
++      }
++    } catch { }
++    if($guardCode -ne 0 -or $null -eq $remaining){
++      $reason=if($guardCode -eq 20){'TAB_GUARD_OVER_LIMIT'}else{'TAB_GUARD_FAILED'}
++      Write-TabGuardAlert $phase $reason $remaining
++      return $false
++    }
++    return $true
++  } catch {
++    Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $null
++    return $false
++  } finally {
++    if($guardProcess){$guardProcess.Dispose()}
++    if($otherLock){$otherLock.Dispose()}
++  }
++}
++function Write-TabGuardAlert([string]$phase,[string]$reason,$remaining) {
++  $alert=[ordered]@{at=[DateTime]::UtcNow.ToString('o');component='statshub-tab-guard';kind=$Kind;phase=$phase;code=$reason;remaining=$remaining}
++  $line=$alert | ConvertTo-Json -Compress
++  Write-Launcher ('OPS_ALERT '+$reason+' phase='+$phase+' remaining='+$remaining)
++  [IO.File]::AppendAllText((Join-Path $root 'ops-alerts.jsonl'),$line+[Environment]::NewLine)
++  [Console]::Error.WriteLine($line)
++}
++
+ try {
+   if($Kind -eq 'fixtureprops'){
+     & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'fixture-props.js') --due
+@@ -122,6 +182,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+   $env:NO_PROXY='127.0.0.1,localhost,::1'
+   $env:STATSHUB_CAPTURE_LOCKED='1'
+   $env:STATSHUB_OWNED_OPERA='0'
++  if(!(Invoke-TabGuard 'start')){exit 1}
+   $bootstrap.Dispose()
+   $bootstrap=$null
+   Write-Launcher 'START_VISIBLE'
+@@ -133,6 +194,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+     & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'capture.js') $Kind
+   }
+   $rc=$LASTEXITCODE
++  if(!(Invoke-TabGuard 'finish') -and $rc -eq 0){$rc=1}
+   Write-Launcher ('END_VISIBLE code='+$rc)
+ }catch{
+   Write-Launcher 'VISIBLE_LAUNCHER_ERROR'
+diff --git a/fixture-props.js b/fixture-props.js
+index ea3783e..13d7de0 100644
+--- a/fixture-props.js
++++ b/fixture-props.js
+@@ -295,22 +295,21 @@ async function main(){
+  const {ownedEndpoint,position}=require('./visible-capture');
+  const endpoint=ownedEndpoint(process.env.STATSHUB_LOCAL_DEBUG);
+  const b=await chromium.connectOverCDP(endpoint,{timeout:14000});
+- let fixturePage;
++ const {withCaptureTab}=require('./statshub-tab-guard.cjs');
+  try{
+   const ctx=b.contexts()[0];if(!ctx)throw new Error('DEBUG_CONNECTION');
+-  const p=await ctx.newPage();fixturePage=p;
+-  await p.goto(origin+'/prop-screener?_ilmargine_fixture=1',{waitUntil:'domcontentloaded',timeout:20000});
+-  await p.waitForLoadState('domcontentloaded',{timeout:12000});await position(b,ctx,p);
+-  const summary=await runPage(p,base,JSON.parse(process.env.STATSHUB_POWER_AUDIT||'null'),request,valueBase);
+-  if(theo&&!summary.error){
+-   try{
+-    const state=read(sfile(base),initial(Date.now()));
+-    summary.theoFullLadder=await theo.captureDueTheo(p,Object.values(state.fixtures).filter(inScope),theoDir);
+-   }catch{summary.theoFullLadder={error:'THEO_LADDER_CAPTURE_FAILED'};}
+-  }
+-  console.log(JSON.stringify(summary));if(summary.error)process.exitCode=1;
++  await withCaptureTab(ctx,origin+'/prop-screener?_ilmargine_fixture=1',async p=>{
++   await p.waitForLoadState('domcontentloaded',{timeout:12000});await position(b,ctx,p);
++   const summary=await runPage(p,base,JSON.parse(process.env.STATSHUB_POWER_AUDIT||'null'),request,valueBase);
++   if(theo&&!summary.error){
++    try{
++     const state=read(sfile(base),initial(Date.now()));
++     summary.theoFullLadder=await theo.captureDueTheo(p,Object.values(state.fixtures).filter(inScope),theoDir);
++    }catch{summary.theoFullLadder={error:'THEO_LADDER_CAPTURE_FAILED'};}
++   }
++   console.log(JSON.stringify(summary));if(summary.error)process.exitCode=1;
++  },{waitUntil:'domcontentloaded'});
+  }finally{
+-  if(fixturePage&&!fixturePage.isClosed())await fixturePage.close().catch(()=>{});
+   if(process.env.STATSHUB_OWNED_OPERA==='1'){
+    try{const cd=await b.newBrowserCDPSession();await cd.send('Browser.close');}catch{}
+   }
+diff --git a/visible-capture.js b/visible-capture.js
+index 72d792e..8ae252a 100644
+--- a/visible-capture.js
++++ b/visible-capture.js
+@@ -2,6 +2,7 @@
+ const fs=require('node:fs'), path=require('node:path');
+ const {chromium}=require('playwright-core');
+ const runner=require('./runner'), verbatim=require('./verbatim');
++const {withCaptureTab}=require('./statshub-tab-guard.cjs');
+ const origin='https://www.statshub.com';
+ const propsPath='/prop-screener', valuePath='/value-bets-v2?when=24h&act=1';
+ const propsSeed='/api/tournament?upcomingFixtures=true&days=7', valueSeed='/api/value-bets?action=filter-options';
+@@ -56,7 +57,7 @@ async function failure(kind,code){
+  process.exitCode=1;
+ }
+ async function run(kind){
+- let b, separate;
++ let b;
+  const phaseCodes=new Set(['DEBUG_CONNECTION','OFFSCREEN_WINDOW','SIGN_IN','ACCESS_DENIED','HTML_RESPONSE','RATE_LIMIT','PREFLIGHT_FAILED']);
+  try {
+   const endpoint=ownedEndpoint(process.env.STATSHUB_LOCAL_DEBUG);
+@@ -69,21 +70,18 @@ async function run(kind){
+    await props.goto(origin+propsPath,{waitUntil:'commit',timeout:20000});
+   }
+   await position(b,ctx,props);
+-  let page=props;
+-  if(kind==='valuebets'){
+-   page=await ctx.newPage();separate=page;
+-   await page.goto(origin+valuePath,{waitUntil:'commit',timeout:20000});
+-   await position(b,ctx,page);
+-  }
+-  await page.waitForLoadState('domcontentloaded',{timeout:12000});
+-  const initial=await preflight(page,kind);
+-  console.log('Signed-in seed passed; visible off-screen '+kind+' capture started');
+-  await new Promise(r=>setTimeout(r,1500));
+-  await verbatim.run(kind,async()=>({page,browser:{close:async()=>{}}}),origin,initial);
++  const jobUrl=origin+(kind==='valuebets'?valuePath+'&_ilmargine_valuebets=1':propsPath+'?_ilmargine_props=1');
++  await withCaptureTab(ctx,jobUrl,async page=>{
++    await position(b,ctx,page);
++    await page.waitForLoadState('domcontentloaded',{timeout:12000});
++    const initial=await preflight(page,kind);
++    console.log('Signed-in seed passed; visible off-screen '+kind+' capture started');
++    await new Promise(r=>setTimeout(r,1500));
++    await verbatim.run(kind,async()=>({page,browser:{close:async()=>{}}}),origin,initial);
++  });
+  }catch(e){
+   await failure(kind,phaseCodes.has(e?.message)?e.message:b?'PREFLIGHT_FAILED':'DEBUG_CONNECTION');
+  }finally{
+-  if(separate&&!separate.isClosed())await separate.close().catch(()=>{});
+   if(b&&process.env.STATSHUB_OWNED_OPERA==='1'){
+    try{const cd=await b.newBrowserCDPSession();await cd.send('Browser.close');}catch{}
+   }
