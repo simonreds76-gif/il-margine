@@ -80,7 +80,8 @@ class Capture(unittest.TestCase):
 
     def test_overlap_is_relative_to_actual_previous_start_even_after_gaps(self):
         self.capture()
-        self.assertNotIn("updated_after", self.feed.calls[-1][1])
+        self.assertEqual(self.feed.calls[-1][1]["updated_after"], "2026-12-12T14:15:05Z")
+        self.assertEqual(self.feed.calls[0][0], "/api/v2/events/")
         self.feed.prices[1] = [quote(decimal_odds="2.20")]
         self.assertEqual(len(self.capture(52)[0]), 1)
         self.assertEqual(self.feed.calls[-1][1]["updated_after"], "2026-12-12T14:30:05Z")

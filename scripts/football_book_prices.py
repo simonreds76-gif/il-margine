@@ -98,11 +98,9 @@ def fixtures(get, start):
 
 def event_changes(get, event, kickoff, clock, previous_start):
     """Scope each walk to one fixture to keep offsets shallow, including on first run."""
-    filters = dict(event_id=event, is_live="false")
-    if previous_start:
-        filters["updated_after"] = stamp(datetime.fromisoformat(previous_start) - OVERLAP)
+    since = stamp(datetime.fromisoformat(previous_start) - OVERLAP)
     quotes = {}
-    for batch in pages(get, "/api/v2/odds/", **filters):
+    for batch in pages(get, "/api/v2/odds/", event_id=event, is_live="false", updated_after=since):
         observed = clock()
         if observed >= kickoff:
             return None
@@ -118,7 +116,7 @@ def event_changes(get, event, kickoff, clock, previous_start):
                 line = format(Decimal(str(line)).normalize(), "f")
             key = json.dumps([book(row), row["market"], line, row["outcome"]], separators=(",", ":"))
             quotes[key] = dict(row, observed_at=stamp(observed), feed_delay_minutes=FEED_DELAY_MINUTES,
-                               capture_method="overlap_diff" if previous_start else "full_diff")
+                               capture_method="overlap_diff")
     return quotes
 
 
@@ -129,6 +127,8 @@ def run(get, folder, now, *, clock=None):
     prior = state.get("prices", {})
     retry_starts = {}
     now = now.astimezone(timezone.utc)
+    # With no checkpoint, use one normal interval plus overlap. A full scan can time out.
+    last_start = state.get("last_start") or stamp(now - timedelta(minutes=15))
     clock = clock or (lambda: now)
     calls = 0
     initial = getattr(get, "requests", 0)
@@ -147,7 +147,7 @@ def run(get, folder, now, *, clock=None):
             continue
         eid = str(event)
         previous = prior.get(eid, {})
-        previous_start = state.get("retry_starts", {}).get(eid, state.get("last_start"))
+        previous_start = state.get("retry_starts", {}).get(eid) or last_start
         try:
             rows = event_changes(read, event, kickoff, clock, previous_start)
         except PageError:
