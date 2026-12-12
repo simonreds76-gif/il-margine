@@ -189,6 +189,19 @@ def priced_scope(maps, listings):
 def export_map(archive,output,*,private_origin=None,clubs_only=False,priced_leagues_only=False):
     maps = {kind: {} if clubs_only and kind == "players" else
             json.loads((archive/"identity"/(kind+".json")).read_bytes()) for kind in KINDS}
+    choices = {}
+    portraits = archive / "identity/portrait-decisions.json"
+    if not clubs_only and portraits.exists():
+        from football_portrait_decisions import KEY, canonical
+        for key, row in json.loads(portraits.read_bytes()).items():
+            if not KEY.fullmatch(key):
+                raise ValueError("Invalid portrait scope")
+            choices[key] = None
+            if row["status"] == "confirmed":
+                pid = canonical(maps["players"], row["id"])
+                if maps["players"][pid]["status"] == "confirmed":
+                    choices[key] = pid
+    portrait_people = {k: maps["players"][k] for k in set(choices.values()) if k}
     listings=json.loads((archive/"registry/state.json").read_bytes())["teams"]
     if priced_leagues_only:
         if clubs_only:
@@ -204,6 +217,16 @@ def export_map(archive,output,*,private_origin=None,clubs_only=False,priced_leag
         doc[kind]={key:exported(maps,kind,key,item) for key,item in records.items()}
         for key in records.keys() & blocks.keys():
             doc[kind][key]["image"] = {"blocked": True, "saved": False, "version": blocks[key]}
+    if choices:
+        # Image-only references cannot become new candidates in public or model name matching.
+        doc["atlas_portraits"] = choices
+        for pid, person in portrait_people.items():
+            if pid not in doc["players"]:
+                minimal = dict(person, name=None, clubs=[], spellings=[], ids={"feed":person["ids"].get("feed")})
+                image = exported(maps, "players", pid, minimal)["image"]
+                if pid in blocks:
+                    image = {"blocked":True, "saved":False, "version":blocks[pid]}
+                doc.setdefault("atlas_images", {})[pid] = image
     clubs={r["ids"]["feed"]:key for key,r in maps["clubs"].items() if "feed" in r.get("ids",{})}
     for league,r in sorted(maps["leagues"].items()):
         for team in listings.get(str(r.get("ids",{}).get("feed")),{}).get("clubs",[]):

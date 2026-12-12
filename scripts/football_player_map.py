@@ -13,6 +13,7 @@ import zlib
 
 import football_bet365_names as bet365_names
 import football_identity_review as reporting
+import football_portrait_decisions as portraits
 import football_prop_projection as props
 from football_identity_names import ClubNames
 from football_identity_notice import due
@@ -324,6 +325,12 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     clubs = read_json(identity / "clubs.json")
     profiles, events, fixtures, held = collect(archive, clubs, review, as_of, cache,
                                                bool(people) and not cache_path.exists())
+    decisions = portraits.load(identity / "decisions.jsonl", clubs)
+    if decisions and (archive / props.PROJECTION).exists():
+        saved = props.load_projection(archive)["fixtures"]
+        teams = {r["ids"]["feed"]: k for k, r in clubs.items() if "feed" in r["ids"]}
+        games = props.archive_fixtures(archive, saved, teams, cache, review, with_kit=True)
+        portraits.verified_registrations(decisions, games, profiles, events, as_of)
     by_feed, added = extend_map(people, profiles, "IMP", 6)
     sightings, states, changes = daily_evidence(evidence, events, as_of[:7], by_feed, review)
     if sightings.keys() - by_feed.keys() or states.keys() - people.keys():
@@ -363,6 +370,11 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
         if not dry_run:
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                                 + "\n").encode("utf-8")
+    choices = portraits.apply(decisions, people, by_feed)
+    if choices:
+        extra["portrait_decisions"] = portraits.counts(choices)
+        if not dry_run:
+            changes[identity / "portrait-decisions.json"] = map_bytes(choices)
     for key, row in people.items():
         row.setdefault("clubs", [])
         for field in ("national_team", "name", "date_of_birth", "position"):
