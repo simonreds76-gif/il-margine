@@ -297,6 +297,7 @@ def unconfirmed_comparison(row, held, sources, now, max_age=timedelta(hours=12))
     scope = str(row.get('contract_scope') or '')
     team_side = scope.removeprefix('team_goalkeeper_') if scope.startswith('team_goalkeeper_') else None
     keeper = str(row.get('goalkeeper') or '').strip()
+    side = str(row.get('side') or '').casefold()
     if keeper.casefold() in GENERIC_KEEPERS:
         if team_side not in ('home', 'away'):
             return []
@@ -307,18 +308,19 @@ def unconfirmed_comparison(row, held, sources, now, max_age=timedelta(hours=12))
     latest = {}
     for q in held:
         captured = stamp(q.get('captured_at'))
+        odds = number(q.get('odds_decimal'))
         try:
             same_line = float(q.get('line')) == line
         except (TypeError, ValueError):
             same_line = False
-        if (str(q.get('event_id')) != str(row.get('event_id')) or not same_line
-                or str(q.get('side') or 'over').casefold() != 'over' or str(q.get('bookmaker') or 'Bet365') != 'Bet365'
+        if (str(q.get('event_id')) != str(row.get('event_id')) or stamp(q.get('kickoff_at')) != kickoff or not same_line
+                or str(q.get('side') or 'over').casefold() != side or str(q.get('bookmaker') or 'Bet365') != 'Bet365'
                 or not captured or not timedelta(0) <= now - captured <= max_age or keeper_name(q.get('player')) not in names
-                or not display_quote(q) or number(q.get('odds_decimal')) is None):
+                or odds is None or odds <= 1 or not display_quote(q)):
             continue
         name = keeper_name(q.get('player'))
         if name not in latest or captured > stamp(latest[name]['captured_at']):
-            latest[name] = dict(market_view='', bookmaker='Bet365', odds=float(q['odds_decimal']),
+            latest[name] = dict(market_view='', bookmaker='Bet365', odds=odds,
                                 goalkeeper=str(q.get('player')).strip(), contract_scope='named_player',
                                 captured_at=q['captured_at'], observed_only=True)
     if len(latest) != 1:
@@ -333,6 +335,20 @@ def unconfirmed_comparison(row, held, sources, now, max_age=timedelta(hours=12))
         if len({q['odds'] for q in paddy}) == 1:
             quotes.append(max(paddy, key=lambda q: stamp(q['captured_at'])))
     return sorted(quotes, key=lambda q: (-q['odds'], q['bookmaker'], q['goalkeeper']))
+
+
+def display_with_latest_bet365(row, verified, held, sources, now):
+    """Use newer same-keeper held odds for display while retaining their quote status."""
+    observed = unconfirmed_comparison(row, held, sources, now)
+    if not observed or not verified:
+        return observed if observed else verified
+    latest = next(q for q in observed if q["bookmaker"].casefold() == "bet365")
+    same_keeper = [q for q in verified if q["bookmaker"].casefold() == "bet365"
+                   and keeper_name(q["goalkeeper"]) == keeper_name(latest["goalkeeper"])]
+    if not same_keeper or any(stamp(q["captured_at"]) >= stamp(latest["captured_at"]) for q in same_keeper):
+        return verified
+    return sorted([q for q in verified if q not in same_keeper] + [latest],
+                  key=lambda q: (-q["odds"], q["bookmaker"], q["goalkeeper"]))
 
 
 def format_prices(row, *, rich=True):
