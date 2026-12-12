@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T21:26:46Z",
+  "generated_at": "2026-12-12T22:25:20Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 12,
+    "missing_player_history": 8,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 5,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -36,212 +36,6 @@
     "avg_ev": 0.0
   },
   "fixtures": [
-    {
-      "match_date": "2026-12-12",
-      "home_team": "Real Betis",
-      "away_team": "Racing de Santander",
-      "league": "la-liga",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Álvaro Valles",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Angel Ortiz",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Marc Bartra",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Diego Llorente",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Fran García",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Marc Roca",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nelson Deossa",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Rodrigo Riquelme",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Isco",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Abdessamad Ezzalzouli",
-          "status": "plausible",
-          "known_team_keys": [
-            "real betis"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Cucho Hernández",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Julen Agirrezabala",
-          "status": "transfer_unverified",
-          "known_team_keys": [
-            "athletic club"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jorge Salinas",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pedro Felipe",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Facundo González",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Aarón Martín",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Matteo Prati",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "André Almeida",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Iker Luque",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Sergio Canales",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Iñigo Vicente",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Yassir Zabiri",
-          "status": "plausible",
-          "known_team_keys": [
-            "racing santander"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
     {
       "match_date": "2026-12-13",
       "home_team": "Atlético Madrid",
