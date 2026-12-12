@@ -120,7 +120,8 @@ export function FixturePitch({teams,selected,onPlayer}: {teams:PitchSide[]; sele
           const across=50 + (p.slot! - (counts[line]-1)/2)*Math.min(78/(Math.max(2,counts[line])-1),29);
           // The left flank is near the top when attacking right, and near the bottom when attacking left.
           const w=side===0?across:100-across;
-          const style={"--depth":(side===0?depth:100-depth)+"%","--width":w+"%","--phone-width":(100-w)+"%"} as CSSProperties;
+          const phoneCell = Math.min(20, 78 / Math.max(1, counts[line] - 1) - 0.5);
+          const style={"--depth":(side===0?depth:100-depth)+"%","--width":w+"%","--phone-width":(100-w)+"%","--phone-cell":phoneCell+"%"} as CSSProperties;
           const chosen=selected?.side===side && selected.name===p.name;
           return <div key={side+p.name} className={styles.placed} data-side={side} style={style} data-selected={chosen}>
             <PitchPlayerCell player={p} label={labels.get(p.name) ?? p.name} selected={chosen ? p.name : undefined} onPlayer={name=>onPlayer(side,name)}/>
