@@ -26,7 +26,8 @@ def _confirmed(event, packet):
         names = [player.get("name") for player in players]
         if not squad.get("team_id") or squad["team_id"] != event.get(side + "_team_id") or not check.complete_xi(names):
             return None
-        sides[side] = dict(confirmed=True, type="confirmed", starters=[dict(name=name) for name in names])
+        sides[side] = dict(confirmed=True, type="confirmed", team_id=squad["team_id"],
+                           formation=squad.get("formation"), starters=[dict(name=name) for name in names])
     return sides
 
 
@@ -85,7 +86,7 @@ def collect(fixtures, saved, get, now):
         key = (league, fixture["home_team"], fixture["away_team"], kickoff)
         if sides:
             updated = dict(league=league, home_team=key[1], away_team=key[2],
-                           time_utc=kickoff.isoformat(), **sides)
+                           fixture_id=fixture.get("fixture_id"), time_utc=kickoff.isoformat(), **sides)
             held[key] = updated
         elif packet.get("event_id") == event["id"] and packet.get("lineup_status") in {"predicted", "unavailable"}:
             held.pop(key, None)
