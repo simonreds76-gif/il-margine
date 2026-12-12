@@ -217,7 +217,7 @@ function MatchRow({ fixture: f, researchHref, stale, load, initialKind, covered,
 
         <div className="fm-evidence">
           <Meetings kind="clubs" fixture={f} rows={evidence ? evidence.clubs : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={unavailable} open={clubsOpen} onToggle={toggleList(setClubsOpen)} />
-          <Meetings kind="managers" fixture={f} rows={evidence ? evidence.managers : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={unavailable} open={managersOpen} onToggle={toggleList(setManagersOpen)} />
+          <Meetings kind="managers" fixture={f} rows={unavailable ? [] : evidence ? evidence.managers : null} loading={loading} error={error} retry={() => void openEvidence()} unavailable={unavailable} open={managersOpen} onToggle={toggleList(setManagersOpen)} />
         </div>
 
         <div className="fm-links"><Link href="/manager-atlas" prefetch={false}>Explore Manager Atlas ↗</Link><Link href={covered ? '/football-atlas?scope=covered' : '/football-atlas'} prefetch={false}>Explore club returns ↗</Link></div>

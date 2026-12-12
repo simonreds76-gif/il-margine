@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import ArchiveHistoryScope, { useArchiveScope } from '@/components/ArchiveHistoryScope';
 import FixtureBoard from './FixtureBoard';
 import type { FixtureBoard as Board } from './types';
+import { applyReviewedFixtureCoaches } from './reviewed-coaches';
 import release from '@/data/covered-leagues-release.json';
 
 export default function FixtureHistoryBoard({ board, renderedAt, researchLinks }: { board: Board; renderedAt: number; researchLinks: Record<string,string> }) {
@@ -36,5 +37,5 @@ export default function FixtureHistoryBoard({ board, renderedAt, researchLinks }
     <ArchiveHistoryScope covered={covered} choose={choose} available={available} />
     {covered && !expanded && <p className="af-history-status" role="status">{error ? <>The wider history could not load. <button onClick={() => setAttempt(attempt + 1)}>Retry</button>. The original archive is shown.</> : 'Loading Championship history. The original archive is shown until it is ready.'}</p>}
   </details>;
-  return <FixtureBoard board={showingCovered ? expanded! : board} renderedAt={renderedAt} researchLinks={researchLinks} historyControls={controls} covered={showingCovered} additions={additions} onExpand={() => choose(true)} />;
+  return <FixtureBoard board={applyReviewedFixtureCoaches(showingCovered ? expanded! : board)} renderedAt={renderedAt} researchLinks={researchLinks} historyControls={controls} covered={showingCovered} additions={additions} onExpand={() => choose(true)} />;
 }

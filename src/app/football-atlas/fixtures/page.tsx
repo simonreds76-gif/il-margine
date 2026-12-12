@@ -10,6 +10,7 @@ import { matchdayResearchLinks } from "@/lib/fixture-research";
 import FixtureHistoryBoard from '@/components/football-atlas/fixtures/FixtureHistoryBoard';
 import MatchdayIcon from '@/components/football-atlas/fixtures/MatchdayIcon';
 import type { FixtureBoard as Board } from '@/components/football-atlas/fixtures/types';
+import { applyReviewedFixtureCoaches } from '@/components/football-atlas/fixtures/reviewed-coaches';
 import snapshot from '@/data/atlas-fixtures.json';
 import { matchdayFaqs } from '@/data/matchday-faq';
 import portraitCredits from '../../../../public/manager-atlas/portraits.json';
@@ -25,7 +26,7 @@ const description = 'Find upcoming matches across Europe’s top five leagues. C
 export const metadata: Metadata = { title, description, alternates: { canonical: url }, robots: { index: true, follow: true }, openGraph: { title, description, url, type: 'website', images: [{ url: 'https://ilmargine.bet/football-atlas/matchday/share-v1.png', width: 1200, height: 630, alt: 'Return Atlas Matchday: upcoming football fixtures, manager H2H and club returns' }] }, twitter: { card: 'summary_large_image', title, description, images: ['https://ilmargine.bet/football-atlas/matchday/share-v1.png'] } };
 
 export default async function FixturesPage() {
-  const used = new Set(snapshot.fixtures.flatMap(f => [f.home.manager?.id, f.away.manager?.id]));
+  const used = new Set(applyReviewedFixtureCoaches(snapshot as Board).fixtures.flatMap(f => [f.home.manager?.id, f.away.manager?.id]));
   const credits = Object.entries(portraitCredits).filter(([id]) => used.has(id));
   // Same tool record the shared header reads: its label and existing mark.
   const tool = researchTools.find(item => item.id === 'matchday')!;
