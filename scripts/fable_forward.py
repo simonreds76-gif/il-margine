@@ -18,6 +18,7 @@ from fable_dataset import collect_match, observation, resource, setup, sheet_id_
 from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, moviodds_observations,
                                   prop_observations, value_observations)
 from fable_fouls import nonnegative
+from fable_theo_ladder import append_ladder, read_ladder
 from football_identity_names import ClubNames, folded
 from football_identity_review import disputed_keys
 from football_prop_names import NameIndex, apply_names, decide, fixture_index, source_key, utc
@@ -556,10 +557,13 @@ def publish_readme(folder,report):
     os.replace(tmp,folder/"README.md")
 
 
-def deliver(args, rows, report):
+def deliver(args, rows, report, ladder_rows=()):
     args.out.mkdir(parents=True,exist_ok=True)
     with sqlite3.connect(args.out/"forward.sqlite3") as db:
         added,collision=append(db,rows)
+        ladder_added,ladder_conflicts=append_ladder(db,ladder_rows)
+        report.update(theo_full_ladder_added=ladder_added,theo_full_ladder_conflicts=ladder_conflicts,
+                      stored_theo_full_ladder=db.execute("select count(*) from theo_full_ladder").fetchone()[0])
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
         db.execute("begin immediate")
@@ -601,6 +605,7 @@ def publish(args,all_rows,report,added,collision):
 def run(args):
     cutoff=now_utc()
     raw,inputs,bad,moviodds=read_inputs(args,cutoff)
+    ladder_rows,ladder_errors=read_ladder(args.value,args.first,args.last,cutoff)
     observed, conflicts, late=choose_observations(raw)
     rows,coverage,reasons,missed,known,checked,errors=resolve(args,observed,cutoff)
     actual=[r for r in rows if r["kind"]=="price"]
@@ -619,12 +624,12 @@ def run(args):
     report=dict(as_of=cutoff,archive_revision=archive_revision,first_fixture_date=args.first,last_fixture_date=args.last,
          leagues=list(LEAGUES.values()),fixtures_seen=len(known),fixtures_with_prices_joined=len({r["fixture"] for r in actual}),
          fixtures_with_any_row_joined=len({r["fixture"] for r in rows}),prices_joined=len(actual),
-         theo_quotes_joined=len(rows)-len(actual), pricing_inputs=len(inputs), input_errors=bad,
+         theo_quotes_joined=len(rows)-len(actual), pricing_inputs=len(inputs), input_errors={**bad,**ladder_errors},
          observed_prices=sum(r["kind"]=="price" for r in observed),first_saved_capture=min((r["captured_at"] for r in observed),default=None),
          quote_conflicts=len(conflicts),at_or_after_kickoff=len(late),identity=coverage[STATSHUB_SOURCE],
          identity_by_source=coverage,moviodds_archive=moviodds,
          fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
-    return deliver(args,rows,report)
+    return deliver(args,rows,report,ladder_rows)
 
 
 def main():

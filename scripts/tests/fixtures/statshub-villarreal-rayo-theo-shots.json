@@ -1,0 +1,93 @@
+{
+  "data": [
+    {
+      "matchId": 16462544,
+      "matchDate": "1797088500",
+      "marketType": "shots",
+      "playerId": 1184541,
+      "playerName": "Alexander Freeman",
+      "teamName": "Villarreal",
+      "line": 2.5,
+      "scannerHorizon": "long",
+      "scannerFairOdds": 9.02,
+      "scannerModelName": "player-shots-model3",
+      "scannerFellBack": true,
+      "models": [
+        {
+          "modelName": "player-shots-model3",
+          "modelGroup": 3,
+          "fairOverOdds": 19.32,
+          "fairUnderOdds": 1.05,
+          "shortFairOverOdds": 155.53,
+          "mediumFairOverOdds": 13.57,
+          "longFairOverOdds": 9.02,
+          "extraLongFairOverOdds": null,
+          "shortFairUnderOdds": 1.01,
+          "mediumFairUnderOdds": 1.08,
+          "longFairUnderOdds": 1.12,
+          "extraLongFairUnderOdds": null
+        }
+      ],
+      "bookmakers": [
+        {
+          "source": "Unibet",
+          "overOdds": 23,
+          "underOdds": null
+        },
+        {
+          "source": "Betsson",
+          "overOdds": 13,
+          "underOdds": null
+        }
+      ]
+    },
+    {
+      "matchId": 16462544,
+      "matchDate": "1797088500",
+      "marketType": "shots",
+      "playerId": 1893907,
+      "playerName": "Alassane Diatta",
+      "teamName": "Villarreal",
+      "line": 2.5,
+      "scannerHorizon": "medium",
+      "scannerFairOdds": 4.43,
+      "scannerModelName": "player-shots-model3",
+      "scannerFellBack": true,
+      "models": [
+        {
+          "modelName": "player-shots-model3",
+          "modelGroup": 3,
+          "fairOverOdds": 4.72,
+          "fairUnderOdds": 1.27,
+          "shortFairOverOdds": 5.05,
+          "mediumFairOverOdds": 4.43,
+          "longFairOverOdds": null,
+          "extraLongFairOverOdds": null,
+          "shortFairUnderOdds": 1.25,
+          "mediumFairUnderOdds": 1.29,
+          "longFairUnderOdds": null,
+          "extraLongFairUnderOdds": null
+        }
+      ],
+      "bookmakers": [
+        {
+          "source": "Bet365",
+          "overOdds": 9,
+          "underOdds": null
+        },
+        {
+          "source": "Betway",
+          "overOdds": 3.4,
+          "underOdds": null
+        }
+      ]
+    }
+  ],
+  "pagination": {
+    "currentPage": 1,
+    "totalPages": 1,
+    "totalCount": 311,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
