@@ -5603,16 +5603,92 @@
       },
       "message_id": 1248,
       "sent_at": "2026-12-11T19:55:09.189917+00:00"
+    },
+    "grosvenor|71945478|mile svilar|3.5|over": {
+      "status": "claimed",
+      "run_token": "48971010510:1",
+      "claimed_at": "2026-12-12T11:54:49.410398+00:00",
+      "signal": {
+        "signal_id": "grosvenor|71945478|mile svilar|3.5|over",
+        "created_at": "2026-12-12T11:54:15Z",
+        "event_id": "71945478",
+        "match_date": "2026-12-13",
+        "kickoff_at": "2026-12-13T11:30:00Z",
+        "league": "serie-a",
+        "home_team": "Lazio Rome",
+        "away_team": "AS Roma",
+        "team": "AS Roma",
+        "opponent": "Lazio Rome",
+        "venue": "away",
+        "goalkeeper": "Mile Svilar",
+        "bookmaker": "Grosvenor",
+        "line": "3.5",
+        "side": "over",
+        "odds_decimal": "2.3500",
+        "model_mean": "3.5454",
+        "model_probability": "0.460681",
+        "push_probability": "0.000000",
+        "fair_odds": "2.171",
+        "edge": "0.082601",
+        "stake_units": "0.5",
+        "lineup_status": "predicted_starter",
+        "lineup_source": "fotmob_confirmed_lineups",
+        "capture_mode": "publication",
+        "captured_at": "2026-12-12T11:53:59+00:00",
+        "status": "pending",
+        "result": "",
+        "actual_saves": "",
+        "pnl_units": "",
+        "settled_at": "",
+        "settlement_source": "",
+        "close_odds": "",
+        "clv": "",
+        "selection_policy": "near_even_value_v2",
+        "contract_scope": "team_goalkeeper_away",
+        "identity_basis": "same_fixture_lineup_side",
+        "integrity_status": "",
+        "quarantine_reason": "",
+        "quote_verification": "",
+        "display_prices": [
+          {
+            "market_view": "",
+            "bookmaker": "Bet365",
+            "odds": 2.625,
+            "goalkeeper": "Mile Svilar",
+            "contract_scope": "named_player",
+            "captured_at": "2026-12-12T11:24:26Z",
+            "observed_only": true
+          },
+          {
+            "market_view": "",
+            "bookmaker": "Grosvenor",
+            "odds": 2.35,
+            "goalkeeper": "",
+            "contract_scope": "team_goalkeeper_away",
+            "captured_at": "2026-12-12T11:53:59+00:00",
+            "observed_only": false
+          }
+        ],
+        "price_comparison": [
+          {
+            "bookmaker": "Grosvenor",
+            "odds": 2.35,
+            "captured_at": "2026-12-12T11:53:59+00:00",
+            "contract_scope": "team_goalkeeper_away"
+          }
+        ],
+        "price_checked_at": "2026-12-12T11:54:49.410398+00:00"
+      }
     }
   },
   "preparation_checks": {
     "current": {
-      "checked_at": "2026-12-12T09:54:56.181013+00:00",
-      "added": 0,
+      "checked_at": "2026-12-12T11:54:49.410398+00:00",
+      "added": 1,
       "suppressed": {}
     },
     "keeper_watch": {
-      "checked_at": "2026-12-12T09:54:56.181013+00:00",
+      "checked_at": "2026-12-12T11:54:49.410398+00:00",
       "added": 0,
       "suppressed": {}
     }

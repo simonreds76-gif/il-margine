@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 129,
+    "history_rows_added": 225,
     "saved_ladders": {
-      "events_with_saved_ladder": 12,
+      "events_with_saved_ladder": 21,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 129
+    "shown_not_counted": 225
   },
   "bookmaker_coverage": {
     "Bet365": {
       "events_with_observed_save_markets": 0,
-      "events_with_save_markets": 12,
-      "named_player_lines": 129,
+      "events_with_save_markets": 21,
+      "named_player_lines": 225,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 21,
+      "events_with_save_markets": 22,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 132
+      "unnamed_or_team_lines": 142
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 21,
+      "events_with_any_market": 22,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -77,54 +77,55 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 70,
+      "attempted": 74,
       "legacy_fallbacks": 2,
-      "matched": 68
+      "matched": 72
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 237,
+      "current_quotes": 255,
       "mapped_quotes": 0,
       "paper_selections": 0,
       "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 21,
+    "matched": 22,
     "missing": [],
-    "requests": 26,
-    "rows": 1732
+    "requests": 27,
+    "rows": 1823
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945468": "2026-12-12T09:53:56Z",
-    "71945470": "2026-12-12T09:53:56Z",
-    "71945480": "2026-12-12T09:53:56Z",
-    "72036346": "2026-12-12T09:53:56Z",
-    "72036350": "2026-12-12T09:53:56Z",
-    "72036352": "2026-12-12T09:53:56Z",
-    "72036358": "2026-12-12T09:53:56Z",
-    "72036360": "2026-12-12T09:53:56Z",
-    "72221484": "2026-12-12T09:53:56Z",
-    "72221488": "2026-12-12T09:53:56Z",
-    "72221490": "2026-12-12T09:53:56Z",
-    "72221492": "2026-12-12T09:53:56Z",
-    "72478768": "2026-12-12T09:53:56Z",
-    "72478776": "2026-12-12T09:53:56Z",
-    "72478778": "2026-12-12T09:53:56Z",
-    "72478784": "2026-12-12T09:53:56Z",
-    "72513364": "2026-12-12T09:53:56Z",
-    "72513366": "2026-12-12T09:53:56Z",
-    "72513372": "2026-12-12T09:53:56Z",
-    "72513376": "2026-12-12T09:53:56Z",
-    "72513380": "2026-12-12T09:53:56Z"
+    "71945468": "2026-12-12T11:53:59Z",
+    "71945470": "2026-12-12T11:53:59Z",
+    "71945478": "2026-12-12T11:53:59Z",
+    "71945480": "2026-12-12T11:53:59Z",
+    "72036346": "2026-12-12T11:53:59Z",
+    "72036350": "2026-12-12T11:53:59Z",
+    "72036352": "2026-12-12T11:53:59Z",
+    "72036358": "2026-12-12T11:53:59Z",
+    "72036360": "2026-12-12T11:53:59Z",
+    "72221484": "2026-12-12T11:53:59Z",
+    "72221488": "2026-12-12T11:53:59Z",
+    "72221490": "2026-12-12T11:53:59Z",
+    "72221492": "2026-12-12T11:53:59Z",
+    "72478768": "2026-12-12T11:53:59Z",
+    "72478776": "2026-12-12T11:53:59Z",
+    "72478778": "2026-12-12T11:53:59Z",
+    "72478784": "2026-12-12T11:53:59Z",
+    "72513364": "2026-12-12T11:53:59Z",
+    "72513366": "2026-12-12T11:53:59Z",
+    "72513372": "2026-12-12T11:53:59Z",
+    "72513376": "2026-12-12T11:53:59Z",
+    "72513380": "2026-12-12T11:53:59Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 21,
-  "events_supported": 21,
-  "events_with_lines": 21,
-  "generated_at": "2026-12-12T09:53:56Z",
+  "events_selected": 22,
+  "events_supported": 22,
+  "events_with_lines": 22,
+  "generated_at": "2026-12-12T11:53:59Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -149,11 +150,11 @@
       "with_prices": 5
     },
     "serie-a": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 4,
+      "with_prices": 4
     }
   },
-  "market_inventory_rows_added": 1525,
+  "market_inventory_rows_added": 1609,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -225,8 +226,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 4,
-  "rows_added": 132,
-  "rows_observed": 132,
+  "rows_added": 142,
+  "rows_observed": 142,
   "selected_events": [
     {
       "away": "Deportivo Alaves",
@@ -234,6 +235,13 @@
       "home": "Levante UD",
       "id": 72478776,
       "kickoff_at": "2026-12-12T13:00:00Z"
+    },
+    {
+      "away": "AS Roma",
+      "competition": "Italy - Serie A",
+      "home": "Lazio Rome",
+      "id": 71945478,
+      "kickoff_at": "2026-12-13T11:30:00Z"
     },
     {
       "away": "Venezia FC",
