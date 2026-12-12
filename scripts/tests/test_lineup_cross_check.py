@@ -1,4 +1,4 @@
-"""A line-up reads "Confirmed" only when the board's own source and PitchAPI's team sheet agree."""
+"""A line-up reads "Confirmed" when confirmed sources agree."""
 import csv
 import io
 import json
@@ -68,8 +68,8 @@ class Verdict(unittest.TestCase):
 
     def test_the_log_line_gives_totals_and_no_names(self):
         line = CHECK.summary(Counter(agreed=3, different=1, board_only=2, neither=4), players=2)
-        self.assertEqual(line, "Line-up cross-check: 3 confirmed by both sources, 1 where the two differ (2 starters), "
-                               "2 confirmed only by the board's source, 0 confirmed only by PitchAPI, 4 not confirmed by either")
+        self.assertEqual(line, "Line-up cross-check: 3 confirmed by at least two sources, 1 with confirmed disagreement (2 starters across source pairs), "
+                               "2 confirmed only by the board's source, 0 confirmed only by PitchAPI, 0 confirmed only by private feed, 4 with no confirmed source")
 
 
 class Board(unittest.TestCase):
@@ -94,7 +94,7 @@ class Board(unittest.TestCase):
 
     def test_confirmed_only_when_both_sources_agree(self):
         self.assertEqual(self.status(fixture(), sheet()), "confirmed")
-        self.assertIn("1 confirmed by both sources", self.out.getvalue())
+        self.assertIn("1 confirmed by at least two sources", self.out.getvalue())
 
     def test_not_yet_confirmed_when_only_one_source_has_it(self):
         self.assertEqual(self.status(fixture()), "expected")
@@ -102,7 +102,7 @@ class Board(unittest.TestCase):
 
     def test_not_yet_confirmed_when_the_two_differ_and_no_name_is_logged(self):
         self.assertEqual(self.status(fixture(), sheet(swap={9: "Somebody Else"})), "expected")
-        self.assertIn("1 where the two differ (1 starters)", self.out.getvalue())
+        self.assertIn("1 with confirmed disagreement (1 starters across source pairs)", self.out.getvalue())
         self.assertNotIn("Somebody", self.out.getvalue())
         self.assertNotIn("player9", self.out.getvalue())
 

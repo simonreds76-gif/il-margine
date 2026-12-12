@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
   "provider_limits": {
+    "feed_lineups": {
+      "label": "Private feed line-up corroboration",
+      "requests_per_day": 7500,
+      "source": "Football feed daily request ceiling used by this review",
+      "note": "At most three event-list pages and 48 line-up reads per tick, gated by the 75-minute fixture window."
+    },
     "referee_booking_reads": {
       "label": "Referee and player booking screen",
       "source": "At most 220 research reads per daily screen, with a 20 minute screening deadline."
@@ -119,6 +125,17 @@
           "db_reads_max_per_run": 0,
           "db_writes_max_per_run": 0
         }
+      ]
+    },
+    {
+      "file": "goalscorer-prematch-refresh.yml",
+      "models": ["fair_odds_lab"],
+      "season_gate": "saved fixture slate with kickoff between now and T-75 inclusive; enable at rollout",
+      "database_mode": "shared football fixture/line-up cache and quota ledger; no model snapshots",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": null,
+      "schedules": [
+        {"cron": "5,15,25,35,45,55 * * * *", "request_caps": {"feed_lineups": 51}}
       ]
     },
     {

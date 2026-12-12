@@ -83,6 +83,7 @@ def main() -> None:
     parser.add_argument("--token-env", default="BLOB_READ_WRITE_TOKEN", help="Environment variable holding the Blob RW token")
     parser.add_argument("--require-token", action="store_true", help="Fail if the Blob token is missing")
     parser.add_argument("--cache-seconds", type=int, default=60, help="Blob public cache max-age for these JSON files")
+    parser.add_argument("--daily-board-only", action="store_true", help="Publish only the refreshed daily Board JSON")
     args = parser.parse_args()
 
     token = os.environ.get(args.token_env, "").strip()
@@ -96,11 +97,17 @@ def main() -> None:
     os.environ["BLOB_READ_WRITE_TOKEN"] = token
     client = load_blob_client()
     uploaded: dict[str, str] = {}
-    for label, path, pathname in DEFAULT_ARTIFACTS:
+    artifacts = DEFAULT_ARTIFACTS[:1] if args.daily_board_only else DEFAULT_ARTIFACTS
+    for label, path, pathname in artifacts:
         if not path.exists():
             print(f"::warning::{path.relative_to(ROOT)} missing; skipping {label} upload.")
             continue
         uploaded[label] = upload_file(client, label, path, pathname, args.cache_seconds)
+
+    if args.daily_board_only:
+        if not uploaded:
+            raise SystemExit("Fair Odds Lab daily board is missing")
+        return
 
     # Aerial consumes existing lineup files; its failure never blocks Lab publication.
     import importlib.util
