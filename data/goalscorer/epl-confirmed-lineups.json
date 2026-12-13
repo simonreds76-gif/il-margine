@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Dean Henderson",
         "Chris Richards",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T19:00:00+00:00",
       "home_team": "Crystal Palace",
       "away_team": "Manchester United",
-      "observed_at": "2026-12-13T17:55:55.584447+00:00",
-      "changed_at": "2026-12-13T17:55:55.584447+00:00",
+      "observed_at": "2026-12-13T18:23:57.141776+00:00",
+      "changed_at": "2026-12-13T18:23:57.141776+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-d3557cb25141af623646612a",
+        "kickoff_utc": "2026-12-13T19:00:00+00:00",
+        "lineup_fingerprint": "3f0cfb5090e193fc8c7a",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",

@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Karl Hein",
         "Arthur",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T18:30:00+00:00",
       "home_team": "SV Werder Bremen",
       "away_team": "Bayer 04 Leverkusen",
-      "observed_at": "2026-12-13T17:55:52.766291+00:00",
-      "changed_at": "2026-12-13T17:55:52.766291+00:00",
+      "observed_at": "2026-12-13T18:23:54.654310+00:00",
+      "changed_at": "2026-12-13T18:23:54.654310+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-fa28ab520d8be0d8aa361de2",
+        "kickoff_utc": "2026-12-13T18:30:00+00:00",
+        "lineup_fingerprint": "3cb9c355f370ba9d9f88",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "standard",
