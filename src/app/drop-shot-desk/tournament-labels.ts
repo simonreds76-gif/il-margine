@@ -1,0 +1,37 @@
+type TournamentRow = {league: string; start: string; tour: string; displayLeague?: string; tournamentCity?: string};
+
+export type TournamentLabels = {
+  observed: string;
+  labels: Record<string, {fixture: string; start: string; league: string; city?: string}>;
+};
+
+export function deskTournament(
+  packet: TournamentLabels | null,
+  observed: string,
+  eventId: string,
+  fixture: string,
+  start: string,
+): {displayLeague?: string; tournamentCity?: string} {
+  const label = packet?.observed === observed ? packet.labels?.[eventId] : undefined;
+  if (!label || label.fixture !== fixture || Date.parse(label.start) !== Date.parse(start)
+      || typeof label.league !== "string" || !label.league.trim()) return {};
+  const city = typeof label.city === "string" ? label.city.trim() : "";
+  return { displayLeague: label.league, ...(city ? { tournamentCity: city } : {}) };
+}
+
+export function tournamentLeague(row: TournamentRow) {
+  return row.displayLeague || row.league;
+}
+
+/** The tournament part of an original league string, without circuit or round. */
+export function hostOf(league: string) {
+  return league.replace(/^(?:ATP(?:\s+Challenger)?|WTA(?:\s+125k?)?)\s+/i, "").split(" - ")[0].trim() || league;
+}
+
+export function tournamentHost(row: TournamentRow) {
+  return row.tournamentCity || hostOf(tournamentLeague(row));
+}
+
+export function tournamentKey(row: TournamentRow) {
+  return [row.tour, tournamentLeague(row), tournamentHost(row), row.start.slice(0, 10)].join("|");
+}

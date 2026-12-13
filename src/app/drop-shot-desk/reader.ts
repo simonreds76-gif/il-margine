@@ -1,4 +1,5 @@
 import "server-only";
+import { deskTournament, type TournamentLabels } from "./tournament-labels";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { SCAN_VALIDITY_MS, verifiedPreMatchReference } from "./desk";
 import { inCircuit, type Circuit, type Move, type Fixture, type Quote, type Limit, type LimitRun } from "./types";
@@ -28,6 +29,15 @@ async function read<T>(path: string): Promise<T> {
   const data = await stored(() => storage().download(path));
   return JSON.parse(await data.text()) as T;
 }
+async function readTournamentLabels(): Promise<TournamentLabels | null> {
+  try {
+    const { data, error } = await storage().download("presentation/desk-tournament-labels-v1/latest.json");
+    return !error && data ? JSON.parse(await data.text()) as TournamentLabels : null;
+  } catch {
+    return null;
+  }
+}
+
 async function files(prefix: string) {
   const data = await stored(() => storage().list(prefix, { limit: 200, sortBy: { column: "name", order: "asc" } }));
   if (data.length === 200) throw new Error("Scan listing incomplete");
@@ -237,7 +247,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
   const path = day.replaceAll("-", "/");
   const scans = "drop-scans-v2/" + path, deliveries = "drop-deliveries-v2/" + path;
   const results="presentation/outcomes";
-  const [latest, names, notices, listed, earlier] = await Promise.all([read<Latest>("latest.json"),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2})),
+  const [latest, tournamentLabels, names, notices, listed, earlier] = await Promise.all([read<Latest>("latest.json"), readTournamentLabels(),files(scans),files(deliveries),stored(() => storage().list(results,{search:day+".json",limit:2})),
     playingDay ? earlyScanFiles(day,playingDay,circuit) : []]);
   const outcomes=listed.some(row=>row.name===day+".json")?await read<Record<string,Outcome>>(results+"/"+day+".json"):{};
   const notified = new Map<string,Delivery>();
@@ -297,7 +307,8 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
     const detectionLimit = limitOf(m.reported_market_max_at_detection) ?? limitOf(m.alert_detection_limit)
       ?? quotes.find(q => q.time === m.after)?.limit;
     return {
-      fixtureRef:m.fixture,tour:m.tour,league:m.league,market:m.market,player:m.selection??m.player,opponent:m.opposite??m.opponent,
+      fixtureRef:m.fixture,tour:m.tour,league:m.league,market:m.market,
+      ...deskTournament(tournamentLabels, latest.observed, m.event_id, m.fixture, m.start),player:m.selection??m.player,opponent:m.opposite??m.opponent,
       fixtureLabel:m.market && m.market!=="winner" ? [m.player,m.opponent].join(" vs "):undefined,
       start:m.start,before:m.before,after:m.after,profit:outcomes[m.move_id]?.profit,
       old:m.old,new:m.new,beforeLimit,detectionLimit,quotes,limitRuns:limitsFor(quotes),...notified.get(m.move_id),
@@ -309,6 +320,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
   const fixtures:Fixture[]=Object.values(listings).filter(e => inCircuit(e.tour, circuit)).map(e=>{
     const price = latest.events[e.id];
     return {tour:e.tour,league:e.league,start:e.start,home:e.home,away:e.away,
+            ...deskTournament(tournamentLabels, latest.observed, e.id, e.fixture, e.start),
       previousStart:e.previous_start,playState:e.play_state,verifiedUntil:e.verified_until,priced:!!price,
       homePrice:price?.home_price,awayPrice:price?.away_price,
       activeUntil:price ? availableUntil(e.verified_until ?? e.start,latest.observed,now) : undefined};
