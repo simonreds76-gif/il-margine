@@ -8,7 +8,8 @@ Budget (MoviOdds free plan: 5,000 requests a month, 30 a minute, shared with kee
 - only matches on the board in the next 3 days;
 - each match twice a day, then every 2 hours in the last 12 hours before kickoff;
 - one listing request only when a due match has no known MoviOdds ID yet;
-- at most RUN_CAP requests a run and DAILY_CAP a day.
+- shared provider runner protects keepers, then T-50 and T-10, then routine reads.
+- retain the per-run cap. Standalone runs also retain the local daily ceiling.
 
 A price's time is MoviOdds' last poll of the market (group_status["45"].polled_at), not when we asked. A failed or
 refused request changes nothing: the saved prices stay and the board falls back to them.
@@ -179,7 +180,17 @@ def live_fetch(path, params):
     return download_response("https://moviodds.com" + path, params, allow_main=path == "/odds")
 
 
-def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
+def window(kickoff, now):
+    minutes = (kickoff - now).total_seconds() / 60
+    if 40 <= minutes <= 60:
+        return "T-50"
+    if 0 < minutes <= 20:
+        return "T-10"
+    return None
+
+
+def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None, *,
+            shared=None, windows_only=False):
     now = now or datetime.now(timezone.utc)
     fetch = fetch or live_fetch
     key_present = bool(os.environ.get("MOVIODDS_API_KEY")) if key_present is None else key_present
@@ -196,13 +207,35 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
     board = board_matches(root, now)
     for k in [k for k in matches if k not in {b[2] for b in board}]:
         del matches[k]                       # finished or no longer on the board
-    pending = [b for b in board if due(BOARD.instant(b[1].get("kickoff_utc")), instant((matches.get(b[2]) or {}).get("last_request")), now)]
+    live, routine = [], []
+    for league, fixture, key in board:
+        kickoff = BOARD.instant(fixture["kickoff_utc"])
+        last = instant((matches.get(key) or {}).get("last_request"))
+        label = window(kickoff, now)
+        if label:
+            if not last or window(kickoff, last) != label:
+                live.append((league, fixture, key, kickoff))
+        elif not windows_only and due(kickoff, last, now):
+            routine.append((league, fixture, key, None))
+    pending = live + routine
+    receipt["window_matches_due"] = len(live)
     if not pending:
         return dict(receipt, status="NOTHING_DUE")
-    budget = min(RUN_CAP, DAILY_CAP - int(day.get("requests") or 0))
+    # Only the runner's injected callback can replace the standalone ceiling.
+    budget = RUN_CAP if shared else min(RUN_CAP, DAILY_CAP - int(day.get("requests") or 0))
     if budget <= 0:
         return dict(receipt, status="DAILY_CAP_REACHED")
     rows, status = [], "OK"
+
+    def read(kickoff, path, params):
+        try:
+            response = shared(kickoff, fetch, path, params) if shared else fetch(path, params)
+        except Exception as error:
+            if not getattr(error, "deferred_by_budget", False):
+                spend()
+            raise
+        spend()
+        return response
 
     def spend():
         nonlocal budget
@@ -211,20 +244,22 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
         day["requests"] = int(day.get("requests") or 0) + 1
 
     try:
-        if any(not (matches.get(b[2]) or {}).get("id") for b in pending):
-            spend()
-            listing = fetch("/odds", {"sport": "soccer", "site": "com"})
-            from moviodds_prices import LEAGUES
-            for m in (listing or {}).get("matches") or []:
-                league = OUR_LEAGUES.get(LEAGUES.get(m.get("league"))) if isinstance(m, dict) else None
-                if not league or m.get("in_play") is not False:
-                    continue
-                ours = [b for b in board if b[0] == league]
-                f = OVERNIGHT.find_fixture(dict(kickoff=m.get("kickoff_utc"), home=m.get("home"), away=m.get("away")), [b[1] for b in ours])
-                for b in ours:
-                    if b[1] is f:
-                        matches.setdefault(b[2], {}).update(id=str(m.get("id")), home=m.get("home"), away=m.get("away"))
-        for league, f, k in pending:
+        listed = False
+        for league, f, k, kickoff in pending:
+            # Do not let an early-match listing consume the final live request.
+            if not (matches.get(k) or {}).get("id") and not listed and budget > 1:
+                listing = read(kickoff, "/odds", {"sport": "soccer", "site": "com"})
+                listed = True
+                from moviodds_prices import LEAGUES
+                for m in (listing or {}).get("matches") or []:
+                    listed_league = OUR_LEAGUES.get(LEAGUES.get(m.get("league"))) if isinstance(m, dict) else None
+                    if not listed_league or m.get("in_play") is not False:
+                        continue
+                    ours = [b for b in board if b[0] == listed_league]
+                    matched = OVERNIGHT.find_fixture(dict(kickoff=m.get("kickoff_utc"), home=m.get("home"), away=m.get("away")), [b[1] for b in ours])
+                    for b in ours:
+                        if b[1] is matched:
+                            matches.setdefault(b[2], {}).update(id=str(m.get("id")), home=m.get("home"), away=m.get("away"))
             entry = matches.get(k) or {}
             if not entry.get("id"):
                 receipt["left_out"]["not_found_on_moviodds"] = receipt["left_out"].get("not_found_on_moviodds", 0) + 1
@@ -232,8 +267,14 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
             if budget <= 0:
                 receipt["left_out"]["over_budget"] = receipt["left_out"].get("over_budget", 0) + 1
                 continue
-            spend()
-            data = fetch("/quotes", {"fi": entry["id"], "site": "com"})
+            try:
+                data = read(kickoff, "/quotes", {"fi": entry["id"], "site": "com"})
+            except Exception as error:
+                if not getattr(error, "already_attempted", False):
+                    raise
+                skipped = receipt["left_out"]
+                skipped["already_attempted"] = skipped.get("already_attempted", 0) + 1
+                continue
             entry["last_request"] = stamp(now)
             found = anytime_rows(data, dict(home=entry.get("home"), away=entry.get("away")), f, now, expected_fixture=entry["id"])
             receipt["matches_read"] += 1
@@ -250,12 +291,16 @@ def collect(root=ROOT, now=None, fetch=None, key_present=None, props_dir=None):
                 except Exception as error:   # the private copy is extra: it never stops the scorer prices
                     receipt["prop_snapshot_error"] = type(error).__name__
     except Exception as error:   # a refused or failed request must never touch the saved prices
-        status = "ERROR"
-        detail = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
-        receipt["error"] = getattr(error, "reason", None) or detail[:160]
+        if getattr(error, "deferred_by_budget", False):
+            status = "DEFERRED"
+            receipt["left_out"]["shared_reserve"] = len(pending) - receipt["matches_read"]
+        else:
+            status = "ERROR"
+            detail = f"{type(error).__name__}: {error}" if str(error) else type(error).__name__
+            receipt["error"] = getattr(error, "reason", None) or detail[:160]
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(state, sort_keys=True, indent=1) + "\n", encoding="utf-8")
-    if rows:
+    if rows and not windows_only:
         merge(rows, root, now)
     return dict(receipt, prices=len(rows), status=status)
 
@@ -275,10 +320,16 @@ def warning_for(receipt):
 
 
 def main():
-    receipt = collect()
+    shared = globals().get("moviodds_request")
+    if "--windows-only" in sys.argv and not shared:
+        raise SystemExit("Live window capture requires the shared provider runner")
+    windows_only = "--windows-only" in sys.argv
+    receipt = collect(shared=shared, windows_only=windows_only)
     print("Bet365 scorer prices (MoviOdds): " + json.dumps(receipt, sort_keys=True))
     if warning_for(receipt):
         print(warning_for(receipt))
+        if windows_only:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
