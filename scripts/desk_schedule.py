@@ -17,7 +17,7 @@ WTA = "https://www.wtatennis.com"
 WTA_API = "https://api.wtatennis.com/tennis/tournaments/"
 
 
-def next_singles(day, load=read_scoreboard, *, until=None):
+def next_singles(day, load=read_scoreboard, *, until=None, calendar_evidence=None):
     """Fetch the named singles in an inclusive UTC range in one calendar read."""
     until = until or day
     board = load("games", sports=3, startDate=day.strftime("%d/%m/%Y"), endDate=until.strftime("%d/%m/%Y"))
@@ -34,7 +34,7 @@ def next_singles(day, load=read_scoreboard, *, until=None):
     matches = {}
     for game in board["games"]:
         key = game.get("competitionId")
-        if key not in competitions or game.get("sportId") != 3 or game.get("statusGroup") != 2:
+        if key not in competitions or game.get("sportId") != 3 or game.get("statusGroup") not in (2, 3, 4):
             continue
         when = datetime.fromisoformat(game["startTime"].replace("Z", "+00:00"))
         if when.utcoffset() != timedelta(0) or not day <= when.date() <= until:
@@ -49,6 +49,11 @@ def next_singles(day, load=read_scoreboard, *, until=None):
         level, place = competitions[key]
         identity = key, when.date(), tuple(sorted(p["id"] for p in players))
         record = dict(tour=level, tournament=place, home=a, away=b, start=when.isoformat())
+        if calendar_evidence is not None and game.get("id"):
+            calendar_evidence.append(dict(name=place, circuit=level, home=a, away=b,
+                                          start=record["start"], source="desk", match_id=str(game["id"])))
+        if game.get("statusGroup") != 2:
+            continue
         if identity in matches and matches[identity] != record:
             raise ValueError("Conflicting start times in next-day schedule")
         matches[identity] = record

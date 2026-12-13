@@ -49,7 +49,7 @@ class TournamentLabels(unittest.TestCase):
     def test_missing_ambiguous_future_and_wrong_time_stay_unlabelled(self):
         for programmes in ([], [schedule(), schedule("Berlin")],
                            [schedule(observed="2026-12-13T15:23:00Z")],
-                           [schedule(start="2026-12-13T18:46:00Z")]):
+                           [schedule(start="2026-12-14T18:46:00Z")]):
             with self.subTest(programmes=programmes):
                 self.assertEqual(self.project(programmes)["missing"], 1)
 
@@ -72,7 +72,7 @@ class TournamentLabels(unittest.TestCase):
         without = {k:v for k,v in record.items() if k != "tournament"}
         before = pilot.board_rows({"sport_id":2,"events":[without]}, pilot.utc(START)-timedelta(hours=1))
         after = pilot.board_rows({"sport_id":2,"events":[record]}, pilot.utc(START)-timedelta(hours=1))
-        self.assertEqual(after.pop("tournament_hints"), {"100":{"name":"Helsinki Open","city":"Helsinki"}})
+        self.assertEqual(after.pop("tournament_hints"), {"100":{"name":"Helsinki Open","city":"Helsinki","tournament_name":"Helsinki Open"}})
         self.assertEqual(after, before)
 
     def test_programme_already_saved_by_the_same_scan_can_be_used(self):

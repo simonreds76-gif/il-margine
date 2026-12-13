@@ -45,7 +45,7 @@ def next_programme(latest, moved, day, matches, checked, retained=False):
                              for g in sorted(groups[tour].values(),key=lambda x:folded(x["name"]))] for tour in TOURS})
 
 
-def publish_next_programme(store, latest, moved):
+def publish_next_programme(store, latest, moved, *, archive_calendar=False):
     today = utc(latest["observed"]).date()
     day = today + timedelta(days=1)
     end = today + timedelta(days=7)
@@ -56,9 +56,13 @@ def publish_next_programme(store, latest, moved):
         if prior_time > scan_time or (prior_time == scan_time and prior.get("playingDays") and not prior.get("retained")):
             return
     retained = False
+    evidence = []
     checked = datetime.now(timezone.utc).isoformat()
     try:
-        matches = next_singles(today, until=end)
+        if archive_calendar:
+            matches = next_singles(today, until=end, calendar_evidence=evidence)
+        else:
+            matches = next_singles(today, until=end)
     except (requests.RequestException, KeyError, ValueError, TypeError):
         if not prior:
             prior = store.get(NEXT_ROOT + str(today) + ".json")
@@ -70,6 +74,9 @@ def publish_next_programme(store, latest, moved):
         matches = [dict(tour=tour,tournament=g["name"],**m) for d,tours in old_days.items()
                    if str(today) <= d <= str(end) for tour in TOURS for g in tours[tour] for m in g["matches"]]
     packet = next_programme(latest, moved, day, matches, checked, retained)
+    if archive_calendar:
+        packet["calendarEvidence"] = (prior.get("calendarEvidence", []) if retained
+                                      else evidence)
     dates = {today + timedelta(days=i) for i in range(8)}
     # A market published further out also belongs on its actual playing date.
     dates.update(utc(r["start"]).date() for r in (*latest["events"].values(), *moved.values())
@@ -212,7 +219,7 @@ def run(store, publish=True):
     previous=store.get(ROOT+"latest.json") or {}
     if previous and utc(previous["observed"]) >= utc(latest["observed"]):
         if publish and previous["observed"] == latest["observed"]:
-            publish_next_programme(store,latest,previous.get("moved",{}))
+            publish_next_programme(store,latest,previous.get("moved",{}),archive_calendar=True)
         return previous
     moved=move_index(store,previous,latest)
     today=utc(latest["observed"]).date()
@@ -230,7 +237,7 @@ def run(store, publish=True):
                 tours=coverage(events,failed,latest,moved))
     if publish:
         store.put(ROOT+"latest.json",packet,replace=True)
-        publish_next_programme(store,latest,moved)
+        publish_next_programme(store,latest,moved,archive_calendar=True)
     return packet
 
 
