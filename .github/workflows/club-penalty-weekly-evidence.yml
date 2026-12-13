@@ -61,6 +61,7 @@ jobs:
             /scripts/soccer_data_feed.py
             /scripts/pitchapi_store.py
             /scripts/tests/test_penalty_weekly.py
+            /.github/workflows/club-penalty-weekly-evidence.yml
 
       - uses: actions/setup-python@v6
         with:
