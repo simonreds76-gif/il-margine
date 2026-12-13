@@ -62,6 +62,10 @@ jobs:
             scripts/tests/test_provider*.py
             scripts/tests/test_retired_football_source.py
             scripts/tests/test_statshub_prematch_workflow.py
+            scripts/ops_alert_gate.py
+            scripts/lab_prematch_gate.py
+            scripts/tests/test_ops_alert_gate.py
+            scripts/tests/test_lab_prematch_gate.py
             scripts/tests/test_cached_aerial_calendar.py
             scripts/export_aerial_calendar.py
             scripts/penalty_review_hot.py
@@ -105,7 +109,10 @@ jobs:
       - name: Verify the football workflow source policy
         run: python3 -B -m unittest discover -s scripts/tests -p test_retired_football_source.py
       - name: Verify the pre-kickoff StatsHub wiring
-        run: python3 -B -m unittest discover -s scripts/tests -p test_statshub_prematch_workflow.py
+        run: |
+          python3 -B -m unittest discover -s scripts/tests -p test_statshub_prematch_workflow.py
+          python3 -B -m unittest discover -s scripts/tests -p test_ops_alert_gate.py
+          python3 -B -m unittest discover -s scripts/tests -p test_lab_prematch_gate.py
       - name: Verify football counts continues after provider errors
         run: python3 -B -m unittest discover -s scripts/tests -p test_counts_capture_workflow.py
       - name: Verify provider totals, cross-check reservations and keeper headroom

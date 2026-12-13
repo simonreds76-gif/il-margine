@@ -37,29 +37,29 @@ def same_repository_main(source):
             and source.get("head_repository_id") == source["repository_id"])
 
 
-def last_alert_start(repo, get, current_run=None):
+def last_admitted_start(repo, get, current_run=None, *, workflow_file, marker, gated_title):
     actions = f"/repos/{repo}/actions"
-    markers = get(f"{actions}/artifacts?name={MARKER}&per_page=100")["artifacts"]
+    markers = get(f"{actions}/artifacts?name={marker}&per_page=100")["artifacts"]
     trusted = [
         entry for entry in markers
-        if entry["name"] == MARKER and not entry["expired"]
+        if entry["name"] == marker and not entry["expired"]
         and same_repository_main(entry.get("workflow_run") or {})
     ]
     for entry in sorted(trusted, key=lambda item: item["created_at"], reverse=True):
         run_id = entry["workflow_run"]["id"]
         run = get(f"{actions}/runs/{run_id}")
-        if run.get("path", "").partition("@")[0] == f".github/workflows/{WORKFLOW_FILE}":
+        if run.get("path", "").partition("@")[0] == f".github/workflows/{workflow_file}":
             started = datetime.fromisoformat(entry["created_at"])
             # Rerunning downstream jobs does not create a new admission.
             return Start(started, run_id, str(int(started.timestamp())))
 
-    # Bootstrap from the old workflow's history until there is a receipt.
-    # A new workflow can succeed with both alert jobs skipped.
-    runs = get(f"{actions}/workflows/{WORKFLOW_FILE}/runs?branch=main&per_page=100")["workflow_runs"]
+    # Bootstrap from the workflow's history until there is a receipt.
+    # A new run can succeed without starting any protected work.
+    runs = get(f"{actions}/workflows/{workflow_file}/runs?branch=main&per_page=100")["workflow_runs"]
     starts = [Start(datetime.fromisoformat(run["run_started_at"]), run["id"], str(run["run_attempt"]))
               for run in runs
               if run["id"] != current_run
-              and not (run.get("display_title") or "").startswith(GATED_TITLE)
+              and not (run.get("display_title") or "").startswith(gated_title)
               and run.get("run_started_at") and (
                   run["status"] == "in_progress"
                   or run["status"] == "completed"
@@ -68,8 +68,13 @@ def last_alert_start(repo, get, current_run=None):
     return max(starts, default=None, key=lambda start: start.time)
 
 
-def eligible(start, now):
-    return start is None or now - start.time >= MIN_GAP
+def last_alert_start(repo, get, current_run=None):
+    return last_admitted_start(repo, get, current_run, workflow_file=WORKFLOW_FILE,
+                               marker=MARKER, gated_title=GATED_TITLE)
+
+
+def eligible(start, now, *, gap=MIN_GAP):
+    return start is None or now - start.time >= gap
 
 
 def main():
