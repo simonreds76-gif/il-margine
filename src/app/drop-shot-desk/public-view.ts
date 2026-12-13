@@ -84,6 +84,6 @@ export function publicMove(move: Move): Move {
   return { ...move, quotes:chart, chartSummary:true, captureCount:quotes.length };
 }
 
-export function publicFixture({tour,league,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced}: Fixture): Fixture {
-  return {tour,league,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced};
+export function publicFixture({tour,league,displayLeague,tournamentCity,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced}: Fixture): Fixture {
+  return {tour,league,displayLeague,tournamentCity,home,away,start,activeUntil,previousStart,playState,verifiedUntil,priced};
 }

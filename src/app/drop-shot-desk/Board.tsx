@@ -7,7 +7,8 @@ import OddsChart, { KeyGlyph, spanText } from "./OddsChart";
 import { priceAxis } from "./odds-scale";
 import { DeskIcon, marketIcon } from "./DeskIcon";
 import Roundups from "./Roundups";
-import { SETTLING_NOTE, State, VenueFlag, hostOf as placeOf, impliedText, marketName, pointsText, venueKey } from "./DeskParts";
+import { SETTLING_NOTE, State, VenueFlag, impliedText, marketName, pointsText } from "./DeskParts";
+import { tournamentHost, tournamentKey, tournamentLeague } from "./tournament-labels";
 import type { VenueMap } from "./DeskParts";
 import { DESK_REFRESH_EVENT, DESK_REFRESH_STATE_EVENT } from "./RefreshBoard";
 import {
@@ -121,7 +122,7 @@ function DropRow({ move: r, selected, archive, at, stale, venue, onChoose }: {
       <span className={styles.itemTop}>
         <span className={styles.itemMeta}>
           <VenueFlag venue={venue} />
-          <span>{[r.tour + (isQualifying(r) ? " qual." : ""), placeOf(r.league)].filter(Boolean).join(" · ")}</span>
+          <span>{[r.tour + (isQualifying(r) ? " qual." : ""), tournamentHost(r)].filter(Boolean).join(" · ")}</span>
         </span>
         <span className={styles.itemState}>
           {stale ? <span className={styles.state}>Last seen</span> : <State move={r} now={at} archive={archive} />}
@@ -303,7 +304,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     && (tour === levels[0] || r.tour === tour)
     && (market==="all" || (r.market??"winner")===market)
     && (draw === DRAWS[0] || isQualifying(r) === (draw === "Qualifying"))
-    && matchesSearch(terms, [r.player, r.opponent, r.fixtureLabel ?? "", r.league]), [tour, levels, draw, terms, market, alertedOnly, archive]);
+    && matchesSearch(terms, [r.player, r.opponent, r.fixtureLabel ?? "", tournamentLeague(r), tournamentHost(r)]), [tour, levels, draw, terms, market, alertedOnly, archive]);
   const matching = useMemo(() => moves.filter(passes), [moves, passes]);
   const scanLate = Boolean(!archive && today && scanSeen !== undefined && scanSeen !== null && at !== null && at >= scanSeen + SCAN_VALIDITY_MS);
   const upcoming = useMemo(() => (archive ? [] : matching.filter(r => isUpcomingListing(r, at, scanLate))), [archive, matching, at, scanLate]);
@@ -461,9 +462,9 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const round = m ? roundOf(m.league) : "";
   const marketLabel = m ? marketName(m) : "";
   const marketSym = m && marketLabel ? marketIcon(m.market) : null;
-  const stagePlace = m ? ([placeOf(m.league), round, isQualifying(m) && !/^q/i.test(round) ? "Qualifying" : ""].filter(Boolean).join(" · ") || m.league) : "";
+  const stagePlace = m ? ([tournamentHost(m), round, isQualifying(m) && !/^q/i.test(round) ? "Qualifying" : ""].filter(Boolean).join(" · ") || m.league) : "";
   const dayFixtures = fixtures.filter(f => (tour === levels[0] || tour === f.tour) &&
-    matchesSearch(terms, [f.home, f.away, f.league])).sort((a, b) => a.start.localeCompare(b.start));
+    matchesSearch(terms, [f.home, f.away, tournamentLeague(f), tournamentHost(f)])).sort((a, b) => a.start.localeCompare(b.start));
   const openFixtures = scanLate ? [] : dayFixtures.filter(f => isOpen(f, at));
   const upcomingFixtures = dayFixtures.filter(f => f.playState !== "started" && Date.parse(f.start) > (at ?? now ?? 0));
   const shownFixtures = upcomingOnly ? upcomingFixtures : dayFixtures;
@@ -584,7 +585,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             const expanded = expandedGroups[key] ?? (!!m && m !== lead && drops.includes(m));
             const linesId = listId + "-lines-" + i;
             const renderRow = (r: DeskMove) => <DropRow key={moveKey(r)} move={r} selected={r === m} archive={archive}
-              at={at} stale={scanLate} venue={venues[venueKey(r.league, r.start, r.tour)]} onChoose={chooseRow} />;
+              at={at} stale={scanLate} venue={venues[tournamentKey(r)]} onChoose={chooseRow} />;
             return <li key={key}>
               {renderRow(lead)}
               {more > 0 && <>
@@ -608,7 +609,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
       <article className={styles.stage} ref={stageRef} aria-labelledby={headId}>
         <div className={styles.stageTop}>
           <p className={styles.kick}>
-            <VenueFlag venue={venues[venueKey(m.league, m.start, m.tour)]} />
+            <VenueFlag venue={venues[tournamentKey(m)]} />
             <span><b>{m.tour}</b> · {stagePlace}</span>
             {archive && <span className={styles.tagMode}>Historical replay</span>}
             {!archive && lead > 0 && lead <= 3600000 && <span className={styles.tagMode}>
@@ -764,7 +765,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
             const a = availability(f, at);
             return <tr key={[f.home, f.away, f.start].join("/")}>
               <td>{f.home} {f.homePrice !== undefined && <b>{price(f.homePrice)}</b>}<br />{f.away} {f.awayPrice !== undefined && <b>{price(f.awayPrice)}</b>}</td>
-              <td><span className={styles.venue}><VenueFlag venue={venues[venueKey(f.league, f.start, f.tour)]} /><span>{f.league}</span></span></td>
+              <td><span className={styles.venue}><VenueFlag venue={venues[tournamentKey(f)]} /><span>{tournamentLeague(f)}</span></span></td>
               <td>{utcStamp(f.start)}<br /><span className={styles.state} data-open={!scanLate && a.open ? "true" : undefined}>{scanLate && f.playState !== "started" && f.playState !== "unknown" && f.priced !== false ? "Last seen · not live" : f.playState === "unknown" || f.playState === "started" || f.priced === false || f.playState === "unplayed" ? listingStatus(f) : a.label+" · "+a.reason}</span></td>
             </tr>;
           })}</tbody>
@@ -779,7 +780,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
     {revised.length > 0 && <section className={styles.revisions} aria-label="Revised starts">
       <h3>Revised starts <small>{revised.length}</small></h3>
       <ul>{revised.map(f=><li key={[f.home,f.away,f.start].join("|")}>
-        <span><strong>{f.home} vs {f.away}</strong><small>{placeOf(f.league)} · {listingStatus(f)}</small></span>
+        <span><strong>{f.home} vs {f.away}</strong><small>{tournamentHost(f)} · {listingStatus(f)}</small></span>
         <span><time dateTime={f.start}>{utcStamp(f.start)}</time>
           {f.previousStart && <small>Previously {utcStamp(f.previousStart)}</small>}</span>
       </li>)}</ul>

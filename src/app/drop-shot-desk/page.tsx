@@ -10,7 +10,7 @@ import brand from "./drop-shot-mark.png";
 import { DeskIcon } from "./DeskIcon";
 import Board from "./Board";
 import { RefreshBoard } from "./RefreshBoard";
-import { hostOf, venueKey } from "./DeskParts";
+import { tournamentHost, tournamentKey } from "./tournament-labels";
 import type { VenueMap } from "./DeskParts";
 import { readArchive, readDay } from "./reader";
 import styles from "./board.module.css";
@@ -35,13 +35,13 @@ function shiftDay(day:string,by:number) {
   return new Date(Date.parse(day+"T00:00:00Z")+by*86400000).toISOString().slice(0,10);
 }
 /** Resolved on the server, so the registry never ships to the browser; the board receives a plain map. */
-function venuesFor(rows: { tour: string; league: string; start: string }[]) {
+function venuesFor(rows: Parameters<typeof tournamentHost>[0][]) {
   const out: VenueMap = {}, tried = new Set<string>();
   for (const r of rows) {
-    const key = venueKey(r.league, r.start, r.tour);
+    const key = tournamentKey(r);
     if (tried.has(key)) continue;
     tried.add(key);
-    const venue = countryForTournament(hostOf(r.league), r.tour, r.start.slice(0, 10));
+    const venue = countryForTournament(tournamentHost(r), r.tour, r.start.slice(0, 10));
     if (venue) out[key] = venue;
   }
   return out;

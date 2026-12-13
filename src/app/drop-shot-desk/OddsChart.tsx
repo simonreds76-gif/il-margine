@@ -1,5 +1,6 @@
 "use client";
 
+import { tournamentLeague } from "./tournament-labels";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, PointerEvent, ReactNode, Ref } from "react";
 import styles from "./board.module.css";
@@ -531,8 +532,9 @@ function ExportCard({ svgRef, model, move, view, mode, archive, uid }: {
   const tone = outcome === "won" ? C.mint : outcome === "lost" ? C.loss : C.text;
   const label = archive && !move.market ? "" : marketName(move);
   const icon = label ? marketIcon(move.market) : null;
-  const competition = move.league.toLowerCase().startsWith(move.tour.toLowerCase() + " ")
-    ? move.league : move.tour + " · " + move.league;
+  const league = tournamentLeague(move);
+  const competition = league.toLowerCase().startsWith(move.tour.toLowerCase() + " ")
+    ? league : move.tour + " · " + league;
   const nameSize = move.player.length > 30 ? 30 : move.player.length > 24 ? 36 : move.player.length > 18 ? 42 : 46;
 
   // The pair: two right-aligned columns of equal width, sized so the longest price still clears the name.
