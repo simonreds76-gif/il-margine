@@ -10,6 +10,7 @@ on:
       - 'scripts/penalty_weekly.py'
       - 'scripts/penalty_match_reports.py'
       - 'scripts/penalty_news_evidence.py'
+      - 'scripts/penalty_news_pitch.py'
       - 'scripts/football_feed_news.py'
       - 'scripts/tests/test_football_feed_news.py'
       - 'scripts/check_completed_count_inputs.py'
@@ -81,6 +82,7 @@ jobs:
             scripts/pitchapi_store.py
             scripts/penalty_match_reports.py
             scripts/penalty_news_evidence.py
+            scripts/penalty_news_pitch.py
             scripts/football_feed_news.py
             scripts/tests/test_football_feed_news.py
             scripts/check_completed_count_inputs.py

@@ -185,3 +185,51 @@ class NewsSourceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def enrich_barcelona(inputs, outcome="scored"):
+    """Give the saved Málaga v Barcelona match its full shots, player stats and line-ups."""
+    saved = inputs[4]
+    pen = next(s for s in saved["shots"] if s.get("sit") == "Penalty")
+    goals = [{"ev": "Goal", "sit": "RegularPlay", "p": "a0", "team": "a", "min": m, "own": False} for m in (10, 30)]
+    later = [{"ev": "Goal", "sit": "RegularPlay", "p": "a9", "team": "a", "min": m, "own": False} for m in (60, 70, 80)]
+    if outcome != "scored":
+        later.append({"ev": "Goal", "sit": "RegularPlay", "p": "a9", "team": "a", "min": 85, "own": False})
+    saved["shots"] = [*goals, pen, *later, {"ev": "Miss", "sit": "RegularPlay", "p": "a0", "team": "a", "min": 20, "own": False}]
+    saved["players"] = [{"id": "a0", "name": "Raphinha", "team": "a",
+                         "s": {"minutes_played": 90, "goals": 2 if outcome == "scored" else 1, "total_shots": 4,
+                               "ShotsOnTarget": 3, "chances_created": 1}},
+                        {"id": "a9", "name": "Ferran Torres", "team": "a", "s": {"minutes_played": 90}},
+                        {"id": "h1", "name": "Carlos López", "team": "h", "s": {"minutes_played": 90}}]
+    saved["lineups"] = {"home": {"confirmed": True, "starters": [{"id": "h1", "name": "Carlos López", "pos": 11}], "subs": []},
+                        "away": {"confirmed": True, "starters": [{"id": "a0", "name": "Raphinha", "pos": 4}], "subs": []}}
+
+
+class ArticleDepthTest(NewsSourceTest):
+    def test_scored_article_reads_like_the_full_reports(self):
+        _, articles, _ = self.run_capture((CASES[1],), corrupt=enrich_barcelona)
+        article, = articles
+        self.assertEqual(article["paragraphs"][0],
+                         "Raphinha converted a penalty in added time (45+4 minutes) of Barcelona’s 6–0 win over Málaga.")
+        text = " ".join(article["paragraphs"])
+        self.assertIn("Karim Adeyemi won the penalty after a foul by Alfonso Herrero inside the area.", text)
+        self.assertIn("The goal extended the lead at 3–0.", text)
+        self.assertIn("Raphinha finished with 2 goals and 4 shots, including 3 on target, in 90 minutes.", text)
+        self.assertEqual(article["stats"], {"minutes": 90, "goals": 2, "shots": 4, "onTarget": 3, "chances": 1})
+        self.assertEqual(article["moment"], {"before": [0, 2], "after": [0, 3]})
+
+    def test_saved_penalty_names_the_keeper(self):
+        _, articles, _ = self.run_capture((CASES[1],), outcome="saved",
+                                          corrupt=lambda item: enrich_barcelona(item, "saved"))
+        article, = articles
+        self.assertEqual(article["keeper"], "Carlos López")
+        self.assertIn("Carlos López kept out the spot kick.", " ".join(article["paragraphs"]))
+        self.assertTrue(article["paragraphs"][0].startswith("Raphinha had a penalty saved in added time (45+4 minutes)"))
+
+    def test_without_full_saved_detail_the_article_keeps_the_verified_facts_only(self):
+        _, articles, _ = self.run_capture((CASES[1],))
+        article, = articles
+        self.assertEqual(article["paragraphs"][0],
+                         "Raphinha converted a penalty in added time (45+4 minutes) of Barcelona’s 6–0 win over Málaga.")
+        self.assertIsNone(article["moment"])
+        self.assertNotIn("finished with", " ".join(article["paragraphs"]))
