@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T13:39:08.311810Z",
+  "generated_at": "2026-12-13T13:56:49.474561Z",
   "source_file": [
     "data/goalscorer/all-leagues-live-board.json",
     "data/goalscorer/goalscorer-live-comparison.csv",
@@ -38,9 +38,9 @@
   "fixtures_evaluated": 21,
   "signals_qualifying": 0,
   "safety_exclusions": {
-    "incomplete_prediction_roster": 55,
+    "incomplete_prediction_roster": 52,
     "market_odds_above_cap": 2,
-    "model_probability_below_floor": 2,
+    "model_probability_below_floor": 3,
     "model_market_gap_gt_10pp": 1,
     "lineup_not_public_quality": 1
   },

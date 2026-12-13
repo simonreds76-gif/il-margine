@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Robin Zentner",
         "Danny da Costa",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T14:30:00+00:00",
       "home_team": "1. FSV Mainz 05",
       "away_team": "SC Freiburg",
-      "observed_at": "2026-12-13T13:38:05.873568+00:00",
-      "changed_at": "2026-12-13T13:38:05.873568+00:00",
+      "observed_at": "2026-12-13T13:56:06.193160+00:00",
+      "changed_at": "2026-12-13T13:56:06.193160+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-ef5bf9302ec0a8211178cdae",
+        "kickoff_utc": "2026-12-13T14:30:00+00:00",
+        "lineup_fingerprint": "ba16e1fcc7a206f5754d",
+        "home": "3-5-2",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
