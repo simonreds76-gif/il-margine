@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T00:36:42Z",
+  "generated_at": "2026-12-13T07:10:00Z",
   "league": "serie-a",
-  "row_count": 3,
+  "row_count": 2,
   "rows": [
     {
       "team": "Atalanta",
@@ -35,22 +35,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-05"
-    },
-    {
-      "team": "AS Roma",
-      "team_key": "roma",
-      "player_name": "Donyell Malen",
-      "player_key": "donyell malen",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-04"
     }
   ]
 }
