@@ -315,21 +315,20 @@
     "16234921593969377862": "2026-12-12",
     "10854338035302996286": "2026-12-13",
     "1476602256552003573": "2026-12-13",
-    "872382762760956623": "2026-12-12",
-    "16827786060224611206": "2026-12-12",
-    "5967176153216380053": "2026-12-12",
+    "872382762760956623": "2026-12-13",
+    "16827786060224611206": "2026-12-13",
+    "5967176153216380053": "2026-12-13",
     "10112913333197061590": "2026-12-12",
     "4942240866079889051": "2026-12-12",
     "7993799880544036363": "2026-12-13",
     "8598829522757233436": "2026-12-13",
-    "5003466109358696070": "2026-12-12",
+    "5003466109358696070": "2026-12-13",
     "1343736591993950832": "2026-12-12",
     "7762719010357965389": "2026-12-13",
-    "4298907647161520885": "2026-12-12",
     "17054559586989525523": "2026-12-13",
     "7414053000931576574": "2026-12-13",
-    "11296913753928422601": "2026-12-12",
-    "6223444193697097088": "2026-12-12",
+    "11296913753928422601": "2026-12-13",
+    "6223444193697097088": "2026-12-13",
     "7486532891652876695": "2026-12-12",
     "7556298283396391727": "2026-12-12",
     "873396611329472999": "2026-12-13",
@@ -344,7 +343,7 @@
     "3473030959625592683": "2026-12-12",
     "3213937549202812656": "2026-12-12",
     "9292016072789860428": "2026-12-13",
-    "8538738149609245772": "2026-12-12",
+    "8538738149609245772": "2026-12-13",
     "743643975407147577": "2026-12-13",
     "16703228054809442436": "2026-12-13",
     "5517072782154061501": "2026-12-13",
@@ -361,7 +360,7 @@
     "13781567369537994063": "2026-12-12",
     "17531288257244859940": "2026-12-12",
     "784962708022799074": "2026-12-13",
-    "13219736932115386265": "2026-12-12",
+    "13219736932115386265": "2026-12-13",
     "15415933753426275628": "2026-12-12",
     "6672927758519537419": "2026-12-13",
     "4295337037849974126": "2026-12-13",
@@ -375,23 +374,43 @@
     "15827644045454798082": "2026-12-13",
     "11593393073134275250": "2026-12-13",
     "205395637496986911": "2026-12-13",
-    "3988051316365915713": "2026-12-12",
+    "3988051316365915713": "2026-12-13",
     "18342692518199484463": "2026-12-13",
     "2563522709115497631": "2026-12-12",
     "1579755740390538700": "2026-12-13",
     "4236093736475466532": "2026-12-12",
     "10687838232204336368": "2026-12-12"
   },
-  "updated_at": "2026-12-13T18:55:02.345515+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-13T19:26:09.045023+00:00",
+  "checked_this_run": 16,
   "errors": [
     {
-      "match_id": "9824807127462541213",
-      "reason": "No verified penalty source for Aston Villa at Coventry City"
+      "match_id": "4298907647161520885",
+      "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin"
     },
     {
-      "match_id": "3563201283753052156",
-      "reason": "No verified penalty source for Fiorentina at Parma"
+      "match_id": "4514943310266069693",
+      "reason": "No verified penalty source for Valencia at Atlético Madrid"
+    },
+    {
+      "match_id": "17983813624436409229",
+      "reason": "No verified penalty source for Nottingham Forest at Sunderland"
+    },
+    {
+      "match_id": "5644227059049854248",
+      "reason": "No verified penalty source for AFC Bournemouth at Arsenal"
+    },
+    {
+      "match_id": "16144271554136387064",
+      "reason": "No verified penalty source for SC Freiburg at Mainz"
+    },
+    {
+      "match_id": "15407851810340888861",
+      "reason": "No verified penalty source for AS Roma at Lazio"
+    },
+    {
+      "match_id": "11236345758553118575",
+      "reason": "No verified penalty source for Lille at Lorient"
     }
   ],
   "fixtures": {
@@ -14921,14 +14940,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "16827786060224611206": {
       "league": "epl",
@@ -14955,14 +14975,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "5967176153216380053": {
       "league": "epl",
@@ -14989,14 +15010,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "10112913333197061590": {
       "league": "epl",
@@ -15177,14 +15199,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "1343736591993950832": {
       "league": "la-liga",
@@ -15277,11 +15300,11 @@
       },
       "date": "2026-12-05",
       "report_key": "4298907647161520885",
-      "state": "verified",
+      "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
-      "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "pending_since": "2026-12-13T19:26:09.045023+00:00",
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15299,10 +15322,10 @@
           "missed"
         ]
       ],
-      "reason": "penalties_verified",
+      "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin",
       "verified_at": "2026-12-12T19:24:26.867595+00:00",
       "penalty_count": 2,
-      "next_attempt": ""
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "17054559586989525523": {
       "league": "bundesliga",
@@ -15414,14 +15437,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "6223444193697097088": {
       "league": "bundesliga",
@@ -15448,14 +15472,15 @@
       "state": "verified",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-05T01:48:07.709841+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "7486532891652876695": {
       "league": "bundesliga",
@@ -15998,14 +16023,15 @@
       "state": "verified",
       "first_seen": "2026-12-06T00:57:23.454442+00:00",
       "pending_since": "2026-12-06T00:57:23.454442+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "743643975407147577": {
       "league": "la-liga",
@@ -16601,14 +16627,15 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "15415933753426275628": {
       "league": "serie-a",
@@ -17118,14 +17145,15 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T19:24:26.867595+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-12T19:24:26.867595+00:00",
+      "verified_at": "2026-12-13T19:26:09.045023+00:00",
       "penalty_count": 0,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "18342692518199484463": {
       "league": "ligue-1",
@@ -17340,8 +17368,8 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17353,7 +17381,7 @@
         ]
       ],
       "reason": "No verified penalty source for AS Roma at Lazio",
-      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "4642493446756917276": {
       "league": "serie-a",
@@ -17478,8 +17506,8 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:09:53.192988+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17498,7 +17526,7 @@
         ]
       ],
       "reason": "No verified penalty source for AFC Bournemouth at Arsenal",
-      "next_attempt": "2026-12-13T19:09:53.192988+00:00"
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "13047421365299005012": {
       "league": "epl",
@@ -17557,12 +17585,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:09:53.192988+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Nottingham Forest at Sunderland",
-      "next_attempt": "2026-12-13T19:09:53.192988+00:00"
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "9824807127462541213": {
       "league": "epl",
@@ -17611,7 +17639,7 @@
         },
         "status": {
           "utcTime": "2026-12-13T19:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -17647,12 +17675,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:09:53.192988+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Valencia at Atlético Madrid",
-      "next_attempt": "2026-12-13T19:09:53.192988+00:00"
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "156144708437002553": {
       "league": "la-liga",
@@ -17763,12 +17791,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:09:53.192988+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for SC Freiburg at Mainz",
-      "next_attempt": "2026-12-13T19:09:53.192988+00:00"
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00"
     },
     "5710001422407205121": {
       "league": "bundesliga",
@@ -17868,11 +17896,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-13T19:26:09.045023+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "reason": "No verified penalty source for Lille at Lorient",
-      "next_attempt": "2026-12-13T19:24:48.508047+00:00",
+      "next_attempt": "2026-12-13T20:26:09.045023+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18713,7 +18741,7 @@
     },
     "20261208": {
       "ok": true,
-      "checked_at": "2026-12-13T15:56:12.458338+00:00",
+      "checked_at": "2026-12-13T19:26:09.045023+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -18748,7 +18776,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-13T18:55:02.345515+00:00",
+      "checked_at": "2026-12-13T19:26:09.045023+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -18777,7 +18805,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-13T18:55:02.345515+00:00",
+      "checked_at": "2026-12-13T19:26:09.045023+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -18806,11 +18834,11 @@
   "coverage": {
     "expected": 400,
     "linked_duplicate_ids": 3,
-    "verified": 381,
-    "pending": 19,
+    "verified": 380,
+    "pending": 20,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 0,
+    "overdue": 1,
     "stalled": 0,
     "evidence_review": 0,
     "operational_stalled": 0,
