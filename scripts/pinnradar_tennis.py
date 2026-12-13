@@ -128,11 +128,26 @@ def game_market_sample(board, matches, observed):
     return {k:v for k,v in samples.items() if v and (v["spreads"] or v["totals"])}
 
 
+def event_tournament(event):
+    """Retain optional text only, even when older feed responses have no such fields."""
+    def clean(value):
+        if not isinstance(value, str) or len(value) > 120:
+            return ""
+        return " ".join(value.split())
+
+    tournament = event.get("tournament")
+    name = (clean(event.get("tournament_name")) or clean(event.get("competition_name"))
+            or clean(tournament.get("name") if isinstance(tournament, dict) else tournament))
+    city = (clean(event.get("venue_city")) or clean(event.get("tournament_city"))
+            or (clean(tournament.get("city")) if isinstance(tournament, dict) else ""))
+    return {key: value for key, value in (("name", name), ("city", city)) if value}
+
+
 def board_rows(board, observed):
     if not isinstance(board, dict) or str(board.get("sport_id")) != "2" or not isinstance(board.get("events"), list):
         raise ValueError("Missing full tennis board")
     rows, counts, conflicts, fixtures = {}, Counter(), set(), {}
-    listings = {}
+    listings, tournament_hints = {}, {}
     period_status = Counter()
     explicit_live_ids, explicit_live_pairs = set(), set()
     for event in board["events"]:
@@ -176,6 +191,11 @@ def board_rows(board, observed):
         if event_id in listings and listings[event_id] != listing:
             conflicts.add(event_id)
         listings[event_id] = listing
+        if hint := event_tournament(event):
+            if event_id in tournament_hints and tournament_hints[event_id] != hint:
+                tournament_hints[event_id] = {}
+            else:
+                tournament_hints[event_id] = hint
         p0 = (event.get("periods") or {}).get("num_0") or {}
         market = p0.get("money_line") or {}
         prices = [quote(market.get(side)) for side in ("home", "away")]
@@ -234,7 +254,9 @@ def board_rows(board, observed):
         rows[eid]["contracts"] = desk_games.contracts(sample)
         if "period_limits" in sample:
             rows[eid]["games_period_limits"] = sample["period_limits"]
-    return {"schema":VERSION,"source":SOURCE,"bookmaker":BOOK,"observed":observed.isoformat(),
+    hints = {eid: tournament_hints[eid] for eid in listings if tournament_hints.get(eid)}
+    return {**({"tournament_hints": hints} if hints else {}),
+            "schema":VERSION,"source":SOURCE,"bookmaker":BOOK,"observed":observed.isoformat(),
             "paper_minimum_usd":desk_games.PAPER_MINIMUM_USD,
             "events_received":len(board["events"]), "excluded":dict(counts),
             "listings":listings, "in_play_fixtures":sorted(in_play_fixtures), "period_status_counts":dict(period_status),"events":rows}
