@@ -27,6 +27,8 @@ UK = ZoneInfo('Europe/London')
 LIVE_PHASES = {'STATUS_FIRST_HALF', 'STATUS_HALFTIME', 'STATUS_SECOND_HALF', 'STATUS_IN_PROGRESS'}
 KICKOFF_GRACE = timedelta(minutes=60)
 CLUB_WORDS = {'fc','cf','afc','ac','as','ss','sc','us','rc','rcd','cd','ud','sv','vfl','vfb','tsg','fsv','ogc','aj','de','club','calcio'}
+PITCH_OUTCOMES = {'Goal': 'scored', 'Miss': 'missed', 'AttemptSaved': 'saved', 'Post': 'woodwork',
+                  'BlockedShot': 'missed', 'MissedShots': 'missed', 'SavedShot': 'saved'}
 
 def require(condition, message):
     if not condition:
@@ -118,7 +120,7 @@ def saved_matches(folder):
 def words(name):
     return set(normalized(name).split()) - CLUB_WORDS
 
-def saved_incidents(league, event, saved):
+def saved_incidents(league, event, saved, *, precise=False):
     """The penalties of a completed fixture from its saved PitchAPI match, as {(side, taker, minute, result): n}.
     None when the match is not saved or cannot be trusted as the same, complete match."""
     try:
@@ -148,11 +150,11 @@ def saved_incidents(league, event, saved):
             if (type(minute) is not int or not 1 <= minute <= 90
                     or (minute in (45, 90) and type(added) is not int)
                     or (added is not None and (type(added) is not int or added < 0 or added and minute not in (45, 90)))
-                    or shot['ev'] not in ('Goal', 'Miss', 'AttemptSaved', 'Post', 'BlockedShot', 'MissedShots', 'SavedShot')):
+                    or shot['ev'] not in PITCH_OUTCOMES):
                 return None
             incidents[(sides[shot['team']], normalized(names[shot['p']]), minute, added or 0,
-                       'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
-        return incidents
+                       PITCH_OUTCOMES[shot['ev']])] += 1
+        return incidents if precise else review_outcomes(incidents)
     except (KeyError, TypeError, ValueError):
         return None
 
@@ -160,8 +162,15 @@ class PenaltySourceUnavailable(ValueError):
     pass
 
 
-def verified_incidents(league, event, saved, private):
-    pitch = saved_incidents(league, event, saved)
+def review_outcomes(incidents):
+    result = Counter()
+    for (*identity, outcome), count in incidents.items():
+        result[(*identity, 'scored' if outcome == 'scored' else 'missed')] += count
+    return result
+
+
+def verified_incidents(league, event, saved, private, *, precise=False):
+    pitch = saved_incidents(league, event, saved, precise=precise)
     if pitch is not None:
         return pitch, 'pitchapi'
     archived = private(league, event) if private is not None else None

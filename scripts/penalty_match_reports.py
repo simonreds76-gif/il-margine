@@ -7,7 +7,7 @@ import requests
 from functools import lru_cache
 
 from football_feed_consumers import team
-from penalty_weekly import LEAGUES, UK, aliases, clock, day_board, match_incidents, normalized, participants, read_feed, require, verified_incidents
+from penalty_weekly import LEAGUES, UK, aliases, clock, day_board, match_incidents, normalized, participants, read_feed, require, review_outcomes, verified_incidents
 from soccer_data_feed import Feed, Pending, dt
 
 
@@ -25,6 +25,18 @@ def same_fixture(league, event, fixture):
     sides = participants(event['competitions'][0])
     return (fixture['league'] == league and dt(match['status']['utcTime']) == dt(event['date'])
             and all(matches_team(match[s]['name'], sides[s]['team']) for s in sides))
+
+
+def checked_summary(league, event, read):
+    report = read(league, 'summary', {'event': event['id']})
+    counts = match_incidents(league, event, lambda *_: report)
+    sides = participants(event['competitions'][0])
+    for side in sides:
+        stats, = [s for s in report['boxscore']['teams'] if s['team']['id'] == sides[side]['team']['id']]
+        stat, = [x for x in stats['statistics'] if x['name']=='penaltyKickShots']
+        require(int(stat['displayValue']) == sum(n for k,n in counts.items() if k[0] == side),
+                'Penalty attempt count differs from match timeline')
+    return report, sides, counts
 
 
 def squad_and_changes(report, sides):
@@ -145,7 +157,7 @@ class MatchReports:
         except Pending as exc:
             raise ValueError(str(exc)) from exc
 
-    def archive_incidents(self, league, event):
+    def archive_incidents(self, league, event, *, precise=False):
         """Use the existing archived final match and its independent shot and timeline proof."""
         from hosted_match_consumers import BAD, session
 
@@ -161,8 +173,9 @@ class MatchReports:
             ids = {side + '_team': {'id': sides[side]['team']['id']} for side in sides}
             penalties = reader.penalties(doc, ids)
             labels = {info['team']['id']: side for side, info in sides.items()}
-            return Counter((labels[p['team_id']], normalized(p['player_name']), *clock(p['label']),
-                            'scored' if p['outcome'] == 'scored' else 'missed') for p in penalties)
+            incidents = Counter((labels[p['team_id']], normalized(p['player_name']), *clock(p['label']),
+                                 p['outcome']) for p in penalties)
+            return incidents if precise else review_outcomes(incidents)
         except BAD:
             return None
 
@@ -178,14 +191,7 @@ class MatchReports:
         if event['status']['type'].get('name') in ('STATUS_POSTPONED','STATUS_CANCELED'):
             raise ValueError('match_postponed_or_cancelled')
         require(event['status']['type'].get('completed') is True, 'match_not_confirmed_complete')
-        report = self.read(league, 'summary', {'event': event['id']})
-        counts = match_incidents(league, event, lambda *_: report)
-        sides = participants(event['competitions'][0])
-        for side in sides:
-            stats, = [s for s in report['boxscore']['teams'] if s['team']['id'] == sides[side]['team']['id']]
-            stat, = [x for x in stats['statistics'] if x['name']=='penaltyKickShots']
-            require(int(stat['displayValue']) == sum(n for k,n in counts.items() if k[0] == side),
-                    'Penalty attempt count differs from match timeline')
+        report, sides, counts = checked_summary(league, event, self.read)
         fixture['observed_penalties'] = [list(key) for key in sorted(counts.elements())]
         evidence, source = verified_incidents(league, event, self.saved, self.private)
         require(evidence == counts, 'Penalty reports disagree for ' + event.get('name', event['id']))
