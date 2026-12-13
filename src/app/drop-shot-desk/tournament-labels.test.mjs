@@ -36,3 +36,26 @@ test("bad saved labels fall back and verified tournament flags stay edition-scop
   assert.equal(countryForTournament("Next Gen Finals", "ATP", "2026-12-13")?.code, "it");
   assert.equal(countryForTournament("Next Gen Finals", "ATP", "2026-12-14"), null);
 });
+
+test("UK playing dates keep late-summer listings in the correct edition", async () => {
+  const { tournamentDay } = await import("./tournament-labels.ts");
+  assert.equal(tournamentDay("2026-06-13T23:30:00Z"), "2026-06-14");
+  assert.equal(tournamentDay("2026-12-13T23:30:00Z"), "2026-12-13");
+  assert.equal(countryForTournament("Guanzate", "Challenger", "2026-12-13")?.code, "it");
+  assert.equal(countryForTournament("Blumenau", "Challenger", "2026-12-14")?.code, "br");
+  assert.equal(countryForTournament("Blumenau", "Challenger", "2026-12-21"), null);
+});
+
+test("a saved city label omits the edition and keeps the verified flag", () => {
+  for (const [league, city, code] of [
+    ["ATP Challenger La Paz 2", "La Paz", "bo"],
+    ["ATP Challenger Nonthaburi 4", "Nonthaburi", "th"],
+  ]) {
+    const packet = { observed, labels: { "100": { fixture: "f-1", start, league, city: league.slice("ATP Challenger ".length) } } };
+    const decorated = {...row, ...deskTournament(packet, observed, "100", "f-1", start)};
+    assert.equal(decorated.league, "ATP Challenger");
+    assert.equal(tournamentLeague(decorated), "ATP Challenger " + city);
+    assert.equal(tournamentHost(decorated), city);
+    assert.equal(countryForTournament(tournamentHost(decorated), row.tour, "2026-12-13")?.code, code);
+  }
+});
