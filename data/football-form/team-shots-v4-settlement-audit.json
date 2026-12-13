@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-12T01:37:02Z",
+  "run_at": "2026-12-13T00:18:20Z",
   "model": "team-shots-v4-shadow",
   "total_bets": 96,
   "settled_this_run": 0,
@@ -15,38 +15,53 @@
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 108,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 7,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
     "epl": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
+      "api_football_requests_used": 1,
       "api_football_requests_remaining_after_league": 6,
       "api_football_error": null,
-      "api_football_max_requests": 8,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "api_football_max_requests": 7,
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
     "la-liga": {
       "football_data_latest": "2026-12-07",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 152,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "api_football_count": 0,
+      "api_football_latest": null,
+      "api_football_requests_used": 0,
+      "api_football_requests_remaining_after_league": 6,
+      "api_football_error": null,
+      "api_football_max_requests": 10,
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
+    },
+    "ligue-1": {
+      "football_data_latest": "2026-12-06",
+      "lag_days": 7,
+      "football_data_count": 117,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
@@ -55,13 +70,13 @@
       "api_football_requests_remaining_after_league": 3,
       "api_football_error": null,
       "api_football_max_requests": 6,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
-    "ligue-1": {
-      "football_data_latest": "2026-12-06",
+    "serie-a": {
+      "football_data_latest": "2026-12-07",
       "lag_days": 6,
-      "football_data_count": 117,
+      "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
@@ -70,23 +85,8 @@
       "api_football_requests_remaining_after_league": 1,
       "api_football_error": null,
       "api_football_max_requests": 3,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
-    },
-    "serie-a": {
-      "football_data_latest": "2026-12-07",
-      "lag_days": 5,
-      "football_data_count": 140,
-      "fotmob_count": 0,
-      "fotmob_latest": null,
-      "api_football_count": 0,
-      "api_football_latest": null,
-      "api_football_requests_used": 1,
-      "api_football_requests_remaining_after_league": 0,
-      "api_football_error": null,
-      "api_football_max_requests": 1,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     }
   },
   "stale_rows": [],
@@ -95,5 +95,6 @@
   "overridden_rows": [],
   "warnings": [],
   "errors": [],
-  "exit_code_recommendation": 0
+  "exit_code_recommendation": 0,
+  "waiting_for_result": {}
 }

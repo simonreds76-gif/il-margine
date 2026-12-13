@@ -2,13 +2,13 @@
 
 **RESEARCH SHADOW ONLY. No live routing or staking authorization.**
 
-- Generated: 2026-12-12T21:54:02Z
+- Generated: 2026-12-13T00:18:41Z
 - Status: SIGNALS_COLLECTING
-- Current priced/primary-eligible/value-ladder/blocked: 109/3/7/0
+- Current priced/primary-eligible/value-ladder/blocked: 147/4/12/0
 - Provisional research lines: 0 (never appended to the signal ledger)
 - Candidate board preserved after infrastructure failure: False
-- Signals: 151 (8 pending, 137 settled)
-- P/L: +17.72u; ROI: +25.9%
-- Closing evidence: 45/137 matched; mean CLV: 0.0473
-- Settlement sources: {'fotmob_named_keeper_shotmap': 86, 'fotmob_team_keeper_shotmap': 21, 'independently_reviewed_named_keeper_count': 4, 'reviewed_full_match_keeper_count': 3, 'sofascore_published_keeper_total_verified_20261003': 3, 'statshub_reviewed_keeper_total_20261211': 1, 'verified_final_match_stats': 19}
+- Signals: 152 (8 pending, 138 settled)
+- P/L: +18.49u; ROI: +26.8%
+- Closing evidence: 46/138 matched; mean CLV: 0.047825
+- Settlement sources: {'fotmob_named_keeper_shotmap': 86, 'fotmob_team_keeper_shotmap': 21, 'independently_reviewed_named_keeper_count': 4, 'reviewed_full_match_keeper_count': 3, 'sofascore_published_keeper_total_verified_20261003': 3, 'statshub_reviewed_keeper_total_20261211': 1, 'verified_final_match_stats': 20}
 - Settlement integrity: named-goalkeeper event stats only; promotion remains blocked until the evidence gates pass.

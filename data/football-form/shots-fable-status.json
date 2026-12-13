@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T21:54:08Z",
+  "generated_at": "2026-12-13T00:18:20Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -11,43 +11,43 @@
   "live_routing": false,
   "prospective": {
     "signals": 29,
-    "settled": 1,
+    "settled": 14,
     "void": 0,
-    "pending": 28,
-    "wins": 1,
-    "losses": 0,
-    "pnl_units": 0.727,
-    "roi": 0.727,
-    "true_close_count": 1,
-    "mean_clv": 0.0,
+    "pending": 15,
+    "wins": 8,
+    "losses": 6,
+    "pnl_units": 3.0999999999999996,
+    "roi": 0.2214285714285714,
+    "true_close_count": 13,
+    "mean_clv": 0.052757230769230765,
     "line_roles": {
       "main": {
         "signals": 16,
-        "settled": 1,
+        "settled": 8,
         "void": 0,
-        "pending": 15,
-        "wins": 1,
-        "losses": 0,
-        "pnl_units": 0.727,
-        "roi": 0.727,
-        "true_close_count": 1,
-        "mean_clv": 0.0
+        "pending": 8,
+        "wins": 5,
+        "losses": 3,
+        "pnl_units": 1.9799999999999998,
+        "roi": 0.24749999999999997,
+        "true_close_count": 7,
+        "mean_clv": 0.06718257142857142
       },
       "other": {
         "signals": 13,
-        "settled": 0,
+        "settled": 6,
         "void": 0,
-        "pending": 13,
-        "wins": 0,
-        "losses": 0,
-        "pnl_units": 0,
-        "roi": null,
-        "true_close_count": 0,
-        "mean_clv": null
+        "pending": 7,
+        "wins": 3,
+        "losses": 3,
+        "pnl_units": 1.1199999999999992,
+        "roi": 0.18666666666666654,
+        "true_close_count": 6,
+        "mean_clv": 0.03592766666666666
       }
     }
   },
-  "history_to": "2026-12-11",
+  "history_to": "2026-12-12",
   "latest_scan": {
     "scored_rows": 0,
     "scored_fixtures": 0,
@@ -58,5 +58,5 @@
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-11. Left out: stale_price=2313."
+  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-12. Left out: outside_capture_window=138, stale_price=2313."
 }
