@@ -129,18 +129,35 @@ def game_market_sample(board, matches, observed):
 
 
 def event_tournament(event):
-    """Retain optional text only, even when older feed responses have no such fields."""
+    """Retain optional feed identifiers and labels separately from the betting record."""
     def clean(value):
         if not isinstance(value, str) or len(value) > 120:
             return ""
         return " ".join(value.split())
 
+    def identifier(value):
+        if type(value) is int:
+            value = str(value)
+        return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", value) else ""
+
+    hints = {}
+    for field in ("league", "tournament", "competition", "category"):
+        raw = event.get(field)
+        nested = raw if isinstance(raw, dict) else {}
+        if value := identifier(event.get(field + "_id")) or identifier(nested.get("id")):
+            hints[field + "_id"] = value
+        if field != "league":
+            if value := clean(event.get(field + "_name")) or clean(nested.get("name")) or clean(raw):
+                hints[field + "_name"] = value
+
     tournament = event.get("tournament")
-    name = (clean(event.get("tournament_name")) or clean(event.get("competition_name"))
-            or clean(tournament.get("name") if isinstance(tournament, dict) else tournament))
     city = (clean(event.get("venue_city")) or clean(event.get("tournament_city"))
             or (clean(tournament.get("city")) if isinstance(tournament, dict) else ""))
-    return {key: value for key, value in (("name", name), ("city", city)) if value}
+    name = next((label for field in ("tournament_name", "competition_name", "category_name")
+                 if (label := hints.get(field)) and label.casefold() not in
+                 {"atp", "atp challenger", "challenger", "wta", "wta 125", "wta 125k"}), "")
+    hints.update({key: value for key, value in (("name", name), ("city", city)) if value})
+    return hints
 
 
 def board_rows(board, observed):
