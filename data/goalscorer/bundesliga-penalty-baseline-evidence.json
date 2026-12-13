@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T07:11:24Z",
+  "generated_at": "2026-12-13T00:36:45Z",
   "league": "bundesliga",
-  "row_count": 2,
+  "row_count": 3,
   "rows": [
     {
       "team": "Bayer Leverkusen",
@@ -19,6 +19,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-05"
+    },
+    {
+      "team": "FC Cologne",
+      "team_key": "fc cologne",
+      "player_name": "Said El Mala",
+      "player_key": "said el mala",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-12"
     },
     {
       "team": "Hamburg SV",
