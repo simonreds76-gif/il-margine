@@ -529,21 +529,21 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Oliver Baumann",
         "Vladimír Coufal",
-        "Robin Hranáč",
         "Koki Machida",
-        "Mats Rots",
-        "Alexander Prass",
+        "Robin Hranáč",
+        "Adam Daghim",
         "Leon Avdullahu",
-        "Wouter Burger",
-        "Patrick Wimmer",
+        "Alexander Prass",
+        "Mats Rots",
+        "Bambasé Conté",
         "Fisnik Asllani",
-        "Tim Lemperle"
+        "Adam Hložek"
       ],
       "away_players": [
         "Sven Ulreich",
@@ -551,8 +551,8 @@
         "Dayot Upamecano",
         "Jonathan Tah",
         "Hiroki Itō",
-        "Aleksandar Pavlović",
         "Tom Bischof",
+        "Aleksandar Pavlović",
         "Lennart Karl",
         "Nathaniel Brown",
         "Luis Díaz",
@@ -579,16 +579,6 @@
           "lineup_player_key": "07dfc7c35ced2d5286696abe"
         },
         {
-          "name": "Robin Hranáč",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "18db500dd50354b4f8e1cea4"
-        },
-        {
           "name": "Koki Machida",
           "line_index": -1,
           "line_size": 0,
@@ -599,24 +589,24 @@
           "lineup_player_key": "c943aa8999caa939db0ec81d"
         },
         {
-          "name": "Mats Rots",
+          "name": "Robin Hranáč",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f6130875c3f7b40504550f3c"
+          "lineup_player_key": "18db500dd50354b4f8e1cea4"
         },
         {
-          "name": "Alexander Prass",
+          "name": "Adam Daghim",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ce2b451711633331d69bcb08"
+          "lineup_player_key": "d3b4c91016bb48bd950007fc"
         },
         {
           "name": "Leon Avdullahu",
@@ -629,24 +619,34 @@
           "lineup_player_key": "9f89a8a4e49151136f8c172a"
         },
         {
-          "name": "Wouter Burger",
+          "name": "Alexander Prass",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "820bf53d8c8033fd8dc2bd4c"
+          "lineup_player_key": "ce2b451711633331d69bcb08"
         },
         {
-          "name": "Patrick Wimmer",
+          "name": "Mats Rots",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "85dfcf944a65cf9cb680f26a"
+          "lineup_player_key": "f6130875c3f7b40504550f3c"
+        },
+        {
+          "name": "Bambasé Conté",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "709de74b1e923e4e77f8c788"
         },
         {
           "name": "Fisnik Asllani",
@@ -659,14 +659,14 @@
           "lineup_player_key": "82f5e375ee9420e36d1c4c87"
         },
         {
-          "name": "Tim Lemperle",
+          "name": "Adam Hložek",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b443208203a57b8d64bc18f3"
+          "lineup_player_key": "1eea69c148ec3eda23cf3d48"
         }
       ],
       "away_starters": [
@@ -720,16 +720,6 @@
           "lineup_player_key": "e1ee77b0ef6208b7e51ba720"
         },
         {
-          "name": "Aleksandar Pavlović",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ecc101d99492aee8c44736c0"
-        },
-        {
           "name": "Tom Bischof",
           "line_index": -1,
           "line_size": 0,
@@ -738,6 +728,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "6e4cb7436060bcbcf2088e8f"
+        },
+        {
+          "name": "Aleksandar Pavlović",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ecc101d99492aee8c44736c0"
         },
         {
           "name": "Lennart Karl",
@@ -754,7 +754,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "7579354fcd8a81afe58aced3"
@@ -787,10 +787,17 @@
       "kickoff_utc": "2026-12-13T16:30:00+00:00",
       "home_team": "TSG Hoffenheim",
       "away_team": "FC Bayern München",
-      "observed_at": "2026-12-13T15:26:00.296854+00:00",
-      "changed_at": "2026-12-13T15:26:00.296854+00:00",
+      "observed_at": "2026-12-13T15:57:39.991602+00:00",
+      "changed_at": "2026-12-13T15:57:39.991602+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-b08ffa795cb177a62e89f947",
+        "kickoff_utc": "2026-12-13T16:30:00+00:00",
+        "lineup_fingerprint": "9ae46a70810e32e9ccc5",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     }
   ]
 }
