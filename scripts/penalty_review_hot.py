@@ -198,7 +198,8 @@ def run(root, now=None, reports=None):
     dates+=extra
     if reports is None:
         from penalty_match_reports import MatchReports
-        reports = MatchReports(review.LEAGUE_CONFIGS)
+        from penalty_weekly import saved_matches
+        reports = MatchReports(review.LEAGUE_CONFIGS, saved=saved_matches(root/'data/goalscorer/pitchapi'))
     # The row builder is retained for editorial classification only. It receives local data.
     def offline(*args, **kwargs):
         raise RuntimeError('Unexpected external lookup in penalty evidence formatter')
@@ -289,6 +290,8 @@ def run(root, now=None, reports=None):
                 for row in fresh:
                     row['review_source'] = 'verified_match_report'
                     for item in row['event_evidence']:
+                        if f.get('penalty_source'):
+                            item['penalty_source'] = f['penalty_source']
                         item['id'] = '|'.join(('review', f['league'], mid, str(item['source_event_id'])))
                         item['source_url'] = ''
             emitted={str(e.get('source_event_id')) for r in fresh for e in r.get('event_evidence',[])}
