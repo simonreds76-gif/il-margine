@@ -246,6 +246,10 @@ def refresh(state, *, offline=False, now=None, days=21):
     # A broken roster source must not wipe every manager record in a good snapshot.
     if ids and all(not value for value in coaches.values()):
         raise ValueError('No coaching rosters available; previous board retained')
+    from matchday_archive_projection import REVIEW_PATH, apply_appointments
+    review_path = ROOT / REVIEW_PATH
+    if review_path.exists():
+        apply_appointments(fixtures, read(review_path), manager_data['managers'], portraits)
     club_rows = [{'id': r[0], 'date': r[1], 'league': football['leagues'][r[2]],
                   'home': football['teams'][r[4]], 'away': football['teams'][r[5]], 'hg': r[6], 'ag': r[7],
                   'odds': r[8:11] if r[8] is not None else None,

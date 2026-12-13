@@ -165,7 +165,11 @@ def main():
         for r in added:existing[r['id']]=r
         archive['fixtures']=sorted(existing.values(),key=lambda r:(r['date'],r['id']))
         used={r[k] for r in existing.values() for k in ['homeManager','awayManager']}
-        archive['managers']=[{'id':r['id'],'name':r['name']} for r in registry['managers'] if r['id'] in used]
+        known={row['id']:row for row in archive['managers']}
+        for row in registry['managers']:
+            if row['id'] in used or row.get('status') == 'appointment_verified':
+                known.setdefault(row['id'], {'id':row['id'], 'name':row['name']})
+        archive['managers']=list(known.values())
         archive.update(through=report['through'],atlasVersion=release['version'])
         archive['coverage'].update(currentSeasonConnected=bool(added) or archive['coverage'].get('currentSeasonConnected',False),basis=dict(Counter(r['basis'] for r in existing.values())),managerRefresh={'checkedAt':report['checkedAt'],'pending':len(pending),'automaticPublication':False})
         tmp=args.archive.with_suffix('.json.tmp');tmp.write_text(json.dumps(archive,ensure_ascii=False,separators=(',',':')),encoding='utf-8');tmp.replace(args.archive)

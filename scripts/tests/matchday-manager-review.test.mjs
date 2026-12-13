@@ -164,3 +164,39 @@ test('all current appointments carry dated club and independent evidence, includ
   assert.ok(palace.length > 0);
   assert.ok(palace.every(c => c.manager.name === 'Thomas Frank'));
 });
+
+test('13 December unblocks all four verified coaches and computes the three exact archive matchups', () => {
+  const release = JSON.parse(readFileSync(new URL('../../src/data/manager-atlas-release.json', import.meta.url)));
+  const archive = JSON.parse(readFileSync(new URL('../../public' + release.indexUrl, import.meta.url)));
+  const evidence = JSON.parse(readFileSync(new URL('../../public' + board.evidenceUrl, import.meta.url))).fixtures;
+  const expected = [
+    ['Crystal Palace', 'Manchester United', 'Thomas Frank', 'Mauricio Pochettino', 2],
+    ['Rennes', 'Monaco', 'Sébastien Tambouret', 'Filipe Luís', 0],
+    ['Lyon', 'Marseille', 'Carlos Vicens', 'Bruno Génésio', 0],
+  ];
+  const cards = applyReviewedFixtureCoaches(board).fixtures.filter(f => f.kickoff.slice(0, 10) === '2026-12-13');
+  assert.deepEqual(cards.flatMap(f => [f.home, f.away]).filter(c =>
+    c.managerReview === 'archive-mismatch' || c.manager?.status === 'unmatched').map(c => c.name), []);
+  for (const [home, away, hn, an, count] of expected) {
+    const card = cards.find(f => f.home.name === home && f.away.name === away);
+    assert.ok(card, home + ' v ' + away);
+    assert.deepEqual([card.home.manager.name, card.away.manager.name], [hn, an]);
+    assert.ok([card.home, card.away].every(c => archive.managers.some(m => m.id === c.manager.id)));
+    assert.equal(card.managerHistory, 'matched');
+    assert.equal(card.managers.meetings, count);
+    assert.equal(evidence[card.id].managers.length, count);
+  }
+  const palace = cards.find(f => f.home.name === 'Crystal Palace');
+  assert.deepEqual(palace.managers.results, [1, 1, 0]);
+  assert.equal(palace.managers.count, 2);
+  assert.deepEqual(evidence[palace.id].managers.map(r => r.date), ['2024-03-02', '2023-10-28']);
+});
+
+test('a direct Manager Atlas link keeps its specific ID when display names coincide', async () => {
+  const { managerBySelection } = await import('../../src/app/manager-atlas/runtime/panel.mjs');
+  const first = { id: 'mgr-1', name: 'Alex Smith' };
+  const second = { id: 'mgr-2', name: 'Alex Smith' };
+  assert.equal(managerBySelection([first, second], 'Alex Smith', 'mgr-2'), second);
+  assert.equal(managerBySelection([first, second], 'Alex Smith'), first);
+  assert.equal(managerBySelection([first, second], '', 'mgr-2'), undefined);
+});

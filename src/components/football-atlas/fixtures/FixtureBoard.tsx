@@ -50,11 +50,12 @@ function Photo({ src, manager = false }: { src: string | null; manager?: boolean
 // Crest, club and manager names, and the manager's portrait. Same order on every row.
 function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; league: string }) {
   const clubSlug = researchClubSlug(league, club.name);
+  const managerId = club.managerReview === 'confirmed' || club.managerReview === 'alias' ? club.manager?.id : null;
   return <span className={`fm-team fm-${side}`}>
     <Photo src={club.crest} />
     <span className="fm-names">
       <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{clubSlug ? <Link className="fm-club-profile" prefetch={false} href={'/football-atlas/clubs/' + clubSlug} aria-label={'Explore ' + club.name + ' season profile'}>{club.name}<span aria-hidden="true"> ↗</span></Link> : club.name}</strong>
-      <span><span className="sr-only">Manager: </span>{club.manager?.name ?? 'Manager to be confirmed'}{(club.managerReview === 'archive-mismatch' || club.manager?.status === 'unmatched') && <small>Archive identity pending</small>}</span>
+      <span><span className="sr-only">Manager: </span>{managerId ? <Link href={'/manager-atlas?manager=' + encodeURIComponent(managerId)} prefetch={false} aria-label={'Manager archive for ' + club.manager?.name}>{club.manager?.name}</Link> : (club.manager?.name ?? 'Manager to be confirmed')}{(club.managerReview === 'archive-mismatch' || club.manager?.status === 'unmatched') && <small>Archive identity pending</small>}</span>
     </span>
     <Photo src={managerPhoto(club.manager?.portrait)} manager />
   </span>;

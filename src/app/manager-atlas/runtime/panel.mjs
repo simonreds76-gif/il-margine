@@ -2,11 +2,17 @@ import { defaults, summary, bands, leagues, priceBasisLabel } from './football-c
 import { portraits as reviewedPortraits } from './portraits.mjs';
 import { icon, brandMark } from './identity.mjs';
 import { managerRows, managerHistory, resultRecord, matchMarket, marketContext, clubRecords, observedSpells, strategyReturns, rankingMinimum, isVerifiedActive, activeReviewDue } from './core.mjs';
+
+export function managerBySelection(managers, name, preferredId) {
+ const label=name.trim().toLowerCase();
+ const matching=manager=>manager.name.toLowerCase()===label;
+ return managers.find(manager=>manager.id===preferredId&&matching(manager))??managers.find(matching);
+}
 export async function mountManagers(root,indexUrl,signal){
 const $=id=>root.querySelector(`[id="${id}"]`), escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const units=n=>`${n>0?'+':''}${n.toFixed(2)}u`, pct=n=>`${n>0?'+':''}${(Math.round(n*100)/100).toFixed(1)}%`, color=n=>n<0?'negative':'positive';
 let chartMode='profit', chartValues=[], chartGeometry;
-let data, activity, portraits={...reviewedPortraits}, side='team', shown=50, rankShown=50, current=[], history=[];
+let data, activity, portraits={...reviewedPortraits}, side='team', shown=50, rankShown=50, current=[], history=[], preferredManagerId;
 const option=(value,label)=>`<option value="${escape(value)}">${escape(label)}</option>`;
 function avatar(manager,compact=false){
  const photo=portraits[manager.id];
@@ -25,7 +31,7 @@ function matchExample(){
  $('example-explanation').textContent=`For this match, the recorded odds suggest roughly ${Math.round(p.win*100)} wins for ${row.team} if the same situation happened 100 times. So it adds ${p.win.toFixed(2)} to the expected-win total. One match can only end in a win, draw or loss; the fraction is an average expectation. We adjust all three odds together to remove the bookmaker’s built-in margin, then repeat this for every match in your selection.`;
 }
 function filters(){const b=bands[Number($('band').value)];return {...defaults,side,league:$('league').value,season:$('season').value,venue:$('venue').value,role:$('role').value,...($('band').value==='all'?{}:{min:b.min,max:b.max,upperExclusive:true})};}
-const find=name=>data.managers.find(m=>m.name.toLowerCase()===name.trim().toLowerCase());
+const find=(name,id)=>managerBySelection(data.managers,name,id);
 function rows(id,f,opp){return managerRows(data.fixtures,id,f,opp,$('club').value);}
 function ledger(){
  $('ledger').innerHTML=history.slice().reverse().slice(0,shown).map(m=>`<tr><td>${escape(m.date)}</td><td><b>${escape(m.home)} – ${escape(m.away)}</b><div class="ledger-coaches">${[m.homeManager,m.awayManager].map(id=>`<span>${avatar({id,name:data.names[id]},true)}${escape(data.names[id])}</span>`).join('<em>vs</em>')}</div></td><td><span class="score-pill">${m.hg}–${m.ag}</span></td><td>${escape(side==='draw'?'Draw':side==='team'?m.team:m.opponent)}</td><td>${m.price===null?'Unavailable':m.price.toFixed(2)}<small>${m.price===null?'No recorded odds':priceBasisLabel(m.basis)}</small></td><td class="${m.profit===null?'muted':color(m.profit)}">${m.profit===null?'Excluded from ROI':units(m.profit)}</td></tr>`).join('');
@@ -68,7 +74,7 @@ function context(){
  $('price-coverage').textContent=`Selected sample: ${counts.closing||0} Pinnacle closing · ${counts['last-pre-match']||0} Pinnacle pre-match · ${(counts['bet365-last-pre-match']||0)+(counts['bet365-closing']||0)+(counts['bet365-pre-match']||0)} bet365 fallback prices. ${history.length-current.length?`${history.length-current.length} meeting(s) without odds count in W/D/L only. `:''}All three strategies use these same ${current.length} fixtures.`;
 }
 function render(){
- const manager=find($('manager').value),opponent=find($('opponent').value),f=filters();
+ const manager=find($('manager').value,preferredManagerId),opponent=find($('opponent').value),f=filters();
  const invalid=($('manager').value.trim()&&!manager)||($('opponent').value.trim()&&!opponent);
  $('status').textContent=invalid?'Choose an exact manager name from the suggestions.':manager&&manager.id===opponent?.id?'Choose two different managers.':'';
  if(invalid||manager?.id===opponent?.id&&manager){$('record').hidden=true;$('rankings').innerHTML='';$('rank-count').textContent='Correct the manager selection to see rankings.';$('more-rankings').hidden=true;current=[];return;}
@@ -116,6 +122,9 @@ async function init(){
  $('exclusions').textContent=Object.entries(data.coverage?.exclusions||{}).map(([k,v])=>`${v.toLocaleString('en-GB')} ${exclusionLabels[k]||k.replaceAll('_',' ')}`).join(' · ');
  $('photo-credits').innerHTML=Object.values(portraits).map(p=>`<li><a href="${escape(p.source)}">${escape(p.name)} photo</a> — ${escape(p.credit)} · <a href="${escape(p.licenseUrl)}">${escape(p.license)}</a>. ${escape(p.changes)}</li>`).join('');
  $('managers').innerHTML=data.managers.map(m=>option(m.name,m.name)).join('');
+ const managerId=new URLSearchParams(window.location.search).get('manager');
+ const linkedManager=data.managers.find(m=>m.id===managerId);
+ if(linkedManager){preferredManagerId=linkedManager.id;$('manager').value=linkedManager.name;}
  $('club').innerHTML+= [...new Set(data.fixtures.flatMap(m=>[m.home,m.away]))].sort().map(t=>option(t,t)).join('');
  $('league').innerHTML+=Object.entries(leagues).map(([k,v])=>option(k,v)).join('');
  $('season').innerHTML+=[...new Set(data.fixtures.map(m=>m.season))].sort().reverse().map(s=>option(s,s)).join('');
@@ -126,12 +135,12 @@ async function init(){
  $('chart-position').addEventListener('input',e=>chartReadout(e.target.value));
  root.querySelectorAll('[data-chart]').forEach(b=>b.addEventListener('click',()=>{chartMode=b.dataset.chart;root.querySelectorAll('[data-chart]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));chart(summary(current));}));
  $('chart').addEventListener('pointermove',e=>{if(!chartGeometry||!current.length)return;const box=e.currentTarget.getBoundingClientRect(),px=(e.clientX-box.left)/box.width*chartGeometry.width;chartReadout(Math.round((px-chartGeometry.left)/(chartGeometry.right-chartGeometry.left)*current.length));});
- $('example').onclick=()=>{$('manager').value='Pep Guardiola';$('opponent').value='Jürgen Klopp';shown=50;rankShown=50;render();$('record').scrollIntoView({behavior:'smooth',block:'start'});};
- $('swap').onclick=()=>{const a=$('manager').value;$('manager').value=$('opponent').value;$('opponent').value=a;render();};
+ $('example').onclick=()=>{preferredManagerId=undefined;$('manager').value='Pep Guardiola';$('opponent').value='Jürgen Klopp';shown=50;rankShown=50;render();$('record').scrollIntoView({behavior:'smooth',block:'start'});};
+ $('swap').onclick=()=>{preferredManagerId=undefined;const a=$('manager').value;$('manager').value=$('opponent').value;$('opponent').value=a;render();};
  $('more').onclick=()=>{shown+=50;ledger();};
  $('more-rankings').onclick=()=>{rankShown+=50;render();};
- $('reset').onclick=()=>{root.querySelectorAll('select').forEach(e=>e.selectedIndex=0);$('manager').value='';$('opponent').value='';root.querySelector('[data-side="team"]').click();};
- $('rankings').onclick=e=>{const b=e.target.closest('[data-manager]');if(b){$('manager').value=data.names[b.dataset.manager];shown=50;render();$('record').scrollIntoView({behavior:'smooth',block:'start'});}};
+ $('reset').onclick=()=>{preferredManagerId=undefined;root.querySelectorAll('select').forEach(e=>e.selectedIndex=0);$('manager').value='';$('opponent').value='';root.querySelector('[data-side="team"]').click();};
+ $('rankings').onclick=e=>{const b=e.target.closest('[data-manager]');if(b){preferredManagerId=b.dataset.manager;$('manager').value=data.names[b.dataset.manager];shown=50;render();$('record').scrollIntoView({behavior:'smooth',block:'start'});}};
  render();
 }
 await init().catch(error=>{if(!signal.aborted){$('status').textContent='The archive could not load. Please reload to try again.';throw error;}});
