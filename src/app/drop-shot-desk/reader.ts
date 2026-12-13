@@ -1,7 +1,7 @@
 import "server-only";
 import { deskTournament, type TournamentLabels } from "./tournament-labels";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { SCAN_VALIDITY_MS, sameMoveEvent, verifiedPreMatchReference } from "./desk";
+import { SCAN_VALIDITY_MS, markQualifyingMatches, sameMoveEvent, verifiedPreMatchReference } from "./desk";
 import { inCircuit, type Circuit, type Move, type Fixture, type Quote, type Limit, type LimitRun } from "./types";
 
 const storage = () => getSupabaseAdmin().storage.from("tennis-price-moves-private");
@@ -314,6 +314,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
       result:outcomes[m.move_id]?.result??"Awaiting verified result",score:outcomes[m.move_id]?.score,notified:notified.has(m.move_id),
     };
   }));
+  const sharedMoves = markQualifyingMatches(moves);
   const listings = await listedFixtures(latest);
   const fixtures:Fixture[]=Object.values(listings).filter(e => inCircuit(e.tour, circuit)).map(e=>{
     const price = latest.events[e.id];
@@ -323,7 +324,7 @@ async function loadDay(day: string, circuit: Circuit, playingDay?:string) {
       homePrice:price?.home_price,awayPrice:price?.away_price,
       activeUntil:price ? availableUntil(e.verified_until ?? e.start,latest.observed,now) : undefined};
   });
-  return { moves,fixtures,observed:latest.observed,scans:batches.filter(b=>circuit==="ATP" || b.compared_by_circuit !== undefined).length,compared:batches.reduce((n,b)=>n+(b.compared_by_circuit?.[circuit] ?? (circuit==="ATP" ? b.compared_pairs : 0)),0) };
+  return { moves:sharedMoves,fixtures,observed:latest.observed,scans:batches.filter(b=>circuit==="ATP" || b.compared_by_circuit !== undefined).length,compared:batches.reduce((n,b)=>n+(b.compared_by_circuit?.[circuit] ?? (circuit==="ATP" ? b.compared_pairs : 0)),0) };
 }
 
 export { read as readSavedDeskObject };

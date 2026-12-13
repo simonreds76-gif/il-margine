@@ -4,7 +4,9 @@ import { groupDrops, largestHidden, orderDrops } from "./desk.ts";
 
 const SCAN = "2026-12-07T20:22:13.959466+00:00", EARLIER = "2026-12-07T19:37:10.000000+00:00";
 const drop = (match, market, player, old, now, after = SCAN) => ({
+  // Each named match is its own pair of players; drops group by pair and start.
   tour: "Challenger", league: "ATP Challenger " + match, start: "2026-12-08T09:00:00+00:00", fixtureRef: match,
+  fixtureLabel: match + " home vs " + match + " away",
   market, player, opponent: "Other", old, new: now, before: "2026-12-06T23:37:10+00:00", after, quotes: [],
 });
 // One scan found a large match-winner drop among small ones, in a match whose name sorts last.

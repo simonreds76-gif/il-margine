@@ -135,10 +135,18 @@ export function isQualifying(m: Move) {
 export function selectionKey(m: Move) {
   return [m.fixtureLabel, m.market??"winner", m.player, m.opponent, m.start].join("|");
 }
-// Daily rows carry the collector's own fixture fingerprint. Replay winner records
-// without one use the exact pair, tournament/round and scheduled start.
+// One match is the same two players at the same scheduled start. The feed's
+// tournament name (and the fingerprint built from it) can change between scans.
 export function matchKey(m: Move) {
-  return JSON.stringify([m.tour, m.league, m.start, m.fixtureRef || [m.player, m.opponent].sort()]);
+  const pair = m.fixtureLabel ? m.fixtureLabel.split(" vs ") : [m.player, m.opponent];
+  const when = Date.parse(m.start);
+  return JSON.stringify([Number.isFinite(when) ? when : m.start, pair.map(p => p.trim().toLowerCase()).sort()]);
+}
+
+// A short feed name drops "Qualifiers"; any full name seen for the same match keeps it.
+export function markQualifyingMatches<T extends Move>(rows: T[]): T[] {
+  const qualifying = new Set(rows.filter(isQualifying).map(matchKey));
+  return rows.map(r => r.qualifying === undefined && qualifying.has(matchKey(r)) ? { ...r, qualifying: true } : r);
 }
 
 // Group order follows each match's first occurrence in the supplied sort.
