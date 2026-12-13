@@ -24,10 +24,10 @@ def run(start, status="completed", conclusion="success", run_id=17):
 
 class Watchdog(unittest.TestCase):
     def run_check(self, runs, artifacts=(), send_ok=True):
-        get = Mock(side_effect=[{"workflow_runs": runs}, {"artifacts": artifacts}])
+        get = Mock(side_effect=[{"artifacts": []}, {"workflow_runs": runs}, {"artifacts": artifacts}])
         send = Mock(return_value=send_ok)
         name = check(REPO, get, send, NOW)
-        self.assertEqual(get.call_args_list[0].args, (RUNS,))
+        self.assertEqual(get.call_args_list[1].args, (RUNS,))
         return name, send
 
     def test_at_two_hours_send_once_for_that_outage(self):
@@ -71,6 +71,13 @@ class Watchdog(unittest.TestCase):
         self.assertEqual(receipt, RECEIPT)
         self.assertIn("15h 35m", send.call_args.args[0])
 
+    def test_successful_cooldown_skips_do_not_hide_an_outage(self):
+        skipped = run("2026-12-12T19:48:00Z", run_id=20)
+        skipped["display_title"] = "Ops Alert Check / workflow_run"
+        receipt, send = self.run_check([skipped, run("2026-12-12T04:14:00Z")])
+        self.assertEqual(receipt, RECEIPT)
+        self.assertIn("15h 35m", send.call_args.args[0])
+
     def test_new_outage_can_alert_and_failed_send_does_not_create_receipt(self):
         rows = [run("2026-12-12T17:30:00Z", run_id=21)]
         old = [{"name": RECEIPT, "expired": False}]
@@ -85,7 +92,7 @@ class Watchdog(unittest.TestCase):
         receipt, send = self.run_check([])
         self.assertEqual(receipt, "ops-alert-check-outage-no-run")
         self.assertIn("no recorded run", send.call_args.args[0])
-        get = Mock(side_effect=[{"workflow_runs": [run("2026-12-12T04:14:00Z")]}, OSError()])
+        get = Mock(side_effect=[{"artifacts": []}, {"workflow_runs": [run("2026-12-12T04:14:00Z")]}, OSError()])
         send = Mock()
         with self.assertRaises(OSError):
             check(REPO, get, send, NOW)

@@ -8,8 +8,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 from zoneinfo import ZoneInfo
+
+from ops_alert_gate import github_reader, last_alert_start
 
 MAX_GAP = timedelta(hours=2)
 UK = ZoneInfo("Europe/London")
@@ -17,26 +19,16 @@ UK = ZoneInfo("Europe/London")
 
 def check(repo, get, send, now):
     actions = f"/repos/{repo}/actions"
-    runs = get(f"{actions}/workflows/ops-alert-check.yml/runs?branch=main&per_page=100")["workflow_runs"]
-    starts = [
-        (datetime.fromisoformat(run["run_started_at"]), run)
-        for run in runs
-        if run.get("run_started_at") and (
-            run["status"] == "in_progress"
-            or run["status"] == "completed"
-            and run.get("conclusion") not in (None, "cancelled", "skipped", "stale")
-        )
-    ]
+    start = last_alert_start(repo, get)
     receipt = "ops-alert-check-outage-no-run"
     message = "Ops Alert Check has no recorded run on main."
-    if starts:
-        started, run = max(starts, key=lambda item: item[0])
-        age = now - started
+    if start:
+        age = now - start.time
         if age < MAX_GAP:
             return None
         hours, minutes = divmod(int(age.total_seconds()) // 60, 60)
-        last = started.astimezone(UK).strftime("%d %b %H:%M UK")
-        receipt = f"ops-alert-check-outage-{run['id']}-{run['run_attempt']}"
+        last = start.time.astimezone(UK).strftime("%d %b %H:%M UK")
+        receipt = f"ops-alert-check-outage-{start.run_id}-{start.receipt_key}"
         message = f"Ops Alert Check has not run for {hours}h {minutes:02d}m (last run {last})."
 
     artifacts = get(f"{actions}/artifacts?{urlencode({'name': receipt})}")["artifacts"]
@@ -61,15 +53,6 @@ def main():
     if not (bot and chat):
         sys.exit("Ops Alert Check watchdog requires the existing Telegram credentials.")
 
-    def get(path):
-        request = Request("https://api.github.com" + path, headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "il-margine-ops-watchdog",
-        })
-        with urlopen(request, timeout=15) as response:
-            return json.load(response)
-
     def send(text):
         payload = urlencode({"chat_id": chat, "text": text, "disable_web_page_preview": "true"}).encode()
         try:
@@ -81,7 +64,7 @@ def main():
             sys.exit("Telegram did not acknowledge the Ops Alert Check watchdog alert.")
         return True
 
-    receipt = check(os.environ["GITHUB_REPOSITORY"], get, send, datetime.now(timezone.utc))
+    receipt = check(os.environ["GITHUB_REPOSITORY"], github_reader(token), send, datetime.now(timezone.utc))
     if receipt:
         (Path(os.environ["RUNNER_TEMP"]) / "ops-alert-watchdog-receipt.txt").write_text(receipt + "\n")
         with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
