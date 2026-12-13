@@ -40,6 +40,47 @@ class ProviderBudgetTests(unittest.TestCase):
         for _ in range(count):
             self.meter.take("moviodds", actor, actor, self.policy)
 
+
+    def test_movi_uses_live_reserve_only_inside_actual_windows(self):
+        import requests
+        from datetime import timedelta
+        def script(path, run_name, init_globals):
+            call = init_globals["moviodds_request"]
+            for minutes in (50, 10, 61, 39, 21, 0, -1, None):
+                kickoff = self.clock + timedelta(minutes=minutes) if minutes is not None else None
+                call(kickoff, requests.get, "https://moviodds.com/quotes")
+        env = {"GITHUB_STEP_SUMMARY":"","PROVIDER_ALLOWANCE_COUNTS":""}
+        with patch("provider_allowance.SnapshotStore",return_value=self.store), \
+             patch("provider_allowance.utc_now",return_value=self.clock), \
+             patch("provider_allowance.Meter",return_value=self.meter), \
+             patch("requests.sessions.Session.send",return_value=SimpleNamespace(status_code=200,history=[])), \
+             patch.dict(os.environ,env), patch("runpy.run_path",side_effect=script):
+            self.assertEqual(run(Path("moviodds_scorer_prices.py"),[]),0)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["tiers"],
+                         {"scorer":2, "research":6})
+
+
+    def test_shared_slot_claim_survives_races(self):
+        kwargs = dict(provider="moviodds", tier="scorer", actor="capture", policy=self.policy)
+        self.meter.take(**kwargs, window_claim="fixture-a-T50")
+        with self.assertRaises(Denied) as caught:
+            self.meter.take(**kwargs, window_claim="fixture-a-T50")
+        self.assertTrue(caught.exception.already_attempted)
+        self.meter.take(**kwargs, window_claim="fixture-a-T10")
+        self.assertEqual(next(iter(self.store.days.values()))["used"],2)
+
+    def test_supplement_is_private_and_never_runs_a_normal_refresh(self):
+        folder = Path(__file__).resolve().parents[2]/".github/workflows"
+        body = (folder/"moviodds-live-windows.yml").read_text()
+        self.assertIn('20,40,50 10-22 * * *',body)
+        self.assertIn('python "$PROVIDER_ALLOWANCE_RUN" scripts/moviodds_scorer_prices.py --windows-only',body)
+        self.assertIn('/data/goalscorer/confirmed-lineups.json',body)
+        self.assertIn('contents: read',body)
+        self.assertIn('il-margine-match-archive',body)
+        self.assertNotIn('pull_request:',body)
+        self.assertNotIn('golden-with-speed-insights-branch-writes',body)
+        self.assertNotIn('goalscorer-live-hosted.py',body)
+
     def test_shared_store_reserves_keeper_then_scorer_and_warns_only_once(self):
         self.take("research", 3)
         with self.assertRaisesRegex(Denied, "priority headroom"):

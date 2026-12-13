@@ -297,7 +297,7 @@ jobs:
 
       # Bet365 anytime scorer prices during the day, from MoviOdds (golden scripts/moviodds_scorer_prices.py): board
       # matches in the next 3 days, twice a day, then every 2 hours in the last 12 hours; at most 12 requests a run
-      # and 110 a day. Skipped on line-up-only slots. A newer price wins; a failure changes nothing.
+      # under the shared keeper / live window / research budget. Line-up-only slots stay separate.
       # The same reads also carry Bet365's player props (shots, shots on target, fouls, tackles, keeper saves...):
       # they are written outside the workspace, so they can never be committed to this public repo.
       - name: Refresh Bet365 scorer prices from MoviOdds

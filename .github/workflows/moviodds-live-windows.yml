@@ -1,0 +1,90 @@
+name: MoviOdds private live windows
+on:
+  workflow_dispatch:
+  schedule:
+    # The full board poll already runs at :10. Only request fixtures inside the two live windows here.
+    - cron: "20,40,50 10-22 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moviodds-private-live-windows
+  cancel-in-progress: false
+
+jobs:
+  private-windows:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /data/goalscorer/confirmed-lineups.json
+            /data/goalscorer/*-confirmed-lineups.json
+            /data/goalscorer/moviodds-scorer-state.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install HTTP client
+        run: pip install requests
+      - name: Install shared provider meter
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
+      - name: Read due live windows only
+        id: moviodds
+        env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+          MOVIODDS_PROP_SNAPSHOT_DIR: ${{ runner.temp }}/bet365-props
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q -- '--windows-only' scripts/moviodds_scorer_prices.py || { echo 'Collector update required'; exit 1; }
+          mkdir -p "$MOVIODDS_PROP_SNAPSHOT_DIR"
+          status=0
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/moviodds_scorer_prices.py --windows-only || status=$?
+          count=$(find "$MOVIODDS_PROP_SNAPSHOT_DIR" -name '*.json.gz' | wc -l)
+          echo "prop_files=$count" >> "$GITHUB_OUTPUT"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+      - name: Open the private copy for Bet365 player prop prices
+        if: steps.moviodds.outputs.prop_files != '' && steps.moviodds.outputs.prop_files != '0'
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .bet365-props-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/moviodds-bet365-props/
+      - name: Save Bet365 player prop prices privately
+        if: steps.moviodds.outputs.prop_files != '' && steps.moviodds.outputs.prop_files != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .bet365-props-archive' EXIT
+          [ -d .bet365-props-archive/.git ] || { echo "::warning::Private copy not opened; Bet365 prop prices not saved."; exit 1; }
+          mkdir -p .bet365-props-archive/prices/moviodds-bet365-props
+          cp -r "$RUNNER_TEMP/bet365-props/." .bet365-props-archive/prices/moviodds-bet365-props/
+          cd .bet365-props-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/moviodds-bet365-props
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Bet365 prop prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then echo "Saved ${{ steps.moviodds.outputs.prop_files }} Bet365 prop reads."; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not save private snapshots"
+          exit 1
+      - name: Surface any provider failure after preserving successful snapshots
+        if: steps.moviodds.outputs.status != '0'
+        run: exit 1
