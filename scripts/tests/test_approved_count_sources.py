@@ -83,3 +83,28 @@ class ApprovedCountSources(unittest.TestCase):
         self.assertNotIn("home",keepers)
         self.assertEqual(keepers["away"]["source"],"pitchapi")
         self.assertEqual(reasons["home"],"approved keeper evidence disagrees")
+
+
+class KeeperEvidenceReachesSettlement(unittest.TestCase):
+    def test_named_keeper_saves_saved_beside_counts_are_used(self):
+        import os
+        import sys
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import json
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import football_count_results as idx
+        item = dict(fixture=list(FIXTURE), kickoff=KO)
+        # The evidence capture saves each source as {counts: ..., keepers: ...}.
+        item["private-feed"] = dict(item, observed_at="2026-12-11T21:53:32Z", counts={"corners": [6, 6]},
+                                    keepers={"home": ["Maduka Okoye", 4], "away": ["Lorenzo Palmisani", 2]})
+        item["pitchapi"] = dict(item, observed_at="2026-12-11T21:58:00Z", counts={}, keepers={"home": ["Maduka Okoye", 4]})
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "approved.json"
+            path.write_text(json.dumps(dict(version=1, fixtures=[item])))
+            with patch.dict(os.environ, FOOTBALL_COUNT_SETTLEMENT_FILE=str(path)), patch.object(idx, "verified_supplement_index", return_value={}):
+                result = idx.count_result_index(Path(directory), NOW)[FIXTURE]
+        self.assertEqual(result["keepers"]["home"], {"name": "Maduka Okoye", "saves": 4, "source": "private-feed"})
+        self.assertEqual(result["keepers"]["away"]["saves"], 2)
+        self.assertEqual(result["keeper_pending"], {})
