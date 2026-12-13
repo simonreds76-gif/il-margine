@@ -382,9 +382,14 @@
     "4236093736475466532": "2026-12-12",
     "10687838232204336368": "2026-12-12"
   },
-  "updated_at": "2026-12-13T14:24:44.036086+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-13T14:54:29.056670+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "15407851810340888861",
+      "reason": "No verified penalty source for AS Roma at Lazio"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -17313,8 +17318,8 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T13:33:03.869981+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T14:54:29.056670+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17326,7 +17331,7 @@
         ]
       ],
       "reason": "No verified penalty source for AS Roma at Lazio",
-      "next_attempt": "2026-12-13T14:33:03.869981+00:00"
+      "next_attempt": "2026-12-13T15:54:29.056670+00:00"
     },
     "4642493446756917276": {
       "league": "serie-a",
@@ -17655,7 +17660,7 @@
         },
         "status": {
           "utcTime": "2026-12-13T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18583,7 +18588,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-13T11:56:39.847104+00:00",
+      "checked_at": "2026-12-13T14:54:29.056670+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -18595,7 +18600,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-13T14:24:44.036086+00:00",
+      "checked_at": "2026-12-13T14:54:29.056670+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -18624,7 +18629,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-13T14:24:44.036086+00:00",
+      "checked_at": "2026-12-13T14:54:29.056670+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
