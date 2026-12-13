@@ -1,0 +1,117 @@
+name: Matchday coach and thumbnail review
+
+on:
+  schedule:
+    - cron: '12 10 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: matchday-coach-and-thumbnail-review
+  cancel-in-progress: false
+
+jobs:
+  coaches:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Block the retired football source
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/matchday_coach_check.py
+            /src/data/matchday-manager-review.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Cross-check current appointments
+        run: python scripts/matchday_coach_check.py --output "$RUNNER_TEMP/matchday-coaches.json"
+      - name: Summarize and queue corroborated changes
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const { createHash } = require('node:crypto');
+            const path = require('node:path');
+            const report = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'matchday-coaches.json')));
+            const safe = value => String(value).replace(/[@<>`\r\n]/g, ' ').trim();
+            core.summary.addHeading('Matchday coach review');
+            core.summary.addRaw(report.verified + ' two-source checks, ' + report.rosterOnly + ' roster checks, ' +
+              report.changes.length + ' changes and ' + report.held.length + ' awaiting evidence.').addEOL();
+            if (report.held.length) {
+              core.summary.addHeading('INSUFFICIENT DATA', 3).addList(report.held.map(row =>
+                safe(row.club) + ' · ' + safe(row.reason) + (row.candidate ? ' · ' + safe(row.candidate) : '')));
+            }
+            if (report.changes.length) {
+              core.summary.addList(report.changes.map(row => safe(row.club) + ' · ' + safe(row.name) + ' · ' + row.appointedOn));
+            }
+            await core.summary.write();
+            if (context.eventName !== 'schedule' || !report.changes.length) return;
+            const since = new Date(Date.now() - 120 * 86400000).toISOString();
+            const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'all', since, per_page: 100 });
+            for (const row of report.changes) {
+              const key = createHash('sha256').update(JSON.stringify([row.id, row.name, row.appointedOn])).digest('hex').slice(0, 20);
+              const marker = '<!-- matchday-coach-review:' + key + ' -->';
+              if (issues.some(issue => !issue.pull_request && issue.body?.includes(marker))) continue;
+              await github.rest.issues.create({
+                ...context.repo,
+                title: 'Matchday coach review · ' + safe(row.club) + ' · ' + safe(row.name),
+                body: [
+                  marker, '', 'Current board coach — ' + safe(row.previous),
+                  'Reported appointment — ' + safe(row.name) + ' (' + row.appointedOn + ')',
+                  'Independent roster start — ' + row.startsOn, '',
+                  '- [Official club announcement listing](' + row.source + ')',
+                  '- [Independent current coach roster](' + row.secondarySource + ')',
+                ].join('\n'),
+              });
+            }
+
+  portraits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Block the retired football source
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package-lock.json
+            /scripts/
+            /src/data/
+            /src/lib/
+            /src/components/football-atlas/fixtures/
+            /src/components/fair-odds-lab/board-portraits.ts
+            /data/identity/map.json.gz
+            /public/manager-atlas/portraits.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Inspect the public boards using the application portrait resolver
+        env:
+          LAB_BOARD_URL: ${{ vars.FAIR_ODDS_LAB_BOARD_URL || 'https://jsuu8rjgs8aaukun.public.blob.vercel-storage.com/fair-odds-lab/daily-board.json' }}
+        run: |
+          curl --fail --silent --show-error --max-time 15 --max-filesize 5000000 "$LAB_BOARD_URL" -o "$RUNNER_TEMP/matchday-lab.json"
+          typescript_version="$(node -p "require('./package-lock.json').packages['node_modules/typescript'].version")"
+          npm install --prefix "$RUNNER_TEMP/matchday-tools" --ignore-scripts --no-package-lock --no-audit --no-fund "typescript@$typescript_version"
+          NODE_PATH="$RUNNER_TEMP/matchday-tools/node_modules" node scripts/matchday-thumbnails.cjs "$RUNNER_TEMP/matchday-lab.json" "$RUNNER_TEMP/matchday-thumbnails.json"
+      - name: Summarize and deliver missing thumbnails
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          python scripts/matchday_thumbnail_notice.py "$RUNNER_TEMP/matchday-thumbnails.json"
