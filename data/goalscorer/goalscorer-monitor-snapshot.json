@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-13T21:25:20Z",
+  "generated_at": "2026-12-13T21:56:15Z",
   "source_status": {
-    "compared_at": "2026-12-13T21:25:11Z",
-    "hot_live_updated_at": "2026-12-13T21:25:11Z",
-    "expected_refresh_updated_at": "2026-12-13T21:25:11Z",
-    "settlement_updated_at": "2026-12-13T20:55:02.516779+00:00",
-    "scheduler_heartbeat_at": "2026-12-13T21:25:11Z",
-    "snapshot_generated_at": "2026-12-13T21:25:20Z",
-    "live_status_state": "idle",
-    "live_status_message": "Goalscorer live poll finished (3 league(s) ran)."
+    "compared_at": "2026-12-13T21:55:33Z",
+    "hot_live_updated_at": "2026-12-13T21:56:07Z",
+    "expected_refresh_updated_at": "2026-12-13T21:55:33Z",
+    "settlement_updated_at": "2026-12-13T21:55:42.308618+00:00",
+    "scheduler_heartbeat_at": "2026-12-13T21:56:07Z",
+    "snapshot_generated_at": "2026-12-13T21:56:15Z",
+    "live_status_state": "skipped",
+    "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
   },
   "league_cards": [
     {
@@ -18,7 +18,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-13T21:24:49Z",
+      "updated_at": "2026-12-13T21:55:33Z",
       "live_rows": 184,
       "public_now": 0,
       "shadow_now": 28,
@@ -49,7 +49,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-13T21:25:00Z",
+      "updated_at": "2026-12-13T21:55:33Z",
       "live_rows": 79,
       "public_now": 0,
       "shadow_now": 9,
@@ -80,7 +80,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-13T21:25:11Z",
+      "updated_at": "2026-12-13T21:55:33Z",
       "live_rows": 96,
       "public_now": 0,
       "shadow_now": 10,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-13T21:24:04Z",
+      "updated_at": "2026-12-13T21:55:33Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-13T21:24:04Z",
+      "updated_at": "2026-12-13T21:55:33Z",
       "live_rows": 54,
       "public_now": 0,
       "shadow_now": 13,
@@ -4476,8 +4476,8 @@
     }
   ],
   "penalty_watchlist": {
-    "generated_at": "2026-12-13T20:55:02.516779+00:00",
-    "row_count": 17,
+    "generated_at": "2026-12-13T21:55:42.308618+00:00",
+    "row_count": 18,
     "rows": [
       {
         "row_id": "2026-12-05|serie-a|napoli|lecce|mctominay",
@@ -5150,6 +5150,48 @@
         "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
         "active_on_pitch_at_penalty": "",
         "actual_taker_on_pitch_at_penalty": "Yes - started, off 85'"
+      },
+      {
+        "row_id": "2026-12-13|ligue-1|marseille|lyon|gouiri",
+        "date": "2026-12-13",
+        "league": "ligue-1",
+        "review_source": "verified_match_report",
+        "review_priority": "low",
+        "review_type": "primary_held",
+        "match": "Lyon vs Marseille",
+        "public_team": "Marseille",
+        "hierarchy_status": "confirmed",
+        "team": "Marseille",
+        "opponent": "Lyon",
+        "actual_taker": "Amine Gouiri",
+        "actual_role_pre_match": "primary",
+        "penalties_attempted": 1,
+        "penalties_scored": 1,
+        "distinct_takers_in_match": 1,
+        "minute": "35",
+        "event_type": "Goal",
+        "event_result": "scored",
+        "primary_pre_match": "Amine Gouiri",
+        "secondary_pre_match": "Himad Abdelli",
+        "tertiary_pre_match": "Igor Paixão",
+        "primary_lineup_status": "confirmed_starter",
+        "secondary_lineup_status": "confirmed_starter",
+        "tertiary_lineup_status": "",
+        "active_taker_pre_match": "Amine Gouiri",
+        "active_slot_pre_match": "primary",
+        "team_lineup_status": "",
+        "penalty_transfer_pre_match": 0,
+        "inherited_from_pre_match": "",
+        "transfer_level_pre_match": "",
+        "editorial_note": "Amine Gouiri took 1 penalty attempt and scored for Marseille vs Lyon. Primary pre-match: Amine Gouiri (confirmed_starter). Secondary pre-match: Himad Abdelli (confirmed_starter). Pre-match active slot was primary -> Amine Gouiri. No hierarchy change implied from this event.",
+        "context_generated_at": "2026-11-29T16:34:40.749Z",
+        "context_source_path": "admin_penalty_state:editorial",
+        "actual_taker_match_status": "Yes - started",
+        "primary_on_pitch_at_penalty": "Yes - started",
+        "secondary_on_pitch_at_penalty": "Yes - started",
+        "tertiary_on_pitch_at_penalty": "Yes - started",
+        "active_on_pitch_at_penalty": "",
+        "actual_taker_on_pitch_at_penalty": "Yes - started"
       },
       {
         "row_id": "2026-12-12|ligue-1|paris saint germain|paris fc|vitinha",
@@ -8588,12 +8630,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 13/12/2026, 21:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:24:47Z\n\nHistorical Rows          33,711\nOdds Rows                210\nMatched Rows             184\nMissing Player History   29\nMissing Team Mapping     0\nFallback Rows            4\nQualified Rows           28\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   91\nLow Confidence Rows      93\nPublic High Signals      0\nPublic Caveat Signals    28\nShadow Track Rows        28\nPenalty Transfer Rows    3\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 1\nFixtures With Expected Lineups 4\nFixtures Clean           1\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    106\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        78\n\nAverage EV               -0.5288\n\n\n=== Premier League | Updated 13/12/2026, 21:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:24:59Z\n\nHistorical Rows          32,984\nOdds Rows                85\nMatched Rows             79\nMissing Player History   7\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           12\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   42\nLow Confidence Rows      37\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 1\nFixtures Clean           0\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    57\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.4813\n\n\n=== La Liga | Updated 13/12/2026, 21:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:25:09Z\n\nHistorical Rows          35,048\nOdds Rows                107\nMatched Rows             96\nMissing Player History   17\nMissing Team Mapping     0\nFallback Rows            1\nQualified Rows           10\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   40\nLow Confidence Rows      56\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        10\nPenalty Transfer Rows    4\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        2\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    48\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        48\n\nAverage EV               -0.6394\n\n\n=== Bundesliga | Updated 13/12/2026, 21:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T18:10:39Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   2\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 1\nFixtures With Expected Lineups 1\nFixtures Clean           1\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 13/12/2026, 21:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T19:27:12Z\n\nHistorical Rows          26,834\nOdds Rows                60\nMatched Rows             54\nMissing Player History   12\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           13\nRoster Resolved Rows     0\nHigh Confidence Rows     51\nMedium Confidence Rows   0\nLow Confidence Rows      3\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        13\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       51\nFixtures With Confirmed Lineups 2\nFixtures With Expected Lineups 0\nFixtures Clean           2\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   54\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.2178\n"
+    "raw_monitor_summary": "=== Serie A | Updated 13/12/2026, 21:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:24:47Z\n\nHistorical Rows          33,711\nOdds Rows                210\nMatched Rows             184\nMissing Player History   29\nMissing Team Mapping     0\nFallback Rows            4\nQualified Rows           28\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   91\nLow Confidence Rows      93\nPublic High Signals      0\nPublic Caveat Signals    28\nShadow Track Rows        28\nPenalty Transfer Rows    3\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 1\nFixtures With Expected Lineups 4\nFixtures Clean           1\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    106\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        78\n\nAverage EV               -0.5288\n\n\n=== Premier League | Updated 13/12/2026, 21:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:24:59Z\n\nHistorical Rows          32,984\nOdds Rows                85\nMatched Rows             79\nMissing Player History   7\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           12\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   42\nLow Confidence Rows      37\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 1\nFixtures Clean           0\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    57\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.4813\n\n\n=== La Liga | Updated 13/12/2026, 21:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T21:25:09Z\n\nHistorical Rows          35,048\nOdds Rows                107\nMatched Rows             96\nMissing Player History   17\nMissing Team Mapping     0\nFallback Rows            1\nQualified Rows           10\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   40\nLow Confidence Rows      56\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        10\nPenalty Transfer Rows    4\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        2\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    48\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        48\n\nAverage EV               -0.6394\n\n\n=== Bundesliga | Updated 13/12/2026, 21:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T18:10:39Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   2\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 1\nFixtures With Expected Lineups 1\nFixtures Clean           1\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 13/12/2026, 21:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T19:27:12Z\n\nHistorical Rows          26,834\nOdds Rows                60\nMatched Rows             54\nMissing Player History   12\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           13\nRoster Resolved Rows     0\nHigh Confidence Rows     51\nMedium Confidence Rows   0\nLow Confidence Rows      3\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        13\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       51\nFixtures With Confirmed Lineups 2\nFixtures With Expected Lineups 0\nFixtures Clean           2\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   54\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.2178\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-13T21:24:04Z",
+    "updated_at": "2026-12-13T21:55:33Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -8636,5 +8678,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "e73d8bdece0a1267b222b5a7cfed37e70699cb78ca60210d077d1ef8e23a9aa9"
+  "payload_hash": "a54b4c009e33133b3701aac1f803b25b7797beaa1a57df4a4dab9afdd394ca07"
 }
