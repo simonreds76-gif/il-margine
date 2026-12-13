@@ -67,6 +67,65 @@ class Base(unittest.TestCase):
         return json.loads((self.root / M.BOARD_QUOTES).read_text())["quotes"]
 
 
+
+class LiveWindowTests(Base):
+    def test_live_uses_shared_reserve_after_110_and_overrides_cooldown(self):
+        now = M.instant(KICKOFF) - timedelta(minutes=50)
+        match = M.board_matches(self.root,now)[0][2]
+        state = {"day":{"date":now.date().isoformat(),"requests":110},
+                 "matches":{match:{"id":"204738380","last_request":M.stamp(now-timedelta(minutes=20))}}}
+        (self.root / M.STATE_FILE).write_text(json.dumps(state))
+        calls = []
+        def shared(when, fetch, *args):
+            calls.append(when)
+            return fetch(*args)
+        fake = Fake()
+        for offset in (50,47,10,8):
+            receipt=M.collect(self.root,M.instant(KICKOFF)-timedelta(minutes=offset),fetch=fake,
+                              key_present=True, shared=shared, windows_only=True)
+        self.assertEqual(calls,[M.instant(KICKOFF)]*2)
+        self.assertEqual([x[0] for x in fake.calls],["/quotes","/quotes"])
+
+    def test_windows_only_never_takes_an_early_listing(self):
+        fake=Fake()
+        receipt=M.collect(self.root,NOW,fetch=fake,key_present=True,
+                          shared=lambda when,fn,*args:fn(*args),windows_only=True)
+        self.assertEqual(receipt["requests"],0)
+        self.assertFalse(fake.calls)
+
+    def test_shared_denial_does_not_spend_or_mark_capture(self):
+        class Deferred(Exception):
+            deferred_by_budget=True
+        def hold(*args):
+            raise Deferred()
+        receipt=M.collect(self.root,M.instant(KICKOFF)-timedelta(minutes=49),fetch=Fake(),
+                          key_present=True,shared=hold,windows_only=True)
+        self.assertEqual(receipt["requests"],0)
+        self.assertEqual(receipt["status"],"DEFERRED")
+        self.assertIsNone(M.warning_for(receipt))
+
+
+    def test_shared_skip_keeps_next_window_available(self):
+        class Already(Exception):
+            already_attempted=True
+            deferred_by_budget=True
+        fake=Fake()
+        def shared(when,fetch,path,params):
+            if path=="/quotes":
+                raise Already()
+            return fetch(path,params)
+        receipt=M.collect(self.root,M.instant(KICKOFF)-timedelta(minutes=50),fetch=fake,
+                          key_present=True,shared=shared,windows_only=True)
+        self.assertEqual(receipt["requests"],1)
+        self.assertEqual(receipt["left_out"]["already_attempted"],1)
+        self.assertEqual(receipt["status"],"OK")
+
+    def test_window_boundaries(self):
+        k=M.instant(KICKOFF)
+        self.assertEqual([M.window(k,k-timedelta(minutes=n)) for n in [61,60,40,39,21,20,1,0]],
+                         [None,"T-50","T-50",None,None,"T-10","T-10",None])
+
+
 class ParseTests(Base):
     def test_only_live_anytime_prices_with_the_market_poll_time(self):
         rows = M.anytime_rows(response(), dict(home="Hamburg", away="Schalke", kickoff=KICKOFF), self.fixture, NOW)

@@ -14,7 +14,7 @@ from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -107,6 +107,8 @@ def github_workflow_state(filename: str) -> str:
             data = json.load(response)
         if data.get("path") == ".github/workflows/" + filename:
             return str(data.get("state") or "unverified")
+    except HTTPError as exc:
+        return "not_found" if exc.code == 404 else "unverified"
     except (URLError, TimeoutError, ValueError, OSError):
         pass
     return "unverified"
@@ -118,7 +120,15 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
     registered_files = {str(row["file"]): row for row in config["github_workflows"]}
     actual_scheduled: dict[str, list[str]] = {}
     disabled = []
-    for path in sorted([*workflows_dir.glob("*.yml"), *workflows_dir.glob("*.yaml")]):
+    paths = sorted([*workflows_dir.glob("*.yml"), *workflows_dir.glob("*.yaml")])
+    present_files = {path.name for path in paths}
+    pending = sorted(
+        name for name, row in registered_files.items()
+        if row.get("pending_activation") is True and name not in present_files and state_for(name) == "not_found"
+    )
+    for name in pending:
+        del registered_files[name]
+    for path in paths:
         crons = workflow_crons(path)
         if crons:
             if path.name in config.get("expected_disabled_workflows", []):
@@ -136,7 +146,9 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
     if stale_registration:
         errors.append("budget registry entries without an active schedule: " + ", ".join(stale_registration))
 
-    provider_slots: dict[str, dict[tuple[int, int, int], int]] = defaultdict(lambda: defaultdict(int))
+    shared_caps = {name: limits["shared_daily_cap"] for name, limits in config["provider_limits"].items()
+                   if "shared_daily_cap" in limits}
+    provider_slots: dict[tuple[str, bool], dict[tuple[int, int, int], int]] = defaultdict(lambda: defaultdict(int))
     workflow_rows: list[dict[str, Any]] = []
     db_reads_week = 0
     db_writes_week = 0
@@ -167,8 +179,9 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
             for provider, cap in (schedule.get("request_caps") or {}).items():
                 cap_value = int(cap)
                 provider_week[provider] += cap_value * len(slots)
+                shared = file_name in shared_caps.get(provider, {}).get("workflows", ())
                 for slot in slots:
-                    provider_slots[provider][slot] += cap_value
+                    provider_slots[provider, shared][slot] += cap_value
         db_reads_week += reads
         if variable_reads:
             variable_read_workflows.append(file_name)
@@ -188,12 +201,22 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
 
     provider_summary: dict[str, Any] = {}
     for provider, limits in config["provider_limits"].items():
-        slots = provider_slots.get(provider, {})
         hourly: dict[tuple[int, int], int] = defaultdict(int)
         daily: dict[int, int] = defaultdict(int)
-        for (day, hour, _minute), calls in slots.items():
+        for (day, hour, _minute), calls in provider_slots.get((provider, False), {}).items():
             hourly[(day, hour)] += calls
             daily[day] += calls
+        if provider in shared_caps:
+            cap = shared_caps[provider]["requests_per_day"]
+            shared_hourly: dict[tuple[int, int], int] = defaultdict(int)
+            shared_daily: dict[int, int] = defaultdict(int)
+            for (day, hour, _minute), calls in provider_slots.get((provider, True), {}).items():
+                shared_hourly[day, hour] += calls
+                shared_daily[day] += calls
+            for slot, calls in shared_hourly.items():
+                hourly[slot] += min(calls, cap)
+            for day, calls in shared_daily.items():
+                daily[day] += min(calls, cap)
         max_hour = max(hourly.values(), default=0)
         max_day = max(daily.values(), default=0)
         status = "PASS"
@@ -207,7 +230,7 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
             **limits,
             "max_requests_in_one_hour": max_hour,
             "max_requests_in_one_day": max_day,
-            "max_requests_per_week": sum(slots.values()),
+            "max_requests_per_week": sum(daily.values()),
             "status": status,
         }
 
@@ -228,6 +251,7 @@ def build_report(config: dict[str, Any], workflows_dir: Path = WORKFLOWS, *, sta
         "warnings": warnings,
         "providers": provider_summary,
         "github_workflows": workflow_rows,
+        "pending_workflows": pending,
         "confirmed_disabled_workflows": disabled,
         "database": {
             "registered_reads_per_week_max": None if variable_read_workflows else db_reads_week,
@@ -260,6 +284,10 @@ def render_markdown(report: dict[str, Any]) -> str:
             f"{row['max_requests_in_one_day']} | {row.get('requests_per_day', '-')} | "
             f"{row['max_requests_per_week']} | {row['status']} |"
         )
+    if any("shared_daily_cap" in row for row in report["providers"].values()):
+        lines.extend(["", "Provider totals apply the shared daily caps enforced by the runtime meter. Workflow rows show each workflow's own request ceiling."])
+    if report.get("pending_workflows"):
+        lines.extend(["", "Registered workflows awaiting their first activation " + ", ".join(report["pending_workflows"]) + "."])
     lines.extend(
         [
             "",

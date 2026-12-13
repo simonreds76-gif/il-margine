@@ -47,7 +47,11 @@
       "label": "MoviOdds free plan (Bet365)",
       "requests_per_day": 165,
       "source": "https://moviodds.com/ free plan: 5,000 requests a month, 30 a minute; 165 a day is the even monthly share",
-      "note": "Hosted envelope covers the Bet365 scorer collector only; keeper saves, shots, corners and tennis read MoviOdds from the PC (about 16 a day on 9 Dec)."
+      "shared_daily_cap": {
+        "requests_per_day": 160,
+        "workflows": ["goalscorer-hot-live.yml", "moviodds-live-windows.yml"]
+      },
+      "note": "The two hosted schedules share the existing 160-request meter. It preserves the keeper and live-window reservations. The provider totals here cover scheduled GitHub jobs."
     }
   },
   "expected_disabled_workflows": ["johnny-cards.yml"],
@@ -114,6 +118,18 @@
       "db_writes_max_per_run": 2,
       "schedules": [
         {"cron": "45 6 * * *", "request_caps": {"odds_api_io": 15}}
+      ]
+    },
+    {
+      "file": "moviodds-live-windows.yml",
+      "models": ["goalscorer_v2", "fair_odds_lab"],
+      "pending_activation": true,
+      "season_gate": "only when a saved fixture is due for a T-50 or T-10 read",
+      "database_mode": "shared provider allowance ledger; price snapshots go to the private archive",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": 96,
+      "schedules": [
+        {"cron": "20,40,50 10-22 * * *", "request_caps": {"moviodds": 12}}
       ]
     },
     {
