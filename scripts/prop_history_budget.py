@@ -1,8 +1,8 @@
-"""UTC budget for the historical downloader only. No network or live-job changes."""
-from collections import Counter
-from datetime import datetime, timezone
+"""Prop-history policy and one-time carry-in for the shared provider ledger."""
 import json
 import os
+from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 DAILY_LIMIT = 500
@@ -47,10 +47,6 @@ def scheduled(now, hour):
                if job != "tennis_props" or now >= TENNIS_RESUMES)
 
 
-def scheduled_through(now):
-    return sum(scheduled(now, h) for h in range(now.hour + 1))
-
-
 def moment(value):
     try:
         dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
@@ -70,6 +66,65 @@ def balance(headers):
     reset = moment(fields.get("x-ratelimit-reset"))
     return {"hourly_limit": number("limit"), "allowance_left": number("remaining"),
             "reset_at": reset.strftime("%Y-%m-%dT%H:%M:%SZ") if reset else None}
+
+
+def reserve_for(now, configured):
+    return max(hour_floor(now), configured, scheduled(now, now.hour))
+
+
+def crosscheck_starts(now):
+    path = os.environ.get("HISTORY_RESERVATIONS")
+    if now.date().isoformat() == CROSSCHECK_DAY and path:
+        return json.loads(Path(path).read_text(encoding="utf-8"))["earlier"]
+    return []
+
+
+def legacy_usage(out, now):
+    """Read the retired archive ledger for this UTC day without updating it."""
+    path = out / "_usage.json"
+    if not path.exists():
+        return None
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    day = now.date().isoformat()
+    used = ledger["days"].get(day, 0)
+    if not used:
+        return None
+    hours, recent, latest, rate_limited = Counter(), [], None, False
+    for run in ledger["runs"]:
+        at = moment(run.get("at"))
+        if not at or at.date() != now.date():
+            continue
+        count = run["requests"]
+        hours[at.strftime("%H")] += count
+        recent.extend([[int(at.timestamp()), "research"]] * count)
+        fields = {key: run.get(key) for key in balance({})}
+        latest = {"at": at.isoformat(), **fields}
+        rate_limited |= run.get("stopped") == "refused (HTTP 429)"
+    return dict(used=used, hours=dict(hours), recent=recent, balance=latest, rate_limited=rate_limited)
+
+
+def history_stop(now, snapshot, daily_budget, reserve, previous_day=None):
+    """Apply history pacing and provider headroom to the shared UTC ledger."""
+    history = snapshot.get("history", {})
+    if history.get("used", 0) >= min(history_limit(now), daily_budget):
+        return "prop history daily budget"
+    if snapshot.get("used", 0) >= DAILY_STOP:
+        return "prop history daily cutoff"
+    if history.get("rate_limited"):
+        return "prop history refused earlier today"
+    last = history.get("balance") or (previous_day or {}).get("balance") or {}
+    at = moment(last.get("at"))
+    until = moment(last.get("reset_at"))
+    applies = until > now if until else at and at.strftime("%Y-%m-%dT%H") == now.strftime("%Y-%m-%dT%H")
+    left = last.get("allowance_left")
+    if applies and (left is None or left <= reserve_for(now, reserve)):
+        return "prop history allowance"
+    if history.get("hours", {}).get(now.strftime("%H"), 0) >= hour_share(now, now.hour):
+        return "prop history hourly pacing"
+    return None
+
+def scheduled_through(now):
+    return sum(scheduled(now, hour) for hour in range(now.hour + 1))
 
 
 def apply_crosscheck_reservations(budget, starts):
@@ -92,15 +147,13 @@ class Budget:
         self.day = self.now.date().isoformat()
         self.hour = self.now.hour
         self.cap = min(history_limit(self.now), daily_budget)
-        self.reserve = max(hour_floor(self.now), reserve, scheduled(self.now, self.hour))
+        self.reserve = reserve_for(self.now, reserve)
         self.spent = int(ledger["days"].get(self.day, 0))
         self.own = Counter()
         self.observed = Counter()
         self.crosscheck = 0
         self.hold = None
-        if self.day == CROSSCHECK_DAY and os.environ.get("HISTORY_RESERVATIONS"):
-            data = json.loads(Path(os.environ["HISTORY_RESERVATIONS"]).read_text(encoding="utf-8"))
-            apply_crosscheck_reservations(self, data["earlier"])
+        apply_crosscheck_reservations(self, crosscheck_starts(self.now))
         self.last = balance({})
         for run in ledger["runs"]:
             at = moment(run["at"])

@@ -37,12 +37,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --quiet requests
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Read what the key returns for past matches
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
           ODDS_API_IO_KEY: ${{ secrets.ODDS_API_IO_KEY }}
           BOOKS: ${{ inputs.books }}
           RESELECT: ${{ inputs.reselect }}
           MODE: ${{ inputs.mode }}
           DATES: ${{ inputs.dates }}
-        run: python scripts/odds_api_io_history_probe.py
+        run: python "$PROVIDER_ALLOWANCE_RUN" scripts/odds_api_io_history_probe.py

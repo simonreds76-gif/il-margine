@@ -21,6 +21,9 @@ class CapturePairedMarketsTest(unittest.TestCase):
         capture = dedent(step.split("        run: |\n", 1)[1])
         stub = """
 python() {
+  if [[ "$1" == "$PROVIDER_ALLOWANCE_RUN" ]]; then
+    shift
+  fi
   printf 'ran %s\\n' "$*"
   case "$1" in
     scripts/team-shots-scrape-odds.py)
@@ -44,6 +47,7 @@ python() {
                 **os.environ,
                 "DAILY": str(daily).lower(),
                 "ODDS_API_KEY": "test-key",
+                "PROVIDER_ALLOWANCE_RUN": "meter.py",
                 "TEAM_ERROR": team_error,
                 "KEEPER_ERROR": keeper_error,
             },

@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
-from prop_history_budget import Budget, DAILY_STOP, balance, hour_share, reservations
+from prop_history_budget import DAILY_STOP, balance, history_limit, hour_share, reservations, reserve_for
 
 BASE = "https://api.odds-api.io/v3"
 LEAGUES = {"epl": ["england-premier-league"], "serie-a": ["italy-serie-a"],
@@ -68,42 +68,43 @@ def write(path, value):
 
 
 def download(get, out, leagues, books, start, now, max_requests=6, reserve=45, daily_budget=135):
-    """Share one persistent UTC allowance between automatic and manual history reads."""
+    """Write historical prices; the live HTTP runner meters requests centrally."""
     now = now.astimezone(timezone.utc)
     # Leave room for the provider's pacing delay before the UTC hour changes.
     deadline = time.monotonic() + 3600 - now.minute * 60 - now.second - now.microsecond / 1e6 - 2
     wanted = [name.strip() for name in books.split(",") if name.strip()]
     report = {"requests": 0, "matches_saved": 0, "matches_unavailable": 0, "matches_listed": 0, "listings_missing": 0, "stopped": "finished", "allowance_left": None}
     stamp = lambda moment: moment.strftime("%Y-%m-%dT%H:%M:%SZ")
-    ledger_path = out / "_usage.json"
-    ledger = json.loads(ledger_path.read_text()) if ledger_path.exists() else {"days": {}, "runs": []}
-    budget = Budget(now, ledger, daily_budget, reserve)
-    day = budget.day
-    report.update(reserved=reservations(now), history_cap=budget.cap, crosscheck_reserved=budget.crosscheck,
-                  hourly_share=hour_share(now, now.hour),
-                  hourly_reserve=budget.reserve, shared_cutoff=DAILY_STOP)
+    day = now.date().isoformat()
+    hourly_reserve = reserve_for(now, reserve)
+    report.update(reserved=reservations(now), history_cap=min(history_limit(now), daily_budget),
+                  hourly_share=hour_share(now, now.hour), hourly_reserve=hourly_reserve, shared_cutoff=DAILY_STOP)
 
     def ask(path, missing_ok=False, **params):
         if time.monotonic() >= deadline:
             raise Stop("hour changed")
-        reason = budget.stop()
-        if reason:
-            raise Stop(reason)
         if report["requests"] >= max_requests:
             raise Stop("cap")
-        report["requests"] += 1
         try:
             status, body, headers = get(path, **params)
         except requests.RequestException:
-            budget.record(balance({}))
+            report["requests"] += 1
             raise Stop("transport error") from None
-        budget.record(balance(headers))
+        except Exception as exc:
+            if getattr(exc, "deferred_by_budget", False):
+                raise Stop(str(exc)) from None
+            raise
+        report["requests"] += 1
+        fields = balance(headers)
+        report.update(fields)
+        left = fields["allowance_left"]
+        low = left is None or left <= hourly_reserve
         if status == 404 and missing_ok:
-            # The provider has nothing filed for this one match or league name; it must never block the rest.
-            return None, budget.low()
+            # A missing event or league alias must not block the rest of the archive.
+            return None, low
         if status != 200:
             raise Stop(f"refused (HTTP {status})")
-        return body, budget.low()
+        return body, low
 
     try:
         for league in leagues:
@@ -173,16 +174,6 @@ def download(get, out, leagues, books, start, now, max_requests=6, reserve=45, d
                         write(path, saved)
     except Stop as reason:
         report["stopped"] = str(reason)
-    finally:
-        report.update(budget.last, spent_today=budget.spent, shared_used_estimate=budget.estimated(),
-                      observed_other=budget.observed[now.hour])
-        if report["requests"]:
-            ledger["days"][day] = budget.spent
-            ledger["runs"] = (ledger["runs"] + [{"at": stamp(now), "requests": report["requests"], **budget.last,
-                                                 "observed_other": report["observed_other"],
-                                                 "stopped": report["stopped"]}])[-400:]
-            out.mkdir(parents=True, exist_ok=True)
-            ledger_path.write_text(json.dumps(ledger, sort_keys=True, indent=1) + "\n")
     return report
 
 
@@ -204,7 +195,7 @@ def warning_for(report):
     return f"::warning::Prop price history stopped: {stopped}. Saved matches are safe." if stopped.startswith("refused") else None
 
 
-def main():
+def main(configure=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--books", required=True)
@@ -217,6 +208,9 @@ def main():
     key = (os.environ.get("ODDS_API_KEY") or os.environ.get("ODDS_API_IO_KEY") or "").strip()
     if not key:
         sys.exit("No Odds-API.io key in the environment")
+    if configure is None:
+        sys.exit("Run prop_price_history.py through the shared provider allowance runner.")
+    crosscheck_reserved = configure(args.out, args.daily_budget, args.reserve)
     try:
         report = download(provider(key), args.out, args.league, args.books, args.start, datetime.now(timezone.utc),
                           args.max_requests, args.reserve, args.daily_budget)
@@ -224,10 +218,13 @@ def main():
         sys.exit(f"The download failed: {type(problem).__name__}")
     held = sum(len(read(path)["events"]) for path in args.out.glob("*/*.json.gz"))
     priced = sum(1 for path in args.out.glob("*/*.json.gz") for event in read(path)["events"].values() if event["books"])
-    print(json.dumps({**report, "matches_held": held, "matches_with_prices": priced}))
+    print(json.dumps({**report, "crosscheck_reserved": crosscheck_reserved,
+                      "matches_held": held, "matches_with_prices": priced}))
     if warning_for(report):
         print(warning_for(report))
+    if report["stopped"] == "transport error":
+        sys.exit("Odds-API.io transport error")
 
 
 if __name__ == "__main__":
-    main()
+    main(globals().get("configure_provider_history"))

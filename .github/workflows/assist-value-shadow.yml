@@ -3,7 +3,7 @@ name: Assist Value Shadow
 on:
   # Three weekend snapshots improve price and near-close coverage across the
   # registered 90-calendar-day span. Every run stays capped at ten Odds-API.io
-  # calls and does not touch Supabase.
+  # calls. Only shared provider budget metadata goes to Supabase.
   schedule:
     - cron: "10 7 * * 0,5,6" # Friday-Sunday 07:10 UTC.
   workflow_dispatch:
@@ -64,8 +64,13 @@ jobs:
             echo "ODDS_API_IO_KEY=${{ secrets.ODDS_API_KEY }}" >> .env.local
           fi
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Run assist value shadow lane
         if: steps.season.outputs.active == 'true'
+        env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           REFRESH_FLAGS=""
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.refresh_role_sources }}" = "true" ]; then
@@ -74,7 +79,7 @@ jobs:
           if [ "${{ github.event.schedule }}" = "10 7 * * 0,5,6" ]; then
             REFRESH_FLAGS="--refresh-role-sources"
           fi
-          python scripts/run-assist-value-shadow.py ${REFRESH_FLAGS} \
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/run-assist-value-shadow.py ${REFRESH_FLAGS} \
             --allow-odds-failure \
             --days-ahead 3 \
             --max-events-per-league 10 \

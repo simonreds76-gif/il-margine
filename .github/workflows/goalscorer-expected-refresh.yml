@@ -217,8 +217,12 @@ jobs:
             echo "Goalscorer current-season player logs fresh; skipping Understat scrape."
           fi
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Refresh expected lineups + public/shadow board
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
@@ -228,7 +232,7 @@ jobs:
         run: |
           for league in serie-a epl la-liga bundesliga ligue-1; do
             echo "Running goalscorer expected refresh for ${league}"
-            python scripts/run-goalscorer-pipeline.py \
+            python "$PROVIDER_ALLOWANCE_RUN" scripts/run-goalscorer-pipeline.py \
               --league "${league}" \
               --live-only \
               --bookmaker Bet365 \

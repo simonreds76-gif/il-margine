@@ -34,13 +34,17 @@ jobs:
       - name: Evaluate saved agreement evidence
         run: python scripts/fouls-definition-agreement.py --allow-empty
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Probe configured Bet365 foul-market feed
         if: github.event_name == 'workflow_dispatch'
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           if [ -n "${ODDS_API_KEY:-}" ]; then
-            python scripts/probe-odds-api-football-foul-markets.py --bookmaker Bet365 --max-events 10
+            python "$PROVIDER_ALLOWANCE_RUN" scripts/probe-odds-api-football-foul-markets.py --bookmaker Bet365 --max-events 10
           else
             echo "::warning::ODDS_API_KEY missing; foul-market probe skipped."
           fi

@@ -45,12 +45,16 @@ jobs:
       - name: Install capture dependency
         run: pip install requests
 
+      - name: Install provider allowance runner
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
       - name: Capture one-off snapshot
         env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           test -n "${ODDS_API_KEY:-}" || { echo "::error::ODDS_API_KEY is missing"; exit 1; }
-          python scripts/bookmaker-margin-index.py \
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/bookmaker-margin-index.py \
             --sports '${{ inputs.sports }}' \
             --days-ahead '${{ inputs.days_ahead }}' \
             --max-events '${{ inputs.max_events }}' \

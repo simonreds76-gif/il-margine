@@ -1,0 +1,222 @@
+import io
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / ".github/actions/provider-allowance"))
+from provider_allowance import Budget, Denied, Meter, SnapshotStore, StoreFailure, policy_for, provider_for, run
+
+
+class InMemory:
+    def __init__(self, collide=False):
+        self.days = {}
+        self.collide = collide
+
+    def read(self, key):
+        return self.days.get(key)
+
+    def write(self, key, old, new):
+        if self.collide:
+            self.collide = False
+            return False
+        self.days[key] = new
+        return True
+
+
+class ProviderBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.store = InMemory(collide=True)
+        self.warnings = []
+        self.clock = datetime(2026, 12, 12, 18, 28, tzinfo=timezone.utc)
+        self.meter = Meter(self.store, clock=lambda: self.clock, warn=self.warnings.append)
+        self.policy = Budget(daily=10, gk=4, scorer=3, burst=10, interval=60, gk_burst=0)
+
+    def take(self, actor, count):
+        for _ in range(count):
+            self.meter.take("moviodds", actor, actor, self.policy)
+
+    def test_shared_store_reserves_keeper_then_scorer_and_warns_only_once(self):
+        self.take("research", 3)
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            self.take("research", 1)
+        self.take("scorer", 3)
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            self.take("scorer", 1)
+        self.take("gk", 4)
+        self.take("gk", 1)
+        with self.assertRaisesRegex(Denied, "daily cap"):
+            self.take("research", 1)
+        self.assertEqual(len(self.warnings), 1)
+        self.assertIn("8/10", self.warnings[0])
+        for count in ("research=3", "scorer=3", "gk=2"):
+            self.assertIn(count, self.warnings[0])
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["used"], 11)
+
+    def test_burst_headroom_and_utc_day_reset(self):
+        burst = Budget(daily=20, gk=0, scorer=0, burst=4, interval=3600, gk_burst=1)
+        for _ in range(3):
+            self.meter.take("odds-api-io", "research", "prop-history", burst)
+        with self.assertRaisesRegex(Denied, "rate headroom"):
+            self.meter.take("odds-api-io", "research", "prop-history", burst)
+        self.meter.take("odds-api-io", "gk", "keepers", burst)
+        self.clock = datetime(2026, 12, 13, 0, 0, tzinfo=timezone.utc)
+        self.meter.take("odds-api-io", "research", "prop-history", burst)
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2026-12-13")["used"], 1)
+
+    def test_scope_and_policy_do_not_mix_other_odds_providers(self):
+        self.assertEqual(provider_for("https://moviodds.com/quotes"), "moviodds")
+        self.assertEqual(provider_for("https://api.odds-api.io/v3/odds"), "odds-api-io")
+        self.assertIsNone(provider_for("https://api.the-odds-api.com/v4/sports"))
+        self.assertIsNone(provider_for("https://api.odds-api.io.example.com/v3/odds"))
+        self.assertLessEqual(policy_for("moviodds").daily * 31, 5000)
+
+    def test_midnight_crosscheck_uses_history_share_and_leaves_morning_keeper_headroom(self):
+        from prop_history_budget import CROSSCHECK_CAP, history_limit
+
+        self.clock = datetime(2026, 12, 13, 0, 8, tzinfo=timezone.utc)
+        dispatches = ["2026-12-13T00:01:00Z"]
+        self.meter.import_crosschecks(dispatches, self.clock)
+        self.meter.import_crosschecks(dispatches, self.clock)
+        key = "provider-budget-odds-api-io-2026-12-13"
+        record = self.store.read(key)
+        self.assertEqual(record["used"], CROSSCHECK_CAP)
+        self.assertEqual(record["users"]["History cross-check (reserved)"], CROSSCHECK_CAP)
+        self.assertEqual(record["history"]["used"], CROSSCHECK_CAP)
+        with self.assertRaisesRegex(Denied, "history hourly pacing"):
+            self.meter.take("odds-api-io", "research", "Prop history", history_options=(135, 45))
+
+        self.clock = datetime(2026, 12, 13, 8, 15, tzinfo=timezone.utc)
+        self.assertEqual(history_limit(self.clock) - CROSSCHECK_CAP, 130)
+        for _ in range(95):
+            self.meter.take("odds-api-io", "scorer", "Hot poll")
+        with self.assertRaisesRegex(Denied, "rate headroom"):
+            self.meter.take("odds-api-io", "scorer", "Hot poll")
+        for _ in range(5):
+            self.meter.take("odds-api-io", "gk", "GK Saves v1")
+        self.assertEqual(self.store.read(key)["users"]["GK Saves v1"], 5)
+
+    def test_hot_poll_reports_captured_child_attempts_and_zero_for_unused_provider(self):
+        import subprocess
+        from provider_allowance import report_run
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            counts = root / "attempts.jsonl"
+            child = root / "goalkeeper-saves-capture.py"
+            child.write_text(
+                "import requests\n"
+                "def send(self, request, **kwargs):\n"
+                "    return requests.Response()\n"
+                "requests.adapters.HTTPAdapter.send = send\n"
+                "requests.get('https://api.odds-api.io/v3/events', stream=True)\n",
+                encoding="utf-8",
+            )
+
+            def launches_child(_path, run_name):
+                result = subprocess.run([sys.executable, str(child)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+            env = {"PROVIDER_ALLOWANCE_COUNTS": str(counts), "PROVIDER_ALLOWANCE_URL": "",
+                   "PROVIDER_ALLOWANCE_KEY": "", "NEXT_PUBLIC_SUPABASE_URL": "",
+                   "SUPABASE_SERVICE_ROLE_KEY": "", "GITHUB_STEP_SUMMARY": ""}
+            with patch.dict(os.environ, env), patch("runpy.run_path", side_effect=launches_child):
+                self.assertEqual(run(root / "goalscorer-live-hosted.py", []), 0)
+            with patch.dict(os.environ, env), patch("sys.stdout", new_callable=io.StringIO) as output:
+                report_run(counts)
+            self.assertIn("odds-api-io=1", output.getvalue())
+            self.assertIn("moviodds=0", output.getvalue())
+
+
+    def test_store_revision_guard_and_counter_update(self):
+        import io
+        import json
+        from urllib.parse import parse_qs, urlsplit
+
+        requests = []
+        def wire(request, timeout):
+            requests.append(request)
+            return io.BytesIO(b'[{"payload": {"revision": 1, "used": 1}}]')
+
+        store = SnapshotStore("https://test.invalid", "test-only-secret", wire)
+        key = "provider-budget-moviodds-2026-12-12"
+        self.assertEqual(store.read(key)["used"], 1)
+        self.assertTrue(store.write(key, {"revision": 1}, {"revision": 2, "used": 2}))
+        update = requests[-1]
+        self.assertEqual(update.get_method(), "PATCH")
+        self.assertEqual(parse_qs(urlsplit(update.full_url).query)["payload->>revision"], ["eq.1"])
+        self.assertEqual(json.loads(update.data)["payload"]["used"], 2)
+        self.assertNotIn("test-only-secret", update.full_url)
+
+    def test_successful_script_that_caught_429_still_fails_at_runner(self):
+        import requests
+
+        def provider(_path, run_name):
+            reply = requests.get("https://api.odds-api.io/v3/events?apiKey=test-only-secret")
+            self.assertEqual(reply.status_code, 429)
+            print("https://api.odds-api.io/v3/events?apiKey=test-only-secret")
+
+        with patch("provider_allowance.SnapshotStore", return_value=self.store), \
+                patch("runpy.run_path", side_effect=provider), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=429)), \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            result = run(Path("history_timing.py"), [])
+        self.assertEqual(result, 1)
+        self.assertIn("odds-api-io HTTP 429", output.getvalue())
+        self.assertNotIn("test-only-secret", output.getvalue())
+
+    def test_keeper_capture_reaches_provider_when_budget_gate_fails(self):
+        import requests
+
+        def capture(_path, run_name):
+            for _ in range(2):
+                self.assertEqual(requests.get("https://moviodds.com/quotes").status_code, 200)
+
+        problems = (StoreFailure("unreadable"), TimeoutError(), ValueError("invalid balance"),
+                    Denied("moviodds", "daily cap", hard=True))
+        for error in problems:
+            with self.subTest(error=type(error).__name__), \
+                    patch("provider_allowance.SnapshotStore", return_value=self.store), \
+                    patch.object(Meter, "take", side_effect=error) as allowance, \
+                    patch("runpy.run_path", side_effect=capture), \
+                    patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=200)) as send, \
+                    patch("sys.stdout", new_callable=io.StringIO) as output:
+                self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 0)
+                self.assertEqual(allowance.call_count, 1)
+                self.assertEqual(send.call_count, 2)
+                self.assertEqual(output.getvalue().count("::warning::"), 1)
+                self.assertIn("continuing capture", output.getvalue())
+
+        with patch("provider_allowance.SnapshotStore", side_effect=StoreFailure("unconfigured")), \
+                patch("runpy.run_path", side_effect=capture), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=200)) as send, \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 0)
+            self.assertEqual(send.call_count, 2)
+            self.assertIn("continuing capture", output.getvalue())
+
+    def test_odds_api_uses_published_daily_budget_and_warns_at_400(self):
+        self.assertEqual(policy_for("odds-api-io").daily, 500)
+        key = "provider-budget-odds-api-io-2026-12-12"
+        self.store.days[key] = {"revision": 1, "used": 399}
+        self.meter.take("odds-api-io", "gk", "keeper")
+        self.assertIn("400/500", self.warnings[0])
+
+    def test_keeper_budget_outage_does_not_hide_real_provider_refusal(self):
+        import requests
+
+        def capture(_path, run_name):
+            self.assertEqual(requests.get("https://moviodds.com/quotes").status_code, 429)
+
+        with patch("provider_allowance.SnapshotStore", side_effect=StoreFailure("unconfigured")), \
+                patch("runpy.run_path", side_effect=capture), \
+                patch.object(requests.sessions.Session, "send", return_value=SimpleNamespace(status_code=429)) as send, \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertEqual(run(Path("goalkeeper-saves-capture.py"), []), 1)
+        self.assertEqual(send.call_count, 1)
+        self.assertIn("continuing capture", output.getvalue())
+        self.assertIn("::error::moviodds HTTP 429", output.getvalue())

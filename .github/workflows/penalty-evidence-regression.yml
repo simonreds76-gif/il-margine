@@ -21,6 +21,15 @@ on:
       - 'scripts/tests/test_hosted_match_collection.py'
       - 'scripts/tests/test_penalty_*.py'
       - '.github/workflows/**'
+      - '.github/actions/provider-allowance/**'
+      - 'scripts/history_crosscheck.py'
+      - 'scripts/history_reservations.py'
+      - 'scripts/history_timing.py'
+      - 'scripts/prop_history_budget.py'
+      - 'scripts/prop_price_history.py'
+      - 'scripts/tests/test_history*.py'
+      - 'scripts/tests/test_prop*history*.py'
+      - 'scripts/tests/test_provider*.py'
       - 'scripts/tests/test_retired_football_source.py'
       - 'scripts/export_aerial_calendar.py'
       - 'scripts/tests/test_cached_aerial_calendar.py'
@@ -40,6 +49,17 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /.github/workflows/
+            /.github/actions/provider-allowance/
+            scripts/history_crosscheck.py
+            scripts/history_reservations.py
+            scripts/history_timing.py
+            scripts/oddspapi_probe.py
+            scripts/ops_run_alerts.py
+            scripts/prop_history_budget.py
+            scripts/prop_price_history.py
+            scripts/tests/test_history*.py
+            scripts/tests/test_prop*history*.py
+            scripts/tests/test_provider*.py
             scripts/tests/test_retired_football_source.py
             scripts/tests/test_cached_aerial_calendar.py
             scripts/export_aerial_calendar.py
@@ -85,6 +105,13 @@ jobs:
         run: python3 -B -m unittest discover -s scripts/tests -p test_retired_football_source.py
       - name: Verify football counts continues after provider errors
         run: python3 -B -m unittest discover -s scripts/tests -p test_counts_capture_workflow.py
+      - name: Verify provider totals, cross-check reservations and keeper headroom
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python3 -B -m unittest discover -s scripts/tests -p 'test_provider*.py'
+          python3 -B -m unittest discover -s scripts/tests -p 'test_prop*history*.py'
+          python3 -B -m unittest discover -s scripts/tests -p 'test_history*.py'
       - name: Verify the runner cannot resolve the retired service externally
         run: |
           python3 - <<'PY'
