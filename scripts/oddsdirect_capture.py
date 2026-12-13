@@ -1,4 +1,4 @@
-"""Save Bet365 prices from OddsDirect for the top leagues into the private copy, a few requests at a time.
+"""Save Bet365 prices from OddsDirect into the private copy with budgeted restart discovery, a few requests at a time.
 
 For every listed match of the chosen competitions that kicks off within seven days, the whole prices answer is
 saved with the time it was read: once a day earlier in the week (from 06:00 UTC), then three times in the last
@@ -24,6 +24,9 @@ no sooner than six hours after its last read, until they are up.
 """
 import argparse
 import gzip
+import hashlib
+import math
+from statistics import median
 import json
 import os
 import sys
@@ -52,6 +55,105 @@ EARLY_DAY_SHARE, EARLY_MONTH_SHARE = 0.7, 0.85
 LIST_EVERY = timedelta(hours=24)
 COMPETITIONS_EVERY = timedelta(days=7)
 LONGEST_WAIT = 48 * 3600
+
+
+PRIORITY = ("epl", "championship", "champions-league")
+CHAMPIONSHIP = {"england championship", "england the championship", "england efl championship",
+                "england league championship", "england championship league"}
+RESTARTS = ("throw_ins", "free_kicks", "goal_kicks")
+DISCOVERY_PER_RUN = 6
+DISCOVERY_PER_DAY = 32
+DISCOVERY_PER_MONTH = 520
+
+
+def league_path(name):
+    """No provider text in paths for newly discovered competitions."""
+    if name in COMPETITIONS:
+        return COMPETITIONS[name]
+    if " ".join(name.casefold().split()) in CHAMPIONSHIP:
+        return "championship"
+    return "other-" + hashlib.sha256(name.encode()).hexdigest()[:16]
+
+
+def rank(name):
+    code = league_path(name)
+    return PRIORITY.index(code) if code in PRIORITY else 3
+
+
+def observe_restarts(index, fixture, when, rows):
+    """One record per successful board read, including a board without a restart.
+    Keep prices and individual lines in their original compressed private snapshot.
+    """
+    ko, at = parse(fixture["kickoff"]), parse(when)
+    if not ko or not at or at >= ko:
+        return
+    markets = set()
+    for row in rows:
+        if not isinstance(row, dict) or row.get("period") != "ft" or row.get("suspended") or row.get("player"):
+            continue
+        if row.get("team") not in (None, "", "home", "away") or row.get("name") not in ("Over", "Under"):
+            continue
+        if isinstance(row.get("odds"), bool) or isinstance(row.get("line"), bool):
+            continue
+        try:
+            price, line = float(row["odds"]), float(row["line"])
+        except (TypeError, KeyError, ValueError):
+            continue
+        if not (1 < price < math.inf and 0 <= line < math.inf):
+            continue
+        field = str(row.get("market_key") or "").removeprefix("total_")
+        if field in RESTARTS:
+            markets.add(field)
+    fixtures = index.setdefault(fixture["competition"], {})
+    identity = str(fixture["fixture_id"]) + "@" + stamp(ko)
+    fixtures.setdefault(identity, {})[stamp(at)] = sorted(markets)
+
+
+def restart_report(index):
+    """First seen per fixture and market, never a claim of exact book opening time."""
+    result = {}
+    for name, fixtures in index.items():
+        record = {"fixtures_read": len(fixtures)}
+        for market in RESTARTS:
+            leads, bounded, later = [], 0, 0
+            for tag, snapshots in fixtures.items():
+                hits = sorted(t for t, offers in snapshots.items() if market in offers)
+                if hits:
+                    ko = parse(tag.rsplit("@", 1)[1])
+                    leads.append((ko - parse(hits[0])).total_seconds() / 3600)
+                    bounded += int(min(snapshots) < hits[0])
+                    later += int(len(hits) > 1)
+            record[market] = dict(fixtures=len(leads), bounded=bounded, with_later=later,
+                                  min_hours=round(min(leads), 2) if leads else None,
+                                  median_hours=round(median(leads), 2) if leads else None,
+                                  max_hours=round(max(leads), 2) if leads else None)
+        result[name] = record
+    return result
+
+
+def restart_pending(state, now):
+    """Coverage gaps among the most recent fixture lists, including missed windows."""
+    status = {}
+    for group in ("ids", "other"):
+        for name in state["competitions"].get(group, {}):
+            status[name] = dict(listed_at=state["lists"].get(name), fixtures=0, unread=0, missed=0)
+    for item in state["fixtures"].values():
+        row = status.setdefault(item["competition"], dict(listed_at=None, fixtures=0, unread=0, missed=0))
+        row["fixtures"] += 1
+        if not any(snapshot.get("file") for snapshot in item["captures"]):
+            row["unread"] += 1
+            row["missed"] += int(parse(item["kickoff"]) <= now + CLOSED)
+    return status
+
+
+def replay_restarts(out):
+    """Offline only. Run on a full private checkout to include pre-upgrade history."""
+    index = {}
+    for file in sorted((out / "captures").glob("*/*/*/*.json.gz")):
+        with gzip.open(file, "rt", encoding="utf-8") as stream:
+            item = json.load(stream)
+        observe_restarts(index, item["fixture"], item["captured_at"], item["rows"])
+    return restart_report(index)
 
 
 class Stop(Exception):
@@ -172,7 +274,7 @@ def scorer_rows(rows):
     return found
 
 
-def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000):
+def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000, *, widen=False):
     now = clock()
     state_path, ledger_path, counts_path = out / "state" / "fixtures.json", out / "state" / "usage.json", out / "state" / "counts.json"
     scorers_path = out / "state" / "scorers.json"
@@ -186,7 +288,25 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
               "allowance_left": None, "allowance_limit": None, "allowance_at_start": None, "retry_after": None}
     keys, refused, changed = set(), [False], [False]
 
+    restart_path = out / "state" / "restart-observations.json"
+    index = read_json(restart_path, {}) if widen else {}
+    discovery = ledger.setdefault("discovery", {}) if widen else {}
+    extra = False
+    extra_calls = 0
+
     def ask(path, **params):
+        nonlocal extra_calls
+        if extra:
+            if (extra_calls >= DISCOVERY_PER_RUN or discovery.get(day, 0) >= DISCOVERY_PER_DAY
+                    or discovery.get(month, 0) >= DISCOVERY_PER_MONTH
+                    or spent_day + report["requests"] >= daily_budget * EARLY_DAY_SHARE
+                    or spent_month + report["requests"] >= monthly_budget * EARLY_MONTH_SHARE):
+                raise Stop("discovery budget")
+            if report["requests"] >= max_requests:
+                raise Stop("cap")
+            extra_calls += 1
+            for period in (day, month):
+                discovery[period] = discovery.get(period, 0) + 1
         if report["requests"] >= max_requests:
             raise Stop("cap")
         if spent_day + report["requests"] >= daily_budget:
@@ -223,37 +343,100 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
                 return rows
         raise Stop("an answer had more pages than expected")
 
+    def list_fixtures(name, identity):
+        last = parse(state["lists"].get(name))
+        if last and now - last < LIST_EVERY:
+            return
+        for row in pages("/football/fixtures", 3, competition_id=identity, limit=100):
+            kickoff = parse(row.get("kickoff"))
+            if (row.get("status") not in ("scheduled", "unknown", None) or not kickoff or row.get("fixture_id") is None
+                    or not now < kickoff <= now + timedelta(days=DAYS_AHEAD + 1)):
+                continue
+            match_id = str(row["fixture_id"])
+            if not match_id or any(not (c.isalnum() or c in "-_") for c in match_id):
+                continue
+            home, away = sides(row)
+            known = state["fixtures"].setdefault(match_id, {"captures": []})
+            if known.get("kickoff") != stamp(kickoff):
+                known["captures"] = []
+            known.update(competition=name, name=row.get("name"), home=home, away=away,
+                         kickoff=stamp(kickoff), status=row.get("status"))
+            report["listed"] += 1
+        state["lists"][name] = stamp(now)
+        changed[0] = True
+
     def refresh_lists():
         listed = state["competitions"]
         age = now - parse(listed["fetched_at"]) if listed.get("fetched_at") else None
-        if age is None or age >= COMPETITIONS_EVERY or (len(listed.get("ids") or {}) < len(COMPETITIONS) and age >= LIST_EVERY):
-            found = ask("/football/competitions").get("data") or []
-            state["competitions"] = {"fetched_at": stamp(now), "ids": {row["name"]: row["id"] for row in found if row.get("name") in COMPETITIONS}}
+        ids = listed.get("ids") or {}
+        missing = not set(COMPETITIONS).issubset(ids) or (widen and not any(league_path(n) == "championship" for n in ids))
+        if (age is None or (widen and "other" not in listed)
+                or age >= (LIST_EVERY if widen else COMPETITIONS_EVERY) or (missing and age >= LIST_EVERY)):
+            found = pages("/football/competitions", 10)
+            ids, other = {}, {}
+            for row in found:
+                name = row.get("name")
+                if not name or row.get("id") is None:
+                    continue
+                if name in COMPETITIONS or (widen and league_path(name) == "championship"):
+                    ids[name] = row["id"]
+                elif widen and row.get("fixtures") != 0:
+                    other[name] = row["id"]
+            state["competitions"] = {"fetched_at": stamp(now), "ids": ids}
+            if widen:
+                state["competitions"]["other"] = other
             changed[0] = True
-        for name, identity in state["competitions"]["ids"].items():
+        for name in sorted(ids, key=rank):
+            list_fixtures(name, ids[name])
+
+    def discover():
+        """Give known offers another read, then rotate across the rest of the catalogue."""
+        nonlocal extra
+        extra = True
+        other = state["competitions"].get("other", {})
+        # When several fixtures are pending, protect later snapshots, and let
+        # a new competition through before repeating speculative probes.
+        save_due(URGENT, secondary=True, offered_only=True)
+        rotation = sorted(other, key=lambda n: (state["lists"].get(n, ""), n))
+        revisited = False
+        for name in rotation:
             last = parse(state["lists"].get(name))
             if last and now - last < LIST_EVERY:
                 continue
-            for row in pages("/football/fixtures", 3, competition_id=identity, limit=100):
-                kickoff = parse(row.get("kickoff"))
-                if (row.get("status") not in ("scheduled", "unknown", None) or not kickoff or row.get("fixture_id") is None
-                        or not now < kickoff <= now + timedelta(days=DAYS_AHEAD + 1)):
-                    continue
-                home, away = sides(row)
-                known = state["fixtures"].setdefault(str(row["fixture_id"]), {"captures": []})
-                known.update(competition=name, name=row.get("name"), home=home, away=away, kickoff=stamp(kickoff), status=row.get("status"))
-                report["listed"] += 1
-            state["lists"][name] = stamp(now)
-            changed[0] = True
+            try:
+                list_fixtures(name, other[name])
+            except Missing:
+                state["lists"][name] = stamp(now)
+                changed[0] = True
+                continue
+            if not revisited:
+                save_due(ORDER, secondary=True)
+                revisited = True
+            else:
+                save_due(ORDER, secondary=True, only=name)
+        if not revisited:
+            save_due(ORDER, secondary=True)
 
-    def save_due(slots):
+    def save_due(slots, secondary=False, only=None, offered_only=False):
         due = []
         for identity, fixture in state["fixtures"].items():
+            name = fixture["competition"]
+            if only and name != only:
+                continue
+            if (name not in COMPETITIONS and league_path(name) != "championship") != secondary:
+                continue
             slot = slot_due(parse(fixture["kickoff"]), fixture["captures"], now,
                             scorers_missing=board_league(fixture.get("competition")) and identity not in scorers)
+            if widen and not fixture["captures"] and not slot and "early" in slots and (
+                    timedelta(minutes=90) < parse(fixture["kickoff"]) - now <= timedelta(days=DAYS_AHEAD)):
+                slot = "early"
             if slot in slots:
-                due.append((ORDER.index(slot), fixture["kickoff"], identity, slot))
-        for _, _, identity, slot in sorted(due):
+                seen = any(x.get("restart") for x in fixture["captures"])
+                if offered_only and not seen:
+                    continue
+                priority = (0 if seen else 1) if secondary else rank(name)
+                due.append((priority, ORDER.index(slot), fixture["kickoff"], identity, slot))
+        for _, _, _, identity, slot in sorted(due):
             fixture = state["fixtures"][identity]
             closes = parse(fixture["kickoff"]) - CLOSED
             if clock() >= closes:             # the queue was built when the run began; the clock is read again here
@@ -276,10 +459,15 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
             found = sorted({str(row.get("market_key")) for row in rows if isinstance(row, dict) and row.get("market_key")})
             match = {"fixture_id": identity, "competition": fixture["competition"], "name": fixture.get("name"), "home": fixture.get("home"),
                      "away": fixture.get("away"), "kickoff": fixture["kickoff"]}
-            file = Path("captures") / COMPETITIONS[fixture["competition"]] / fixture["kickoff"][:10] / identity / (taken.strftime("%Y%m%dT%H%M%SZ") + ".json.gz")
+            file = Path("captures") / league_path(fixture["competition"]) / fixture["kickoff"][:10] / identity / (taken.strftime("%Y%m%dT%H%M%SZ") + ".json.gz")
             write_gz(out / file, {"captured_at": stamp(taken), "slot": slot, "fixture": match, "source": "oddsdirect_bet365", "rows": rows})
             fixture["captures"].append({"at": stamp(taken), "slot": slot, "prices": len(rows), "keys": found, "file": str(file)})
-            counts[identity] = {**match, "captured_at": stamp(taken), "slot": slot, "rows": count_rows(rows)}
+            if widen:
+                observe_restarts(index, match, stamp(taken), rows)
+                tag = identity + "@" + fixture["kickoff"]
+                fixture["captures"][-1]["restart"] = bool(index[fixture["competition"]][tag][stamp(taken)])
+            if fixture["competition"] in COMPETITIONS:
+                counts[identity] = {**match, "captured_at": stamp(taken), "slot": slot, "rows": count_rows(rows)}
             players = scorer_rows(rows) if board_league(fixture["competition"]) else []
             if players:                  # a read without scorer prices keeps the last ones
                 scorers[identity] = {**match, "captured_at": stamp(taken), "players": players}
@@ -296,6 +484,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
         save_due(URGENT)
         refresh_lists()
         save_due(tuple(slot for slot in ORDER if slot not in URGENT))
+        if widen:
+            discover()
     except Stop as reason:
         report["stopped"] = str(reason)
     except Missing:
@@ -316,6 +506,10 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
             old = stamp(now - timedelta(days=2))
             state["fixtures"] = {identity: fixture for identity, fixture in state["fixtures"].items() if fixture["kickoff"] >= old}
             write_json(state_path, state)
+            if widen:
+                write_json(restart_path, index)
+                write_json(out / "state" / "restart-coverage.json", restart_report(index))
+                write_json(out / "state" / "restart-pending.json", restart_pending(state, clock()))
             write_json(counts_path, {"generated_at": stamp(clock()), "source": "oddsdirect_bet365", "bookmaker": "Bet365",
                                      "fixtures": sorted((item for item in counts.values() if item["kickoff"] > stamp(now - timedelta(hours=3))),
                                                         key=lambda item: (item["kickoff"], str(item["fixture_id"])))})
@@ -323,6 +517,8 @@ def run(get, out, clock, max_requests=40, daily_budget=220, monthly_budget=4000)
                                       "market": "anytime_goalscorer",
                                       "fixtures": sorted((item for item in scorers.values() if item["kickoff"] > stamp(now)),
                                                          key=lambda item: (item["kickoff"], str(item["fixture_id"])))})
+    if widen:
+        report["discovery_requests"] = extra_calls
     report.update(spent_today=spent_day + report["requests"], spent_month=spent_month + report["requests"],
                   blocked_until=ledger.get("blocked_until"), market_keys=sorted(keys),
                   matches_known=sum(1 for fixture in state["fixtures"].values() if parse(fixture["kickoff"]) > now))
@@ -350,13 +546,17 @@ def main():
     parser.add_argument("--max-requests", type=int, default=40)
     parser.add_argument("--daily-budget", type=int, default=220)
     parser.add_argument("--monthly-budget", type=int, default=4000)
+    parser.add_argument("--restart-report", action="store_true", help="Read saved files only. No API calls.")
     args = parser.parse_args()
+    if args.restart_report:
+        print(json.dumps(replay_restarts(args.out), indent=2, sort_keys=True))
+        return
     key = (os.environ.get("ODDSDIRECT_API_KEY") or "").strip()
     if not key:
         sys.exit("No OddsDirect key in the environment")
     try:
         report = run(provider(key), args.out, lambda: datetime.now(timezone.utc), args.max_requests,
-                     args.daily_budget, min(args.monthly_budget, 4000))
+                     args.daily_budget, min(args.monthly_budget, 4000), widen=True)
     except requests.RequestException as problem:
         sys.exit(f"The capture failed: {type(problem).__name__}")
     print(json.dumps(report))
