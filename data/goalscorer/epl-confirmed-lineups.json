@@ -277,28 +277,28 @@
       "away_status": "Expected XI",
       "home_players": [
         "Dean Henderson",
-        "Ben Chilwell",
         "Chris Richards",
         "Axel Disasi",
-        "Yéremy Pino",
-        "Quinten Timber",
-        "Daichi Kamada",
+        "Jaydee Canvot",
+        "Óscar Mingueza",
         "Adam Wharton",
-        "Dwight McNeil",
-        "Jean-Philippe Mateta",
-        "Óscar Mingueza"
+        "Daichi Kamada",
+        "Ben Chilwell",
+        "Darío Osorio",
+        "Yéremy Pino",
+        "Jean-Philippe Mateta"
       ],
       "away_players": [
         "Senne Lammens",
-        "Luke Shaw",
-        "Harry Maguire",
-        "Matthijs de Ligt",
         "Diogo Dalot",
+        "Ayden Heaven",
+        "Harry Maguire",
+        "Luke Shaw",
         "Youri Tielemans",
         "Andrey Santos",
-        "Matheus Cunha",
-        "Bruno Fernandes",
         "Bryan Mbeumo",
+        "Bruno Fernandes",
+        "Mason Mount",
         "Joshua Zirkzee"
       ],
       "home_starters": [
@@ -310,16 +310,6 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
-        },
-        {
-          "name": "Ben Chilwell",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b8911436aa2b5dc50630de9d"
         },
         {
           "name": "Chris Richards",
@@ -342,34 +332,24 @@
           "lineup_player_key": "7176e3db31e536c1be1c82a9"
         },
         {
-          "name": "Yéremy Pino",
+          "name": "Jaydee Canvot",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a814030e0001144c132a102e"
+          "lineup_player_key": "d97616cb562b6d0782b10382"
         },
         {
-          "name": "Quinten Timber",
+          "name": "Óscar Mingueza",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fc5852395ef08712fd9bc29d"
-        },
-        {
-          "name": "Daichi Kamada",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f5c7e4a45e2d2c27cbfb13b4"
+          "lineup_player_key": "63ac30307e7f1fc101dc0dd0"
         },
         {
           "name": "Adam Wharton",
@@ -382,14 +362,44 @@
           "lineup_player_key": "a1449d1a9b70c90c87661a7d"
         },
         {
-          "name": "Dwight McNeil",
+          "name": "Daichi Kamada",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d51e43aab522e6e7de54cfd1"
+          "lineup_player_key": "f5c7e4a45e2d2c27cbfb13b4"
+        },
+        {
+          "name": "Ben Chilwell",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b8911436aa2b5dc50630de9d"
+        },
+        {
+          "name": "Darío Osorio",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f1da4df0b90e4d1f7ab24e72"
+        },
+        {
+          "name": "Yéremy Pino",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a814030e0001144c132a102e"
         },
         {
           "name": "Jean-Philippe Mateta",
@@ -400,16 +410,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "1f2504af79491fbbe6a04b34"
-        },
-        {
-          "name": "Óscar Mingueza",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "63ac30307e7f1fc101dc0dd0"
         }
       ],
       "away_starters": [
@@ -423,14 +423,24 @@
           "position_id": ""
         },
         {
-          "name": "Luke Shaw",
+          "name": "Diogo Dalot",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e46aad4f63cbbd3caa66a7c9"
+          "lineup_player_key": "7fb88782494a74718cc45e7e"
+        },
+        {
+          "name": "Ayden Heaven",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2b83dae3baf4601c8db30e14"
         },
         {
           "name": "Harry Maguire",
@@ -443,24 +453,14 @@
           "lineup_player_key": "141a03c14260fea6c40a0c55"
         },
         {
-          "name": "Matthijs de Ligt",
+          "name": "Luke Shaw",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7e2bdb65b420a2479cfeee9b"
-        },
-        {
-          "name": "Diogo Dalot",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7fb88782494a74718cc45e7e"
+          "lineup_player_key": "e46aad4f63cbbd3caa66a7c9"
         },
         {
           "name": "Youri Tielemans",
@@ -483,14 +483,14 @@
           "lineup_player_key": "2209c1085e2c872bf345e338"
         },
         {
-          "name": "Matheus Cunha",
+          "name": "Bryan Mbeumo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9ca3b26f152adfde651b0e98"
+          "lineup_player_key": "b9141832af024c48817e388a"
         },
         {
           "name": "Bruno Fernandes",
@@ -503,14 +503,14 @@
           "lineup_player_key": "8160efd07dd23cafae61782a"
         },
         {
-          "name": "Bryan Mbeumo",
+          "name": "Mason Mount",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b9141832af024c48817e388a"
+          "lineup_player_key": "6744c02ba4a30a1a99ad30e8"
         },
         {
           "name": "Joshua Zirkzee",
@@ -530,8 +530,8 @@
       "kickoff_utc": "2026-12-13T19:00:00+00:00",
       "home_team": "Crystal Palace",
       "away_team": "Manchester United",
-      "observed_at": "2026-12-12T03:19:59.817112+00:00",
-      "changed_at": "2026-12-12T03:19:59.817112+00:00",
+      "observed_at": "2026-12-13T17:55:55.584447+00:00",
+      "changed_at": "2026-12-13T17:55:55.584447+00:00",
       "home_formation": "",
       "away_formation": ""
     },
