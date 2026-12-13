@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
-      - name: Load the shared football feed
+      - name: Load the shared football and StatsHub clients
         uses: actions/checkout@v5
         with:
           ref: ${{ github.sha }}
@@ -59,11 +59,12 @@ jobs:
             /scripts/hosted_match_consumers.py
             /scripts/hosted_match_store.py
             /scripts/published_team_context_job.py
+            /scripts/statshub_daily_io.py
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
-      - name: Install line-up client dependency
-        run: python -m pip install requests
+      - name: Install line-up client dependencies
+        run: python -m pip install requests cryptography
       - name: Refresh due line-ups and build the daily board
         id: board
         env:
@@ -73,6 +74,8 @@ jobs:
           PITCHAPI_API_KEY: ${{ secrets.PITCHAPI_API_KEY }}
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          STATSHUB_DAILY_AUTH: ${{ secrets.STATSHUB_DAILY_AUTH }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/goalscorer_prematch.py
       - name: Retain line-up evidence and board artifacts for the next poll
@@ -84,6 +87,7 @@ jobs:
           for file in data/goalscorer/*confirmed-lineups.json \
               data/goalscorer/feed-event-lineups.json \
               data/goalscorer/pitchapi-upcoming-lineups.json \
+              data/goalscorer/statshub-upcoming-lineups.json \
               data/goalscorer/board-latest-quotes.json \
               data/goalscorer/fair-odds-player-forecasts-v3.json \
               data/goalscorer/*/fair-odds-player-forecasts-v3.json \
