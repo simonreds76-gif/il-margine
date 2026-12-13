@@ -15,9 +15,15 @@ export function deskTournament(
   const label = packet?.observed === observed ? packet.labels?.[eventId] : undefined;
   if (!label || label.fixture !== fixture || Date.parse(label.start) !== Date.parse(start)
       || typeof label.league !== "string" || !label.league.trim()) return {};
-  const city = typeof label.city === "string" ? label.city.trim() : "";
-  return { displayLeague: label.league, ...(city ? { tournamentCity: city } : {}) };
+  const city = typeof label.city === "string" ? stripEdition(label.city.trim()) : "";
+  const host = hostOf(label.league);
+  const displayLeague = city && stripEdition(host) === city && label.league.endsWith(host)
+    ? label.league.slice(0, -host.length) + city
+    : label.league;
+  return { displayLeague, ...(city ? { tournamentCity: city } : {}) };
 }
+
+const stripEdition = (name: string) => name.replace(/\s+\d+$/, "");
 
 export function tournamentLeague(row: TournamentRow) {
   return row.displayLeague || row.league;
