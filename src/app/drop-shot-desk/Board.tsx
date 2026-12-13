@@ -311,8 +311,7 @@ export default function Board({ moves, fixtures, archive, circuit = "ATP", initi
   const order = upcomingOnly ? upcomingOrder : "oldest";
   const groups = useMemo(() => groupDrops(
     archive ? matching : orderDrops(upcomingOnly ? upcoming : matching, order),
-    order === "newest" && !scanLate,
-  ), [archive, matching, upcoming, upcomingOnly, order, scanLate]);
+  ), [archive, matching, upcoming, upcomingOnly, order]);
   const rows = useMemo(() => groups.flatMap(group => group.drops), [groups]);
   const index = Math.max(0, rows.findIndex(m => moveKey(m) === selectedKey));
   const m = rows.length ? rows[index] : undefined;

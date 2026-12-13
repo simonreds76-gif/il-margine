@@ -149,10 +149,9 @@ export function markQualifyingMatches<T extends Move>(rows: T[]): T[] {
   return rows.map(r => r.qualifying === undefined && qualifying.has(matchKey(r)) ? { ...r, qualifying: true } : r);
 }
 
-// Group order follows each match's first occurrence in the supplied sort.
-// For Newest's open rows only, promote the largest drop without reordering
-// the matches or the remaining detections, including repeat moves on a line.
-export function groupDrops(rows: Move[], leadWithLargestOpen = false) {
+// Group order and each match's lead follow the supplied sort, so in Newest a
+// match is headed by its latest drop. A larger earlier drop is named by largestHidden.
+export function groupDrops(rows: Move[]) {
   const groups = new Map<string, Move[]>();
   for (const row of rows) {
     const key = matchKey(row);
@@ -160,11 +159,7 @@ export function groupDrops(rows: Move[], leadWithLargestOpen = false) {
     if (entries) entries.push(row);
     else groups.set(key, [row]);
   }
-  return Array.from(groups, ([key, drops]) => {
-    const largest = leadWithLargestOpen ? largestHidden(drops) : null;
-    if (largest) drops.unshift(...drops.splice(drops.indexOf(largest), 1));
-    return { key, drops };
-  });
+  return Array.from(groups, ([key, drops]) => ({ key, drops }));
 }
 
 /** The largest drop folded behind a match's first row, when it is larger than that row; otherwise null. */
