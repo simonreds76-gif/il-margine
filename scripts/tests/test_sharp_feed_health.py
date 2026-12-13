@@ -10,7 +10,63 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sharp_feed_health as health
+import sharp_feed_gate as gate
 from sharp_quotes_logger import BASE, stamp
+
+
+class Admission(unittest.TestCase):
+    now = stamp("2026-12-13T18:50:00Z")
+
+    def decide(self, get, schedule="", attempt=1):
+        return gate.admit("owner/repo", get, self.now, 42, schedule, attempt)
+
+    def test_cron_and_completion_use_one_nine_minute_cooldown(self):
+        for schedule in ("", "*/10 * * * *"):
+            for clock, due in (("18:41:01", False), ("18:41:00", True), ("18:40:59", True)):
+                with self.subTest(schedule=schedule, clock=clock):
+                    marker = {"name": "sharp-feed-health-start", "expired": False,
+                              "created_at": f"2026-12-13T{clock}Z",
+                              "workflow_run": {"id": 12, "head_branch": "main",
+                                               "repository_id": 1, "head_repository_id": 1}}
+                    get = Mock(side_effect=[{"artifacts": [marker]},
+                                            {"path": ".github/workflows/sharp-feed-health.yml"}])
+                    self.assertEqual(self.decide(get, schedule), (due, due))
+                    self.assertIn("name=sharp-feed-health-start&", get.call_args_list[0].args[0])
+
+    def test_rollout_ignores_skips_and_summaries_but_counts_old_monitor(self):
+        recent = {"id": 8, "run_started_at": "2026-12-13T18:49:00Z", "run_attempt": 1,
+                  "status": "completed", "conclusion": "success"}
+        for title, due in (("Sharp feed health / workflow_run", True),
+                           ("Sharp feed health / schedule", True), ("Sharp feed health", False)):
+            get = Mock(side_effect=[{"artifacts": []}, {"workflow_runs": [dict(recent, display_title=title)]}])
+            self.assertEqual(self.decide(get), (due, due))
+            self.assertIn("/workflows/sharp-feed-health.yml/runs?", get.call_args.args[0])
+
+    def test_summary_and_delivery_reruns_never_reserve_a_probe(self):
+        get = Mock()
+        self.assertEqual(self.decide(get, health.SUMMARY_CRON), (True, False))
+        self.assertEqual(self.decide(get, attempt=2), (True, False))
+        get.assert_not_called()
+
+    def test_backup_is_main_only_and_cooldown_precedes_credentials(self):
+        workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/sharp-feed-health.yml").read_text()
+        trigger, jobs = workflow.split("\njobs:\n")
+        self.assertIn("run-name: Sharp feed health / ", trigger)
+        for item in ("workflow_run:", "types: [completed]", "branches: [main]", "Goalscorer Hot Live Poll",
+                     "Prop price history", "Private tennis price moves", "Fair Odds Lab Pre-kickoff Line-ups",
+                     "Football book prices", "Pinnacle Capture History", "Live data to golden"):
+            self.assertIn(item, trigger)
+        for guard in ("github.event.workflow_run.head_branch == 'main'",
+                      "github.event.workflow_run.head_repository.full_name == github.repository"):
+            self.assertIn(guard, jobs)
+        self.assertIn("actions: read", workflow)
+        self.assertIn("/scripts/ops_alert_gate.py", jobs)
+        self.assertLess(jobs.index("python3 scripts/sharp_feed_gate.py"), jobs.index("actions/upload-artifact"))
+        self.assertLess(jobs.index("name: sharp-feed-health-start"), jobs.index("MATCH_ARCHIVE_BACKUP_TOKEN"))
+        self.assertIn("if: steps.admission.outputs.probe == 'true'", jobs)
+        for step in jobs.split("\n      - "):
+            if any(key in step for key in ("MATCH_ARCHIVE_BACKUP_TOKEN", "INFERSPORTS_API_KEY", "OPS_ALERT_TELEGRAM")):
+                self.assertIn("steps.admission.outputs.proceed == 'true'", step)
 
 
 class Probe(unittest.TestCase):
