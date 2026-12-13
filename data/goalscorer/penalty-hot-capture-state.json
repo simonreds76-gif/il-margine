@@ -377,16 +377,14 @@
     "18342692518199484463": "2026-12-12",
     "2563522709115497631": "2026-12-12",
     "4236093736475466532": "2026-12-12",
-    "10687838232204336368": "2026-12-12"
+    "10687838232204336368": "2026-12-12",
+    "3771567381442395629": "2026-12-13",
+    "1579755740390538700": "2026-12-13",
+    "11548043913785291915": "2026-12-13"
   },
   "updated_at": "2026-12-12T22:53:54.288574+00:00",
   "checked_this_run": 1,
-  "errors": [
-    {
-      "match_id": "11548043913785291915",
-      "reason": "Final shot coverage unavailable"
-    }
-  ],
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16770,11 +16768,11 @@
       },
       "date": "2026-12-12",
       "report_key": "3771567381442395629",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-13T01:06:07.787694+00:00",
+      "attempts": 7,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -16792,8 +16790,11 @@
           "scored"
         ]
       ],
-      "reason": "Final shot coverage unavailable",
-      "next_attempt": "2026-12-12T22:55:09.687398+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-13T01:06:07.787694+00:00",
+      "penalty_count": 2
     },
     "114291696130528290": {
       "league": "la-liga",
@@ -16851,11 +16852,11 @@
       },
       "date": "2026-12-12",
       "report_key": "11548043913785291915",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T22:53:54.288574+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-13T01:06:07.787694+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -16866,8 +16867,11 @@
           "scored"
         ]
       ],
-      "reason": "Final shot coverage unavailable",
-      "next_attempt": "2026-12-12T23:53:54.288574+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-13T01:06:07.787694+00:00",
+      "penalty_count": 1
     },
     "13062622318067512067": {
       "league": "la-liga",
@@ -17179,11 +17183,11 @@
       },
       "date": "2026-12-12",
       "report_key": "1579755740390538700",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T21:55:09.687398+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T01:06:07.787694+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17194,8 +17198,11 @@
           "scored"
         ]
       ],
-      "reason": "Final shot coverage unavailable",
-      "next_attempt": "2026-12-12T22:55:09.687398+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-13T01:06:07.787694+00:00",
+      "penalty_count": 1
     },
     "4236093736475466532": {
       "league": "ligue-1",
@@ -18095,8 +18102,8 @@
   "coverage": {
     "expected": 381,
     "linked_duplicate_ids": 3,
-    "verified": 378,
-    "pending": 3,
+    "verified": 381,
+    "pending": 0,
     "reverify": 0,
     "deferred": 0,
     "overdue": 0,
