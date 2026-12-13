@@ -1,7 +1,7 @@
 {
   "date_range": {
     "min": "2014-08-08",
-    "max": "2026-12-12"
+    "max": "2026-12-13"
   },
   "fields": {
     "team_match_base": [
@@ -186,7 +186,7 @@
       "ema20_opponent_market_strength_avg"
     ]
   },
-  "generated_at": "2026-12-13T00:16:36.770837+00:00",
+  "generated_at": "2026-12-13T22:26:23.657075+00:00",
   "notes": [
     "Versioned CSVs are date-tagged generated artifacts.",
     "Models should record the version value when training or producing research reports.",
@@ -202,8 +202,8 @@
     "validation_report": "data/football-form/team-form-validation.md"
   },
   "row_counts": {
-    "team_match_base": 44544,
-    "team_rolling_form": 44544
+    "team_match_base": 44576,
+    "team_rolling_form": 44576
   },
   "version": "2026-12-13",
   "xg_overlay": {
@@ -214,7 +214,7 @@
   },
   "count_input_supplement": {
     "revision": "verified-count-inputs-20261012",
-    "matches": 275,
+    "matches": 291,
     "sources": [
       "FotMob full-time counts",
       "Understat completed-fixture goals and xG"

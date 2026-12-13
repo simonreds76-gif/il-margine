@@ -1,6 +1,6 @@
 # Corners CLV Monitor: `corners_v3`
 
-Generated: 2026-12-13T00:18:20Z
+Generated: 2026-12-13T22:27:54Z
 Picks input: `data/football-form/corners-v3-shadow-signals.csv`
 Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
@@ -8,11 +8,11 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 
 - Picks: 346
 - Active published picks: 346
-- Settled: 344
-- Open/pending: 2
-- Settled PnL: -59.61u
+- Settled: 345
+- Open/pending: 1
+- Settled PnL: -58.18u
 - Picks with close: 165
-- True-close coverage (<=120m): 88/345 (25.5%)
+- True-close coverage (<=120m): 88/346 (25.4%)
 - Average true-close CLV: +1.20% (n=88)
 - Hard-guard blocked: 0
 - Average published-to-close CLV: +1.43%
@@ -25,7 +25,7 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 | Segment | Active | Settled | Pending | W-L-P | PnL | ROI | Avg CLV |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Over | 80 | 80 | 0 | 22-58-0 | -20.95u | -26.18% | +0.71% (n=31) |
-| Under | 266 | 264 | 2 | 103-161-0 | -38.67u | -14.65% | +1.58% (n=133) |
+| Under | 266 | 265 | 1 | 104-161-0 | -37.24u | -14.05% | +1.58% (n=133) |
 
 ## Active League Breakdown
 
@@ -33,7 +33,7 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 |---|---:|---:|---:|---:|---:|---:|---:|
 | bundesliga | 50 | 50 | 0 | 18-32-0 | -9.43u | -18.86% | +0.61% (n=24) |
 | epl | 69 | 69 | 0 | 22-47-0 | -17.58u | -25.48% | +1.10% (n=24) |
-| la-liga | 80 | 79 | 1 | 27-52-0 | -13.86u | -17.54% | +2.32% (n=34) |
+| la-liga | 80 | 80 | 0 | 28-52-0 | -12.43u | -15.54% | +2.32% (n=34) |
 | ligue-1 | 70 | 69 | 1 | 33-36-0 | -1.22u | -1.77% | +2.10% (n=47) |
 | serie-a | 77 | 77 | 0 | 25-52-0 | -17.52u | -22.76% | +0.38% (n=35) |
 
@@ -47,7 +47,7 @@ Pinnacle input: `data/corners-ou/pinnacle-corners-odds.csv`
 | Over / serie-a | 43 | 43 | 0 | 16-27-0 | -1.59u | -3.69% | +0.45% (n=20) |
 | Under / bundesliga | 50 | 50 | 0 | 18-32-0 | -9.43u | -18.86% | +0.61% (n=24) |
 | Under / epl | 52 | 52 | 0 | 21-31-0 | -2.56u | -4.92% | +1.44% (n=21) |
-| Under / la-liga | 65 | 64 | 1 | 24-40-0 | -10.86u | -16.97% | +2.22% (n=28) |
+| Under / la-liga | 65 | 65 | 0 | 25-40-0 | -9.43u | -14.51% | +2.22% (n=28) |
 | Under / ligue-1 | 65 | 64 | 1 | 31-33-0 | +0.12u | +0.18% | +2.19% (n=45) |
 | Under / serie-a | 34 | 34 | 0 | 9-25-0 | -15.94u | -46.87% | +0.30% (n=15) |
 

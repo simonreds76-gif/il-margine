@@ -71,7 +71,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "close",
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -86,7 +86,7 @@
       "current_quotes": 62,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 10,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 4,
@@ -97,22 +97,22 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945466": "2026-12-13T21:53:58Z",
-    "71945476": "2026-12-13T21:53:58Z",
-    "72478774": "2026-12-13T21:53:58Z",
-    "75807060": "2026-12-13T21:53:58Z"
+    "71945466": "2026-12-13T22:27:00Z",
+    "71945476": "2026-12-13T22:27:00Z",
+    "72478774": "2026-12-13T22:27:00Z",
+    "75807060": "2026-12-13T22:27:00Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 4,
   "events_supported": 4,
   "events_with_lines": 4,
-  "generated_at": "2026-12-13T21:53:58Z",
+  "generated_at": "2026-12-13T22:27:00Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-13T00:17:39Z",
+  "last_publication_at": "2026-12-13T22:27:00Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -200,22 +200,6 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "RC Celta de Vigo",
-        "event_id": "72478774",
-        "home": "Espanyol Barcelona",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Tottenham Hotspur",
-        "event_id": "75807060",
-        "home": "Hull City",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
         "away": "Genoa CFC",
         "event_id": "71945466",
         "home": "Atalanta BC",
@@ -227,6 +211,22 @@
         "away": "AC Monza",
         "event_id": "71945476",
         "home": "Juventus Turin",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "RC Celta de Vigo",
+        "event_id": "72478774",
+        "home": "Espanyol Barcelona",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Tottenham Hotspur",
+        "event_id": "75807060",
+        "home": "Hull City",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -244,7 +244,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-13T21:54:06.721880+00:00",
+    "received_at": "2026-12-13T22:27:06.580604+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -259,20 +259,6 @@
   "rows_observed": 33,
   "selected_events": [
     {
-      "away": "RC Celta de Vigo",
-      "competition": "Spain - LaLiga",
-      "home": "Espanyol Barcelona",
-      "id": 72478774,
-      "kickoff_at": "2026-12-14T20:00:00Z"
-    },
-    {
-      "away": "Tottenham Hotspur",
-      "competition": "England - Premier League",
-      "home": "Hull City",
-      "id": 75807060,
-      "kickoff_at": "2026-12-14T20:00:00Z"
-    },
-    {
       "away": "Genoa CFC",
       "competition": "Italy - Serie A",
       "home": "Atalanta BC",
@@ -285,6 +271,20 @@
       "home": "Juventus Turin",
       "id": 71945476,
       "kickoff_at": "2026-12-14T19:45:00Z"
+    },
+    {
+      "away": "RC Celta de Vigo",
+      "competition": "Spain - LaLiga",
+      "home": "Espanyol Barcelona",
+      "id": 72478774,
+      "kickoff_at": "2026-12-14T20:00:00Z"
+    },
+    {
+      "away": "Tottenham Hotspur",
+      "competition": "England - Premier League",
+      "home": "Hull City",
+      "id": 75807060,
+      "kickoff_at": "2026-12-14T20:00:00Z"
     }
   ],
   "status": "CAPTURED",

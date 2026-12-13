@@ -1,11 +1,11 @@
 {
-  "observed_at": "2026-12-13T00:16:33.171346+00:00",
+  "observed_at": "2026-12-13T22:26:20.219352+00:00",
   "window_start": "2026-11-22T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "4ca81398e54bac65947d575ccfa05d3f7e8c15c51b773858dc1692b495464575",
+      "sha256": "d2529a285ccdc8dd8eddb027f63d5cc1b5cf89d55ab6d91486f88f312ceb7dec",
       "days": {
         "20261122": {
           "observed_at": "2026-11-24T19:32:30.841932+00:00",
@@ -494,9 +494,9 @@
           ]
         },
         "20261212": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261212&limit=1000",
-          "sha256": "7555aa9c9c32a9a53ce768ebcdf4ef01465af4f24685edafead61f8e0383301e",
+          "sha256": "1538d7174a6b2a0a76b9c88253e9794e63930f851a831a2a11c0ea1b05681bb4",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -547,6 +547,75 @@
               "away_team": "Chelsea",
               "away_goals": 3,
               "away_id": "363"
+            }
+          ]
+        },
+        "20261213": {
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261213&limit=1000",
+          "sha256": "f0cf1386503fdd37d0e62e2e426260eecafc5db0274ddcf5db4551f6e0ab6b02",
+          "complete_day": true,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-13",
+              "league": "epl",
+              "event_id": "401878746",
+              "kickoff": "2026-12-13T14:00:00+00:00",
+              "home_team": "Arsenal",
+              "home_goals": 4,
+              "home_id": "359",
+              "away_team": "AFC Bournemouth",
+              "away_goals": 1,
+              "away_id": "349"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "epl",
+              "event_id": "401878745",
+              "kickoff": "2026-12-13T14:00:00+00:00",
+              "home_team": "Brighton & Hove Albion",
+              "home_goals": 2,
+              "home_id": "331",
+              "away_team": "Everton",
+              "away_goals": 1,
+              "away_id": "368"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "epl",
+              "event_id": "401878741",
+              "kickoff": "2026-12-13T14:00:00+00:00",
+              "home_team": "Sunderland",
+              "home_goals": 2,
+              "home_id": "366",
+              "away_team": "Nottingham Forest",
+              "away_goals": 2,
+              "away_id": "393"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "epl",
+              "event_id": "401879208",
+              "kickoff": "2026-12-13T16:30:00+00:00",
+              "home_team": "Coventry City",
+              "home_goals": 0,
+              "home_id": "388",
+              "away_team": "Aston Villa",
+              "away_goals": 6,
+              "away_id": "362"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "epl",
+              "event_id": "401879207",
+              "kickoff": "2026-12-13T19:00:00+00:00",
+              "home_team": "Crystal Palace",
+              "home_goals": 2,
+              "home_id": "384",
+              "away_team": "Manchester United",
+              "away_goals": 1,
+              "away_id": "360"
             }
           ]
         }
@@ -1439,13 +1508,73 @@
           "away_team": "Chelsea",
           "away_goals": 3,
           "away_id": "363"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "epl",
+          "event_id": "401878746",
+          "kickoff": "2026-12-13T14:00:00+00:00",
+          "home_team": "Arsenal",
+          "home_goals": 4,
+          "home_id": "359",
+          "away_team": "AFC Bournemouth",
+          "away_goals": 1,
+          "away_id": "349"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "epl",
+          "event_id": "401878745",
+          "kickoff": "2026-12-13T14:00:00+00:00",
+          "home_team": "Brighton & Hove Albion",
+          "home_goals": 2,
+          "home_id": "331",
+          "away_team": "Everton",
+          "away_goals": 1,
+          "away_id": "368"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "epl",
+          "event_id": "401878741",
+          "kickoff": "2026-12-13T14:00:00+00:00",
+          "home_team": "Sunderland",
+          "home_goals": 2,
+          "home_id": "366",
+          "away_team": "Nottingham Forest",
+          "away_goals": 2,
+          "away_id": "393"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "epl",
+          "event_id": "401879208",
+          "kickoff": "2026-12-13T16:30:00+00:00",
+          "home_team": "Coventry City",
+          "home_goals": 0,
+          "home_id": "388",
+          "away_team": "Aston Villa",
+          "away_goals": 6,
+          "away_id": "362"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "epl",
+          "event_id": "401879207",
+          "kickoff": "2026-12-13T19:00:00+00:00",
+          "home_team": "Crystal Palace",
+          "home_goals": 2,
+          "home_id": "384",
+          "away_team": "Manchester United",
+          "away_goals": 1,
+          "away_id": "360"
         }
       ]
     },
     "serie-a": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard",
-      "sha256": "7fd771cf23e3e9aeaf8175996985e9be5fa2ab5033e8754f5d4b1b26ddef0fb0",
+      "sha256": "2f0de4646fcf1d6927590886436bb434d6e626bebf030ef165f10a6eba5c8786",
       "days": {
         "20261122": {
           "observed_at": "2026-11-24T19:32:30.841932+00:00",
@@ -1850,7 +1979,7 @@
           ]
         },
         "20261211": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211&limit=1000",
           "sha256": "1abf5f45bf598f6468ee70864be625835e72992bd54ef559e7dee27b59132b56",
           "complete_day": true,
@@ -1871,9 +2000,9 @@
           ]
         },
         "20261212": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261212&limit=1000",
-          "sha256": "ef47d00f22e8f985a91ae2b7aaeebdec413570b05da0a56e41d8f4cbc0dc6be2",
+          "sha256": "564d80a3ea8841c15eb4fd9dfa1f140993f5b8078bf8df03270fb4f2b3c58ac3",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -1912,6 +2041,51 @@
               "away_team": "Bologna",
               "away_goals": 1,
               "away_id": "107"
+            }
+          ]
+        },
+        "20261213": {
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=1000",
+          "sha256": "a76844645eba9c7cfde510b2df50cb5c020b208b83a2003c5ccfd1d93b32a0f6",
+          "complete_day": false,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-13",
+              "league": "serie-a",
+              "event_id": "401875007",
+              "kickoff": "2026-12-13T11:30:00+00:00",
+              "home_team": "Lazio",
+              "home_goals": 2,
+              "home_id": "112",
+              "away_team": "AS Roma",
+              "away_goals": 1,
+              "away_id": "104"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "serie-a",
+              "event_id": "401874766",
+              "kickoff": "2026-12-13T14:00:00+00:00",
+              "home_team": "Internazionale",
+              "home_goals": 3,
+              "home_id": "110",
+              "away_team": "Torino",
+              "away_goals": 3,
+              "away_id": "239"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "serie-a",
+              "event_id": "401874761",
+              "kickoff": "2026-12-13T17:00:00+00:00",
+              "home_team": "Parma",
+              "home_goals": 1,
+              "home_id": "115",
+              "away_team": "Fiorentina",
+              "away_goals": 0,
+              "away_id": "109"
             }
           ]
         }
@@ -2804,13 +2978,49 @@
           "away_team": "Bologna",
           "away_goals": 1,
           "away_id": "107"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "serie-a",
+          "event_id": "401875007",
+          "kickoff": "2026-12-13T11:30:00+00:00",
+          "home_team": "Lazio",
+          "home_goals": 2,
+          "home_id": "112",
+          "away_team": "AS Roma",
+          "away_goals": 1,
+          "away_id": "104"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "serie-a",
+          "event_id": "401874766",
+          "kickoff": "2026-12-13T14:00:00+00:00",
+          "home_team": "Internazionale",
+          "home_goals": 3,
+          "home_id": "110",
+          "away_team": "Torino",
+          "away_goals": 3,
+          "away_id": "239"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "serie-a",
+          "event_id": "401874761",
+          "kickoff": "2026-12-13T17:00:00+00:00",
+          "home_team": "Parma",
+          "home_goals": 1,
+          "home_id": "115",
+          "away_team": "Fiorentina",
+          "away_goals": 0,
+          "away_id": "109"
         }
       ]
     },
     "la-liga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard",
-      "sha256": "adff40dfdd157caca52bbb5a84a9408cdeee7d3c4c3f948bc8a6f42aa187d41d",
+      "sha256": "d6c0abe58eb9a8ea5213623d2a167d711dc5e99369bca98f6318c94e4f057f5e",
       "days": {
         "20261122": {
           "observed_at": "2026-11-24T19:32:30.841932+00:00",
@@ -3257,7 +3467,7 @@
           ]
         },
         "20261211": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261211&limit=1000",
           "sha256": "b7ff2401d2edf88b00a0a821bb191d73cdd1d9993f9af402c63e144d0f26b6ea",
           "complete_day": true,
@@ -3278,9 +3488,9 @@
           ]
         },
         "20261212": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212&limit=1000",
-          "sha256": "1d4790999d5f3d70bf77e7a5381c36e3822f17bbce6749437d452863b977753c",
+          "sha256": "6115bbe1cdabe63ca32eae028687ae11cdaf439f2aea1ad1a2f0b0224224f9b5",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -3331,6 +3541,51 @@
               "away_team": "Racing Santander",
               "away_goals": 1,
               "away_id": "87"
+            }
+          ]
+        },
+        "20261213": {
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213&limit=1000",
+          "sha256": "117230fceb24dbc74e4903b47922f3eeb3af79cbbade3d5c073d8ddec70e19dc",
+          "complete_day": false,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-13",
+              "league": "la-liga",
+              "event_id": "401882776",
+              "kickoff": "2026-12-13T13:00:00+00:00",
+              "home_team": "Atl\u00e9tico Madrid",
+              "home_goals": 2,
+              "home_id": "1068",
+              "away_team": "Valencia",
+              "away_goals": 2,
+              "away_id": "94"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "la-liga",
+              "event_id": "401882774",
+              "kickoff": "2026-12-13T15:15:00+00:00",
+              "home_team": "La Coruna",
+              "home_goals": 1,
+              "home_id": "90",
+              "away_team": "Athletic Club",
+              "away_goals": 1,
+              "away_id": "93"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "la-liga",
+              "event_id": "401882768",
+              "kickoff": "2026-12-13T17:30:00+00:00",
+              "home_team": "Real Sociedad",
+              "home_goals": 2,
+              "home_id": "89",
+              "away_team": "Getafe",
+              "away_goals": 0,
+              "away_id": "2922"
             }
           ]
         }
@@ -4151,13 +4406,49 @@
           "away_team": "Santander",
           "away_goals": 1,
           "away_id": "87"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "la-liga",
+          "event_id": "401882776",
+          "kickoff": "2026-12-13T13:00:00+00:00",
+          "home_team": "Atl\u00e9tico Madrid",
+          "home_goals": 2,
+          "home_id": "1068",
+          "away_team": "Valencia",
+          "away_goals": 2,
+          "away_id": "94"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "la-liga",
+          "event_id": "401882774",
+          "kickoff": "2026-12-13T15:15:00+00:00",
+          "home_team": "La Coruna",
+          "home_goals": 1,
+          "home_id": "90",
+          "away_team": "Athletic Club",
+          "away_goals": 1,
+          "away_id": "93"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "la-liga",
+          "event_id": "401882768",
+          "kickoff": "2026-12-13T17:30:00+00:00",
+          "home_team": "Real Sociedad",
+          "home_goals": 2,
+          "home_id": "89",
+          "away_team": "Getafe",
+          "away_goals": 0,
+          "away_id": "2922"
         }
       ]
     },
     "bundesliga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard",
-      "sha256": "b3ffe8e7e5a19188e36893cb67214a1e9bf7b55b8705ef008f9d39c7f20a5614",
+      "sha256": "8b402236b0e3536ce0bfe58dce8f22833ef30853e5c7cfa2626af1dcadbeb060",
       "days": {
         "20261122": {
           "observed_at": "2026-11-24T19:32:30.841932+00:00",
@@ -4463,7 +4754,7 @@
           ]
         },
         "20261211": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261211&limit=1000",
           "sha256": "71a920cd49684e80cb5f8bd1dbdd9e804ba9af29a5189dca197c253f04d1a348",
           "complete_day": true,
@@ -4484,9 +4775,9 @@
           ]
         },
         "20261212": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212&limit=1000",
-          "sha256": "04735d803a8147d81dc98e1f39374ccf08912e8a899199bc58705c1c45bed15e",
+          "sha256": "c886648b62144a8e44149d1eac53c309a49fc3bb51180ed50e45e1bd6de88f0d",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -4549,6 +4840,51 @@
               "away_team": "Eintracht Frankfurt",
               "away_goals": 2,
               "away_id": "125"
+            }
+          ]
+        },
+        "20261213": {
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261213&limit=1000",
+          "sha256": "239315f511ac896cc3d15d6c5a42943577216a54c388b62b1951a7d86565d94d",
+          "complete_day": true,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-13",
+              "league": "bundesliga",
+              "event_id": "401884706",
+              "kickoff": "2026-12-13T14:30:00+00:00",
+              "home_team": "Mainz",
+              "home_goals": 1,
+              "home_id": "2950",
+              "away_team": "SC Freiburg",
+              "away_goals": 4,
+              "away_id": "126"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "bundesliga",
+              "event_id": "401884707",
+              "kickoff": "2026-12-13T16:30:00+00:00",
+              "home_team": "TSG Hoffenheim",
+              "home_goals": 3,
+              "home_id": "7911",
+              "away_team": "Bayern Munich",
+              "away_goals": 1,
+              "away_id": "132"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "bundesliga",
+              "event_id": "401884702",
+              "kickoff": "2026-12-13T18:30:00+00:00",
+              "home_team": "Werder Bremen",
+              "home_goals": 0,
+              "home_id": "137",
+              "away_team": "Bayer Leverkusen",
+              "away_goals": 3,
+              "away_id": "131"
             }
           ]
         }
@@ -5273,13 +5609,49 @@
           "away_team": "Eintracht Frankfurt",
           "away_goals": 2,
           "away_id": "125"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "bundesliga",
+          "event_id": "401884706",
+          "kickoff": "2026-12-13T14:30:00+00:00",
+          "home_team": "Mainz",
+          "home_goals": 1,
+          "home_id": "2950",
+          "away_team": "SC Freiburg",
+          "away_goals": 4,
+          "away_id": "126"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "bundesliga",
+          "event_id": "401884707",
+          "kickoff": "2026-12-13T16:30:00+00:00",
+          "home_team": "TSG Hoffenheim",
+          "home_goals": 3,
+          "home_id": "7911",
+          "away_team": "Bayern Munich",
+          "away_goals": 1,
+          "away_id": "132"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "bundesliga",
+          "event_id": "401884702",
+          "kickoff": "2026-12-13T18:30:00+00:00",
+          "home_team": "Werder Bremen",
+          "home_goals": 0,
+          "home_id": "137",
+          "away_team": "Bayer Leverkusen",
+          "away_goals": 3,
+          "away_id": "131"
         }
       ]
     },
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "6cc4695bc2072202dfb697b305d88d89fe2f332ef45ae9c7155a0b7fcd20b0d9",
+      "sha256": "c839198004b56cb45dd131a050e51575da233ff8e1c9f4825b5cd9d13dcc12c3",
       "days": {
         "20261122": {
           "observed_at": "2026-11-24T19:32:30.841932+00:00",
@@ -5597,7 +5969,7 @@
           ]
         },
         "20261211": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261211&limit=1000",
           "sha256": "3028e847dcdb8d1704fcda94c3ba6822e74951171b959793206c6127fa959da3",
           "complete_day": true,
@@ -5618,9 +5990,9 @@
           ]
         },
         "20261212": {
-          "observed_at": "2026-12-13T00:16:33.171346+00:00",
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212&limit=1000",
-          "sha256": "66e0d452108cac7d9b0c2b428729304a7ed10bec13b2d54492d03ff1b2b6503a",
+          "sha256": "0ec201df1cfa75fd568f9a3ae73910a994fd05f49b901e986eb239700eecfb78",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -5683,6 +6055,39 @@
               "away_team": "Lens",
               "away_goals": 2,
               "away_id": "175"
+            }
+          ]
+        },
+        "20261213": {
+          "observed_at": "2026-12-13T22:26:20.219352+00:00",
+          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261213&limit=1000",
+          "sha256": "466fab903970077cd2940b81a3e9217bd3f7533145126055997f65a4f2ed4e72",
+          "complete_day": false,
+          "empty_calendar_day": false,
+          "completed": [
+            {
+              "date": "2026-12-13",
+              "league": "ligue-1",
+              "event_id": "401876372",
+              "kickoff": "2026-12-13T14:00:00+00:00",
+              "home_team": "Lorient",
+              "home_goals": 2,
+              "home_id": "273",
+              "away_team": "Lille",
+              "away_goals": 0,
+              "away_id": "166"
+            },
+            {
+              "date": "2026-12-13",
+              "league": "ligue-1",
+              "event_id": "401876369",
+              "kickoff": "2026-12-13T16:15:00+00:00",
+              "home_team": "Stade Rennais",
+              "home_goals": 4,
+              "home_id": "169",
+              "away_team": "AS Monaco",
+              "away_goals": 2,
+              "away_id": "174"
             }
           ]
         }
@@ -6407,6 +6812,30 @@
           "away_team": "Lens",
           "away_goals": 2,
           "away_id": "175"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "ligue-1",
+          "event_id": "401876372",
+          "kickoff": "2026-12-13T14:00:00+00:00",
+          "home_team": "Lorient",
+          "home_goals": 2,
+          "home_id": "273",
+          "away_team": "Lille",
+          "away_goals": 0,
+          "away_id": "166"
+        },
+        {
+          "date": "2026-12-13",
+          "league": "ligue-1",
+          "event_id": "401876369",
+          "kickoff": "2026-12-13T16:15:00+00:00",
+          "home_team": "Stade Rennais",
+          "home_goals": 4,
+          "home_id": "169",
+          "away_team": "AS Monaco",
+          "away_goals": 2,
+          "away_id": "174"
         }
       ]
     }
