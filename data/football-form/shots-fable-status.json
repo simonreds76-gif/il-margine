@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T00:18:20Z",
+  "generated_at": "2026-12-13T09:54:36Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 29,
+    "signals": 40,
     "settled": 14,
     "void": 0,
-    "pending": 15,
+    "pending": 26,
     "wins": 8,
     "losses": 6,
     "pnl_units": 3.0999999999999996,
@@ -22,10 +22,10 @@
     "mean_clv": 0.052757230769230765,
     "line_roles": {
       "main": {
-        "signals": 16,
+        "signals": 23,
         "settled": 8,
         "void": 0,
-        "pending": 8,
+        "pending": 15,
         "wins": 5,
         "losses": 3,
         "pnl_units": 1.9799999999999998,
@@ -34,10 +34,10 @@
         "mean_clv": 0.06718257142857142
       },
       "other": {
-        "signals": 13,
+        "signals": 17,
         "settled": 6,
         "void": 0,
-        "pending": 7,
+        "pending": 11,
         "wins": 3,
         "losses": 3,
         "pnl_units": 1.1199999999999992,
@@ -49,14 +49,14 @@
   },
   "history_to": "2026-12-12",
   "latest_scan": {
-    "scored_rows": 0,
-    "scored_fixtures": 0,
+    "scored_rows": 132,
+    "scored_fixtures": 13,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 0,
-      "lookups": 0,
+      "matched": 68,
+      "lookups": 68,
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-12. Left out: outside_capture_window=138, stale_price=2313."
+  "explanation": "26 fresh paired contracts; 132 sides scored on the main line; 11 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-12. Match odds: 43 fixtures from this scan's own prices, 25 from the public file. Left out: stale_price=3073."
 }
