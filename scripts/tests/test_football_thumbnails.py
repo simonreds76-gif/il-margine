@@ -166,6 +166,29 @@ class Thumbnails(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"checksum"):self.sync()
         self.assertFalse(self.store.writes)
 
+    def test_unreadable_originals_are_logged_and_other_images_are_uploaded(self):
+        malformed = io.BytesIO()
+        Image.new("RGB", (12, 12), "green").save(
+            malformed, "PNG", exif=b"Exif\x00\x00\x00\x08\x00\x05\x01\x12\x00\x03"
+        )
+        for player, filename, data in ((3, "3.png", malformed.getvalue()), (4, "4.png", b"invalid image")):
+            (self.root / "images/player" / filename).write_bytes(data)
+            self.index["player"][str(player)] = {"file": filename, "sha256": hashlib.sha256(data).hexdigest()}
+        put(self.root / "images/index.json", self.index)
+
+        with self.assertLogs("football_thumbnails", level="WARNING") as logged:
+            report = self.sync()
+
+        self.assertEqual(report["unusable"], 2)
+        self.assertEqual(len(logged.output), 2)
+        self.assertIn("images/player/3.png", logged.output[0])
+        self.assertIn("not a TIFF file", logged.output[0])
+        self.assertIn("images/player/4.png", logged.output[1])
+        self.assertIn("cannot identify image", logged.output[1])
+        manifest = json.loads((self.root / "images/thumbnails.json").read_bytes())
+        self.assertEqual(set(manifest), {"IML-0001", "IMC-00010"})
+        self.assertEqual(len(self.store.writes), 4)
+
     def test_archived_badge_with_gif_bytes_uses_first_frame(self):
         data=io.BytesIO()
         first=Image.new("RGB",(24,12),"green")
