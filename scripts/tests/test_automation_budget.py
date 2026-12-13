@@ -74,6 +74,20 @@ class AutomationBudgetTests(unittest.TestCase):
         self.assertEqual(report["providers"]["football_research"]["max_requests_in_one_day"], 0)
         self.assertIsNone(report["database"]["registered_reads_per_week_max"])
 
+    def test_sharp_health_reserves_one_request_per_tick_and_summary(self) -> None:
+        workflow = next(row for row in CONFIG["github_workflows"] if row["file"] == "sharp-feed-health.yml")
+        self.assertEqual(workflow["db_reads_max_per_run"], 0)
+        self.assertEqual(workflow["db_writes_max_per_run"], 0)
+        poll, summary = workflow["schedules"]
+        self.assertEqual((poll["cron"], summary["cron"]), ("*/10 * * * *", "55 23 * * *"))
+        self.assertEqual(summary["timezone"], "Europe/London")
+        for schedule in (poll, summary):
+            self.assertEqual(schedule["request_caps"], {"sharp_feed": 1})
+        report = AUDIT["build_report"](CONFIG, self.effective, state_for=lambda _: "disabled_manually")
+        provider = report["providers"]["sharp_feed"]
+        self.assertEqual(provider["max_requests_in_one_day"], 145)
+        self.assertEqual(provider["max_requests_per_week"], 1015)
+
     def test_assist_collects_three_weekend_snapshots_without_database_access(self) -> None:
         workflow = next(row for row in CONFIG["github_workflows"] if row["file"] == "assist-value-shadow.yml")
         slots = AUDIT["expand_week"](workflow["schedules"][0]["cron"])

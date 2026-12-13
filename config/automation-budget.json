@@ -1,6 +1,12 @@
 {
   "schema_version": 1,
   "provider_limits": {
+    "sharp_feed": {
+      "label": "Sharp feed event-list checks",
+      "requests_per_day": 5000,
+      "source": "scripts/sharp_quotes_logger.py daily allowance on main",
+      "note": "One request per scheduled run is reserved for health checks. The 23:55 UK summary reads the archive only. The manual and event-driven logger shares this allowance."
+    },
     "feed_lineups": {
       "label": "Private feed line-up corroboration",
       "requests_per_day": 7500,
@@ -245,6 +251,18 @@
       "db_writes_max_per_run": 0,
       "schedules": [
         {"cron": "30 11 * * 2", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "sharp-feed-health.yml",
+      "models": ["sharp_feed_health"],
+      "season_gate": "always, every 10 minutes with a 23:55 UK summary",
+      "database_mode": "none, health history and alert state in the private match archive",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "*/10 * * * *", "request_caps": {"sharp_feed": 1}},
+        {"cron": "55 23 * * *", "timezone": "Europe/London", "request_caps": {"sharp_feed": 1}}
       ]
     },
     {
