@@ -73,17 +73,18 @@ class EditionEvidence(unittest.TestCase):
              evidence("London", "2026-06-14T13:00:00Z", provider="public")]
         self.assertEqual(result(e)["labels"]["10"]["city"], "London")
 
-    def test_sources_that_disagree_on_the_edition_do_not_fill_same_day_label(self):
+    def test_sources_that_differ_only_by_edition_use_the_city(self):
         e = [evidence("La Paz", "2026-06-14T08:00:00Z"),
              evidence("La Paz 2", "2026-06-14T13:00:00Z", provider="public")]
-        self.assertEqual(result(e)["labels"], {})
+        self.assertEqual(result(e)["labels"]["10"]["league"], "ATP Challenger La Paz")
+        self.assertEqual(result(e)["labels"]["10"]["city"], "La Paz")
 
 
-    def test_city_only_entry_is_held_when_public_calendar_lists_two_editions(self):
+    def test_another_same_city_edition_with_different_players_does_not_veto_the_pair(self):
         e = [evidence("La Paz", "2026-06-14T08:00:00Z"),
              dict(evidence("La Paz", "2026-06-14T13:00:00Z", provider="public"), home="Other A", away="Other B"),
              dict(evidence("La Paz 2", "2026-06-14T15:00:00Z", provider="public"), home="Other C", away="Other D")]
-        self.assertEqual(result(e)["labels"], {})
+        self.assertEqual(result(e)["labels"]["10"]["league"], "ATP Challenger La Paz")
 
     def test_public_calendar_keeps_full_edition_name_and_turns_away_unrelated_groups(self):
         from datetime import date
@@ -117,3 +118,22 @@ class EditionEvidence(unittest.TestCase):
         self.assertEqual(len(next_singles(date(2026,12,13), lambda *_args, **_kw: board,
                                           calendar_evidence=archive)), 1)
         self.assertEqual([row["match_id"] for row in archive], ["8"])
+
+
+    def test_conflicting_edition_numbers_from_the_same_feed_id_resolve_to_the_city(self):
+        first = dict(ROW, id="11", fixture="edition-a", league="ATP Challenger Nonthaburi 3")
+        second = dict(ROW, id="12", fixture="edition-b", league="ATP Challenger Nonthaburi 4")
+        hints = {k: {"league_id": "96"} for k in ("10", "11", "12")}
+        data = result([], hints, rows={"10": ROW, "11": first, "12": second})
+        self.assertEqual(data["labels"]["10"]["league"], "ATP Challenger Nonthaburi")
+        self.assertEqual(data["labels"]["10"]["city"], "Nonthaburi")
+
+    def test_exact_agreement_at_city_level_keeps_the_exact_preference(self):
+        e = [evidence("Nonthaburi 3", START),
+             evidence("Nonthaburi 4", START, provider="public"),
+             evidence("London", "2026-06-14T08:00:00Z", match_id="2")]
+        self.assertEqual(result(e)["labels"]["10"]["league"], "ATP Challenger Nonthaburi")
+
+    def test_distinct_cities_still_conflict_for_one_pair(self):
+        e = [evidence("La Paz 2", START), evidence("Blumenau 2", START, provider="public")]
+        self.assertEqual(result(e)["labels"], {})

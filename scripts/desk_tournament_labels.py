@@ -34,6 +34,16 @@ def _city(name):
     return re.sub(r"\s+\d+$", "", name)
 
 
+def _label_from_editions(names):
+    names = sorted(set(names))
+    if not names:
+        return ""
+    if len({folded(name) for name in names}) == 1:
+        return names[0]
+    cities = {folded(_city(name)): _city(name) for name in names}
+    return next(iter(cities.values())) if len(cities) == 1 else ""
+
+
 def _day(start):
     return start.astimezone(UK).date()
 
@@ -71,7 +81,6 @@ def _programme_index(programmes, observed):
     from pinnradar_tennis import utc
 
     index = defaultdict(set)
-    public_editions = defaultdict(set)
 
     def add(entry, *, source, circuit, name):
         start = utc(entry.get("start"))
@@ -80,8 +89,6 @@ def _programme_index(programmes, observed):
             return
         key = circuit, _day(start)
         index[key].add(CalendarMatch(name, start, players, source, str(entry.get("match_id") or "")))
-        if source == "public":
-            public_editions[*key, folded(_city(name))].add(name)
 
     for packet in programmes:
         saved = utc(packet.get("observed"))
@@ -96,54 +103,29 @@ def _programme_index(programmes, observed):
                 for group in groups:
                     for match in group.get("matches") or []:
                         add(match, source="saved programme", circuit=tour, name=group.get("name"))
-    aliases = {}
-    for day_key, candidates in index.items():
-        for row in candidates:
-            key = *day_key, folded(row.name)
-            if row.source != "desk" or len(public_editions[key]) != 1:
-                continue
-            edition = next(iter(public_editions[key]))
-            if any(m.source == "public" and m.name == edition and m.start == row.start
-                   and _same_pair(m.players, row.players) for m in candidates):
-                aliases[key] = edition
-    return index, aliases, public_editions
+    return index
+
+
+def _unique_calendar_label(matches):
+    source_matches = defaultdict(set)
+    for match in matches:
+        source_matches[match.source].add(match.match_id or match.start)
+    if any(len(rows) != 1 for rows in source_matches.values()):
+        return ""
+    return _label_from_editions(match.name for match in matches)
 
 
 def _scheduled_tournament(row, start, calendar):
-    index, editions, public_editions = calendar
     circuit = "WTA" if row["tour"].startswith("WTA") else "ATP"
-    key = circuit, _day(start)
     players = _pair(row.get("home"), row.get("away"))
     if not players:
         return ""
-    candidates = {m for m in index[key] if _same_pair(players, m.players)}
-    if not candidates:
-        return ""
-
-    def edition(name):
-        return editions.get((*key, folded(name)), name)
-
-    exact = {edition(m.name) for m in candidates if m.start == start}
+    candidates = {m for m in calendar[circuit, _day(start)] if _same_pair(players, m.players)}
+    exact = {m for m in candidates if m.start == start}
     if exact:
-        return next(iter(exact)) if len(exact) == 1 else ""
-
-    source_matches = defaultdict(set)
-    full_sources = candidates - {m for m in candidates if m.source == "saved programme"}
-    for m in full_sources or candidates:
-        name = edition(m.name)
-        source_matches[m.source].add((folded(name), m.match_id or m.start))
-    # One match per source. A changed start in another source can still
-    # corroborate the edition, while an ambiguous draw or edition is held.
-    names = {edition(m.name) for m in full_sources or candidates}
-    if len(names) != 1 or any(len(rows) != 1 for rows in source_matches.values()):
-        return ""
-    name = next(iter(names))
-    # A calendar may collapse two contemporaneous editions to a city.
-    # With no exact start or edition-specific pair, that city is ambiguous.
-    if ("public" not in source_matches and
-            len(public_editions[*key, folded(name)]) > 1):
-        return ""
-    return name
+        return _unique_calendar_label(exact)
+    full_sources = {m for m in candidates if m.source != "saved programme"}
+    return _unique_calendar_label(full_sources or candidates)
 
 
 def _feed_keys(row, hint, start):
@@ -168,8 +150,8 @@ def _catalog(rows, hints, previous, observed):
         for key in _feed_keys(row, hint, start):
             if key not in out:
                 out[key] = {"name": name, "city": city}
-            elif out[key] and folded(out[key]["name"]) == folded(name):
-                out[key] = {"name": name, "city": out[key]["city"] or city}
+            elif out[key] and (label := _label_from_editions((out[key]["name"], name))):
+                out[key] = {"name": label, "city": out[key]["city"] or city}
             else:
                 # A generic or reused ID must never transfer one event's label to another tournament.
                 out[key] = None
