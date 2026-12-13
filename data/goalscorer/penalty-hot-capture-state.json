@@ -376,30 +376,42 @@
     "11593393073134275250": "2026-12-13",
     "205395637496986911": "2026-12-13",
     "3988051316365915713": "2026-12-12",
-    "18342692518199484463": "2026-12-12",
+    "18342692518199484463": "2026-12-13",
     "2563522709115497631": "2026-12-12",
     "1579755740390538700": "2026-12-13",
     "4236093736475466532": "2026-12-12",
     "10687838232204336368": "2026-12-12"
   },
-  "updated_at": "2026-12-13T18:09:53.192988+00:00",
-  "checked_this_run": 9,
+  "updated_at": "2026-12-13T18:24:48.508047+00:00",
+  "checked_this_run": 8,
   "errors": [
     {
-      "match_id": "5644227059049854248",
-      "reason": "No verified penalty source for AFC Bournemouth at Arsenal"
+      "match_id": "12582829103403010805",
+      "reason": "No verified penalty source for AS Monaco at Stade Rennais"
     },
     {
-      "match_id": "4514943310266069693",
-      "reason": "No verified penalty source for Valencia at Atlético Madrid"
+      "match_id": "5710001422407205121",
+      "reason": "No verified penalty source for Bayern Munich at TSG Hoffenheim"
     },
     {
-      "match_id": "17983813624436409229",
-      "reason": "No verified penalty source for Nottingham Forest at Sunderland"
+      "match_id": "15407851810340888861",
+      "reason": "No verified penalty source for AS Roma at Lazio"
     },
     {
-      "match_id": "16144271554136387064",
-      "reason": "No verified penalty source for SC Freiburg at Mainz"
+      "match_id": "11236345758553118575",
+      "reason": "No verified penalty source for Lille at Lorient"
+    },
+    {
+      "match_id": "13047421365299005012",
+      "reason": "No verified penalty source for Everton at Brighton & Hove Albion"
+    },
+    {
+      "match_id": "4642493446756917276",
+      "reason": "No verified penalty source for Torino at Internazionale"
+    },
+    {
+      "match_id": "156144708437002553",
+      "reason": "No verified penalty source for Athletic Club at Deportivo"
     }
   ],
   "fixtures": {
@@ -17160,8 +17172,8 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-12T18:24:07.771916+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17173,9 +17185,10 @@
         ]
       ],
       "reason": "penalties_verified",
-      "verified_at": "2026-12-12T18:24:07.771916+00:00",
+      "verified_at": "2026-12-13T18:24:48.508047+00:00",
       "penalty_count": 1,
-      "next_attempt": ""
+      "next_attempt": "",
+      "penalty_source": "pitchapi"
     },
     "2563522709115497631": {
       "league": "ligue-1",
@@ -17347,8 +17360,8 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T17:24:47.617707+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17360,7 +17373,7 @@
         ]
       ],
       "reason": "No verified penalty source for AS Roma at Lazio",
-      "next_attempt": "2026-12-13T18:24:47.617707+00:00"
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "4642493446756917276": {
       "league": "serie-a",
@@ -17387,12 +17400,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T17:24:47.617707+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Torino at Internazionale",
-      "next_attempt": "2026-12-13T18:24:47.617707+00:00"
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "3563201283753052156": {
       "league": "serie-a",
@@ -17518,12 +17531,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T17:24:47.617707+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Everton at Brighton & Hove Albion",
-      "next_attempt": "2026-12-13T18:24:47.617707+00:00"
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "17983813624436409229": {
       "league": "epl",
@@ -17666,12 +17679,12 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T17:24:47.617707+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Athletic Club at Deportivo",
-      "next_attempt": "2026-12-13T18:24:47.617707+00:00"
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "1213860929176133017": {
       "league": "la-liga",
@@ -17773,7 +17786,7 @@
         "status": {
           "utcTime": "2026-12-13T16:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -17781,7 +17794,28 @@
       "report_key": "5710001422407205121",
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
-      "pending_since": "2026-12-13T02:00:17.308981+00:00"
+      "pending_since": "2026-12-13T02:00:17.308981+00:00",
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "adam hlozek",
+          19,
+          0,
+          "scored"
+        ],
+        [
+          "home",
+          "fisnik asllani",
+          32,
+          0,
+          "missed"
+        ]
+      ],
+      "reason": "No verified penalty source for Bayern Munich at TSG Hoffenheim",
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "14459453959062273637": {
       "league": "bundesliga",
@@ -17834,11 +17868,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-13T17:24:47.617707+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "reason": "No verified penalty source for Lille at Lorient",
-      "next_attempt": "2026-12-13T18:24:47.617707+00:00",
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00",
       "observed_penalties": [
         [
           "home",
@@ -17865,7 +17899,7 @@
         "status": {
           "utcTime": "2026-12-13T16:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -17873,7 +17907,21 @@
       "report_key": "12582829103403010805",
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
-      "pending_since": "2026-12-13T02:00:17.308981+00:00"
+      "pending_since": "2026-12-13T02:00:17.308981+00:00",
+      "last_attempt": "2026-12-13T18:24:48.508047+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "folarin balogun",
+          67,
+          0,
+          "missed"
+        ]
+      ],
+      "reason": "No verified penalty source for AS Monaco at Stade Rennais",
+      "next_attempt": "2026-12-13T19:24:48.508047+00:00"
     },
     "17730484870690240864": {
       "league": "ligue-1",
@@ -18688,7 +18736,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-13T14:54:29.056670+00:00",
+      "checked_at": "2026-12-13T18:24:48.508047+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -18700,7 +18748,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-13T18:09:53.192988+00:00",
+      "checked_at": "2026-12-13T18:24:48.508047+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -18729,7 +18777,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-13T18:09:53.192988+00:00",
+      "checked_at": "2026-12-13T18:24:48.508047+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
