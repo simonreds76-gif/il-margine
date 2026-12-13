@@ -142,6 +142,11 @@ def pairs(row):
     winner = {"market":"winner", "labels":[first, second], "prices":ml}
     if "reported_market_max" in row:
         winner["reported_market_max"] = row["reported_market_max"]
+    else:
+        # Since 13 Dec 2026 the feed sends the match-winner cap only as the period's max_money_line.
+        cap = (row.get("match_period_limits") or {}).get("max_money_line")
+        if type(cap) in (int, float) and math.isfinite(cap) and cap >= 0:
+            winner["reported_market_max"] = {"amount": cap}
     yield "winner", winner
     yield from row.get("contracts", {}).items()
 
