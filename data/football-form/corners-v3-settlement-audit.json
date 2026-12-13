@@ -1,52 +1,67 @@
 {
-  "run_at": "2026-12-12T01:37:02Z",
+  "run_at": "2026-12-13T00:18:20Z",
   "model": "corners-v3-shadow",
   "total_bets": 346,
-  "settled_this_run": 0,
-  "total_settled": 336,
-  "total_pending": 10,
+  "settled_this_run": 8,
+  "total_settled": 344,
+  "total_pending": 2,
   "pending_breakdown": {
-    "future": 8,
+    "future": 1,
     "live": 0,
-    "stale": 1,
+    "stale": 0,
     "old_stale": 1,
     "unknown": 0
   },
   "source_freshness": {
     "bundesliga": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 108,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
-      "api_football_requests_remaining_after_league": 8,
+      "api_football_requests_used": 3,
+      "api_football_requests_remaining_after_league": 7,
       "api_football_error": null,
       "api_football_max_requests": 10,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
     "epl": {
       "football_data_latest": "2026-12-06",
-      "lag_days": 6,
+      "lag_days": 7,
       "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
       "api_football_latest": null,
-      "api_football_requests_used": 2,
+      "api_football_requests_used": 1,
       "api_football_requests_remaining_after_league": 6,
       "api_football_error": null,
-      "api_football_max_requests": 8,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "api_football_max_requests": 7,
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
     "la-liga": {
       "football_data_latest": "2026-12-07",
-      "lag_days": 5,
+      "lag_days": 6,
       "football_data_count": 152,
+      "fotmob_count": 0,
+      "fotmob_latest": null,
+      "api_football_count": 0,
+      "api_football_latest": null,
+      "api_football_requests_used": 0,
+      "api_football_requests_remaining_after_league": 6,
+      "api_football_error": null,
+      "api_football_max_requests": 10,
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
+    },
+    "ligue-1": {
+      "football_data_latest": "2026-12-06",
+      "lag_days": 7,
+      "football_data_count": 117,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
@@ -55,13 +70,13 @@
       "api_football_requests_remaining_after_league": 3,
       "api_football_error": null,
       "api_football_max_requests": 6,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     },
-    "ligue-1": {
-      "football_data_latest": "2026-12-06",
+    "serie-a": {
+      "football_data_latest": "2026-12-07",
       "lag_days": 6,
-      "football_data_count": 117,
+      "football_data_count": 140,
       "fotmob_count": 0,
       "fotmob_latest": null,
       "api_football_count": 0,
@@ -70,35 +85,11 @@
       "api_football_requests_remaining_after_league": 1,
       "api_football_error": null,
       "api_football_max_requests": 3,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
-    },
-    "serie-a": {
-      "football_data_latest": "2026-12-07",
-      "lag_days": 5,
-      "football_data_count": 140,
-      "fotmob_count": 0,
-      "fotmob_latest": null,
-      "api_football_count": 0,
-      "api_football_latest": null,
-      "api_football_requests_used": 1,
-      "api_football_requests_remaining_after_league": 0,
-      "api_football_error": null,
-      "api_football_max_requests": 1,
-      "snapshot_date": "2026-12-12",
-      "snapshot_path": "data/results-snapshot/2026-12-12.json"
+      "snapshot_date": "2026-12-13",
+      "snapshot_path": "data/results-snapshot/2026-12-13.json"
     }
   },
-  "stale_rows": [
-    {
-      "match": "Udinese Calcio vs Frosinone Calcio",
-      "league": "serie-a",
-      "line": "9.5",
-      "side": "under",
-      "kickoff": "2026-12-11T19:45:00Z",
-      "hours_elapsed": 5.87
-    }
-  ],
+  "stale_rows": [],
   "old_stale_rows": [
     {
       "match": "Lyon vs Angers",
@@ -106,16 +97,17 @@
       "line": "9.5",
       "side": "under",
       "kickoff": "2026-10-31T19:45:00Z",
-      "hours_elapsed": 989.87
+      "hours_elapsed": 1012.56
     }
   ],
   "unknown_rows": [],
   "overridden_rows": [],
-  "warnings": [
-    "1 stale pending row(s) across 1 fixture(s) (3-48h elapsed)"
-  ],
+  "warnings": [],
   "errors": [
     "1 old stale pending row(s) (>=48h elapsed)"
   ],
-  "exit_code_recommendation": 1
+  "exit_code_recommendation": 1,
+  "waiting_for_result": {
+    "bookmaker treatment under review": 1
+  }
 }
