@@ -1,7 +1,7 @@
 import "server-only";
 import { deskTournament, type TournamentLabels } from "./tournament-labels";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import { SCAN_VALIDITY_MS, verifiedPreMatchReference } from "./desk";
+import { SCAN_VALIDITY_MS, sameMoveEvent, verifiedPreMatchReference } from "./desk";
 import { inCircuit, type Circuit, type Move, type Fixture, type Quote, type Limit, type LimitRun } from "./types";
 
 const storage = () => getSupabaseAdmin().storage.from("tennis-price-moves-private");
@@ -148,11 +148,9 @@ function availableUntil(start: string, observed: string, now: number): string | 
 }
 
 function matchingMoveEvent(move: Saved, event: Event | undefined) {
-  if (!event || event.fixture !== move.fixture || Date.parse(event.start) !== Date.parse(move.start)) return;
-  if(move.contract && move.contract!=="winner" && !event.contracts?.[move.contract])return;
-  const same = event.home === move.player && event.away === move.opponent;
-  const reversed = event.away === move.player && event.home === move.opponent;
-  if (same || reversed) return event;
+  // The event is already looked up by the move's Pinnacle event id; sameMoveEvent explains why the
+  // fixture hash is not required to match.
+  if (sameMoveEvent(move, event)) return event;
 }
 
 function moveWindow(move: Saved, latest: Latest, now: number) {

@@ -191,6 +191,21 @@ export function paper(m: Move): number | null {
 
 type Timed = { start: string; activeUntil?: string; referenceUntil?: string; result?: string };
 
+/**
+ * A saved drop belongs to the latest scan's event when the Pinnacle event id, scheduled start and
+ * both players agree. The fixture hash is not compared: it is built from the feed's tournament name,
+ * which the feed has renamed mid-week ("ATP Challenger" vs "ATP Challenger La Paz - Qualifiers").
+ */
+export function sameMoveEvent(
+  move: { start: string; player: string; opponent: string; contract?: string },
+  event: { start: string; home: string; away: string; contracts?: Record<string, unknown> } | undefined,
+) {
+  if (!event || Date.parse(event.start) !== Date.parse(move.start)) return false;
+  if (move.contract && move.contract !== "winner" && !event.contracts?.[move.contract]) return false;
+  return (event.home === move.player && event.away === move.opponent) ||
+    (event.away === move.player && event.home === move.opponent);
+}
+
 /** A historical quote can remain on display until scheduled start, never as open. */
 export function verifiedPreMatchReference(start: string, verifiedUntil: string | undefined, observed: string) {
   const scheduled = Date.parse(start), verified = Date.parse(verifiedUntil ?? start), seen = Date.parse(observed);
