@@ -325,7 +325,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     clubs = read_json(identity / "clubs.json")
     profiles, events, fixtures, held = collect(archive, clubs, review, as_of, cache,
                                                bool(people) and not cache_path.exists())
-    decisions = portraits.load(identity / "decisions.jsonl", clubs)
+    decisions, player_links = portraits.load(identity / "decisions.jsonl", clubs)
     if decisions and (archive / props.PROJECTION).exists():
         saved = props.load_projection(archive)["fixtures"]
         teams = {r["ids"]["feed"]: k for k, r in clubs.items() if "feed" in r["ids"]}
@@ -371,6 +371,9 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
             changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                                 + "\n").encode("utf-8")
     choices = portraits.apply(decisions, people, by_feed)
+    portraits.apply_player_links(player_links, people, review, as_of)
+    if player_links:
+        extra["review_by_kind"] = reporting.open_by_kind(review)
     if choices:
         extra["portrait_decisions"] = portraits.counts(choices)
         if not dry_run:
