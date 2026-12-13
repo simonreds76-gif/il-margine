@@ -15,6 +15,10 @@ AUDIT = runpy.run_path(str(ROOT / "scripts" / "audit-automation-budget.py"), run
 CONFIG = json.loads((ROOT / "config" / "automation-budget.json").read_text(encoding="utf-8"))
 
 
+def effective_state(filename):
+    return "not_found" if filename == "moviodds-live-windows.yml" else "disabled_manually"
+
+
 class AutomationBudgetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -33,7 +37,7 @@ class AutomationBudgetTests(unittest.TestCase):
                     (cls.effective / path.name).write_bytes(tar.extractfile(item).read())
 
     def test_all_scheduled_workflows_are_registered_and_within_limits(self) -> None:
-        report = AUDIT["build_report"](CONFIG, self.effective, state_for=lambda _: "disabled_manually")
+        report = AUDIT["build_report"](CONFIG, self.effective, state_for=effective_state)
         self.assertEqual(report["status"], "PASS", report["errors"])
         self.assertEqual(report["errors"], [])
         self.assertLessEqual(
@@ -51,7 +55,7 @@ class AutomationBudgetTests(unittest.TestCase):
 
     def test_explicit_effective_workflow_directory_is_reported(self) -> None:
         workflows = self.effective
-        report = AUDIT["build_report"](CONFIG, workflows, state_for=lambda _: "disabled_manually")
+        report = AUDIT["build_report"](CONFIG, workflows, state_for=effective_state)
         self.assertEqual(report["workflow_directory"], str(workflows))
         self.assertEqual(report["status"], "PASS", report["errors"])
 
@@ -66,8 +70,50 @@ class AutomationBudgetTests(unittest.TestCase):
             cfg["expected_disabled_workflows"] = []
             self.assertEqual(AUDIT["build_report"](cfg, folder)["status"], "FAIL")
 
+    def test_shared_daily_cap_keeps_other_provider_traffic_separate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            members = ["board.yml", "live.yml"]
+            workflows = []
+            for filename, cap in [("board.yml", 7), ("live.yml", 7), ("other.yml", 3)]:
+                (folder / filename).write_text("on:\n  schedule:\n    - cron: '0 10 * * *'\n")
+                workflows.append({"file": filename, "schedules": [{"cron": "0 10 * * *", "request_caps": {"example": cap}}]})
+            limits = {"requests_per_day": 14, "shared_daily_cap": {"requests_per_day": 10, "workflows": members}}
+            cfg = {"github_workflows": workflows, "provider_limits": {"example": limits}}
+
+            result = AUDIT["build_report"](cfg, folder)
+            self.assertEqual(result["status"], "PASS", result["errors"])
+            provider = result["providers"]["example"]
+            self.assertEqual(provider["max_requests_in_one_hour"], 13)
+            self.assertEqual(provider["max_requests_in_one_day"], 13)
+            self.assertEqual(provider["max_requests_per_week"], 91)
+
+            limits["requests_per_day"] = 12
+            self.assertEqual(AUDIT["build_report"](cfg, folder)["status"], "FAIL")
+
+    def test_preregistered_schedule_is_pending_only_until_first_activation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            filename = "future.yml"
+            row = {"file": filename, "pending_activation": True, "schedules": [{"cron": "0 10 * * *", "request_caps": {}}]}
+            cfg = {"github_workflows": [row], "provider_limits": {}}
+            result = AUDIT["build_report"](cfg, folder, state_for=lambda _: "not_found")
+            self.assertEqual(result["status"], "PASS", result["errors"])
+            self.assertEqual(result["pending_workflows"], [filename])
+            self.assertEqual(result["github_workflows"], [])
+
+            for state in ("active", "unverified", "deleted"):
+                self.assertEqual(AUDIT["build_report"](cfg, folder, state_for=lambda _: state)["status"], "FAIL")
+            for yaml in ("on: workflow_dispatch\n", "on:\n  schedule:\n    - cron: '1 10 * * *'\n"):
+                (folder / filename).write_text(yaml)
+                self.assertEqual(AUDIT["build_report"](cfg, folder, state_for=lambda _: "not_found")["status"], "FAIL")
+            (folder / filename).write_text("on:\n  schedule:\n    - cron: '0 10 * * *'\n")
+            result = AUDIT["build_report"](cfg, folder, state_for=lambda _: "not_found")
+            self.assertEqual(result["status"], "PASS")
+            self.assertEqual(result["pending_workflows"], [])
+
     def test_drop_desk_and_bookings_have_separate_provider_envelopes(self):
-        report = AUDIT["build_report"](CONFIG, self.effective, state_for=lambda _: "disabled_manually")
+        report = AUDIT["build_report"](CONFIG, self.effective, state_for=effective_state)
         self.assertEqual(report["providers"]["tennis_board"]["max_requests_in_one_day"], 96)
         self.assertEqual(report["providers"]["referee_booking_reads"]["max_requests_in_one_day"], 440)
         # Johnny's legacy workflow is retired. It no longer spends football research reads.
@@ -83,7 +129,7 @@ class AutomationBudgetTests(unittest.TestCase):
         self.assertEqual(summary["timezone"], "Europe/London")
         for schedule in (poll, summary):
             self.assertEqual(schedule["request_caps"], {"sharp_feed": 1})
-        report = AUDIT["build_report"](CONFIG, self.effective, state_for=lambda _: "disabled_manually")
+        report = AUDIT["build_report"](CONFIG, self.effective, state_for=effective_state)
         provider = report["providers"]["sharp_feed"]
         self.assertEqual(provider["max_requests_in_one_day"], 145)
         self.assertEqual(provider["max_requests_per_week"], 1015)
