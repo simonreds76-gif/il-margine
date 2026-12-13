@@ -11,12 +11,12 @@ TICK = "Private tennis price moves 2026-12-08T09:45:00Z"
 
 
 class DailyGate(unittest.TestCase):
-    def decide(self, event, marker=None, schedule="", title="", today="2026-12-08", partial=False):
+    def decide(self, event, marker=None, schedule="", title="", today="2026-12-08", partial=False, clock=None):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "daily-run.json"
             if marker:
                 path.write_text(json.dumps({"date": marker}))
-            daily = gate.decide(event, schedule, title, path, today, partial)
+            daily = gate.decide(event, schedule, title, path, today, partial, *([clock] if clock else []))
             written = json.loads(path.read_text())["date"] if path.exists() else None
             return daily, written
 
@@ -41,6 +41,21 @@ class DailyGate(unittest.TestCase):
 
     def test_a_partial_run_by_hand_does_not_count_as_the_days_daily_work(self):
         self.assertEqual(self.decide("workflow_dispatch", marker="2026-12-07", partial=True), (True, "2026-12-07"))
+
+    def test_yesterdays_schedule_delivered_after_midnight_leaves_today_open(self):
+        # 13 Dec: GitHub delivered the 12 Dec 08:15 run at 00:10. Today's settlement must still run later.
+        late = dict(schedule="15 8 * * *", today="2026-12-13", clock="00:10")
+        self.assertEqual(self.decide("schedule", marker="2026-12-12", **late), (False, "2026-12-12"))
+        self.assertEqual(self.decide("workflow_run", marker="2026-12-12", today="2026-12-13",
+                                     title=TICK.replace("2026-12-08", "2026-12-13")), (True, "2026-12-13"))
+
+    def test_yesterdays_late_schedule_still_does_yesterdays_work_if_nothing_did(self):
+        late = dict(schedule="15 8 * * *", today="2026-12-13", clock="00:10")
+        self.assertEqual(self.decide("schedule", marker="2026-12-11", **late), (True, "2026-12-12"))
+
+    def test_a_schedule_after_0815_counts_for_today(self):
+        self.assertEqual(self.decide("schedule", marker="2026-12-12", schedule="15 8 * * *", today="2026-12-13", clock="11:30"),
+                         (True, "2026-12-13"))
 
 
 if __name__ == "__main__":
