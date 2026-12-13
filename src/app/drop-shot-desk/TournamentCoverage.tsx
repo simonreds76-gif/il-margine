@@ -5,9 +5,9 @@ import type { CoverageReport } from "./coverage-types";
 import { DESK_SCAN_EVENT } from "./RefreshBoard";
 import { SCAN_VALIDITY_MS } from "./desk";
 import { playingDayUrl } from "./board-url";
+import { nextScanCheck } from "./scan-poll";
 import styles from "./coverage.module.css";
 
-const interval = 15 * 60_000;
 const label = (day: string) => new Intl.DateTimeFormat("en-GB", {
   weekday: "short", day: "numeric", month: "short", timeZone: "UTC",
 }).format(new Date(day+"T12:00:00Z"));
@@ -28,10 +28,9 @@ export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageRep
   useEffect(() => {
     let timer: number | undefined;
     let active: AbortController | undefined;
-    let next = Math.min(Date.now() + interval, observed.current + interval + 30_000);
+    let next = nextScanCheck(Date.now(), observed.current);
     let lastProbe = 0;
     let oddsScan = observed.current;
-    let retriedScan = 0;
     const offerScan = () => {
       if (document.visibilityState === "visible" && oddsScan) {
         window.dispatchEvent(new CustomEvent(DESK_SCAN_EVENT, {detail: {tour, observed: oddsScan}}));
@@ -65,14 +64,7 @@ export function TournamentCoverage({tour,initial,playingDay}: {tour: CoverageRep
           const now = Date.now();
           setNow(now);
           offerScan();
-          // Allow one short follow-up when the collector has just missed its usual slot.
-          const age = now - oddsScan;
-          const due = oddsScan + interval + 90_000;
-          if (due > now) next = Math.min(now + interval, Math.max(now + 60_000, due));
-          else if (age < 2 * interval && retriedScan !== oddsScan) {
-            retriedScan = oddsScan;
-            next = now + 3 * 60_000;
-          } else next = now + interval;
+          next = nextScanCheck(now, oddsScan);
           plan();
         }
         active=undefined;
