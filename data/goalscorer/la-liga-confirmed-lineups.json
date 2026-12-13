@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Jan Oblak",
         "Marcos Llorente",
@@ -12,10 +12,10 @@
         "Alejandro Grimaldo",
         "Giuliano Simeone",
         "Johnny Cardoso",
-        "Morten Hjulmand",
+        "Koke",
         "Pablo Barrios",
-        "Jonathan David",
-        "Kang-in Lee"
+        "Kang-in Lee",
+        "Jonathan David"
       ],
       "away_players": [
         "Stole Dimitrievski",
@@ -23,11 +23,11 @@
         "César Tárrega",
         "José Copete",
         "José Luis Gayà",
-        "Pepelu",
+        "Luis Rioja",
         "Guido Rodríguez",
-        "Pablo Maffeo",
-        "Javier Guerra",
+        "Filip Ugrinić",
         "Arnaut Danjuma",
+        "Javier Guerra",
         "Umar Sadiq"
       ],
       "home_starters": [
@@ -75,7 +75,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "1fc9414b755e2b24c98cf7d0"
@@ -101,14 +101,14 @@
           "lineup_player_key": "65f035062bee7563bdecf76d"
         },
         {
-          "name": "Morten Hjulmand",
+          "name": "Koke",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ad2b02300e79881344d25152"
+          "lineup_player_key": "eb83b6a51fc83fe4c29f24bc"
         },
         {
           "name": "Pablo Barrios",
@@ -121,6 +121,16 @@
           "lineup_player_key": "51e0aaaf77531adc30d82972"
         },
         {
+          "name": "Kang-in Lee",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "226c3a3d4a6d5c44f91914d3"
+        },
+        {
           "name": "Jonathan David",
           "line_index": -1,
           "line_size": 0,
@@ -129,16 +139,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e3abd69ea4605e685fca61bd"
-        },
-        {
-          "name": "Kang-in Lee",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "226c3a3d4a6d5c44f91914d3"
         }
       ],
       "away_starters": [
@@ -192,14 +192,14 @@
           "lineup_player_key": "cac121eadfb10aaa908c954b"
         },
         {
-          "name": "Pepelu",
+          "name": "Luis Rioja",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "97a5923e2e08bf591489bf42"
+          "lineup_player_key": "69f38dc3c1e3e49bbfa04ce1"
         },
         {
           "name": "Guido Rodríguez",
@@ -212,34 +212,34 @@
           "lineup_player_key": "04d80c661528e4abc657db39"
         },
         {
-          "name": "Pablo Maffeo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b284a1ebcfe287fac94c47cc"
-        },
-        {
-          "name": "Javier Guerra",
+          "name": "Filip Ugrinić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3c661304c73f61d0610b38b9"
+          "lineup_player_key": "77c6f41462ac3a2ac91e964c"
         },
         {
           "name": "Arnaut Danjuma",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e45b77720f2ce4f879dd34c7"
+        },
+        {
+          "name": "Javier Guerra",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3c661304c73f61d0610b38b9"
         },
         {
           "name": "Umar Sadiq",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T13:00:00+00:00",
       "home_team": "Atlético Madrid",
       "away_team": "Valencia",
-      "observed_at": "2026-12-13T11:56:53.229295+00:00",
-      "changed_at": "2026-12-13T11:56:53.229295+00:00",
+      "observed_at": "2026-12-13T12:24:59.120750+00:00",
+      "changed_at": "2026-12-13T12:24:59.120750+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-bc55528122f531349313d7ed",
+        "kickoff_utc": "2026-12-13T13:00:00+00:00",
+        "lineup_fingerprint": "8a50ec43022625be9ac1",
+        "home": "4-4-2",
+        "away": "4-4-2"
+      }
     },
     {
       "lineup_type": "predicted",
