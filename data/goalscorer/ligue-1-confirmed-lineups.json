@@ -541,27 +541,27 @@
       "away_status": "Expected XI",
       "home_players": [
         "Kilian Belazzoug",
+        "Przemysław Frankowski",
         "Charlie Cresswell",
         "Anthony Rouault",
-        "Abdelhamid Ait Boudlal",
         "Mahamadou Nagida",
-        "Bryan Reynolds",
+        "Valentin Rongier",
         "Sebastian Szymański",
+        "Eliezer Mayenda",
         "Adrien Thomasson",
-        "Mahdi Camara",
         "Boulaye Dia",
         "Esteban Lepaul"
       ],
       "away_players": [
         "Lukáš Hrádecký",
-        "Nazinho",
-        "Sadibou Sané",
         "Eric Dier",
-        "Jordan Teze",
+        "Sadibou Sané",
         "Christian Mawissa",
+        "Jordan Teze",
         "Lamine Camara",
         "Denis Zakaria",
-        "Mathys Detourbet",
+        "Nazinho",
+        "Takumi Minamino",
         "Matthis Abline",
         "Folarin Balogun"
       ],
@@ -574,6 +574,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Przemysław Frankowski",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "41943889b048db7922cf603a"
         },
         {
           "name": "Charlie Cresswell",
@@ -596,16 +606,6 @@
           "lineup_player_key": "bde1ceceab756dac4f94d921"
         },
         {
-          "name": "Abdelhamid Ait Boudlal",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9174450216ef3b4e01f38953"
-        },
-        {
           "name": "Mahamadou Nagida",
           "line_index": -1,
           "line_size": 0,
@@ -616,14 +616,14 @@
           "lineup_player_key": "6066a8b7be081a5d04c11f0e"
         },
         {
-          "name": "Bryan Reynolds",
+          "name": "Valentin Rongier",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6773b4c338d327f144856499"
+          "lineup_player_key": "ac6877999a372a9b38228bdf"
         },
         {
           "name": "Sebastian Szymański",
@@ -636,6 +636,16 @@
           "lineup_player_key": "932a4e750ab5e09e2eefa9ca"
         },
         {
+          "name": "Eliezer Mayenda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0a12f1034f0a8c8c352a1f6e"
+        },
+        {
           "name": "Adrien Thomasson",
           "line_index": -1,
           "line_size": 0,
@@ -644,16 +654,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "4b1f45f8c48052750e637306"
-        },
-        {
-          "name": "Mahdi Camara",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8591f62db41da5fd7d17b753"
         },
         {
           "name": "Boulaye Dia",
@@ -687,14 +687,14 @@
           "position_id": ""
         },
         {
-          "name": "Nazinho",
+          "name": "Eric Dier",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "7a93a23ecbf48eb6cda70721"
+          "lineup_player_key": "6ed28a3afc53b0087e83ceb1"
         },
         {
           "name": "Sadibou Sané",
@@ -707,14 +707,14 @@
           "lineup_player_key": "48016e42fbbb21c5e5195f04"
         },
         {
-          "name": "Eric Dier",
+          "name": "Christian Mawissa",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6ed28a3afc53b0087e83ceb1"
+          "lineup_player_key": "f6c55bd39e4741fef6295cfa"
         },
         {
           "name": "Jordan Teze",
@@ -725,16 +725,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "47440b7e5feedb6ce863391e"
-        },
-        {
-          "name": "Christian Mawissa",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f6c55bd39e4741fef6295cfa"
         },
         {
           "name": "Lamine Camara",
@@ -757,14 +747,24 @@
           "lineup_player_key": "80a2a4e4031a69969ba58122"
         },
         {
-          "name": "Mathys Detourbet",
+          "name": "Nazinho",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7a93a23ecbf48eb6cda70721"
+        },
+        {
+          "name": "Takumi Minamino",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "55925dd3ec2e8236517df6bd"
+          "lineup_player_key": "8fda940ab3777034d606737f"
         },
         {
           "name": "Matthis Abline",
@@ -794,8 +794,8 @@
       "kickoff_utc": "2026-12-13T16:15:00+00:00",
       "home_team": "Stade Rennais",
       "away_team": "AS Monaco",
-      "observed_at": "2026-12-13T02:01:48.039960+00:00",
-      "changed_at": "2026-12-13T02:01:48.039960+00:00",
+      "observed_at": "2026-12-13T15:26:15.953625+00:00",
+      "changed_at": "2026-12-13T15:26:15.953625+00:00",
       "home_formation": "",
       "away_formation": ""
     }
