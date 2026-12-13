@@ -1,5 +1,5 @@
 """Append verified penalty incidents while keeping existing article URLs and decisions."""
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 import os
 from pathlib import Path
@@ -48,11 +48,15 @@ def new_article(legacy, league, f, shot, club, crest, at):
 
 
 def capture(legacy, args, feed=None, *, evidence=None):
-    feed = feed or Feed()
+    dry_run = os.getenv("PENALTY_NEWS_DRY_RUN") == "true"
+    feed = feed or Feed(cache_only=dry_run)
     if evidence is None and (evidence_root := os.getenv("PENALTY_NEWS_EVIDENCE_ROOT")):
         from penalty_news_evidence import NewsEvidence
 
         evidence = NewsEvidence(Path(evidence_root))
+        if not any(evidence.saved.values()):
+            raise ValueError("Saved PitchAPI match checkout is empty")
+        print("Using saved PitchAPI matches with the private archive as fallback")
     now = feed.clock()
     at = now.isoformat()
     previous = legacy.read(args.output, {"articles":[]})
@@ -65,8 +69,9 @@ def capture(legacy, args, feed=None, *, evidence=None):
         if v.get("kickoff"):
             by_fixture[str(v.get("leagueId")), str(v.get("homeId")), str(v.get("awayId")), dt(v["kickoff"]).date()].append((key,row))
     articles = list(previous["articles"])
-    queue = feed.store.get("news/backlog.json") or {}
+    queue = dict(feed.store.get("news/backlog.json") or {})
     errors, held, completed, cached, expected = [], [], 0, 0, 0
+    source_counts = Counter()
     start = datetime.fromisoformat(args.end_date).date() - timedelta(days=max(2, args.days)-1)
     for league in LEAGUES:
         try:
@@ -78,7 +83,8 @@ def capture(legacy, args, feed=None, *, evidence=None):
             if f["status"] == "finished" and start <= dt(f["utc_date"]).date() <= datetime.fromisoformat(args.end_date).date():
                 queue[game_id(league,f)] = [league, f]
     # Save outstanding fixtures before spending calls. Failed publication runs can safely replay.
-    feed.store.put("news/backlog.json", queue)
+    if not dry_run:
+        feed.store.put("news/backlog.json", queue)
     remaining = dict(queue)
     already_persisted = set()
     for mid,(league,f) in sorted(queue.items(), key=lambda item:item[1][1]["utc_date"]):
@@ -128,6 +134,7 @@ def capture(legacy, args, feed=None, *, evidence=None):
                                              firstVerifiedAt=prior.get("firstVerifiedAt") or at)
                 if source:
                     old_records[prior_id]["penaltySource"] = source
+                    source_counts[source] += 1
             completed += 1
             del remaining[mid]
         except (Pending, KeyError, ValueError) as exc:
@@ -137,7 +144,8 @@ def capture(legacy, args, feed=None, *, evidence=None):
     for mid in list(queue):
         if mid in already_persisted and dt(queue[mid][1]["utc_date"]).date() < start:
             queue.pop(mid)
-    feed.store.put("news/backlog.json", queue)
+    if not dry_run:
+        feed.store.put("news/backlog.json", queue)
     ordered = sorted(articles, key=lambda a:(a["kickoff"], tuple(map(int, a["minute"].split("+"))), a["id"]), reverse=True)
     result = legacy.public_packet(previous, ordered, at, args.end_date, not errors and not held, completed)
     if result != previous:
@@ -148,7 +156,7 @@ def capture(legacy, args, feed=None, *, evidence=None):
     report = dict(checkedAt=at, matchesChecked=completed, matchesExpected=expected, articles=len(articles),
                   cachedVerified=cached, added=len(articles)-len(previous["articles"]), errors=errors, excluded=[],
                   waitingForFinalData=held, pendingMatchIds=list(remaining), deferred=len(remaining), mode=args.mode,
-                  providerCalls=feed.used)
+                  providerCalls=feed.used, penaltySources=dict(source_counts))
     legacy.atomic_write(args.evidence_dir / "report.json",report)
     if errors or held:
         print(f"Coverage pending for {len(errors)} leagues and {len(held)} fixtures")
