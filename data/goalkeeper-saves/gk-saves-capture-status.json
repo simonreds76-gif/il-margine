@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 18,
+    "history_rows_added": 0,
     "saved_ladders": {
       "events_with_saved_ladder": 2,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 23
+    "shown_not_counted": 16
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 1,
-      "events_with_save_markets": 3,
-      "named_player_lines": 23,
+      "events_with_observed_save_markets": 0,
+      "events_with_save_markets": 2,
+      "named_player_lines": 16,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 3,
+      "events_with_save_markets": 4,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 26
+      "unnamed_or_team_lines": 33
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 3,
+      "events_with_any_market": 4,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -52,9 +52,12 @@
         "ML HT",
         "Player Fouls",
         "Player Headed Shots on Target",
+        "Player Headed Shots on Target incl. Substitute",
         "Player Shots",
         "Player Shots on Target",
         "Player Shots on Target Outside Box",
+        "Player Shots on Target Outside Box incl. Substitute",
+        "Player Tackles",
         "Player To Assist",
         "Player To Be Fouled",
         "Player To Score or Assist",
@@ -73,40 +76,39 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 11,
+      "attempted": 15,
       "legacy_fallbacks": 0,
-      "matched": 11
+      "matched": 15
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 43,
+      "current_quotes": 62,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 13,
+      "price_or_status_changes": 10,
       "rules": "unverified"
     },
-    "matched": 3,
+    "matched": 4,
     "missing": [],
-    "requests": 5,
-    "rows": 268
+    "requests": 7,
+    "rows": 378
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945466": "2026-12-13T19:54:03Z",
-    "71945476": "2026-12-13T19:54:03Z",
-    "72478780": "2026-12-13T19:54:03Z"
+    "71945466": "2026-12-13T21:53:58Z",
+    "71945476": "2026-12-13T21:53:58Z",
+    "72478774": "2026-12-13T21:53:58Z",
+    "75807060": "2026-12-13T21:53:58Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 3,
-  "events_supported": 3,
-  "events_with_lines": 3,
-  "generated_at": "2026-12-13T19:54:03Z",
+  "events_selected": 4,
+  "events_supported": 4,
+  "events_with_lines": 4,
+  "generated_at": "2026-12-13T21:53:58Z",
   "keeper_display_coverage": {
-    "fixtures": {
-      "72478780": "public_card_unavailable"
-    },
+    "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -117,8 +119,8 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 0,
-      "with_prices": 0
+      "selected": 1,
+      "with_prices": 1
     },
     "la-liga": {
       "selected": 1,
@@ -133,7 +135,7 @@
       "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 237,
+  "market_inventory_rows_added": 306,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -164,11 +166,13 @@
     "Odd/Even",
     "Player Fouls",
     "Player Headed Shots on Target",
+    "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
     "Player Saves",
     "Player Shots",
     "Player Shots on Target",
     "Player Shots on Target Outside Box",
+    "Player Shots on Target Outside Box incl. Substitute",
     "Player Tackles",
     "Player To Assist",
     "Player To Be Fouled",
@@ -190,27 +194,23 @@
   ],
   "moviodds_source": {
     "errors": [],
-    "excluded": {
-      "conflicting_quotes": 0
-    },
+    "excluded": {},
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 7,
+    "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
-        "away": "CA Osasuna",
-        "event_id": "72478780",
-        "home": "Real Madrid",
-        "market_polled_at": "2026-12-13T19:54:07.862078462Z",
-        "quote_count": 7,
-        "source_event_id": "204738934",
+        "away": "RC Celta de Vigo",
+        "event_id": "72478774",
+        "home": "Espanyol Barcelona",
+        "quote_count": 0,
         "source_site": "com",
-        "status": "CAPTURED"
+        "status": "FIXTURE_NOT_FOUND"
       },
       {
-        "away": "AC Monza",
-        "event_id": "71945476",
-        "home": "Juventus Turin",
+        "away": "Tottenham Hotspur",
+        "event_id": "75807060",
+        "home": "Hull City",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -222,49 +222,55 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "AC Monza",
+        "event_id": "71945476",
+        "home": "Juventus Turin",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
       }
     ],
-    "goalkeeper_match_checks": {
-      "inconsistent_ladder": 5
-    },
+    "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 2,
+    "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 2,
+      "deferred_outside_window": 4,
       "errors": {},
-      "read": 1,
-      "requests": 2,
+      "read": 0,
+      "requests": 1,
       "wrong_fixture": 0
     },
-    "quote_count": 82,
-    "received_at": "2026-12-13T19:54:11.551071+00:00",
-    "requests": 3,
+    "quote_count": 0,
+    "received_at": "2026-12-13T21:54:06.721880+00:00",
+    "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "OK"
+    "status": "NO_VERIFIED_MARKETS"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 26,
-  "rows_observed": 26,
+  "rows_added": 33,
+  "rows_observed": 33,
   "selected_events": [
     {
-      "away": "CA Osasuna",
+      "away": "RC Celta de Vigo",
       "competition": "Spain - LaLiga",
-      "home": "Real Madrid",
-      "id": 72478780,
-      "kickoff_at": "2026-12-13T20:00:00Z"
+      "home": "Espanyol Barcelona",
+      "id": 72478774,
+      "kickoff_at": "2026-12-14T20:00:00Z"
     },
     {
-      "away": "AC Monza",
-      "competition": "Italy - Serie A",
-      "home": "Juventus Turin",
-      "id": 71945476,
-      "kickoff_at": "2026-12-14T19:45:00Z"
+      "away": "Tottenham Hotspur",
+      "competition": "England - Premier League",
+      "home": "Hull City",
+      "id": 75807060,
+      "kickoff_at": "2026-12-14T20:00:00Z"
     },
     {
       "away": "Genoa CFC",
@@ -272,8 +278,15 @@
       "home": "Atalanta BC",
       "id": 71945466,
       "kickoff_at": "2026-12-14T17:30:00Z"
+    },
+    {
+      "away": "AC Monza",
+      "competition": "Italy - Serie A",
+      "home": "Juventus Turin",
+      "id": 71945476,
+      "kickoff_at": "2026-12-14T19:45:00Z"
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 3
+  "three_way_events": 4
 }
