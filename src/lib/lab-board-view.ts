@@ -1,7 +1,6 @@
 import "server-only";
 import { footballArtwork } from "./football-identity-artwork";
 import { competitions, type DailyBoard, type LabBoardView, type LabFixture, type LabPlayer, type LabTeam } from "@/components/fair-odds-lab/daily-board-data";
-import { savedFootballPhoto } from "@/components/fair-odds-lab/board-portraits";
 import { lineupPenalty, penaltyContext, readPenaltyDirectory, readPitchPenaltyGuides } from "@/components/fair-odds-lab/lineup-penalty";
 import { anytimePrices } from "./football-uk-prices";
 import { boardHistory } from "@/components/fair-odds-lab/board-history";
@@ -14,7 +13,7 @@ import { tacticalLineups } from "./football-tactical-lineups";
 import { labCrest } from "./lab-crest";
 import { labFixtureHref } from "./lab-fixture-route";
 import { publishedSignals, signalFor } from "./lab-published-signals";
-import { localFootballPortrait } from "./local-football-portrait";
+import { labPlayerPortrait } from "./lab-player-portrait";
 import { publishedClub } from "./published-football-research";
 
 const unsupportedPenalty = "This forecast assumes penalty duty the published guide does not support";
@@ -78,7 +77,7 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
         return {
           id: p.id, name: p.name, role: p.role || profile?.position || null, number: p.number ?? null,
           form: profile ? formSummary(domestic ? profile.matches : (cups?.players[profile.slug] ?? []).filter(m => researchNameKey(m.competition) === researchNameKey(f.competition)), Math.min(asOf, kickoff)) : null,
-          image: footballArtwork({kind:"player",name:p.name,clubs:[team.name],date:f.kickoffUtc,league:f.league,size:96}) ?? localFootballPortrait(p.name, [team.name])?.src ?? (savedFootballPhoto(p.photoUrl) ? p.photoUrl! : null),
+          image: labPlayerPortrait(p.name, team.name, f.kickoffUtc, f.league, p.photoUrl),
           row: spot?.row ?? (boardPlaced ? p.lineIndex! : null), slot: spot?.slot ?? (boardPlaced ? p.slotIndex! : null), line: Number.isInteger(p.lineIndex) ? p.lineIndex! : null,
           expectedMinutes: p.expectedMinutes,
           fair: probability !== null && probability > 0 && probability < 1 ? 1 / probability : null,

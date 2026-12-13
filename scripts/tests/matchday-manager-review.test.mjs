@@ -15,8 +15,8 @@ const fixture = {
 const review = {
   checkedAt: '2026-12-12T12:00:00Z',
   clubs: {
-    home: { name: 'Edin Terzić', id: 'mgr-a', source: 'https://example.org/home' },
-    away: { name: 'Archived Manager', id: 'mgr-b', source: 'https://example.org/away' },
+    home: { name: 'Edin Terzić', id: 'mgr-a', source: 'https://example.org/home', secondarySource: 'https://league.example/home', appointedOn: '2026-12-11' },
+    away: { name: 'Archived Manager', id: 'mgr-b', source: 'https://example.org/away', secondarySource: 'https://league.example/away', appointedOn: '2026-12-11' },
   },
 };
 const render = (item, data = review) => applyReviewedFixtureCoaches(
@@ -110,4 +110,57 @@ test('the approved fixture ledgers agree with the archive IDs, orientation and p
       }
     }
   }
+});
+
+test('Palace shows the two-source appointment and approved Thomas Frank portrait on its cards', () => {
+  const result = applyReviewedFixtureCoaches(board);
+  const sides = result.fixtures.flatMap(card => [card.home, card.away]);
+  const palace = sides.filter(club => club.name === 'Crystal Palace');
+  assert.ok(palace.length > 0);
+  for (const club of palace) {
+    const appointment = reviews.clubs[club.providerId];
+    assert.equal(appointment.appointedOn, '2026-11-16');
+    assert.equal(new URL(appointment.source).hostname, 'www.cpfc.co.uk');
+    assert.equal(new URL(appointment.secondarySource).hostname, 'www.premierleague.com');
+    assert.equal(club.manager.name, 'Thomas Frank');
+    assert.equal(club.manager.portrait, '/manager-atlas/portraits/mgr-0619.webp');
+  }
+});
+
+test('Hull and Newcastle matchday portraits have approved attribution and local image bytes', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../public/manager-atlas/portraits.json', import.meta.url)));
+  const sides = applyReviewedFixtureCoaches(board).fixtures.flatMap(card => [card.home, card.away]);
+  for (const id of ['mgr-0677', 'mgr-0678']) {
+    const entry = manifest[id];
+    assert.ok(entry, id);
+    assert.equal(new URL(entry.source).hostname, 'commons.wikimedia.org');
+    assert.ok(entry.license, id);
+    assert.ok(readFileSync(new URL('../../public' + entry.file, import.meta.url)).length > 0, id);
+    const displayed = sides.filter(club => club.manager?.id === id);
+    assert.ok(displayed.length > 0, id);
+    assert.ok(displayed.every(club => club.manager.portrait === entry.file), id);
+  }
+});
+
+test('an appointment requires two distinct hosts and an effective date at kickoff', () => {
+  for (const fields of [
+    { secondarySource: undefined },
+    { secondarySource: 'https://www.example.org/also-club' },
+    { effectiveOn: '2026-12-14' },
+  ]) {
+    const data = { ...review, clubs: { ...review.clubs, home: { ...review.clubs.home, ...fields } } };
+    assert.equal(render(fixture, data).home.manager, null);
+  }
+});
+
+test('all current appointments carry dated club and independent evidence, including the saved Palace cards', () => {
+  assert.equal(Object.keys(reviews.clubs).length, 96);
+  for (const row of Object.values(reviews.clubs)) {
+    assert.match(row.appointedOn, /^\d{4}-\d{2}-\d{2}$/);
+    assert.notEqual(new URL(row.source).hostname, new URL(row.secondarySource).hostname);
+    assert.ok(row.rosterClub && row.rosterName, row.club);
+  }
+  const palace = board.fixtures.flatMap(f => [f.home, f.away]).filter(c => c.name === 'Crystal Palace');
+  assert.ok(palace.length > 0);
+  assert.ok(palace.every(c => c.manager.name === 'Thomas Frank'));
 });

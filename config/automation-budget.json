@@ -1,6 +1,14 @@
 {
   "schema_version": 1,
   "provider_limits": {
+    "matchday_coach_sources": {
+      "label": "Public coach verification pages",
+      "source": "One current roster read and, per listed club, at most one official page or official-appointment search per run."
+    },
+    "matchday_lab_board": {
+      "label": "Matchday public board reads",
+      "source": "One published Fair Odds Lab snapshot per thumbnail check."
+    },
     "sharp_feed": {
       "label": "Sharp feed event-list checks",
       "requests_per_day": 5000,
@@ -56,6 +64,18 @@
   },
   "expected_disabled_workflows": ["johnny-cards.yml"],
   "github_workflows": [
+    {
+      "file": "matchday-coach-and-thumbnails.yml",
+      "models": ["football_atlas", "fair_odds_lab"],
+      "pending_activation": true,
+      "season_gate": "Monday checks all listed coaches against club and independent evidence; other days cross-check changed or recently appointed coaches. Portraits are checked daily on London-date boards.",
+      "database_mode": "no database calls; public coach sources and boards, GitHub review items and Ops Telegram",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "12 10 * * *", "request_caps": {"matchday_coach_sources": 97, "matchday_lab_board": 1}}
+      ]
+    },
     {
       "file": "referee-booking-scan.yml",
       "models": ["referee_booking_watch"],
