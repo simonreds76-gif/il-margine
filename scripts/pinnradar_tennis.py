@@ -279,6 +279,25 @@ def board_rows(board, observed):
             "listings":listings, "in_play_fixtures":sorted(in_play_fixtures), "period_status_counts":dict(period_status),"events":rows}
 
 
+def limit_field_summary(board):
+    """Names of the limit fields the feed sends (never their values), so a format change shows in the log."""
+    events = board.get("events") if isinstance(board, dict) else None
+    events = events if isinstance(events, list) else []
+    with_max, meta_keys = 0, Counter()
+    for event in events:
+        periods = event.get("periods") if isinstance(event, dict) else None
+        p0 = periods.get("num_0") if isinstance(periods, dict) else None
+        p0 = p0 if isinstance(p0, dict) else {}
+        money_line = p0.get("money_line")
+        if isinstance(money_line, dict) and "max" in money_line:
+            with_max += 1
+        meta = p0.get("meta")
+        if isinstance(meta, dict):
+            meta_keys.update(str(k)[:40] for k in meta if "max" in str(k) or "limit" in str(k))
+    meta_text = ", ".join(f"{k} {v}" for k, v in sorted(meta_keys.items())) or "none"
+    return f"PinnRadar limit fields: money_line max {with_max}/{len(events)}; meta {meta_text}."
+
+
 def board_summary(snap):
     """One log line that says why a capture is empty: no events sent, or events without open prices."""
     def listed(counts):
@@ -572,7 +591,9 @@ def run():
                               headers={"x-portal-apikey":os.environ["PINNRADAR_KEY"]},
                               timeout=25,allow_redirects=False)
         if response.status_code!=200: raise RuntimeError(f"PinnRadar HTTP {response.status_code}. No same-slot retry.")
-        snap=board_rows(response.json(),datetime.now(timezone.utc))
+        board=response.json()
+        snap=board_rows(board,datetime.now(timezone.utc))
+        print(limit_field_summary(board))
         record_schedule_checks(store, last, snap)
         if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
     else:
