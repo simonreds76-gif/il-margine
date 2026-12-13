@@ -28,11 +28,11 @@ def scope_ids():
 
 def due_fixtures(now):
     from goalscorer_v3_board import lineup_fixtures
+    from statshub_upcoming_lineups import AFTER_KICKOFF, in_window
 
-    # Include the exact kickoff boundary here, then apply the strict UTC window.
-    candidates = [(league, row) for league, row in lineup_fixtures(ROOT, now - timedelta(seconds=1))
-                  if row.get("fixture_id")]
-    return fixtures_in_window(candidates, now)
+    cutoff = now - AFTER_KICKOFF - timedelta(seconds=1)
+    return [(league, row) for league, row in lineup_fixtures(ROOT, cutoff)
+            if row.get("fixture_id") and in_window(row, now)]
 
 
 def refresh(fixtures):
@@ -41,13 +41,15 @@ def refresh(fixtures):
     import goalscorer_v3_board as model
     import lineup_cross_check as check
     import pitchapi_upcoming_lineups as pitch
+    import statshub_upcoming_lineups as hub
 
-    fixtures = fixtures_in_window(fixtures, datetime.now(timezone.utc))
+    now = datetime.now(timezone.utc)
+    fixtures = [(league, f) for league, f in fixtures if hub.in_window(f, now)]
     if not fixtures:
         return False
     ids = {f["fixture_id"] for _, f in fixtures}
     os.environ[SCOPE_ENV] = json.dumps(sorted(ids))
-    matchdays = sorted({(league, board.instant(f["kickoff_utc"]).strftime("%Y%m%d")) for league, f in fixtures})
+    matchdays = sorted({(league, board.instant(f["kickoff_utc"]).strftime("%Y%m%d")) for league, f in fixtures_in_window(fixtures, now)})
     preferred_log = runpy.run_path(str(ROOT / "scripts/run-goalscorer-pipeline.py"))["preferred_player_log"]
     for league, matchday in matchdays:
         prefix = "" if league == "serie-a" else league + "-"
@@ -63,26 +65,40 @@ def refresh(fixtures):
     # confirmation does not disappear from the board as soon as a match starts.
     now = datetime.now(timezone.utc)
     retained = model.lineup_fixtures(ROOT, now - timedelta(hours=4))
-    due = [(league, f) for league, f in fixtures_in_window(retained, now) if f.get("fixture_id") in ids]
+    due = [(league, f) for league, f in retained if f.get("fixture_id") in ids and hub.in_window(f, now)]
     if not due:
         print("Fair Odds Lab: the fixture window closed before the board rebuild.")
         return False
-    os.environ[SCOPE_ENV] = json.dumps(sorted(f["fixture_id"] for _, f in due))
+    prematch = fixtures_in_window(due, now)
+    os.environ[SCOPE_ENV] = json.dumps(sorted(f["fixture_id"] for _, f in prematch))
 
     path = ROOT / check.FEED_SHEETS_FILE
     previous = board.read_json(path).get("fixtures", [])
-    try:
-        with feed.client() as get:
-            saved = feed.collect(due, previous, get, now)
-    except feed.FeedConnectionError as error:
-        print(f"::warning::{error}; retained saved XIs.")
-    else:
+    saved = previous
+    if prematch:
+        try:
+            with feed.client() as get:
+                saved = feed.collect(prematch, previous, get, now)
+        except feed.FeedConnectionError as error:
+            print(f"::warning::{error}; retained saved XIs.")
         if saved != previous:
             path.write_text(json.dumps({"fixtures": saved}, ensure_ascii=False, separators=(",", ":")) + "\n",
                             encoding="utf-8")
+        pitch.main()
 
-    pitch.main()
-    subprocess.run([sys.executable, str(ROOT / "scripts/goalscorer_v3_board.py")], check=True, cwd=ROOT)
+    path = ROOT / check.STATSHUB_SHEETS_FILE
+    previous = board.read_json(path)
+    stats_hub = hub.collect(
+        due, previous, check.sheets_by_fixture(board.read_json(ROOT / board.SHEETS_FILE)),
+        check.sheets_by_fixture({"fixtures": saved}), check.load_identities(ROOT),
+        hub.existing_reader(), now, clock=lambda: datetime.now(timezone.utc))
+    if stats_hub != previous:
+        path.write_text(json.dumps(stats_hub, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+    # The pricing subprocess stays scoped to upcoming matches. The board can also
+    # correct an XI from the final StatsHub poll after kickoff.
+    if prematch:
+        subprocess.run([sys.executable, str(ROOT / "scripts/goalscorer_v3_board.py")], check=True, cwd=ROOT)
     board.write_board()
     return True
 
@@ -93,7 +109,7 @@ def main():
     args = parser.parse_args()
     now = datetime.now(timezone.utc)
     due = due_fixtures(now)
-    print(f"Fair Odds Lab: {len(due)} fixtures inside the 75-minute pre-kickoff window.")
+    print(f"Fair Odds Lab: {len(due)} fixtures inside the T−75 to kickoff+15 line-up window.")
     completed = bool(due) if args.check else bool(due and refresh(due))
     if os.environ.get("GITHUB_OUTPUT"):
         field = "due" if args.check else "rebuilt"

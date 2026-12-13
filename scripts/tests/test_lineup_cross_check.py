@@ -67,9 +67,9 @@ class Verdict(unittest.TestCase):
         self.assertEqual(CHECK.sheets_by_fixture({}), {})
 
     def test_the_log_line_gives_totals_and_no_names(self):
-        line = CHECK.summary(Counter(agreed=3, different=1, board_only=2, neither=4), players=2)
+        line = CHECK.summary(Counter(agreed=3, different=1, statshub_only=2, neither=4), players=2)
         self.assertEqual(line, "Line-up cross-check: 3 confirmed by at least two sources, 1 with confirmed disagreement (2 starters across source pairs), "
-                               "2 confirmed only by the board's source, 0 confirmed only by PitchAPI, 0 confirmed only by private feed, 4 with no confirmed source")
+                               "0 confirmed only by PitchAPI, 0 confirmed only by private feed, 2 confirmed only by StatsHub, 4 with no confirmed source")
 
 
 class Board(unittest.TestCase):
@@ -83,25 +83,26 @@ class Board(unittest.TestCase):
         self.base.mkdir(parents=True)
         self.now = datetime(2026, 12, 12, 14, tzinfo=timezone.utc)
 
-    def status(self, board_fixture, saved_sheet=None):
+    def status(self, board_fixture, saved_sheet=None, feed=None):
         (self.base / "confirmed-lineups.json").write_text(json.dumps({"fixtures": [board_fixture]}))
         if saved_sheet:
             (self.base / "pitchapi-upcoming-lineups.json").write_text(json.dumps({"fetched_at": "2026-12-12T13:58:00Z", "fixtures": [saved_sheet]}))
+        (self.base / "feed-event-lineups.json").write_text(json.dumps({"fixtures": [feed] if feed else []}))
         self.out = io.StringIO()
         with redirect_stdout(self.out):
             self.built = BOARD.build_board(self.root, self.now)["fixtures"][0]
         return self.built["lineupStatus"]
 
     def test_confirmed_only_when_both_sources_agree(self):
-        self.assertEqual(self.status(fixture(), sheet()), "confirmed")
+        self.assertEqual(self.status(fixture(), sheet(), sheet()), "confirmed")
         self.assertIn("1 confirmed by at least two sources", self.out.getvalue())
 
     def test_not_yet_confirmed_when_only_one_source_has_it(self):
-        self.assertEqual(self.status(fixture()), "expected")
-        self.assertIn("1 confirmed only by the board's source", self.out.getvalue())
+        self.assertEqual(self.status(fixture(), sheet()), "expected")
+        self.assertIn("1 confirmed only by PitchAPI", self.out.getvalue())
 
     def test_not_yet_confirmed_when_the_two_differ_and_no_name_is_logged(self):
-        self.assertEqual(self.status(fixture(), sheet(swap={9: "Somebody Else"})), "expected")
+        self.assertEqual(self.status(fixture(), sheet(swap={9: "Somebody Else"}), sheet()), "expected")
         self.assertIn("1 with confirmed disagreement (1 starters across source pairs)", self.out.getvalue())
         self.assertNotIn("Somebody", self.out.getvalue())
         self.assertNotIn("player9", self.out.getvalue())

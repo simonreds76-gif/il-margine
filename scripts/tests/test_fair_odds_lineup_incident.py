@@ -41,10 +41,11 @@ class LineupIncident(unittest.TestCase):
         self.pitch = self.sample["pitch"]
         self.feed = [corroborating_sheet(f, p) for f, p in zip(self.official, self.pitch)]
 
-    def build(self, feed=None, formations=None):
+    def build(self, feed=None, formations=None, *, hub=None):
         files = {"bundesliga-confirmed-lineups.json": self.official,
                  "pitchapi-upcoming-lineups.json": self.pitch,
                  "feed-event-lineups.json": feed or [],
+                 "statshub-upcoming-lineups.json": hub or [],
                  "fotmob-formations.json": formations or []}
         for filename, fixtures in files.items():
             (self.data / filename).write_text(json.dumps({"fixtures": fixtures}), encoding="utf-8")
@@ -57,7 +58,7 @@ class LineupIncident(unittest.TestCase):
         self.assertEqual(self.official[0]["home_players"][0], "Ron-Robert Zieler")
         self.assertEqual(self.pitch[0]["home"]["starters"][0]["name"], "Marvin Schwäbe")
         self.assertTrue(all(p["home"]["type"] == p["away"]["type"] == "predicted" for p in self.pitch))
-        fixtures, _ = self.build(self.feed)
+        fixtures, _ = self.build(self.feed, hub=self.feed)
         self.assertEqual([f["lineupStatus"] for f in fixtures.values()], ["confirmed", "confirmed"])
         self.assertEqual(fixtures["1. FC Köln"]["teams"][0]["players"][0]["name"], "Ron-Robert Zieler")
 
@@ -90,14 +91,14 @@ class LineupIncident(unittest.TestCase):
     def test_formation_does_not_come_from_a_partial_or_mismatched_pitch_sheet(self):
         fixture = self.official[0]
         self.pitch[0]["home"].update(confirmed=True, type="confirmed", formation="3-5-2")
-        fixtures, _ = self.build(self.feed)
+        fixtures, _ = self.build(self.feed, hub=self.feed)
         self.assertEqual(fixtures["1. FC Köln"]["lineupStatus"], "confirmed")
         self.assertEqual(fixtures["1. FC Köln"]["teams"][0]["formation"], "")
 
         self.pitch[0] = corroborating_sheet(fixture, self.pitch[0])
         self.pitch[0]["home"].update(formation="3-5-2", team_id="t_home")
         self.pitch[0]["fixture_id"] = "m_another_fixture"
-        fixtures, _ = self.build(self.feed)
+        fixtures, _ = self.build(self.feed, hub=self.feed)
         self.assertEqual(fixtures["1. FC Köln"]["teams"][0]["formation"], "")
 
     def test_capture_needs_matching_fixture_and_team_ids_and_cannot_confirm_an_xi(self):
@@ -106,13 +107,13 @@ class LineupIncident(unittest.TestCase):
         for change in ({"fixture_id": "different"}, {"home_team_id": 200},
                        {"away_team": "Other team"}, {"kickoff_utc": "2026-12-12T15:30:00Z"}):
             with self.subTest(change=change):
-                results, _ = self.build(self.feed, [self.formation_capture(fixture, **change)])
+                results, _ = self.build(self.feed, [self.formation_capture(fixture, **change)], hub=self.feed)
                 match = results["1. FC Köln"]
                 self.assertEqual(match["lineupStatus"], "confirmed")
                 self.assertEqual([team["formation"] for team in match["teams"]], ["", ""])
 
         # Two matching confirmed XIs are still required. A confirmed capture
-        # used exclusively for display metadata cannot provide a third vote.
+        # used exclusively for display metadata cannot provide a vote.
         results, _ = self.build(formations=[self.formation_capture(fixture)])
         self.assertEqual(results["1. FC Köln"]["lineupStatus"], "expected")
         self.assertEqual([team["formation"] for team in results["1. FC Köln"]["teams"]], ["", ""])
@@ -124,8 +125,8 @@ class LineupIncident(unittest.TestCase):
     def test_any_confirmed_disagreement_is_logged_even_with_a_matching_pair(self):
         for side in ("home", "away"):
             self.pitch[0][side].update(confirmed=True, type="confirmed")
-        fixtures, log = self.build(self.feed)
-        self.assertEqual(fixtures["1. FC Köln"]["lineupStatus"], "expected")
+        fixtures, log = self.build(self.feed, hub=self.feed)
+        self.assertEqual(fixtures["1. FC Köln"]["lineupStatus"], "confirmed")
         self.assertEqual(fixtures["Borussia Dortmund"]["lineupStatus"], "confirmed")
         self.assertIn("1. FC Köln v RB Leipzig", log)
         self.assertIn("PitchAPI", log)
@@ -145,7 +146,7 @@ class LineupIncident(unittest.TestCase):
 
     def test_other_match_date_does_not_corroborate_a_fixture(self):
         self.feed[0]["time_utc"] = "2026-12-19T14:30:00Z"
-        fixtures, _ = self.build(self.feed)
+        fixtures, _ = self.build(self.feed, hub=self.feed)
         self.assertEqual(fixtures["1. FC Köln"]["lineupStatus"], "expected")
         self.assertEqual(fixtures["Borussia Dortmund"]["lineupStatus"], "confirmed")
 
@@ -178,7 +179,7 @@ class LineupIncident(unittest.TestCase):
         self.assertEqual(calls, ["/api/v2/events/", "/api/v2/events/1/lineups/", "/api/v2/events/2/lineups/"])
         self.assertEqual(collected[0]["fixture_id"], self.official[0]["fixture_id"])
         self.assertEqual(collected[0]["home"]["team_id"], events[0]["home_team_id"])
-        fixtures, _ = self.build(collected)
+        fixtures, _ = self.build(collected, hub=self.feed)
         self.assertEqual(fixtures["1. FC Köln"]["teams"][0]["formation"], "3-4-2-1")
         self.assertEqual(fixtures["1. FC Köln"]["lineupStatus"], "confirmed")
         self.assertEqual(fixtures["Borussia Dortmund"]["lineupStatus"], "expected")

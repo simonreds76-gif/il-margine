@@ -9,6 +9,12 @@ on:
       - scripts/tests/test_goalscorer_lineup_resilience.py
       - scripts/goalscorer-live-compare.py
       - scripts/fair_odds_board.py
+      - scripts/goalscorer_prematch.py
+      - scripts/lineup_cross_check.py
+      - scripts/statshub_upcoming_lineups.py
+      - scripts/tests/test_lineup_cross_check.py
+      - scripts/tests/test_statshub_upcoming_lineups.py
+      - scripts/tests/test_confirmed_starter_identities.py
       - scripts/feed_upcoming_lineups.py
       - scripts/fotmob_saved_formations.py
       - scripts/tests/test_fair_odds_lineup_incident.py
@@ -38,5 +44,8 @@ jobs:
           python -B -m unittest discover -s scripts/tests -p test_goalscorer_lineup_contract.py
           python -B -m unittest discover -s scripts/tests -p test_goalscorer_roster_population.py
           python -B -m unittest discover -s scripts/tests -p test_fair_odds_lineup_incident.py
+          python -B -m unittest discover -s scripts/tests -p test_lineup_cross_check.py
+          python -B -m unittest discover -s scripts/tests -p test_statshub_upcoming_lineups.py
+          python -B -m unittest discover -s scripts/tests -p test_confirmed_starter_identities.py
           python -B -m unittest discover -s scripts/tests -p test_archived_feed_formations.py
           python -B -m unittest discover -s scripts/tests -p test_fotmob_saved_formations.py

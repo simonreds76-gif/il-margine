@@ -15,6 +15,9 @@ AGREED, DIFFERENT, BOARD_ONLY, SHEET_ONLY, FEED_ONLY, NEITHER = (
 )
 SIDES = ("home", "away")
 FEED_SHEETS_FILE = "data/goalscorer/feed-event-lineups.json"
+STATSHUB_SHEETS_FILE = "data/goalscorer/statshub-upcoming-lineups.json"
+HUB_ONLY = "statshub_only"
+SHEET_SOURCES = ("PitchAPI", "private feed", "StatsHub")
 
 
 def _fold(value):
@@ -48,7 +51,8 @@ def sheet_for(sheets, league, fixture):
     if not kickoff:
         return None
     matches = [entry for entry in (sheets or {}).get(key, [])
-               if (time := _kickoff(entry.get("time_utc"))) and abs(time - kickoff) <= timedelta(minutes=5)]
+               if (time := _kickoff(entry.get("time_utc"))) and abs(time - kickoff) <= timedelta(minutes=5)
+               and entry.get("fixture_id") in (None, fixture.get("fixture_id"))]
     return matches[0] if len(matches) == 1 else None
 
 
@@ -108,7 +112,7 @@ def _unique_short_form(name, squad, observed):
     return next(iter(matches)) if len(matches) == 1 else None
 
 
-def _source_identities(identity, fixture, pitch, sources):
+def _source_identities(identity, fixture, pitch, sources, statshub=None):
     maps = {source: {side: {} for side in SIDES} for source in sources}
     if identity is None:
         return maps
@@ -116,22 +120,27 @@ def _source_identities(identity, fixture, pitch, sources):
     for side in SIDES:
         pitch_side = ((pitch or {}).get(side) or {})
         club_match = identity.lookup_public({"kind": "clubs", "name": fixture.get(side + "_team")})
-        if not club_match and pitch_side.get("team_id"):
-            club_match = identity.lookup_public({"kind": "clubs", "source": "pitchapi",
-                                                 "source_id": pitch_side["team_id"]})
+        hub_side = ((statshub or {}).get(side) or {})
+        for provider, provider_side in (("pitchapi", pitch_side), ("statshub", hub_side)):
+            if not club_match and provider_side.get("team_id"):
+                club_match = identity.lookup_public({"kind": "clubs", "source": provider,
+                                                     "source_id": provider_side["team_id"]})
         club = (club_match or {}).get("id")
         squad = _dated_squad(identity, club, day)
         if not squad:
             continue
-        pitch_ids = {row.get("name"): row.get("id") for row in pitch_side.get("starters") or []}
+        provider_rows = {"PitchAPI": ("pitchapi", pitch_side), "StatsHub": ("statshub", hub_side)}
+        provider_ids = {label: (provider, {row["name"]: row.get("id") for row in rows.get("starters") or []})
+                        for label, (provider, rows) in provider_rows.items()}
         observed = {identity_fold(name) for names in sources.values() for name in names[side]}
         for source, names in sources.items():
             for name in names[side]:
                 by_name = identity.lookup({"kind": "players", "name": name, "club": club,
                                            "date": day, "mode": "live"}) or {}
-                provider_id = pitch_ids.get(name) if source == "PitchAPI" else None
+                provider, native_ids = provider_ids.get(source, (None, {}))
+                provider_id = native_ids.get(name)
                 by_id = identity.lookup({"kind": "players", "source_id": provider_id,
-                                         "source": "pitchapi", "mode": "live"}) if provider_id else None
+                                         "source": provider, "mode": "live"}) if provider_id else None
                 eligible = {match.get("id") for match in (by_name, by_id or {})} & squad.keys()
                 if by_id and by_id.get("status") == "confirmed" and by_id.get("id") in eligible:
                     maps[source][side][name] = by_id["id"]
@@ -178,41 +187,62 @@ def _difference(left, right, left_ids=None, right_ids=None):
                           (right_ids or {}).get(side)) for side in SIDES)
 
 
+def matching_sides(fixture, sheet, source, identities=None):
+    players = {"board": _board_players(fixture), source: _sheet_players(sheet)}
+    ids = _source_identities(identities, fixture, sheet if source == "PitchAPI" else None, players)
+    return {side for side in SIDES if complete_xi(players["board"][side])
+            and not _unmatched(players["board"][side], players[source][side],
+                               ids["board"][side], ids[source][side])}
+
+
 def differing(fixture, sheet):
     return _difference(_board_players(fixture), _sheet_players(sheet))
 
 
-def consensus(fixture, pitch, feed=None, *, identities=None):
-    """Return the verdict, confirmed conflicts (source names and counts), and an alternate XI."""
-    players = _board_players(fixture)
-    sources = {}
-    side_statuses = [fixture.get(side + "_status") for side in SIDES]
-    if (fixture.get("lineup_type") == "standard" and all(complete_xi(names) for names in players.values())
-            and all(status in (None, "Confirmed Lineup") for status in side_statuses)):
-        sources["board"] = players
-    for source, sheet in (("PitchAPI", pitch), ("private feed", feed)):
-        sheet_players = _sheet_players(sheet)
-        if _confirmed_sheet(sheet, sheet_players):
-            sources[source] = sheet_players
-    if len(sources) < 2:
-        lone = next(iter(sources), None)
-        return {"board": BOARD_ONLY, "PitchAPI": SHEET_ONLY, "private feed": FEED_ONLY, None: NEITHER}[lone], [], None
-    ids = _source_identities(identities, fixture, pitch, sources)
-    conflicts = []
-    for (left_name, left), (right_name, right) in combinations(sources.items(), 2):
-        if count := _difference(left, right, ids[left_name], ids[right_name]):
-            conflicts.append((left_name, right_name, count))
-    if conflicts:
+def confirmed_sources(pitch, feed, statshub=None):
+    """One vote per source, with two complete and explicitly confirmed XIs."""
+    sheets = dict(zip(SHEET_SOURCES, (pitch, feed, statshub)))
+    return {source: sheet for source, sheet in sheets.items()
+            if _confirmed_sheet(sheet, _sheet_players(sheet))}
+
+
+def consensus(fixture, pitch, feed=None, statshub=None, *, identities=None):
+    """Return the verdict, all confirmed conflicts, and the agreed replacement sheet."""
+    sheets = confirmed_sources(pitch, feed, statshub)
+    if len(sheets) < 2:
+        lone = next(iter(sheets), None)
+        return dict(zip(SHEET_SOURCES, (SHEET_ONLY, FEED_ONLY, HUB_ONLY))).get(lone, NEITHER), [], None
+    sources = {source: _sheet_players(sheet) for source, sheet in sheets.items()}
+    sources["board"] = _board_players(fixture)
+    ids = _source_identities(identities, fixture, pitch, sources, statshub)
+    conflicts, agreed = [], None
+    for left, right in combinations(sheets, 2):
+        if count := _difference(sources[left], sources[right], ids[left], ids[right]):
+            conflicts.append((left, right, count))
+        elif agreed is None:
+            agreed = left
+    if agreed is None:
         return DIFFERENT, conflicts, None
-    return AGREED, [], pitch if "board" not in sources else None
+    board_players = sources["board"]
+    keep_board = (all(complete_xi(names) for names in board_players.values())
+                  and not _difference(board_players, sources[agreed], ids["board"], ids[agreed]))
+    return AGREED, conflicts, None if keep_board else sheets[agreed]
 
 
-def compare(fixture, sheet, feed=None):
-    return consensus(fixture, sheet, feed)[0]
+def compare(fixture, sheet):
+    """Legacy pricing comparison for callers without a three-source board verdict."""
+    players, sheet_players = _board_players(fixture), _sheet_players(sheet)
+    board_confirmed = (fixture.get("lineup_type") == "standard"
+                       and all(complete_xi(names) for names in players.values())
+                       and all(fixture.get(side + "_status") in (None, "Confirmed Lineup") for side in SIDES))
+    sheet_confirmed = _confirmed_sheet(sheet, sheet_players)
+    if board_confirmed and sheet_confirmed:
+        return DIFFERENT if _difference(players, sheet_players) else AGREED
+    return BOARD_ONLY if board_confirmed else SHEET_ONLY if sheet_confirmed else NEITHER
 
 
 def apply_alternate(fixture, sheet):
-    """Use the corroborated PitchAPI XI where the board's own sheet is still expected."""
+    """Put the corroborated XI on the board when the saved names differ."""
     updated = dict(fixture, lineup_type="standard", observed_at=sheet.get("fetched_at") or fixture.get("observed_at"))
     for side in SIDES:
         old_names = fixture.get(side + "_players") or []
@@ -222,7 +252,9 @@ def apply_alternate(fixture, sheet):
         old = {_fold(row.get("name")): row for row in fixture.get(side + "_starters") or []}
         updated[side + "_players"] = official_names
         updated[side + "_starters"] = [
-            dict(old.get(_fold(row["name"]), {}), name=row["name"], position_id=row.get("pos"))
+            dict(old.get(_fold(row["name"]), {}), name=row["name"], position_id=row.get("pos"),
+                 **({"role_group": "GK"} if row.get("role_group") == "GK"
+                    or (type(row.get("pos")) is int and row["pos"] < 20) else {}))
             for row in sheet[side]["starters"]
         ]
         updated[side + "_formation"] = sheet[side].get("formation") or ""
@@ -231,9 +263,10 @@ def apply_alternate(fixture, sheet):
     return updated
 
 
-def summary(verdicts: Counter, players=0):
+def summary(verdicts: Counter, players=0, *, disputed=None):
+    if disputed is None:
+        disputed = verdicts[DIFFERENT]
     return (f"Line-up cross-check: {verdicts[AGREED]} confirmed by at least two sources, "
-            f"{verdicts[DIFFERENT]} with confirmed disagreement ({players} starters across source pairs), "
-            f"{verdicts[BOARD_ONLY]} confirmed only by the board's source, "
+            f"{disputed} with confirmed disagreement ({players} starters across source pairs), "
             f"{verdicts[SHEET_ONLY]} confirmed only by PitchAPI, {verdicts[FEED_ONLY]} confirmed only by private feed, "
-            f"{verdicts[NEITHER]} with no confirmed source")
+            f"{verdicts[HUB_ONLY]} confirmed only by StatsHub, {verdicts[NEITHER]} with no confirmed source")

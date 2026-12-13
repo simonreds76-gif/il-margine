@@ -90,7 +90,11 @@ def collect(fixtures, saved, get, now):
         key = (league, fixture["home_team"], fixture["away_team"], kickoff)
         if sides:
             updated = dict(league=league, home_team=key[1], away_team=key[2],
-                           fixture_id=fixture.get("fixture_id"), time_utc=kickoff.isoformat(), **sides)
+                           fixture_id=fixture.get("fixture_id"), time_utc=kickoff.isoformat(),
+                           fetched_at=now.isoformat(timespec="seconds").replace("+00:00", "Z"), **sides)
+            prior = held.get(key) or {}
+            if all(updated[side] == prior.get(side) for side in check.SIDES) and prior.get("fetched_at"):
+                updated["fetched_at"] = prior["fetched_at"]
             held[key] = updated
         elif packet.get("event_id") == event["id"] and packet.get("lineup_status") in {"predicted", "unavailable"}:
             held.pop(key, None)
