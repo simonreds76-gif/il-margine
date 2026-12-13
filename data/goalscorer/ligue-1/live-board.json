@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T16:26:47Z",
+  "generated_at": "2026-12-13T17:26:02Z",
   "league": "ligue-1",
-  "row_count": 85,
+  "row_count": 84,
   "stats": {
     "team_context_sha256": "0b1e03ab70537a22b37b5d902f9c0856f279bb1f4c47ecda0b7f1c737f6ccf20",
     "historical_rows": 26834,
-    "odds_rows": 102,
-    "matched_rows": 85,
+    "odds_rows": 101,
+    "matched_rows": 84,
     "missing_player_history": 29,
     "missing_team_mapping": 0,
     "fallback_rows": 3,
@@ -15,7 +15,7 @@
     "roster_resolved_rows": 0,
     "high_confidence_rows": 0,
     "medium_confidence_rows": 48,
-    "low_confidence_rows": 37,
+    "low_confidence_rows": 36,
     "public_high_signals": 0,
     "public_caveat_signals": 17,
     "shadow_track_rows": 16,
@@ -32,8 +32,8 @@
     "expected_starter_rows": 54,
     "expected_bench_rows": 0,
     "expected_out_rows": 0,
-    "not_in_squad_rows": 31,
-    "avg_ev": -0.4664166588235291
+    "not_in_squad_rows": 30,
+    "avg_ev": -0.4609695833333331
   },
   "fixtures": [
     {
@@ -657,8 +657,8 @@
   ],
   "rows": [
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -759,8 +759,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -861,8 +861,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -963,8 +963,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1065,8 +1065,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1081,8 +1081,8 @@
       "opponent": "Olympique Lyon",
       "position": "FW",
       "position_group": "FW",
-      "odds_decimal": 2.7,
-      "implied_prob": 0.37037,
+      "odds_decimal": 2.65,
+      "implied_prob": 0.377358,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -1148,8 +1148,8 @@
       "fixture_swing_3": 0.7194,
       "attack_factor": 1.3252,
       "opp_factor": 1.0736,
-      "ev": 0.042375,
-      "edge_pct": 4.238,
+      "ev": 0.023072,
+      "edge_pct": 2.307,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 4090.0,
@@ -1167,8 +1167,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1269,8 +1269,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1371,8 +1371,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1387,8 +1387,8 @@
       "opponent": "Olympique Lyon",
       "position": "DMC",
       "position_group": "DMC",
-      "odds_decimal": 12.5,
-      "implied_prob": 0.08,
+      "odds_decimal": 12.0,
+      "implied_prob": 0.083333,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -1454,8 +1454,8 @@
       "fixture_swing_3": 0.7194,
       "attack_factor": 1.3252,
       "opp_factor": 1.0736,
-      "ev": -0.294336,
-      "edge_pct": -29.434,
+      "ev": -0.322563,
+      "edge_pct": -32.256,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 585.0,
@@ -1473,8 +1473,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1489,8 +1489,8 @@
       "opponent": "Olympique Marseille",
       "position": "MC",
       "position_group": "MC",
-      "odds_decimal": 8.0,
-      "implied_prob": 0.125,
+      "odds_decimal": 7.5,
+      "implied_prob": 0.133333,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -1556,8 +1556,8 @@
       "fixture_swing_3": 1.3546,
       "attack_factor": 1.1737,
       "opp_factor": 1.25,
-      "ev": -0.304313,
-      "edge_pct": -30.431,
+      "ev": -0.347793,
+      "edge_pct": -34.779,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 3376.0,
@@ -1575,8 +1575,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1591,8 +1591,8 @@
       "opponent": "Olympique Lyon",
       "position": "DR",
       "position_group": "DR",
-      "odds_decimal": 6.5,
-      "implied_prob": 0.153846,
+      "odds_decimal": 6.75,
+      "implied_prob": 0.148148,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -1658,8 +1658,8 @@
       "fixture_swing_3": 0.8673,
       "attack_factor": 1.3252,
       "opp_factor": 1.0736,
-      "ev": -0.375251,
-      "edge_pct": -37.525,
+      "ev": -0.351222,
+      "edge_pct": -35.122,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 2907.0,
@@ -1677,8 +1677,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1779,8 +1779,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1881,8 +1881,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -1983,8 +1983,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2085,8 +2085,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2187,8 +2187,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2203,8 +2203,8 @@
       "opponent": "Olympique Marseille",
       "position": "DC",
       "position_group": "DC",
-      "odds_decimal": 9.5,
-      "implied_prob": 0.105263,
+      "odds_decimal": 10.0,
+      "implied_prob": 0.1,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -2270,8 +2270,8 @@
       "fixture_swing_3": 1.2183,
       "attack_factor": 1.1737,
       "opp_factor": 1.25,
-      "ev": -0.708665,
-      "edge_pct": -70.866,
+      "ev": -0.693331,
+      "edge_pct": -69.333,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 6011.0,
@@ -2289,8 +2289,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2305,8 +2305,8 @@
       "opponent": "Olympique Marseille",
       "position": "DL",
       "position_group": "DL",
-      "odds_decimal": 6.25,
-      "implied_prob": 0.16,
+      "odds_decimal": 6.1,
+      "implied_prob": 0.163934,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -2372,8 +2372,8 @@
       "fixture_swing_3": 1.3546,
       "attack_factor": 1.1737,
       "opp_factor": 1.25,
-      "ev": -0.721612,
-      "edge_pct": -72.161,
+      "ev": -0.728294,
+      "edge_pct": -72.829,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 3819.0,
@@ -2391,8 +2391,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2407,8 +2407,8 @@
       "opponent": "Olympique Lyon",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 3.9,
-      "implied_prob": 0.25641,
+      "odds_decimal": 4.0,
+      "implied_prob": 0.25,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -2474,8 +2474,8 @@
       "fixture_swing_3": 0.7194,
       "attack_factor": 1.3252,
       "opp_factor": 1.0736,
-      "ev": -0.828778,
-      "edge_pct": -82.878,
+      "ev": -0.824387,
+      "edge_pct": -82.439,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 157.0,
@@ -2493,8 +2493,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2509,8 +2509,8 @@
       "opponent": "Olympique Lyon",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 5.3,
-      "implied_prob": 0.188679,
+      "odds_decimal": 5.2,
+      "implied_prob": 0.192308,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -2595,8 +2595,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2697,8 +2697,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2799,8 +2799,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2901,8 +2901,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -2917,8 +2917,8 @@
       "opponent": "Olympique Marseille",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 4.7,
-      "implied_prob": 0.212766,
+      "odds_decimal": 4.8,
+      "implied_prob": 0.208333,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -3003,8 +3003,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3105,8 +3105,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3207,8 +3207,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:44.843355Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:25:58.623731Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Grosvenor",
@@ -3223,8 +3223,8 @@
       "opponent": "Olympique Marseille",
       "position": "FW",
       "position_group": "FW",
-      "odds_decimal": 2.85,
-      "implied_prob": 0.350877,
+      "odds_decimal": 2.9,
+      "implied_prob": 0.344828,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -3309,8 +3309,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3411,8 +3411,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3513,8 +3513,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3615,8 +3615,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3717,8 +3717,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3819,8 +3819,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3921,8 +3921,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -3937,8 +3937,8 @@
       "opponent": "Olympique Marseille",
       "position": "Sub",
       "position_group": "Sub",
-      "odds_decimal": 4.5,
-      "implied_prob": 0.222222,
+      "odds_decimal": 4.4,
+      "implied_prob": 0.227273,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -4004,8 +4004,8 @@
       "fixture_swing_3": 1.3546,
       "attack_factor": 1.1737,
       "opp_factor": 1.25,
-      "ev": -0.005886,
-      "edge_pct": -0.588,
+      "ev": -0.027977,
+      "edge_pct": -2.798,
       "method": "model",
       "resolver_source": "history",
       "historical_minutes": 799.0,
@@ -4023,8 +4023,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4125,8 +4125,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4227,8 +4227,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4329,8 +4329,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4431,8 +4431,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4533,8 +4533,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4635,8 +4635,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4737,8 +4737,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4839,8 +4839,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -4941,8 +4941,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5043,8 +5043,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5145,8 +5145,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5247,8 +5247,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5263,8 +5263,8 @@
       "opponent": "Olympique Lyon",
       "position": "DR",
       "position_group": "DR",
-      "odds_decimal": 17.0,
-      "implied_prob": 0.058824,
+      "odds_decimal": 15.0,
+      "implied_prob": 0.066667,
       "model_version": "goalscorer_v1_incomplete_roster",
       "calibration_version": "raw",
       "allocation_status": "estimated_roster",
@@ -5349,8 +5349,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5451,8 +5451,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5553,8 +5553,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5655,8 +5655,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5757,8 +5757,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5859,8 +5859,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Ladbrokes",
@@ -5961,8 +5961,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6063,8 +6063,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6165,8 +6165,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6267,8 +6267,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6369,8 +6369,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6471,8 +6471,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6573,8 +6573,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6675,8 +6675,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6777,8 +6777,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6879,8 +6879,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -6981,8 +6981,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7083,8 +7083,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7185,8 +7185,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7287,8 +7287,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7389,8 +7389,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7491,8 +7491,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7593,8 +7593,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7695,8 +7695,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7797,8 +7797,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -7899,110 +7899,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
-      "match_date": "2026-12-13",
-      "kickoff": "",
-      "bookmaker": "Paddy Power",
-      "competition": "France - Ligue 1",
-      "home_team": "Olympique Lyon",
-      "away_team": "Olympique Marseille",
-      "is_home": 0,
-      "player_id": "1245",
-      "player_name": "Emerson Palmieri",
-      "canonical_player_name": "Emerson Palmieri",
-      "player_team": "Marseille",
-      "opponent": "Olympique Lyon",
-      "position": "DL",
-      "position_group": "DL",
-      "odds_decimal": 26.0,
-      "implied_prob": 0.038462,
-      "model_version": "goalscorer_v1_incomplete_roster",
-      "calibration_version": "raw",
-      "allocation_status": "estimated_roster",
-      "roster_prior_players": 1,
-      "model_p_atgs": 0.0,
-      "model_fair_odds_atgs": 99.0,
-      "model_lambda": 0.0,
-      "team_expected_npxg": 1.5939,
-      "team_share": 0.0,
-      "non_pen_lambda": 0.0,
-      "base_non_pen_lambda": 0.0,
-      "penalty_lambda": 0.0,
-      "base_model_lambda": 0.0,
-      "role_adjustment_factor": 1.0,
-      "role_adjustment_reason": "",
-      "penalty_dependency_share": 0.0,
-      "penalty_dependent": 0,
-      "penalty_share": 0.0,
-      "baseline_penalty_share": 0.0,
-      "baseline_penalty_sample": 0.0,
-      "baseline_penalty_source": "none",
-      "career_player_penalties": 0.0,
-      "career_team_penalties": 0.0,
-      "career_penalty_share": 0.0,
-      "penalty_evidence_share": 0.0,
-      "penalty_evidence_sample": 0.0,
-      "penalty_evidence_source": "",
-      "penalty_evidence_note": "",
-      "is_penalty_taker": 0,
-      "penalty_role": "none",
-      "penalty_share_prior": 0.0,
-      "penalty_share_prior_weight": 0.0,
-      "penalty_hierarchy_boost_xg": 0.0,
-      "penalty_transfer": 0,
-      "penalty_transfer_from": "",
-      "penalty_transfer_level": "",
-      "lineup_state": "not_in_squad",
-      "lineup_status": "not_in_squad",
-      "lineup_source": "fotmob_expected",
-      "lineup_input": "expected_xi",
-      "lineup_match_name": "",
-      "trust_tier": "T2",
-      "fixture_corruption_score": 0.0,
-      "fixture_corruption_flags": "",
-      "minutes_estimate": 0.0,
-      "usual_position": "DL",
-      "usual_position_score": 1,
-      "usual_position_share_10": 1.0,
-      "usual_position_matches_10": 10,
-      "today_position_group": "",
-      "today_position_score": "",
-      "today_formation": "",
-      "position_change_score": "",
-      "position_upgrade": 0,
-      "expected_minutes": 0.0,
-      "recent_matches_8": 8,
-      "recent_npxg_8": 0.1537,
-      "recent_np_goals_8": 0.0,
-      "recent_npxg_per90_8": 0.0193,
-      "finishing_luck_8": -0.1537,
-      "last_fixture_avg_xga_3": 1.9933,
-      "next_opponent_xga": 1.4339,
-      "fixture_swing_3": 0.7194,
-      "attack_factor": 1.3252,
-      "opp_factor": 1.0736,
-      "ev": -1.0,
-      "edge_pct": -100.0,
-      "method": "model",
-      "resolver_source": "history",
-      "historical_minutes": 2828.0,
-      "signal_confidence": "low",
-      "legacy_public_action": "suppress",
-      "public_action": "no_action",
-      "public_policy_reason": "incomplete_prediction_roster",
-      "recommended_stake_units": 0.0,
-      "recommended_stake_band": "",
-      "recommended_stake_label": "",
-      "shadow_action": "no_action",
-      "confidence_reason": "not_in_squad,incomplete_prediction_roster,fixture_t2",
-      "team_lineup_status": "Expected XI",
-      "source": "odds_api_io",
-      "notes": "event_id=72036356;market=Anytime Goalscorer"
-    },
-    {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8103,8 +8001,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8205,8 +8103,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8307,8 +8205,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8409,8 +8307,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8511,8 +8409,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8613,8 +8511,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8715,8 +8613,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8817,8 +8715,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -8919,8 +8817,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -9021,8 +8919,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -9123,8 +9021,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
@@ -9225,8 +9123,8 @@
       "notes": "event_id=72036356;market=Anytime Goalscorer"
     },
     {
-      "compared_at": "2026-12-13T16:26:47Z",
-      "captured_at": "2026-12-13T16:26:47Z",
+      "compared_at": "2026-12-13T17:26:02Z",
+      "captured_at": "2026-12-13T17:26:01Z",
       "match_date": "2026-12-13",
       "kickoff": "",
       "bookmaker": "Paddy Power",
