@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T03:01:40Z",
+  "generated_at": "2026-12-13T06:00:24Z",
   "sources": {
     "Bet365": {
       "status": "SOURCE_FAILED",
       "quotes": 0,
-      "checked_at": "2026-12-13T03:01:40Z",
+      "checked_at": "2026-12-13T06:00:24Z",
       "error_types": [
         "MOVIODDS_MAIN_LINES_ONLY"
       ],
@@ -13,26 +13,26 @@
       "named_ace_milestones_10_plus": 0
     },
     "Grosvenor": {
-      "status": "NO_VERIFIED_MARKETS",
-      "quotes": 0,
-      "checked_at": "2026-12-13T03:01:37.025969+00:00",
+      "status": "QUOTES_CAPTURED",
+      "quotes": 2,
+      "checked_at": "2026-12-13T06:00:21.773390+00:00",
       "error_types": []
     },
     "Ladbrokes": {
       "status": "NO_VERIFIED_MARKETS",
       "quotes": 0,
-      "checked_at": "2026-12-13T03:01:39.314804+00:00",
+      "checked_at": "2026-12-13T06:00:24.398188+00:00",
       "error_types": []
     }
   },
   "artifacts": {
     "props": {
       "name": "bet365-lines-2026-12-13.csv",
-      "sha256": "dd4bc8242e849b58ba63a09a16bfc96e341e32df3c3df4a8ed63f02fc53cd3a7"
+      "sha256": "ee9cb1d09fbf7485a6155bb376cba69e6863039e0eb12759c5a5f02687b69975"
     },
     "most_aces": {
       "name": "betmgm-most-aces-1x2-2026-12-13.csv",
-      "sha256": "5287d54705bb04a69bfc9d32b04353f448b098be1933972834daf033e379077c"
+      "sha256": "2f01dffa6e7f1ec22c8c5676468ab037d6b6cb99f18bc6f4deb554af70d7609d"
     },
     "most_df": {
       "name": "most-df-1x2-2026-12-13.csv",
