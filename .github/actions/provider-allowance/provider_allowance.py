@@ -1,5 +1,6 @@
 """Meter this process's provider calls against a shared UTC budget."""
 
+import hashlib
 import json
 import os
 import re
@@ -28,7 +29,7 @@ class Budget:
 
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
-# Reserve the GK slot before the scorer and research allowances.
+# For MoviOdds the scorer share is reserved for T-50 and T-10 only. GK stays first.
 # Odds-API.io Free allows 500 per UTC day and 100 per hour.
 POLICIES = {
     "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12),
@@ -194,13 +195,17 @@ class Meter:
 
         self._update("odds-api-io", at, note)
 
-    def take(self, provider, tier, actor, policy=None, *, history_options=None):
+    def take(self, provider, tier, actor, policy=None, *, history_options=None, window_claim=None):
         policy = policy or policy_for(provider)
         for tries in range(8):
             at = self.clock().astimezone(timezone.utc)
             key = f"provider-budget-{provider}-{at.date().isoformat()}"
             old = self.store.read(key)
             snapshot = old or {}
+            if window_claim and window_claim in snapshot.get("movi_window_attempts", []):
+                duplicate = Denied(provider, "window already attempted")
+                duplicate.already_attempted = True
+                raise duplicate
             used = snapshot.get("used", 0)
             users = dict(snapshot.get("users", {}))
             tiers = dict(snapshot.get("tiers", {}))
@@ -243,6 +248,8 @@ class Meter:
             hours[hour] = hours.get(hour, 0) + 1
             new = {**snapshot, "revision": snapshot.get("revision", 0) + 1, "used": used, "users": users, "tiers": tiers,
                    "hours": hours, "recent": recent, "warned": bool(reached or snapshot.get("warned"))}
+            if window_claim:
+                new["movi_window_attempts"] = [*snapshot.get("movi_window_attempts", []), window_claim]
             if history_options is not None:
                 history = dict(snapshot.get("history", {}))
                 history_hours = dict(history.get("hours", {}))
@@ -339,6 +346,20 @@ def run(script, args):
         get_meter().import_history(actor, legacy_usage(out, now), now)
         return get_meter().import_crosschecks(crosscheck_starts(now), now)
 
+    # Only the scorer capture may classify a request as an in-window read.
+    # The transport still reserves every attempt, including lists and retries.
+    movi_kickoff = movi_fixture = None
+
+    def moviodds_request(kickoff, fetch, *args):
+        nonlocal movi_kickoff, movi_fixture
+        movi_kickoff = kickoff
+        if len(args) == 2 and args[0] == "/quotes":
+            movi_fixture = args[1].get("fi")
+        try:
+            return fetch(*args)
+        finally:
+            movi_kickoff = movi_fixture = None
+
     def charge(provider):
         if provider in stopped and tier != "gk":
             raise Denied(provider, "provider refused earlier in this run", hard=True)
@@ -346,7 +367,20 @@ def run(script, args):
         if provider not in bypassed:
             try:
                 options = history_options if provider == "odds-api-io" else None
-                at = get_meter().take(provider, tier, actor, history_options=options)
+                priority = tier
+                claim = None
+                if provider == "moviodds" and tier != "gk":
+                    priority = "research"
+                    if movi_kickoff is not None:
+                        minutes = (movi_kickoff - utc_now()).total_seconds() / 60
+                        if 40 <= minutes <= 60 or 0 < minutes <= 20:
+                            priority = "scorer"
+                            if movi_fixture:
+                                slot = "T50" if minutes >= 40 else "T10"
+                                identity = f"{movi_fixture}:{int(movi_kickoff.timestamp())}:{slot}"
+                                claim = hashlib.sha256(identity.encode()).hexdigest()
+                extra = {"window_claim": claim} if claim else {}
+                at = get_meter().take(provider, priority, actor, history_options=options, **extra)
             except Exception as exc:
                 if tier == "gk":
                     bypassed.add(provider)
@@ -409,6 +443,8 @@ def run(script, args):
     result = 0
     try:
         options = {"init_globals": {"configure_provider_history": configure_history}} if script.stem == "prop_price_history" else {}
+        if script.stem == "moviodds_scorer_prices":
+            options = {"init_globals": {"moviodds_request": moviodds_request}}
         runpy.run_path(str(script.resolve()), run_name="__main__", **options)
     except Denied:
         pass
