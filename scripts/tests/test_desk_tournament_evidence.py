@@ -100,3 +100,20 @@ class EditionEvidence(unittest.TestCase):
         [row] = parse(html, date(2026, 12, 14), {"nonthaburi": "ATP"})
         self.assertEqual(row["name"], "Nonthaburi 4")
         self.assertEqual(row["start"], "2026-12-14T07:00:00+01:00")
+
+    def test_calendar_capture_ignores_a_finished_row_without_a_clock(self):
+        from datetime import date
+        from desk_schedule import next_singles
+
+        future = dict(id=8, sportId=3, competitionId=71, statusGroup=2,
+                      startTime="2026-12-13T18:30:00Z",
+                      homeCompetitor=dict(id=29, type=4, name="Player One"),
+                      awayCompetitor=dict(id=30, type=4, name="Player Two"))
+        malformed = dict(future, id=9, statusGroup=4, startTime=None)
+        board = dict(countries=[dict(id=22,name="Challenger")],
+                     competitions=[dict(id=71,sportId=3,countryId=22,name="Blumenau")],
+                     games=[malformed, future])
+        archive = []
+        self.assertEqual(len(next_singles(date(2026,12,13), lambda *_args, **_kw: board,
+                                          calendar_evidence=archive)), 1)
+        self.assertEqual([row["match_id"] for row in archive], ["8"])

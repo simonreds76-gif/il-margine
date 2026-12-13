@@ -34,9 +34,17 @@ def next_singles(day, load=read_scoreboard, *, until=None, calendar_evidence=Non
     matches = {}
     for game in board["games"]:
         key = game.get("competitionId")
-        if key not in competitions or game.get("sportId") != 3 or game.get("statusGroup") not in (2, 3, 4):
+        status = game.get("statusGroup")
+        if key not in competitions or game.get("sportId") != 3:
             continue
-        when = datetime.fromisoformat(game["startTime"].replace("Z", "+00:00"))
+        if status != 2 and (calendar_evidence is None or status not in (3, 4)):
+            continue
+        try:
+            when = datetime.fromisoformat(game["startTime"].replace("Z", "+00:00"))
+        except (AttributeError, KeyError, ValueError):
+            if status == 2:
+                raise
+            continue
         if when.utcoffset() != timedelta(0) or not day <= when.date() <= until:
             continue
         players = [game.get(side) or {} for side in ("homeCompetitor", "awayCompetitor")]
@@ -52,7 +60,7 @@ def next_singles(day, load=read_scoreboard, *, until=None, calendar_evidence=Non
         if calendar_evidence is not None and game.get("id"):
             calendar_evidence.append(dict(name=place, circuit=level, home=a, away=b,
                                           start=record["start"], source="desk", match_id=str(game["id"])))
-        if game.get("statusGroup") != 2:
+        if status != 2:
             continue
         if identity in matches and matches[identity] != record:
             raise ValueError("Conflicting start times in next-day schedule")
