@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Yvon Mvogo",
-        "Arsène Kouassi",
+        "Srđan Kuzmić",
         "Montassar Talbi",
-        "Nathaniel Adjei",
+        "Isaak Touré",
         "Dembo Sylla",
         "Noah Cadiou",
         "Arthur Avom Ebong",
-        "Gabin Bernardeau",
-        "Isak Jensen",
-        "Mamadou Koné",
-        "Jean Victor Makengo"
+        "Théo Le Bris",
+        "Jean Victor Makengo",
+        "Souleymane Faye",
+        "Mamadou Koné"
       ],
       "away_players": [
         "Berke Özer",
-        "Calvin Verdonk",
+        "Maxima Goffi",
         "Nathan Ngoy",
         "Alexsandro Ribeiro",
-        "Maxima Goffi",
+        "Calvin Verdonk",
         "Ngal'ayel Mukau",
-        "Benjamin André",
         "Nabil Bentaleb",
-        "Hakon Arnar Haraldsson",
-        "Soriba Diaoune",
-        "Ethan Mbappé"
+        "Benjamin André",
+        "Ethan Mbappé",
+        "Ayase Ueda",
+        "Hakon Arnar Haraldsson"
       ],
       "home_starters": [
         {
@@ -41,14 +41,14 @@
           "position_id": ""
         },
         {
-          "name": "Arsène Kouassi",
+          "name": "Srđan Kuzmić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a0647fb8f5b50b44d5b592c2"
+          "lineup_player_key": "39cf1867c8c2a337df74bf09"
         },
         {
           "name": "Montassar Talbi",
@@ -61,14 +61,14 @@
           "lineup_player_key": "154a6996bef73eb63cae8e9c"
         },
         {
-          "name": "Nathaniel Adjei",
+          "name": "Isaak Touré",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e3f734c61211441600cf9fc8"
+          "lineup_player_key": "eaced03f303869d5cb256a0e"
         },
         {
           "name": "Dembo Sylla",
@@ -101,34 +101,14 @@
           "lineup_player_key": "6e27c6d3e38b5ecacd89a863"
         },
         {
-          "name": "Gabin Bernardeau",
+          "name": "Théo Le Bris",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "96614c2908c1d96ccd967393"
-        },
-        {
-          "name": "Isak Jensen",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20b0b1a8c18547de90d877b5"
-        },
-        {
-          "name": "Mamadou Koné",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ead82976c416a29a26239b18"
+          "lineup_player_key": "6771ea50e8ea7369dedd842d"
         },
         {
           "name": "Jean Victor Makengo",
@@ -139,6 +119,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "8514a3dbc53e88ad0770f7da"
+        },
+        {
+          "name": "Souleymane Faye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "985d1621f6e4b1ea22c7af96"
+        },
+        {
+          "name": "Mamadou Koné",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ead82976c416a29a26239b18"
         }
       ],
       "away_starters": [
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Calvin Verdonk",
+          "name": "Maxima Goffi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e81504bb82a4abfdb885a72f"
+          "lineup_player_key": "36d72e906bcfc0757f7b5f15"
         },
         {
           "name": "Nathan Ngoy",
@@ -182,14 +182,14 @@
           "lineup_player_key": "947181254e0656f8a1c3845c"
         },
         {
-          "name": "Maxima Goffi",
+          "name": "Calvin Verdonk",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "36d72e906bcfc0757f7b5f15"
+          "lineup_player_key": "e81504bb82a4abfdb885a72f"
         },
         {
           "name": "Ngal'ayel Mukau",
@@ -202,16 +202,6 @@
           "lineup_player_key": "4d73e71b1d51d1c64c8e215a"
         },
         {
-          "name": "Benjamin André",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "79e2ec1a0686c223e23baad3"
-        },
-        {
           "name": "Nabil Bentaleb",
           "line_index": -1,
           "line_size": 0,
@@ -222,24 +212,14 @@
           "lineup_player_key": "d95358a3fe208fe6b3549937"
         },
         {
-          "name": "Hakon Arnar Haraldsson",
+          "name": "Benjamin André",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "32052c4c3df005de41479b84"
-        },
-        {
-          "name": "Soriba Diaoune",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8670b10b75fcbf1eff91077b"
+          "lineup_player_key": "79e2ec1a0686c223e23baad3"
         },
         {
           "name": "Ethan Mbappé",
@@ -250,6 +230,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "71fdd29be8e0eb755bdee4cc"
+        },
+        {
+          "name": "Ayase Ueda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6bdf92a09e42cb7ec171332b"
+        },
+        {
+          "name": "Hakon Arnar Haraldsson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "32052c4c3df005de41479b84"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00",
       "home_team": "Lorient",
       "away_team": "Lille",
-      "observed_at": "2026-12-11T14:25:53.299884+00:00",
-      "changed_at": "2026-12-11T14:25:53.299884+00:00",
+      "observed_at": "2026-12-13T12:54:56.264592+00:00",
+      "changed_at": "2026-12-13T12:54:56.264592+00:00",
       "home_formation": "",
       "away_formation": ""
     },
