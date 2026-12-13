@@ -121,17 +121,45 @@ def moviodds_observations(doc):
             yield row
 
 
+def value_shape(raw, fixture):
+    """Normalise the saved verbose Value Bets format without guessing a match or price."""
+    if "matchId" in raw and "mid" in raw and str(raw["mid"]) != str(raw["matchId"]):
+        raise ValueError("Conflicting Value Bets fixture ids")
+    if "marketType" not in raw:
+        return raw
+    if fixture and str(raw.get("matchId")) != str(fixture["id"]):
+        raise ValueError("Value-bets row does not name the captured fixture")
+    if fixture and raw.get("matchDate") is not None and str(raw["matchDate"]) != str(fixture["start"]):
+        raise ValueError("Value-bets kickoff mismatch")
+    # uniqueTournamentId is a different namespace from the fixture tournamentId.
+    # A verbose row without a verified competition envelope must not guess a league.
+    return dict(raw, mid=raw.get("matchId"), ko=raw.get("matchDate"), comp=raw.get("tournamentId"),
+                home=raw.get("homeTeamName"), away=raw.get("awayTeamName"),
+                market=raw["marketType"], pid=raw.get("playerId"), player=raw.get("playerName"),
+                team=raw.get("teamName"),
+                books=[[b.get("source"), b.get("overOdds"), b.get("underOdds")]
+                       for b in raw.get("bookmakers") or [] if isinstance(b,dict)],
+                scan=dict(model=raw.get("scannerModelName"), fair=raw.get("scannerFairOdds"),
+                          h=raw.get("scannerHorizon"), fell=raw.get("scannerFellBack")))
+
+
 def theo_rows(base, raw):
     scanned = raw.get("scan") or {}
     candidates = {}
     for model in raw.get("models") or []:
-        name = model.get("name")
+        name = model.get("name", model.get("modelName"))
         if not isinstance(name, str) or not name:
             continue
         for side, key in (("over","fo"),("under","fu")):
-            price=decimal(model.get(key))
+            price=decimal(model.get(key, model.get("fairOverOdds" if side=="over" else "fairUnderOdds")))
             if price is not None and price>1:
-                candidates[name,"base",side]=(price,decimal(model.get("lam")))
+                candidates[name,"base",side]=(price,decimal(model.get("lam", model.get("lambdaNumber"))))
+        for horizon in HORIZONS.values():
+            rate = decimal(model.get(horizon+"Expected"))
+            for side, suffix in (("over","FairOverOdds"), ("under","FairUnderOdds")):
+                price = decimal(model.get(horizon+suffix))
+                if price is not None and price > 1:
+                    candidates[name,horizon,side] = (price,rate)
         for short,pair in (model.get("w") or {}).items():
             if short not in HORIZONS or not isinstance(pair,list) or len(pair)!=2:
                 continue
@@ -157,6 +185,7 @@ def theo_rows(base, raw):
 def value_observations(doc, capture="value-bets"):
     fixture = doc.get("fixture") if capture == "value-fixture" else None
     for raw in doc["rows"]:
+        raw = value_shape(raw, fixture)
         if fixture and str(raw.get("mid", fixture["id"])) != str(fixture["id"]):
             raise ValueError("Value-bets row does not name the captured fixture")
         f = fixture or {"tournamentId":raw.get("comp"),"id":raw["mid"],"start":raw.get("ko"),

@@ -83,6 +83,79 @@ class PlayerMap(unittest.TestCase):
         path.write_text("".join(json.dumps(dict(row, **op)) + "\n" for op in edits))
         return path
 
+    def source_decision(self):
+        return dict(scope="player-source-link", source="statshub", source_id="123",
+                    player_id="IMP-000001", club_id="IMC-00001", date="2026-02-01",
+                    spellings=["A Silva", "Silva, Alex"], review_keys=["prop-player/" + "a" * 64],
+                    evidence={"basis": "Administrator checked both club records"})
+
+    def append_source_decisions(self, *rows):
+        with (self.root / "identity/decisions.jsonl").open("a", encoding="utf-8") as stream:
+            for row in rows:
+                stream.write(json.dumps(row) + "\n")
+
+    def test_approved_source_links_apply_last_and_resolve_only_the_chosen_reviews(self):
+        self.build()
+        self.decisions({})
+        stats = self.source_decision()
+        pitch = dict(stats, source="pitchapi", source_id="p_Ab1", spellings=["Alex"],
+                     review_keys=["pitchapi-player/p_Ab1"])
+        self.append_source_decisions(stats, pitch)
+        review_key = stats["review_keys"][0]
+        unrelated = "prop-player/" + "b" * 64
+        self.put("identity/review.json", {
+            review_key: {"kind": "statshub-player", "status": "review",
+                         "club": "IMC-00001", "text": "Silva, Alex", "source_ids": ["123"]},
+            unrelated: {"kind": "statshub-player", "status": "review",
+                        "club": "IMC-00001", "text": "Silva, Alex", "source_ids": ["999"]},
+            "pitchapi-player/p_Ab1": {"kind": "pitchapi-player", "status": "review"},
+        })
+        people = self.read("players")
+        other = people["IMP-000002"]
+        other["ids"]["statshub"] = "123"
+        other["links"] = {"statshub": {"status": "probable", "automatic": True}}
+        other["spellings"] = [{"text": "Silva, Alex", "source": "statshub", "club": "IMC-00001",
+                               "status": "probable", "automatic": True, "rule": "dated-registry"}]
+        self.put("identity/players.json", people)
+        before = self.snapshot()
+        self.build(dry=True)
+        self.assertEqual(self.snapshot(), before)
+        self.build()
+        people = self.read("players")
+        linked = people["IMP-000001"]
+        self.assertEqual(linked["ids"]["statshub"], "123")
+        self.assertEqual(linked["ids"]["pitchapi"], "p_Ab1")
+        self.assertEqual(linked["links"]["statshub"]["status"], "confirmed")
+        self.assertFalse(linked["links"]["statshub"]["automatic"])
+        self.assertEqual({s["text"] for s in linked["spellings"]}, {"A Silva", "Silva, Alex", "Alex"})
+        self.assertNotIn("statshub", people["IMP-000002"]["ids"])
+        self.assertEqual(people["IMP-000002"]["spellings"], [])
+        self.assertEqual(self.read("review")[review_key]["resolution"], "manual")
+        self.assertEqual(self.read("review")[pitch["review_keys"][0]]["status"], "resolved")
+        self.assertEqual(self.read("review")[unrelated]["status"], "review")
+        self.assertEqual(len(self.read("portrait-decisions")), 1)
+        after = self.snapshot()
+        self.build()
+        self.assertEqual(self.snapshot(), after)
+        self.append_source_decisions(dict(stats, player_id="IMP-000002"))
+        self.build()
+        self.assertEqual(self.read("players")["IMP-000002"]["ids"]["statshub"], "123")
+        self.assertNotIn("statshub", self.read("players")["IMP-000001"]["ids"])
+        self.assertEqual(self.read("review")[review_key]["resolved_player"], "IMP-000002")
+
+    def test_approved_source_link_cannot_steal_an_independent_manual_assignment(self):
+        self.build()
+        rows = self.read("players")
+        rows["IMP-000002"]["ids"]["statshub"] = "123"
+        rows["IMP-000002"]["links"] = {"statshub": {"status": "confirmed", "rule": "manual"}}
+        self.put("identity/players.json", rows)
+        self.append_source_decisions(self.source_decision())
+        before = self.snapshot()
+        with self.assertRaisesRegex(ValueError, "independent manual"):
+            self.build()
+        self.assertEqual(self.snapshot(), before)
+
+
     def test_last_portrait_decision_wins_without_rewriting_history(self):
         self.build()
         old = self.read("players")
