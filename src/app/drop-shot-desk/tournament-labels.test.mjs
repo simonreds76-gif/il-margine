@@ -22,7 +22,8 @@ test("a presentation label and host flow through without changing the raw league
 });
 
 test("no label is used for stale scans, wrong identities, or revised starts", () => {
-  assert.deepEqual(deskTournament(saved, "2026-12-13T15:37:13Z", "100", "f-1", start), {});
+  assert.deepEqual(deskTournament(saved, "2026-12-13T16:07:13Z", "100", "f-1", start), {});
+  assert.deepEqual(deskTournament(saved, "2026-12-13T15:07:13Z", "100", "f-1", start), {});
   assert.deepEqual(deskTournament(saved, observed, "100", "f-2", start), {});
   assert.deepEqual(deskTournament(saved, observed, "100", "f-1", "2026-12-13T19:00:00Z"), {});
   assert.deepEqual(deskTournament(null, observed, "100", "f-1", start), {});
@@ -58,4 +59,9 @@ test("a saved city label omits the edition and keeps the verified flag", () => {
     assert.equal(tournamentHost(decorated), city);
     assert.equal(countryForTournament(tournamentHost(decorated), row.tour, "2026-12-13")?.code, code);
   }
+});
+
+test("labels from the scan before still apply while the new scan's labels are being written", () => {
+  assert.equal(deskTournament(saved, "2026-12-13T15:37:13Z", "100", "f-1", start).tournamentCity, "La Paz");
+  assert.deepEqual(deskTournament(saved, "2026-12-13T15:37:13Z", "100", "f-2", start), {});
 });

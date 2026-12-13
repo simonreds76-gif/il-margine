@@ -5,6 +5,8 @@ export type TournamentLabels = {
   labels: Record<string, {fixture: string; start: string; league: string; city?: string}>;
 };
 
+const LABEL_GRACE_MS = 20 * 60 * 1000;
+
 export function deskTournament(
   packet: TournamentLabels | null,
   observed: string,
@@ -12,7 +14,10 @@ export function deskTournament(
   fixture: string,
   start: string,
 ): {displayLeague?: string; tournamentCity?: string} {
-  const label = packet?.observed === observed ? packet.labels?.[eventId] : undefined;
+  // Labels are written about a minute after each scan, so the previous scan's labels
+  // still apply until then. Identity and start must match exactly either way.
+  const age = Date.parse(observed) - Date.parse(packet?.observed ?? "");
+  const label = age >= 0 && age <= LABEL_GRACE_MS ? packet?.labels?.[eventId] : undefined;
   if (!label || label.fixture !== fixture || Date.parse(label.start) !== Date.parse(start)
       || typeof label.league !== "string" || !label.league.trim()) return {};
   const city = typeof label.city === "string" ? stripEdition(label.city.trim()) : "";
