@@ -35,7 +35,9 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/ops_alert_watchdog.py
+          sparse-checkout: |
+            /scripts/ops_alert_watchdog.py
+            /scripts/ops_alert_gate.py
       - name: Check whether Ops Alert Check has run in the last two hours
         id: check
         env:

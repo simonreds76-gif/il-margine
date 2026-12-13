@@ -1,22 +1,80 @@
 name: Ops Alert Check
+run-name: Ops Alert Check / ${{ github.event_name }}
 
 on:
   schedule:
-    # Hourly is sufficient for the current alert SLA and halves routine
-    # Supabase health reads plus conditional orphan-cleanup attempts.
+    # Backup trigger when frequent workflows are quiet.
     - cron: "15 * * * *"
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Goalscorer Hot Live Poll
+      - Prop price history
+      - Private tennis price moves
+      - Fair Odds Lab Pre-kickoff Line-ups
+      - Football book prices
+      - Pinnacle Capture History
+      - Live data to golden
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ops-alert-check
+  cancel-in-progress: false
+
 jobs:
+  eligibility:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      proceed: ${{ steps.gate.outputs.proceed }}
+      attempt: ${{ steps.gate.outputs.attempt }}
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/ops_alert_gate.py
+      - name: Check the 50-minute alert cooldown
+        id: gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/ops_alert_gate.py
+      - name: Prepare the admission receipt
+        if: steps.gate.outputs.proceed == 'true'
+        run: printf '%s\n' "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/ops-alert-check-start.txt"
+      - name: Record the admitted check before enabling alert jobs
+        if: steps.gate.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-alert-check-start
+          path: ${{ runner.temp }}/ops-alert-check-start.txt
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+
   alert-check:
-    concurrency:
-      group: ops-alert-check
-      cancel-in-progress: true
+    needs: eligibility
+    if: >-
+      needs.eligibility.outputs.proceed == 'true' &&
+      needs.eligibility.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           ref: golden-with-speed-insights
@@ -80,9 +138,16 @@ jobs:
     concurrency:
       group: ops-identity-review-notice
       cancel-in-progress: false
-    if: github.ref == 'refs/heads/main' && vars.FOOTBALL_IDENTITY_MAP_ENABLED == 'true' && vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
+    needs: eligibility
+    if: >-
+      needs.eligibility.outputs.proceed == 'true' &&
+      needs.eligibility.outputs.attempt == github.run_attempt &&
+      vars.FOOTBALL_IDENTITY_MAP_ENABLED == 'true' &&
+      vars.FOOTBALL_IDENTITY_PLAYERS_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
