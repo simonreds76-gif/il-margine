@@ -1,0 +1,72 @@
+name: Sharp feed health
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+    - cron: '55 23 * * *'
+      timezone: Europe/London
+
+permissions:
+  contents: read
+concurrency:
+  group: sharp-feed-health
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sharp_feed_health.py
+            /scripts/sharp_quotes_logger.py
+      - name: Open private health history
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .sharp-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /analysis/sharp-feed-health/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Check once or prepare the daily summary
+        if: github.run_attempt == '1'
+        env:
+          INFERSPORTS_API_KEY: ${{ secrets.INFERSPORTS_API_KEY }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python scripts/sharp_feed_health.py prepare .sharp-archive/analysis/sharp-feed-health
+      - name: Save observations before sending ops messages and persist delivery state
+        shell: bash
+        env:
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          cd .sharp-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          save_archive() {
+            git add -- analysis/sharp-feed-health
+            if git diff --cached --quiet; then return 0; fi
+            git commit --quiet -m "Sharp feed health $(date -u +%FT%H:%MZ)"
+            for attempt in 1 2 3; do
+              if git pull --quiet --rebase && git push --quiet; then return 0; fi
+              sleep $((attempt * 10))
+            done
+            echo "::error::Health data could not be pushed."
+            return 1
+          }
+          save_archive
+          result=0
+          python ../scripts/sharp_feed_health.py notify analysis/sharp-feed-health || result=$?
+          save_archive
+          exit "$result"
