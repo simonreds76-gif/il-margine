@@ -1,277 +1,6 @@
 {
   "fixtures": [
     {
-      "lineup_type": "standard",
-      "home_status": "Confirmed Lineup",
-      "away_status": "Confirmed Lineup",
-      "home_players": [
-        "Thibaut Courtois",
-        "Federico Valverde",
-        "Antonio Rüdiger",
-        "Dean Huijsen",
-        "Álvaro Carreras",
-        "Eduardo Camavinga",
-        "Bernardo Silva",
-        "Arda Güler",
-        "Jude Bellingham",
-        "Vinícius Júnior",
-        "Kylian Mbappé"
-      ],
-      "away_players": [
-        "Sergio Herrera",
-        "Enzo Boyomo",
-        "Alejandro Catena",
-        "Jorge Herrando",
-        "Valentin Rosier",
-        "Jon Moncayola",
-        "Lucas Torró",
-        "Diego Rico",
-        "Aimar Oroz",
-        "Raúl Moro",
-        "Ante Budimir"
-      ],
-      "home_starters": [
-        {
-          "name": "Thibaut Courtois",
-          "line_index": -1,
-          "line_size": 1,
-          "role_score": 0,
-          "role_group": "GK",
-          "formation": "",
-          "position_id": ""
-        },
-        {
-          "name": "Federico Valverde",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c25ff561126c0fbbcc1afc05"
-        },
-        {
-          "name": "Antonio Rüdiger",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "987127fcfa080870e27a8a02"
-        },
-        {
-          "name": "Dean Huijsen",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b38e7687255633ba4a36ac2a"
-        },
-        {
-          "name": "Álvaro Carreras",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a6dd54eebe431aec1b50de83"
-        },
-        {
-          "name": "Eduardo Camavinga",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fc67920a730898cb43605d2f"
-        },
-        {
-          "name": "Bernardo Silva",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "63df90649f7a87574133cab3"
-        },
-        {
-          "name": "Arda Güler",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8c6ce793a6b472e10442a405"
-        },
-        {
-          "name": "Jude Bellingham",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "bcfad57cbe218e2c422e689f"
-        },
-        {
-          "name": "Vinícius Júnior",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9ed2a9c98e01c205aa25eb0c"
-        },
-        {
-          "name": "Kylian Mbappé",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1b8b6e5de2445aac9323bb15"
-        }
-      ],
-      "away_starters": [
-        {
-          "name": "Sergio Herrera",
-          "line_index": -1,
-          "line_size": 1,
-          "role_score": 0,
-          "role_group": "GK",
-          "formation": "",
-          "position_id": ""
-        },
-        {
-          "name": "Enzo Boyomo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "29482ce79f6de83517e25719"
-        },
-        {
-          "name": "Alejandro Catena",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "78d3288e3cfa26f40686a13e"
-        },
-        {
-          "name": "Jorge Herrando",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "22e2cf16db7bd2cd048127b2"
-        },
-        {
-          "name": "Valentin Rosier",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a387ace1ce9004fc66c7bca7"
-        },
-        {
-          "name": "Jon Moncayola",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f56ee62bfb426b8ff547d595"
-        },
-        {
-          "name": "Lucas Torró",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "aa36f7420a0dd0b2c1415504"
-        },
-        {
-          "name": "Diego Rico",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "99b188f79a967e6fb16aa370"
-        },
-        {
-          "name": "Aimar Oroz",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "819de3ac756abad58d33f90a"
-        },
-        {
-          "name": "Raúl Moro",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "83598cb8179e9a9c2db9cb6b"
-        },
-        {
-          "name": "Ante Budimir",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "aa16d952077a7ee04e0b2597"
-        }
-      ],
-      "home_subs": [],
-      "away_subs": [],
-      "fixture_id": "m-d04930ea334dc950b21ae18c",
-      "match_date": "2026-12-13",
-      "kickoff_utc": "2026-12-13T20:00:00+00:00",
-      "home_team": "Real Madrid",
-      "away_team": "Osasuna",
-      "observed_at": "2026-12-13T19:24:58.629803+00:00",
-      "changed_at": "2026-12-13T19:24:58.629803+00:00",
-      "home_formation": "",
-      "away_formation": "",
-      "feed_formations": {
-        "fixture_id": "m-d04930ea334dc950b21ae18c",
-        "kickoff_utc": "2026-12-13T20:00:00+00:00",
-        "lineup_fingerprint": "e7e55a1914245a7e5dc8",
-        "home": "4-2-3-1",
-        "away": "3-4-2-1"
-      }
-    },
-    {
       "lineup_type": "predicted",
       "home_status": "Expected XI",
       "away_status": "Expected XI",
@@ -292,7 +21,7 @@
         "Ionuț Radu",
         "Yoel Lago",
         "Marcos Alonso",
-        "Carl Starfelt",
+        "Abdoulaye Faye",
         "Javi Galán",
         "Javi Rodríguez",
         "Hugo Burcio",
@@ -443,14 +172,14 @@
           "lineup_player_key": "316efe0a3cdc030d02a29b32"
         },
         {
-          "name": "Carl Starfelt",
+          "name": "Abdoulaye Faye",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a7d4b8b4d70db9b1067dfc92"
+          "lineup_player_key": "12dabb6a5b8f26031bd4e72c"
         },
         {
           "name": "Javi Galán",
@@ -530,8 +259,8 @@
       "kickoff_utc": "2026-12-14T20:00:00+00:00",
       "home_team": "Espanyol",
       "away_team": "Celta Vigo",
-      "observed_at": "2026-12-12T20:24:29.462643+00:00",
-      "changed_at": "2026-12-12T20:24:29.462643+00:00",
+      "observed_at": "2026-12-13T21:25:03.125147+00:00",
+      "changed_at": "2026-12-13T21:25:03.125147+00:00",
       "home_formation": "",
       "away_formation": ""
     }
