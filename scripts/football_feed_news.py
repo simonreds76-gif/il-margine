@@ -17,6 +17,50 @@ def club_lookup(maps, league, name):
     return hits[0]
 
 
+LEAD_VERBS = {"scored": "converted a penalty", "saved": "had a penalty saved", "missed": "missed a penalty",
+              "woodwork": "hit the woodwork with a penalty"}
+
+
+def lead_sentence(player, outcome, minute, club, opponent, score):
+    """Opening line in the style of the full reports: when, for whom, and the result."""
+    base, _, extra = minute.partition("+")
+    if extra:
+        when = f"in added time ({minute} minutes)"
+    else:
+        n = int(base)
+        suffix = "th" if 10 <= n % 100 <= 20 else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+        when = f"in the {n}{suffix} minute"
+    own, other = score
+    result = (f"{own}–{other} draw with" if own == other else f"{own}–{other} win over" if own > other
+              else f"{own}–{other} defeat to")
+    return f"{player} {LEAD_VERBS[outcome]} {when} of {club}’s {result} {opponent}."
+
+
+def impact_sentence(moment, is_home):
+    if not moment:
+        return None
+    after = moment["after"]
+    own, other = (after[0], after[1]) if is_home else (after[1], after[0])
+    diff = own - other
+    impact = ("brought the sides level" if diff == 0 else "put the team ahead" if diff == 1
+              else "extended the lead" if diff > 1 else "reduced the deficit")
+    return f"The goal {impact} at {own}–{other}."
+
+
+def context_sentences(player, club, stats, attempts):
+    out = []
+    if all(type(stats.get(k)) is int for k in ("minutes", "goals", "shots", "onTarget")):
+        g, s = stats["goals"], stats["shots"]
+        out.append(f"{player} finished with {g} {'goal' if g == 1 else 'goals'} and {s} {'shot' if s == 1 else 'shots'}, "
+                   f"including {stats['onTarget']} on target, in {stats['minutes']} minutes.")
+    if attempts and len(attempts) > 1 and all(name for name, _ in attempts):
+        names = list(dict.fromkeys(name for name, _ in attempts))
+        quantity = "both" if len(attempts) == 2 else f"all {len(attempts)}"
+        out.append(f"{club} took {len(attempts)} penalties in the match and converted {sum(g for _, g in attempts)}. "
+                   + (f"{names[0]} took {quantity}." if len(names) == 1 else f"The attempts were shared by {' and '.join(names)}."))
+    return out
+
+
 def new_article(legacy, league, f, shot, club, crest, at):
     home, away = fixture_teams(f)
     is_home = f["home_team"]["id"] == shot["team_id"]
@@ -33,7 +77,17 @@ def new_article(legacy, league, f, shot, club, crest, at):
                  f"The match finished {home} {hg}–{ag} {away}."]
     fingerprint = opaque(player, club, home, away, hg, ag, minute, outcome)
     incident = shot.get("incident")
-    details = [text for text in (incident["sentence"] if incident else None, shot.get("listed")) if text]
+    context = shot.get("context") or {}
+    stats = {key: (context.get("stats") or {}).get(key) for key in ("minutes", "goals", "shots", "onTarget", "chances")}
+    keeper, moment = context.get("keeper"), context.get("moment")
+    paragraphs = [lead_sentence(player, outcome, minute, club, opponent, (hg, ag) if is_home else (ag, hg))]
+    event_text = " ".join(filter(None, [
+        incident["sentence"] if incident else None,
+        f"{keeper} kept out the spot kick." if keeper and outcome == "saved" else None,
+        impact_sentence(moment, is_home) if outcome == "scored" else None]))
+    details = [text for text in (event_text, " ".join(context_sentences(player, club, stats, context.get("attempts"))),
+                                 shot.get("listed")) if text]
+    paragraphs += details
     return dict(id="p-" + eid, slug=day + "-" + legacy.slug(player) + "-" + eid, matchId=mid,
                 eventId=eid, date=day, kickoff=f["utc_date"], league=league, leagueLabel=LEAGUES[league][2],
                 round=str(f.get("matchday") or ""), player=player, playerId=None, portrait=None, club=club,
@@ -41,8 +95,8 @@ def new_article(legacy, league, f, shot, club, crest, at):
                 crest=crest, opponent=opponent, home=home, away=away, homeScore=hg, awayScore=ag,
                 minute=minute, outcome=outcome, title=f"{player} {short[outcome]} against {opponent}",
                 sentences=sentences, cause=incident["type"] if incident else None, incident=incident,
-                stats=dict.fromkeys(("minutes","goals","shots","onTarget","chances")), keeper=None, moment=None,
-                paragraphs=sentences + details, sourceUrl=None,
+                stats=stats, keeper=keeper, moment=moment,
+                paragraphs=paragraphs, sourceUrl=None,
                 sourceHash=opaque(fingerprint, details) if details else fingerprint, eventHash=fingerprint,
                 publishedAt=at, updatedAt=at)
 

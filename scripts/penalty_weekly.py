@@ -120,9 +120,8 @@ def saved_matches(folder):
 def words(name):
     return set(normalized(name).split()) - CLUB_WORDS
 
-def saved_incidents(league, event, saved, *, precise=False):
-    """The penalties of a completed fixture from its saved PitchAPI match, as {(side, taker, minute, result): n}.
-    None when the match is not saved or cannot be trusted as the same, complete match."""
+def saved_match(league, event, saved):
+    """The one saved PitchAPI match for a completed fixture: same kick-off, clubs and final score. None otherwise."""
     try:
         teams = participants(event['competitions'][0])
         kickoff = datetime.fromisoformat(event['date'].replace('Z', '+00:00'))
@@ -134,9 +133,18 @@ def saved_incidents(league, event, saved, *, precise=False):
                             and words(match[s]['name']) & {w for alias in aliases(teams[s]['team']) for w in alias.split()}
                             for s in ('home', 'away'))):
                 found.append(match)
-        if len(found) != 1:
+        return found[0] if len(found) == 1 else None
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def saved_incidents(league, event, saved, *, precise=False):
+    """The penalties of a completed fixture from its saved PitchAPI match, as {(side, taker, minute, result): n}.
+    None when the match is not saved or cannot be trusted as the same, complete match."""
+    try:
+        match = saved_match(league, event, saved)
+        if match is None:
             return None
-        match, = found
         shots = match.get('shots') or []
         goals = sum(shot.get('ev') == 'Goal' for shot in shots)
         if not shots or goals != sum(int(match[s]['score']) for s in ('home', 'away')):

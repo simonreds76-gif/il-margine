@@ -6,7 +6,8 @@ import requests
 
 from football_feed_consumers import fixture_teams
 from penalty_match_reports import MatchReports, checked_summary, matches_team, squad_and_changes
-from penalty_weekly import LEAGUES, UK, clock, normalized, participants, read_feed, require, review_outcomes, saved_matches, verified_incidents
+from penalty_news_pitch import pitch_context
+from penalty_weekly import LEAGUES, UK, clock, normalized, participants, read_feed, require, review_outcomes, saved_match, saved_matches, verified_incidents
 from soccer_data_feed import Pending, dt, opaque
 
 
@@ -160,6 +161,7 @@ class NewsEvidence:
         except (KeyError, ValueError, TypeError):
             lineup, moves = None, []
         results = []
+        saved = saved_match(league, event, self.saved)
         for (side, player, minute, added, outcome), count in sorted(verified.items()):
             selected = [row for row in report["keyEvents"] if row.get("shootout") is not True
                         and row["type"]["text"].lower().startswith("penalty - ")
@@ -180,5 +182,6 @@ class NewsEvidence:
             results.append({"id": opaque("penalty", side, player, minute, added),
                             "player_name": athlete["displayName"], "team_id": fixture[side + "_team"]["id"],
                             "label": str(minute) + (f"+{added}" if added else ""), "outcome": outcome,
-                            "incident": incident, "listed": listed})
+                            "incident": incident, "listed": listed,
+                            "context": pitch_context(saved, side, player, minute, added, outcome)})
         return results, source
