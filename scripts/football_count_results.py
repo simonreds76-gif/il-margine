@@ -127,11 +127,13 @@ def count_result_index(root: Path, now: datetime):
         kickoff = stamp(item.get("kickoff"))
         if len(ident) != 4 or not kickoff or ident[0] != kickoff.date().isoformat():
             continue
-        sources = {}
+        sources, keeper_sources = {}, {}
         for source in ("private-feed", "pitchapi"):
             record = item.get(source)
             if exact_source_record(record, ident, kickoff, now):
                 sources[source] = record.get("counts", {})
+                # Named keepers are saved beside the team counts, not inside them.
+                keeper_sources[source] = record.get("keepers") or {}
         espn = cross_checks.get(ident, {})
         check = {metric: (espn.get("home_" + metric), espn.get("away_" + metric)) for metric in METRICS} if (
             stamp(espn.get("fixture_kickoff")) == kickoff) else {}
@@ -141,7 +143,7 @@ def count_result_index(root: Path, now: datetime):
                     source="approved count evidence", evidence_path="verified completed fixture",
                     count_evidence_sha256=sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest())
         data["keepers"], data["keeper_pending"] = choose_keepers(
-            sources.get("private-feed", {}).get("keepers", {}), sources.get("pitchapi", {}).get("keepers", {}))
+            keeper_sources.get("private-feed", {}), keeper_sources.get("pitchapi", {}))
         for metric, (home, away) in counts.items():
             data["home_" + metric], data["away_" + metric] = home, away
             if metric == "corners":
