@@ -5,11 +5,13 @@ from datetime import date, datetime, timedelta
 from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import unicodedata
 from urllib.error import URLError
-from urllib.parse import urlencode, urlparse
+from urllib.parse import quote, urlencode, urlparse
 from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
@@ -196,6 +198,68 @@ def audit(clubs, rows, today, read_club, find_change):
     return result
 
 
+def archive_links(changes, managers):
+    """Resolve each corroborated appointment to a unique published manager."""
+    by_name = {}
+    for manager in managers:
+        for label in {manager["name"], *manager.get("aliases", [])}:
+            by_name.setdefault(normalize(label), set()).add(manager["id"])
+    linked = []
+    for change in changes:
+        candidates = by_name.get(normalize(change["name"]), set())
+        row = dict(change)
+        if len(candidates) == 1:
+            identity, = candidates
+            row.update(archiveStatus="linked", archiveId=identity,
+                       archiveUrl="https://ilmargine.bet/manager-atlas?manager=" + quote(identity, safe=""))
+        else:
+            row.update(archiveStatus="ambiguous" if candidates else "record-needed",
+                       identityEvidence=[change["source"], change["secondarySource"]])
+        linked.append(row)
+    return linked
+
+
+def tracked_json(relative):
+    path = Path(relative)
+    if path.is_file():
+        return json.loads(path.read_bytes())
+    # The scheduled workflow has a sparse checkout of the public repository.
+    return json.loads(subprocess.check_output(
+        ["git", "show", "HEAD:" + relative], timeout=30, stderr=subprocess.DEVNULL,
+    ))
+
+
+def published_archive_managers():
+    release = tracked_json("src/data/manager-atlas-release.json")
+    index = release["indexUrl"]
+    if not re.fullmatch(r"/manager-atlas/index-[0-9a-f]{12}\.json", index):
+        raise ValueError("Invalid Manager Atlas index")
+    registry = tracked_json("scripts/config/manager-atlas-identities.json")
+    aliases = {manager["id"]: manager.get("aliases", []) for manager in registry["managers"]}
+    return [{**manager, "aliases": aliases.get(manager["id"], [])}
+            for manager in tracked_json("public" + index)["managers"]]
+
+
+def write_archive_summary(changes):
+    if not changes or not (summary := os.getenv("GITHUB_STEP_SUMMARY")):
+        return
+    from html import escape
+    with Path(summary).open("a", encoding="utf8") as stream:
+        stream.write("### Manager archive links\n\n")
+        for row in changes:
+            coach = escape(row["name"])
+            club = escape(row["club"])
+            if row.get("archiveUrl"):
+                identity = escape(row["archiveId"])
+                archive_url = escape(row["archiveUrl"], quote=True)
+                stream.write(f'- {club} · <a href="{archive_url}">{coach}</a> · {identity}\n')
+            else:
+                status = {"ambiguous": "identity review required", "record-needed": "new archive record required",
+                          "archive-unavailable": "archive could not be read"}[row["archiveStatus"]]
+                stream.write(f'- {club} · {coach} · {status}\n')
+        stream.write("\n")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--review", type=Path, default=Path("src/data/matchday-manager-review.json"))
@@ -207,6 +271,13 @@ def main():
     review = json.loads(args.review.read_bytes())
     roster = args.roster.read_text(encoding="utf-8") if args.roster else get(ROSTER_URL)
     report = audit(review["clubs"], roster_rows(roster), day, club_mentions, find_announcement)
+    if report["changes"]:
+        try:
+            report["changes"] = archive_links(report["changes"], published_archive_managers())
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+            for row in report["changes"]:
+                row["archiveStatus"] = "archive-unavailable"
+        write_archive_summary(report["changes"])
     args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f'{report["verified"]} two-source checks, {report["rosterOnly"]} roster checks, '
           f'{len(report["held"])} awaiting evidence, {len(report["changes"])} changes')
