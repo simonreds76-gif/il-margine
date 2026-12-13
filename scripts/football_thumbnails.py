@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -22,6 +23,7 @@ from football_thumbnail_store import Bucket, LIMIT, WARNING, StorageError
 
 SIZES = {"player":(96,256), "team":(64,128), "league":(64,128)}
 MAPS = {"player":"players", "team":"clubs", "league":"leagues"}
+LOGGER = logging.getLogger(__name__)
 
 
 def render(raw, suffix, sizes):
@@ -84,8 +86,10 @@ def prepare(root, scratch):
                 raise ValueError("Original image checksum failed")
             try:
                 pair = render(raw,ext,SIZES[kind])
-            except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError, ElementTree.ParseError):
+            except (UnidentifiedImageError, Image.DecompressionBombError, OSError, ValueError, SyntaxError, ElementTree.ParseError) as exc:
                 unusable += 1
+                LOGGER.warning("Skipping unreadable image images/%s/%s (%s) %s",
+                               kind, name, type(exc).__name__, exc)
                 continue
             digest = hashlib.sha256()
             for size, data in pair.items():
