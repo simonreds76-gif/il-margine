@@ -1,17 +1,17 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Yvon Mvogo",
         "Srđan Kuzmić",
         "Montassar Talbi",
         "Isaak Touré",
         "Dembo Sylla",
-        "Noah Cadiou",
         "Arthur Avom Ebong",
+        "Noah Cadiou",
         "Théo Le Bris",
         "Jean Victor Makengo",
         "Souleymane Faye",
@@ -19,16 +19,16 @@
       ],
       "away_players": [
         "Berke Özer",
-        "Maxima Goffi",
         "Nathan Ngoy",
         "Alexsandro Ribeiro",
+        "Isaac Cossier",
         "Calvin Verdonk",
-        "Ngal'ayel Mukau",
         "Nabil Bentaleb",
+        "Ngal'ayel Mukau",
+        "Hakon Arnar Haraldsson",
         "Benjamin André",
-        "Ethan Mbappé",
-        "Ayase Ueda",
-        "Hakon Arnar Haraldsson"
+        "Soriba Diaoune",
+        "Ayase Ueda"
       ],
       "home_starters": [
         {
@@ -81,16 +81,6 @@
           "lineup_player_key": "9e4115bca82bac18000f291c"
         },
         {
-          "name": "Noah Cadiou",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "680884a770fc09728944496a"
-        },
-        {
           "name": "Arthur Avom Ebong",
           "line_index": -1,
           "line_size": 0,
@@ -99,6 +89,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "6e27c6d3e38b5ecacd89a863"
+        },
+        {
+          "name": "Noah Cadiou",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "680884a770fc09728944496a"
         },
         {
           "name": "Théo Le Bris",
@@ -152,16 +152,6 @@
           "position_id": ""
         },
         {
-          "name": "Maxima Goffi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "36d72e906bcfc0757f7b5f15"
-        },
-        {
           "name": "Nathan Ngoy",
           "line_index": -1,
           "line_size": 0,
@@ -182,6 +172,16 @@
           "lineup_player_key": "947181254e0656f8a1c3845c"
         },
         {
+          "name": "Isaac Cossier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a9e4fcc52192fc23bda8ddcb"
+        },
+        {
           "name": "Calvin Verdonk",
           "line_index": -1,
           "line_size": 0,
@@ -190,16 +190,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e81504bb82a4abfdb885a72f"
-        },
-        {
-          "name": "Ngal'ayel Mukau",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4d73e71b1d51d1c64c8e215a"
         },
         {
           "name": "Nabil Bentaleb",
@@ -212,34 +202,14 @@
           "lineup_player_key": "d95358a3fe208fe6b3549937"
         },
         {
-          "name": "Benjamin André",
+          "name": "Ngal'ayel Mukau",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "79e2ec1a0686c223e23baad3"
-        },
-        {
-          "name": "Ethan Mbappé",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "71fdd29be8e0eb755bdee4cc"
-        },
-        {
-          "name": "Ayase Ueda",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "6bdf92a09e42cb7ec171332b"
+          "lineup_player_key": "4d73e71b1d51d1c64c8e215a"
         },
         {
           "name": "Hakon Arnar Haraldsson",
@@ -250,6 +220,36 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "32052c4c3df005de41479b84"
+        },
+        {
+          "name": "Benjamin André",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "79e2ec1a0686c223e23baad3"
+        },
+        {
+          "name": "Soriba Diaoune",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8670b10b75fcbf1eff91077b"
+        },
+        {
+          "name": "Ayase Ueda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6bdf92a09e42cb7ec171332b"
         }
       ],
       "home_subs": [],
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T14:00:00+00:00",
       "home_team": "Lorient",
       "away_team": "Lille",
-      "observed_at": "2026-12-13T12:54:56.264592+00:00",
-      "changed_at": "2026-12-13T12:54:56.264592+00:00",
+      "observed_at": "2026-12-13T13:38:18.589452+00:00",
+      "changed_at": "2026-12-13T13:38:18.589452+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-74a0753cdb0cd89888c7d995",
+        "kickoff_utc": "2026-12-13T14:00:00+00:00",
+        "lineup_fingerprint": "e99a522ddbd5bb1f243a",
+        "home": "3-4-2-1",
+        "away": "4-1-4-1"
+      }
     },
     {
       "lineup_type": "predicted",
