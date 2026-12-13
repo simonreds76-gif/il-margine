@@ -1,9 +1,83 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T19:26:09.045023+00:00",
+  "generated_at": "2026-12-13T20:09:59.970064+00:00",
   "league": "la-liga",
-  "row_count": 5,
+  "row_count": 6,
   "rows": [
+    {
+      "date": "2026-12-13",
+      "league": "la-liga",
+      "review_source": "verified_match_report",
+      "match": "Real Sociedad vs Getafe",
+      "team": "Real Sociedad",
+      "opponent": "Getafe",
+      "actual_taker": "Mikel Oyarzabal",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "63",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Mikel Oyarzabal",
+      "secondary_pre_match": "Carlos Soler",
+      "tertiary_pre_match": "Gonçalo Guedes",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "primary_held",
+      "review_priority": "low",
+      "editorial_note": "Mikel Oyarzabal took 1 penalty attempt and scored for Real Sociedad vs Getafe. Primary pre-match: Mikel Oyarzabal (unknown). Secondary pre-match: Carlos Soler (unknown). No hierarchy change implied from this event.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/la-liga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started, off 89'",
+      "primary_on_pitch_at_penalty": "Yes - started, off 89'",
+      "secondary_on_pitch_at_penalty": "Yes - started, off 89'",
+      "tertiary_on_pitch_at_penalty": "No - bench",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 89'",
+      "event_evidence": [
+        {
+          "id": "review|la-liga|1213860929176133017|9345223291283640721",
+          "source_event_id": "9345223291283640721",
+          "match_id": "1213860929176133017",
+          "source_url": "",
+          "observed_at": "2026-12-13T20:10:07+00:00",
+          "event_date": "2026-12-13",
+          "season": "2026/27",
+          "team": "Real Sociedad",
+          "taker": "Mikel Oyarzabal",
+          "primary": "Mikel Oyarzabal",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Mikel Oyarzabal",
+            "minute": 63,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "229018",
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 89,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 63,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Real Sociedad vs Getafe",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
     {
       "date": "2026-12-12",
       "league": "la-liga",
@@ -413,6 +487,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261213"
+    ]
   }
 }
