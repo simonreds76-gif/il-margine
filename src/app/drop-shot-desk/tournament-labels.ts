@@ -32,6 +32,17 @@ export function tournamentHost(row: TournamentRow) {
   return row.tournamentCity || hostOf(tournamentLeague(row));
 }
 
+const ukDay = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+export function tournamentDay(start: string) {
+  const parsed = Date.parse(start);
+  if (!Number.isFinite(parsed)) return "";
+  const parts = Object.fromEntries(ukDay.formatToParts(parsed).map(({type, value}) => [type, value]));
+  return [parts.year, parts.month, parts.day].join("-");
+}
+
 export function tournamentKey(row: TournamentRow) {
-  return [row.tour, tournamentLeague(row), tournamentHost(row), row.start.slice(0, 10)].join("|");
+  return [row.tour, tournamentLeague(row), tournamentHost(row), tournamentDay(row.start)].join("|");
 }

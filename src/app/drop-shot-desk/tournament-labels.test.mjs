@@ -36,3 +36,12 @@ test("bad saved labels fall back and verified tournament flags stay edition-scop
   assert.equal(countryForTournament("Next Gen Finals", "ATP", "2026-12-13")?.code, "it");
   assert.equal(countryForTournament("Next Gen Finals", "ATP", "2026-12-14"), null);
 });
+
+test("UK playing dates keep late-summer listings in the correct edition", async () => {
+  const { tournamentDay } = await import("./tournament-labels.ts");
+  assert.equal(tournamentDay("2026-06-13T23:30:00Z"), "2026-06-14");
+  assert.equal(tournamentDay("2026-12-13T23:30:00Z"), "2026-12-13");
+  assert.equal(countryForTournament("Guanzate", "Challenger", "2026-12-13")?.code, "it");
+  assert.equal(countryForTournament("Blumenau", "Challenger", "2026-12-14")?.code, "br");
+  assert.equal(countryForTournament("Blumenau", "Challenger", "2026-12-21"), null);
+});

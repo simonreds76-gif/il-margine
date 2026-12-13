@@ -10,7 +10,7 @@ import brand from "./drop-shot-mark.png";
 import { DeskIcon } from "./DeskIcon";
 import Board from "./Board";
 import { RefreshBoard } from "./RefreshBoard";
-import { tournamentHost, tournamentKey } from "./tournament-labels";
+import { tournamentDay, tournamentHost, tournamentKey } from "./tournament-labels";
 import type { VenueMap } from "./DeskParts";
 import { readArchive, readDay } from "./reader";
 import styles from "./board.module.css";
@@ -41,7 +41,7 @@ function venuesFor(rows: Parameters<typeof tournamentHost>[0][]) {
     const key = tournamentKey(r);
     if (tried.has(key)) continue;
     tried.add(key);
-    const venue = countryForTournament(tournamentHost(r), r.tour, r.start.slice(0, 10));
+    const venue = countryForTournament(tournamentHost(r), r.tour, tournamentDay(r.start));
     if (venue) out[key] = venue;
   }
   return out;
