@@ -1,15 +1,35 @@
 name: Fair Odds Lab Pre-kickoff Line-ups
+run-name: Fair Odds Lab Pre-kickoff Line-ups / ${{ github.event_name }}
 
 on:
   schedule:
     - cron: "5,15,25,35,45,55 * * * *"
+  workflow_run:
+    workflows:
+      - Goalscorer Hot Live Poll
+      - Prop price history
+      - Private tennis price moves
+      - Football book prices
+      - Pinnacle Capture History
+      - Live data to golden
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: fair-odds-lab-prematch-refresh
+  cancel-in-progress: false
+
 jobs:
   due:
-    if: vars.FAIR_ODDS_LAB_PREMATCH_ENABLED == '1'
+    if: >-
+      vars.FAIR_ODDS_LAB_PREMATCH_ENABLED == '1' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 4
     outputs:
@@ -35,6 +55,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read
       contents: write
     concurrency:
       group: golden-with-speed-insights-branch-writes
@@ -60,12 +81,34 @@ jobs:
             /scripts/hosted_match_store.py
             /scripts/published_team_context_job.py
             /scripts/statshub_daily_io.py
+            /scripts/ops_alert_gate.py
+            /scripts/lab_prematch_gate.py
+      - name: Check the nine-minute refresh cooldown
+        id: admission
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .football-feed/scripts/lab_prematch_gate.py
+      - name: Prepare the admission receipt
+        if: steps.admission.outputs.proceed == 'true'
+        run: printf '%s\n' "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/fair-odds-lab-prematch-start.txt"
+      - name: Record the admission before accessing the lineup sources
+        if: steps.admission.outputs.proceed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fair-odds-lab-prematch-start
+          path: ${{ runner.temp }}/fair-odds-lab-prematch-start.txt
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
       - uses: actions/setup-python@v6
+        if: steps.admission.outputs.proceed == 'true'
         with:
           python-version: "3.11"
       - name: Install line-up client dependencies
+        if: steps.admission.outputs.proceed == 'true'
         run: python -m pip install requests cryptography
       - name: Refresh due line-ups and build the daily board
+        if: steps.admission.outputs.proceed == 'true'
         id: board
         env:
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
