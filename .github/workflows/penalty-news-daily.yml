@@ -28,9 +28,14 @@ concurrency:
 
 jobs:
   news:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.display_title != 'Private match evidence rehearsal'
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.display_title != 'Private match evidence rehearsal') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.dry_run || github.ref == 'refs/heads/main'))
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    env:
+      # Manual runs explicitly select this workflow. The opt-in controls its automatic triggers.
+      VERIFIED_EVIDENCE: ${{ (github.event_name == 'workflow_dispatch' || vars.PENALTY_NEWS_VERIFIED_EVIDENCE_ENABLED == '1') && '1' || '0' }}
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -84,7 +89,7 @@ jobs:
             /scripts/tests/test_football_feed_news.py
 
       - name: Load saved match evidence from golden
-        if: steps.launch.outputs.enabled == 'true' && vars.PENALTY_NEWS_VERIFIED_EVIDENCE_ENABLED == '1'
+        if: steps.launch.outputs.enabled == 'true' && env.VERIFIED_EVIDENCE == '1'
         uses: actions/checkout@v4
         with:
           ref: golden-with-speed-insights
@@ -119,18 +124,17 @@ jobs:
           FOOTBALL_SHARED_FEED: "1"
           PYTHONPATH: ${{ github.workspace }}/.football-feed/scripts
           FOOTBALL_HOSTED_MATCH_EVIDENCE: '1'
-          # Opt in only after separate approval to release the verified collector.
-          PENALTY_NEWS_EVIDENCE_ROOT: ${{ vars.PENALTY_NEWS_VERIFIED_EVIDENCE_ENABLED == '1' && format('{0}/.penalty-news-evidence/data/goalscorer', github.workspace) || '' }}
+          PENALTY_NEWS_EVIDENCE_ROOT: ${{ env.VERIFIED_EVIDENCE == '1' && format('{0}/.penalty-news-evidence/data/goalscorer', github.workspace) || '' }}
           SOCCER_DATA_API_KEY: ${{ secrets.SOCCER_DATA_API_KEY }}
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           VERCEL_TOKEN: ${{ secrets.FOOTBALL_ATLAS_VERCEL_TOKEN }}
-          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          PENALTY_NEWS_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
           CAPTURE_MODE: ${{ github.event_name == 'workflow_dispatch' && inputs.mode || github.event.workflow_run.name == 'Goalscorer Hot Live Poll' && 'post-match' || 'daily' }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if [ "$DRY_RUN" = 'true' ]; then
+          if [ "$PENALTY_NEWS_DRY_RUN" = 'true' ]; then
             python scripts/publish-penalty-news.py --dry-run --mode "$CAPTURE_MODE" --state "$RUNNER_TEMP/penalty-news-evidence"
           else
             python scripts/publish-penalty-news.py --mode "$CAPTURE_MODE" --state "$RUNNER_TEMP/penalty-news-evidence"

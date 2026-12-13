@@ -1,4 +1,5 @@
 import json
+import os
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -6,7 +7,7 @@ import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from football_feed_news import capture
@@ -90,7 +91,7 @@ def fixture_and_sources(case, outcome="scored"):
 
 
 class NewsSourceTest(unittest.TestCase):
-    def run_capture(self, cases=CASES, *, saved=True, archive=None, outcome="scored", corrupt=None):
+    def run_capture(self, cases=CASES, *, saved=True, archive=None, outcome="scored", corrupt=None, dry_run=False):
         # Project only public match facts into the local test, as the source payloads are private.
         from penalty_news_evidence import NewsEvidence
 
@@ -123,7 +124,14 @@ class NewsSourceTest(unittest.TestCase):
         evidence = NewsEvidence(root, read=report, private=archive, saved={
             l: [match for actual, _, _, _, match, _ in inputs if actual == l] for l in LEAGUES} if saved else {},
             listed={l: [review for actual, *_, review in inputs if actual == l] for l in LEAGUES})
-        result = capture(legacy, args, feed, evidence=evidence)
+        with patch.dict(os.environ, {"PENALTY_NEWS_DRY_RUN": str(dry_run).lower()}), \
+                patch("football_feed_news.Feed", return_value=feed) as feed_factory:
+            result = capture(legacy, args, evidence=evidence)
+        feed_factory.assert_called_once_with(cache_only=dry_run)
+        if dry_run:
+            feed.store.put.assert_not_called()
+        else:
+            self.assertEqual(feed.store.put.call_count, 2)
         feed.read.assert_not_called()
         return result, legacy.read(args.output, {"articles": []})["articles"], json.loads(args.checkpoint.read_text())
 
@@ -144,6 +152,11 @@ class NewsSourceTest(unittest.TestCase):
         self.assertIn('Antonio "Toni" Martínez (on the pitch)', " ".join(by_attempt["Toni Martínez", "64"]["paragraphs"]))
         self.assertIn("Lamine Yamal (off the pitch)", " ".join(by_attempt["Raphinha", "45+4"]["paragraphs"]))
         fallback.assert_not_called()
+
+    def test_dry_run_produces_a_candidate_without_writing_shared_backlog(self):
+        report, articles, _ = self.run_capture(dry_run=True)
+        self.assertEqual((report["matchesChecked"], len(articles)), (3, 4))
+        self.assertEqual(report["penaltySources"], {"pitchapi": 3})
 
     def test_verified_archive_is_second_and_espn_cannot_create_an_attempt(self):
         fixture = CASES[1:2]
