@@ -9,6 +9,9 @@ on:
       - 'scripts/penalty_scan_clock.py'
       - 'scripts/penalty_weekly.py'
       - 'scripts/penalty_match_reports.py'
+      - 'scripts/penalty_news_evidence.py'
+      - 'scripts/football_feed_news.py'
+      - 'scripts/tests/test_football_feed_news.py'
       - 'scripts/check_completed_count_inputs.py'
       - 'scripts/tests/test_completed_count_inputs.py'
       - 'scripts/tests/test_counts_capture_workflow.py'
@@ -45,6 +48,9 @@ jobs:
             scripts/penalty_weekly.py
             scripts/pitchapi_store.py
             scripts/penalty_match_reports.py
+            scripts/penalty_news_evidence.py
+            scripts/football_feed_news.py
+            scripts/tests/test_football_feed_news.py
             scripts/check_completed_count_inputs.py
             scripts/tests/test_completed_count_inputs.py
             scripts/tests/test_counts_capture_workflow.py
@@ -68,6 +74,9 @@ jobs:
         env:
           PYTHONPATH: scripts
         run: python3 -B -m unittest discover -s scripts/tests -p 'test_penalty_*.py'
+
+      - name: Verify penalty news source order and article details
+        run: python3 -B -m unittest discover -s scripts/tests -p test_football_feed_news.py
 
       - name: Verify matchday lineups within the archive read budget
         run: python3 -B -m unittest discover -s scripts/tests -p test_hosted_match_collection.py

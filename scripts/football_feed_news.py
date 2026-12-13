@@ -1,9 +1,8 @@
 """Append verified penalty incidents while keeping existing article URLs and decisions."""
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-import hashlib
-import json
-import re
+import os
+from pathlib import Path
 
 from football_feed_consumers import fixture_teams, game_id, team, verified_penalties
 from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm, opaque
@@ -33,20 +32,27 @@ def new_article(legacy, league, f, shot, club, crest, at):
     sentences = [f"{player} {words[outcome]} for {club} in minute {minute} against {opponent}.",
                  f"The match finished {home} {hg}–{ag} {away}."]
     fingerprint = opaque(player, club, home, away, hg, ag, minute, outcome)
+    incident = shot.get("incident")
+    details = [text for text in (incident["sentence"] if incident else None, shot.get("listed")) if text]
     return dict(id="p-" + eid, slug=day + "-" + legacy.slug(player) + "-" + eid, matchId=mid,
                 eventId=eid, date=day, kickoff=f["utc_date"], league=league, leagueLabel=LEAGUES[league][2],
                 round=str(f.get("matchday") or ""), player=player, playerId=None, portrait=None, club=club,
                 clubSlug=legacy.slug(club), clubUrl=f"/penalty-takers/{league}/{legacy.slug(club)}",
                 crest=crest, opponent=opponent, home=home, away=away, homeScore=hg, awayScore=ag,
                 minute=minute, outcome=outcome, title=f"{player} {short[outcome]} against {opponent}",
-                sentences=sentences, cause=None, incident=None,
+                sentences=sentences, cause=incident["type"] if incident else None, incident=incident,
                 stats=dict.fromkeys(("minutes","goals","shots","onTarget","chances")), keeper=None, moment=None,
-                paragraphs=sentences, sourceUrl=None, sourceHash=fingerprint, eventHash=fingerprint,
+                paragraphs=sentences + details, sourceUrl=None,
+                sourceHash=opaque(fingerprint, details) if details else fingerprint, eventHash=fingerprint,
                 publishedAt=at, updatedAt=at)
 
 
-def capture(legacy, args, feed=None):
+def capture(legacy, args, feed=None, *, evidence=None):
     feed = feed or Feed()
+    if evidence is None and (evidence_root := os.getenv("PENALTY_NEWS_EVIDENCE_ROOT")):
+        from penalty_news_evidence import NewsEvidence
+
+        evidence = NewsEvidence(Path(evidence_root))
     now = feed.clock()
     at = now.isoformat()
     previous = legacy.read(args.output, {"articles":[]})
@@ -93,7 +99,10 @@ def capture(legacy, args, feed=None):
                 cached += 1
                 already_persisted.add(mid)
             else:
-                pens = verified_penalties(f, feed)
+                if evidence is None:
+                    pens, source = verified_penalties(f, feed), None
+                else:
+                    pens, source = evidence.attempts(league, f)
                 existing = [a for a in articles if a["league"] == league and a["date"] == str(kickoff.date())
                             and team(a["home"]) == team(f["home_team"]["name"]) and team(a["away"]) == team(f["away_team"]["name"])]
                 fresh = []
@@ -117,6 +126,8 @@ def capture(legacy, args, feed=None):
                               kickoff=f["utc_date"], score=label)
                 old_records[prior_id] = dict(prior, fixture=record, status="verified", verifiedAt=at,
                                              firstVerifiedAt=prior.get("firstVerifiedAt") or at)
+                if source:
+                    old_records[prior_id]["penaltySource"] = source
             completed += 1
             del remaining[mid]
         except (Pending, KeyError, ValueError) as exc:
@@ -127,7 +138,7 @@ def capture(legacy, args, feed=None):
         if mid in already_persisted and dt(queue[mid][1]["utc_date"]).date() < start:
             queue.pop(mid)
     feed.store.put("news/backlog.json", queue)
-    ordered = sorted(articles, key=lambda a:(a["kickoff"],int(a["minute"].split("+")[0]),a["id"]), reverse=True)
+    ordered = sorted(articles, key=lambda a:(a["kickoff"], tuple(map(int, a["minute"].split("+"))), a["id"]), reverse=True)
     result = legacy.public_packet(previous, ordered, at, args.end_date, not errors and not held, completed)
     if result != previous:
         legacy.atomic_write(args.output,result)
