@@ -119,7 +119,10 @@ class CoveredHistoryTests(unittest.TestCase):
         for name in releases:
             files.append('src/data/' + name)
             files.append('public' + extension.read(self.root / 'src/data' / name)['indexUrl'])
+        board = extension.read(self.root / 'src/data/atlas-fixtures.json')
+        files.append('public' + board['evidenceUrl'])
         current = extension.read(self.root / 'src/data/covered-leagues-release.json')
+        files.append('public' + current['historyUrl'])
         expected = extension.read(self.root / ('public' + current['historyUrl']))['rows']
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -129,12 +132,30 @@ class CoveredHistoryTests(unittest.TestCase):
                 shutil.copyfile(self.root / relative, target)
             with patch.object(extension, 'ROOT', root):
                 now = datetime.fromisoformat(current['through']).replace(tzinfo=timezone.utc) + timedelta(days=1)
-                first = extension.refresh(root / 'state', offline=True, now=now)
+                stale = {**current, 'baseBoardVersion': 'old-fixtures'}
+                extension.atomic(root / 'src/data/covered-leagues-release.json', stale)
+                self.assertTrue(extension.needs_refresh())
+                rebased = extension.rebase_published()
+                self.assertTrue(rebased['changed'])
+                self.assertFalse(extension.needs_refresh())
+                fixture_path = root / 'src/data/atlas-fixtures.json'
+                extension.atomic(fixture_path, {**board, 'checkedAt': '2026-12-13T12:00:00Z'})
+                self.assertTrue(extension.needs_refresh())
+                extension.atomic(fixture_path, board)
                 manifest = extension.read(root / 'src/data/covered-leagues-release.json')
                 history = extension.read(root / ('public' + manifest['historyUrl']))
                 self.assertNotIn('sources', manifest)
                 self.assertNotIn('sources', history)
                 self.assertEqual(history['rows'], expected)
+                expanded = extension.read(root / ('public' + manifest['boardUrl']))
+                base = extension.read(root / ('public' + board['evidenceUrl']))['fixtures']
+                detail = extension.read(root / ('public' + expanded['evidenceUrl']))['fixtures']
+                self.assertEqual(manifest['baseBoardVersion'], board['version'])
+                for fixture, card in zip(board['fixtures'], expanded['fixtures'], strict=True):
+                    for key in ('id', 'home', 'away', 'managers', 'shared'):
+                        self.assertEqual(card[key], fixture[key], (fixture['id'], key))
+                    self.assertEqual(detail[card['id']]['managers'], base[card['id']]['managers'])
+                first = extension.refresh(root / 'state', offline=True, now=now)
                 report = extension.read(root / 'state/covered-history/report.json')
                 self.assertTrue(report['sources'])
                 self.assertEqual(report['sources'], first['report']['sources'])
