@@ -45,6 +45,7 @@ class ArchivedFormations(unittest.TestCase):
                                     starters=[{"name": name} for name in self.fixture[side + "_players"]])
         self.archive.payload.return_value = self.packet
         self.write(self.root / board.SHEETS_FILE, self.pitch)
+        self.write(self.root / board.CHECK.STATSHUB_SHEETS_FILE, self.pitch)
 
     @staticmethod
     def write(path, row):

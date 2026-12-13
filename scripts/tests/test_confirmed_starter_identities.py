@@ -87,7 +87,7 @@ class ConfirmedStarterIdentities(unittest.TestCase):
         path.write_text(json.dumps(pitch), encoding="utf-8")
         verdicts, logs = self.render()
         self.assertEqual(verdicts["Liverpool"], "expected")
-        self.assertEqual(logs.count("differ by 1 starters"), 2)
+        self.assertEqual(logs.count("differ by 1 starters"), 1)
 
 
 if __name__ == "__main__":

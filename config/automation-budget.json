@@ -172,7 +172,7 @@
     {
       "file": "goalscorer-prematch-refresh.yml",
       "models": ["fair_odds_lab"],
-      "season_gate": "saved fixture slate with kickoff between now and T-75 inclusive; enable at rollout",
+      "season_gate": "saved fixture slate T-75 to kickoff+15 inclusive; existing football feeds stop at kickoff. StatsHub gets one line-up call per unresolved fixture per ten-minute slot and stops at quorum; enable at rollout",
       "database_mode": "shared football fixture/line-up cache and quota ledger; no model snapshots",
       "db_reads_max_per_run": null,
       "db_writes_max_per_run": null,

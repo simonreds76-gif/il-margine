@@ -200,14 +200,14 @@ def saved_feed_formations(fixture):
     return {side: shape for side in CHECK.SIDES if (shape := FORMATIONS.formation(saved.get(side)))}
 
 
-def _sheet_formations(fixture, sheet):
+def _sheet_formations(fixture, sheet, source, identities):
     if (not sheet or sheet.get("fixture_id") not in (None, fixture.get("fixture_id"))
             or not CHECK._confirmed_sheet(sheet, CHECK._sheet_players(sheet))):
         return {}
     if sheet["home"].get("team_id") == sheet["away"].get("team_id"):
         return {}
     return {side: FORMATIONS.formation(sheet[side].get("formation"))
-            for side in CHECK.SIDES if sheet[side].get("team_id")}
+            for side in CHECK.matching_sides(fixture, sheet, source, identities) if sheet[side].get("team_id")}
 
 
 def build_board(root=ROOT, now=None):
@@ -224,9 +224,10 @@ def build_board(root=ROOT, now=None):
     switched=board_uses_new_model(root)
     sheets=CHECK.sheets_by_fixture(read_json(root/SHEETS_FILE))
     feed=CHECK.sheets_by_fixture(read_json(root/CHECK.FEED_SHEETS_FILE))
+    statshub=CHECK.sheets_by_fixture(read_json(root/CHECK.STATSHUB_SHEETS_FILE))
     saved_formations=FORMATIONS.by_fixture(read_json(root/FORMATIONS.FORMATIONS_FILE))
     identities=CHECK.load_identities(root)
-    verdicts=Counter(); unmatched=0
+    verdicts=Counter(); unmatched=disputed=0
     for league,label in LEAGUES.items():
         prefix='' if league=='serie-a' else league+'-'
         lineup_payload=read_json(root/'data/goalscorer'/f'{prefix}confirmed-lineups.json')
@@ -261,19 +262,21 @@ def build_board(root=ROOT, now=None):
             if not kickoff or not now-timedelta(hours=4)<=kickoff<=now+timedelta(days=3): continue
             sheet=CHECK.sheet_for(sheets,league,f)
             feed_sheet=CHECK.sheet_for(feed,league,f)
-            verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,identities=identities)
+            hub_sheet=CHECK.sheet_for(statshub,league,f)
+            verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,hub_sheet,identities=identities)
+            if alternate:
+                f=CHECK.apply_alternate(f,alternate)
             if verdict==CHECK.AGREED:
                 captured_shapes=FORMATIONS.for_fixture(saved_formations,league,f)
                 feed_shapes={**saved_feed_formations(f),
-                             **{s:v for s,v in _sheet_formations(f,feed_sheet).items() if v}}
-                pitch_shapes=_sheet_formations(f,sheet)
+                             **{s:v for s,v in _sheet_formations(f,feed_sheet,'private feed',identities).items() if v}}
+                pitch_shapes=_sheet_formations(f,sheet,'PitchAPI',identities)
             verdicts[verdict]+=1
+            disputed+=bool(conflicts)
             for left,right,count in conflicts:
                 print(f"Confirmed XI disagreement for {league} {f['home_team']} v {f['away_team']} "
                       f"at {f['kickoff_utc']}: {left} and {right} differ by {count} starters.")
                 unmatched+=count
-            if alternate:
-                f=CHECK.apply_alternate(f,alternate)
             projection=projected.get(price_key(f)[:3])
             source=None
             if projection:
@@ -396,7 +399,7 @@ def build_board(root=ROOT, now=None):
                 kickoffUtc=kickoff.isoformat(),date=kickoff.astimezone(ZoneInfo('Europe/London')).date().isoformat(),
                 lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if verdict==CHECK.DIFFERENT or f.get('lineup_type') in ('standard','predicted') else 'pending',
                 lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams))
-    if fixtures: print(CHECK.summary(verdicts,unmatched))
+    if fixtures: print(CHECK.summary(verdicts,unmatched,disputed=disputed))
     return dict(schemaVersion=1,generatedAt=now.isoformat(),referenceBookmaker='Bet365',
                 leaguesCovered=list(LEAGUES.values()),fixtures=sorted(fixtures,key=lambda f:f['kickoffUtc']))
 

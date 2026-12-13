@@ -277,8 +277,11 @@ def upcoming_match(fixture, league, matches, lines, takers=None, sheets=None):
                     break
         sides[side] = dict(tid=tid, starters=starters, subs=[])
     match_id = "upcoming|" + "|".join([league, str(fixture["match_date"])[:10], home, away])
+    verdict = fixture.get("lineup_verdict")
+    if verdict is None:
+        verdict = CHECK.compare(fixture, sheet or None)
     return dict(id=match_id, league=league, date=str(fixture["match_date"])[:10], future=True, lines=(goals[0], goals[1]),
-                home=sides["home"], away=sides["away"], pens=[], goalmin=[], lineup_check=CHECK.compare(fixture, sheet or None)), ""
+                home=sides["home"], away=sides["away"], pens=[], goalmin=[], lineup_check=verdict), ""
 
 
 def _latest_club_match(through, scheduled):
@@ -299,7 +302,7 @@ def _rows(fixture, upcoming, priced, matches, now, last_played=None):
     for match in matches:
         for side in ("home", "away"):
             through[match[side]["tid"]] = max(through.get(match[side]["tid"], ""), match["date"])
-    # Confirmed only when our own line-up source and PitchAPI's team sheet agree (lineup_cross_check.py).
+    # The published board and its forecasts use the same line-up verdict.
     status = "confirmed_roster" if upcoming.get("lineup_check") == CHECK.AGREED else "expected_roster"
     stamp = now.astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     known = {player["pid"]: player["known"] for side in ("home", "away") for player in upcoming[side]["starters"]}
@@ -447,13 +450,15 @@ def main():
     pitch_payload = BOARD.read_json(ROOT / SHEETS_FILE)
     pitch_by_fixture = CHECK.sheets_by_fixture(pitch_payload)
     feed_by_fixture = CHECK.sheets_by_fixture(BOARD.read_json(ROOT / CHECK.FEED_SHEETS_FILE))
+    hub_by_fixture = CHECK.sheets_by_fixture(BOARD.read_json(ROOT / CHECK.STATSHUB_SHEETS_FILE))
     identities = CHECK.load_identities(ROOT)
     for idx, (league, fixture) in enumerate(matches_in):
         pitch_sheet = CHECK.sheet_for(pitch_by_fixture, league, fixture)
-        _, _, alternate = CHECK.consensus(
-            fixture, pitch_sheet, CHECK.sheet_for(feed_by_fixture, league, fixture), identities=identities)
-        if alternate:
-            matches_in[idx] = (league, CHECK.apply_alternate(fixture, alternate))
+        verdict, _, alternate = CHECK.consensus(
+            fixture, pitch_sheet, CHECK.sheet_for(feed_by_fixture, league, fixture),
+            CHECK.sheet_for(hub_by_fixture, league, fixture), identities=identities)
+        selected = CHECK.apply_alternate(fixture, alternate) if alternate else fixture
+        matches_in[idx] = (league, dict(selected, lineup_verdict=verdict))
     projected = project(matches_in, matches)
     fixtures = [(league, filled) for (league, _), (filled, _) in zip(matches_in, projected)]
     sheets = by_clubs(pitch_payload)
