@@ -1,11 +1,8 @@
 """Run the weekly review, or independently reconcile saved incidents without publishing.
 
-Results and penalty events of a completed fixture are read from the saved PitchAPI matches first (taker, minute,
-scored or missed). The old match report is asked only for what those lack: a fixture not saved yet, one that
-cannot be told apart for sure, and any fixture where the saved match and the saved review differ, which is
-checked again before anything is reported. The calendar (which fixtures are finished, in play or still to
-come) stays on the old source: only finished matches are saved. Added minutes are compared when the saved
-penalties carry them (saved from 8 Dec 2026, older matches looked up once by the export).
+Completed penalty incidents come from saved PitchAPI matches first and the
+verified private match archive second. ESPN supplies the calendar and can
+cross-check disagreements. It cannot supply the only penalty evidence.
 """
 import argparse
 from collections import Counter
@@ -146,22 +143,35 @@ def saved_incidents(league, event, saved):
         sides = {match['home']['id']: 'home', match['away']['id']: 'away'}
         incidents = Counter()
         penalties = [shot for shot in shots if shot.get('sit') == 'Penalty' and not shot.get('own')]
-        timed = all('add' in shot for shot in penalties)      # saved with added minutes: compare them too
         for shot in penalties:
-            incidents[(sides[shot['team']], normalized(names[shot['p']]), int(shot['min']),
-                       *((int(shot['add']),) if timed else ()), 'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
+            minute, added = shot['min'], shot.get('add')
+            if (type(minute) is not int or not 1 <= minute <= 90
+                    or (minute in (45, 90) and type(added) is not int)
+                    or (added is not None and (type(added) is not int or added < 0 or added and minute not in (45, 90)))
+                    or shot['ev'] not in ('Goal', 'Miss', 'AttemptSaved', 'Post', 'BlockedShot', 'MissedShots', 'SavedShot')):
+                return None
+            incidents[(sides[shot['team']], normalized(names[shot['p']]), minute, added or 0,
+                       'scored' if shot['ev'] == 'Goal' else 'missed')] += 1
         return incidents
     except (KeyError, TypeError, ValueError):
         return None
 
-def without_added_time(incidents):
-    plain = Counter()
-    for (side, taker, minute, _added, result), number in incidents.items():
-        plain[(side, taker, minute, result)] += number
-    return plain
+class PenaltySourceUnavailable(ValueError):
+    pass
 
-def reconcile(config, dates, known, read=read_feed, now=None, saved=None, sources=None):
-    """saved: {league: [saved PitchAPI match]}; sources: a dict that receives how each fixture was checked."""
+
+def verified_incidents(league, event, saved, private):
+    pitch = saved_incidents(league, event, saved)
+    if pitch is not None:
+        return pitch, 'pitchapi'
+    archived = private(league, event) if private is not None else None
+    if archived is None:
+        raise PenaltySourceUnavailable('No verified penalty source for ' + event.get('name', event['id']))
+    return archived, 'private_feed'
+
+
+def reconcile(config, dates, known, read=read_feed, now=None, saved=None, sources=None, private=None):
+    """Verify the saved review against complete evidence in source order."""
     now = now or datetime.now(timezone.utc)
     with ThreadPoolExecutor(max_workers=3) as pool:
         jobs=[(l,d) for l in LEAGUES for d in dates]
@@ -234,21 +244,30 @@ def reconcile(config, dates, known, read=read_feed, now=None, saved=None, source
     used=Counter()
     def report(pair):
         league,e=pair
-        mine=saved_incidents(league,e,saved) if saved else None
-        wanted=expected[league,e['id']]
-        timed=any(len(key)==5 for key in mine or ())          # the saved penalties carry their added minutes
-        if mine is not None and mine==(wanted if timed else without_added_time(wanted)):
-            used['saved']+=1
-            return expected[league,e['id']]
-        # Not saved yet, or the saved match and the saved review differ: the old match report decides.
-        used['not_saved' if mine is None else 'rechecked']+=1
-        return match_incidents(league,e,read)
+        try:
+            evidence, source = verified_incidents(league, e, saved, private)
+        except PenaltySourceUnavailable as error:
+            return error
+        used[source] += 1
+        if evidence != expected[league,e['id']]:
+            try:
+                corroboration = match_incidents(league, e, read)
+            except requests.RequestException:
+                corroboration = None
+            require(corroboration is None or corroboration == evidence,
+                    'Penalty reports disagree for ' + e.get('name', e['id']))
+        return evidence
     with ThreadPoolExecutor(max_workers=3) as pool:
         reports=list(pool.map(report,completed))
     if sources is not None: sources.update(used)
     gaps=[]
     held=[]
+    deferred_evidence=set()
     for (league,e),report in zip(completed,reports):
+        if isinstance(report, PenaltySourceUnavailable):
+            deferred_evidence.add((league,e['id']))
+            held.append(f"{league} {e['name']}: {report}. Saved review left as recorded.")
+            continue
         from_queue=expected[league,e['id']]
         if report!=from_queue:
             missing,extra=report-from_queue,from_queue-report
@@ -260,15 +279,15 @@ def reconcile(config, dates, known, read=read_feed, now=None, saved=None, source
                 gaps.append(f"Penalty discrepancy in {e['name']}: missing from saved review {dict(missing)}, "
                             f"only in saved review {dict(extra)}")
         verified.add((league,e['id']))
-    require(all(not inc or k in verified for k,inc in expected.items()),'Saved incident on unfinished fixture')
+    require(all(not inc or k in verified or k in deferred_evidence for k,inc in expected.items()),'Saved incident on unfinished fixture')
     if gaps:
-        header=f'Checked {len(completed)} completed fixtures. {len(gaps)} with discrepancies.'
+        header=f'Checked {len(verified)} completed fixtures. {len(gaps)} with discrepancies.'
         if live:
             header+=' Live fixtures deferred: '+', '.join(live)+'.'
         if held:
             header+=' Also held by the capture for review: '+'; '.join(held)+'.'
         raise ValueError('\n'.join([header,*gaps]))
-    return len(completed),sum(sum(r.values()) for r in reports),future,live,held
+    return len(verified),sum(sum(r.values()) for r in reports if isinstance(r, Counter)),future,live,held
 
 def main():
     parser=argparse.ArgumentParser()
@@ -282,10 +301,14 @@ def main():
     today = datetime.now(UK).date()
     dates = [(today - timedelta(days=offset)).strftime('%Y%m%d') for offset in range(args.days_back, -1, -1)]
     ledger = json.loads((folder / 'penalty-hot-capture-state.json').read_bytes())
+    from penalty_match_reports import MatchReports
+
     sources = {}
+    reports = MatchReports(config)
     try:
-        matches, pens, future, live, held = reconcile(config, dates, ledger['fixtures'], saved=saved_matches(folder / 'pitchapi'),
-                                                      sources=sources)
+        matches, pens, future, live, held = reconcile(config, dates, ledger['fixtures'],
+                                                      saved=saved_matches(folder / 'pitchapi'),
+                                                      sources=sources, private=reports.archive_incidents)
     except ValueError as exc:
         if os.getenv('GITHUB_STEP_SUMMARY'):
             with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf8') as out:
@@ -294,14 +317,13 @@ def main():
     message = (f'Checked {pens} penalty attempts across {matches} completed fixtures. '
                f'{future} fixtures were scheduled for later.')
     if isinstance(sources, dict) and sources:
-        message += (f"\n\n{sources.get('saved', 0)} fixtures were checked against the saved PitchAPI matches, "
-                    f"{sources.get('not_saved', 0)} against the old match report because they are not saved yet, "
-                    f"{sources.get('rechecked', 0)} checked again with it because the two differed.")
+        message += (f"\n\n{sources.get('pitchapi', 0)} fixtures verified from saved PitchAPI matches, "
+                    f"{sources.get('private_feed', 0)} from the private archive.")
     if live:
         message += '\n\nLive fixtures deferred to the next review:\n' + '\n'.join('- '+f for f in live)
     if held:
         # Visible on every run; the capture's own health check raises the alarm if a hold lasts.
-        message += '\n\nKnown penalties held by the capture for an evidence review (not yet in the saved review):\n' + '\n'.join('- '+f for f in held)
+        message += '\n\nFixtures pending verified penalty evidence (INSUFFICIENT DATA):\n' + '\n'.join('- '+f for f in held)
         for f in held:
             print('::warning::Penalty held for review: '+f,flush=True)
     print(message,flush=True)
@@ -309,6 +331,6 @@ def main():
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a',encoding='utf8') as out: print(message,file=out)
     if os.getenv('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf8') as out:
-            print('publish='+str(not args.verify_only).lower(),file=out)
+            print('publish='+str(not args.verify_only and bool(matches)).lower(),file=out)
 
 if __name__=='__main__': main()

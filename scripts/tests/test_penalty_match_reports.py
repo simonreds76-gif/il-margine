@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from collections import Counter
 from copy import deepcopy
 from datetime import date
 from penalty_match_reports import MatchReports, internal_number, squad_and_changes
@@ -48,7 +49,10 @@ class PenaltyMatchReports(unittest.TestCase):
                 return {'leagues':[{'slug':LEAGUES[l]}],'events':[self.event] if l=='epl' else []}
             self.assertEqual((l,path,params),('epl','summary',{'event':'789'}))
             return self.summary
-        self.source=MatchReports(config,read,lambda:self.feed)
+        self.primary = Counter({("home", "a player", 45, 10, "scored"): 1})
+        self.archive = Mock(return_value=self.primary)
+        self.config, self.read = config, read
+        self.source=MatchReports(config,read,lambda:self.feed,private=self.archive)
         self.fixture={'league':'epl','date':'2026-12-02','match':{'id':'761','status':{'utcTime':self.kick},
                        'home':{'id':71,'name':'home City'},'away':{'id':73,'name':'away City'}}}
 
@@ -58,17 +62,29 @@ class PenaltyMatchReports(unittest.TestCase):
         self.assertEqual([m['id'] for m in matches],['761'])
         shots, detail=self.source.evidence(self.fixture)
         self.assertEqual((shots[0]['minAdded'],shots[0]['eventType'],detail['props']['pageProps']['general']['matchId']),(10,'Goal',761))
-        self.assertEqual(self.feed.read.call_count,2)
+        self.archive.assert_called_once_with("epl", self.event)
+        self.feed.read.assert_not_called()
+        self.assertEqual(self.fixture["penalty_source"], "private_feed")
 
-    def test_out_of_budget_retains_exact_observation(self):
-        self.feed.calendar.side_effect=Pending('Daily allowance reserved')
-        with self.assertRaisesRegex(ValueError,'Daily allowance'):self.source.evidence(self.fixture)
+    def test_espn_alone_cannot_create_an_event(self):
+        self.archive.return_value = None
+        with self.assertRaisesRegex(ValueError,'No verified penalty source'):
+            self.source.evidence(self.fixture)
         self.assertEqual(self.fixture['observed_penalties'],[['home','a player',45,10,'scored']])
+        self.feed.read.assert_not_called()
 
-    def test_old_fixture_uses_its_own_day_inside_the_shared_budget(self):
-        self.fixture['last_attempt'] = '2026-12-15T12:00Z'
-        self.source.evidence(self.fixture)
-        self.feed.calendar.assert_called_once_with('epl',match_day=date(2026,12,2))
+    def test_saved_pitchapi_precedes_archive_and_keeps_the_full_clock(self):
+        pitch = {"id":"m_test","status":"finished","time_utc":self.kick,
+                 "home":{"name":"home City","id":"H","score":1},
+                 "away":{"name":"away City","id":"A","score":0},
+                 "players":[{"id":"P","name":"A Player","team":"H"}],
+                 "shots":[{"ev":"Goal","sit":"Penalty","min":45,"add":10,"p":"P","team":"H"}]}
+        self.source=MatchReports(self.config,self.read,lambda:self.feed,
+                                 saved={"epl":[pitch]},private=self.archive)
+        shots, _ = self.source.evidence(self.fixture)
+        self.assertEqual((shots[0]["min"],shots[0]["minAdded"]),(45,10))
+        self.assertEqual(self.fixture["penalty_source"], "pitchapi")
+        self.archive.assert_not_called()
 
     def test_proven_zero_penalty_duplicate_keeps_the_canonical_identity(self):
         report_id = internal_number('match','789')
@@ -103,8 +119,8 @@ class PenaltyMatchReports(unittest.TestCase):
             squad_and_changes(self.summary,sides)
 
     def test_unmatched_player_and_disagreement_cannot_create_ticket(self):
-        self.shot['player_name']='Different Player'
-        with self.assertRaisesRegex(ValueError,'names disagree'):self.source.evidence(self.fixture)
+        self.archive.return_value=Counter({("home","different player",45,10,"scored"):1})
+        with self.assertRaisesRegex(ValueError,'reports disagree'):self.source.evidence(self.fixture)
         self.summary['boxscore']['teams'][0]['statistics'][0]['displayValue']='0'
         with self.assertRaisesRegex(ValueError,'differs'):self.source.evidence(self.fixture)
 
