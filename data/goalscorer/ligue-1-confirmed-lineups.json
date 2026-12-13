@@ -1,27 +1,27 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Dominik Greif",
-        "Zachary Athekame",
         "Felix Bacher",
         "Moussa Niakhaté",
-        "Abner Vinícius",
-        "Corentin Tolisso",
+        "Nicolás Tagliafico",
+        "Zachary Athekame",
         "Tanner Tessmann",
-        "Noah Nartey",
+        "Corentin Tolisso",
+        "Abner Vinícius",
         "Ernest Nuamah",
-        "Khalis Merah",
-        "Keito Nakamura"
+        "Keito Nakamura",
+        "Khalis Merah"
       ],
       "away_players": [
         "Jeffrey De Lange",
         "Timothy Weah",
-        "CJ Egan-Riley",
         "Nayef Aguerd",
+        "CJ Egan-Riley",
         "Ulisses Garcia",
         "Pierre-Emile Højbjerg",
         "Tochukwu Nnadi",
@@ -39,16 +39,6 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
-        },
-        {
-          "name": "Zachary Athekame",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b67146fd297362e3a3f1baef"
         },
         {
           "name": "Felix Bacher",
@@ -71,24 +61,24 @@
           "lineup_player_key": "c5805e377d16a5f93510b0e7"
         },
         {
-          "name": "Abner Vinícius",
+          "name": "Nicolás Tagliafico",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e20a79f6eec6cb589885c22e"
+          "lineup_player_key": "6e9e467d9a4c3569e1518ad0"
         },
         {
-          "name": "Corentin Tolisso",
+          "name": "Zachary Athekame",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5a157a16da792c22fc29c882"
+          "lineup_player_key": "b67146fd297362e3a3f1baef"
         },
         {
           "name": "Tanner Tessmann",
@@ -101,14 +91,24 @@
           "lineup_player_key": "2206c4038788edc4fe590b25"
         },
         {
-          "name": "Noah Nartey",
+          "name": "Corentin Tolisso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "64153b4ddd25faf9b549c015"
+          "lineup_player_key": "5a157a16da792c22fc29c882"
+        },
+        {
+          "name": "Abner Vinícius",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e20a79f6eec6cb589885c22e"
         },
         {
           "name": "Ernest Nuamah",
@@ -121,24 +121,24 @@
           "lineup_player_key": "83c0cd121d736068bf2b3e45"
         },
         {
-          "name": "Khalis Merah",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c93c43d4cd416192053fd4c3"
-        },
-        {
           "name": "Keito Nakamura",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e327ead2f8e9a8775c356f71"
+        },
+        {
+          "name": "Khalis Merah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c93c43d4cd416192053fd4c3"
         }
       ],
       "away_starters": [
@@ -156,20 +156,10 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ab414b6293644143d2406dde"
-        },
-        {
-          "name": "CJ Egan-Riley",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b807319067e2b7ef3de961b8"
+          "lineup_player_key": "ab414b6293644143d2406dde"
         },
         {
           "name": "Nayef Aguerd",
@@ -180,6 +170,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9470004308c9625e2f2d1d2b"
+        },
+        {
+          "name": "CJ Egan-Riley",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b807319067e2b7ef3de961b8"
         },
         {
           "name": "Ulisses Garcia",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T19:45:00+00:00",
       "home_team": "Olympique Lyonnais",
       "away_team": "Olympique de Marseille",
-      "observed_at": "2026-12-13T18:54:00.705859+00:00",
-      "changed_at": "2026-12-13T18:54:00.705859+00:00",
+      "observed_at": "2026-12-13T19:25:03.573518+00:00",
+      "changed_at": "2026-12-13T19:25:03.573518+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-75cbe9cc04ae1f9d00744bfc",
+        "kickoff_utc": "2026-12-13T19:45:00+00:00",
+        "lineup_fingerprint": "5bb8867b63275335228d",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     }
   ]
 }

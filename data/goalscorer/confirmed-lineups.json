@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Vanja Milinković-Savić",
         "Giovanni Di Lorenzo",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-13T19:45:00+00:00",
       "home_team": "Napoli",
       "away_team": "Milan",
-      "observed_at": "2026-12-13T18:54:03.582614+00:00",
-      "changed_at": "2026-12-13T18:54:03.582614+00:00",
+      "observed_at": "2026-12-13T19:25:07.874146+00:00",
+      "changed_at": "2026-12-13T19:25:07.874146+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-5de507766da01899f2aa246a",
+        "kickoff_utc": "2026-12-13T19:45:00+00:00",
+        "lineup_fingerprint": "218ab780c5dd320d9caf",
+        "home": "4-3-3",
+        "away": "3-4-2-1"
+      }
     },
     {
       "lineup_type": "standard",
