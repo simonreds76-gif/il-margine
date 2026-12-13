@@ -31,6 +31,9 @@ on:
       - 'scripts/tests/test_prop*history*.py'
       - 'scripts/tests/test_provider*.py'
       - 'scripts/tests/test_retired_football_source.py'
+      - 'scripts/sharp_feed_gate.py'
+      - 'scripts/sharp_feed_health.py'
+      - 'scripts/tests/test_sharp_feed_health.py'
       - 'scripts/export_aerial_calendar.py'
       - 'scripts/tests/test_cached_aerial_calendar.py'
 
@@ -66,6 +69,10 @@ jobs:
             scripts/lab_prematch_gate.py
             scripts/tests/test_ops_alert_gate.py
             scripts/tests/test_lab_prematch_gate.py
+            scripts/sharp_feed_gate.py
+            scripts/sharp_feed_health.py
+            scripts/sharp_quotes_logger.py
+            scripts/tests/test_sharp_feed_health.py
             scripts/tests/test_cached_aerial_calendar.py
             scripts/export_aerial_calendar.py
             scripts/penalty_review_hot.py
@@ -113,6 +120,8 @@ jobs:
           python3 -B -m unittest discover -s scripts/tests -p test_statshub_prematch_workflow.py
           python3 -B -m unittest discover -s scripts/tests -p test_ops_alert_gate.py
           python3 -B -m unittest discover -s scripts/tests -p test_lab_prematch_gate.py
+      - name: Verify sharp feed health triggers and notifications offline
+        run: python3 -B -m unittest discover -s scripts/tests -p test_sharp_feed_health.py
       - name: Verify football counts continues after provider errors
         run: python3 -B -m unittest discover -s scripts/tests -p test_counts_capture_workflow.py
       - name: Verify provider totals, cross-check reservations and keeper headroom
