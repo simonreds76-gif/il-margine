@@ -112,7 +112,7 @@ class Run(unittest.TestCase):
                                                                 "/football/fixtures/501/odds", "/football/fixtures/501/odds"])
             self.assertEqual(feed.asked[1][1], {"competition_id": 11, "limit": 100})      # the look-alike leagues are not asked for
             files = sorted(Path(out).glob("captures/*/*/*/*.json.gz"))
-            self.assertEqual([str(f.relative_to(out)) for f in files], ["captures/epl/2026-12-12/501/20261208T063900Z.json.gz"])
+            self.assertEqual([f.relative_to(out).as_posix() for f in files], ["captures/epl/2026-12-12/501/20261208T063900Z.json.gz"])
             saved = json.loads(gzip.decompress(files[0].read_bytes()))
             self.assertEqual(saved["captured_at"], "2026-12-08T06:39:00Z")
             self.assertEqual(saved["slot"], "early")
