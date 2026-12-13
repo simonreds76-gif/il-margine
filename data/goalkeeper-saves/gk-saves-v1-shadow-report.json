@@ -5,11 +5,11 @@
     "blocked_lines": 0,
     "blocker_counts": {},
     "candidate_board_preserved": false,
-    "eligible_lines": 2,
-    "priced_lines": 130,
+    "eligible_lines": 1,
+    "priced_lines": 78,
     "provisional_lines": 0,
     "signals_added": 0,
-    "value_ladder_lines": 5
+    "value_ladder_lines": 6
   },
   "evidence": {
     "clv": 0.047825,
@@ -204,34 +204,26 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "76d49d129d1a83f65c7da828fb052e249579eab90ddf9bcf5461d9e13ab09fba",
-      "2d26665c5e5ce4eee0af53f8740c0617abe1a7561d4498bb6ec1062d1f9951da",
-      "ff5fba273d66d07c9ef78d496aed9792a47f19548bbdd83e659718fdd7823714",
-      "c5938a9d96bda9969e9a852f307af10ced1b929e3cf417c2e023cca5fbd0da8e",
-      "c0f91e73a5e66fd57585e0898b824aa4c7ecfdb560edf9efc480369320dd8700",
-      "5f1bbc9e3c81bb9a0d6b4891d1eb6a08b19667db40ed6ef266e789fe83d42fea",
-      "52ae8471669d306e4ea61c83fe12e5bbf0cba51b9577bb58e89b70831dcfc265",
-      "1dccef2d2c247de93d9f994e4c3760a8f3a40581ca0ea351188a2588e9749185",
-      "6a61f011f65c8f915e7dcdfbee7dfa67334f7c3e8df3d357c3951d7e40cc968b",
-      "1dc2b6d2de942f4a8face26151fda22767dee1b8a446d4f986930f0ccd98c7e2",
-      "967e213871d81c3767df4b4e60f0ff3b52f8b2f04b1f7f8976be0fc0b9adc008",
-      "fef780506e35e5e438394674ebca7c67383e894792fbb9d00d9a68b86744788b",
-      "145e9ae1554b9333745bbfa5b146592e4558b0303ceb8fc7577ff933bb7071ff",
-      "59f6063661db595d69d3a8f406d6f8cec44b4dfe02102f5d976275028721999d",
-      "55b1d02bb9b7124f3457a6f630618fb3b114a982caf03e5a922032286235bae2",
-      "087c5eafde67048d7b5c04fb839ea3d81a54f8287d52e0d570f4a6fe3f7a3547",
-      "62a3b07a699629422c2e9f56dcbba89c0815f3e8045888aa54da6de0c0664aaf"
+      "d5beb140a2196758f0aa15047d5c11f0a7053ed74e64721564e8b66c532aed32",
+      "83e20cf1f98da96c3d0b2ca66ae1a94f0d4c6a0c592e9894114ec00128166aba",
+      "19108877898e2d4b3fec98d1fc1d6a04d05f506df5277e489781c8a4f305b600",
+      "f7dc0546318f07798d2524899137a0cac42a9ccab83a7aa34e346b32a0271351",
+      "8c15f0978f7953994f297d70ce5f703aba8f782d3135c324f9c236a29488f28f",
+      "9497d20917fdb31182d3af746348548d7ffc7192d8c6c908d7f5d527074a5998",
+      "13af623bc7963bb2f16fe76a794b35661b6295926c301003c708c0bd00252a83",
+      "510f7ef0bb2a0d1523dca0d1a283843fe337b7362c5f6fb32a7fc2234849c31e",
+      "0b6f1acc81269e112a475ad115ca283e054c9e18f10bea61b469f5e73ba23b68",
+      "86d3038d328ed4650a85d1c2d82152093ad781c7851fe68863f06779dba5c4a4"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-13T13:54:25.960789+00:00",
+    "checked_at": "2026-12-13T15:54:28.935749+00:00",
     "counts": {
-      "not_fresh_prematch": 2,
-      "offers_saved": 128
+      "offers_saved": 78
     },
-    "saved": 17,
+    "saved": 10,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-13T13:54:24Z",
+  "generated_at": "2026-12-13T15:54:27Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -269,11 +261,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-13T13:54:26.176942+00:00",
+    "generated_at": "2026-12-13T15:54:29.181257+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 127,
+      "ineligible_contract_or_input": 77,
       "superseded_book_board": 1
     },
     "start_at": "2026-11-17T18:55:00+00:00",
@@ -284,12 +276,11 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 128,
-      "not_new_fresh_prematch": 2
+      "exact_identity_unavailable": 78
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-13T13:54:26.033376+00:00",
+    "generated_at": "2026-12-13T15:54:28.997234+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
