@@ -1,548 +1,6 @@
 {
-  "captured_at": "2026-12-14T17:54:04Z",
+  "captured_at": "2026-12-14T19:53:57Z",
   "contracts": [
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 3.3
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727249764",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:41Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727249764,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448123615,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3300,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2727249764,
-              "changedDate": "2026-12-14T16:40:41Z",
-              "oddsFractional": "23/10",
-              "oddsAmerican": "230",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.26
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727261482",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:41Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727261482,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448141122,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1260,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2727261482,
-              "changedDate": "2026-12-14T16:40:41Z",
-              "oddsFractional": "1/4",
-              "oddsAmerican": "-385",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.25
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727261486",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:40Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727261486,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448141130,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2250,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2727261486,
-              "changedDate": "2026-12-14T16:40:40Z",
-              "oddsFractional": "5/4",
-              "oddsAmerican": "125",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.62
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264405",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:41Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264405,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132547,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1620,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264405,
-              "changedDate": "2026-12-14T16:40:41Z",
-              "oddsFractional": "8/13",
-              "oddsAmerican": "-162",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 6.5,
-            "over": 4.9
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264408",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:40Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264408,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Monza (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132553,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4900,
-              "line": 6500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264408,
-              "changedDate": "2026-12-14T16:40:40Z",
-              "oddsFractional": "19/5",
-              "oddsAmerican": "390",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.46
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264453",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:40Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264453,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132643,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1460,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264453,
-              "changedDate": "2026-12-14T16:40:40Z",
-              "oddsFractional": "4/9",
-              "oddsAmerican": "-220",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 0.5,
-            "over": 1.09
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264459",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:41Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264459,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132655,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1090,
-              "line": 500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264459,
-              "changedDate": "2026-12-14T16:40:41Z",
-              "oddsFractional": "1/12",
-              "oddsAmerican": "-1115",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 2.25
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264471",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:40Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264471,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132679,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2250,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264471,
-              "changedDate": "2026-12-14T16:40:40Z",
-              "oddsFractional": "5/4",
-              "oddsAmerican": "125",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945476",
-      "home": "Juventus Turin",
-      "away": "AC Monza",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 3.85
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911592",
-        "source_offer_id": "2727264472",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911592.json",
-        "updatedAt": "2026-12-14T16:40:40Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727264472,
-          "closed": "2026-12-14T19:45:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Juventus (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911592,
-          "outcomes": [
-            {
-              "id": 4448132681,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3850,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2727264472,
-              "changedDate": "2026-12-14T16:40:40Z",
-              "oddsFractional": "14/5",
-              "oddsAmerican": "285",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
     {
       "event_id": "72478774",
       "home": "Espanyol Barcelona",
@@ -553,15 +11,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 4.3
+            "over": 4.5
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727976012",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727976012,
           "closed": "2026-12-14T20:00:00Z",
@@ -583,13 +41,13 @@
               "id": 4450445237,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4300,
+              "odds": 4500,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2727976012,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "33/10",
-              "oddsAmerican": "330",
+              "changedDate": "2026-12-14T19:52:54Z",
+              "oddsFractional": "7/2",
+              "oddsAmerican": "350",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -613,15 +71,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 4.5
+            "over": 4.4
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727976049",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:01:57Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727976049,
           "closed": "2026-12-14T20:00:00Z",
@@ -643,13 +101,13 @@
               "id": 4450445311,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4500,
+              "odds": 4400,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2727976049,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "7/2",
-              "oddsAmerican": "350",
+              "changedDate": "2026-12-14T19:01:57Z",
+              "oddsFractional": "17/5",
+              "oddsAmerican": "340",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -674,15 +132,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.75
+            "over": 1.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727986375",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727986375,
           "closed": "2026-12-14T20:00:00Z",
@@ -704,13 +162,13 @@
               "id": 4450427979,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1750,
+              "odds": 1800,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2727986375,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "3/4",
-              "oddsAmerican": "-134",
+              "changedDate": "2026-12-14T19:52:54Z",
+              "oddsFractional": "4/5",
+              "oddsAmerican": "-125",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -735,15 +193,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.7
+            "over": 2.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727986376",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:01:57Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727986376,
           "closed": "2026-12-14T20:00:00Z",
@@ -765,13 +223,13 @@
               "id": 4450427981,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2700,
+              "odds": 2800,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2727986376,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "17/10",
-              "oddsAmerican": "170",
+              "changedDate": "2026-12-14T19:01:57Z",
+              "oddsFractional": "9/5",
+              "oddsAmerican": "180",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -795,15 +253,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.26
+            "over": 1.28
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727989300",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727989300,
           "closed": "2026-12-14T20:00:00Z",
@@ -825,71 +283,11 @@
               "id": 4450442599,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1260,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2727989300,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "1/4",
-              "oddsAmerican": "-385",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "72478774",
-      "home": "Espanyol Barcelona",
-      "away": "RC Celta de Vigo",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.28
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1028209150",
-        "source_offer_id": "2727989337",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
-        "raw_offer": {
-          "id": 2727989337,
-          "closed": "2026-12-14T20:00:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1028209150,
-          "outcomes": [
-            {
-              "id": 4450442673,
-              "label": "Over",
-              "englishLabel": "Over",
               "odds": 1280,
               "line": 1500,
               "type": "OT_OVER",
-              "betOfferId": 2727989337,
-              "changedDate": "2026-12-14T17:18:17Z",
+              "betOfferId": 2727989300,
+              "changedDate": "2026-12-14T19:52:54Z",
               "oddsFractional": "7/25",
               "oddsAmerican": "-360",
               "status": "OPEN",
@@ -914,16 +312,76 @@
         "name": "Goalkeeper Saves Home",
         "odds": [
           {
+            "hdp": 1.5,
+            "over": 1.27
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209150",
+        "source_offer_id": "2727989337",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
+        "raw_offer": {
+          "id": 2727989337,
+          "closed": "2026-12-14T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Espanyol (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209150,
+          "outcomes": [
+            {
+              "id": 4450442673,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1270,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2727989337,
+              "changedDate": "2026-12-14T19:52:54Z",
+              "oddsFractional": "27/100",
+              "oddsAmerican": "-375",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478774",
+      "home": "Espanyol Barcelona",
+      "away": "RC Celta de Vigo",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
             "hdp": 3.5,
-            "over": 2.75
+            "over": 2.7
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727989338",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727989338,
           "closed": "2026-12-14T20:00:00Z",
@@ -945,13 +403,13 @@
               "id": 4450442675,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2750,
+              "odds": 2700,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2727989338,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "7/4",
-              "oddsAmerican": "175",
+              "changedDate": "2026-12-14T19:52:54Z",
+              "oddsFractional": "17/10",
+              "oddsAmerican": "170",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -975,15 +433,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.78
+            "over": 1.77
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1028209150",
         "source_offer_id": "2727989339",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209150.json",
-        "updatedAt": "2026-12-14T17:18:17Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:52:54Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727989339,
           "closed": "2026-12-14T20:00:00Z",
@@ -1005,13 +463,13 @@
               "id": 4450442677,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1780,
+              "odds": 1770,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2727989339,
-              "changedDate": "2026-12-14T17:18:17Z",
-              "oddsFractional": "10/13",
-              "oddsAmerican": "-129",
+              "changedDate": "2026-12-14T19:52:54Z",
+              "oddsFractional": "3/4",
+              "oddsAmerican": "-130",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1035,15 +493,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.58
+            "over": 1.61
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727036542",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T13:09:35Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727036542,
           "closed": "2026-12-14T20:00:00Z",
@@ -1065,13 +523,13 @@
               "id": 4447503142,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1580,
+              "odds": 1610,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2727036542,
-              "changedDate": "2026-12-14T13:09:35Z",
-              "oddsFractional": "4/7",
-              "oddsAmerican": "-175",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "3/5",
+              "oddsAmerican": "-165",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1102,8 +560,8 @@
         "source_event_id": "1029562050",
         "source_offer_id": "2727036571",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T17:01:26Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:56Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727036571,
           "closed": "2026-12-14T20:00:00Z",
@@ -1129,7 +587,7 @@
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2727036571,
-              "changedDate": "2026-12-14T17:01:26Z",
+              "changedDate": "2026-12-14T19:34:56Z",
               "oddsFractional": "1/5",
               "oddsAmerican": "-500",
               "status": "OPEN",
@@ -1155,15 +613,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.41
+            "over": 1.45
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727054144",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T13:09:35Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727054144,
           "closed": "2026-12-14T20:00:00Z",
@@ -1185,13 +643,13 @@
               "id": 4447509013,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1410,
+              "odds": 1450,
               "line": 1500,
               "type": "OT_OVER",
               "betOfferId": 2727054144,
-              "changedDate": "2026-12-14T13:09:35Z",
-              "oddsFractional": "2/5",
-              "oddsAmerican": "-245",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "4/9",
+              "oddsAmerican": "-225",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1215,15 +673,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.32
+            "over": 2.4
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727054150",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T17:01:26Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727054150,
           "closed": "2026-12-14T20:00:00Z",
@@ -1245,13 +703,13 @@
               "id": 4447509025,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2320,
+              "odds": 2400,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2727054150,
-              "changedDate": "2026-12-14T17:01:26Z",
-              "oddsFractional": "13/10",
-              "oddsAmerican": "132",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "7/5",
+              "oddsAmerican": "140",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1276,15 +734,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 5.75
+            "over": 6.0
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727054162",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T17:01:31Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727054162,
           "closed": "2026-12-14T20:00:00Z",
@@ -1306,13 +764,13 @@
               "id": 4447509049,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 5750,
+              "odds": 6000,
               "line": 5500,
               "type": "OT_OVER",
               "betOfferId": 2727054162,
-              "changedDate": "2026-12-14T17:01:31Z",
-              "oddsFractional": "19/4",
-              "oddsAmerican": "475",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "5/1",
+              "oddsAmerican": "500",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1336,15 +794,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 3.65
+            "over": 3.75
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727057078",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T13:09:35Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727057078,
           "closed": "2026-12-14T20:00:00Z",
@@ -1366,13 +824,13 @@
               "id": 4447471303,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3650,
+              "odds": 3750,
               "line": 4500,
               "type": "OT_OVER",
               "betOfferId": 2727057078,
-              "changedDate": "2026-12-14T13:09:35Z",
-              "oddsFractional": "13/5",
-              "oddsAmerican": "265",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "11/4",
+              "oddsAmerican": "275",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1396,15 +854,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 3.6
+            "over": 3.8
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727057079",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T17:01:26Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727057079,
           "closed": "2026-12-14T20:00:00Z",
@@ -1426,13 +884,13 @@
               "id": 4447471305,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 3600,
+              "odds": 3800,
               "line": 3500,
               "type": "OT_OVER",
               "betOfferId": 2727057079,
-              "changedDate": "2026-12-14T17:01:26Z",
-              "oddsFractional": "13/5",
-              "oddsAmerican": "260",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "14/5",
+              "oddsAmerican": "280",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -1457,15 +915,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 2.15
+            "over": 2.23
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562050",
         "source_offer_id": "2727057083",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562050.json",
-        "updatedAt": "2026-12-14T13:09:35Z",
-        "captured_at": "2026-12-14T17:54:04+00:00",
+        "updatedAt": "2026-12-14T19:34:55Z",
+        "captured_at": "2026-12-14T19:53:57+00:00",
         "raw_offer": {
           "id": 2727057083,
           "closed": "2026-12-14T20:00:00Z",
@@ -1487,13 +945,13 @@
               "id": 4447471313,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2150,
+              "odds": 2230,
               "line": 2500,
               "type": "OT_OVER",
               "betOfferId": 2727057083,
-              "changedDate": "2026-12-14T13:09:35Z",
-              "oddsFractional": "23/20",
-              "oddsAmerican": "115",
+              "changedDate": "2026-12-14T19:34:55Z",
+              "oddsFractional": "6/5",
+              "oddsAmerican": "123",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
