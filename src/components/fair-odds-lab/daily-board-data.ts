@@ -15,7 +15,9 @@ export type BoardTeam = { name: string; formation: string; players: BoardPlayer[
 export type BoardFixture = { id: string; league: string; competition: string; date: string; kickoffUtc: string;
   lineupStatus: "expected" | "confirmed" | "pending"; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: BoardTeam[];
   /** "last_league_eleven" when no line-up is out yet and the eleven is the club's last league start. */
-  lineupSource?: string | null };
+  lineupSource?: string | null;
+  /** Confirmed eleven placed from PitchAPI's predicted sheet until PitchAPI confirms its own. */
+  positionsEstimated?: boolean };
 export type DailyBoard = { schemaVersion: number; generatedAt: string | null; fixtures: BoardFixture[]; leaguesCovered: string[] };
 
 /** The reader's view of the board: the same player shape, pricing contract and penalty context as the fixture page. */
@@ -28,6 +30,7 @@ export type LabTeam = Omit<import("./TacticalPitch").PitchSide, "players"> & {
 export type LabFixture = {
   id: string; href: string; league: string; competition: string; date: string; kickoffUtc: string;
   lineupStatus: BoardFixture["lineupStatus"]; lineupSource?: string | null; lineupObservedAt: string | null; lineupChangedAt: string | null; teams: LabTeam[];
+  positionsEstimated?: boolean;
 };
 export const competitions = [["epl", "Premier League"], ["serie-a", "Serie A"], ["la-liga", "La Liga"], ["bundesliga", "Bundesliga"], ["ligue-1", "Ligue 1"]];
 export type LabBoardView = { leagueImages: Record<string,string>; generatedAt: string | null; signalsIssuedAt: string | null; fixtures: LabFixture[] };

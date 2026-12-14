@@ -35,6 +35,16 @@ def due_fixtures(now):
             if row.get("fixture_id") and in_window(row, now)]
 
 
+def pitch_refresh(pitch, due, prematch):
+    """PitchAPI's sheets for every due fixture, started ones included (its confirmed sheet can come after kick-off);
+    pricing keeps the upcoming-only scope."""
+    os.environ[SCOPE_ENV] = json.dumps(sorted(f["fixture_id"] for _, f in due))
+    try:
+        pitch.main()
+    finally:
+        os.environ[SCOPE_ENV] = json.dumps(sorted(f["fixture_id"] for _, f in prematch))
+
+
 def refresh(fixtures):
     import feed_upcoming_lineups as feed
     import fair_odds_board as board
@@ -84,7 +94,7 @@ def refresh(fixtures):
         if saved != previous:
             path.write_text(json.dumps({"fixtures": saved}, ensure_ascii=False, separators=(",", ":")) + "\n",
                             encoding="utf-8")
-        pitch.main()
+    pitch_refresh(pitch, due, prematch)
 
     path = ROOT / check.STATSHUB_SHEETS_FILE
     previous = board.read_json(path)

@@ -102,7 +102,8 @@ export async function buildLabBoardView(source: DailyBoard, asOf: number): Promi
       };
     });
     return { id: f.id, href: labFixtureHref(f), league: f.league, competition: f.competition, date: f.date, kickoffUtc: f.kickoffUtc,
-      lineupStatus: f.lineupStatus, lineupSource: f.lineupSource ?? null, lineupObservedAt: f.lineupObservedAt, lineupChangedAt: f.lineupChangedAt, teams };
+      lineupStatus: f.lineupStatus, lineupSource: f.lineupSource ?? null, lineupObservedAt: f.lineupObservedAt, lineupChangedAt: f.lineupChangedAt, teams,
+      positionsEstimated: f.positionsEstimated === true };
   }));
   // Kick-off order first; the client groups by date and competition without reordering matches.
   fixtures.sort((a, b) => Date.parse(a.kickoffUtc) - Date.parse(b.kickoffUtc) || a.competition.localeCompare(b.competition) || a.teams[0].name.localeCompare(b.teams[0].name));
