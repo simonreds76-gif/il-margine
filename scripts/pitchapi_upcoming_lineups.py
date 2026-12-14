@@ -26,6 +26,8 @@ LEAGUE_IDS = {"epl": "l_4WFCIZ", "serie-a": "l_0ALvwF", "la-liga": "l_0ErfuF", "
 KEY_NAMES = ("PITCHAPI_API_KEY", "PITCHAPI_KEY")
 KICKOFF_SLACK = dt.timedelta(minutes=5)
 WINDOW, REFRESH, LATE = dt.timedelta(hours=30), dt.timedelta(hours=3), dt.timedelta(minutes=100)
+# PitchAPI sometimes confirms after kick-off (14 Dec 2026: Espanyol v Celta still predicted at 19:56 for 20:00).
+AFTER_KICKOFF = dt.timedelta(minutes=15)
 
 
 def default_get(environ=None, session=None):
@@ -115,6 +117,16 @@ def _fetch(league, fixture, kickoff, get, listings, stamp):
                 away_team=fixture.get("away_team"), fetched_at=stamp, home=home, away=away), ""
 
 
+def _refetch(saved, get):
+    """After kick-off the match is no longer listed as upcoming: ask for its saved match id directly."""
+    sheets = get(f"/matches/{saved['match_id']}/lineups") or {}
+    clubs = {side: dict(id=saved[side].get("team_id"), name=saved[side].get("name")) for side in ("home", "away")}
+    home, away = _side(sheets.get("home") or {}, clubs["home"]), _side(sheets.get("away") or {}, clubs["away"])
+    if not home or not away:
+        return None, f"sheet not usable after kick-off: home {_shape(sheets.get('home') or {})}; away {_shape(sheets.get('away') or {})}"
+    return dict(saved, home=home, away=away), ""
+
+
 def collect(fixtures, get, now, saved=None, notes=None, *, scope=None):
     """[(league, line-up file fixture)] in; one entry for each fixture PitchAPI has a full sheet for.
 
@@ -139,7 +151,19 @@ def collect(fixtures, get, now, saved=None, notes=None, *, scope=None):
         else:
             fetch = (fixture.get("fixture_id") in scope and kickoff
                      and dt.timedelta(0) <= kickoff - now <= PREMATCH_WINDOW)
-        if fetch:
+        previous = held.get(key)
+        started = (scope is not None and fixture.get("fixture_id") in scope and kickoff and previous
+                   and previous.get("match_id") and -AFTER_KICKOFF <= kickoff - now < dt.timedelta(0)
+                   and not (previous["home"]["confirmed"] and previous["away"]["confirmed"]))
+        if started:
+            try:
+                fresh, why = _refetch(previous, get)
+                fresh = dict(fresh, fetched_at=stamp) if fresh else None
+            except Exception as problem:
+                fresh, why = None, f"request failed ({type(problem).__name__})"
+            if why and notes is not None:
+                notes.append(f"{league}: {fixture.get('home_team')} v {fixture.get('away_team')}: {why}")
+        elif fetch:
             try:
                 fresh, why = _fetch(league, fixture, kickoff, get, listings, stamp)
             except Exception as problem:      # one bad answer must not cost the other fixtures their sheets

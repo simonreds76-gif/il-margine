@@ -269,6 +269,10 @@ def build_board(root=ROOT, now=None):
             # A confirmed eleven from a source without positions takes them from PitchAPI's sheet when the names agree.
             if sheet and sheet.get('fixture_id') in (None,f.get('fixture_id')) and CHECK._confirmed_sheet(sheet,CHECK._sheet_players(sheet)):
                 f=CHECK.with_sheet_positions(f,sheet,sorted(CHECK.matching_sides(f,sheet,'PitchAPI',identities)))
+            # Two other sources confirmed the eleven but PitchAPI only has its predicted sheet: its codes, newcomers
+            # placed in the spot of the player they replaced, shown as estimated until PitchAPI confirms.
+            elif verdict==CHECK.AGREED and sheet and sheet.get('fixture_id') in (None,f.get('fixture_id')):
+                f=CHECK.with_predicted_positions(f,sheet,CHECK.SIDES)
             if verdict==CHECK.AGREED:
                 captured_shapes=FORMATIONS.for_fixture(saved_formations,league,f)
                 feed_shapes={**saved_feed_formations(f),
@@ -387,6 +391,8 @@ def build_board(root=ROOT, now=None):
                 if verdict==CHECK.AGREED and any(e.get('position_source')=='PitchAPI' for e in f.get(side+'_starters',[])):
                     # Positions came from PitchAPI's sheet, so its shape is the one drawn.
                     shape,formation_source=f.get(side+'_formation',''),'pitchapi'
+                elif verdict==CHECK.AGREED and any(e.get('position_source')=='PitchAPI estimated' for e in f.get(side+'_starters',[])):
+                    shape,formation_source=f.get(side+'_formation',''),'pitchapi-estimated'
                 elif verdict==CHECK.AGREED:
                     shape,formation_source=next(((value, name) for value,name in (
                         (captured_shapes.get(side),'fotmob'), (feed_shapes.get(side),'feed'),
@@ -404,7 +410,8 @@ def build_board(root=ROOT, now=None):
                 modelNotPriced=None if has_price else NOT_PRICED.get(not_priced.get(fixture_prefix),NO_PRICE_YET)[0],
                 kickoffUtc=kickoff.isoformat(),date=kickoff.astimezone(ZoneInfo('Europe/London')).date().isoformat(),
                 lineupStatus='confirmed' if verdict==CHECK.AGREED else 'expected' if verdict==CHECK.DIFFERENT or f.get('lineup_type') in ('standard','predicted') else 'pending',
-                lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams))
+                lineupObservedAt=f.get('observed_at'),lineupChangedAt=f.get('changed_at'),teams=teams,
+                positionsEstimated=any(t['formationSource']=='pitchapi-estimated' for t in teams)))
     if fixtures: print(CHECK.summary(verdicts,unmatched,disputed=disputed))
     return dict(schemaVersion=1,generatedAt=now.isoformat(),referenceBookmaker='Bet365',
                 leaguesCovered=list(LEAGUES.values()),fixtures=sorted(fixtures,key=lambda f:f['kickoffUtc']))

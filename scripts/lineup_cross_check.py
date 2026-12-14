@@ -153,6 +153,37 @@ def _source_identities(identity, fixture, pitch, sources, statshub=None):
     return maps
 
 
+def _words(name):
+    """Folded words of a name, keeping a one-letter word with a full stop as an initial: "A. S. Vargas" -> ["a.", "s.", "vargas"]."""
+    out = []
+    for word in str(name or "").replace(".", ". ").split():
+        folded = _fold(word)
+        if folded:
+            out.append(folded + "." if word.endswith(".") and len(folded) == 1 else folded)
+    return out
+
+
+def _abbreviates(short, full):
+    """True when `short` is `full` with its first names cut to initials: "M. Fernández" for "Marcos Fernández"."""
+    initials = [w[0] for w in _words(short) if w.endswith(".")]
+    rest = [w for w in _words(short) if not w.endswith(".")]
+    words = _words(full)
+    if not initials or not rest or any(w.endswith(".") for w in words) or words[-len(rest):] != rest:
+        return False
+    before = words[:-len(rest)]
+    # Every initial given must fit the matching first name; a sheet may add one the other source leaves out
+    # ("R. Y. Königsdörffer" for Ransford Königsdörffer).
+    return bool(before) and all(word[0] == initial for word, initial in zip(before, initials))
+
+
+def _initials_clash(a, b):
+    """True when one name is in initial form and the other full name does not fit it."""
+    for short, full in ((a, b), (b, a)):
+        if any(w.endswith(".") for w in _words(short)) and not any(w.endswith(".") for w in _words(full)):
+            return not _abbreviates(short, full)
+    return False
+
+
 def _unmatched(left, right, left_ids=None, right_ids=None):
     left_ids, right_ids = left_ids or {}, right_ids or {}
     left = {_fold(name): name for name in left}
@@ -172,11 +203,21 @@ def _unmatched(left, right, left_ids=None, right_ids=None):
     for key in left.keys() & right.keys():
         if compatible(left[key], right[key]):
             del left[key], right[key]
+    # An initial and a surname ("R. Fernández") pair with the one full name they fit, both ways.
+    for key, name in list(left.items()):
+        fits = [k for k, other in right.items() if compatible(name, other)
+                and (_abbreviates(name, other) or _abbreviates(other, name))]
+        if len(fits) == 1:
+            back = [k for k, other in left.items() if compatible(other, right[fits[0]])
+                    and (_abbreviates(other, right[fits[0]]) or _abbreviates(right[fits[0]], other))]
+            if back == [key]:
+                del left[key], right[fits[0]]
     matches = set()
     for name in left.values():
-        match = best_name_match(name, [other for other in right.values() if compatible(name, other)],
-                                minimum_score=82)
-        if match and best_name_match(match, [other for other in left.values() if compatible(other, match)],
+        match = best_name_match(name, [other for other in right.values()
+                                       if compatible(name, other) and not _initials_clash(name, other)], minimum_score=82)
+        if match and best_name_match(match, [other for other in left.values()
+                                             if compatible(other, match) and not _initials_clash(other, match)],
                                      minimum_score=82) == name:
             matches.add(match)
     return len(left) - len(matches)
@@ -259,6 +300,27 @@ def pitch_shape(starters, formation):
     return "-".join(map(str, counts)), placed
 
 
+def _same_person_loosely(name, other, names, others):
+    """Same surname and first letter, and no other name on either list with that surname: "Andy" and "Andrew Robertson"."""
+    a, b = _words(name), _words(other)
+    if len(a) < 2 or len(b) < 2 or a[-1] != b[-1] or a[0][0] != b[0][0]:
+        return False
+    return (sum(1 for n in names if _words(n)[-1:] == a[-1:]) == 1
+            and sum(1 for n in others if _words(n)[-1:] == b[-1:]) == 1)
+
+
+def _pair(name, free, names):
+    """The one sheet name in `free` that is this board name, else None."""
+    exact = [n for n in free if _fold(n) == _fold(name)]
+    if len(exact) == 1:
+        return exact[0]
+    match = best_name_match(name or "", sorted(n for n in free if not _initials_clash(name, n)))
+    if match is not None:
+        return match
+    loose = [n for n in free if _same_person_loosely(name, n, names, free)]
+    return loose[0] if len(loose) == 1 else None
+
+
 def with_sheet_positions(fixture, sheet, sides):
     """Fill pitch positions on a confirmed board eleven from a PitchAPI sheet with the same names.
 
@@ -276,9 +338,9 @@ def with_sheet_positions(fixture, sheet, sides):
             continue
         # Exact (accent-blind) name first, then the same ambiguity-rejecting matcher the board uses.
         pairs, free = {}, set(codes)
+        names = [p.get("name") or "" for p in starters]
         for p in starters:
-            exact = [n for n in free if _fold(n) == _fold(p.get("name"))]
-            match = exact[0] if len(exact) == 1 else best_name_match(p.get("name") or "", sorted(free))
+            match = _pair(p.get("name") or "", free, names)
             if match is None:
                 break
             pairs[p["name"]] = match
@@ -294,6 +356,63 @@ def with_sheet_positions(fixture, sheet, sides):
                                             slot_index=spots[p["name"]]["slot_index"], position_source="PitchAPI")
                                        for p in starters]
         # The shape must match the positions drawn on the pitch.
+        updated[side + "_formation"] = shape[0]
+    return updated
+
+
+ROLE_OF_CODE = (("GK", 0, 20), ("DEF", 20, 60), ("MID", 60, 100), ("FW", 100, 1000))
+ROLE_NAMES = {"GK": "GK", "G": "GK", "DEF": "DEF", "D": "DEF", "MID": "MID", "M": "MID",
+              "FW": "FW", "FWD": "FW", "F": "FW", "ATT": "FW"}
+MAX_ESTIMATED = 4
+
+
+def _code_role(code):
+    return next(role for role, low, high in ROLE_OF_CODE if low <= code < high)
+
+
+def with_predicted_positions(fixture, sheet, sides):
+    """Estimate pitch positions for a confirmed board eleven from PitchAPI's predicted sheet.
+
+    Starters named on the sheet keep its exact position codes. Each starter not on it (at most four)
+    takes a code freed by a sheet player who is not starting, with the same role (keeper, defender,
+    midfielder, forward), in board order. A side changes only when every newcomer fits a freed spot."""
+    updated = dict(fixture)
+    for side in sides:
+        starters = fixture.get(side + "_starters") or []
+        rows = [r for r in ((sheet or {}).get(side) or {}).get("starters") or [] if r.get("name")]
+        if (len(starters) != 11 or len(rows) != 11 or any(type(r.get("pos")) is not int for r in rows)
+                or any(p.get("line_index") not in (None, -1) or p.get("slot_index") is not None
+                       for p in starters if p.get("role_group") != "GK")):
+            continue
+        codes, free, newcomers = {}, {r["name"]: r["pos"] for r in rows}, []
+        names = [p.get("name") or "" for p in starters]
+        for p in starters:
+            name = p.get("name") or ""
+            match = _pair(name, list(free), names)
+            if match is None:
+                newcomers.append(p)
+            else:
+                codes[name] = free.pop(match)
+        if not newcomers or len(newcomers) > MAX_ESTIMATED or len(newcomers) != len(free):
+            continue
+        spare = {}
+        for code in sorted(free.values()):
+            spare.setdefault(_code_role(code), []).append(code)
+        wanted = {}
+        for p in newcomers:
+            wanted.setdefault(ROLE_NAMES.get(str(p.get("role_group") or "").upper()), []).append(p)
+        if None in wanted or {r: len(v) for r, v in wanted.items()} != {r: len(v) for r, v in spare.items()}:
+            continue
+        for role, players in wanted.items():
+            for p, code in zip(players, spare[role]):
+                codes[p["name"]] = code
+        shape = pitch_shape([dict(name=p["name"], pos=codes[p["name"]]) for p in starters], sheet[side].get("formation"))
+        if not shape:
+            continue
+        spots = {p["name"]: p for p in shape[1]}
+        updated[side + "_starters"] = [dict(p, position_id=spots[p["name"]]["pos"], line_index=spots[p["name"]]["line_index"],
+                                            slot_index=spots[p["name"]]["slot_index"], position_source="PitchAPI estimated")
+                                       for p in starters]
         updated[side + "_formation"] = shape[0]
     return updated
 
