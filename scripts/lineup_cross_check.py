@@ -229,6 +229,75 @@ def consensus(fixture, pitch, feed=None, statshub=None, *, identities=None):
     return AGREED, conflicts, None if keep_board else sheets[agreed]
 
 
+def pitch_shape(starters, formation):
+    """(formation, starters with line_index and slot_index) for an eleven from the match data, else None.
+
+    Position codes rise from goal to attack (11 keeper, 3x back line, 5x wing-back, 6x to 8x midfield, 10x attack),
+    and their last digit runs from the right flank (2) to the left (8). Players are taken in code order and cut into
+    the reported lines, so wing-backs join a back five; the left flank comes first in each line. Without a reported
+    formation the lines are read from the codes' bands."""
+    if len(starters) != 11 or any(not isinstance(p.get("pos"), int) for p in starters):
+        return None
+    keeper = [p for p in starters if p["pos"] < 20]
+    field = sorted((p for p in starters if p["pos"] >= 20), key=lambda p: p["pos"])
+    if len(keeper) != 1:
+        return None
+    band = lambda pos: 10 if pos >= 100 else pos // 10
+    try:
+        counts = [int(n) for n in str(formation or "").split("-") if n.strip()]
+    except ValueError:
+        counts = []
+    if not counts:
+        counts = [sum(1 for p in field if band(p["pos"]) == b) for b in sorted({band(p["pos"]) for p in field})]
+    if len(counts) < 2 or sum(counts) != 10 or min(counts) < 1:
+        return None
+    placed, start = [dict(keeper[0], line_index=-1, slot_index=0)], 0
+    for line, size in enumerate(counts):
+        group = sorted(field[start:start + size], key=lambda p: (-(p["pos"] % 10), p["pos"]))
+        placed += [dict(p, line_index=line, slot_index=slot) for slot, p in enumerate(group)]
+        start += size
+    return "-".join(map(str, counts)), placed
+
+
+def with_sheet_positions(fixture, sheet, sides):
+    """Fill pitch positions on a confirmed board eleven from a PitchAPI sheet with the same names.
+
+    The board keeps its own names, order and roles. A side is filled only when none of its starters
+    has a position yet, every board name matches one sheet name and the sheet gives a full set of codes."""
+    updated = dict(fixture)
+    for side in sides:
+        starters = fixture.get(side + "_starters") or []
+        rows = ((sheet or {}).get(side) or {}).get("starters") or []
+        if len(starters) != 11 or any(p.get("line_index") not in (None, -1) or p.get("slot_index") is not None
+                                      for p in starters if p.get("role_group") != "GK"):
+            continue
+        codes = {r.get("name"): r.get("pos") for r in rows if r.get("name")}
+        if len(codes) != 11:
+            continue
+        # Exact (accent-blind) name first, then the same ambiguity-rejecting matcher the board uses.
+        pairs, free = {}, set(codes)
+        for p in starters:
+            exact = [n for n in free if _fold(n) == _fold(p.get("name"))]
+            match = exact[0] if len(exact) == 1 else best_name_match(p.get("name") or "", sorted(free))
+            if match is None:
+                break
+            pairs[p["name"]] = match
+            free.discard(match)
+        if len(pairs) != 11:
+            continue
+        shape = pitch_shape([dict(name=p["name"], pos=codes[pairs[p["name"]]]) for p in starters],
+                            sheet[side].get("formation"))
+        if not shape:
+            continue
+        spots = {p["name"]: p for p in shape[1]}
+        updated[side + "_starters"] = [dict(p, position_id=spots[p["name"]]["pos"], line_index=spots[p["name"]]["line_index"],
+                                            slot_index=spots[p["name"]]["slot_index"], position_source="PitchAPI")
+                                       for p in starters]
+        # The shape must match the positions drawn on the pitch.
+        updated[side + "_formation"] = shape[0]
+    return updated
+
+
 def compare(fixture, sheet):
     """Legacy pricing comparison for callers without a three-source board verdict."""
     players, sheet_players = _board_players(fixture), _sheet_players(sheet)

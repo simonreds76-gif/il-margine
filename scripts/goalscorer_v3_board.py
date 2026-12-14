@@ -88,34 +88,7 @@ def club_by_eleven(names, squads, taken=None):
     return None
 
 
-def pitch_shape(starters, formation):
-    """(formation, starters with line_index and slot_index) for an eleven from the match data, else None.
-
-    Position codes rise from goal to attack (11 keeper, 3x back line, 5x wing-back, 6x to 8x midfield, 10x attack),
-    and their last digit runs from the right flank (2) to the left (8). Players are taken in code order and cut into
-    the reported lines, so wing-backs join a back five; the left flank comes first in each line. Without a reported
-    formation the lines are read from the codes' bands."""
-    if len(starters) != 11 or any(not isinstance(p.get("pos"), int) for p in starters):
-        return None
-    keeper = [p for p in starters if p["pos"] < 20]
-    field = sorted((p for p in starters if p["pos"] >= 20), key=lambda p: p["pos"])
-    if len(keeper) != 1:
-        return None
-    band = lambda pos: 10 if pos >= 100 else pos // 10
-    try:
-        counts = [int(n) for n in str(formation or "").split("-") if n.strip()]
-    except ValueError:
-        counts = []
-    if not counts:
-        counts = [sum(1 for p in field if band(p["pos"]) == b) for b in sorted({band(p["pos"]) for p in field})]
-    if len(counts) < 2 or sum(counts) != 10 or min(counts) < 1:
-        return None
-    placed, start = [dict(keeper[0], line_index=-1, slot_index=0)], 0
-    for line, size in enumerate(counts):
-        group = sorted(field[start:start + size], key=lambda p: (-(p["pos"] % 10), p["pos"]))
-        placed += [dict(p, line_index=line, slot_index=slot) for slot, p in enumerate(group)]
-        start += size
-    return "-".join(map(str, counts)), placed
+pitch_shape = CHECK.pitch_shape
 
 
 def project(fixtures, matches):

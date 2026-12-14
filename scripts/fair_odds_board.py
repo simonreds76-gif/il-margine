@@ -266,6 +266,9 @@ def build_board(root=ROOT, now=None):
             verdict, conflicts, alternate=CHECK.consensus(f,sheet,feed_sheet,hub_sheet,identities=identities)
             if alternate:
                 f=CHECK.apply_alternate(f,alternate)
+            # A confirmed eleven from a source without positions takes them from PitchAPI's sheet when the names agree.
+            if sheet and sheet.get('fixture_id') in (None,f.get('fixture_id')) and CHECK._confirmed_sheet(sheet,CHECK._sheet_players(sheet)):
+                f=CHECK.with_sheet_positions(f,sheet,sorted(CHECK.matching_sides(f,sheet,'PitchAPI',identities)))
             if verdict==CHECK.AGREED:
                 captured_shapes=FORMATIONS.for_fixture(saved_formations,league,f)
                 feed_shapes={**saved_feed_formations(f),
@@ -381,7 +384,10 @@ def build_board(root=ROOT, now=None):
                 kit=kits.get(norm(team),{})
                 shape=f.get(side+'_formation','')
                 formation_source=None
-                if verdict==CHECK.AGREED:
+                if verdict==CHECK.AGREED and any(e.get('position_source')=='PitchAPI' for e in f.get(side+'_starters',[])):
+                    # Positions came from PitchAPI's sheet, so its shape is the one drawn.
+                    shape,formation_source=f.get(side+'_formation',''),'pitchapi'
+                elif verdict==CHECK.AGREED:
                     shape,formation_source=next(((value, name) for value,name in (
                         (captured_shapes.get(side),'fotmob'), (feed_shapes.get(side),'feed'),
                         (pitch_shapes.get(side),'pitchapi'),
