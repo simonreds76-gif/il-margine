@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Konstantinos Tzolakis",
         "Lewie Coyle",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-14T20:00:00+00:00",
       "home_team": "Hull City",
       "away_team": "Tottenham Hotspur",
-      "observed_at": "2026-12-14T18:54:03.017426+00:00",
-      "changed_at": "2026-12-14T18:54:03.017426+00:00",
+      "observed_at": "2026-12-14T19:24:06.266708+00:00",
+      "changed_at": "2026-12-14T19:24:06.266708+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-a6e0008654a840f16f35b518",
+        "kickoff_utc": "2026-12-14T20:00:00+00:00",
+        "lineup_fingerprint": "8385c8298900b30f718a",
+        "home": "5-4-1",
+        "away": "4-3-3"
+      }
     }
   ]
 }

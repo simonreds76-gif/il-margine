@@ -272,18 +272,18 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Guglielmo Vicario",
         "Pierre Kalulu",
         "Gleison Bremer",
         "Jhon Lucumí",
-        "Weston McKennie",
-        "Douglas Luiz",
-        "Teun Koopmeiners",
         "Zeki Çelik",
+        "Weston McKennie",
+        "Teun Koopmeiners",
+        "Andrea Cambiaso",
         "Francisco Conceição",
         "Kerim Alajbegović",
         "Nick Woltemade"
@@ -342,6 +342,16 @@
           "lineup_player_key": "42f2b6f34b1c3a55afb7eeb5"
         },
         {
+          "name": "Zeki Çelik",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1849e891efacdd745322c30f"
+        },
+        {
           "name": "Weston McKennie",
           "line_index": -1,
           "line_size": 0,
@@ -350,16 +360,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "ec0a44ca11c09e2e346f3e56"
-        },
-        {
-          "name": "Douglas Luiz",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "965888ed309f9780f6116db5"
         },
         {
           "name": "Teun Koopmeiners",
@@ -372,14 +372,14 @@
           "lineup_player_key": "7bc1d359d90e8399c6624af6"
         },
         {
-          "name": "Zeki Çelik",
+          "name": "Andrea Cambiaso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1849e891efacdd745322c30f"
+          "lineup_player_key": "eba77c0a980ddfd7e9129575"
         },
         {
           "name": "Francisco Conceição",
@@ -396,7 +396,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "4ae2c23e673f91a27b8c8f64"
@@ -487,7 +487,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "bc9f3b37104010ede8baeee8"
@@ -530,10 +530,17 @@
       "kickoff_utc": "2026-12-14T19:45:00+00:00",
       "home_team": "Juventus",
       "away_team": "Monza",
-      "observed_at": "2026-12-14T18:54:10.946160+00:00",
-      "changed_at": "2026-12-14T18:54:10.946160+00:00",
+      "observed_at": "2026-12-14T19:24:13.705051+00:00",
+      "changed_at": "2026-12-14T19:24:13.705051+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-91ab10bbd0933c720d5f64ee",
+        "kickoff_utc": "2026-12-14T19:45:00+00:00",
+        "lineup_fingerprint": "250782a907ead7d044fc",
+        "home": "3-4-2-1",
+        "away": "3-4-2-1"
+      }
     }
   ]
 }

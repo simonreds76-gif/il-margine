@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Ángel Fortuño",
         "Clemens Riedel",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-14T20:00:00+00:00",
       "home_team": "Espanyol",
       "away_team": "Celta Vigo",
-      "observed_at": "2026-12-14T18:54:06.694893+00:00",
-      "changed_at": "2026-12-14T18:54:06.694893+00:00",
+      "observed_at": "2026-12-14T19:24:09.715147+00:00",
+      "changed_at": "2026-12-14T19:24:09.715147+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-d5104656a1677e06e07a00fc",
+        "kickoff_utc": "2026-12-14T20:00:00+00:00",
+        "lineup_fingerprint": "5606836c331532cdcec4",
+        "home": "3-5-2",
+        "away": "3-4-3"
+      }
     }
   ]
 }
