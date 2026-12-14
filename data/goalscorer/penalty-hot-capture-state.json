@@ -399,12 +399,12 @@
     "12582829103403010805": "2026-12-14",
     "17730484870690240864": "2026-12-13"
   },
-  "updated_at": "2026-12-14T10:24:29.505792+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-14T10:54:37.516774+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "4298907647161520885",
-      "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin"
+      "match_id": "11236345758553118575",
+      "reason": "unresolved_player_timeline"
     }
   ],
   "fixtures": {
@@ -18007,11 +18007,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-14T06:38:33.829894+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-14T10:54:37.516774+00:00",
+      "attempts": 10,
       "proof_version": 4,
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-14T10:38:33.829894+00:00",
+      "next_attempt": "2026-12-14T16:54:37.516774+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18025,8 +18025,8 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 3,
-        "last_observed": "2026-12-14T06:38:33.829894+00:00"
+        "attempts": 4,
+        "last_observed": "2026-12-14T10:54:37.516774+00:00"
       }
     },
     "12582829103403010805": {
@@ -19018,7 +19018,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-13T22:54:20.705452+00:00",
+      "checked_at": "2026-12-14T10:54:37.516774+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -19047,7 +19047,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-14T10:24:29.505792+00:00",
+      "checked_at": "2026-12-14T10:54:37.516774+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19074,7 +19074,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-14T10:24:29.505792+00:00",
+      "checked_at": "2026-12-14T10:54:37.516774+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
