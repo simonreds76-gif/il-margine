@@ -1,17 +1,17 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Marco Sportiello",
         "Raoul Bellanova",
-        "Giorgio Scalvini",
         "Thomas Kristensen",
+        "Giorgio Scalvini",
         "Davide Zappacosta",
-        "Éderson",
-        "Gianluca Gaetano",
+        "Franck Kessié",
+        "Mario Pašalić",
         "Eljif Elmas",
         "Charles De Ketelaere",
         "Nicola Zalewski",
@@ -20,14 +20,14 @@
       "away_players": [
         "Justin Bijlow",
         "Kingsley Ehizibue",
-        "Alessandro Marcandalli",
         "Johan Vásquez",
+        "Alessandro Marcandalli",
         "Mikael Ellertsson",
         "Morten Frendrup",
         "Djibril Sow",
+        "Hamed Junior Traoré",
         "Mario Mitaj",
         "Junior Messias",
-        "Hamed Junior Traoré",
         "Milutin Osmajić"
       ],
       "home_starters": [
@@ -51,16 +51,6 @@
           "lineup_player_key": "5a9074a55ab2d1a47eef6cfe"
         },
         {
-          "name": "Giorgio Scalvini",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fd24d49c1434f5cce6e1782f"
-        },
-        {
           "name": "Thomas Kristensen",
           "line_index": -1,
           "line_size": 0,
@@ -71,34 +61,44 @@
           "lineup_player_key": "36cc36401653810dc27c87c8"
         },
         {
+          "name": "Giorgio Scalvini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fd24d49c1434f5cce6e1782f"
+        },
+        {
           "name": "Davide Zappacosta",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "5dc603f570c99e562811c084"
         },
         {
-          "name": "Éderson",
+          "name": "Franck Kessié",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "fa666db773af5ec14b7ce1fc"
+          "lineup_player_key": "c3864ea91d4274112a675582"
         },
         {
-          "name": "Gianluca Gaetano",
+          "name": "Mario Pašalić",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ecd8d2d7a3ad7041d3c3a123"
+          "lineup_player_key": "d27cfb89e2d870523925fe45"
         },
         {
           "name": "Eljif Elmas",
@@ -115,7 +115,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "3362dbcd282def7693396c6b"
@@ -156,20 +156,10 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "19712e0d4d32369f72b78d0d"
-        },
-        {
-          "name": "Alessandro Marcandalli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
+          "lineup_player_key": "19712e0d4d32369f72b78d0d"
         },
         {
           "name": "Johan Vásquez",
@@ -182,11 +172,21 @@
           "lineup_player_key": "a9684d76a066f48a44b8b7a3"
         },
         {
+          "name": "Alessandro Marcandalli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
+        },
+        {
           "name": "Mikael Ellertsson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "18b686f5a7b216901a77475d"
@@ -212,11 +212,21 @@
           "lineup_player_key": "4f4da4420b728630b1cc3178"
         },
         {
+          "name": "Hamed Junior Traoré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "29243e160cc56ba23e952018"
+        },
+        {
           "name": "Mario Mitaj",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b130379e75ad5c4195686694"
@@ -230,16 +240,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b29246ae7788807544ec2113"
-        },
-        {
-          "name": "Hamed Junior Traoré",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "29243e160cc56ba23e952018"
         },
         {
           "name": "Milutin Osmajić",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-14T17:30:00+00:00",
       "home_team": "Atalanta",
       "away_team": "Genoa",
-      "observed_at": "2026-12-14T16:39:15.376306+00:00",
-      "changed_at": "2026-12-14T16:39:15.376306+00:00",
+      "observed_at": "2026-12-14T16:54:11.799033+00:00",
+      "changed_at": "2026-12-14T16:54:11.799033+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-7c63f27a8cc0694796169960",
+        "kickoff_utc": "2026-12-14T17:30:00+00:00",
+        "lineup_fingerprint": "1ca803a7bc28fe3b0195",
+        "home": "4-2-3-1",
+        "away": "4-4-2"
+      }
     },
     {
       "lineup_type": "predicted",
