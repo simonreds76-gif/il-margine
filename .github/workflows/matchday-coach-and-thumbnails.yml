@@ -1,9 +1,16 @@
 name: Matchday coach and thumbnail review
+run-name: Matchday coach and thumbnail review / ${{ github.event_name }}
 
 on:
   schedule:
     - cron: '12 10 * * *'
   workflow_dispatch:
+  workflow_run:
+    workflows:
+      - Goalscorer Hot Live Poll
+      - Private tennis price moves
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
@@ -13,7 +20,54 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  admission:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         !contains(github.event.workflow_run.updated_at, 'T0')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      proceed: ${{ steps.check.outputs.proceed }}
+      attempt: ${{ steps.check.outputs.attempt }}
+    steps:
+      - name: Block the retired football source
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/matchday_review_gate.py
+            /scripts/ops_alert_gate.py
+      - name: Check the daily Matchday admission
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          MATCHDAY_UPSTREAM_COMPLETED_AT: ${{ github.event.workflow_run.updated_at }}
+        run: python3 scripts/matchday_review_gate.py
+      - name: Prepare the daily receipt
+        if: steps.check.outputs.receipt != ''
+        run: printf '%s\n' "$GITHUB_RUN_ATTEMPT" > "$RUNNER_TEMP/matchday-review-start.txt"
+      - name: Record admission before running either check
+        if: steps.check.outputs.receipt != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.check.outputs.receipt }}
+          path: ${{ runner.temp }}/matchday-review-start.txt
+          retention-days: 2
+          if-no-files-found: error
+
   coaches:
+    needs: admission
+    if: >-
+      needs.admission.outputs.proceed == 'true' &&
+      needs.admission.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     timeout-minutes: 12
     permissions:
@@ -55,7 +109,7 @@ jobs:
               core.summary.addList(report.changes.map(row => safe(row.club) + ' · ' + safe(row.name) + ' · ' + row.appointedOn));
             }
             await core.summary.write();
-            if (context.eventName !== 'schedule' || !report.changes.length) return;
+            if (!['schedule', 'workflow_run'].includes(context.eventName) || !report.changes.length) return;
             const since = new Date(Date.now() - 120 * 86400000).toISOString();
             const issues = await github.paginate(github.rest.issues.listForRepo, { ...context.repo, state: 'all', since, per_page: 100 });
             for (const row of report.changes) {
@@ -76,6 +130,10 @@ jobs:
             }
 
   portraits:
+    needs: admission
+    if: >-
+      needs.admission.outputs.proceed == 'true' &&
+      needs.admission.outputs.attempt == github.run_attempt
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -113,5 +171,6 @@ jobs:
         env:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-        run: |
-          python scripts/matchday_thumbnail_notice.py "$RUNNER_TEMP/matchday-thumbnails.json"
+          MATCHDAY_NOTICE_EVENT: ${{ github.event_name == 'workflow_run' && 'schedule' || github.event_name }}
+        # The golden notice script delivers only for scheduled reviews. Both automatic triggers share that mode.
+        run: GITHUB_EVENT_NAME="$MATCHDAY_NOTICE_EVENT" python scripts/matchday_thumbnail_notice.py "$RUNNER_TEMP/matchday-thumbnails.json"
