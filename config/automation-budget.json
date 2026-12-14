@@ -86,7 +86,7 @@
       "schedules": [{"cron": "0,25 9 * * *", "request_caps": {"referee_booking_reads": 220}}]
     },
     {
-      "file": "pinnradar-tennis.yml",
+      "file": "tennis-sharp-feed.yml",
       "models": ["drop_shot_desk"],
       "season_gate": "one claimed pre-match board per UTC quarter-hour",
       "database_mode": "private object storage and variable read-only fixture and settlement lookups",
