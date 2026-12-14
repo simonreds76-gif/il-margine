@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Marco Sportiello",
-        "Sead Kolašinac",
+        "Raoul Bellanova",
+        "Thomas Kristensen",
         "Giorgio Scalvini",
-        "Relja Obrić",
         "Davide Zappacosta",
         "Éderson",
-        "Mario Pašalić",
-        "Jonathan Rowe",
         "Charles De Ketelaere",
-        "Eljif Elmas",
-        "Nikola Krstović"
+        "Gianluca Gaetano",
+        "Nicola Zalewski",
+        "Nikola Krstović",
+        "Eljif Elmas"
       ],
       "away_players": [
         "Justin Bijlow",
-        "Mikael Ellertsson",
+        "Mario Mitaj",
+        "Kingsley Ehizibue",
         "Johan Vásquez",
         "Alessandro Marcandalli",
-        "Kingsley Ehizibue",
-        "Leo Østigård",
+        "Mikael Ellertsson",
         "Morten Frendrup",
-        "Samuel Wiafe",
-        "Hamed Junior Traoré",
+        "Djibril Sow",
+        "Junior Messias",
         "Milutin Osmajić",
-        "Junior Messias"
+        "Hamed Junior Traoré"
       ],
       "home_starters": [
         {
@@ -37,108 +37,98 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "",
+          "formation": "4-2-3-1",
           "position_id": ""
         },
         {
-          "name": "Sead Kolašinac",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "name": "Raoul Bellanova",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b78ee6843b5b699f0c729932"
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Thomas Kristensen",
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
           "name": "Giorgio Scalvini",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
           "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fd24d49c1434f5cce6e1782f"
-        },
-        {
-          "name": "Relja Obrić",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "213b53be09748363d3a7e865"
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
           "name": "Davide Zappacosta",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5dc603f570c99e562811c084"
+          "line_index": 0,
+          "line_size": 4,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
           "name": "Éderson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fa666db773af5ec14b7ce1fc"
-        },
-        {
-          "name": "Mario Pašalić",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d27cfb89e2d870523925fe45"
-        },
-        {
-          "name": "Jonathan Rowe",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3851ee76781dbaf1fa02d1fb"
+          "line_index": 1,
+          "line_size": 2,
+          "role_score": 2,
+          "role_group": "DMC",
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
           "name": "Charles De Ketelaere",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3362dbcd282def7693396c6b"
+          "line_index": 1,
+          "line_size": 2,
+          "role_score": 2,
+          "role_group": "DMC",
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
-          "name": "Eljif Elmas",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9845e98010db59b93df704b1"
+          "name": "Gianluca Gaetano",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Nicola Zalewski",
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
         },
         {
           "name": "Nikola Krstović",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 2,
+          "line_size": 3,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "4-2-3-1",
+          "position_id": ""
+        },
+        {
+          "name": "Eljif Elmas",
+          "line_index": 3,
+          "line_size": 1,
+          "role_score": 5,
           "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "709bd602c82eb454dbdaee78"
+          "formation": "4-2-3-1",
+          "position_id": ""
         }
       ],
       "away_starters": [
@@ -148,108 +138,98 @@
           "line_size": 1,
           "role_score": 0,
           "role_group": "GK",
-          "formation": "",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Mario Mitaj",
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Kingsley Ehizibue",
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Johan Vásquez",
+          "line_index": 0,
+          "line_size": 3,
+          "role_score": 1,
+          "role_group": "DEF",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Alessandro Marcandalli",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
+          "role_group": "MID",
+          "formation": "3-4-2-1",
           "position_id": ""
         },
         {
           "name": "Mikael Ellertsson",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "18b686f5a7b216901a77475d"
-        },
-        {
-          "name": "Johan Vásquez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a9684d76a066f48a44b8b7a3"
-        },
-        {
-          "name": "Alessandro Marcandalli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
-        },
-        {
-          "name": "Kingsley Ehizibue",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "19712e0d4d32369f72b78d0d"
-        },
-        {
-          "name": "Leo Østigård",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "2359f6ae704937b79a044107"
+          "formation": "3-4-2-1",
+          "position_id": ""
         },
         {
           "name": "Morten Frendrup",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4b8a14c1283320d295276a72"
+          "formation": "3-4-2-1",
+          "position_id": ""
         },
         {
-          "name": "Samuel Wiafe",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "name": "Djibril Sow",
+          "line_index": 1,
+          "line_size": 4,
+          "role_score": 3,
           "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "947e341f7eac8a0924748e79"
-        },
-        {
-          "name": "Hamed Junior Traoré",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "29243e160cc56ba23e952018"
-        },
-        {
-          "name": "Milutin Osmajić",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "42ecd08a2622187819f7a8db"
+          "formation": "3-4-2-1",
+          "position_id": ""
         },
         {
           "name": "Junior Messias",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Milutin Osmajić",
+          "line_index": 2,
+          "line_size": 2,
+          "role_score": 4,
+          "role_group": "AM",
+          "formation": "3-4-2-1",
+          "position_id": ""
+        },
+        {
+          "name": "Hamed Junior Traoré",
+          "line_index": 3,
+          "line_size": 1,
+          "role_score": 5,
           "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b29246ae7788807544ec2113"
+          "formation": "3-4-2-1",
+          "position_id": ""
         }
       ],
       "home_subs": [],
@@ -259,10 +239,10 @@
       "kickoff_utc": "2026-12-14T17:30:00+00:00",
       "home_team": "Atalanta",
       "away_team": "Genoa",
-      "observed_at": "2026-12-12T18:25:10.793310+00:00",
-      "changed_at": "2026-12-12T18:25:10.793310+00:00",
-      "home_formation": "",
-      "away_formation": ""
+      "observed_at": "2026-12-14T16:24:06.811585+00:00",
+      "changed_at": "2026-12-14T16:24:06.811585+00:00",
+      "home_formation": "4-2-3-1",
+      "away_formation": "3-4-2-1"
     },
     {
       "lineup_type": "predicted",
