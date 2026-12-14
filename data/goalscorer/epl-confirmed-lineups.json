@@ -6,29 +6,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Konstantinos Tzolakis",
-        "Semi Ajayi",
-        "Nobel Mendy",
-        "John Egan",
-        "Sorba Thomas",
         "Lewie Coyle",
+        "Semi Ajayi",
+        "John Egan",
+        "Nobel Mendy",
+        "Ryan Giles",
         "Matt Crooks",
-        "Regan Slater",
         "Lucas Gourna-Douath",
-        "Brooke Norton-Cuffy",
+        "Regan Slater",
+        "Sorba Thomas",
         "Oliver McBurnie"
       ],
       "away_players": [
         "Antonín Kinský",
-        "Andy Robertson",
-        "Jan Paul van Hecke",
-        "Micky van de Ven",
         "Pedro Porro",
-        "Sandro Tonali",
+        "Tosin Adarabioyo",
+        "Micky van de Ven",
+        "Andy Robertson",
         "Archie Gray",
-        "Omar Marmoush",
         "James Maddison",
+        "Rodrigo Bentancur",
         "Mohammed Kudus",
-        "Dominic Solanke"
+        "Dominic Solanke",
+        "Luca Williams-Barnett"
       ],
       "home_starters": [
         {
@@ -41,6 +41,16 @@
           "position_id": ""
         },
         {
+          "name": "Lewie Coyle",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0a3e5d8ba59fcc10175b5df2"
+        },
+        {
           "name": "Semi Ajayi",
           "line_index": -1,
           "line_size": 0,
@@ -49,16 +59,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "50767ea2717fc81355f688c4"
-        },
-        {
-          "name": "Nobel Mendy",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "89d42a174e190305b268ac50"
         },
         {
           "name": "John Egan",
@@ -71,24 +71,24 @@
           "lineup_player_key": "27375d09f74ff4712477f1b9"
         },
         {
-          "name": "Sorba Thomas",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e4f5637ce0baa673616e36a7"
-        },
-        {
-          "name": "Lewie Coyle",
+          "name": "Nobel Mendy",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "0a3e5d8ba59fcc10175b5df2"
+          "lineup_player_key": "89d42a174e190305b268ac50"
+        },
+        {
+          "name": "Ryan Giles",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2f7b5faa4f306a83c4b1c943"
         },
         {
           "name": "Matt Crooks",
@@ -101,16 +101,6 @@
           "lineup_player_key": "45bfdc1cc0b5e4d146a78162"
         },
         {
-          "name": "Regan Slater",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "294867cb70518be42fda6019"
-        },
-        {
           "name": "Lucas Gourna-Douath",
           "line_index": -1,
           "line_size": 0,
@@ -121,14 +111,24 @@
           "lineup_player_key": "33621dab793805e1d3e424df"
         },
         {
-          "name": "Brooke Norton-Cuffy",
+          "name": "Regan Slater",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f444e2a833a7f4ab8ddec4d6"
+          "lineup_player_key": "294867cb70518be42fda6019"
+        },
+        {
+          "name": "Sorba Thomas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e4f5637ce0baa673616e36a7"
         },
         {
           "name": "Oliver McBurnie",
@@ -152,24 +152,24 @@
           "position_id": ""
         },
         {
-          "name": "Andy Robertson",
+          "name": "Pedro Porro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
+          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
         },
         {
-          "name": "Jan Paul van Hecke",
+          "name": "Tosin Adarabioyo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e61b82a114e392fdf639dd0a"
+          "lineup_player_key": "58bd5779030e72aa6a38c1d2"
         },
         {
           "name": "Micky van de Ven",
@@ -182,24 +182,14 @@
           "lineup_player_key": "c90a1387fbae7b448f3b9122"
         },
         {
-          "name": "Pedro Porro",
+          "name": "Andy Robertson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
-        },
-        {
-          "name": "Sandro Tonali",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8d407434516fcc2fd0c28971"
+          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
         },
         {
           "name": "Archie Gray",
@@ -212,16 +202,6 @@
           "lineup_player_key": "1c131bf30763cab2cbbfa74e"
         },
         {
-          "name": "Omar Marmoush",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b5eecc5c187f2af2a37fcca3"
-        },
-        {
           "name": "James Maddison",
           "line_index": -1,
           "line_size": 0,
@@ -230,6 +210,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "a62840201908113f35d3ef40"
+        },
+        {
+          "name": "Rodrigo Bentancur",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "329b9be985cee4225bed9915"
         },
         {
           "name": "Mohammed Kudus",
@@ -250,6 +240,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "14ddefe79f91d905bcde8ce0"
+        },
+        {
+          "name": "Luca Williams-Barnett",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "32c44126fec4a6ec8fce4487"
         }
       ],
       "home_subs": [],
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-14T20:00:00+00:00",
       "home_team": "Hull City",
       "away_team": "Tottenham Hotspur",
-      "observed_at": "2026-12-13T07:10:03.913232+00:00",
-      "changed_at": "2026-12-13T07:10:03.913232+00:00",
+      "observed_at": "2026-12-14T18:54:03.017426+00:00",
+      "changed_at": "2026-12-14T18:54:03.017426+00:00",
       "home_formation": "",
       "away_formation": ""
     }
