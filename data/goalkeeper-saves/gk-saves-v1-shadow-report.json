@@ -14,8 +14,8 @@
   "evidence": {
     "clv": 0.047468,
     "clv_matched": 50,
-    "pending": 4,
-    "pnl_units": 18.8461,
+    "pending": 0,
+    "pnl_units": 18.7711,
     "quote_quarantine_records": [
       {
         "actual_saves": "",
@@ -187,38 +187,40 @@
       }
     ],
     "quote_quarantined": 4,
-    "roi": 0.265438,
-    "settled": 142,
+    "roi": 0.257138,
+    "settled": 146,
     "settlement_sources": {
       "fotmob_named_keeper_shotmap": 86,
       "fotmob_team_keeper_shotmap": 21,
       "independently_reviewed_named_keeper_count": 4,
       "reviewed_full_match_keeper_count": 3,
       "sofascore_published_keeper_total_verified_20261003": 3,
+      "statshub_and_approved_count_evidence": 3,
+      "statshub_final_match_stats": 1,
       "statshub_reviewed_keeper_total_20261211": 1,
       "verified_final_match_stats": 24
     },
     "signals": 152,
-    "true_close_coverage": 0.352113,
+    "true_close_coverage": 0.342466,
     "void": 6
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "9c959bf4143495d6b911a68bc547be8dbd0ba674a04720aaf1b4628c83987f31",
-      "61f0a6b49b8dea56391bee97e7625ff270ba49156069923c9061a88bce992603",
-      "18ed489d01048b58ca33e1225b9b3ef3ebe545e08c5cb3268378e1096c3a8c6e",
-      "05663a08756dd38b22d524242cbac01457061ed7add3b90f5dec59e320a69fa9"
+      "f038aab067ea94fa1f5fc0b7dcf611967deed563763b32edc7a07c505503d39b",
+      "c9adc19e220acdda1f8a402d7b39e1302872f3f6d174ffc5978f6ec38f31b002",
+      "ae87a6a2af7187416ffa40a8b3ce1bf9b8cc6bf0443c8c78da6c33065b5f82ce",
+      "394e386ff699a53a64d129c7137e472ae1c34331d99a65910343afbe44d9dd5a"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-14T09:58:55.658582+00:00",
+    "checked_at": "2026-12-14T11:54:07.778108+00:00",
     "counts": {
-      "already_saved": 4,
-      "not_fresh_prematch": 1
+      "not_fresh_prematch": 1,
+      "offers_saved": 34
     },
-    "saved": 0,
-    "status": "NO_NEW_ELIGIBLE_INPUTS"
+    "saved": 4,
+    "status": "CAPTURED"
   },
-  "generated_at": "2026-12-14T09:58:54Z",
+  "generated_at": "2026-12-14T11:54:06Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -256,7 +258,7 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-14T09:58:55.766503+00:00",
+    "generated_at": "2026-12-14T11:54:07.956575+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
@@ -275,7 +277,7 @@
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-14T09:58:55.676552+00:00",
+    "generated_at": "2026-12-14T11:54:07.824387+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
