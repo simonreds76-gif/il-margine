@@ -408,25 +408,19 @@ if ($RefreshHistoricalResearch) {
 
 
 
-# Step 5: Recompute H2H
+# Steps 5-6: Recompute H2H and advanced serve/return stats from OnCourt.
+# Sackmann's repositories are gone (archive copy ends 25 May 2026), so these inputs
+# now come from the daily OnCourt extract. Exit 3 means OnCourt itself is stale.
 
-Log "=== Step 5/12: Recompute H2H ==="
-Invoke-WeeklyPython scripts\sackmann-compute-h2h.py 2>&1 | ForEach-Object { Log $_ }
-if ($LASTEXITCODE -ne 0) {
+Log "=== Step 5-6/12: Recompute H2H and advanced stats (OnCourt) ==="
+Invoke-WeeklyPython scripts\oncourt-compute-advanced-h2h.py 2>&1 | ForEach-Object { Log $_ }
+if ($LASTEXITCODE -eq 3) {
 
-    Log "WARNING: H2H recompute failed (exit $LASTEXITCODE), continuing..."
+    Log "ERROR: OnCourt serve stats are stale; H2H and advanced stats NOT rebuilt. See data\tennis-input-health\player-stats-source.json"
 
-}
+} elseif ($LASTEXITCODE -ne 0) {
 
-
-
-# Step 6: Recompute advanced stats
-
-Log "=== Step 6/12: Recompute advanced stats ==="
-Invoke-WeeklyPython scripts\sackmann-compute-advanced-stats.py 2>&1 | ForEach-Object { Log $_ }
-if ($LASTEXITCODE -ne 0) {
-
-    Log "WARNING: Advanced stats recompute failed (exit $LASTEXITCODE), continuing..."
+    Log "ERROR: H2H/advanced stats recompute failed (exit $LASTEXITCODE), continuing..."
 
 }
 
