@@ -397,11 +397,17 @@
     "5710001422407205121": "2026-12-14",
     "14459453959062273637": "2026-12-13",
     "12582829103403010805": "2026-12-14",
-    "17730484870690240864": "2026-12-13"
+    "17730484870690240864": "2026-12-13",
+    "18327561618099583354": "2026-12-14"
   },
-  "updated_at": "2026-12-14T18:55:10.255178+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-14T19:25:52.963737+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "4298907647161520885",
+      "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -15296,8 +15302,8 @@
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-13T19:26:09.045023+00:00",
-      "last_attempt": "2026-12-14T17:55:55.845468+00:00",
-      "attempts": 21,
+      "last_attempt": "2026-12-14T19:25:52.963737+00:00",
+      "attempts": 22,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15318,7 +15324,7 @@
       "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin",
       "verified_at": "2026-12-12T19:24:26.867595+00:00",
       "penalty_count": 2,
-      "next_attempt": "2026-12-14T18:55:55.845468+00:00"
+      "next_attempt": "2026-12-14T20:25:52.963737+00:00"
     },
     "17054559586989525523": {
       "league": "bundesliga",
@@ -18126,15 +18132,24 @@
         "status": {
           "utcTime": "2026-12-14T17:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-14",
       "report_key": "18327561618099583354",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
-      "pending_since": "2026-12-14T00:38:34.217211+00:00"
+      "pending_since": "2026-12-14T00:38:34.217211+00:00",
+      "last_attempt": "2026-12-14T19:25:52.963737+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-14T19:25:52.963737+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "15451965703361188201": {
       "league": "serie-a",
@@ -19001,7 +19016,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-14T15:56:38.009975+00:00",
+      "checked_at": "2026-12-14T19:25:52.963737+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -19042,7 +19057,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-14T18:55:10.255178+00:00",
+      "checked_at": "2026-12-14T19:25:52.963737+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19069,7 +19084,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-14T18:55:10.255178+00:00",
+      "checked_at": "2026-12-14T19:25:52.963737+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -19083,8 +19098,8 @@
   "coverage": {
     "expected": 404,
     "linked_duplicate_ids": 3,
-    "verified": 398,
-    "pending": 6,
+    "verified": 399,
+    "pending": 5,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
