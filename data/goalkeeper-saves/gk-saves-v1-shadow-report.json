@@ -6,7 +6,7 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 0,
-    "priced_lines": 33,
+    "priced_lines": 35,
     "provisional_lines": 0,
     "signals_added": 0,
     "value_ladder_lines": 3
@@ -204,20 +204,21 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "bd67bafbc45f1de40e9cf3f47abddd30a20245f01fe1b6703fb18accd214c86e",
-      "d52ce9d23e9e695373bc74110b5fa99960878177d997aff709073bf1a7da69b3",
-      "d7b044857e14a03a3493ff6f9950919c0ba84866d40259981e255fb2e2843e9e",
-      "594ae8b3bd02584ba433bc4689425cb59e84b68fdfa30655ad7cb1fe77757a14"
+      "9c959bf4143495d6b911a68bc547be8dbd0ba674a04720aaf1b4628c83987f31",
+      "61f0a6b49b8dea56391bee97e7625ff270ba49156069923c9061a88bce992603",
+      "18ed489d01048b58ca33e1225b9b3ef3ebe545e08c5cb3268378e1096c3a8c6e",
+      "05663a08756dd38b22d524242cbac01457061ed7add3b90f5dec59e320a69fa9"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-13T23:50:59.351980+00:00",
+    "checked_at": "2026-12-14T09:58:55.658582+00:00",
     "counts": {
-      "offers_saved": 33
+      "already_saved": 4,
+      "not_fresh_prematch": 1
     },
-    "saved": 4,
-    "status": "CAPTURED"
+    "saved": 0,
+    "status": "NO_NEW_ELIGIBLE_INPUTS"
   },
-  "generated_at": "2026-12-13T23:50:58Z",
+  "generated_at": "2026-12-14T09:58:54Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -255,11 +256,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-13T23:50:59.588459+00:00",
+    "generated_at": "2026-12-14T09:58:55.766503+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 33
+      "ineligible_contract_or_input": 34
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -269,11 +270,12 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 33
+      "exact_identity_unavailable": 34,
+      "not_new_fresh_prematch": 1
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-13T23:50:59.392671+00:00",
+    "generated_at": "2026-12-14T09:58:55.676552+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,

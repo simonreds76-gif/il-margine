@@ -8,18 +8,19 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Premier League",
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 10,
-      "paired_price_events": 3,
+      "events": 11,
+      "paired_price_events": 4,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals",
         "Bookings Totals HT"
       ],
-      "rows": 16,
+      "rows": 18,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "match_fouls_total": {
@@ -82,7 +83,7 @@
       "raw_market_names": [
         "Player Fouls"
       ],
-      "rows": 16,
+      "rows": 17,
       "status": "MARKET_NAME_ONLY"
     },
     "team_cards_total": {
@@ -93,18 +94,19 @@
       "competitions": [
         "England - Premier League",
         "Italy - Serie A",
+        "La Liga",
         "Premier League",
         "Serie A",
         "Spain - LaLiga"
       ],
-      "events": 10,
-      "paired_price_events": 3,
+      "events": 11,
+      "paired_price_events": 4,
       "pairing_unknown_events": 7,
       "raw_market_names": [
         "Bookings Totals Away",
         "Bookings Totals Home"
       ],
-      "rows": 26,
+      "rows": 28,
       "status": "PAIRED_PRICES_OBSERVED"
     },
     "team_fouls_total": {
@@ -118,7 +120,7 @@
       "status": "NOT_OBSERVED"
     }
   },
-  "generated_at": "2026-12-13T22:27:31Z",
+  "generated_at": "2026-12-14T09:58:17Z",
   "policy": {
     "definition_gate": "Bookmaker settlement definitions must be reconciled against the result source before ROI is scored.",
     "live_staking": "BLOCKED",

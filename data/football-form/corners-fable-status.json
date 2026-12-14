@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T23:51:23Z",
+  "generated_at": "2026-12-14T09:58:40Z",
   "activated_at": "2026-12-07T21:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Corners Fable 5.2",
@@ -11,16 +11,16 @@
   "live_routing": false,
   "prospective": {
     "signals": 24,
-    "settled": 21,
+    "settled": 22,
     "void": 0,
-    "pending": 3,
+    "pending": 2,
     "wins": 4,
-    "losses": 17,
+    "losses": 18,
     "pushes": 0,
-    "pnl_units": -11.12,
-    "roi": -0.5295238095238095,
-    "true_close_count": 19,
-    "mean_clv": 0.03950815789473685,
+    "pnl_units": -12.12,
+    "roi": -0.5509090909090909,
+    "true_close_count": 20,
+    "mean_clv": 0.040657750000000006,
     "line_roles": {
       "main": {
         "signals": 4,
@@ -37,16 +37,16 @@
       },
       "other": {
         "signals": 20,
-        "settled": 17,
+        "settled": 18,
         "void": 0,
-        "pending": 3,
+        "pending": 2,
         "wins": 2,
-        "losses": 15,
+        "losses": 16,
         "pushes": 0,
-        "pnl_units": -12.22,
-        "roi": -0.7188235294117648,
-        "true_close_count": 15,
-        "mean_clv": 0.044333333333333336
+        "pnl_units": -13.22,
+        "roi": -0.7344444444444445,
+        "true_close_count": 16,
+        "mean_clv": 0.04546875
       }
     }
   },
@@ -60,6 +60,6 @@
       "lookups": 97,
       "legacy_fallbacks": 2
     },
-    "explanation": "208 fresh prices on 4 priced fixtures; 24 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-07 (5 league(s) downloaded). Match odds: 41 fixtures from this scan's own prices, 44 from the public file. Left out: outside_capture_window=324, stale_price=1216."
+    "explanation": "288 fresh prices on 4 priced fixtures; 24 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-07 (5 league(s) downloaded). Match odds: 41 fixtures from this scan's own prices, 44 from the public file. Left out: outside_capture_window=364, stale_price=2164."
   }
 }
