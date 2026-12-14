@@ -58,7 +58,7 @@ class ResultLookupTests(unittest.TestCase):
     def lookup(self):
         return history.api_rows("oncourt_today", "tour_id,result", tour_id="in.(9)")
 
-    @patch("pinnradar_tennis.time.sleep")
+    @patch("tennis_sharp_feed.time.sleep")
     @patch("drop_desk_history.requests.get")
     def test_schedule_timeout_repeats_only_the_same_lookup(self, get, sleep):
         rows = [{"tour_id": 9, "result": "6-4 6-3"}]
@@ -75,7 +75,7 @@ class ResultLookupTests(unittest.TestCase):
         self.assertEqual(sleep.call_args_list, [call(1), call(2)])
         busy.close.assert_called_once_with()
 
-    @patch("pinnradar_tennis.time.sleep")
+    @patch("tennis_sharp_feed.time.sleep")
     @patch("drop_desk_history.requests.get")
     def test_persistent_timeout_remains_a_failure(self, get, sleep):
         get.side_effect = history.requests.ReadTimeout()
@@ -84,7 +84,7 @@ class ResultLookupTests(unittest.TestCase):
         self.assertEqual(get.call_count, 3)
         self.assertEqual(sleep.call_count, 2)
 
-    @patch("pinnradar_tennis.time.sleep")
+    @patch("tennis_sharp_feed.time.sleep")
     @patch("drop_desk_history.requests.get")
     def test_access_errors_and_truncated_result_pages_still_fail_immediately(self, get, sleep):
         for status, rows, error in [(403, [], "HTTP 403"), (200, [{}] * 1000, "Incomplete result page")]:

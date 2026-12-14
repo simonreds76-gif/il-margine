@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '2,17,32,47 * * * *'
   pull_request:
-    paths: ['scripts/desk_coverage.py', 'scripts/desk_tournament_labels.py', 'scripts/tests/test_desk_tournament_labels.py', 'scripts/desk_schedule.py', 'scripts/desk_public_order.py', 'scripts/tests/test_desk_tournament_evidence.py', 'scripts/tests/test_desk_coverage.py', 'scripts/referee_booking_clock.py', 'scripts/tests/test_referee_booking_clock.py', 'scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/pinnradar_tennis.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_pinnradar_tennis.py', 'scripts/desk_reschedules.py', 'scripts/tests/test_desk_reschedules.py', '.github/workflows/pinnradar-tennis.yml']
+    paths: ['scripts/desk_coverage.py', 'scripts/desk_tournament_labels.py', 'scripts/tests/test_desk_tournament_labels.py', 'scripts/desk_schedule.py', 'scripts/desk_public_order.py', 'scripts/tests/test_desk_tournament_evidence.py', 'scripts/tests/test_desk_coverage.py', 'scripts/referee_booking_clock.py', 'scripts/tests/test_referee_booking_clock.py', 'scripts/penalty_scan_clock.py', 'scripts/tests/test_penalty_scan_clock.py', 'scripts/penalty_review_hot.py', 'scripts/tests/test_penalty_review_hot.py', '.github/workflows/goalscorer-hot-live.yml', 'scripts/desk_davis.py', 'scripts/davis_matchday.py', 'scripts/tests/test_davis_matchday.py', 'scripts/desk_draw_scores.py', 'scripts/desk_match_returns.py', 'scripts/tests/test_desk_match_returns.py', 'scripts/desk_closing.py', 'scripts/desk_start_clocks.py', 'scripts/tests/test_desk_closing.py', 'scripts/tennis_sharp_feed.py', 'scripts/price_drop_watch.py', 'scripts/desk_games.py', 'scripts/tests/test_desk_games.py', 'scripts/drop_desk_history.py', 'scripts/desk_paper_returns.py', 'scripts/tests/test_desk_paper_returns.py', 'scripts/drop_desk_expiry.py', 'scripts/tests/test_drop_desk_expiry.py', 'scripts/tests/test_drop_desk_history.py', 'scripts/tests/test_tennis_sharp_feed.py', 'scripts/desk_reschedules.py', 'scripts/tests/test_desk_reschedules.py', '.github/workflows/pinnradar-tennis.yml']
   workflow_dispatch:
     inputs:
       scheduled_slot_utc:
@@ -18,7 +18,7 @@ jobs:
     outputs:
       capture: ${{ steps.odds_capture.outcome }}
     concurrency:
-      group: ${{ github.event_name == 'pull_request' && format('drop-shot-tests-{0}', github.run_id) || 'pinnradar-tennis-private' }}
+      group: ${{ github.event_name == 'pull_request' && format('drop-shot-tests-{0}', github.run_id) || 'tennis-sharp-feed-private' }}
       cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -35,7 +35,7 @@ jobs:
             /scripts/penalty_review_hot.py
             /scripts/tests/test_penalty_review_hot.py
             /scripts/desk_davis.py
-            /scripts/pinnradar_tennis.py
+            /scripts/tennis_sharp_feed.py
             /scripts/desk_tournament_labels.py
             /scripts/tests/test_desk_tournament_labels.py
             /scripts/drop_desk_expiry.py
@@ -61,7 +61,8 @@ jobs:
             /scripts/desk_games.py
             /scripts/desk_reschedules.py
             /scripts/tests/test_desk_reschedules.py
-            /scripts/tests/test_pinnradar_tennis.py
+            /scripts/tests/test_tennis_sharp_feed.py
+            /scripts/tests/test_tennis_sharp_feed_limits.py
             /scripts/tests/test_desk_games.py
       - name: Install HTTP client
         run: python -m pip install --quiet requests beautifulsoup4
@@ -83,7 +84,7 @@ jobs:
           PINNRADAR_KEY: ${{ secrets.PINNRADAR_KEY }}
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python scripts/pinnradar_tennis.py
+        run: python scripts/tennis_sharp_feed.py
       - name: Install optional draw reader
         continue-on-error: true
         run: >-
@@ -154,7 +155,7 @@ jobs:
             /scripts/drop_desk_expiry.py
             /scripts/davis_matchday.py
             /scripts/desk_davis.py
-            /scripts/pinnradar_tennis.py
+            /scripts/tennis_sharp_feed.py
             /scripts/price_drop_watch.py
             /scripts/desk_games.py
       - name: Check today's private booking delivery and follow-up receipts

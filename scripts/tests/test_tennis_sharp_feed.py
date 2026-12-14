@@ -5,7 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import pinnradar_tennis as pilot
+import tennis_sharp_feed as pilot
 import price_drop_watch as watch
 
 START=pilot.utc("2026-11-19T12:00:00Z")
@@ -25,7 +25,7 @@ class StorageReadTests(unittest.TestCase):
         store.base, store.headers = "https://example.invalid", {}
         ok = Mock(status_code=200)
         ok.json.return_value = {"observed": START.isoformat()}
-        with patch("pinnradar_tennis.time.sleep"), patch("pinnradar_tennis.requests.request",
+        with patch("tennis_sharp_feed.time.sleep"), patch("tennis_sharp_feed.requests.request",
                 side_effect=[pilot.requests.ReadTimeout(), ok]) as request:
             self.assertEqual(store.get("latest.json"), ok.json.return_value)
             self.assertEqual(request.call_count, 2)
@@ -34,7 +34,7 @@ class StorageReadTests(unittest.TestCase):
     def test_uncertain_write_is_attempted_only_once(self):
         store = object.__new__(pilot.Store)
         store.base, store.headers = "https://example.invalid", {}
-        with patch("pinnradar_tennis.requests.request", side_effect=pilot.requests.ReadTimeout()) as request:
+        with patch("tennis_sharp_feed.requests.request", side_effect=pilot.requests.ReadTimeout()) as request:
             with self.assertRaises(pilot.requests.ReadTimeout):
                 store.put("attempts/slot", {"run":1})
             request.assert_called_once()
@@ -325,7 +325,7 @@ class EveryDropTest(unittest.TestCase):
 class BoardSummaryTests(unittest.TestCase):
     def test_empty_board_says_the_provider_sent_nothing(self):
         line = pilot.board_summary(snap([], 30))
-        self.assertEqual(line, "PinnRadar board: 0 events received; 0 priced pre-match; excluded none; period status none.")
+        self.assertEqual(line, "Tennis sharp feed board: 0 events received; 0 priced pre-match; excluded none; period status none.")
 
     def test_board_without_open_prices_names_the_reason(self):
         closed = event(periods={"num_0": {"number": 0, "status": "closed", "money_line": {"home": 2.3, "away": 1.65}}})

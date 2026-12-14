@@ -2,8 +2,8 @@ import copy
 import unittest
 from datetime import timedelta
 
-from test_pinnradar_tennis import START, event, snap
-import pinnradar_tennis as pilot
+from test_tennis_sharp_feed import START, event, snap
+import tennis_sharp_feed as pilot
 import desk_reschedules as schedules
 import desk_games
 

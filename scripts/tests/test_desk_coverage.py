@@ -93,6 +93,6 @@ class CoverageTests(unittest.TestCase):
         m=dict(fixture="new",start=old["start"],league=old["league"],tour=old["tour"],player="A",opponent="B")
         class Store:
             def get(self,path):return {"observed":stamp,"moves":[m,m]}
-        from pinnradar_tennis import utc
+        from tennis_sharp_feed import utc
         with patch("desk_coverage.batch_names",side_effect=[[],[(utc(stamp),"batch")]]):
             self.assertEqual(set(move_index(Store(),previous,latest)),{"new"})

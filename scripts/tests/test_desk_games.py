@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import desk_games
 import drop_desk_expiry as expiry
 import drop_desk_history as history
-import pinnradar_tennis as pilot
+import tennis_sharp_feed as pilot
 from price_drop_watch import roundup_text
 
 

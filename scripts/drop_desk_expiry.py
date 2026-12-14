@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 import requests
-from pinnradar_tennis import BUCKET, Store, utc
+from tennis_sharp_feed import BUCKET, Store, utc
 from price_drop_watch import START, private_chat, roundup_text, telegram
 
 CLOCK_PATH = "presentation/desk-active-messages-v1.json"

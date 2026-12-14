@@ -1,4 +1,4 @@
-"""Private quarter-hour snapshots of the PinnRadar ATP and Challenger pre-match board."""
+"""Private quarter-hour snapshots of the tennis sharp feed ATP and Challenger pre-match board."""
 import hashlib
 import json
 import math
@@ -16,7 +16,7 @@ import desk_games
 import desk_davis
 
 BOOK = "Pinnacle"
-SOURCE = "PinnRadar"
+SOURCE = "Tennis sharp feed"
 BUCKET = "tennis-price-moves-private"
 BASE = "https://pinnradar.com"
 VERSION = 1
@@ -295,14 +295,14 @@ def limit_field_summary(board):
         if isinstance(meta, dict):
             meta_keys.update(str(k)[:40] for k in meta if "max" in str(k) or "limit" in str(k))
     meta_text = ", ".join(f"{k} {v}" for k, v in sorted(meta_keys.items())) or "none"
-    return f"PinnRadar limit fields: money_line max {with_max}/{len(events)}; meta {meta_text}."
+    return f"Tennis sharp feed limit fields: money_line max {with_max}/{len(events)}; meta {meta_text}."
 
 
 def board_summary(snap):
     """One log line that says why a capture is empty: no events sent, or events without open prices."""
     def listed(counts):
         return ", ".join(f"{k} {v}" for k, v in sorted(counts.items()) if v) or "none"
-    return (f"PinnRadar board: {snap.get('events_received', 0)} events received; "
+    return (f"Tennis sharp feed board: {snap.get('events_received', 0)} events received; "
             f"{len(snap.get('events', {}))} priced pre-match; excluded {listed(snap.get('excluded', {}))}; "
             f"period status {listed(snap.get('period_status_counts', {}))}.")
 
@@ -590,7 +590,7 @@ def run():
         response=requests.get(BASE+"/kit/v1/prematch/fixtures",params={"sport_id":2},
                               headers={"x-portal-apikey":os.environ["PINNRADAR_KEY"]},
                               timeout=25,allow_redirects=False)
-        if response.status_code!=200: raise RuntimeError(f"PinnRadar HTTP {response.status_code}. No same-slot retry.")
+        if response.status_code!=200: raise RuntimeError(f"Tennis sharp feed HTTP {response.status_code}. No same-slot retry.")
         board=response.json()
         snap=board_rows(board,datetime.now(timezone.utc))
         print(limit_field_summary(board))

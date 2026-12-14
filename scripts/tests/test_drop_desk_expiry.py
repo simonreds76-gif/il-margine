@@ -4,7 +4,7 @@ from datetime import timedelta
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import drop_desk_expiry as expiry
-from pinnradar_tennis import utc
+from tennis_sharp_feed import utc
 
 
 class ExpiryTests(unittest.TestCase):
@@ -109,8 +109,8 @@ class ExpiryTests(unittest.TestCase):
         self.check()
         self.assertEqual(self.removed,[("private",901)])
     def test_explicit_in_play_evidence_overrides_stale_prematch_row(self):
-        import pinnradar_tennis as p
-        from test_pinnradar_tennis import event,START
+        import tennis_sharp_feed as p
+        from test_tennis_sharp_feed import event,START
         a=event()
         for live in ({**a,"event_type":"live"},{**a,"event_id":222,"event_type":"live","home":a["away"],"away":a["home"]}):
             for seq in ([a,live],[live,a]):
@@ -144,8 +144,8 @@ class ExpiryTests(unittest.TestCase):
     def test_games_slice(self):
         import os
         from unittest.mock import patch
-        from test_pinnradar_tennis import event,START
-        import pinnradar_tennis as p
+        from test_tennis_sharp_feed import event,START
+        import tennis_sharp_feed as p
         match=event()
         when=START-timedelta(minutes=45)
         period={"number":0,"status":"open","spreads":{"-2.5":{"hdp":-2.5,"home":1.9,"away":2.0}},

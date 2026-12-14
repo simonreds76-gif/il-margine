@@ -78,7 +78,7 @@ class CalendarMatch:
 
 
 def _programme_index(programmes, observed):
-    from pinnradar_tennis import utc
+    from tennis_sharp_feed import utc
 
     index = defaultdict(set)
 
@@ -135,7 +135,7 @@ def _feed_keys(row, hint, start):
 
 
 def _catalog(rows, hints, previous, observed):
-    from pinnradar_tennis import utc
+    from tennis_sharp_feed import utc
 
     oldest = str(_day(observed) - timedelta(days=7))
     out = {key: value for key, value in previous.items() if key.split("|", 1)[0] >= oldest}
@@ -159,7 +159,7 @@ def _catalog(rows, hints, previous, observed):
 
 
 def project(latest, programmes, hints, *, catalog=None):
-    from pinnradar_tennis import utc
+    from tennis_sharp_feed import utc
 
     observed = utc(latest["observed"])
     calendar = _programme_index(programmes, observed)
@@ -204,7 +204,7 @@ def _optional(store, path):
 
 
 def publish(store):
-    from pinnradar_tennis import utc
+    from tennis_sharp_feed import utc
 
     latest = store.get("latest.json")
     if not latest or not (observed := utc(latest.get("observed"))):
@@ -230,6 +230,6 @@ def publish(store):
 
 
 if __name__ == "__main__":
-    from pinnradar_tennis import Store
+    from tennis_sharp_feed import Store
 
     publish(Store())
