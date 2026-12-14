@@ -8,6 +8,8 @@ import yaml
 
 FLOWS = Path(__file__).resolve().parents[2] / ".github/workflows"
 CLOCK = "Private tennis price moves"
+NEW = ".github/workflows/tennis-sharp-feed.yml"
+OLD = ".github/workflows/pinnradar-tennis.yml"
 
 
 def load(name):
@@ -45,8 +47,22 @@ class OutsideClock(unittest.TestCase):
         for name, job in (("live-data-to-golden.yml", "sync"), ("ops-run-alerts.yml", "alerts")):
             _, jobs = load(name)
             condition = jobs[job]["if"]
-            self.assertIn("github.event.workflow_run.path == '.github/workflows/pinnradar-tennis.yml'", condition)
+            self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
+            # Until the outside clock calls the new file, runs of the old file still count.
+            self.assertIn(f"github.event.workflow_run.path == '{OLD}'", condition)
             self.assertNotIn("workflow_run.name", condition)
+
+    def test_new_scanner_file_is_a_full_copy_and_the_old_one_only_takes_the_outside_clock(self):
+        new = yaml.safe_load((FLOWS.parent.parent / NEW).read_text(encoding="utf-8"))
+        old = yaml.safe_load((FLOWS.parent.parent / OLD).read_text(encoding="utf-8"))
+        new_on, old_on = new.get("on", new.get(True)), old.get("on", old.get(True))
+        self.assertEqual(new["name"], CLOCK)
+        self.assertEqual(old["name"], CLOCK)
+        self.assertTrue(new_on.get("schedule"))
+        self.assertIn(NEW, new_on["pull_request"]["paths"])
+        self.assertIn("scheduled_slot_utc", new_on["workflow_dispatch"]["inputs"])
+        self.assertEqual(set(old_on), {"workflow_dispatch"})
+        self.assertEqual(new["jobs"], old["jobs"])
 
 
     def test_github_timers_stay_as_a_backup(self):
