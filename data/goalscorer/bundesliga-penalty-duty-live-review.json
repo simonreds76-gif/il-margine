@@ -1,9 +1,157 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T21:55:42.308618+00:00",
+  "generated_at": "2026-12-14T00:38:34.217211+00:00",
   "league": "bundesliga",
-  "row_count": 3,
+  "row_count": 4,
   "rows": [
+    {
+      "date": "2026-12-13",
+      "league": "bundesliga",
+      "review_source": "verified_match_report",
+      "match": "TSG Hoffenheim vs Bayern Munich",
+      "team": "TSG Hoffenheim",
+      "opponent": "Bayern Munich",
+      "actual_taker": "Fisnik Asllani",
+      "actual_role_pre_match": "tertiary",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 2,
+      "minute": "32",
+      "event_type": "Miss",
+      "event_result": "missed",
+      "primary_pre_match": "Andrej Kramarić",
+      "secondary_pre_match": "Tim Lemperle",
+      "tertiary_pre_match": "Fisnik Asllani",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "multiple_penalties_split",
+      "review_priority": "high",
+      "editorial_note": "Fisnik Asllani took 1 penalty attempt and missed for TSG Hoffenheim vs Bayern Munich. Primary pre-match: Andrej Kramarić (unknown). Secondary pre-match: Tim Lemperle (unknown). Strong review flag: penalty duty was split across multiple takers in the same match.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/bundesliga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started, off 88'",
+      "primary_on_pitch_at_penalty": "No - bench, on 88'",
+      "secondary_on_pitch_at_penalty": "No - bench, on 78'",
+      "tertiary_on_pitch_at_penalty": "Yes - started, off 88'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 88'",
+      "event_evidence": [
+        {
+          "id": "review|bundesliga|5710001422407205121|8390360105861739698",
+          "source_event_id": "8390360105861739698",
+          "match_id": "5710001422407205121",
+          "source_url": "",
+          "observed_at": "2026-12-14T00:38:49+00:00",
+          "event_date": "2026-12-13",
+          "season": "2026/27",
+          "team": "TSG Hoffenheim",
+          "taker": "Fisnik Asllani",
+          "primary": "Andrej Kramarić",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Andrej Kramarić",
+            "minute": 32,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "139520",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 88,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 32,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "TSG Hoffenheim vs Bayern Munich",
+          "event_result": "missed",
+          "penalty_source": "pitchapi"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "league": "bundesliga",
+      "review_source": "verified_match_report",
+      "match": "TSG Hoffenheim vs Bayern Munich",
+      "team": "TSG Hoffenheim",
+      "opponent": "Bayern Munich",
+      "actual_taker": "Adam Hlozek",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 2,
+      "minute": "19",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Andrej Kramarić",
+      "secondary_pre_match": "Tim Lemperle",
+      "tertiary_pre_match": "Fisnik Asllani",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "multiple_penalties_split",
+      "review_priority": "high",
+      "editorial_note": "Adam Hlozek took 1 penalty attempt and scored for TSG Hoffenheim vs Bayern Munich. Primary pre-match: Andrej Kramarić (unknown). Secondary pre-match: Tim Lemperle (unknown). Strong review flag: penalty duty was split across multiple takers in the same match.",
+      "context_generated_at": "2026-09-02",
+      "context_source_path": "data/goalscorer/bundesliga-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started, off 78'",
+      "primary_on_pitch_at_penalty": "No - bench, on 88'",
+      "secondary_on_pitch_at_penalty": "No - bench, on 78'",
+      "tertiary_on_pitch_at_penalty": "Yes - started, off 88'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started, off 78'",
+      "event_evidence": [
+        {
+          "id": "review|bundesliga|5710001422407205121|15299636112702570852",
+          "source_event_id": "15299636112702570852",
+          "match_id": "5710001422407205121",
+          "source_url": "",
+          "observed_at": "2026-12-14T00:38:49+00:00",
+          "event_date": "2026-12-13",
+          "season": "2026/27",
+          "team": "TSG Hoffenheim",
+          "taker": "Adam Hlozek",
+          "primary": "Andrej Kramarić",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Andrej Kramarić",
+            "minute": 19,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "139520",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 88,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 19,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "TSG Hoffenheim vs Bayern Munich",
+          "event_result": "scored",
+          "penalty_source": "pitchapi"
+        }
+      ]
+    },
     {
       "date": "2026-12-12",
       "league": "bundesliga",
@@ -86,115 +234,6 @@
           "competitive": true,
           "finished": true,
           "match": "FC Cologne vs RB Leipzig",
-          "event_result": "scored"
-        }
-      ]
-    },
-    {
-      "date": "2026-12-05",
-      "league": "bundesliga",
-      "review_source": "verified_match_report",
-      "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
-      "team": "Bayer Leverkusen",
-      "opponent": "Borussia Mönchengladbach",
-      "actual_taker": "Patrik Schick",
-      "actual_role_pre_match": "primary",
-      "penalties_attempted": 2,
-      "penalties_scored": 2,
-      "distinct_takers_in_match": 1,
-      "minute": "80, 90",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Patrik Schick",
-      "secondary_pre_match": "Aleix García",
-      "tertiary_pre_match": "Ibrahim Maza",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "primary_held",
-      "review_priority": "low",
-      "editorial_note": "Patrik Schick took 2 penalty attempts and scored for Bayer Leverkusen vs Borussia Mönchengladbach. Primary pre-match: Patrik Schick (unknown). Secondary pre-match: Aleix García (unknown). No hierarchy change implied from this event.",
-      "context_generated_at": "2026-09-02",
-      "context_source_path": "data/goalscorer/bundesliga-penalty-takers.json",
-      "actual_taker_match_status": "Yes - bench, on 56'",
-      "primary_on_pitch_at_penalty": "Yes - bench, on 56'",
-      "secondary_on_pitch_at_penalty": "Yes - started",
-      "tertiary_on_pitch_at_penalty": "Yes - started",
-      "actual_taker_on_pitch_at_penalty": "Yes - bench, on 56'",
-      "event_evidence": [
-        {
-          "id": "review|bundesliga|17054559586989525523|11306399455568516972",
-          "source_event_id": "11306399455568516972",
-          "match_id": "17054559586989525523",
-          "source_url": "",
-          "observed_at": "2026-12-06T10:54:38+00:00",
-          "event_date": "2026-12-05",
-          "season": "2026/27",
-          "team": "Bayer Leverkusen",
-          "taker": "Patrik Schick",
-          "primary": "Patrik Schick",
-          "primary_on_pitch": true,
-          "on_pitch_proof": {
-            "player": "Patrik Schick",
-            "minute": 90,
-            "added_time": 6,
-            "method": "completed_lineup_timeline",
-            "player_id": "212330",
-            "bucket": "subs",
-            "substitutions": [
-              {
-                "type": "subin",
-                "time": 56,
-                "added_time": 0
-              }
-            ],
-            "events": [],
-            "reason": "on_pitch"
-          },
-          "minute": 90,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
-          "event_result": "scored"
-        },
-        {
-          "id": "review|bundesliga|17054559586989525523|16296479707311440654",
-          "source_event_id": "16296479707311440654",
-          "match_id": "17054559586989525523",
-          "source_url": "",
-          "observed_at": "2026-12-06T10:54:38+00:00",
-          "event_date": "2026-12-05",
-          "season": "2026/27",
-          "team": "Bayer Leverkusen",
-          "taker": "Patrik Schick",
-          "primary": "Patrik Schick",
-          "primary_on_pitch": true,
-          "on_pitch_proof": {
-            "player": "Patrik Schick",
-            "minute": 80,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": "212330",
-            "bucket": "subs",
-            "substitutions": [
-              {
-                "type": "subin",
-                "time": 56,
-                "added_time": 0
-              }
-            ],
-            "events": [],
-            "reason": "on_pitch"
-          },
-          "minute": 80,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Bayer Leverkusen vs Borussia Mönchengladbach",
           "event_result": "scored"
         }
       ]
@@ -305,6 +344,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261213"
+    ]
   }
 }

@@ -1,9 +1,77 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-13T22:29:04.141126+00:00",
+  "generated_at": "2026-12-14T00:38:34.217211+00:00",
   "league": "ligue-1",
   "row_count": 4,
   "rows": [
+    {
+      "date": "2026-12-13",
+      "league": "ligue-1",
+      "review_source": "verified_match_report",
+      "match": "Stade Rennais vs AS Monaco",
+      "team": "AS Monaco",
+      "opponent": "Stade Rennais",
+      "actual_taker": "Folarin Balogun",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 1,
+      "penalties_scored": 0,
+      "distinct_takers_in_match": 1,
+      "minute": "67",
+      "event_type": "Miss",
+      "event_result": "missed",
+      "primary_pre_match": "Folarin Balogun",
+      "secondary_pre_match": "Ansu Fati",
+      "tertiary_pre_match": "Paris Brunner",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "",
+      "tertiary_lineup_status": "",
+      "active_taker_pre_match": "",
+      "active_slot_pre_match": "",
+      "team_lineup_status": "",
+      "review_type": "primary_held",
+      "review_priority": "low",
+      "editorial_note": "Folarin Balogun took 1 penalty attempt and missed for AS Monaco vs Stade Rennais. Primary pre-match: Folarin Balogun (unknown). Secondary pre-match: Ansu Fati (unknown). No hierarchy change implied from this event.",
+      "context_generated_at": "2026-09-19",
+      "context_source_path": "data/goalscorer/ligue-1-penalty-takers.json",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "Yes - started",
+      "secondary_on_pitch_at_penalty": "No - bench, on 76'",
+      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|ligue-1|12582829103403010805|8495281189166409417",
+          "source_event_id": "8495281189166409417",
+          "match_id": "12582829103403010805",
+          "source_url": "",
+          "observed_at": "2026-12-14T00:38:49+00:00",
+          "event_date": "2026-12-13",
+          "season": "2026/27",
+          "team": "AS Monaco",
+          "taker": "Folarin Balogun",
+          "primary": "Folarin Balogun",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Folarin Balogun",
+            "minute": 67,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "282643",
+            "bucket": "starters",
+            "substitutions": [],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 67,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Stade Rennais vs AS Monaco",
+          "event_result": "missed",
+          "penalty_source": "pitchapi"
+        }
+      ]
+    },
     {
       "date": "2026-12-13",
       "league": "ligue-1",
@@ -231,79 +299,6 @@
           "penalty_source": "pitchapi"
         }
       ]
-    },
-    {
-      "date": "2026-12-05",
-      "league": "ligue-1",
-      "review_source": "verified_match_report",
-      "match": "Lille vs AJ Auxerre",
-      "team": "Lille",
-      "opponent": "AJ Auxerre",
-      "actual_taker": "Ayase Ueda",
-      "actual_role_pre_match": "none",
-      "penalties_attempted": 1,
-      "penalties_scored": 1,
-      "distinct_takers_in_match": 1,
-      "minute": "67",
-      "event_type": "Goal",
-      "event_result": "scored",
-      "primary_pre_match": "Olivier Giroud",
-      "secondary_pre_match": "Nabil Bentaleb",
-      "tertiary_pre_match": "Hamza Igamane",
-      "primary_lineup_status": "",
-      "secondary_lineup_status": "",
-      "tertiary_lineup_status": "",
-      "active_taker_pre_match": "",
-      "active_slot_pre_match": "",
-      "team_lineup_status": "",
-      "review_type": "unranked_taker",
-      "review_priority": "high",
-      "editorial_note": "Ayase Ueda took 1 penalty attempt and scored for Lille vs AJ Auxerre. Primary pre-match: Olivier Giroud (unknown). Secondary pre-match: Nabil Bentaleb (unknown). Strong review flag: the taker was not in the tracked top three.",
-      "context_generated_at": "2026-09-02",
-      "context_source_path": "data/goalscorer/ligue-1-penalty-takers.json",
-      "actual_taker_match_status": "Yes - started, off 85'",
-      "primary_on_pitch_at_penalty": "No - bench, on 85'",
-      "secondary_on_pitch_at_penalty": "Yes - started",
-      "tertiary_on_pitch_at_penalty": "No - absent from matchday squad",
-      "actual_taker_on_pitch_at_penalty": "Yes - started, off 85'",
-      "event_evidence": [
-        {
-          "id": "review|ligue-1|7556298283396391727|9886002646679450091",
-          "source_event_id": "9886002646679450091",
-          "match_id": "7556298283396391727",
-          "source_url": "",
-          "observed_at": "2026-12-05T19:54:29+00:00",
-          "event_date": "2026-12-05",
-          "season": "2026/27",
-          "team": "Lille",
-          "taker": "Ayase Ueda",
-          "primary": "Olivier Giroud",
-          "primary_on_pitch": false,
-          "on_pitch_proof": {
-            "player": "Olivier Giroud",
-            "minute": 67,
-            "added_time": 0,
-            "method": "completed_lineup_timeline",
-            "player_id": "88965",
-            "bucket": "subs",
-            "substitutions": [
-              {
-                "type": "subin",
-                "time": 85,
-                "added_time": 0
-              }
-            ],
-            "events": [],
-            "reason": "not_on_pitch"
-          },
-          "minute": 67,
-          "penalty_kind": "in_match",
-          "competitive": true,
-          "finished": true,
-          "match": "Lille vs AJ Auxerre",
-          "event_result": "scored"
-        }
-      ]
     }
   ],
   "source_health": {
@@ -322,6 +317,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261213"
+    ]
   }
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T00:12:31Z",
+  "generated_at": "2026-12-14T00:38:52Z",
   "league": "serie-a",
-  "row_count": 2,
+  "row_count": 3,
   "rows": [
     {
       "team": "Atalanta",
@@ -21,10 +21,10 @@
       "last_event_date": "2026-12-06"
     },
     {
-      "team": "Napoli",
-      "team_key": "napoli",
-      "player_name": "Scott McTominay",
-      "player_key": "scott mctominay",
+      "team": "Fiorentina",
+      "team_key": "fiorentina",
+      "player_name": "Franco Mastantuono",
+      "player_key": "franco mastantuono",
       "observed_player_penalties": 1,
       "observed_team_penalties": 1,
       "observed_share": 1.0,
@@ -34,7 +34,23 @@
         "verified_match_report"
       ],
       "event_count": 1,
-      "last_event_date": "2026-12-05"
+      "last_event_date": "2026-12-13"
+    },
+    {
+      "team": "Lazio",
+      "team_key": "lazio",
+      "player_name": "Mattia Zaccagni",
+      "player_key": "mattia zaccagni",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-13"
     }
   ]
 }

@@ -1,40 +1,40 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T00:12:32Z",
+  "generated_at": "2026-12-14T00:38:52Z",
   "league": "epl",
   "row_count": 3,
   "rows": [
     {
-      "team": "Coventry City",
-      "team_key": "coventry",
-      "player_name": "Jack Rudoni",
-      "player_key": "jack rudoni",
+      "team": "Arsenal",
+      "team_key": "arsenal",
+      "player_name": "Kai Havertz",
+      "player_key": "kai havertz",
       "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
       "evidence_source": "review_events",
       "review_sources": [
         "verified_match_report"
       ],
       "event_count": 1,
-      "last_event_date": "2026-12-05"
+      "last_event_date": "2026-12-13"
     },
     {
-      "team": "Manchester City",
-      "team_key": "manchester city",
-      "player_name": "Erling Haaland",
-      "player_key": "erling haaland",
+      "team": "Arsenal",
+      "team_key": "arsenal",
+      "player_name": "Martin Ødegaard",
+      "player_key": "martin degaard",
       "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
+      "observed_team_penalties": 2,
+      "observed_share": 0.5,
+      "observed_sample": 2.0,
       "evidence_source": "review_events",
       "review_sources": [
         "verified_match_report"
       ],
       "event_count": 1,
-      "last_event_date": "2026-12-05"
+      "last_event_date": "2026-12-13"
     },
     {
       "team": "Sunderland",
