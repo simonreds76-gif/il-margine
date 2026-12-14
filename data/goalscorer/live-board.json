@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T21:24:47Z",
+  "generated_at": "2026-12-14T22:25:19Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 4,
+    "missing_player_history": 0,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 0,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 0,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -35,209 +35,6 @@
     "not_in_squad_rows": 0,
     "avg_ev": 0.0
   },
-  "fixtures": [
-    {
-      "match_date": "2026-12-14",
-      "home_team": "Juventus",
-      "away_team": "Monza",
-      "league": "serie-a",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Guglielmo Vicario",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pierre Kalulu",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Gleison Bremer",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jhon Lucumí",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Zeki Çelik",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Weston McKennie",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Teun Koopmeiners",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Andrea Cambiaso",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Francisco Conceição",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Kerim Alajbegović",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nick Woltemade",
-          "status": "plausible",
-          "known_team_keys": [
-            "juventus"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Demba Thiam",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Eddy Kouadio",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jan Ziółkowski",
-          "status": "transfer_unverified",
-          "known_team_keys": [
-            "roma"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Andrea Carboni",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Idrissa Touré",
-          "status": "transfer_unverified",
-          "known_team_keys": [
-            "pisa"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Leonardo Colombo",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Matteo Pessina",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ricardo Mangas",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Dany Mota",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jay Robinson",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Gustavo Varela",
-          "status": "plausible",
-          "known_team_keys": [
-            "monza"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    }
-  ],
+  "fixtures": [],
   "rows": []
 }
