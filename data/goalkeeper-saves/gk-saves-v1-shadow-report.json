@@ -6,10 +6,10 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 0,
-    "priced_lines": 26,
+    "priced_lines": 0,
     "provisional_lines": 0,
     "signals_added": 0,
-    "value_ladder_lines": 5
+    "value_ladder_lines": 0
   },
   "evidence": {
     "clv": 0.047468,
@@ -205,20 +205,14 @@
     "void": 6
   },
   "forecast_input_capture": {
-    "accepted_packets": [
-      "1d9577adea86be6028c68b176cbd1608da744165edda71e7765ca6093d8d2345",
-      "003109bf6669f61f30d92de091e33c44709b0486557272bc20ad04fcc5af3a44"
-    ],
+    "accepted_packets": [],
     "actual_stake": 0,
-    "checked_at": "2026-12-14T19:54:17.238868+00:00",
-    "counts": {
-      "not_fresh_prematch": 9,
-      "offers_saved": 17
-    },
-    "saved": 2,
-    "status": "CAPTURED"
+    "checked_at": "2026-12-14T21:54:24.993508+00:00",
+    "counts": {},
+    "saved": 0,
+    "status": "NO_NEW_ELIGIBLE_INPUTS"
   },
-  "generated_at": "2026-12-14T19:54:16Z",
+  "generated_at": "2026-12-14T21:54:23Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -256,13 +250,10 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-14T19:54:17.433056+00:00",
+    "generated_at": "2026-12-14T21:54:25.258906+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
-    "scan_exclusions": {
-      "ineligible_contract_or_input": 16,
-      "superseded_book_board": 1
-    },
+    "scan_exclusions": {},
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
   },
@@ -270,13 +261,10 @@
     "actual_stake": 0,
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
-    "exclusions": {
-      "exact_identity_unavailable": 17,
-      "not_new_fresh_prematch": 9
-    },
+    "exclusions": {},
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-14T19:54:17.284422+00:00",
+    "generated_at": "2026-12-14T21:54:25.044376+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
