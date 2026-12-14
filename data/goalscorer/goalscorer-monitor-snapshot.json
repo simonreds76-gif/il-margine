@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-14T16:26:10Z",
+  "generated_at": "2026-12-14T16:55:25Z",
   "source_status": {
-    "compared_at": "2026-12-14T16:25:57Z",
-    "hot_live_updated_at": "2026-12-14T16:25:58Z",
-    "expected_refresh_updated_at": "2026-12-14T16:25:57Z",
+    "compared_at": "2026-12-14T16:54:57Z",
+    "hot_live_updated_at": "2026-12-14T16:55:15Z",
+    "expected_refresh_updated_at": "2026-12-14T16:54:57Z",
     "settlement_updated_at": "2026-12-14T15:56:38.009975+00:00",
-    "scheduler_heartbeat_at": "2026-12-14T16:25:58Z",
-    "snapshot_generated_at": "2026-12-14T16:26:10Z",
-    "live_status_state": "idle",
-    "live_status_message": "Goalscorer live poll finished (3 league(s) ran)."
+    "scheduler_heartbeat_at": "2026-12-14T16:55:15Z",
+    "snapshot_generated_at": "2026-12-14T16:55:25Z",
+    "live_status_state": "skipped",
+    "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
   },
   "league_cards": [
     {
@@ -18,7 +18,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-14T16:25:31Z",
+      "updated_at": "2026-12-14T16:54:57Z",
       "live_rows": 184,
       "public_now": 0,
       "shadow_now": 35,
@@ -49,7 +49,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-14T16:25:44Z",
+      "updated_at": "2026-12-14T16:54:57Z",
       "live_rows": 79,
       "public_now": 0,
       "shadow_now": 9,
@@ -80,7 +80,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-14T16:25:57Z",
+      "updated_at": "2026-12-14T16:54:57Z",
       "live_rows": 94,
       "public_now": 0,
       "shadow_now": 9,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-14T16:24:57Z",
+      "updated_at": "2026-12-14T16:54:57Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-14T16:24:57Z",
+      "updated_at": "2026-12-14T16:54:57Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -1541,9 +1541,9 @@
       },
       "home": {
         "team": "Atalanta BC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 9,
+        "matched_players": 10,
         "keeper": {
           "key": "Marco Sportiello-GK-None",
           "name": "Marco Sportiello",
@@ -1560,9 +1560,53 @@
         },
         "attackers": [
           {
-            "key": "Eljif Elmas-FW-None",
-            "name": "Eljif Elmas",
+            "key": "Nikola Krstović-FW-None",
+            "name": "Nikola Krstović",
             "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 2.25,
+            "fair": 1.9531,
+            "ev_pct": 15.2012,
+            "expected_minutes": 78.0,
+            "action": "shadow_track",
+            "action_label": "shadow",
+            "penalty_meta": null
+          }
+        ],
+        "midfielders": [
+          {
+            "key": "Franck Kessié-MID-None",
+            "name": "Franck Kessié",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 4.5,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mario Pašalić-MID-None",
+            "name": "Mario Pašalić",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 4.8,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Eljif Elmas-MID-None",
+            "name": "Eljif Elmas",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 3.9,
@@ -1572,30 +1616,11 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "midfielders": [
-          {
-            "key": "Éderson-DMC-None",
-            "name": "Éderson",
-            "position": "DM",
-            "note": null,
-            "has_price": true,
-            "odds": 5.3,
-            "fair": 4.8642,
-            "ev_pct": 8.959200000000001,
-            "expected_minutes": 84.1,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Pen angle | 92% share | lambda 0.065",
-              "detail": "pen component | share 92.3% | base 92.3% | src recent+long | sample 1.7 | career 2/15 | lambda_pen 0.065 | lambda_open 0.166"
-            }
           },
           {
-            "key": "Charles De Ketelaere-DMC-None",
+            "key": "Charles De Ketelaere-MID-None",
             "name": "Charles De Ketelaere",
-            "position": "DM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 3.3,
@@ -1610,23 +1635,9 @@
             }
           },
           {
-            "key": "Gianluca Gaetano-AM-None",
-            "name": "Gianluca Gaetano",
-            "position": "AM",
-            "note": "No price matched",
-            "has_price": false,
-            "odds": null,
-            "fair": null,
-            "ev_pct": null,
-            "expected_minutes": null,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nicola Zalewski-AM-None",
+            "key": "Nicola Zalewski-MID-None",
             "name": "Nicola Zalewski",
-            "position": "AM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 4.2,
@@ -1635,20 +1646,6 @@
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nikola Krstović-AM-None",
-            "name": "Nikola Krstović",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 2.25,
-            "fair": 1.9531,
-            "ev_pct": 15.2012,
-            "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
             "penalty_meta": null
           }
         ],
@@ -1715,7 +1712,7 @@
       },
       "away": {
         "team": "Genoa CFC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 10,
         "keeper": {
@@ -1734,49 +1731,38 @@
         },
         "attackers": [
           {
-            "key": "Hamed Junior Traoré-FW-None",
-            "name": "Hamed Junior Traoré",
+            "key": "Junior Messias-FW-None",
+            "name": "Junior Messias",
             "position": "FW",
             "note": null,
             "has_price": true,
-            "odds": 5.6,
-            "fair": 12.2344,
-            "ev_pct": -54.227599999999995,
+            "odds": 4.8,
+            "fair": 3.9287,
+            "ev_pct": 22.1781,
             "expected_minutes": 78.0,
+            "action": "shadow_track",
+            "action_label": "shadow",
+            "penalty_meta": {
+              "compact": "Secondary pen | 61% share | lambda 0.061",
+              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
+            }
+          },
+          {
+            "key": "Milutin Osmajić-FW-None",
+            "name": "Milutin Osmajić",
+            "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 3.25,
+            "fair": 4.0595,
+            "ev_pct": -19.9408,
+            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
           }
         ],
         "midfielders": [
-          {
-            "key": "Alessandro Marcandalli-MID-None",
-            "name": "Alessandro Marcandalli",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 11.5,
-            "fair": 38.7888,
-            "ev_pct": -70.3522,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mikael Ellertsson-MID-None",
-            "name": "Mikael Ellertsson",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 7.5,
-            "fair": 12.1192,
-            "ev_pct": -38.1147,
-            "expected_minutes": 82.4,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Morten Frendrup-MID-None",
             "name": "Morten Frendrup",
@@ -1806,43 +1792,23 @@
             "penalty_meta": null
           },
           {
-            "key": "Junior Messias-AM-None",
-            "name": "Junior Messias",
-            "position": "AM",
+            "key": "Hamed Junior Traoré-MID-None",
+            "name": "Hamed Junior Traoré",
+            "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 4.8,
-            "fair": 3.9287,
-            "ev_pct": 22.1781,
+            "odds": 5.6,
+            "fair": 12.2344,
+            "ev_pct": -54.227599999999995,
             "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Secondary pen | 61% share | lambda 0.061",
-              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
-            }
-          },
-          {
-            "key": "Milutin Osmajić-AM-None",
-            "name": "Milutin Osmajić",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 3.25,
-            "fair": 4.0595,
-            "ev_pct": -19.9408,
-            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
-            "key": "Mario Mitaj-DEF-None",
+            "key": "Mario Mitaj-MID-None",
             "name": "Mario Mitaj",
-            "position": "DEF",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 10.5,
@@ -1852,7 +1818,10 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
             "key": "Kingsley Ehizibue-DEF-None",
             "name": "Kingsley Ehizibue",
@@ -1879,6 +1848,34 @@
             "expected_minutes": 89.0,
             "action": "shadow_track",
             "action_label": "shadow",
+            "penalty_meta": null
+          },
+          {
+            "key": "Alessandro Marcandalli-DEF-None",
+            "name": "Alessandro Marcandalli",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 11.5,
+            "fair": 38.7888,
+            "ev_pct": -70.3522,
+            "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mikael Ellertsson-DEF-None",
+            "name": "Mikael Ellertsson",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 7.5,
+            "fair": 12.1192,
+            "ev_pct": -38.1147,
+            "expected_minutes": 82.4,
+            "action": "monitor",
+            "action_label": "monitor",
             "penalty_meta": null
           }
         ],
@@ -1968,9 +1965,9 @@
       },
       "home": {
         "team": "Atalanta BC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
-        "matched_players": 10,
+        "matched_players": 9,
         "keeper": {
           "key": "Marco Sportiello-GK-None",
           "name": "Marco Sportiello",
@@ -1987,9 +1984,53 @@
         },
         "attackers": [
           {
-            "key": "Eljif Elmas-FW-None",
-            "name": "Eljif Elmas",
+            "key": "Nikola Krstović-FW-None",
+            "name": "Nikola Krstović",
             "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 1.87,
+            "fair": 1.9531,
+            "ev_pct": -4.255,
+            "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          }
+        ],
+        "midfielders": [
+          {
+            "key": "Franck Kessié-MID-None",
+            "name": "Franck Kessié",
+            "position": "MID",
+            "note": "No price matched",
+            "has_price": false,
+            "odds": null,
+            "fair": null,
+            "ev_pct": null,
+            "expected_minutes": null,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mario Pašalić-MID-None",
+            "name": "Mario Pašalić",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 6.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Eljif Elmas-MID-None",
+            "name": "Eljif Elmas",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 4.33,
@@ -1999,30 +2040,11 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "midfielders": [
-          {
-            "key": "Éderson-DMC-None",
-            "name": "Éderson",
-            "position": "DM",
-            "note": null,
-            "has_price": true,
-            "odds": 4.8,
-            "fair": 4.8642,
-            "ev_pct": -1.3199,
-            "expected_minutes": 84.1,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": {
-              "compact": "Pen angle | 92% share | lambda 0.065",
-              "detail": "pen component | share 92.3% | base 92.3% | src recent+long | sample 1.7 | career 2/15 | lambda_pen 0.065 | lambda_open 0.166"
-            }
           },
           {
-            "key": "Charles De Ketelaere-DMC-None",
+            "key": "Charles De Ketelaere-MID-None",
             "name": "Charles De Ketelaere",
-            "position": "DM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 3.5,
@@ -2037,42 +2059,14 @@
             }
           },
           {
-            "key": "Gianluca Gaetano-AM-None",
-            "name": "Gianluca Gaetano",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 6.5,
-            "fair": 10.5624,
-            "ev_pct": -38.460699999999996,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nicola Zalewski-AM-None",
+            "key": "Nicola Zalewski-MID-None",
             "name": "Nicola Zalewski",
-            "position": "AM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 4.5,
             "fair": 15.1253,
             "ev_pct": -70.2485,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nikola Krstović-AM-None",
-            "name": "Nikola Krstović",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 1.87,
-            "fair": 1.9531,
-            "ev_pct": -4.255,
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
@@ -2142,7 +2136,7 @@
       },
       "away": {
         "team": "Genoa CFC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 10,
         "keeper": {
@@ -2161,49 +2155,38 @@
         },
         "attackers": [
           {
-            "key": "Hamed Junior Traoré-FW-None",
-            "name": "Hamed Junior Traoré",
+            "key": "Junior Messias-FW-None",
+            "name": "Junior Messias",
             "position": "FW",
             "note": null,
             "has_price": true,
-            "odds": 6.0,
-            "fair": 12.2344,
-            "ev_pct": -50.958099999999995,
+            "odds": 4.75,
+            "fair": 3.9287,
+            "ev_pct": 20.9054,
             "expected_minutes": 78.0,
+            "action": "shadow_track",
+            "action_label": "shadow",
+            "penalty_meta": {
+              "compact": "Secondary pen | 61% share | lambda 0.061",
+              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
+            }
+          },
+          {
+            "key": "Milutin Osmajić-FW-None",
+            "name": "Milutin Osmajić",
+            "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 3.5,
+            "fair": 4.0595,
+            "ev_pct": -13.7824,
+            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
           }
         ],
         "midfielders": [
-          {
-            "key": "Alessandro Marcandalli-MID-None",
-            "name": "Alessandro Marcandalli",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 17.0,
-            "fair": 38.7888,
-            "ev_pct": -56.172900000000006,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mikael Ellertsson-MID-None",
-            "name": "Mikael Ellertsson",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 7.0,
-            "fair": 12.1192,
-            "ev_pct": -42.2404,
-            "expected_minutes": 82.4,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Morten Frendrup-MID-None",
             "name": "Morten Frendrup",
@@ -2233,43 +2216,23 @@
             "penalty_meta": null
           },
           {
-            "key": "Junior Messias-AM-None",
-            "name": "Junior Messias",
-            "position": "AM",
+            "key": "Hamed Junior Traoré-MID-None",
+            "name": "Hamed Junior Traoré",
+            "position": "MID",
             "note": null,
             "has_price": true,
-            "odds": 4.75,
-            "fair": 3.9287,
-            "ev_pct": 20.9054,
+            "odds": 6.0,
+            "fair": 12.2344,
+            "ev_pct": -50.958099999999995,
             "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Secondary pen | 61% share | lambda 0.061",
-              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
-            }
-          },
-          {
-            "key": "Milutin Osmajić-AM-None",
-            "name": "Milutin Osmajić",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 3.5,
-            "fair": 4.0595,
-            "ev_pct": -13.7824,
-            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
-            "key": "Mario Mitaj-DEF-None",
+            "key": "Mario Mitaj-MID-None",
             "name": "Mario Mitaj",
-            "position": "DEF",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 7.5,
@@ -2279,7 +2242,10 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
             "key": "Kingsley Ehizibue-DEF-None",
             "name": "Kingsley Ehizibue",
@@ -2306,6 +2272,34 @@
             "expected_minutes": 89.0,
             "action": "shadow_track",
             "action_label": "shadow",
+            "penalty_meta": null
+          },
+          {
+            "key": "Alessandro Marcandalli-DEF-None",
+            "name": "Alessandro Marcandalli",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 17.0,
+            "fair": 38.7888,
+            "ev_pct": -56.172900000000006,
+            "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mikael Ellertsson-DEF-None",
+            "name": "Mikael Ellertsson",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 7.0,
+            "fair": 12.1192,
+            "ev_pct": -42.2404,
+            "expected_minutes": 82.4,
+            "action": "monitor",
+            "action_label": "monitor",
             "penalty_meta": null
           }
         ],
@@ -2395,7 +2389,7 @@
       },
       "home": {
         "team": "Atalanta BC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 10,
         "keeper": {
@@ -2414,9 +2408,53 @@
         },
         "attackers": [
           {
-            "key": "Eljif Elmas-FW-None",
-            "name": "Eljif Elmas",
+            "key": "Nikola Krstović-FW-None",
+            "name": "Nikola Krstović",
             "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 2.25,
+            "fair": 1.9531,
+            "ev_pct": 15.2012,
+            "expected_minutes": 78.0,
+            "action": "shadow_track",
+            "action_label": "shadow",
+            "penalty_meta": null
+          }
+        ],
+        "midfielders": [
+          {
+            "key": "Franck Kessié-MID-None",
+            "name": "Franck Kessié",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 5.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mario Pašalić-MID-None",
+            "name": "Mario Pašalić",
+            "position": "MID",
+            "note": null,
+            "has_price": true,
+            "odds": 5.0,
+            "fair": 99.0,
+            "ev_pct": -100.0,
+            "expected_minutes": 0.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Eljif Elmas-MID-None",
+            "name": "Eljif Elmas",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 3.75,
@@ -2426,30 +2464,11 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "midfielders": [
-          {
-            "key": "Éderson-DMC-None",
-            "name": "Éderson",
-            "position": "DM",
-            "note": null,
-            "has_price": true,
-            "odds": 7.5,
-            "fair": 4.8642,
-            "ev_pct": 54.1876,
-            "expected_minutes": 84.1,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Pen angle | 92% share | lambda 0.065",
-              "detail": "pen component | share 92.3% | base 92.3% | src recent+long | sample 1.7 | career 2/15 | lambda_pen 0.065 | lambda_open 0.166"
-            }
           },
           {
-            "key": "Charles De Ketelaere-DMC-None",
+            "key": "Charles De Ketelaere-MID-None",
             "name": "Charles De Ketelaere",
-            "position": "DM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 2.88,
@@ -2464,23 +2483,9 @@
             }
           },
           {
-            "key": "Gianluca Gaetano-AM-None",
-            "name": "Gianluca Gaetano",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 5.0,
-            "fair": 10.5624,
-            "ev_pct": -52.6621,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nicola Zalewski-AM-None",
+            "key": "Nicola Zalewski-MID-None",
             "name": "Nicola Zalewski",
-            "position": "AM",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 4.0,
@@ -2489,20 +2494,6 @@
             "expected_minutes": 78.0,
             "action": "monitor",
             "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Nikola Krstović-AM-None",
-            "name": "Nikola Krstović",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 2.25,
-            "fair": 1.9531,
-            "ev_pct": 15.2012,
-            "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
             "penalty_meta": null
           }
         ],
@@ -2569,7 +2560,7 @@
       },
       "away": {
         "team": "Genoa CFC",
-        "lineup_status": "Expected XI",
+        "lineup_status": "Confirmed Lineup",
         "total_players": 11,
         "matched_players": 10,
         "keeper": {
@@ -2588,49 +2579,38 @@
         },
         "attackers": [
           {
-            "key": "Hamed Junior Traoré-FW-None",
-            "name": "Hamed Junior Traoré",
+            "key": "Junior Messias-FW-None",
+            "name": "Junior Messias",
             "position": "FW",
             "note": null,
             "has_price": true,
             "odds": 5.0,
-            "fair": 12.2344,
-            "ev_pct": -59.1318,
+            "fair": 3.9287,
+            "ev_pct": 27.2688,
             "expected_minutes": 78.0,
+            "action": "shadow_track",
+            "action_label": "shadow",
+            "penalty_meta": {
+              "compact": "Secondary pen | 61% share | lambda 0.061",
+              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
+            }
+          },
+          {
+            "key": "Milutin Osmajić-FW-None",
+            "name": "Milutin Osmajić",
+            "position": "FW",
+            "note": null,
+            "has_price": true,
+            "odds": 3.2,
+            "fair": 4.0595,
+            "ev_pct": -21.1725,
+            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
           }
         ],
         "midfielders": [
-          {
-            "key": "Alessandro Marcandalli-MID-None",
-            "name": "Alessandro Marcandalli",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 26.0,
-            "fair": 38.7888,
-            "ev_pct": -32.9703,
-            "expected_minutes": 78.0,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
-          {
-            "key": "Mikael Ellertsson-MID-None",
-            "name": "Mikael Ellertsson",
-            "position": "MID",
-            "note": null,
-            "has_price": true,
-            "odds": 7.0,
-            "fair": 12.1192,
-            "ev_pct": -42.2404,
-            "expected_minutes": 82.4,
-            "action": "monitor",
-            "action_label": "monitor",
-            "penalty_meta": null
-          },
           {
             "key": "Morten Frendrup-MID-None",
             "name": "Morten Frendrup",
@@ -2660,43 +2640,23 @@
             "penalty_meta": null
           },
           {
-            "key": "Junior Messias-AM-None",
-            "name": "Junior Messias",
-            "position": "AM",
+            "key": "Hamed Junior Traoré-MID-None",
+            "name": "Hamed Junior Traoré",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 5.0,
-            "fair": 3.9287,
-            "ev_pct": 27.2688,
+            "fair": 12.2344,
+            "ev_pct": -59.1318,
             "expected_minutes": 78.0,
-            "action": "shadow_track",
-            "action_label": "shadow",
-            "penalty_meta": {
-              "compact": "Secondary pen | 61% share | lambda 0.061",
-              "detail": "pen duty Secondary | share 60.6% | base 3.9% | prior 74.0% | w 12.0 | src recent+long | sample 2.8 | career 2/11 | lambda_pen 0.061 | lambda_open 0.233"
-            }
-          },
-          {
-            "key": "Milutin Osmajić-AM-None",
-            "name": "Milutin Osmajić",
-            "position": "AM",
-            "note": null,
-            "has_price": true,
-            "odds": 3.2,
-            "fair": 4.0595,
-            "ev_pct": -21.1725,
-            "expected_minutes": 82.4,
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          }
-        ],
-        "wide_players": [],
-        "centre_backs": [
+          },
           {
-            "key": "Mario Mitaj-DEF-None",
+            "key": "Mario Mitaj-MID-None",
             "name": "Mario Mitaj",
-            "position": "DEF",
+            "position": "MID",
             "note": null,
             "has_price": true,
             "odds": 9.0,
@@ -2706,7 +2666,10 @@
             "action": "monitor",
             "action_label": "monitor",
             "penalty_meta": null
-          },
+          }
+        ],
+        "wide_players": [],
+        "centre_backs": [
           {
             "key": "Kingsley Ehizibue-DEF-None",
             "name": "Kingsley Ehizibue",
@@ -2733,6 +2696,34 @@
             "expected_minutes": 89.0,
             "action": "shadow_track",
             "action_label": "shadow",
+            "penalty_meta": null
+          },
+          {
+            "key": "Alessandro Marcandalli-DEF-None",
+            "name": "Alessandro Marcandalli",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 26.0,
+            "fair": 38.7888,
+            "ev_pct": -32.9703,
+            "expected_minutes": 78.0,
+            "action": "monitor",
+            "action_label": "monitor",
+            "penalty_meta": null
+          },
+          {
+            "key": "Mikael Ellertsson-DEF-None",
+            "name": "Mikael Ellertsson",
+            "position": "DEF",
+            "note": null,
+            "has_price": true,
+            "odds": 7.0,
+            "fair": 12.1192,
+            "ev_pct": -42.2404,
+            "expected_minutes": 82.4,
+            "action": "monitor",
+            "action_label": "monitor",
             "penalty_meta": null
           }
         ],
@@ -7003,12 +6994,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 14/12/2026, 16:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:29Z\n\nHistorical Rows          33,711\nOdds Rows                211\nMatched Rows             184\nMissing Player History   27\nMissing Team Mapping     0\nFallback Rows            6\nQualified Rows           35\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   97\nLow Confidence Rows      87\nPublic High Signals      0\nPublic Caveat Signals    34\nShadow Track Rows        35\nPenalty Transfer Rows    6\nPosition Upgrade Rows    6\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 4\nFixtures Clean           0\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    114\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        70\n\nAverage EV               -0.4945\n\n\n=== Premier League | Updated 14/12/2026, 16:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:42Z\n\nHistorical Rows          32,984\nOdds Rows                85\nMatched Rows             79\nMissing Player History   7\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           12\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   42\nLow Confidence Rows      37\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 1\nFixtures Clean           0\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    57\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.4839\n\n\n=== La Liga | Updated 14/12/2026, 16:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:55Z\n\nHistorical Rows          35,048\nOdds Rows                105\nMatched Rows             94\nMissing Player History   17\nMissing Team Mapping     0\nFallback Rows            1\nQualified Rows           9\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   41\nLow Confidence Rows      53\nPublic High Signals      0\nPublic Caveat Signals    8\nShadow Track Rows        9\nPenalty Transfer Rows    4\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        2\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    49\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        45\n\nAverage EV               -0.6372\n\n\n=== Bundesliga | Updated 14/12/2026, 16:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T22:19:53Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 14/12/2026, 16:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T22:19:59Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 14/12/2026, 16:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:29Z\n\nHistorical Rows          33,711\nOdds Rows                211\nMatched Rows             184\nMissing Player History   27\nMissing Team Mapping     0\nFallback Rows            6\nQualified Rows           35\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   97\nLow Confidence Rows      87\nPublic High Signals      0\nPublic Caveat Signals    34\nShadow Track Rows        35\nPenalty Transfer Rows    6\nPosition Upgrade Rows    6\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 4\nFixtures Clean           0\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    114\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        70\n\nAverage EV               -0.4945\n\n\n=== Premier League | Updated 14/12/2026, 16:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:42Z\n\nHistorical Rows          32,984\nOdds Rows                85\nMatched Rows             79\nMissing Player History   7\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           12\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   42\nLow Confidence Rows      37\nPublic High Signals      0\nPublic Caveat Signals    9\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 1\nFixtures Clean           0\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    57\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.4839\n\n\n=== La Liga | Updated 14/12/2026, 16:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-14T16:25:55Z\n\nHistorical Rows          35,048\nOdds Rows                105\nMatched Rows             94\nMissing Player History   17\nMissing Team Mapping     0\nFallback Rows            1\nQualified Rows           9\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   41\nLow Confidence Rows      53\nPublic High Signals      0\nPublic Caveat Signals    8\nShadow Track Rows        9\nPenalty Transfer Rows    4\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        2\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    49\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        45\n\nAverage EV               -0.6372\n\n\n=== Bundesliga | Updated 14/12/2026, 16:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T22:19:53Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 14/12/2026, 16:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-13T22:19:59Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-14T16:24:57Z",
+    "updated_at": "2026-12-14T16:54:57Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -7051,5 +7042,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "599b42126ffe330fc346843da836e9fd8c028115d6fc07dbd161001eb47f3de2"
+  "payload_hash": "dc9f7d4eeb6e23e87e6e463872bbe3b74808b0399d0af3f327d382a83a6d3027"
 }
