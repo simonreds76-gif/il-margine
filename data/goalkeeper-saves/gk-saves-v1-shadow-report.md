@@ -2,9 +2,9 @@
 
 **RESEARCH SHADOW ONLY. No live routing or staking authorization.**
 
-- Generated: 2026-12-14T15:55:09Z
+- Generated: 2026-12-14T17:54:27Z
 - Status: SIGNALS_COLLECTING
-- Current priced/primary-eligible/value-ladder/blocked: 35/0/3/0
+- Current priced/primary-eligible/value-ladder/blocked: 26/0/3/0
 - Provisional research lines: 0 (never appended to the signal ledger)
 - Candidate board preserved after infrastructure failure: False
 - Signals: 152 (0 pending, 146 settled)
