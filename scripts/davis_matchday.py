@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
-from pinnradar_tennis import Store
+from tennis_sharp_feed import Store
 
 UK = ZoneInfo("Europe/London")
 ROOT = "matchday/davis/"

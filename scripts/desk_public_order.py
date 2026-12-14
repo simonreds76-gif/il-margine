@@ -69,7 +69,7 @@ def public_calendar(day, schedule, get=requests.get):
 
 
 def publish(store):
-    from pinnradar_tennis import utc
+    from tennis_sharp_feed import utc
 
     latest = store.get("latest.json") or {}
     observed = utc(latest.get("observed"))
@@ -87,6 +87,6 @@ def publish(store):
 
 
 if __name__ == "__main__":
-    from pinnradar_tennis import Store
+    from tennis_sharp_feed import Store
 
     publish(Store())

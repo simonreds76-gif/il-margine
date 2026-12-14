@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import desk_tournament_labels as labels
-import pinnradar_tennis as scanner
+import tennis_sharp_feed as scanner
 
 OBSERVED = "2026-06-13T19:00:00Z"
 START = "2026-06-13T23:30:00Z"

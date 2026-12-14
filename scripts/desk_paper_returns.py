@@ -7,7 +7,7 @@ import math
 
 from desk_games import FINAL_HOUR, market_limit, meets_usd_floor, pairs
 from drop_desk_history import mens_grade, event_data, outcome, rows, womens_result
-from pinnradar_tennis import Store, advance, utc
+from tennis_sharp_feed import Store, advance, utc
 from price_drop_watch import MAX_GAP, START
 
 BASE = "presentation/drop-paper-v1"
@@ -240,7 +240,7 @@ def confirmed_moves(receipt, batch):
 
 def update_receipts(store, day, saved):
     import re
-    from pinnradar_tennis import BUCKET
+    from tennis_sharp_feed import BUCKET
     folder = day.replace("-", "/")
     prefix = "drop-deliveries-v2/" + folder
     reply = store.request("POST", "/object/list/" + BUCKET, json={

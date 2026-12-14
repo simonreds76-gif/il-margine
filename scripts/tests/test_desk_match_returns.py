@@ -31,9 +31,9 @@ class MatchReturns(unittest.TestCase):
         self.assertEqual(opening_counts([], replay)["total"], 0)
 
     def test_storage_520_retries_exact_checkpoint_but_never_repeats_a_claim(self):
-        from pinnradar_tennis import Store
+        from tennis_sharp_feed import Store
         store=object.__new__(ReportingStore)
-        with patch("pinnradar_tennis.time.sleep"),patch.object(Store,"request",side_effect=[
+        with patch("tennis_sharp_feed.time.sleep"),patch.object(Store,"request",side_effect=[
                 Mock(status_code=520),Mock(status_code=200),Mock(status_code=520),Mock(status_code=403)]) as request:
             self.assertEqual(store.request("POST","/object/bucket/state",headers={"x-upsert":"true"},json={"run":1}).status_code,200)
             self.assertEqual(request.call_args_list[0],request.call_args_list[1])
@@ -42,7 +42,7 @@ class MatchReturns(unittest.TestCase):
             self.assertEqual(request.call_count,4)
 
     def test_same_run_reads_written_grades_even_when_remote_still_serves_old_cache(self):
-        from pinnradar_tennis import Store
+        from tennis_sharp_feed import Store
         store=object.__new__(ReportingStore)
         store.writes,store.revision={},"test-revision"
         cache=BASE+"/rolling-cache-v2.json"

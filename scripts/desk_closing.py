@@ -6,7 +6,7 @@ from math import isfinite
 
 from desk_paper_returns import BASE, circuit, selection_key
 from drop_desk_history import normal
-from pinnradar_tennis import Store, utc
+from tennis_sharp_feed import Store, utc
 from desk_start_clocks import refresh_clocks
 
 CLOSE = "presentation/drop-paper-clv-v1/"

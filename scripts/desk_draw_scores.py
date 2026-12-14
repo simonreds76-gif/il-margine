@@ -12,7 +12,7 @@ EVENTS = {"playford": 7586, "san salvador": 3199, "yokohama": 6626}
 
 @lru_cache(maxsize=1)
 def event_ids():
-    from pinnradar_tennis import Store
+    from tennis_sharp_feed import Store
     if not os.environ.get("SUPABASE_SERVICE_ROLE_KEY"):
         return EVENTS
     try:

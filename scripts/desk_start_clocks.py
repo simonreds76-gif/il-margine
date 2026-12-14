@@ -9,7 +9,7 @@ from urllib.parse import urljoin, urlsplit
 import requests
 from bs4 import BeautifulSoup
 from drop_desk_history import normal, wta_result, wta_scoreboard
-from pinnradar_tennis import utc
+from tennis_sharp_feed import utc
 import desk_davis
 
 ROUNDS={"sf":"semifinal","qf":"quarterfinal","final":"final","groups":"round robin",

@@ -9,7 +9,7 @@ from uuid import uuid4
 from desk_closing import CLOSE, display, display_key
 from desk_games import alert_crossing, match_rank
 from desk_paper_returns import BASE, RETIREMENT_RULE, alert_grade, circuit, selection_key, summary
-from pinnradar_tennis import Store, retry_report_request, utc
+from tennis_sharp_feed import Store, retry_report_request, utc
 from price_drop_watch import START
 
 ROOT = BASE + "/first-match-v1"

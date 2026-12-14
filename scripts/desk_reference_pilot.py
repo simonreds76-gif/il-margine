@@ -11,7 +11,7 @@ import time
 import websocket
 
 from desk_reference_compare import ROOT, compare, is_qual, stamp
-from pinnradar_tennis import Store
+from tennis_sharp_feed import Store
 
 END = datetime(2026, 11, 23, 15, 19, 57, tzinfo=timezone.utc)
 PREFIX = "research/desk-reference-20261121"

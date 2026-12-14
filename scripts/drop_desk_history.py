@@ -10,7 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache
 
 import requests
-from pinnradar_tennis import BUCKET, Store, retry_report_request, utc
+from tennis_sharp_feed import BUCKET, Store, retry_report_request, utc
 from price_drop_watch import START, object_key
 from desk_games import market_limit, pairs, remember_first
 

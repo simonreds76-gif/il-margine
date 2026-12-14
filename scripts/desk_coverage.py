@@ -8,7 +8,7 @@ from desk_davis import folded, market as davis_market
 from desk_match_returns import ReportingStore
 from desk_schedule import next_singles, schedules
 import requests
-from pinnradar_tennis import BUCKET, utc
+from tennis_sharp_feed import BUCKET, utc
 from price_drop_watch import START
 
 
