@@ -32,3 +32,20 @@ class LimitFieldSummary(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FeedAddressTest(unittest.TestCase):
+    def test_board_is_read_from_the_configured_feed_address_and_key(self):
+        from unittest.mock import MagicMock, patch
+        reply = MagicMock(status_code=200)
+        reply.json.return_value = {"events": []}
+        env = {"TENNIS_SHARP_FEED_URL": "https://feed.example/", "TENNIS_SHARP_FEED_KEY": "k"}
+        with patch.dict("os.environ", env), patch("tennis_sharp_feed.requests.get", return_value=reply) as get:
+            self.assertEqual(pilot.fetch_board(), {"events": []})
+        get.assert_called_once_with("https://feed.example/kit/v1/prematch/fixtures", params={"sport_id": 2},
+                                    headers={"x-portal-apikey": "k"}, timeout=25, allow_redirects=False)
+
+    def test_the_scanner_source_does_not_name_the_provider(self):
+        from pathlib import Path
+        text = Path(pilot.__file__).read_text(encoding="utf-8").lower()
+        self.assertNotIn("pinnradar", text)
