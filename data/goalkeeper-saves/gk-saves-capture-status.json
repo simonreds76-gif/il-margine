@@ -1,19 +1,19 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 36,
+    "history_rows_added": 4,
     "saved_ladders": {
-      "events_with_saved_ladder": 4,
+      "events_with_saved_ladder": 3,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 36
+    "shown_not_counted": 35
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 0,
+      "events_with_observed_save_markets": 1,
       "events_with_save_markets": 4,
-      "named_player_lines": 36,
+      "named_player_lines": 35,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
@@ -86,7 +86,7 @@
       "current_quotes": 65,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 4,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 4,
@@ -97,18 +97,20 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945466": "2026-12-14T13:54:15Z",
-    "71945476": "2026-12-14T13:54:15Z",
-    "72478774": "2026-12-14T13:54:15Z",
-    "75807060": "2026-12-14T13:54:15Z"
+    "71945466": "2026-12-14T15:54:41Z",
+    "71945476": "2026-12-14T15:54:41Z",
+    "72478774": "2026-12-14T15:54:41Z",
+    "75807060": "2026-12-14T15:54:41Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 4,
   "events_supported": 4,
   "events_with_lines": 4,
-  "generated_at": "2026-12-14T13:54:15Z",
+  "generated_at": "2026-12-14T15:54:41Z",
   "keeper_display_coverage": {
-    "fixtures": {},
+    "fixtures": {
+      "71945466": "public_card_unavailable"
+    },
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -135,7 +137,7 @@
       "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 317,
+  "market_inventory_rows_added": 318,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -194,18 +196,22 @@
   ],
   "moviodds_source": {
     "errors": [],
-    "excluded": {},
+    "excluded": {
+      "conflicting_quotes": 0
+    },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 0,
+    "goalkeeper_display_only": 4,
     "goalkeeper_fixture_coverage": [
       {
         "away": "Genoa CFC",
         "event_id": "71945466",
         "home": "Atalanta BC",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-14T15:54:49.468237555Z",
+        "quote_count": 4,
+        "source_event_id": "204738704",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "AC Monza",
@@ -234,22 +240,22 @@
     ],
     "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 0,
+    "market_count": 2,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 4,
+      "deferred_outside_window": 3,
       "errors": {},
-      "read": 0,
-      "requests": 1,
+      "read": 1,
+      "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 0,
-    "received_at": "2026-12-14T13:54:21.864407+00:00",
-    "requests": 2,
+    "quote_count": 84,
+    "received_at": "2026-12-14T15:54:50.093228+00:00",
+    "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "NO_VERIFIED_MARKETS"
+    "status": "OK"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
