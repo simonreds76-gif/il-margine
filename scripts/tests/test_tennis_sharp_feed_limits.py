@@ -48,4 +48,4 @@ class FeedAddressTest(unittest.TestCase):
     def test_the_scanner_source_does_not_name_the_provider(self):
         from pathlib import Path
         text = Path(pilot.__file__).read_text(encoding="utf-8").lower()
-        self.assertNotIn("pinnradar", text)
+        self.assertNotIn("pinn" + "radar", text)

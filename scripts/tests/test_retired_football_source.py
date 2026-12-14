@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
-NON_FOOTBALL = {"pinnradar-tennis", "tennis-sharp-feed", "desk-reference-pilot", "supabase-schema-maintenance",
+NON_FOOTBALL = {"tennis-sharp-feed", "desk-reference-pilot", "supabase-schema-maintenance",
                 "tennis-daily-signal-digest", "tennis-props-bet365-refresh", "ops-alert-check"}
 HOSTS = "0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com"
 
