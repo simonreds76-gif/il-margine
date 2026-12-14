@@ -1,11 +1,915 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T00:37:45.646248+00:00",
+  "generatedAt": "2026-12-14T00:13:34.382687+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-12-07",
-  "captureStatus": "partial",
-  "matchesChecked": 67,
+  "checkedThrough": "2026-12-14",
+  "captureStatus": "complete",
+  "matchesChecked": 64,
   "articles": [
+    {
+      "id": "p-3d00a31a983efe5cc809c68d",
+      "slug": "2026-12-13-kylian-mbappe-3d00a31a983efe5cc809c68d",
+      "matchId": "m-d04930ea334dc950b21ae18c",
+      "eventId": "3d00a31a983efe5cc809c68d",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T20:00:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Kylian Mbappé",
+      "playerId": null,
+      "portrait": null,
+      "club": "Real Madrid",
+      "clubSlug": "real-madrid",
+      "clubUrl": "/penalty-takers/la-liga/real-madrid",
+      "crest": "/team-logos/la-liga/real-madrid.png",
+      "opponent": "Osasuna",
+      "home": "Real Madrid",
+      "away": "Osasuna",
+      "homeScore": 5,
+      "awayScore": 0,
+      "minute": "23",
+      "outcome": "scored",
+      "title": "Kylian Mbappé scores from the spot against Osasuna",
+      "sentences": [
+        "Kylian Mbappé scored a penalty for Real Madrid in minute 23 against Osasuna.",
+        "The match finished Real Madrid 5–0 Osasuna."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Jorge Herrando",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "26",
+          "27"
+        ],
+        "type": "foul",
+        "wonBy": "Kylian Mbappé",
+        "sentence": "Kylian Mbappé won the penalty after a foul by Jorge Herrando inside the area."
+      },
+      "stats": {
+        "minutes": 78,
+        "goals": 1,
+        "shots": 3,
+        "onTarget": 2,
+        "chances": 3
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Kylian Mbappé converted a penalty in the 23rd minute of Real Madrid’s 5–0 win over Osasuna.",
+        "Kylian Mbappé won the penalty after a foul by Jorge Herrando inside the area. The goal put the team ahead at 1–0.",
+        "Kylian Mbappé finished with 1 goal and 3 shots, including 2 on target, in 78 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "29db5437046250d8f5dbd414",
+      "eventHash": "af22e605add7bc142cc96ec2",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-821958575957eca119f5c7fa",
+      "slug": "2026-12-13-amine-gouiri-821958575957eca119f5c7fa",
+      "matchId": "m-75cbe9cc04ae1f9d00744bfc",
+      "eventId": "821958575957eca119f5c7fa",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T19:45:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "14",
+      "player": "Amine Gouiri",
+      "playerId": null,
+      "portrait": null,
+      "club": "Marseille",
+      "clubSlug": "marseille",
+      "clubUrl": "/penalty-takers/ligue-1/marseille",
+      "crest": "/team-logos/ligue-1/marseille.png",
+      "opponent": "Olympique Lyonnais",
+      "home": "Olympique Lyonnais",
+      "away": "Olympique de Marseille",
+      "homeScore": 1,
+      "awayScore": 2,
+      "minute": "35",
+      "outcome": "scored",
+      "title": "Amine Gouiri scores from the spot against Olympique Lyonnais",
+      "sentences": [
+        "Amine Gouiri scored a penalty for Marseille in minute 35 against Olympique Lyonnais.",
+        "The match finished Olympique Lyonnais 1–2 Olympique de Marseille."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Nicolás Tagliafico",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "36",
+          "35"
+        ],
+        "type": "foul",
+        "wonBy": "Amine Gouiri",
+        "sentence": "Amine Gouiri won the penalty after a foul by Nicolás Tagliafico inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 2,
+        "shots": 2,
+        "onTarget": 2,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          1,
+          2
+        ]
+      },
+      "paragraphs": [
+        "Amine Gouiri converted a penalty in the 35th minute of Marseille’s 2–1 win over Olympique Lyonnais.",
+        "Amine Gouiri won the penalty after a foul by Nicolás Tagliafico inside the area. The goal put the team ahead at 2–1.",
+        "Amine Gouiri finished with 2 goals and 2 shots, including 2 on target, in 90 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Amine Gouiri (on the pitch), Himad Abdelli (on the pitch), Igor Paixão (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "0a9688390c3602c70d636cbd",
+      "eventHash": "a2290e3af504bf4f3b55a4d2",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-0935ba191db4d311791531da",
+      "slug": "2026-12-13-mikel-oyarzabal-0935ba191db4d311791531da",
+      "matchId": "m-3ae23a44209d87b994a75eef",
+      "eventId": "0935ba191db4d311791531da",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T17:30:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Mikel Oyarzabal",
+      "playerId": null,
+      "portrait": null,
+      "club": "Real Sociedad",
+      "clubSlug": "real-sociedad",
+      "clubUrl": "/penalty-takers/la-liga/real-sociedad",
+      "crest": "/team-logos/la-liga/real-sociedad.png",
+      "opponent": "Getafe",
+      "home": "Real Sociedad",
+      "away": "Getafe",
+      "homeScore": 2,
+      "awayScore": 0,
+      "minute": "63",
+      "outcome": "scored",
+      "title": "Mikel Oyarzabal scores from the spot against Getafe",
+      "sentences": [
+        "Mikel Oyarzabal scored a penalty for Real Sociedad in minute 63 against Getafe.",
+        "The match finished Real Sociedad 2–0 Getafe."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Zaid Romero",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "91"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Zaid Romero."
+      },
+      "stats": {
+        "minutes": 89,
+        "goals": 1,
+        "shots": 3,
+        "onTarget": 1,
+        "chances": 2
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Mikel Oyarzabal converted a penalty in the 63rd minute of Real Sociedad’s 2–0 win over Getafe.",
+        "The penalty was awarded for a handball by Zaid Romero. The goal extended the lead at 2–0.",
+        "Mikel Oyarzabal finished with 1 goal and 3 shots, including 1 on target, in 89 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Mikel Oyarzabal (on the pitch), Carlos Soler (on the pitch), Gonçalo Guedes (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "1e893ccf8a6e86b7a5286eea",
+      "eventHash": "0a78a6074af78176e6997d48",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-85f49b030576ee057461795e",
+      "slug": "2026-12-13-franco-mastantuono-85f49b030576ee057461795e",
+      "matchId": "m-a4694750ae49997937bff7af",
+      "eventId": "85f49b030576ee057461795e",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T17:00:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "15",
+      "player": "Franco Mastantuono",
+      "playerId": null,
+      "portrait": null,
+      "club": "Fiorentina",
+      "clubSlug": "fiorentina",
+      "clubUrl": "/penalty-takers/serie-a/fiorentina",
+      "crest": "/team-logos/serie-a/fiorentina.png",
+      "opponent": "Parma",
+      "home": "Parma",
+      "away": "Fiorentina",
+      "homeScore": 1,
+      "awayScore": 0,
+      "minute": "77",
+      "outcome": "saved",
+      "title": "Franco Mastantuono has penalty saved against Parma",
+      "sentences": [
+        "Franco Mastantuono had a penalty saved for Fiorentina in minute 77 against Parma.",
+        "The match finished Parma 1–0 Fiorentina."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Emanuele Valeri",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "98",
+          "99"
+        ],
+        "type": "foul",
+        "wonBy": "Franco Mastantuono",
+        "sentence": "Franco Mastantuono won the penalty after a foul by Emanuele Valeri inside the area."
+      },
+      "stats": {
+        "minutes": 84,
+        "goals": 0,
+        "shots": 4,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": "Giovanni Daffara",
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          1,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Franco Mastantuono had a penalty saved in the 77th minute of Fiorentina’s 0–1 defeat to Parma.",
+        "Franco Mastantuono won the penalty after a foul by Emanuele Valeri inside the area. Giovanni Daffara kept out the spot kick.",
+        "Franco Mastantuono finished with 0 goals and 4 shots, including 1 on target, in 84 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "28502f090e3ef9174ef5daa7",
+      "eventHash": "b63d9535caa78d603929715b",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-ed408331851d0debd7f75467",
+      "slug": "2026-12-13-fisnik-asllani-ed408331851d0debd7f75467",
+      "matchId": "m-b08ffa795cb177a62e89f947",
+      "eventId": "ed408331851d0debd7f75467",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T16:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "13",
+      "player": "Fisnik Asllani",
+      "playerId": null,
+      "portrait": null,
+      "club": "Hoffenheim",
+      "clubSlug": "hoffenheim",
+      "clubUrl": "/penalty-takers/bundesliga/hoffenheim",
+      "crest": "/team-logos/bundesliga/hoffenheim.png",
+      "opponent": "FC Bayern München",
+      "home": "TSG Hoffenheim",
+      "away": "FC Bayern München",
+      "homeScore": 3,
+      "awayScore": 1,
+      "minute": "32",
+      "outcome": "saved",
+      "title": "Fisnik Asllani has penalty saved against FC Bayern München",
+      "sentences": [
+        "Fisnik Asllani had a penalty saved for Hoffenheim in minute 32 against FC Bayern München.",
+        "The match finished TSG Hoffenheim 3–1 FC Bayern München."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Aleksandar Pavlovic",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "25",
+          "24"
+        ],
+        "type": "foul",
+        "wonBy": "Adam Hlozek",
+        "sentence": "Adam Hlozek won the penalty after a foul by Aleksandar Pavlovic inside the area."
+      },
+      "stats": {
+        "minutes": 88,
+        "goals": 1,
+        "shots": 6,
+        "onTarget": 3,
+        "chances": 2
+      },
+      "keeper": "Sven Ulreich",
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          1,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Fisnik Asllani had a penalty saved in the 32nd minute of Hoffenheim’s 3–1 win over FC Bayern München.",
+        "Adam Hlozek won the penalty after a foul by Aleksandar Pavlovic inside the area. Sven Ulreich kept out the spot kick.",
+        "Fisnik Asllani finished with 1 goal and 6 shots, including 3 on target, in 88 minutes. Hoffenheim took 2 penalties in the match and converted 1. The attempts were shared by Adam Hložek and Fisnik Asllani."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "6cd9dbc2df7de160da1e00c8",
+      "eventHash": "e000712e91cea26899f6ab0f",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-92d383a63040c4e3f3c23a41",
+      "slug": "2026-12-13-adam-hlozek-92d383a63040c4e3f3c23a41",
+      "matchId": "m-b08ffa795cb177a62e89f947",
+      "eventId": "92d383a63040c4e3f3c23a41",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T16:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "13",
+      "player": "Adam Hlozek",
+      "playerId": null,
+      "portrait": null,
+      "club": "Hoffenheim",
+      "clubSlug": "hoffenheim",
+      "clubUrl": "/penalty-takers/bundesliga/hoffenheim",
+      "crest": "/team-logos/bundesliga/hoffenheim.png",
+      "opponent": "FC Bayern München",
+      "home": "TSG Hoffenheim",
+      "away": "FC Bayern München",
+      "homeScore": 3,
+      "awayScore": 1,
+      "minute": "19",
+      "outcome": "scored",
+      "title": "Adam Hlozek scores from the spot against FC Bayern München",
+      "sentences": [
+        "Adam Hlozek scored a penalty for Hoffenheim in minute 19 against FC Bayern München.",
+        "The match finished TSG Hoffenheim 3–1 FC Bayern München."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Luis Díaz",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "15",
+          "14"
+        ],
+        "type": "foul",
+        "wonBy": "Vladimír Coufal",
+        "sentence": "Vladimír Coufal won the penalty after a foul by Luis Díaz inside the area."
+      },
+      "stats": {
+        "minutes": 78,
+        "goals": 2,
+        "shots": 7,
+        "onTarget": 3,
+        "chances": 1
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Adam Hlozek converted a penalty in the 19th minute of Hoffenheim’s 3–1 win over FC Bayern München.",
+        "Vladimír Coufal won the penalty after a foul by Luis Díaz inside the area. The goal put the team ahead at 1–0.",
+        "Adam Hlozek finished with 2 goals and 7 shots, including 3 on target, in 78 minutes. Hoffenheim took 2 penalties in the match and converted 1. The attempts were shared by Adam Hložek and Fisnik Asllani."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "45d7926cb04531ed26eb807f",
+      "eventHash": "b79ee4646570189fa05a4178",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-71dce60a35d874cbfc16dfe1",
+      "slug": "2026-12-13-folarin-balogun-71dce60a35d874cbfc16dfe1",
+      "matchId": "m-ec4b60f259d640f665344662",
+      "eventId": "71dce60a35d874cbfc16dfe1",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T16:15:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "14",
+      "player": "Folarin Balogun",
+      "playerId": null,
+      "portrait": null,
+      "club": "Monaco",
+      "clubSlug": "monaco",
+      "clubUrl": "/penalty-takers/ligue-1/monaco",
+      "crest": "/team-logos/ligue-1/monaco.png",
+      "opponent": "Stade Rennais",
+      "home": "Stade Rennais",
+      "away": "AS Monaco",
+      "homeScore": 4,
+      "awayScore": 2,
+      "minute": "67",
+      "outcome": "saved",
+      "title": "Folarin Balogun has penalty saved against Stade Rennais",
+      "sentences": [
+        "Folarin Balogun had a penalty saved for Monaco in minute 67 against Stade Rennais.",
+        "The match finished Stade Rennais 4–2 AS Monaco."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Adrien Thomasson",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "89",
+          "88"
+        ],
+        "type": "foul",
+        "wonBy": "Folarin Balogun",
+        "sentence": "Folarin Balogun won the penalty after a foul by Adrien Thomasson inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 2,
+        "shots": 4,
+        "onTarget": 3,
+        "chances": 1
+      },
+      "keeper": "Kilian Belazzoug",
+      "moment": null,
+      "paragraphs": [
+        "Folarin Balogun had a penalty saved in the 67th minute of Monaco’s 2–4 defeat to Stade Rennais.",
+        "Folarin Balogun won the penalty after a foul by Adrien Thomasson inside the area. Kilian Belazzoug kept out the spot kick.",
+        "Folarin Balogun finished with 2 goals and 4 shots, including 3 on target, in 90 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "225a29c66bf0564793451e53",
+      "eventHash": "01a52c9b336e066bf6d6347b",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-f9dd4eb6a0b25e9ece7eca63",
+      "slug": "2026-12-13-gabin-bernardeau-f9dd4eb6a0b25e9ece7eca63",
+      "matchId": "m-74a0753cdb0cd89888c7d995",
+      "eventId": "f9dd4eb6a0b25e9ece7eca63",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T14:00:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "14",
+      "player": "Gabin Bernardeau",
+      "playerId": null,
+      "portrait": null,
+      "club": "Lorient",
+      "clubSlug": "lorient",
+      "clubUrl": "/penalty-takers/ligue-1/lorient",
+      "crest": "/team-logos/ligue-1/lorient.png",
+      "opponent": "Lille",
+      "home": "Lorient",
+      "away": "Lille",
+      "homeScore": 2,
+      "awayScore": 0,
+      "minute": "90",
+      "outcome": "scored",
+      "title": "Gabin Bernardeau scores from the spot against Lille",
+      "sentences": [
+        "Gabin Bernardeau scored a penalty for Lorient in minute 90 against Lille.",
+        "The match finished Lorient 2–0 Lille."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Isaac Cossier",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "102",
+          "103"
+        ],
+        "type": "foul",
+        "wonBy": "Noah Mbamba",
+        "sentence": "Noah Mbamba won the penalty after a foul by Isaac Cossier inside the area."
+      },
+      "stats": {
+        "minutes": 16,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Gabin Bernardeau converted a penalty in the 90th minute of Lorient’s 2–0 win over Lille.",
+        "Noah Mbamba won the penalty after a foul by Isaac Cossier inside the area. The goal extended the lead at 2–0.",
+        "Gabin Bernardeau finished with 1 goal and 1 shot, including 1 on target, in 16 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "b2f06ecdf45ac9462b3805d7",
+      "eventHash": "04d2bf6881ddf60a72723bb2",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-70f4aba98d556770d3f57d17",
+      "slug": "2026-12-13-martin-degaard-70f4aba98d556770d3f57d17",
+      "matchId": "m-c0f47372591dfb6da4e2ea12",
+      "eventId": "70f4aba98d556770d3f57d17",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T14:00:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "15",
+      "player": "Martin Ødegaard",
+      "playerId": null,
+      "portrait": null,
+      "club": "Arsenal",
+      "clubSlug": "arsenal",
+      "clubUrl": "/penalty-takers/epl/arsenal",
+      "crest": "/team-logos/epl/arsenal.png",
+      "opponent": "Bournemouth",
+      "home": "Arsenal",
+      "away": "Bournemouth",
+      "homeScore": 4,
+      "awayScore": 1,
+      "minute": "52",
+      "outcome": "scored",
+      "title": "Martin Ødegaard scores from the spot against Bournemouth",
+      "sentences": [
+        "Martin Ødegaard scored a penalty for Arsenal in minute 52 against Bournemouth.",
+        "The match finished Arsenal 4–1 Bournemouth."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Tyler Adams",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "54",
+          "55"
+        ],
+        "type": "foul",
+        "wonBy": "Riccardo Calafiori",
+        "sentence": "Riccardo Calafiori won the penalty after a foul by Tyler Adams inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 2,
+        "shots": 3,
+        "onTarget": 3,
+        "chances": 2
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          2,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Martin Ødegaard converted a penalty in the 52nd minute of Arsenal’s 4–1 win over Bournemouth.",
+        "Riccardo Calafiori won the penalty after a foul by Tyler Adams inside the area. The goal put the team ahead at 2–1.",
+        "Martin Ødegaard finished with 2 goals and 3 shots, including 3 on target, in 90 minutes. Arsenal took 2 penalties in the match and converted 2. The attempts were shared by Kai Havertz and Martin Ødegaard."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "d45dac97cf3fa5288f004b85",
+      "eventHash": "82f1c0f5e89fc7b5f093b7f1",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-348e926ce3c7eead12c5d5ed",
+      "slug": "2026-12-13-kai-havertz-348e926ce3c7eead12c5d5ed",
+      "matchId": "m-c0f47372591dfb6da4e2ea12",
+      "eventId": "348e926ce3c7eead12c5d5ed",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T14:00:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "15",
+      "player": "Kai Havertz",
+      "playerId": null,
+      "portrait": null,
+      "club": "Arsenal",
+      "clubSlug": "arsenal",
+      "clubUrl": "/penalty-takers/epl/arsenal",
+      "crest": "/team-logos/epl/arsenal.png",
+      "opponent": "Bournemouth",
+      "home": "Arsenal",
+      "away": "Bournemouth",
+      "homeScore": 4,
+      "awayScore": 1,
+      "minute": "9",
+      "outcome": "scored",
+      "title": "Kai Havertz scores from the spot against Bournemouth",
+      "sentences": [
+        "Kai Havertz scored a penalty for Arsenal in minute 9 against Bournemouth.",
+        "The match finished Arsenal 4–1 Bournemouth."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Tyler Adams",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "13",
+          "12"
+        ],
+        "type": "foul",
+        "wonBy": "Christos Tzolis",
+        "sentence": "Christos Tzolis won the penalty after a foul by Tyler Adams inside the area."
+      },
+      "stats": {
+        "minutes": 82,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          1,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Kai Havertz converted a penalty in the 9th minute of Arsenal’s 4–1 win over Bournemouth.",
+        "Christos Tzolis won the penalty after a foul by Tyler Adams inside the area. The goal put the team ahead at 1–0.",
+        "Kai Havertz finished with 1 goal and 2 shots, including 1 on target, in 82 minutes. Arsenal took 2 penalties in the match and converted 2. The attempts were shared by Kai Havertz and Martin Ødegaard."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "a2cefcce15e4f10ce883ab46",
+      "eventHash": "47fc316bf15939e513f1416b",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-fd9cba0dcb111c0a81bd0812",
+      "slug": "2026-12-13-mattia-zaccagni-fd9cba0dcb111c0a81bd0812",
+      "matchId": "m-a103d26b794eb03b5a61fe97",
+      "eventId": "fd9cba0dcb111c0a81bd0812",
+      "date": "2026-12-13",
+      "kickoff": "2026-12-13T11:30:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "15",
+      "player": "Mattia Zaccagni",
+      "playerId": null,
+      "portrait": null,
+      "club": "Lazio",
+      "clubSlug": "lazio",
+      "clubUrl": "/penalty-takers/serie-a/lazio",
+      "crest": "/team-logos/serie-a/lazio.png",
+      "opponent": "Roma",
+      "home": "Lazio",
+      "away": "Roma",
+      "homeScore": 2,
+      "awayScore": 1,
+      "minute": "73",
+      "outcome": "scored",
+      "title": "Mattia Zaccagni scores from the spot against Roma",
+      "sentences": [
+        "Mattia Zaccagni scored a penalty for Lazio in minute 73 against Roma.",
+        "The match finished Lazio 2–1 Roma."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Mile Svilar",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "93",
+          "92"
+        ],
+        "type": "foul",
+        "wonBy": "Nicolò Rovella",
+        "sentence": "Nicolò Rovella won the penalty after a foul by Mile Svilar inside the area."
+      },
+      "stats": {
+        "minutes": 78,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          2,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Mattia Zaccagni converted a penalty in the 73rd minute of Lazio’s 2–1 win over Roma.",
+        "Nicolò Rovella won the penalty after a foul by Mile Svilar inside the area. The goal put the team ahead at 2–1.",
+        "Mattia Zaccagni finished with 1 goal and 2 shots, including 1 on target, in 78 minutes."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "394b16a7b69c21cf0d8bb0d3",
+      "eventHash": "f433062c8d1b416d1954ccaa",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-c64386210c0a1ffe380824d1",
+      "slug": "2026-12-12-kandet-diawara-c64386210c0a1ffe380824d1",
+      "matchId": "m-ee9e3d07eee6023090b75f11",
+      "eventId": "c64386210c0a1ffe380824d1",
+      "date": "2026-12-12",
+      "kickoff": "2026-12-12T19:45:00.000Z",
+      "league": "ligue-1",
+      "leagueLabel": "Ligue 1",
+      "round": "14",
+      "player": "Kandet Diawara",
+      "playerId": null,
+      "portrait": null,
+      "club": "Troyes",
+      "clubSlug": "troyes",
+      "clubUrl": "/penalty-takers/ligue-1/troyes",
+      "crest": "/team-logos/ligue-1/troyes.png",
+      "opponent": "Stade Brestois",
+      "home": "Stade Brestois",
+      "away": "Troyes",
+      "homeScore": 0,
+      "awayScore": 1,
+      "minute": "90+10",
+      "outcome": "scored",
+      "title": "Kandet Diawara scores from the spot against Stade Brestois",
+      "sentences": [
+        "Kandet Diawara scored a penalty for Troyes in minute 90+10 against Stade Brestois.",
+        "The match finished Stade Brestois 0–1 Troyes."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Bradley Locko",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "109",
+          "110"
+        ],
+        "type": "foul",
+        "wonBy": "Antoine Mille",
+        "sentence": "Antoine Mille won the penalty after a foul by Bradley Locko inside the area."
+      },
+      "stats": {
+        "minutes": 10,
+        "goals": 1,
+        "shots": 1,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          0
+        ],
+        "after": [
+          0,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Kandet Diawara converted a penalty in added time (90+10 minutes) of Troyes’s 1–0 win over Stade Brestois.",
+        "Antoine Mille won the penalty after a foul by Bradley Locko inside the area. The goal put the team ahead at 1–0.",
+        "Kandet Diawara finished with 1 goal and 1 shot, including 1 on target, in 10 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Renaud Ripart (off the pitch), Antoine Mille (on the pitch), Mouhamed Diop (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "8935cd8b3a1f92d861d9dfbf",
+      "eventHash": "0d53fbbfb25a1144bcfb8898",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-f390822149ee689ee60bc864",
+      "slug": "2026-12-12-raphinha-f390822149ee689ee60bc864",
+      "matchId": "m-2aa6b75ed01e83318ad92bc0",
+      "eventId": "f390822149ee689ee60bc864",
+      "date": "2026-12-12",
+      "kickoff": "2026-12-12T17:30:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Raphinha",
+      "playerId": null,
+      "portrait": null,
+      "club": "Barcelona",
+      "clubSlug": "barcelona",
+      "clubUrl": "/penalty-takers/la-liga/barcelona",
+      "crest": "/team-logos/la-liga/barcelona.png",
+      "opponent": "Málaga",
+      "home": "Málaga",
+      "away": "Barcelona",
+      "homeScore": 0,
+      "awayScore": 6,
+      "minute": "45+4",
+      "outcome": "scored",
+      "title": "Raphinha scores from the spot against Málaga",
+      "sentences": [
+        "Raphinha scored a penalty for Barcelona in minute 45+4 against Málaga.",
+        "The match finished Málaga 0–6 Barcelona."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Alfonso Herrero",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "44",
+          "45"
+        ],
+        "type": "foul",
+        "wonBy": "Karim Adeyemi",
+        "sentence": "Karim Adeyemi won the penalty after a foul by Alfonso Herrero inside the area."
+      },
+      "stats": {
+        "minutes": 74,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 1
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          2
+        ],
+        "after": [
+          0,
+          3
+        ]
+      },
+      "paragraphs": [
+        "Raphinha converted a penalty in added time (45+4 minutes) of Barcelona’s 6–0 win over Málaga.",
+        "Karim Adeyemi won the penalty after a foul by Alfonso Herrero inside the area. The goal extended the lead at 3–0.",
+        "Raphinha finished with 1 goal and 2 shots, including 1 on target, in 74 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Raphinha (on the pitch), Lamine Yamal (off the pitch), Anthony Gordon (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "905a323ec95e3360936176c2",
+      "eventHash": "91169586d45b0fe3c567eadb",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
     {
       "id": "p-1f10880454e1b82c90e13822",
       "slug": "2026-12-12-vitinha-1f10880454e1b82c90e13822",
@@ -105,6 +1009,147 @@
       "eventHash": "edbf9ca12b135e0bc1b2ffcf",
       "publishedAt": "2026-12-13T00:37:45.646248+00:00",
       "updatedAt": "2026-12-13T00:37:45.646248+00:00"
+    },
+    {
+      "id": "p-8631bec6536622f53b442d11",
+      "slug": "2026-12-12-toni-martinez-8631bec6536622f53b442d11",
+      "matchId": "m-3625ee0811f2d92f32828631",
+      "eventId": "8631bec6536622f53b442d11",
+      "date": "2026-12-12",
+      "kickoff": "2026-12-12T13:00:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Toni Martínez",
+      "playerId": null,
+      "portrait": null,
+      "club": "Alaves",
+      "clubSlug": "alaves",
+      "clubUrl": "/penalty-takers/la-liga/alaves",
+      "crest": "/team-logos/la-liga/alaves.png",
+      "opponent": "Levante UD",
+      "home": "Levante UD",
+      "away": "Deportivo Alavés",
+      "homeScore": 3,
+      "awayScore": 3,
+      "minute": "90+12",
+      "outcome": "scored",
+      "title": "Toni Martínez scores from the spot against Levante UD",
+      "sentences": [
+        "Toni Martínez scored a penalty for Alaves in minute 90+12 against Levante UD.",
+        "The match finished Levante UD 3–3 Deportivo Alavés."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Mathew Ryan",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "118",
+          "119"
+        ],
+        "type": "foul",
+        "wonBy": "Toni Martínez",
+        "sentence": "Toni Martínez won the penalty after a foul by Mathew Ryan inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 3,
+        "shots": 3,
+        "onTarget": 3,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          3,
+          2
+        ],
+        "after": [
+          3,
+          3
+        ]
+      },
+      "paragraphs": [
+        "Toni Martínez converted a penalty in added time (90+12 minutes) of Alaves’s 3–3 draw with Levante UD.",
+        "Toni Martínez won the penalty after a foul by Mathew Ryan inside the area. The goal brought the sides level at 3–3.",
+        "Toni Martínez finished with 3 goals and 3 shots, including 3 on target, in 90 minutes. Alaves took 2 penalties in the match and converted 2. Toni Martínez took both.",
+        "At the time of the penalty, the pre-match listed takers were Lucas Boyé (off the pitch), Antonio \"Toni\" Martínez (on the pitch), Mariano Díaz (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "5361dad3e793c593018671e3",
+      "eventHash": "3cfe0c8f5e80b7cf2e0b9329",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
+    },
+    {
+      "id": "p-40407cc40501c6da497b22b8",
+      "slug": "2026-12-12-toni-martinez-40407cc40501c6da497b22b8",
+      "matchId": "m-3625ee0811f2d92f32828631",
+      "eventId": "40407cc40501c6da497b22b8",
+      "date": "2026-12-12",
+      "kickoff": "2026-12-12T13:00:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Toni Martínez",
+      "playerId": null,
+      "portrait": null,
+      "club": "Alaves",
+      "clubSlug": "alaves",
+      "clubUrl": "/penalty-takers/la-liga/alaves",
+      "crest": "/team-logos/la-liga/alaves.png",
+      "opponent": "Levante UD",
+      "home": "Levante UD",
+      "away": "Deportivo Alavés",
+      "homeScore": 3,
+      "awayScore": 3,
+      "minute": "64",
+      "outcome": "scored",
+      "title": "Toni Martínez scores from the spot against Levante UD",
+      "sentences": [
+        "Toni Martínez scored a penalty for Alaves in minute 64 against Levante UD.",
+        "The match finished Levante UD 3–3 Deportivo Alavés."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Marc Santos",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "65"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Marc Santos."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 3,
+        "shots": 3,
+        "onTarget": 3,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          3,
+          1
+        ],
+        "after": [
+          3,
+          2
+        ]
+      },
+      "paragraphs": [
+        "Toni Martínez converted a penalty in the 64th minute of Alaves’s 3–3 draw with Levante UD.",
+        "The penalty was awarded for a handball by Marc Santos. The goal reduced the deficit at 2–3.",
+        "Toni Martínez finished with 3 goals and 3 shots, including 3 on target, in 90 minutes. Alaves took 2 penalties in the match and converted 2. Toni Martínez took both.",
+        "At the time of the penalty, the pre-match listed takers were Lucas Boyé (off the pitch), Antonio \"Toni\" Martínez (on the pitch), Mariano Díaz (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "319e802db351d97d4118016b",
+      "eventHash": "663618bd29820c3c2b0dae1c",
+      "publishedAt": "2026-12-14T00:13:34.382687+00:00",
+      "updatedAt": "2026-12-14T00:13:34.382687+00:00"
     },
     {
       "id": "p-efde251e0a1cc27db64b102a",
