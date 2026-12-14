@@ -81,7 +81,8 @@ jobs:
           PRIVATE_DROP_DELIVERY: ${{ github.ref == 'refs/heads/main' && 'send' || 'verify' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
-          PINNRADAR_KEY: ${{ secrets.PINNRADAR_KEY }}
+          TENNIS_SHARP_FEED_KEY: ${{ secrets.TENNIS_SHARP_FEED_KEY }}
+          TENNIS_SHARP_FEED_URL: ${{ secrets.TENNIS_SHARP_FEED_URL }}
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python scripts/tennis_sharp_feed.py

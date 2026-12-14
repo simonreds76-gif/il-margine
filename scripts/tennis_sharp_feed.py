@@ -18,7 +18,6 @@ import desk_davis
 BOOK = "Pinnacle"
 SOURCE = "Tennis sharp feed"
 BUCKET = "tennis-price-moves-private"
-BASE = "https://pinnradar.com"
 VERSION = 1
 MAX_GAP = timedelta(minutes=40)
 
@@ -565,6 +564,15 @@ def record_schedule_checks(store, last, snap):
                                     if eid in snap["events"] and eid not in projection["events"]})
 
 
+def fetch_board():
+    """One read of the tennis pre-match board. Address and key come from the workflow's secrets."""
+    response=requests.get(os.environ["TENNIS_SHARP_FEED_URL"].rstrip("/")+"/kit/v1/prematch/fixtures",params={"sport_id":2},
+                          headers={"x-portal-apikey":os.environ["TENNIS_SHARP_FEED_KEY"]},
+                          timeout=25,allow_redirects=False)
+    if response.status_code!=200: raise RuntimeError(f"Tennis sharp feed HTTP {response.status_code}. No same-slot retry.")
+    return response.json()
+
+
 def run():
     requested = os.getenv("DROP_SHOT_SCHEDULED_SLOT")
     now = datetime.now(timezone.utc)
@@ -587,11 +595,7 @@ def run():
         }
         if not store.put("attempts/"+path, attempt):
             raise RuntimeError("Quarter hour already attempted without a stored snapshot. Next slot can retry.")
-        response=requests.get(BASE+"/kit/v1/prematch/fixtures",params={"sport_id":2},
-                              headers={"x-portal-apikey":os.environ["PINNRADAR_KEY"]},
-                              timeout=25,allow_redirects=False)
-        if response.status_code!=200: raise RuntimeError(f"Tennis sharp feed HTTP {response.status_code}. No same-slot retry.")
-        board=response.json()
+        board=fetch_board()
         snap=board_rows(board,datetime.now(timezone.utc))
         print(limit_field_summary(board))
         record_schedule_checks(store, last, snap)
