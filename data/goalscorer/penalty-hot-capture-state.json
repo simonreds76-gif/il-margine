@@ -400,9 +400,14 @@
     "17730484870690240864": "2026-12-13",
     "18327561618099583354": "2026-12-14"
   },
-  "updated_at": "2026-12-14T20:24:39.800075+00:00",
-  "checked_this_run": 4,
-  "errors": [],
+  "updated_at": "2026-12-14T20:39:17.727914+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "4298907647161520885",
+      "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -15297,8 +15302,8 @@
       "state": "pending",
       "first_seen": "2026-12-05T01:48:07.709841+00:00",
       "pending_since": "2026-12-13T19:26:09.045023+00:00",
-      "last_attempt": "2026-12-14T19:25:52.963737+00:00",
-      "attempts": 22,
+      "last_attempt": "2026-12-14T20:39:17.727914+00:00",
+      "attempts": 23,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -15319,7 +15324,7 @@
       "reason": "No verified penalty source for Hamburg SV at 1. FC Union Berlin",
       "verified_at": "2026-12-12T19:24:26.867595+00:00",
       "penalty_count": 2,
-      "next_attempt": "2026-12-14T20:25:52.963737+00:00"
+      "next_attempt": "2026-12-14T21:39:17.727914+00:00"
     },
     "17054559586989525523": {
       "league": "bundesliga",
@@ -19023,7 +19028,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-14T17:24:57.839606+00:00",
+      "checked_at": "2026-12-14T20:39:17.727914+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -19052,7 +19057,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-14T20:24:39.800075+00:00",
+      "checked_at": "2026-12-14T20:39:17.727914+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19079,7 +19084,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-14T20:24:39.800075+00:00",
+      "checked_at": "2026-12-14T20:39:17.727914+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
