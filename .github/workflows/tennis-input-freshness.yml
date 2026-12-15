@@ -1,13 +1,15 @@
 name: Tennis input freshness
 run-name: Tennis input freshness / ${{ github.event_name }}
 
-# Read-only daily check of every tennis input. Runs after the PC morning run has
-# uploaded its snapshot (about 10:35 UK). Saves the result for the admin Monitor,
-# sends one Telegram ops message and fails when any input is late, failed or has
-# no writer. Never prices, selects, settles or changes a model.
+# Read-only daily check of every tennis input and of the public tennis tools
+# (Return Atlas, Challenger Atlas, Matchup Lab, Matchday). Runs at 11:40 UK, after
+# the PC morning run (usually done by 10:35, slow days by 11:10). Saves the result
+# for the admin Monitor and sends one Telegram ops message when anything is late.
+# Fails only when the Monitor save fails, or a problem could not be sent to
+# Telegram. Never prices, selects, settles or changes a model.
 on:
   schedule:
-    - cron: "47 10 * * *"
+    - cron: "40 11 * * *"
   workflow_dispatch:
 
 permissions:
@@ -30,7 +32,12 @@ jobs:
           ref: golden-with-speed-insights
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /scripts/tennis_input_freshness.py
+          sparse-checkout: |
+            /scripts/tennis_input_freshness.py
+            /src/data/return-atlas-release.json
+            /src/data/challenger-atlas-release.json
+            /src/data/tennis-matchup-release.json
+            /public/tennis-matchday/context.json
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
