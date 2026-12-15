@@ -417,3 +417,41 @@ test('the Basile homepage pick uses the verified portrait without guessing other
   assert.equal(artwork({...pick,event:'Sakamoto vs Pierluigi Basile'})[1].src,url);
   assert.equal(pick.event,'Sakamoto vs Basile');
 });
+
+test('the Guanzate Deckers vs Bertola pick resolves Alec Deckers from his surname', () => {
+  const h = harness();
+  const { getTipArtwork } = h.load(path.join(root, 'src/lib/tip-artwork.ts'));
+  const { sitePhotoSource } = h.load(path.join(root, 'src/lib/site-photo-source.ts'));
+  const pick = { market: 'tennis', category: 'challenger', event: 'Deckers vs Bertola', player: 'Deckers', match_date: '2026-12-15' };
+  const url = 'https://dutchopentournament.nl/wp-content/uploads/2023/07/Alec-Deckers-AD-15-juli-2023-Orange-Pictures.jpg';
+  const [deckers, bertola] = getTipArtwork(pick);
+  assert.deepEqual(deckers, { name: 'Alec Deckers', src: url, kind: 'player' });
+  assert.equal(bertola.name, 'Remy Bertola');
+  assert.notEqual(bertola.src, url);
+  assert.equal(getTipArtwork({ ...pick, event: 'Bertola vs Alec Deckers' })[1].src, url);
+  assert.notEqual(getTipArtwork({ ...pick, event: 'Other Deckers vs Bertola' })[0].src, url);
+  assert.equal(sitePhotoSource(url), url);
+  assert.equal(sitePhotoSource('https://dutchopentournament.nl/other.jpg'), null);
+  const config = ts.createSourceFile('next.config.ts', fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8'), ts.ScriptTarget.Latest, true);
+  const remotePatterns = [];
+  function readPatterns(node) {
+    if (ts.isPropertyAssignment(node) && node.name.getText(config) === 'remotePatterns' && ts.isArrayLiteralExpression(node.initializer)) {
+      for (const entry of node.initializer.elements) {
+        if (!ts.isObjectLiteralExpression(entry)) continue;
+        remotePatterns.push(Object.fromEntries(entry.properties.filter(p =>
+          ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer)
+        ).map(p => [p.name.getText(config), p.initializer.text])));
+      }
+    }
+    ts.forEachChild(node, readPatterns);
+  }
+  readPatterns(config);
+  const photo = new URL(url);
+  const rules = remotePatterns.filter(rule => rule.hostname === photo.hostname);
+  assert.deepEqual(rules, [{ protocol: 'https', hostname: photo.hostname, pathname: photo.pathname, search: '' }]);
+  const { matchRemotePattern } = require('next/dist/shared/lib/match-remote-pattern');
+  assert.ok(matchRemotePattern(rules[0], photo));
+  assert.equal(matchRemotePattern(rules[0], new URL('/other.jpg', url)), false);
+  assert.equal(matchRemotePattern(rules[0], new URL(url + '?v=1')), false);
+  assert.equal(h.counts().fetches, 0);
+});
