@@ -1,0 +1,212 @@
+import json, os, sys, tempfile, unittest
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+S = Path(__file__).resolve().parents[1] / 'scripts'
+sys.path.insert(0, str(S))
+import tennis_input_freshness as f
+
+NOW = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+
+
+def write(root, rel, value):
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(value if isinstance(value, str) else json.dumps(value), encoding='utf-8')
+    return path
+
+
+def iso(hours_ago):
+    return (NOW - timedelta(hours=hours_ago)).isoformat()
+
+
+def healthy(root):
+    """A PC folder where every writer ran on time."""
+    write(root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(2)})
+    write(root, 'data/tennis-input-health/forecast-freshness.json', {'state': 'VERIFIED', 'imported_at': iso(2)})
+    write(root, 'data/tennis-input-health/refresh-freshness.json', {'player_profiles': {'state': 'VERIFIED', 'verified_at': iso(2)}})
+    write(root, 'data/tennis-context-live/status.json', {'status': 'READY', 'generated_at': iso(2)})
+    write(root, 'data/oncourt/recent-activity-status.json', {'generated_at': iso(2)})
+    write(root, 'data/tennis-input-health/player-stats-source.json', {'state': 'ok', 'checked_on': '2026-12-14'})
+    write(root, 'data/tennis-input-health/status.json', {'checked_at': iso(2), 'elo_newest_row_timestamp': '2026-02-27T21:08:25+00:00'})
+    write(root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date,winner_id\n1,20261207,5\n2,20261130,6\n')
+    write(root, 'data/backtest/tennisabstract-atp-surface-speed.csv', 'x\n1\n')
+    write(root, 'data/backtest/tennis-data-atp-refresh.txt',
+          'All-date range: 2026-01-04 -> 2026-12-07\nPSW/PSL date range: 2026-01-04 -> 2026-12-07\n')
+    write(root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'ok', 'utc_time': iso(0.5)})
+    write(root, 'data/pinnacle-odds-2026-12-15.csv', 'a\n')
+    write(root, 'data/injured-players-tennisexplorer.csv', 'a\n')
+    write(root, 'data/tennis-props/player-history-status.json', {'state': 'CURRENT', 'generated_at': iso(5)})
+    write(root, 'data/tennis-props/pipeline-health.json', {'state': 'HEALTHY', 'generated_at': iso(5)})
+    write(root, 'data/tennis-ml-research/match-shape-v1/capture-status.json', {'state': 'CAPTURED', 'checked_at': iso(5)})
+    write(root, 'data/tennis-elo-rebuild/health.json', {'status': 'ok', 'checked_at': iso(5)})
+    for rel in ('data/backtest/tennisabstract-atp-surface-speed.csv', 'data/backtest/tennis-data-atp-refresh.txt',
+                'data/pinnacle-odds-2026-12-15.csv', 'data/injured-players-tennisexplorer.csv'):
+        stamp = (NOW - timedelta(hours=3)).timestamp()
+        os.utime(root / rel, (stamp, stamp))
+
+
+def rows(report):
+    return {r['id']: r for r in report['inputs']}
+
+
+class LocalFreshness(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        healthy(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_every_input_names_tools_source_and_writer(self):
+        for item in f.INPUTS:
+            self.assertTrue(item.tools and item.source and item.cadence, item.id)
+            self.assertTrue(item.max_age_hours > 0, item.id)
+
+    def test_healthy_folder_only_flags_inputs_without_a_writer(self):
+        report = f.evaluate_local(self.root, NOW)
+        bad = {r['id'] for r in report['inputs'] if r['state'] != 'CURRENT'}
+        # Live Elo has no scheduled writer, so it can never be current.
+        self.assertEqual(bad, {'live_elo'} | {i.id for i in f.INPUTS if i.writer is None})
+        self.assertIn('live_elo', report['stale'])
+
+    def test_live_elo_is_no_writer_with_its_last_row_date(self):
+        r = rows(f.evaluate_local(self.root, NOW))['live_elo']
+        self.assertEqual(r['state'], 'NO_WRITER')
+        self.assertTrue(r['last_update'].startswith('2026-02-27'))
+        self.assertGreater(r['age_hours'], 24 * 200)
+
+    def test_old_export_goes_stale(self):
+        write(self.root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(40)})
+        r = rows(f.evaluate_local(self.root, NOW))['oncourt_exports']
+        self.assertEqual(r['state'], 'STALE')
+
+    def test_writer_reporting_failure_is_failed_even_when_recent(self):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(1)})
+        r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
+        self.assertEqual(r['state'], 'FAILED')
+        self.assertIn('CORE_RUN_FAILED', r['detail'])
+
+    def test_old_failure_is_reported_as_failure_not_just_late(self):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
+        r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
+        self.assertEqual(r['state'], 'FAILED')
+        self.assertIn('late', r['detail'])
+
+    def test_missing_file_is_missing_not_current(self):
+        (self.root / 'data/oncourt/recent-activity-status.json').unlink()
+        r = rows(f.evaluate_local(self.root, NOW))['recent_activity']
+        self.assertEqual(r['state'], 'MISSING')
+
+    def test_unreadable_json_is_missing(self):
+        write(self.root, 'data/tennis-context-live/status.json', '{not json')
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pricing_context']['state'], 'MISSING')
+
+    def test_future_timestamp_is_not_trusted(self):
+        write(self.root, 'data/oncourt/recent-activity-status.json', {'generated_at': (NOW + timedelta(hours=3)).isoformat()})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['recent_activity']['state'], 'INVALID')
+
+    def test_sackmann_uses_newest_tournament_date_not_file_time(self):
+        write(self.root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date\n1,20260525\n')
+        write(self.root, 'data/sackmann/atp_matches_qual_chall_2026.csv', 'tourney_id,tourney_date\n1,20260601\n')
+        r = rows(f.evaluate_local(self.root, NOW))['sackmann_matches']
+        self.assertEqual(r['state'], 'STALE')
+        self.assertTrue(r['last_update'].startswith('2026-06-01'))
+
+    def test_tennis_data_pinnacle_gap_is_flagged(self):
+        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
+              'All-date range: 2026-01-04 -> 2026-11-22\nPSW/PSL date range: 2026-01-04 -> 2026-01-13\n')
+        stamp = (NOW - timedelta(hours=3)).timestamp()
+        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
+        r = rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']
+        self.assertEqual(r['state'], 'GAP')
+        self.assertIn('2026-01-13', r['detail'])
+
+    def test_date_only_field_counts_as_that_day(self):
+        write(self.root, 'data/tennis-input-health/player-stats-source.json', {'state': 'ok', 'checked_on': '2026-12-01'})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['advanced_h2h']['state'], 'STALE')
+
+    def test_report_never_contains_secrets_or_absolute_paths(self):
+        text = json.dumps(f.evaluate_local(self.root, NOW))
+        self.assertNotIn(str(self.root), text)
+        self.assertNotIn('SUPABASE', text)
+
+    def test_write_local_is_atomic_json(self):
+        out = f.write_local(self.root, NOW)
+        saved = json.loads((self.root / f.LOCAL_STATUS).read_text(encoding='utf-8'))
+        self.assertEqual(saved, out)
+        self.assertEqual(saved['version'], f.VERSION)
+
+
+class HostedFreshness(unittest.TestCase):
+    def local_section(self, checked_hours=3, state='CURRENT'):
+        return {'version': f.VERSION, 'checked_at': iso(checked_hours),
+                'inputs': [{'id': 'oncourt_exports', 'label': 'OnCourt exports', 'tools': ['all'], 'state': state,
+                            'last_update': iso(4), 'age_hours': 4, 'max_age_hours': 30, 'detail': ''}],
+                'stale': [] if state == 'CURRENT' else ['oncourt_exports']}
+
+    def runs(self, hours):
+        return {w: iso(h) for w, h in hours.items()}
+
+    def test_old_pc_section_makes_pc_pipeline_stale(self):
+        report = f.evaluate_hosted(self.local_section(checked_hours=50), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        r = rows(report)['pc_pipeline']
+        self.assertEqual(r['state'], 'STALE')
+        self.assertIn('pc_pipeline', report['stale'])
+
+    def test_missing_pc_section_is_missing(self):
+        report = f.evaluate_hosted(None, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        self.assertEqual(rows(report)['pc_pipeline']['state'], 'MISSING')
+
+    def test_hosted_workflow_without_recent_success_is_stale(self):
+        hours = {w.workflow: 0.2 for w in f.HOSTED}
+        hours['tennis-sharp-feed.yml'] = 5
+        report = f.evaluate_hosted(self.local_section(), self.runs(hours), {}, NOW)
+        self.assertEqual(rows(report)['sharp_feed']['state'], 'STALE')
+
+    def test_local_rows_are_carried_and_stale_merged(self):
+        report = f.evaluate_hosted(self.local_section(state='STALE'), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        self.assertEqual(rows(report)['oncourt_exports']['state'], 'STALE')
+        self.assertIn('oncourt_exports', report['stale'])
+
+    def test_db_timestamps_are_information_not_freshness(self):
+        report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}),
+                                   {'player_elo': '2026-02-27T21:08:25+00:00', 'player_venue_stats': None}, NOW)
+        self.assertEqual(report['db_newest_rows']['player_elo'], '2026-02-27T21:08:25+00:00')
+        self.assertIsNone(report['db_newest_rows']['player_venue_stats'])
+
+    def test_alert_text_lists_each_problem_once_in_plain_words(self):
+        report = f.evaluate_hosted(self.local_section(state='STALE'), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        text = f.alert_text(report)
+        self.assertIn('Tennis input freshness', text)
+        self.assertEqual(text.count('OnCourt exports'), 1)
+        self.assertNotIn('—', text)
+
+    def test_db_probe_falls_back_through_date_columns_and_never_guesses(self):
+        class Resp:
+            def __init__(self, code, data=None): self.status_code, self._data = code, data
+            def json(self): return self._data
+        calls = []
+
+        def get(table, params):
+            calls.append((table, params['select']))
+            if table == 'player_elo':
+                return Resp(200, [{'updated_at': '2026-02-27T21:08:25+00:00'}])
+            if table == 'daily_fair_odds' and params['select'] == 'computed_at':
+                return Resp(200, [{'computed_at': '2026-12-15T10:24:00+00:00'}])
+            return Resp(400)
+        newest = f.db_newest_rows(get)
+        self.assertEqual(newest['player_elo'], '2026-02-27T21:08:25+00:00')
+        self.assertEqual(newest['daily_fair_odds'], '2026-12-15T10:24:00+00:00')
+        self.assertIsNone(newest['player_venue_stats'])
+        self.assertIn(('player_venue_stats', 'created_at'), calls)
+
+    def test_all_clear_has_no_alert(self):
+        report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        self.assertEqual(report['stale'], [])
+        self.assertIsNone(f.alert_text(report))
+
+
+if __name__ == '__main__':
+    unittest.main()
