@@ -115,6 +115,51 @@ class Probe(unittest.TestCase):
         self.assertIsNone(row["newest_as_of_age_s"])
 
 
+class PriceAge(unittest.TestCase):
+    """The event list carries no price times, so each check also reads Pinnacle's prices for the next match."""
+    now = "2026-12-12T16:00:00Z"
+
+    def events(self, *starts):
+        return {"data": [{"id": f"ev_{i}", "status": "scheduled", "scheduled_at": start} for i, start in enumerate(starts)]}
+
+    def run_probe(self, events, odds=None, odds_status=200, odds_error=None):
+        get, post = Mock(), Mock()
+        get.return_value.status_code = 200
+        get.return_value.json.return_value = events
+        post.side_effect = odds_error
+        post.return_value.status_code = odds_status
+        post.return_value.json.return_value = odds
+        with patch.object(health.requests, "get", get), patch.object(health.requests, "post", post), \
+                patch.object(health, "utcnow", return_value=stamp(self.now)), \
+                patch.object(health.time, "monotonic", side_effect=[1, 1.1]):
+            return health.probe("dummy"), post
+
+    def test_next_match_pinnacle_price_age(self):
+        odds = {"data": [{"event_id": "ev_1", "odds": [
+            {"bookmaker": "pinnacle", "as_of": "2026-12-12T15:58:30Z"},
+            {"bookmaker": "pinnacle", "as_of": "2026-12-12T15:59:20Z"}]}]}
+        row, post = self.run_probe(self.events("2026-12-12T15:00:00Z", "2026-12-12T17:00:00Z",
+                                               "2026-12-12T19:00:00Z"), odds)
+        post.assert_called_once_with(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer dummy"},
+                                     json={"event_ids": ["ev_1"], "bookmakers": "pinnacle"},
+                                     timeout=20, allow_redirects=False)
+        self.assertEqual((row["price_age_s"], row["price_error"]), (40, None))
+        self.assertEqual(row["response_ms"], 100)          # the event list only
+
+    def test_no_match_in_the_next_eight_hours_makes_no_price_call(self):
+        row, post = self.run_probe(self.events("2026-12-13T02:00:00Z"))
+        post.assert_not_called()
+        self.assertEqual((row["price_age_s"], row["price_error"]), (None, "no_match"))
+
+    def test_a_price_failure_is_recorded_but_is_not_an_outage(self):
+        for status, exc, odds, error in [(503, None, {}, "5xx"), (200, requests.Timeout("PRIVATE"), None, "timeout"),
+                                         (200, None, {"data": []}, "no_prices")]:
+            with self.subTest(error=error):
+                row, _ = self.run_probe(self.events("2026-12-12T17:00:00Z"), odds, status, exc)
+                self.assertEqual((row["error"], row["price_age_s"], row["price_error"]), (None, None, error))
+                self.assertNotIn("PRIVATE", json.dumps(row))
+
+
 class Monitor(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -213,8 +258,15 @@ class Monitor(unittest.TestCase):
         self.sample("2026-12-13T00:02:00Z")
         self.sample("2026-12-13T00:03:00Z", summary=True)
         self.assertEqual(len(self.messages()), 1)
-        for part in ("100.0%", "0 outages", "response 4 ms", "as_of age 4 s"):
+        for part in ("100.0%", "0 outages", "response 4 ms", "as_of age 4 s", "Pinnacle price age n/a (0/2 checks)"):
             self.assertIn(part, self.messages()[0])
+
+    def test_summary_reports_price_age_and_how_many_checks_had_one(self):
+        rows = [dict(checked_at=f"2026-12-12T2{i}:00:00Z", error=None, response_ms=500, outage_since=None,
+                     newest_as_of_age_s=None, price_age_s=age, price_error=None if age is not None else "no_match")
+                for i, age in enumerate([10, 30, None])]
+        (self.root / "2026-12-12.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+        self.assertIn("Pinnacle price age 20 s (2/3 checks)", health.summary(self.root, health.date(2026, 12, 12)))
 
     @patch("sharp_feed_health.requests.post")
     def test_delivery_failure_keeps_only_unsent_messages(self, post):

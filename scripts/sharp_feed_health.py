@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-from sharp_quotes_logger import BASE, iso, stamp
+from sharp_quotes_logger import BASE, iso, quotes_by_event, stamp, upcoming
 
 UK = ZoneInfo("Europe/London")
 TEST_DAY = date(2026, 12, 13)
@@ -34,6 +34,28 @@ def timestamps(obj):
     elif isinstance(obj, list):
         for item in obj:
             yield from timestamps(item)
+
+
+def price_age(key, events, now):
+    """Age of Pinnacle's newest price for the next match in eight hours, or why there is none."""
+    nxt = upcoming(events, now)
+    if not nxt:
+        return None, "no_match"
+    try:
+        response = requests.post(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer " + key},
+                                 json={"event_ids": [nxt[0]["id"]], "bookmakers": "pinnacle"},
+                                 timeout=20, allow_redirects=False)
+        if response.status_code != 200:
+            return None, f"{response.status_code // 100}xx"
+        quotes = quotes_by_event(response.json()).get(nxt[0]["id"]) or []
+        newest = max(timestamps(quotes), default=None)
+    except requests.Timeout:
+        return None, "timeout"
+    except (requests.RequestException, ValueError, AttributeError, TypeError):
+        return None, "invalid_response"
+    if newest is None:
+        return None, "no_prices"
+    return round((now - newest).total_seconds()), None
 
 
 def probe(key):
@@ -63,9 +85,12 @@ def probe(key):
         error = "connect"
     elapsed = round((time.monotonic() - start) * 1000)
     now = utcnow()
+    # The event list has no price times: one extra request reads the next match's Pinnacle prices.
+    age, why = price_age(key, events, now) if count is not None else (None, None)
     return {"checked_at": iso(now), "http_status": status, "error": error,
             "response_ms": elapsed, "event_count": count,
-            "newest_as_of_age_s": round((now - newest).total_seconds()) if newest else None}
+            "newest_as_of_age_s": round((now - newest).total_seconds()) if newest else None,
+            "price_age_s": age, "price_error": why}
 
 
 def duration(seconds):
@@ -127,7 +152,7 @@ def summary(root, day):
             outages[since] = (until - since).total_seconds()
 
     def typical(field, unit):
-        values = [r[field] for r in rows if r[field] is not None]
+        values = [r[field] for r in rows if r.get(field) is not None]
         return f"{median(values):g} {unit}" if values else "n/a"
 
     good = sum(not r["error"] for r in rows)
@@ -135,7 +160,9 @@ def summary(root, day):
     longest = duration(max(outages.values(), default=0))
     return (f"Sharp feed {day} to 23:55 UK. Uptime {uptime} ({good}/{len(rows)} checks), "
             f"{len(outages)} outages, longest {longest}. Median response {typical('response_ms', 'ms')}, "
-            f"median as_of age {typical('newest_as_of_age_s', 's')}.")
+            f"median as_of age {typical('newest_as_of_age_s', 's')}, "
+            f"median Pinnacle price age {typical('price_age_s', 's')} "
+            f"({sum(r.get('price_age_s') is not None for r in rows)}/{len(rows)} checks).")
 
 
 def save(root, state):
