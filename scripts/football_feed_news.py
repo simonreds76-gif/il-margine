@@ -52,7 +52,7 @@ def context_sentences(player, club, stats, attempts):
     if all(type(stats.get(k)) is int for k in ("minutes", "goals", "shots", "onTarget")):
         g, s = stats["goals"], stats["shots"]
         out.append(f"{player} finished with {g} {'goal' if g == 1 else 'goals'} and {s} {'shot' if s == 1 else 'shots'}, "
-                   f"including {stats['onTarget']} on target, in {stats['minutes']} minutes.")
+                   f"including {stats['onTarget']} on target, in {stats['minutes']} {'minute' if stats['minutes'] == 1 else 'minutes'}.")
     if attempts and len(attempts) > 1 and all(name for name, _ in attempts):
         names = list(dict.fromkeys(name for name, _ in attempts))
         quantity = "both" if len(attempts) == 2 else f"all {len(attempts)}"
