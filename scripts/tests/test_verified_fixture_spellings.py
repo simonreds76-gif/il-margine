@@ -33,6 +33,8 @@ class VerifiedFixtureSpellingTests(unittest.TestCase):
             path = Path(scratch)/"decisions.jsonl"
             path.write_text(json.dumps(self.row), encoding="utf-8")
             _, _, decisions = load(path, self.clubs)
+        self.people[self.pid]["spellings"].append({
+            "text": "R. Fernández", "source": "statshub", "status": "probable", "automatic": True})
         for _ in range(2):
             apply_fixture_spellings(decisions, self.people, self.clubs, "2026-12-15")
         spelling, = self.people[self.pid]["spellings"]

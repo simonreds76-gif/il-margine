@@ -110,7 +110,9 @@ def apply_fixture_spellings(decisions, people, clubs, as_of):
         spellings = target.setdefault("spellings", [])
         same = [item for item in spellings if item["text"] == text and item.get("source") == source
                 and item.get("club") == scope.get("club")]
-        spellings[:] = [item for item in spellings if item not in same]
+        promoted = [item for item in spellings if pid and item.get("automatic") and item.get("club") is None
+                    and item.get("status") == "probable" and item.get("source") == source and item["text"] == text]
+        spellings[:] = [item for item in spellings if item not in same and item not in promoted]
         spellings.append(dict(text=text, source=source, status="confirmed", rule="verified-fixture-decision",
                               automatic=False, managed_by="identity-decisions",
                               first_seen=min([day, *(item.get("first_seen") or day for item in same)]),
