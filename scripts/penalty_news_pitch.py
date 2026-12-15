@@ -2,7 +2,7 @@
 
 Every value is optional: a field is filled only when the saved match states it without doubt, so an article
 never guesses. The verified attempt itself (taker, minute, outcome) always comes from the penalty evidence."""
-from penalty_weekly import normalized
+from penalty_weekly import normalized, same_taker
 
 STAT_KEYS = {"minutes": "minutes_played", "goals": "goals", "shots": "total_shots", "onTarget": "ShotsOnTarget",
              "chances": "chances_created"}
@@ -27,7 +27,8 @@ def pitch_context(match, side, player, minute, added, outcome):
         shots = match.get("shots") or []
         penalties = [s for s in shots if s.get("sit") == "Penalty" and not s.get("own") and s.get("team") == team]
         mine = [s for s in penalties if _when(s) == (minute, added)
-                and normalized(people.get(s.get("p"), {}).get("name", "")) == player]
+                and (normalized(people.get(s.get("p"), {}).get("name", "")) == player
+                     or same_taker(normalized(people.get(s.get("p"), {}).get("name", "")), player))]
         if len(mine) != 1 or (mine[0].get("ev") == "Goal") != (outcome == "scored"):
             return None
         shot, = mine

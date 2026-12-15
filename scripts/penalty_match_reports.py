@@ -7,7 +7,7 @@ import requests
 from functools import lru_cache
 
 from football_feed_consumers import team
-from penalty_weekly import LEAGUES, UK, aliases, clock, day_board, match_incidents, normalized, participants, read_feed, require, review_outcomes, verified_incidents
+from penalty_weekly import LEAGUES, UK, align_takers, aliases, clock, day_board, match_incidents, normalized, participants, read_feed, require, review_outcomes, verified_incidents
 from soccer_data_feed import Feed, Pending, dt
 
 
@@ -194,6 +194,7 @@ class MatchReports:
         report, sides, counts = checked_summary(league, event, self.read)
         fixture['observed_penalties'] = [list(key) for key in sorted(counts.elements())]
         evidence, source = verified_incidents(league, event, self.saved, self.private)
+        evidence = align_takers(evidence, counts)   # "Javi Puado" in PitchAPI is the report's "Javier Puado"
         require(evidence == counts, 'Penalty reports disagree for ' + event.get('name', event['id']))
         fixture['penalty_source'] = source
         if previous:
