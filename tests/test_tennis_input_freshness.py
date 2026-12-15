@@ -40,6 +40,7 @@ def healthy(root):
     write(root, 'data/tennis-props/pipeline-health.json', {'state': 'HEALTHY', 'generated_at': iso(5)})
     write(root, 'data/tennis-ml-research/match-shape-v1/capture-status.json', {'state': 'CAPTURED', 'checked_at': iso(5)})
     write(root, 'data/tennis-elo-rebuild/health.json', {'status': 'ok', 'checked_at': iso(5)})
+    write(root, 'data/tennis-elo-fresh/status.json', {'state': 'CURRENT', 'checked_at': iso(5), 'live_writes': False})
     for rel in ('data/backtest/tennisabstract-atp-surface-speed.csv', 'data/backtest/tennis-data-atp-refresh.txt',
                 'data/pinnacle-odds-2026-12-15.csv', 'data/injured-players-tennisexplorer.csv'):
         stamp = (NOW - timedelta(hours=3)).timestamp()
@@ -93,6 +94,10 @@ class LocalFreshness(unittest.TestCase):
         r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
         self.assertEqual(r['state'], 'FAILED')
         self.assertIn('late', r['detail'])
+
+    def test_fresh_elo_failure_is_loud(self):
+        write(self.root, 'data/tennis-elo-fresh/status.json', {'state': 'FAILED', 'checked_at': iso(1)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['fresh_elo']['state'], 'FAILED')
 
     def test_missing_file_is_missing_not_current(self):
         (self.root / 'data/oncourt/recent-activity-status.json').unlink()
