@@ -11,8 +11,9 @@ Two halves:
   --hosted  on GitHub, once a day. Reads the PC section from the hosted
             snapshot, checks the hosted tennis jobs, notes the newest row date
             of each live pricing table, saves the combined result for the
-            Monitor, sends one Telegram ops message and exits 1 if anything
-            is late.
+            Monitor and sends one Telegram ops message when anything is late.
+            It exits 1 only when it could not deliver (Monitor save or Telegram
+            failed), so known stale inputs do not wake the failure triage daily.
 
 Database row timestamps are shown as information only: most writers upsert
 without stamping updated_at, so an old date does not prove a table is stale and
@@ -431,22 +432,33 @@ def run_hosted():
                           timeout=20,
                           headers={'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
                                    'Prefer': 'resolution=merge-duplicates,return=minimal'})
-    print('Monitor snapshot saved' if saved.status_code < 300 else f'WARNING: Monitor snapshot not saved ({saved.status_code})')
+    monitor_saved = saved.status_code < 300
+    print('Monitor snapshot saved' if monitor_saved else f'WARNING: Monitor snapshot not saved ({saved.status_code})')
     for r in report['inputs']:
         print(f"{r['state']:<9} {r['label']} | last {r.get('last_update') or 'never'} | writer {r.get('writer') or 'none'}")
     for table, newest in report['db_newest_rows'].items():
         print(f'DB newest row  {table}: {newest}')
     text = alert_text(report)
+    telegram_sent = False
     if text:
         token, chat = os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN', ''), os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID', '')
         if token and chat:
             sent = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
                                  json={'chat_id': chat, 'text': text, 'disable_web_page_preview': True}, timeout=20)
+            telegram_sent = sent.ok
             print('Telegram ops alert sent' if sent.ok else 'WARNING: Telegram ops alert failed')
         print(text)
+    else:
+        print('All tennis inputs current.')
+    return exit_code(problems=bool(text), monitor_saved=monitor_saved, telegram_sent=telegram_sent)
+
+
+def exit_code(*, problems, monitor_saved, telegram_sent):
+    """Fail only when the check could not deliver. A delivered alert about known stale
+    inputs is the job working: it goes to Telegram and the Monitor, not to the failure triage."""
+    if not monitor_saved:
         return 1
-    print('All tennis inputs current.')
-    return 0
+    return 1 if problems and not telegram_sent else 0
 
 
 def main(argv=None):
