@@ -8,6 +8,7 @@ import { parseMonitorCsv } from "@/lib/monitor-csv";
 import { modelRows, obj, savedSelections } from "@/lib/admin-model-summary";
 import { footballPaperModels, lineRoleSplit, withoutRetired } from "@/lib/admin-football-models";
 import { compactHistory, reconciledHistory, type ProfitHistory } from "@/lib/model-profit-history";
+import { parseFreshness } from "@/lib/tennis-input-freshness";
 
 /** Authenticated, read-only, compact hosted queries. Canonical football reader reused; no background refresh or model execution. */
 export async function readAdminModels() {
@@ -19,7 +20,8 @@ export async function readAdminModels() {
       return error ? null : obj(data);
     } catch { return null; }
   };
-  const [tennis, football, gkLedger, gkReport, countsRaw, v1Quotes, fableQuotes, ...paper] = await Promise.all([
+  const [freshness, tennis, football, gkLedger, gkReport, countsRaw, v1Quotes, fableQuotes, ...paper] = await Promise.all([
+    read("tennis_input_freshness_v1", "payload"),
     read("tennis_evidence_v1", 'generated_at:payload->>generated_at,sections:payload->sections,props_ledger:payload->admin_files->>"props-record",histories:payload->admin_profit_histories,active:payload->admin_active_models'),
     read("corners_state", 'generated_at:payload->>generated_at,report:payload->files->"data/football-form/weekly-research-report.json"'),
     readTeamShotsLiveFile("data/goalkeeper-saves/gk-saves-v1-shadow-signals.csv").catch(() => null),
@@ -98,7 +100,7 @@ export async function readAdminModels() {
     if(typeof source.settled_fixtures === "number")r.fixtures=source.settled_fixtures;
     if(typeof obj(source.capture).checked_at === "string")r.capture_at=String(obj(source.capture).checked_at);
   }
-  return { rows, histories, goalkeeperRoi, activeAvailable:Array.isArray(active.rows), activeWarnings:[...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
+  return { rows, histories, goalkeeperRoi, inputFreshness: parseFreshness(freshness?.payload), activeAvailable:Array.isArray(active.rows), activeWarnings:[...(Array.isArray(active.errors)?active.errors.map(e=>String(obj(e).family)):[]), ...(Array.isArray(active.unrepresented_running)?active.unrepresented_running.map(String):[])], selections: savedSelections(tennis?.sections), sisal5050: obj(tennis?.sections).tennis_sisal_5050, breakpointC: obj(tennis?.sections).tennis_breakpoint_c, matchShape: obj(tennis?.sections).tennis_match_shape,
     sources: [{name: "Tennis snapshot", date: tennis?.generated_at, available: !!tennis?.sections},
       {name: "Football capture", date: counts.generated_at, available: !!countsRaw},
       {name: "Weekly football review", date: obj(report).generated_at, available: !!report}], checkedAt: Date.now() };

@@ -133,7 +133,13 @@ def build_snapshot() -> dict[str, Any]:
     from tennis_input_health import summary as input_health_summary
     from tennis_runtime_health import summary as runtime_summary, overlay_feed_health
     runtime = runtime_summary(ROOT)
+    from tennis_input_freshness import VERSION as FRESHNESS_VERSION, write_local as write_input_freshness
+    try:
+        input_freshness = write_input_freshness(ROOT)
+    except Exception as exc:  # read-only report; never blocks the snapshot
+        input_freshness = {"version": FRESHNESS_VERSION, "state": "CHECK_FAILED", "error_type": type(exc).__name__}
     sections = {
+        "tennis_input_freshness": input_freshness,
         "tennis_runtime_health": runtime,
         "tennis_input_health": input_health_summary(module.load_json(ROOT / "data/tennis-input-health/status.json")),
         "tennis_ml_gap_guard": module.ml_gap_guard_summary(),

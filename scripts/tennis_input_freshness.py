@@ -1,0 +1,467 @@
+"""Tennis input freshness: one row per input that a tennis tool reads.
+
+Read-only. Never prices, selects, settles or changes a model. It answers, for
+every input: where it comes from, which job writes it, when it last updated,
+and whether that is late. A late, failed or writer-less input is reported loudly.
+
+Two halves:
+  --local   on the Windows PC, after the morning run. Reads the writers' own
+            status files and saves data/tennis-input-health/input-freshness.json.
+            tennis-evidence-snapshot.py carries that file to the hosted snapshot.
+  --hosted  on GitHub, once a day. Reads the PC section from the hosted
+            snapshot, checks the hosted tennis jobs, notes the newest row date
+            of each live pricing table, saves the combined result for the
+            Monitor, sends one Telegram ops message and exits 1 if anything
+            is late.
+
+Database row timestamps are shown as information only: most writers upsert
+without stamping updated_at, so an old date does not prove a table is stale and
+a new one does not prove it is fresh. Freshness comes from writer receipts.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+VERSION = 'tennis-input-freshness-v1'
+LOCAL_STATUS = Path('data/tennis-input-health/input-freshness.json')
+SNAPSHOT_KEY = 'tennis_input_freshness_v1'
+EVIDENCE_KEY = 'tennis_evidence_v1'
+GOOD = 'CURRENT'
+PROBLEMS = ('STALE', 'FAILED', 'MISSING', 'NO_WRITER', 'GAP', 'INVALID')
+
+ALL = ('Match odds', 'Handicaps', 'Totals', 'Challenger')
+DAILY = 'Twice daily (IlMargine-Daily-AM 10:05, IlMargine-Daily 22:30)'
+WEEKLY = 'Weekly (IlMargine-Weekly, Sunday 03:00)'
+
+
+@dataclass(frozen=True)
+class Input:
+    id: str
+    label: str
+    tools: tuple[str, ...]
+    source: str
+    writer: str | None
+    cadence: str
+    max_age_hours: float
+    kind: str                       # json_time | file_mtime | glob_latest | sackmann | tennis_data | none
+    path: str = ''
+    time_field: str = ''
+    state_field: str = ''
+    ok_states: tuple[str, ...] = ()
+    tables: tuple[str, ...] = ()
+    note: str = ''
+    seasonal: bool = False          # main-tour only: paused when the props season gate says OFF_SEASON
+
+
+INPUTS: tuple[Input, ...] = (
+    Input('oncourt_exports', 'OnCourt exports (fixtures, results, stats)', ALL + ('Matchup', 'Props', 'Match Shape'),
+          'OnCourt local database', 'oncourt-extract-all.py', DAILY, 30, 'json_time',
+          'data/oncourt/extraction-status.json', 'completed_at', 'state', ('VERIFIED',)),
+    Input('oncourt_import', 'OnCourt tables in Supabase', ALL + ('Matchup',),
+          'OnCourt exports', 'oncourt-load-supabase.py', DAILY, 30, 'json_time',
+          'data/tennis-input-health/forecast-freshness.json', 'imported_at', 'state', ('VERIFIED',),
+          tables=('oncourt_games', 'oncourt_today', 'oncourt_players', 'oncourt_tours', 'oncourt_courts')),
+    Input('player_profiles', 'Serve and return points won', ALL + ('Props',),
+          'OnCourt stats', 'tennis_profile_refresh.py', DAILY, 30, 'json_time',
+          'data/tennis-input-health/refresh-freshness.json', 'player_profiles.verified_at',
+          'player_profiles.state', ('VERIFIED',), tables=('player_surface_stats_v2', 'player_surface_stats')),
+    Input('pricing_context', 'Pricing context (lefties, big servers, altitude, venue)', ALL,
+          'OnCourt history', 'refresh-tennis-context-research.py', DAILY, 30, 'json_time',
+          'data/tennis-context-live/status.json', 'generated_at', 'status', ('READY',)),
+    Input('recent_activity', 'Recent form and fatigue', ALL,
+          'OnCourt results', 'oncourt-compute-recent-activity.py', DAILY, 30, 'json_time',
+          'data/oncourt/recent-activity-status.json', 'generated_at', tables=('player_recent_activity',)),
+    Input('advanced_h2h', 'Advanced stats and head to head', ALL + ('Matchup',),
+          'OnCourt stats (Sackmann retired 14 Dec)', 'oncourt-compute-advanced-h2h.py', WEEKLY, 8 * 24, 'json_time',
+          'data/tennis-input-health/player-stats-source.json', 'checked_on', 'state', ('ok',),
+          tables=('player_advanced_stats', 'player_h2h')),
+    Input('live_elo', 'Live Elo ratings', ALL + ('Hardcourt Scout',),
+          'Supabase player_elo (last loaded Feb 2026)', None, 'None: no job writes this table', 8 * 24, 'json_time',
+          'data/tennis-input-health/status.json', 'elo_newest_row_timestamp', tables=('player_elo',),
+          note='Fresh daily ratings exist as research only (tennis_elo_fresh.py); live still reads this table.'),
+    Input('venue_stats', 'Venue serve averages', ('Match odds',),
+          'Supabase player_venue_stats', None, 'None: no job writes this table', 8 * 24, 'none',
+          tables=('player_venue_stats',)),
+    Input('league_averages', 'Surface league averages', ('Match odds', 'Handicaps'),
+          'Supabase surface_league_averages', None, 'None: oncourt-compute-league-avg.py is empty', 8 * 24, 'none',
+          tables=('surface_league_averages',)),
+    Input('tournament_pace', 'Tournament games and serve averages', ('Match odds', 'Totals', 'Handicaps'),
+          'Supabase tournament_game_averages, tournament_serve_profile', None,
+          'None: oncourt-compute-tournament-avg-games.py exists but is not scheduled', 8 * 24, 'none',
+          tables=('tournament_game_averages', 'tournament_serve_profile')),
+    Input('surface_speed', 'Court speed (CPI)', ALL + ('Props',),
+          'Tennis Abstract', 'scrape-tennisabstract-surface-speed.py', WEEKLY, 8 * 24, 'file_mtime',
+          'data/backtest/tennisabstract-atp-surface-speed.csv', tables=('tournament_surface_speed',)),
+    Input('sackmann_matches', 'Sackmann ATP and Challenger matches', ('Research', 'Props backtests'),
+          'Sackmann (GitHub repo gone; frozen HuggingFace mirror)', 'sackmann-refresh-data.py', WEEKLY, 45 * 24,
+          'sackmann', 'data/sackmann', note='Age is the newest tournament start date in the files.'),
+    Input('tennis_data_closes', 'tennis-data.co.uk Pinnacle closing odds', ('Research', 'Backtests'),
+          'tennis-data.co.uk', 'fetch-tennis-data-atp.py', WEEKLY, 8 * 24, 'tennis_data',
+          'data/backtest/tennis-data-atp-refresh.txt'),
+    Input('pinnacle_close', 'Pinnacle close capture', ALL + ('CLV',),
+          'Pinnacle', 'pinnacle-close-capture.ps1', 'Every few minutes', 2, 'json_time',
+          'data/pinnacle-close-capture-heartbeat.json', 'utc_time', 'state', ('ok',)),
+    Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
+          'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
+    Input('injuries', 'Injured players list', ALL,
+          'TennisExplorer', 'scrape-tennisexplorer-injured.py', 'Nightly and weekly', 8 * 24, 'file_mtime',
+          'data/injured-players-tennisexplorer.csv'),
+    Input('props_history', 'Props player count history', ('Props', 'Aces/DF'),
+          'OnCourt results', 'run-tennis-props-daily.py', 'Daily', 48, 'json_time',
+          'data/tennis-props/player-history-status.json', 'generated_at', 'state', ('CURRENT',), seasonal=True),
+    Input('props_pipeline', 'Props daily run', ('Props', 'Aces/DF'),
+          'Bet365 and other books', 'run-tennis-props-daily.py', 'Daily', 30, 'json_time',
+          'data/tennis-props/pipeline-health.json', 'generated_at', 'state', ('HEALTHY', 'OK', 'CURRENT'), seasonal=True),
+    Input('match_shape_capture', 'Match Shape capture', ('Match Shape',),
+          'Grosvenor quotes + OnCourt', 'tennis_match_shape_collect.py', 'Daily', 30, 'json_time',
+          'data/tennis-ml-research/match-shape-v1/capture-status.json', 'checked_at', 'state',
+          ('CAPTURED', 'CURRENT', 'NO_FIXTURES'), seasonal=True),
+    Input('fresh_elo', 'Fresh Elo ratings (research)', ('Research', '2027 rebuild'),
+          'OnCourt + Sackmann', 'tennis_elo_fresh.py', 'Daily', 30, 'json_time',
+          'data/tennis-elo-fresh/status.json', 'checked_at', 'state', ('CURRENT',),
+          note='Not read by live prices.'),
+    Input('input_observer', 'Input health observer', ALL,
+          'Supabase reads', 'tennis_input_health.py', DAILY, 30, 'json_time',
+          'data/tennis-input-health/status.json', 'checked_at'),
+)
+
+
+@dataclass(frozen=True)
+class Hosted:
+    id: str
+    label: str
+    tools: tuple[str, ...]
+    workflow: str
+    max_age_hours: float
+    cadence: str
+
+
+HOSTED: tuple[Hosted, ...] = (
+    Hosted('sharp_feed', 'Tennis sharp feed', ('Drop Shot Desk',), 'tennis-sharp-feed.yml', 1, 'Every 15 minutes'),
+    Hosted('bet365_props', 'Bet365 tennis props capture', ('Props', 'Aces/DF'), 'tennis-props-bet365-refresh.yml', 26,
+           'Three times daily'),
+    Hosted('signal_digest', 'Tennis daily digest', ALL, 'tennis-daily-signal-digest.yml', 26, 'Daily'),
+)
+
+DB_TABLES = ('player_elo', 'player_surface_stats_v2', 'player_surface_stats', 'player_recent_activity',
+             'player_advanced_stats', 'player_venue_stats', 'surface_league_averages', 'tournament_game_averages',
+             'tournament_serve_profile', 'tournament_surface_speed', 'daily_fair_odds')
+
+
+# ---------- small helpers ----------
+
+def parse_time(value):
+    if value in (None, ''):
+        return None
+    text = str(value).strip()
+    try:
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+            return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
+        if re.fullmatch(r'\d{8}', text):
+            return datetime.strptime(text, '%Y%m%d').replace(tzinfo=timezone.utc)
+        stamp = datetime.fromisoformat(text.replace('Z', '+00:00'))
+    except ValueError:
+        return None
+    return stamp.astimezone(timezone.utc) if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
+def read_json(path):
+    try:
+        value = json.loads(path.read_text(encoding='utf-8-sig'))
+        return value if isinstance(value, dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def pick(value, dotted):
+    for part in dotted.split('.'):
+        if not isinstance(value, dict):
+            return None
+        value = value.get(part)
+    return value
+
+
+def mtime(path):
+    return datetime.fromtimestamp(path.stat().st_mtime, timezone.utc)
+
+
+def row(item, state, last=None, now=None, detail=''):
+    age = round((now - last).total_seconds() / 3600, 1) if last and now else None
+    return {'id': item.id, 'label': item.label, 'tools': list(item.tools), 'source': item.source,
+            'writer': item.writer, 'cadence': item.cadence, 'max_age_hours': item.max_age_hours,
+            'tables': list(getattr(item, 'tables', ()) or ()), 'last_update': last.isoformat() if last else None,
+            'age_hours': age, 'state': state, 'detail': detail or getattr(item, 'note', '')}
+
+
+def judge(item, last, now, detail=''):
+    if last is None:
+        return row(item, 'MISSING', None, now, detail or 'No timestamp found')
+    if last > now + timedelta(minutes=10):
+        return row(item, 'INVALID', last, now, 'Timestamp is in the future')
+    if item.writer is None:
+        return row(item, 'NO_WRITER', last, now, detail or 'No scheduled job writes this input')
+    if now - last > timedelta(hours=item.max_age_hours):
+        return row(item, 'STALE', last, now, detail)
+    return row(item, GOOD, last, now, detail)
+
+
+# ---------- local (PC) checks ----------
+
+def newest_sackmann(folder):
+    newest = None
+    for path in sorted(folder.glob('atp_matches_*.csv')):
+        try:
+            with path.open(encoding='utf-8-sig', newline='') as handle:
+                for record in csv.DictReader(handle):
+                    stamp = parse_time(record.get('tourney_date'))
+                    if stamp and (newest is None or stamp > newest):
+                        newest = stamp
+        except OSError:
+            continue
+    return newest
+
+
+def tennis_data(path):
+    """Return (file time, last result day, last Pinnacle close day) from the refresh report."""
+    text = path.read_text(encoding='utf-8-sig')
+    ranges = {}
+    for label, key in (('All-date range', 'all'), ('PSW/PSL date range', 'pinnacle')):
+        match = re.search(re.escape(label) + r':\s*(\d{4}-\d{2}-\d{2})\s*->\s*(\d{4}-\d{2}-\d{2})', text)
+        ranges[key] = match.group(2) if match else None
+    return mtime(path), ranges['all'], ranges['pinnacle']
+
+
+def check_input(root, item, now):
+    path = root / item.path if item.path else None
+    if item.kind == 'none':
+        return row(item, 'NO_WRITER', None, now, 'No scheduled job writes this input; see newest row date on the Monitor')
+    if item.kind == 'json_time':
+        data = read_json(path)
+        if data is None:
+            return row(item, 'MISSING', None, now, 'Status file missing or unreadable')
+        last = parse_time(pick(data, item.time_field))
+        result = judge(item, last, now)
+        if item.state_field and result['state'] in (GOOD, 'STALE'):
+            state = pick(data, item.state_field)
+            if str(state) not in item.ok_states:
+                late = ' and the report is late' if result['state'] == 'STALE' else ''
+                result.update(state='FAILED', detail=f'Writer reports {state}{late}')
+        return result
+    if item.kind == 'file_mtime':
+        if not path.is_file():
+            return row(item, 'MISSING', None, now, 'File missing')
+        return judge(item, mtime(path), now)
+    if item.kind == 'glob_latest':
+        files = sorted(root.glob(item.path))
+        if not files:
+            return row(item, 'MISSING', None, now, 'No files found')
+        return judge(item, max(mtime(p) for p in files), now, f'Newest file {max(files).name}')
+    if item.kind == 'sackmann':
+        return judge(item, newest_sackmann(path), now, item.note)
+    if item.kind == 'tennis_data':
+        if not path.is_file():
+            return row(item, 'MISSING', None, now, 'Refresh report missing')
+        last, results_end, closes_end = tennis_data(path)
+        result = judge(item, last, now)
+        if result['state'] == GOOD:
+            a, b = parse_time(results_end), parse_time(closes_end)
+            if a and (b is None or a - b > timedelta(days=14)):
+                result.update(state='GAP', detail=f'Results to {results_end}, Pinnacle closes only to {closes_end}')
+            else:
+                result['detail'] = f'Results to {results_end}, Pinnacle closes to {closes_end}'
+        return result
+    raise ValueError('unknown_check_kind')
+
+
+def season_state(root, now):
+    """Props season gate (main tour). None when it cannot be read: then nothing is paused."""
+    try:
+        from tennis_props_calendar import props_season
+        return props_season(root, now.date()).get('state')
+    except Exception:
+        return None
+
+
+def pause_off_season(inputs, season):
+    if season != 'OFF_SEASON':
+        return inputs
+    seasonal = {i.id for i in INPUTS if i.seasonal}
+    for r in inputs:
+        if r['id'] in seasonal and r['state'] in PROBLEMS:
+            r['detail'] = f"Off-season: no main-tour matches to price (last state {r['state']}). " + r['detail']
+            r['state'] = 'PAUSED'
+    return inputs
+
+
+def summarise(inputs, now):
+    return {'version': VERSION, 'checked_at': now.isoformat(), 'inputs': inputs,
+            'stale': [r['id'] for r in inputs if r['state'] in PROBLEMS],
+            'meaning': 'Freshness from writer receipts. Read-only; no model, price or alert changed.'}
+
+
+def evaluate_local(root, now=None):
+    now = now or datetime.now(timezone.utc)
+    inputs = []
+    for item in INPUTS:
+        try:
+            inputs.append(check_input(root, item, now))
+        except Exception as exc:  # a broken check is a loud check
+            inputs.append(row(item, 'INVALID', None, now, f'Check failed: {type(exc).__name__}'))
+    season = season_state(root, now)
+    report = summarise(pause_off_season(inputs, season), now)
+    report['props_season'] = season
+    return report
+
+
+def atomic(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_name(path.name + '.' + uuid.uuid4().hex + '.tmp')
+    temp.write_text(json.dumps(value, indent=2, sort_keys=True), encoding='utf-8')
+    temp.replace(path)
+
+
+def write_local(root, now=None):
+    report = evaluate_local(root, now)
+    atomic(root / LOCAL_STATUS, report)
+    return report
+
+
+def load_local(root):
+    """Compact section for tennis-evidence-snapshot.py."""
+    return read_json(root / LOCAL_STATUS) or {'version': VERSION, 'state': 'MISSING'}
+
+
+# ---------- hosted (GitHub) checks ----------
+
+def evaluate_hosted(local, runs, db_newest, now=None):
+    """local: PC section or None. runs: workflow file -> last successful run time. db_newest: table -> newest row."""
+    now = now or datetime.now(timezone.utc)
+    pc = Input('pc_pipeline', 'PC tennis pipeline report', ALL, 'Windows PC', 'tennis-evidence-snapshot.py',
+               DAILY, 30, 'none')
+    inputs = []
+    if not local or not isinstance(local.get('inputs'), list):
+        inputs.append(row(pc, 'MISSING', None, now, 'No PC freshness section in the hosted snapshot'))
+    else:
+        inputs.append(judge(pc, parse_time(local.get('checked_at')), now,
+                            'If late, the PC was off or the morning run did not finish'))
+        inputs.extend(r for r in local['inputs'] if isinstance(r, dict) and r.get('id'))
+    for item in HOSTED:
+        holder = Input(item.id, item.label, item.tools, 'GitHub Actions', item.workflow, item.cadence,
+                       item.max_age_hours, 'none')
+        inputs.append(judge(holder, parse_time(runs.get(item.workflow)), now, 'Last successful run'))
+    report = summarise(inputs, now)
+    report['db_newest_rows'] = {t: db_newest.get(t) for t in DB_TABLES if t in db_newest}
+    report['db_note'] = 'Newest row date per table. Information only: most writers do not stamp updated_at.'
+    return report
+
+
+def alert_text(report):
+    bad = [r for r in report['inputs'] if r['state'] in PROBLEMS]
+    if not bad:
+        return None
+    lines = [f'Tennis input freshness: {len(bad)} input(s) need attention']
+    for r in bad:
+        when = (r.get('last_update') or 'never')[:16].replace('T', ' ')
+        writer = r.get('writer') or 'no writer'
+        lines.append(f"- {r['label']}: {r['state']} (last {when} UTC, writer {writer})")
+    lines.append('Read-only check. Live prices unchanged. Details on the admin Monitor.')
+    return '\n'.join(lines)
+
+
+def _rest(base, key):
+    import requests
+
+    def get(table, params):
+        response = requests.get(f'{base}/rest/v1/{table}', params=params, timeout=20,
+                                headers={'apikey': key, 'Authorization': 'Bearer ' + key})
+        return response
+    return get
+
+
+def db_newest_rows(get):
+    newest = {}
+    for table in DB_TABLES:
+        newest[table] = None
+        for column in ('updated_at', 'computed_at', 'created_at'):
+            response = get(table, {'select': column, 'order': f'{column}.desc.nullslast', 'limit': 1})
+            if response.status_code == 200:
+                data = response.json()
+                newest[table] = data[0].get(column) if data else None
+                break
+    return newest
+
+
+def last_successes(repo, token):
+    import requests
+    runs = {}
+    for item in HOSTED:
+        response = requests.get(f'https://api.github.com/repos/{repo}/actions/workflows/{item.workflow}/runs',
+                                params={'status': 'success', 'per_page': 1}, timeout=20,
+                                headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
+        found = response.json().get('workflow_runs', []) if response.status_code == 200 else []
+        runs[item.workflow] = found[0].get('updated_at') if found else None
+    return runs
+
+
+def run_hosted():
+    base = os.environ['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/')
+    key = os.environ['SUPABASE_SERVICE_ROLE_KEY']
+    get = _rest(base, key)
+    snap = get('goalscorer_live_snapshot', {'select': 'payload->sections->tennis_input_freshness',
+                                            'snapshot_key': f'eq.{EVIDENCE_KEY}', 'limit': 1})
+    local = None
+    if snap.status_code == 200 and snap.json():
+        local = snap.json()[0].get('tennis_input_freshness')
+    report = evaluate_hosted(local, last_successes(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN']),
+                             db_newest_rows(get))
+    import requests
+    saved = requests.post(f'{base}/rest/v1/goalscorer_live_snapshot', params={'on_conflict': 'snapshot_key'},
+                          json=[{'snapshot_key': SNAPSHOT_KEY, 'updated_at': report['checked_at'], 'payload': report}],
+                          timeout=20,
+                          headers={'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json',
+                                   'Prefer': 'resolution=merge-duplicates,return=minimal'})
+    print('Monitor snapshot saved' if saved.status_code < 300 else f'WARNING: Monitor snapshot not saved ({saved.status_code})')
+    for r in report['inputs']:
+        print(f"{r['state']:<9} {r['label']} | last {r.get('last_update') or 'never'} | writer {r.get('writer') or 'none'}")
+    for table, newest in report['db_newest_rows'].items():
+        print(f'DB newest row  {table}: {newest}')
+    text = alert_text(report)
+    if text:
+        token, chat = os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN', ''), os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID', '')
+        if token and chat:
+            sent = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
+                                 json={'chat_id': chat, 'text': text, 'disable_web_page_preview': True}, timeout=20)
+            print('Telegram ops alert sent' if sent.ok else 'WARNING: Telegram ops alert failed')
+        print(text)
+        return 1
+    print('All tennis inputs current.')
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--local', action='store_true')
+    mode.add_argument('--hosted', action='store_true')
+    args = parser.parse_args(argv)
+    if args.hosted:
+        return run_hosted()
+    report = write_local(args.root)
+    for r in report['inputs']:
+        print(f"{r['state']:<9} {r['label']} | last {r.get('last_update') or 'never'}")
+    # Local half never blocks the pricing run; the hosted half raises the alarm.
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

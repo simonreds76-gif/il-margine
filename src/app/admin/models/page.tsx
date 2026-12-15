@@ -5,6 +5,7 @@ import SkylineModelCards from "@/components/model-monitor/SkylineModelCards";
 import { redirect } from "next/navigation";
 import LineupPaperPanel from "./LineupPaperPanel";
 import MatchShapePanel from "@/components/model-monitor/MatchShapePanel";
+import TennisInputFreshnessPanel from "@/components/model-monitor/TennisInputFreshnessPanel";
 import BreakPointPaperPanel from "@/components/model-monitor/BreakPointPaperPanel";
 import Sisal5050Panel from "@/components/model-monitor/Sisal5050Panel";
 import ModelProfitChart from "@/components/model-monitor/ModelProfitChart";
@@ -104,6 +105,7 @@ export default async function AdminModels({ searchParams }: { searchParams: Prom
     <a href="/admin/models/signals" className="my-6 inline-flex min-h-12 items-center rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-3 font-semibold text-emerald-200">Browse signals &amp; results →</a>
     <nav aria-label="Tennis forecasts" className="mb-6 grid gap-3 sm:grid-cols-2"><a href="/admin/models/signals?model=props&view=props-board" className="min-w-0 rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-4"><strong className="text-cyan-100">Aces forecasts</strong><span className="mt-1 block text-sm text-slate-300">Expected aces per player and match total &rarr;</span></a><a href="/admin/models/signals?model=mostaces&view=most-aces-current" className="min-w-0 rounded-xl border border-slate-600 p-4"><strong>Most Aces 1X2</strong><span className="mt-1 block text-sm text-slate-300">Three fair odds, bookmaker prices and paper research &rarr;</span></a></nav>
     <MonitorFragment />
+    <TennisInputFreshnessPanel report={data.inputFreshness} />
     {!data.activeAvailable && <p className="mb-4 text-sm text-amber-200">The expanded running-model snapshot is unavailable. The latest available records are shown below.</p>}
     {data.activeWarnings.length>0&&<p className="mb-4 rounded-xl border border-amber-700 p-4 text-sm text-amber-200">Model display needs attention: {data.activeWarnings.join(", ")}. Other model records remain available.</p>}
     <p className="mb-6 text-xs leading-relaxed text-slate-400">ROI is profit divided by settled stake. Records remain separate because models can select the same match. A unit is the recorded reference stake.</p>

@@ -222,6 +222,18 @@
       ]
     },
     {
+      "file": "tennis-input-freshness.yml",
+      "models": ["operations_health", "tennis_inputs"],
+      "pending_activation": true,
+      "season_gate": "always; one daily read-only check after the PC morning snapshot",
+      "database_mode": "read-only table date probes; one Monitor snapshot upsert",
+      "db_reads_max_per_run": 34,
+      "db_writes_max_per_run": 1,
+      "schedules": [
+        {"cron": "47 10 * * *", "request_caps": {}}
+      ]
+    },
+    {
       "file": "live-data-to-golden.yml",
       "models": ["operations_health"],
       "season_gate": "always",
