@@ -47,6 +47,22 @@ class WakeClaudeOnFailure(unittest.TestCase):
         self.assertEqual(self.flow["permissions"], {"actions": "read", "contents": "read"})
         self.assertFalse(self.flow["concurrency"]["cancel-in-progress"])
 
+    def test_every_pull_request_touching_workflows_checks_this(self):
+        verify = (FLOWS / "penalty-evidence-regression.yml").read_text(encoding="utf-8")
+        self.assertIn("'.github/workflows/**'", verify)
+        self.assertIn("scripts/tests/test_wake_claude_on_failure_workflow.py", verify)
+        self.assertIn("-p test_wake_claude_on_failure_workflow.py", verify)
+
+    def test_a_manual_test_job_exists_that_only_fails_on_purpose(self):
+        test = load(FLOWS / "wake-triage-test.yml")
+        on = test.get("on", test.get(True))
+        self.assertEqual(list(on), ["workflow_dispatch"])
+        self.assertEqual(test["permissions"], {})
+        steps = test["jobs"]["fail"]["steps"]
+        self.assertIn("fotmob.com", steps[0]["run"])
+        self.assertIn("Deliberate test failure", steps[-1]["run"])
+        self.assertIn("exit 1", steps[-1]["run"])
+
     def test_without_the_secrets_it_skips_quietly(self):
         self.assertIn('if [[ -z "$ROUTINE_FIRE_URL" || -z "$ROUTINE_FIRE_TOKEN" ]]', self.text)
 

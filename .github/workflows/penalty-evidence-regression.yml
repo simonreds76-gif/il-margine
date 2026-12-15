@@ -32,6 +32,7 @@ on:
       - 'scripts/tests/test_prop*history*.py'
       - 'scripts/tests/test_provider*.py'
       - 'scripts/tests/test_retired_football_source.py'
+      - 'scripts/tests/test_wake_claude_on_failure_workflow.py'
       - 'scripts/sharp_feed_gate.py'
       - 'scripts/sharp_feed_health.py'
       - 'scripts/tests/test_sharp_feed_health.py'
@@ -67,6 +68,7 @@ jobs:
             scripts/tests/test_prop*history*.py
             scripts/tests/test_provider*.py
             scripts/tests/test_retired_football_source.py
+            scripts/tests/test_wake_claude_on_failure_workflow.py
             scripts/tests/test_statshub_prematch_workflow.py
             scripts/ops_alert_gate.py
             scripts/lab_prematch_gate.py
@@ -121,6 +123,10 @@ jobs:
 
       - name: Verify the football workflow source policy
         run: python3 -B -m unittest discover -s scripts/tests -p test_retired_football_source.py
+      - name: Verify every workflow wakes the failure triage
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -B -m unittest discover -s scripts/tests -p test_wake_claude_on_failure_workflow.py
       - name: Verify the pre-kickoff StatsHub wiring
         run: |
           python3 -B -m unittest discover -s scripts/tests -p test_statshub_prematch_workflow.py
