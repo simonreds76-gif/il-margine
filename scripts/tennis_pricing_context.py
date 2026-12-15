@@ -60,7 +60,9 @@ def venue(t, day, editions, reviewed, stored, geo):
             if exact.get("altitude_m") is None:
                 return None, "unresolved_edition", ""
             return float(exact["altitude_m"]), exact["confidence"], exact["venue"]
-    return geo.elevation(t, "atp", day, reviewed, stored)
+    # Stored oncourt_tours altitudes are unreviewed and often wrong (Antalya 1,472 m,
+    # Yokohama 2,333 m; found 15 Dec 2026), so they are never used: reviewed only.
+    return geo.elevation(t, "atp", day, reviewed, {})
 
 def profile_big_set(rows, threshold):
     found = set()
@@ -357,7 +359,7 @@ def main():
                 "history":"All valid completed singles strictly before today, including qualifying",
                 "left":"OnCourt categories cat1=True, same source as live hand-reference loader",
                 "big":"Same live classifier: current player_surface_stats.hold_pct >= 0.68; all prior matches against those classified opponents. Not the experimental 500-point chronological classifier.",
-                "altitude":"Existing 200m threshold, bounded verified edition overrides, provenance-labelled legacy fallback",
+                "altitude":"Existing 200m threshold, reviewed editions and venues only; unreviewed stored altitudes ignored",
                 "formula":"No change to raw win fractions, pricing coefficients, caps, calibration or selection gates"}}
         name="snapshot-"+fingerprint[:16]+".json"
         atomic(out/name,payload)
