@@ -150,6 +150,8 @@ HOSTED: tuple[Hosted, ...] = (
     Hosted('bet365_props', 'Bet365 tennis props capture', ('Props', 'Aces/DF'), 'tennis-props-bet365-refresh.yml', 26,
            'Three times daily'),
     Hosted('signal_digest', 'Tennis daily digest', ALL, 'tennis-daily-signal-digest.yml', 26, 'Daily'),
+    Hosted('softbook_capture', 'Soft-book prices (Bet365, Paddy Power, Ladbrokes)', ('Research', '2027 rebuild'),
+           'tennis-softbook-capture.yml', 8, 'Three times daily'),
 )
 
 DB_TABLES = ('player_elo', 'player_surface_stats_v2', 'player_surface_stats', 'player_recent_activity',
