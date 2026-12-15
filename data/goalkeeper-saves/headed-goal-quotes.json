@@ -15991,84 +15991,6 @@
       "payload_sha256": "9e078bb36f16178703fb84d1f937bd721eeda0d15fbd870a0e8a05365614208a",
       "last_price_fingerprint": "5de1983feb8dd40d42a6209aae016e5a6310f2ab76119bbf0f69b4ea539d37e6"
     },
-    "Grosvenor:1027911617:2727413948:4448732932": {
-      "key": "Grosvenor:1027911617:2727413948:4448732932",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "71945468",
-      "source_event_id": "1027911617",
-      "source_offer_id": "2727413948",
-      "source_outcome_id": "4448732932",
-      "source_participant_id": "1030389449",
-      "source_team_reference": 1000000097,
-      "home": "Cagliari Calcio",
-      "away": "Venezia FC",
-      "kickoff": "2026-12-12T14:00:00Z",
-      "player": "Alessandro Romano",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 16.0,
-      "source_updated_at": "2026-12-08T09:26:44Z",
-      "captured_at": "2026-12-08T10:22:43.958351+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911617.json",
-      "raw_offer": {
-        "id": 2727413948,
-        "closed": "2026-12-12T14:00:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1027911617,
-        "outcomes": [
-          {
-            "id": 4448732932,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 16000,
-            "line": 1000,
-            "participant": "Alessandro Romano",
-            "type": "OT_YES",
-            "betOfferId": 2727413948,
-            "changedDate": "2026-12-08T09:26:44Z",
-            "participantId": 1030389449,
-            "oddsFractional": "15/1",
-            "oddsAmerican": "1500",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000097,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-08T10:22:43.958351+00:00",
-      "last_seen_at": "2026-12-08T10:22:43.958351+00:00",
-      "last_checked_at": "2026-12-12T13:53:58+00:00",
-      "payload_sha256": "6f1dccfe639ebe258576fe3da946fa229fd8fe7daf72bcc7671ab8f3e1cffd28",
-      "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
-    },
     "Grosvenor:1027911617:2727413949:4448732934": {
       "key": "Grosvenor:1027911617:2727413949:4448732934",
       "bookmaker": "Grosvenor",
@@ -66926,6 +66848,6 @@
     }
   },
   "player_registry": {},
-  "generated_at": "2026-12-15T09:57:07.955745+00:00",
+  "generated_at": "2026-12-15T11:54:02+00:00",
   "purpose": "Headed goal quotes only; NOT headed shot on target. Settlement rules unverified. No model, bets or alerts."
 }
