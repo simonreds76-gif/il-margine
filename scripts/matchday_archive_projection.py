@@ -28,8 +28,11 @@ def apply_appointments(fixtures, review, archive_managers, portraits):
         for side in ("home", "away"):
             club = fixture[side]
             row = review["clubs"].get(club["providerId"], {})
-            name, manager_id = row.get("name"), row.get("id")
             starts = row.get("effectiveOn") or row.get("appointedOn")
+            while row.get("previous") and starts and starts > fixture["kickoff"][:10]:
+                row = row["previous"]
+                starts = row.get("effectiveOn") or row.get("appointedOn")
+            name, manager_id = row.get("name"), row.get("id")
             club_host, other_host = source_host(row.get("source")), source_host(row.get("secondarySource"))
             if not (name and starts and starts <= fixture["kickoff"][:10] and club_host and other_host
                     and club_host != other_host and names.get(manager_id) == name_key(name)):

@@ -4,7 +4,7 @@ import type { Club, EvidenceRow, FixtureBoard, Manager, RecordSummary } from './
 
 type Appointment = {
   name: string | null; id: string | null; source: string | null; secondarySource?: string;
-  appointedOn?: string; effectiveOn?: string; interim?: boolean; portraitId?: string;
+  appointedOn?: string; effectiveOn?: string; interim?: boolean; portraitId?: string; previous?: Appointment;
 };
 type Review = { checkedAt: string; clubs: Record<string, Appointment> };
 
@@ -35,6 +35,10 @@ export function managerRowsForMode(rows: EvidenceRow[], mode: 'returns' | 'resul
 }
 
 function reviewClub(club: Club, appointment: Appointment | undefined, checkedAt: string, kickoff: string): Club {
+  const starts = appointment?.effectiveOn ?? appointment?.appointedOn;
+  if (appointment?.previous && starts && starts > kickoff.slice(0, 10)) {
+    return reviewClub(club, appointment.previous, checkedAt, kickoff);
+  }
   const clubHost = evidenceHost(appointment?.source);
   const independentHost = evidenceHost(appointment?.secondarySource);
   const effectiveOn = appointment?.effectiveOn ?? appointment?.appointedOn;

@@ -200,3 +200,14 @@ test('a direct Manager Atlas link keeps its specific ID when display names coinc
   assert.equal(managerBySelection([first, second], 'Alex Smith'), first);
   assert.equal(managerBySelection([first, second], '', 'mgr-2'), undefined);
 });
+
+test('Rennes keeps Tambouret before 14 December and uses Regragui thereafter', () => {
+  const oldFixture = board.fixtures.find(card => card.home.name === 'Rennes' && card.kickoff.startsWith('2026-12-13'));
+  assert.ok(oldFixture);
+  assert.equal(render(oldFixture, reviews).home.manager.name, 'Sébastien Tambouret');
+  const current = render({ ...oldFixture, kickoff: '2026-12-14T19:00:00Z' }, reviews);
+  assert.equal(current.home.manager.name, 'Walid Regragui');
+  assert.equal(current.home.manager.id, null);
+  assert.equal(current.managerHistory, 'archive-mismatch');
+  assert.equal(current.clubs, oldFixture.clubs);
+});
