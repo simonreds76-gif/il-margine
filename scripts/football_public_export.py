@@ -18,6 +18,7 @@ SOURCES = {"bet365","paddy-power","statshub","pitchapi","logs","goalscorer","pen
            "european-display","fixture-names","club-display","site-names","form","archive-names",
            "site-corrections","player-names","sisal","grosvenor","kambi","fair-odds-lab","fable","admin","fixture-club-name"}
 FIXTURE_CLUB_RULES = {"verified-club-spelling", "verified-club-fixtures"}
+FIXTURE_DECISION_RULE = "verified-fixture-decision"
 SPELLING_FIELDS = ("text", "club", "status", "rule", "first_seen", "last_seen")
 APOSTROPHES = str.maketrans("", "", "'’")
 UNSAFE_TEXT = re.compile(r"[\\@:\x00-\x1f<>]|//|(?:^|\s)/|/\.|\b\w+\.(?:com|net|org|io|app|co|bet)\b|\d{4}-\d{2}-\d{2}",re.I)
@@ -50,8 +51,9 @@ def club_spellings(spellings):
         return " ".join(fold_name_text(html.escape(text, quote=False)).lower().split())
 
     proved = {exact(s["text"]): s for s in spellings
-              if s.get("rule") in FIXTURE_CLUB_RULES and s["status"] == "confirmed"}
-    variants = {name.translate(APOSTROPHES): proof for name, proof in sorted(proved.items())}
+              if s.get("rule") in FIXTURE_CLUB_RULES | {FIXTURE_DECISION_RULE} and s["status"] == "confirmed"}
+    variants = {name.translate(APOSTROPHES): proof for name, proof in sorted(proved.items())
+                if proof["rule"] in FIXTURE_CLUB_RULES}
     held = {exact(s["text"]) for s in spellings if s["status"] == "review"}
     kept = {}
     for spelling in spellings:
@@ -104,11 +106,16 @@ def exported(maps,kind,key,item):
         if s.get("source") not in SOURCES or not s.get("text"):
             continue
         spelling={"text":label(s["text"]),"status":status(s.get("status"))}
+        fixture_decision = (s.get("rule") == FIXTURE_DECISION_RULE and s.get("managed_by") == "identity-decisions"
+                            and s.get("automatic") is False and spelling["status"] == "confirmed"
+                            and (kind == "clubs" or kind == "players" and s.get("club")))
         parent=item.get("links",{}).get(s["source"])
         if parent is not None:
-            evidence={spelling["status"],status(parent.get("status"))}
-            spelling["status"]="review" if "review" in evidence else "probable" if "probable" in evidence else "confirmed"
-        if s.get("rule") in ({"admin","manual","verified-sheet","dated-registry","repeated-near-match",
+            parent_status = status(parent.get("status"))
+            if parent_status == "review" or not fixture_decision:
+                evidence={spelling["status"], parent_status}
+                spelling["status"]="review" if "review" in evidence else "probable" if "probable" in evidence else "confirmed"
+        if fixture_decision or s.get("rule") in ({"admin","manual","verified-sheet","dated-registry","repeated-near-match",
                               "name-club-date","spelling-table","club-key-country-league"} | FIXTURE_CLUB_RULES):
             spelling["rule"]=s["rule"]
         if s.get("club"):

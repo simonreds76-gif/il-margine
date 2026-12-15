@@ -3,6 +3,39 @@ from pathlib import Path
 from football_public_export import export_map
 
 class PublicExportTest(unittest.TestCase):
+    def test_verified_fixture_spelling_is_independent_of_a_probable_source_id(self):
+        from football_public_export import exported
+
+        pid, cid = "IMP-000001", "IMC-00001"
+        maps = {"players": {pid: {}}, "clubs": {cid: {}}, "leagues": {}}
+        proof = {"text": "Oli McBurnie", "club": cid, "source": "pitchapi", "status": "confirmed",
+                 "rule": "verified-fixture-decision", "managed_by": "identity-decisions", "automatic": False}
+        player = {"id": pid, "name": "Oliver McBurnie", "status": "confirmed", "ids": {"pitchapi": "p_test"},
+                  "links": {"pitchapi": {"status": "probable"}}, "spellings": [proof]}
+        public = exported(maps, "players", pid, player)
+        self.assertEqual(public["ids"]["pitchapi"]["status"], "probable")
+        self.assertEqual(public["spellings"], [{"text": "Oli McBurnie", "club": cid, "status": "confirmed",
+                                               "rule": "verified-fixture-decision"}])
+
+        player["links"]["pitchapi"]["status"] = "review"
+        self.assertEqual(exported(maps, "players", pid, player)["spellings"][0]["status"], "review")
+        player["links"]["pitchapi"]["status"] = "probable"
+        player["spellings"] = [{**proof, "automatic": True}]
+        self.assertEqual(exported(maps, "players", pid, player)["spellings"][0]["status"], "probable")
+
+    def test_verified_club_fixture_decision_survives_public_export(self):
+        from football_public_export import exported
+
+        cid = "IMC-00001"
+        club = {"id": cid, "name": "Hamburger SV", "status": "confirmed", "spellings": [
+            {"text": "Hamburg SV", "source": "form", "status": "probable"},
+            {"text": "Hamburg SV", "source": "fixture-club-name", "status": "confirmed",
+             "rule": "verified-fixture-decision", "managed_by": "identity-decisions", "automatic": False},
+        ]}
+        public = exported({"players": {}, "clubs": {cid: {}}, "leagues": {}}, "clubs", cid, club)
+        self.assertEqual(public["spellings"], [{"text": "Hamburg SV", "status": "confirmed",
+                                               "rule": "verified-fixture-decision"}])
+
     def test_private_club_snapshot_uses_writer_date_and_requires_spelling_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
