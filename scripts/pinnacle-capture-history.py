@@ -168,6 +168,19 @@ def _unknown_schedule_column(text: str) -> bool:
     )
 
 
+def minutes_before_start(row: dict[str, Any]) -> str | None:
+    """Minutes from capture to the recorded start (negative after it). Blank if either time is missing or not timezone aware.
+    The capture tag is left as it is: readers judge the close from these minutes."""
+    try:
+        polled = datetime.fromisoformat(str(row.get("captured_at") or "").replace("Z", "+00:00"))
+        kickoff = datetime.fromisoformat(str(row.get("kickoff_iso") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if polled.utcoffset() is None or kickoff.utcoffset() is None:
+        return None
+    return f"{(kickoff - polled).total_seconds() / 60:.6f}"
+
+
 def save_local_csv(rows: list[dict[str, Any]], captured_at: datetime) -> Path:
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     path = DATA_DIR / f"pinnacle-history-{captured_at.strftime('%Y%m%d-%H%M%S')}.csv"
@@ -191,12 +204,13 @@ def save_local_csv(rows: list[dict[str, Any]], captured_at: datetime) -> Path:
         "spread_odds2",
         "match_date",
         "kickoff_iso",
+        "minutes_before_start",
     ]
     with path.open("w", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for row in rows:
-            writer.writerow({k: row.get(k) for k in fields})
+            writer.writerow({**{key: row.get(key) for key in fields}, "minutes_before_start": minutes_before_start(row)})
     return path
 
 
