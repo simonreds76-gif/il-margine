@@ -168,6 +168,27 @@ def saved_incidents(league, event, saved, *, precise=False):
     except (KeyError, TypeError, ValueError):
         return None
 
+def same_taker(a, b):
+    """One taker written two ways: same surname, and one first name shortens the other ("oli" / "oliver")."""
+    a, b = a.split(), b.split()
+    return (len(a) == len(b) >= 2 and a[1:] == b[1:]
+            and (a[0].startswith(b[0]) or b[0].startswith(a[0])))
+
+
+def align_takers(incidents, reference):
+    """Write a taker as `reference` does when it is plainly the same penalty: same side, minute and result,
+    and the same taker written another way (PitchAPI "Oli McBurnie", the match report "Oliver McBurnie")."""
+    out = Counter()
+    for key, count in incidents.items():
+        if key not in reference:
+            same = [r for r in reference if r not in incidents and r[0] == key[0] and r[2:] == key[2:]
+                    and same_taker(key[1], r[1])]
+            if len(same) == 1:
+                key = same[0]
+        out[key] += count
+    return out
+
+
 class PenaltySourceUnavailable(ValueError):
     pass
 
@@ -268,9 +289,10 @@ def reconcile(config, dates, known, read=read_feed, now=None, saved=None, source
         except PenaltySourceUnavailable as error:
             return error
         used[source] += 1
+        evidence = align_takers(evidence, expected[league,e['id']])
         if evidence != expected[league,e['id']]:
             try:
-                corroboration = match_incidents(league, e, read)
+                corroboration = align_takers(match_incidents(league, e, read), evidence)
             except requests.RequestException:
                 corroboration = None
             require(corroboration is None or corroboration == evidence,
