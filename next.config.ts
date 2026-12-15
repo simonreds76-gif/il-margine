@@ -93,6 +93,7 @@ const nextConfig: NextConfig = {
   },
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "dutchopentournament.nl", pathname: "/wp-content/uploads/2023/07/Alec-Deckers-AD-15-juli-2023-Orange-Pictures.jpg", search: "" },
       { protocol: "https", hostname: "images.wimbledon.com", pathname: "/wide_nobg/*.png", search: "" },
       { protocol: "https", hostname: "a.espncdn.com", pathname: "/i/headshots/tennis/players/full/*.png", search: "" },
       {

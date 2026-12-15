@@ -432,5 +432,26 @@ test('the Guanzate Deckers vs Bertola pick resolves Alec Deckers from his surnam
   assert.notEqual(getTipArtwork({ ...pick, event: 'Other Deckers vs Bertola' })[0].src, url);
   assert.equal(sitePhotoSource(url), url);
   assert.equal(sitePhotoSource('https://dutchopentournament.nl/other.jpg'), null);
+  const config = ts.createSourceFile('next.config.ts', fs.readFileSync(path.join(root, 'next.config.ts'), 'utf8'), ts.ScriptTarget.Latest, true);
+  const remotePatterns = [];
+  function readPatterns(node) {
+    if (ts.isPropertyAssignment(node) && node.name.getText(config) === 'remotePatterns' && ts.isArrayLiteralExpression(node.initializer)) {
+      for (const entry of node.initializer.elements) {
+        if (!ts.isObjectLiteralExpression(entry)) continue;
+        remotePatterns.push(Object.fromEntries(entry.properties.filter(p =>
+          ts.isPropertyAssignment(p) && ts.isStringLiteral(p.initializer)
+        ).map(p => [p.name.getText(config), p.initializer.text])));
+      }
+    }
+    ts.forEachChild(node, readPatterns);
+  }
+  readPatterns(config);
+  const photo = new URL(url);
+  const rules = remotePatterns.filter(rule => rule.hostname === photo.hostname);
+  assert.deepEqual(rules, [{ protocol: 'https', hostname: photo.hostname, pathname: photo.pathname, search: '' }]);
+  const { matchRemotePattern } = require('next/dist/shared/lib/match-remote-pattern');
+  assert.ok(matchRemotePattern(rules[0], photo));
+  assert.equal(matchRemotePattern(rules[0], new URL('/other.jpg', url)), false);
+  assert.equal(matchRemotePattern(rules[0], new URL(url + '?v=1')), false);
   assert.equal(h.counts().fetches, 0);
 });
