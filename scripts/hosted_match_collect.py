@@ -211,11 +211,13 @@ def fetch_calendars(store, reader, leagues, start, end):
     day = start
     while day <= end:
         path = PREFIX + "calendar/" + str(day) + ".json"
-        before = store.get(path) or {"fixtures":[]}
+        saved = store.get(path)
+        before = saved or {"fixtures":[]}
         by_id = {r["id"]:r for r in before["fixtures"] if r["league_id"] not in leagues}
         by_id.update({k:f for k,f in rows.items() if dated(f["event_date"]).date() == day})
         after = {"fixtures":sorted(by_id.values(),key=lambda f:(f["event_date"],f["id"]))}
-        if before != after:
+        # A day with no fixtures is still written: readers need to know it was checked and empty.
+        if saved is None or before != after:
             store.put(path,after)
         day += timedelta(days=1)
     return rows
