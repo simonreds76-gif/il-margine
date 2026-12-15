@@ -1,0 +1,73 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from football_portrait_decisions import apply_fixture_spellings, load
+from football_pitchapi_map import Links
+
+
+def player(name, club):
+    return {"name": name, "status": "confirmed",
+            "clubs": [{"club": club, "from": "2026-12-01", "status": "confirmed"}], "spellings": []}
+
+
+class VerifiedFixtureSpellingTests(unittest.TestCase):
+    def setUp(self):
+        self.home, self.away = "IMC-00001", "IMC-00002"
+        self.pid = "IMP-000003"
+        self.people = {self.pid: player("Roberto Fernández", self.home),
+                       "IMP-000004": player("Marcos Fernández", self.home)}
+        self.clubs = {self.home: {"name": "Espanyol", "status": "confirmed", "spellings": []},
+                      self.away: {"name": "Celta", "status": "confirmed", "spellings": []}}
+        self.row = dict(scope="fixture-spelling", source="statshub", club_id=self.home, player_id=self.pid,
+                        spelling="R. Fernández", date="2026-12-14",
+                        evidence=dict(fixture="123", kickoff="2026-12-14T20:00:00Z",
+                                      opponent=self.away, side="home", reference="saved-board"))
+
+    def test_ledger_promotion_is_club_scoped_and_idempotent(self):
+        import json
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch)/"decisions.jsonl"
+            path.write_text(json.dumps(self.row), encoding="utf-8")
+            _, _, decisions = load(path, self.clubs)
+        self.people[self.pid]["spellings"].append({
+            "text": "R. Fernández", "source": "statshub", "status": "probable", "automatic": True})
+        for _ in range(2):
+            apply_fixture_spellings(decisions, self.people, self.clubs, "2026-12-15")
+        spelling, = self.people[self.pid]["spellings"]
+        self.assertEqual((spelling["text"], spelling["club"], spelling["status"]),
+                         ("R. Fernández", self.home, "confirmed"))
+        self.assertNotIn("ids", self.people[self.pid])
+
+    def test_rejects_different_confirmed_owner_at_the_same_club(self):
+        self.people["IMP-000004"]["spellings"] = [
+            {"text": "R. Fernandez", "source": "statshub", "club": self.home, "status": "confirmed"}]
+        with self.assertRaisesRegex(ValueError, "conflicts"):
+            apply_fixture_spellings([self.row], self.people, self.clubs, "2026-12-15")
+
+    def test_club_spelling_confirms_only_the_verified_club(self):
+        club = {k: v for k, v in self.row.items() if k != "player_id"}
+        club.update(source="fixture-club-name", spelling="RC Espanyol")
+        apply_fixture_spellings([club], self.people, self.clubs, "2026-12-15")
+        self.assertEqual(self.clubs[self.home]["spellings"][0]["status"], "confirmed")
+        self.assertFalse(self.clubs[self.away]["spellings"])
+
+    def test_bad_dated_player_association_is_rejected(self):
+        self.people[self.pid]["clubs"][0]["from"] = "2026-12-15"
+        with self.assertRaisesRegex(ValueError, "dated club"):
+            apply_fixture_spellings([self.row], self.people, self.clubs, "2026-12-15")
+
+    def test_ingest_decodes_encoded_spelling_and_keeps_old_dates(self):
+        r = {"id": self.pid, "ids": {}, "spellings": [
+             {"text": "Luke O&#039;Nien", "first_seen": "2026-12-10", "last_seen": "2026-12-10",
+              "source": "logs", "managed_by": "pitchapi", "automatic": True, "status": "confirmed"}]}
+        links = Links({self.pid: r})
+        links.spelling(self.pid, "logs", "Luke O&#039;Nien", "2026-12-15", "confirmed", "id-bridge", undated=True)
+        links.finish()
+        spelling, = r["spellings"]
+        self.assertEqual(spelling["text"], "Luke O'Nien")
+        self.assertEqual(spelling["first_seen"], "2026-12-10")
+        self.assertEqual(spelling["last_seen"], "2026-12-10")

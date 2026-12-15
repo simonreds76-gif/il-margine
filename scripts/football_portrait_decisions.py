@@ -1,6 +1,6 @@
 """Replay the private, append-only identity decision ledger."""
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, datetime
 import json
 import re
 
@@ -10,10 +10,14 @@ KEY = re.compile(r"atlas-portrait/[0-9]{4}-[0-9]{2}/[a-z0-9-]+/[a-z0-9-]+")
 
 
 def load(path, clubs):
-    decisions, links = {}, {}
+    decisions, links, spellings = {}, {}, []
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
+            if row.get("scope") == "fixture-spelling":
+                check_fixture_spelling(row, clubs)
+                spellings.append(row)
+                continue
             if row.get("scope") == "player-source-link":
                 links[load_player_link(row, clubs)] = row
                 continue
@@ -27,7 +31,92 @@ def load(path, clubs):
             elif row.get("player_id") or row.get("birth_date"):
                 raise ValueError("Unexpected player on unresolved decision")
             decisions[row["key"]] = row
-    return decisions, links
+    return decisions, links, spellings
+
+
+def dated_club(person, club, day):
+    return person.get("status") == "confirmed" and any(
+        spell["club"] == club and spell["status"] == "confirmed" and spell["from"] <= day
+        and (not spell.get("to") or day <= spell["to"]) for spell in person.get("clubs", ())
+    )
+
+
+def check_fixture_spelling(row, clubs):
+    evidence = row["evidence"]
+    day = date.fromisoformat(row["date"])
+    kickoff = datetime.fromisoformat(evidence["kickoff"])
+    club, opponent = row["club_id"], evidence["opponent"]
+    pid = row.get("player_id")
+    expected_sources = {"pitchapi", "statshub"} if pid else {"fixture-club-name"}
+    spelling = row["spelling"]
+    if (club == opponent or any(clubs.get(team, {}).get("status") != "confirmed" for team in (club, opponent))
+            or row["source"] not in expected_sources or kickoff.utcoffset() is None or kickoff.date() != day
+            or evidence["side"] not in {"home", "away"} or str(day) != row["date"]
+            or not isinstance(evidence["fixture"], str) or not evidence["fixture"]
+            or not isinstance(evidence["reference"], str) or not evidence["reference"]
+            or not isinstance(spelling, str) or not spelling.strip() or len(spelling) > 160
+            or spelling.strip() != spelling or any(ord(char) < 32 or char in "/:@" + chr(92) for char in spelling)
+            or (pid is not None and not re.fullmatch(r"IMP-[0-9]{6}", pid))):
+        raise ValueError("Invalid verified fixture spelling")
+
+
+def apply_fixture_spellings(decisions, people, clubs, as_of):
+    """Promote the evidenced spelling only, without assigning a provider ID or changing a club spell."""
+    active = [row for row in decisions if row["date"] <= as_of]
+    if not active:
+        return
+    player_owners = defaultdict(set)
+    club_owners = defaultdict(set)
+    wanted = {row["club_id"] for row in active if row.get("player_id")}
+    for pid, person in people.items():
+        if person.get("merged_into") or person.get("status") != "confirmed":
+            continue
+        scopes = {spell["club"] for spell in person.get("clubs", ()) if spell["status"] == "confirmed"} & wanted
+        for club in scopes:
+            if person.get("name"):
+                player_owners[club, folded(person["name"])].add(pid)
+            for spelling in person.get("spellings", ()):
+                if spelling["status"] == "confirmed" and spelling.get("club") in {None, club}:
+                    player_owners[club, folded(spelling["text"])].add(pid)
+    if any(not row.get("player_id") for row in active):
+        for cid, club in clubs.items():
+            names = [club.get("name"), club.get("short_name")]
+            names.extend(row["text"] for row in club.get("spellings", ()) if row["status"] == "confirmed")
+            for name in filter(None, names):
+                club_owners[folded(name).replace(" ", "")].add(cid)
+
+    for row in active:
+        check_fixture_spelling(row, clubs)
+        day, club, text, source = (row[key] for key in ("date", "club_id", "spelling", "source"))
+        name = folded(text)
+        pid = row.get("player_id")
+        if pid:
+            pid = canonical(people, pid)
+            target = people[pid]
+            if not dated_club(target, club, day):
+                raise ValueError("Verified fixture spelling lacks a confirmed dated club")
+            owners = player_owners[club, name]
+            if any(key != pid and dated_club(people[key], club, day) for key in owners):
+                raise ValueError("Verified fixture spelling conflicts with a confirmed player")
+            owners.add(pid)
+            scope = {"club": club}
+        else:
+            target = clubs[club]
+            owners = club_owners[name.replace(" ", "")]
+            if owners - {club}:
+                raise ValueError("Verified fixture spelling conflicts with a confirmed club")
+            owners.add(club)
+            scope = {}
+        spellings = target.setdefault("spellings", [])
+        same = [item for item in spellings if item["text"] == text and item.get("source") == source
+                and item.get("club") == scope.get("club")]
+        promoted = [item for item in spellings if pid and item.get("automatic") and item.get("club") is None
+                    and item.get("status") == "probable" and item.get("source") == source and item["text"] == text]
+        spellings[:] = [item for item in spellings if item not in same and item not in promoted]
+        spellings.append(dict(text=text, source=source, status="confirmed", rule="verified-fixture-decision",
+                              automatic=False, managed_by="identity-decisions",
+                              first_seen=min([day, *(item.get("first_seen") or day for item in same)]),
+                              last_seen=max([day, *(item.get("last_seen") or day for item in same)]), **scope))
 
 
 def load_player_link(row, clubs):
