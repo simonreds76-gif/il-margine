@@ -401,10 +401,11 @@
     "17730484870690240864": "2026-12-14",
     "18327561618099583354": "2026-12-14",
     "15451965703361188201": "2026-12-14",
-    "9382313872924146303": "2026-12-14"
+    "9382313872924146303": "2026-12-14",
+    "12959641929790865016": "2026-12-15"
   },
-  "updated_at": "2026-12-15T07:56:01.016311+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-15T09:50:01.504397+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -18250,11 +18251,11 @@
       },
       "date": "2026-12-14",
       "report_key": "12959641929790865016",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
       "pending_since": "2026-12-14T00:38:34.217211+00:00",
-      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-15T09:50:01.504397+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18265,8 +18266,11 @@
           "missed"
         ]
       ],
-      "reason": "Penalty reports disagree for Celta Vigo at Espanyol",
-      "next_attempt": "2026-12-15T08:37:30.442462+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-15T09:50:01.504397+00:00",
+      "penalty_count": 1
     }
   },
   "schema_version": 2,
@@ -19021,7 +19025,7 @@
     },
     "20261207": {
       "ok": true,
-      "checked_at": "2026-12-14T21:55:38.574316+00:00",
+      "checked_at": "2026-12-15T09:50:01.504397+00:00",
       "expected": 3,
       "match_ids": [
         "10220605873848962513",
@@ -19123,7 +19127,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-15T07:56:01.016311+00:00",
+      "checked_at": "2026-12-15T09:50:01.504397+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -19135,7 +19139,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-15T07:56:01.016311+00:00",
+      "checked_at": "2026-12-15T09:50:01.504397+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19144,8 +19148,8 @@
   "coverage": {
     "expected": 404,
     "linked_duplicate_ids": 3,
-    "verified": 402,
-    "pending": 2,
+    "verified": 403,
+    "pending": 1,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
