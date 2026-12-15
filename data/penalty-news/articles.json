@@ -1,11 +1,152 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T00:13:34.382687+00:00",
+  "generatedAt": "2026-12-15T09:52:09.117537+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-12-14",
+  "checkedThrough": "2026-12-15",
   "captureStatus": "complete",
-  "matchesChecked": 64,
+  "matchesChecked": 49,
   "articles": [
+    {
+      "id": "p-d0ccc91ce0145e0c9fdbeccb",
+      "slug": "2026-12-14-javier-puado-d0ccc91ce0145e0c9fdbeccb",
+      "matchId": "m-d5104656a1677e06e07a00fc",
+      "eventId": "d0ccc91ce0145e0c9fdbeccb",
+      "date": "2026-12-14",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "16",
+      "player": "Javier Puado",
+      "playerId": null,
+      "portrait": null,
+      "club": "Espanyol",
+      "clubSlug": "espanyol",
+      "clubUrl": "/penalty-takers/la-liga/espanyol",
+      "crest": "/team-logos/la-liga/espanyol.png",
+      "opponent": "Celta Vigo",
+      "home": "Espanyol",
+      "away": "Celta Vigo",
+      "homeScore": 1,
+      "awayScore": 1,
+      "minute": "90+7",
+      "outcome": "missed",
+      "title": "Javier Puado misses from the spot against Celta Vigo",
+      "sentences": [
+        "Javier Puado missed a penalty for Espanyol in minute 90+7 against Celta Vigo.",
+        "The match finished Espanyol 1–1 Celta Vigo."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Aleix Febas",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "131",
+          "132"
+        ],
+        "type": "foul",
+        "wonBy": "Roberto Fernández",
+        "sentence": "Roberto Fernández won the penalty after a foul by Aleix Febas inside the area."
+      },
+      "stats": {
+        "minutes": 1,
+        "goals": 0,
+        "shots": 1,
+        "onTarget": 0,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          1
+        ],
+        "after": [
+          1,
+          1
+        ]
+      },
+      "paragraphs": [
+        "Javier Puado missed a penalty in added time (90+7 minutes) of Espanyol’s 1–1 draw with Celta Vigo.",
+        "Roberto Fernández won the penalty after a foul by Aleix Febas inside the area.",
+        "Javier Puado finished with 0 goals and 1 shot, including 0 on target, in 1 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Roberto Fernández (on the pitch), Pere Milla (off the pitch), Kike García (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "cbdc7936e5674fc999655082",
+      "eventHash": "f40803dceee394ded4f70390",
+      "publishedAt": "2026-12-15T09:52:09.117537+00:00",
+      "updatedAt": "2026-12-15T09:52:09.117537+00:00"
+    },
+    {
+      "id": "p-3dc1e04439f5b31fd222d7c8",
+      "slug": "2026-12-14-oliver-mcburnie-3dc1e04439f5b31fd222d7c8",
+      "matchId": "m-a6e0008654a840f16f35b518",
+      "eventId": "3dc1e04439f5b31fd222d7c8",
+      "date": "2026-12-14",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "15",
+      "player": "Oliver McBurnie",
+      "playerId": null,
+      "portrait": null,
+      "club": "Hull City",
+      "clubSlug": "hull-city",
+      "clubUrl": "/penalty-takers/epl/hull-city",
+      "crest": "/team-logos/epl/hull-city.png",
+      "opponent": "Tottenham Hotspur",
+      "home": "Hull City",
+      "away": "Tottenham Hotspur",
+      "homeScore": 2,
+      "awayScore": 0,
+      "minute": "21",
+      "outcome": "scored",
+      "title": "Oliver McBurnie scores from the spot against Tottenham Hotspur",
+      "sentences": [
+        "Oliver McBurnie scored a penalty for Hull City in minute 21 against Tottenham Hotspur.",
+        "The match finished Hull City 2–0 Tottenham Hotspur."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Mohammed Kudus",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "19"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Mohammed Kudus."
+      },
+      "stats": {
+        "minutes": 56,
+        "goals": 1,
+        "shots": 4,
+        "onTarget": 1,
+        "chances": 0
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Oliver McBurnie converted a penalty in the 21st minute of Hull City’s 2–0 win over Tottenham Hotspur.",
+        "The penalty was awarded for a handball by Mohammed Kudus. The goal extended the lead at 2–0.",
+        "Oliver McBurnie finished with 1 goal and 4 shots, including 1 on target, in 56 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Oli McBurnie (off the pitch), Matt Crooks (on the pitch), David Akintola (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "8f8037acfd7b0a2d237659b4",
+      "eventHash": "a1ed8cdce1f993c57d672d40",
+      "publishedAt": "2026-12-15T09:52:09.117537+00:00",
+      "updatedAt": "2026-12-15T09:52:09.117537+00:00"
+    },
     {
       "id": "p-3d00a31a983efe5cc809c68d",
       "slug": "2026-12-13-kylian-mbappe-3d00a31a983efe5cc809c68d",
