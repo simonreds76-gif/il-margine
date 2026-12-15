@@ -5,6 +5,14 @@ const { execFileSync } = require("node:child_process");
 
 const london = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", dateStyle: "short" });
 const onDay = (value, day) => Number.isFinite(Date.parse(value)) && london.format(new Date(value)) === day;
+const COACH_DAYS = 7;
+// Coaches are known days ahead, so check the coming week and flag gaps before match day.
+const inCoachWindow = (value, day) => {
+  if (!Number.isFinite(Date.parse(value))) return false;
+  const local = london.format(new Date(value));
+  const end = new Date(Date.parse(day + "T12:00:00Z") + (COACH_DAYS - 1) * 86400000).toISOString().slice(0, 10);
+  return local >= day && local <= end;
+};
 const folded = value => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
 function auditThumbnails(cards, matches, day, playerPortrait, coachPhoto) {
@@ -14,7 +22,7 @@ function auditThumbnails(cards, matches, day, playerPortrait, coachPhoto) {
     const old = people.get(key);
     people.set(key, { kind, club, name, photo: old?.photo || photo });
   }
-  for (const card of cards.filter(card => onDay(card.kickoff, day))) {
+  for (const card of cards.filter(card => inCoachWindow(card.kickoff, day))) {
     for (const club of [card.home, card.away]) {
       if (!club.manager?.name) continue;
       const person = { name: club.manager.name, club: club.name };

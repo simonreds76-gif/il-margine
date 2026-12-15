@@ -45,6 +45,7 @@ export default async function FixturesPage() {
           <h1 className="fm-title">Football <span>Matchday</span></h1>
         </div>
         <p className="fm-lede">Upcoming fixtures with the past returns behind them: club against club at both venues, and manager against manager across clubs.</p>
+        <p className="fm-scope">League matches only, from 2012/13: Premier League, Serie A, La Liga, Bundesliga and Ligue 1 (Championship if you switch it on). No cups, Europe or playoffs. Manager meetings count across all five leagues.</p>
       </header>
       <FixtureHistoryBoard board={snapshot as Board} renderedAt={renderedAt} researchLinks={await matchdayResearchLinks((snapshot as Board).fixtures)} />
     </div>

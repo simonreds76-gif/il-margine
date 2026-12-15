@@ -38,6 +38,7 @@
 .fm-brandmark { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .fm-title { margin: 0; font-size: 30px; font-weight: 750; letter-spacing: -.04em; line-height: 1.1; }
 .fm-title span { color: #65deb0; }
+.fm-scope { max-width: 760px; margin: 6px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink3, var(--ink2)); }
 .fm-lede { max-width: 760px; margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); }
 
 /* ---------- controls ---------- */
