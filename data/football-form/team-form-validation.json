@@ -1,8 +1,8 @@
 {
-  "checked_at": "2026-12-14T09:57:15+00:00",
+  "checked_at": "2026-12-15T09:56:12+00:00",
   "files": {
     "team-match-base.csv": {
-      "age_days": 7,
+      "age_days": 1,
       "critical_coverage": {
         "corners_against": 1.0,
         "corners_for": 1.0,
@@ -11,35 +11,35 @@
       },
       "duplicates": 0,
       "field_count": 27,
-      "latest_date": "2026-12-07",
+      "latest_date": "2026-12-14",
       "league_freshness": {
         "bundesliga": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 2,
+          "latest_date": "2026-12-13"
         },
         "epl": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         },
         "la-liga": {
-          "age_days": 7,
-          "latest_date": "2026-12-07"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         },
         "ligue-1": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 2,
+          "latest_date": "2026-12-13"
         },
         "serie-a": {
-          "age_days": 7,
-          "latest_date": "2026-12-07"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         }
       },
       "market_team_win_prob_coverage": 0.9997,
-      "rows": 44492,
-      "xg_coverage": 0.9064
+      "rows": 44588,
+      "xg_coverage": 0.9044
     },
     "team-rolling-form.csv": {
-      "age_days": 7,
+      "age_days": 1,
       "critical_coverage": {
         "current_corners_against": 1.0,
         "current_corners_for": 1.0,
@@ -48,32 +48,32 @@
       },
       "duplicates": 0,
       "field_count": 150,
-      "latest_date": "2026-12-07",
+      "latest_date": "2026-12-14",
       "league_freshness": {
         "bundesliga": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 2,
+          "latest_date": "2026-12-13"
         },
         "epl": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         },
         "la-liga": {
-          "age_days": 7,
-          "latest_date": "2026-12-07"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         },
         "ligue-1": {
-          "age_days": 8,
-          "latest_date": "2026-12-06"
+          "age_days": 2,
+          "latest_date": "2026-12-13"
         },
         "serie-a": {
-          "age_days": 7,
-          "latest_date": "2026-12-07"
+          "age_days": 1,
+          "latest_date": "2026-12-14"
         }
       },
       "market_team_win_prob_coverage": 0.9997,
-      "rows": 44492,
-      "xg_coverage": 0.9064
+      "rows": 44588,
+      "xg_coverage": 0.9044
     }
   },
   "issues": [],

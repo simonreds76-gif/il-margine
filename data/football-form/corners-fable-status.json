@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-15T05:14:52Z",
+  "generated_at": "2026-12-15T09:57:42Z",
   "activated_at": "2026-12-07T21:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Corners Fable 5.2",
@@ -11,16 +11,16 @@
   "live_routing": false,
   "prospective": {
     "signals": 24,
-    "settled": 22,
+    "settled": 24,
     "void": 0,
-    "pending": 2,
+    "pending": 0,
     "wins": 4,
-    "losses": 18,
+    "losses": 20,
     "pushes": 0,
-    "pnl_units": -12.12,
-    "roi": -0.5509090909090909,
-    "true_close_count": 20,
-    "mean_clv": 0.040657750000000006,
+    "pnl_units": -14.12,
+    "roi": -0.5883333333333333,
+    "true_close_count": 22,
+    "mean_clv": 0.036491363636363634,
     "line_roles": {
       "main": {
         "signals": 4,
@@ -37,16 +37,16 @@
       },
       "other": {
         "signals": 20,
-        "settled": 18,
+        "settled": 20,
         "void": 0,
-        "pending": 2,
+        "pending": 0,
         "wins": 2,
-        "losses": 16,
+        "losses": 18,
         "pushes": 0,
-        "pnl_units": -13.22,
-        "roi": -0.7344444444444445,
-        "true_close_count": 16,
-        "mean_clv": 0.04546875
+        "pnl_units": -15.22,
+        "roi": -0.761,
+        "true_close_count": 18,
+        "mean_clv": 0.039841944444444444
       }
     }
   },
@@ -60,6 +60,6 @@
       "lookups": 0,
       "legacy_fallbacks": 0
     },
-    "explanation": "0 fresh prices on 0 priced fixtures; 0 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-14 (5 league(s) downloaded). Left out: stale_price=904."
+    "explanation": "0 fresh prices on 0 priced fixtures; 0 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-14 (5 league(s) downloaded). Left out: outside_capture_window=370, stale_price=904."
   }
 }

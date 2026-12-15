@@ -1,12 +1,12 @@
 {
   "policy": "shots-input-integrity-20261113-v1",
-  "generated_at": "2026-12-15T05:14:44.475414+00:00",
-  "base_sha256": "2b10a3250fb88d43176b4547696cbf234118768989b8f836b65df7ac97dd344a",
+  "generated_at": "2026-12-15T09:57:33.792076+00:00",
+  "base_sha256": "15c8c22db36b6d9f734607a8d9bb1c8a147ab617a5f1501eed44f1c307889c5a",
   "amendment_sha256": "fac1b5f37b3ad946cc5e68d347bbd7444d0cd5952329a9b03bb91e7bcd4f839a",
-  "source_rows": 44582,
-  "prediction_rows": 44576,
-  "latest_result_date": "2026-12-13",
-  "recent_missing_xg_team_rows": 402,
+  "source_rows": 44590,
+  "prediction_rows": 44584,
+  "latest_result_date": "2026-12-14",
+  "recent_missing_xg_team_rows": 410,
   "applied_corrections": [
     {
       "fixture": [
@@ -48,7 +48,7 @@
       "reason": "awarded_match_missing_counts_not_zero"
     }
   ],
-  "check_observed_at": "2026-12-14T09:57:15.736410+00:00",
+  "check_observed_at": "2026-12-15T09:56:13.004800+00:00",
   "blocked_leagues": {},
   "missing_completed": [],
   "historical_records_changed": false,

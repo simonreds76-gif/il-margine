@@ -1,14 +1,14 @@
 # Football Form Layer Validation
 
-Generated: 2026-12-14T09:57:15+00:00
+Generated: 2026-12-15T09:56:12+00:00
 Status: **OK**
 
 ## Files
 
 | File | Rows | Latest date | Market coverage | xG coverage | Duplicates |
 | --- | ---: | --- | ---: | ---: | ---: |
-| team-match-base.csv | 44492 | 2026-12-07 | 100.0% | 90.6% | 0 |
-| team-rolling-form.csv | 44492 | 2026-12-07 | 100.0% | 90.6% | 0 |
+| team-match-base.csv | 44588 | 2026-12-14 | 100.0% | 90.4% | 0 |
+| team-rolling-form.csv | 44588 | 2026-12-14 | 100.0% | 90.4% | 0 |
 
 ## Issues
 
@@ -20,18 +20,18 @@ Status: **OK**
 
 | League | Latest date | Age days |
 | --- | --- | ---: |
-| bundesliga | 2026-12-06 | 8 |
-| epl | 2026-12-06 | 8 |
-| la-liga | 2026-12-07 | 7 |
-| ligue-1 | 2026-12-06 | 8 |
-| serie-a | 2026-12-07 | 7 |
+| bundesliga | 2026-12-13 | 2 |
+| epl | 2026-12-14 | 1 |
+| la-liga | 2026-12-14 | 1 |
+| ligue-1 | 2026-12-13 | 2 |
+| serie-a | 2026-12-14 | 1 |
 
 ### team-rolling-form.csv
 
 | League | Latest date | Age days |
 | --- | --- | ---: |
-| bundesliga | 2026-12-06 | 8 |
-| epl | 2026-12-06 | 8 |
-| la-liga | 2026-12-07 | 7 |
-| ligue-1 | 2026-12-06 | 8 |
-| serie-a | 2026-12-07 | 7 |
+| bundesliga | 2026-12-13 | 2 |
+| epl | 2026-12-14 | 1 |
+| la-liga | 2026-12-14 | 1 |
+| ligue-1 | 2026-12-13 | 2 |
+| serie-a | 2026-12-14 | 1 |
