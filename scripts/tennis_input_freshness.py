@@ -110,7 +110,10 @@ INPUTS: tuple[Input, ...] = (
           'data/backtest/tennis-data-atp-refresh.txt'),
     Input('pinnacle_close', 'Pinnacle close capture', ALL + ('CLV',),
           'Pinnacle', 'pinnacle-close-capture.ps1', 'Every few minutes', 2, 'json_time',
-          'data/pinnacle-close-capture-heartbeat.json', 'utc_time', 'state', ('ok',)),
+          'data/pinnacle-close-capture-heartbeat.json', 'utc_time', 'state', ('ok', 'skipped_locked'),
+          # skipped_locked: a morning or evening run held the tennis lock, so this one capture
+          # waited for the next. A lock held for hours is the runtime watchdog's job.
+          ),
     Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
           'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
     Input('injuries', 'Injured players list', ALL,
