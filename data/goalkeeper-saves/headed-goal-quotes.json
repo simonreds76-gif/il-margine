@@ -10063,84 +10063,6 @@
       "payload_sha256": "d8707200a3d15aae4f4a4937efecef47955222656352b72ee821c125dde0d59e",
       "last_price_fingerprint": "699e441771d7867824a104a7bf3e5903d5e95dd20846df1ff03a878cae26ac77"
     },
-    "Grosvenor:1028072825:2727056737:4447470465": {
-      "key": "Grosvenor:1028072825:2727056737:4447470465",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72221480",
-      "source_event_id": "1028072825",
-      "source_offer_id": "2727056737",
-      "source_outcome_id": "4447470465",
-      "source_participant_id": "1003249053",
-      "source_team_reference": 1000000045,
-      "home": "Coventry City",
-      "away": "Aston Villa",
-      "kickoff": "2026-12-13T16:30:00Z",
-      "player": "John McGinn",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 16.0,
-      "source_updated_at": "2026-12-07T09:07:49Z",
-      "captured_at": "2026-12-08T20:32:27.763249+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072825.json",
-      "raw_offer": {
-        "id": 2727056737,
-        "closed": "2026-12-13T16:30:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028072825,
-        "outcomes": [
-          {
-            "id": 4447470465,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 16000,
-            "line": 1000,
-            "participant": "John McGinn",
-            "type": "OT_YES",
-            "betOfferId": 2727056737,
-            "changedDate": "2026-12-07T09:07:49Z",
-            "participantId": 1003249053,
-            "oddsFractional": "15/1",
-            "oddsAmerican": "1500",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000045,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-07T21:59:49.561554+00:00",
-      "last_seen_at": "2026-12-08T20:32:27.763249+00:00",
-      "last_checked_at": "2026-12-13T15:53:46+00:00",
-      "payload_sha256": "7c14b442bb8e916c526a72eb6a24124463cd324b18a5856e09d1b1dc932eafd0",
-      "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
-    },
     "Grosvenor:1028072825:2727056743:4447470477": {
       "key": "Grosvenor:1028072825:2727056743:4447470477",
       "bookmaker": "Grosvenor",
@@ -10842,84 +10764,6 @@
       "last_checked_at": "2026-12-13T17:53:36+00:00",
       "payload_sha256": "4598696a4f4179720b950352406f5a05c35429f398bac14745836cba94255f12",
       "last_price_fingerprint": "2f08b94ca994b5fb5c95d990bd02d3804da7f3731e0e2e863893e92ef71f8324"
-    },
-    "Grosvenor:1028072830:2727028450:4447535420": {
-      "key": "Grosvenor:1028072830:2727028450:4447535420",
-      "bookmaker": "Grosvenor",
-      "platform": "Kambi",
-      "event_id": "72221482",
-      "source_event_id": "1028072830",
-      "source_offer_id": "2727028450",
-      "source_outcome_id": "4447535420",
-      "source_participant_id": "1003323570",
-      "source_team_reference": 1000000086,
-      "home": "Crystal Palace",
-      "away": "Manchester United",
-      "kickoff": "2026-12-13T19:00:00Z",
-      "player": "Noussair Mazraoui",
-      "market": "1+ headed goal",
-      "settlement_rules": "unverified",
-      "status": "NOT_OBSERVED",
-      "odds": 16.0,
-      "source_updated_at": "2026-12-07T09:22:06Z",
-      "captured_at": "2026-12-08T20:32:27.763249+00:00",
-      "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028072830.json",
-      "raw_offer": {
-        "id": 2727028450,
-        "closed": "2026-12-13T19:00:00Z",
-        "criterion": {
-          "id": 1001159730,
-          "label": "To score from a header",
-          "englishLabel": "To score from a header",
-          "shortLabel": "Header",
-          "shortEnglishLabel": "Header",
-          "order": [
-            1
-          ],
-          "lifetime": "FULL_TIME"
-        },
-        "betOfferType": {
-          "id": 127,
-          "name": "Player Occurrence Line",
-          "englishName": "Player Occurrence Line"
-        },
-        "eventId": 1028072830,
-        "outcomes": [
-          {
-            "id": 4447535420,
-            "label": "Yes",
-            "englishLabel": "Yes",
-            "odds": 16000,
-            "line": 1000,
-            "participant": "Noussair Mazraoui",
-            "type": "OT_YES",
-            "betOfferId": 2727028450,
-            "changedDate": "2026-12-07T09:22:06Z",
-            "participantId": 1003323570,
-            "oddsFractional": "15/1",
-            "oddsAmerican": "1500",
-            "status": "OPEN",
-            "cashOutStatus": "DISABLED",
-            "eventParticipantId": 1000000086,
-            "displayOrder": 0
-          }
-        ],
-        "tags": [
-          "OFFERED_PREMATCH"
-        ],
-        "cashOutStatus": "ENABLED"
-      },
-      "rejection_reasons": [],
-      "mapping_status": "no_roster",
-      "player_id": null,
-      "team_id": null,
-      "lineup_status": "unknown",
-      "lineup_observed_at": null,
-      "first_seen_at": "2026-12-07T21:59:49.561554+00:00",
-      "last_seen_at": "2026-12-08T20:32:27.763249+00:00",
-      "last_checked_at": "2026-12-13T17:53:36+00:00",
-      "payload_sha256": "928625741398039a927801e5e0e5edacd794069b8ff6f4e399d3b513fb877df2",
-      "last_price_fingerprint": "761650fa16c8c13ef1b465d9e6f6eae8bc4b207a48fc45e504bd73293a026e5b"
     },
     "Grosvenor:1028072830:2727030873:4447494327": {
       "key": "Grosvenor:1028072830:2727030873:4447494327",
@@ -66848,6 +66692,6 @@
     }
   },
   "player_registry": {},
-  "generated_at": "2026-12-15T11:54:02+00:00",
+  "generated_at": "2026-12-15T21:54:23+00:00",
   "purpose": "Headed goal quotes only; NOT headed shot on target. Settlement rules unverified. No model, bets or alerts."
 }
