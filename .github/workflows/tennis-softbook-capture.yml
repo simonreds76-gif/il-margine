@@ -1,0 +1,89 @@
+name: Tennis soft-book capture
+run-name: Tennis soft-book capture / ${{ github.event_name }}
+
+# Research capture for the 2027 tennis rebuild. Bet365 main lines (one MoviOdds board
+# read) and Paddy Power + Ladbrokes match odds (odds-api.io) for ATP and Challenger
+# singles, saved privately with capture time, the book's price time and the start time.
+# Runs through the shared provider meter as research, after GK saves and scorer calls.
+# No model, alert, price or record reads these files live.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 8,14,20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tennis-softbook-capture
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /scripts/
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Install HTTP client
+        run: pip install requests
+      - name: Install shared provider meter
+        uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
+      - name: Capture soft-book tennis prices
+        id: capture
+        env:
+          PROVIDER_ALLOWANCE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          PROVIDER_ALLOWANCE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MOVIODDS_API_KEY: ${{ secrets.MOVIODDS_API_KEY }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/softbook"
+          status=0
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis_softbook_capture.py --out "$RUNNER_TEMP/softbook" || status=$?
+          echo "files=$(find "$RUNNER_TEMP/softbook" -name '*.gz' | wc -l)" >> "$GITHUB_OUTPUT"
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+      - name: Open the private copy
+        if: steps.capture.outputs.files != '0'
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .softbook-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/tennis-softbook/
+      - name: Save soft-book prices privately
+        if: steps.capture.outputs.files != '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          trap 'rm -rf .softbook-archive' EXIT
+          [ -d .softbook-archive/.git ] || { echo "::warning::Private copy not opened; prices not saved."; exit 1; }
+          mkdir -p .softbook-archive/prices/tennis-softbook
+          cp -r "$RUNNER_TEMP/softbook/." .softbook-archive/prices/tennis-softbook/
+          cd .softbook-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add prices/tennis-softbook
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Tennis soft-book prices $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then echo "Saved soft-book tennis prices."; exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not save private snapshots"
+          exit 1
+      - name: Surface a source failure after saving what worked
+        if: steps.capture.outputs.status != '0'
+        run: exit 1
