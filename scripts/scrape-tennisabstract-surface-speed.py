@@ -153,7 +153,25 @@ def _clean_tournament_name(name: str) -> str:
     return n
 
 
+SPEED_MIN, SPEED_MAX = 0.2, 3.0
+
+
+def _plausible_speed(value: float) -> bool:
+    """Tennis Abstract speeds sit around 0.4 to 2.0. Anything outside 0.2 to 3.0 is a
+    parsing fault (13 Dec 2026: Tour Finals stored as 15.0, the page shows 1.75)."""
+    return SPEED_MIN <= float(value) <= SPEED_MAX
+
+
 def _parse_year_rows_from_html(html: str, season_year: int, source_url: str, scraped_at: str) -> list[dict]:
+    rows = _parse_year_rows_unchecked(html, season_year, source_url, scraped_at)
+    kept = [r for r in rows if _plausible_speed(r["cpi"])]
+    for r in rows:
+        if not _plausible_speed(r["cpi"]):
+            print(f"WARNING: dropped implausible speed {r['cpi']} for {r['tournament_name']} {season_year}")
+    return kept
+
+
+def _parse_year_rows_unchecked(html: str, season_year: int, source_url: str, scraped_at: str) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     out: list[dict] = []
 
