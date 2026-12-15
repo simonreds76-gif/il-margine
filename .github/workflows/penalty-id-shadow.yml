@@ -1,0 +1,53 @@
+name: Penalty review shadow on IDs
+
+# Read-only: compares the season's penalty record with the saved PitchAPI matches by identity-map club and player
+# IDs, and writes a report to the run summary and an artifact. It never writes to a branch, publishes or alerts.
+on:
+  workflow_dispatch:
+    inputs:
+      days_back:
+        description: Days back (empty = from the capture ledger's first day)
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: .shadow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/penalty_id_shadow.py
+            /scripts/penalty_weekly.py
+            /scripts/pitchapi_store.py
+            /scripts/tests/test_penalty_id_shadow.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: Test the shadow
+        run: python -m unittest discover -s .shadow-tools/scripts/tests -p test_penalty_id_shadow.py
+      - name: Compare on IDs
+        env:
+          PYTHONPATH: .shadow-tools/scripts
+          DAYS_BACK: ${{ inputs.days_back }}
+        run: |
+          args=(--out tmp/penalty-id-shadow.json)
+          if [[ -n "$DAYS_BACK" ]]; then args+=(--days-back "$DAYS_BACK"); fi
+          python .shadow-tools/scripts/penalty_id_shadow.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: penalty-id-shadow
+          path: tmp/penalty-id-shadow.json
