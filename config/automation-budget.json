@@ -234,6 +234,18 @@
       ]
     },
     {
+      "file": "tennis-softbook-capture.yml",
+      "models": ["tennis_2027_research"],
+      "pending_activation": true,
+      "season_gate": "always; ATP and Challenger singles only; research tier of the shared meter, after GK saves and scorer reservations",
+      "database_mode": "shared provider allowance ledger; price files go to the private archive",
+      "db_reads_max_per_run": null,
+      "db_writes_max_per_run": 12,
+      "schedules": [
+        {"cron": "15 8,14,20 * * *", "request_caps": {"moviodds": 1, "odds_api_io": 11}}
+      ]
+    },
+    {
       "file": "live-data-to-golden.yml",
       "models": ["operations_health"],
       "season_gate": "always",

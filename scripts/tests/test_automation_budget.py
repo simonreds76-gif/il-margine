@@ -17,7 +17,7 @@ CONFIG = json.loads((ROOT / "config" / "automation-budget.json").read_text(encod
 
 def effective_state(filename):
     # Pending workflows whose file lands on main in a separate PR.
-    return "not_found" if filename in {"moviodds-live-windows.yml", "tennis-input-freshness.yml"} else "disabled_manually"
+    return "not_found" if filename in {"moviodds-live-windows.yml", "tennis-input-freshness.yml", "tennis-softbook-capture.yml"} else "disabled_manually"
 
 
 class AutomationBudgetTests(unittest.TestCase):

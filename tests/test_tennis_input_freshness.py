@@ -232,6 +232,9 @@ class HostedFreshness(unittest.TestCase):
         self.assertIsNone(newest['player_venue_stats'])
         self.assertIn(('player_venue_stats', 'created_at'), calls)
 
+    def test_softbook_capture_is_watched(self):
+        self.assertIn('tennis-softbook-capture.yml', {w.workflow for w in f.HOSTED})
+
     def test_all_clear_has_no_alert(self):
         report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
         self.assertEqual(report['stale'], [])
