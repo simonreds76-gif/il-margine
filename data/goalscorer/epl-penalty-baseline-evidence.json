@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T05:44:06Z",
+  "generated_at": "2026-12-15T19:36:51Z",
   "league": "epl",
-  "row_count": 4,
+  "row_count": 3,
   "rows": [
     {
       "team": "Arsenal",
@@ -51,22 +51,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-14"
-    },
-    {
-      "team": "Sunderland",
-      "team_key": "sunderland",
-      "player_name": "Trai Hume",
-      "player_key": "trai hume",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-06"
     }
   ]
 }

@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-15T05:44:06Z",
+  "generated_at": "2026-12-15T19:36:51Z",
   "league": "la-liga",
-  "row_count": 7,
+  "row_count": 5,
   "rows": [
     {
       "team": "Alavés",
@@ -21,22 +21,6 @@
       "last_event_date": "2026-12-12"
     },
     {
-      "team": "Atlético Madrid",
-      "team_key": "atletico madrid",
-      "player_name": "Alejandro Grimaldo",
-      "player_key": "alejandro grimaldo",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-06"
-    },
-    {
       "team": "Barcelona",
       "team_key": "barcelona",
       "player_name": "Raphinha",
@@ -53,10 +37,10 @@
       "last_event_date": "2026-12-12"
     },
     {
-      "team": "Osasuna",
-      "team_key": "osasuna",
-      "player_name": "Ante Budimir",
-      "player_key": "ante budimir",
+      "team": "Espanyol",
+      "team_key": "espanyol",
+      "player_name": "Javier Puado",
+      "player_key": "javier puado",
       "observed_player_penalties": 1,
       "observed_team_penalties": 1,
       "observed_share": 1.0,
@@ -66,7 +50,7 @@
         "verified_match_report"
       ],
       "event_count": 1,
-      "last_event_date": "2026-12-06"
+      "last_event_date": "2026-12-14"
     },
     {
       "team": "Real Madrid",
@@ -99,22 +83,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-13"
-    },
-    {
-      "team": "Valencia",
-      "team_key": "valencia",
-      "player_name": "Pepelu",
-      "player_key": "pepelu",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-06"
     }
   ]
 }
