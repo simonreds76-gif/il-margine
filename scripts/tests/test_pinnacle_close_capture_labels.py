@@ -1,4 +1,4 @@
-"""Offline tests of the local Pinnacle quote labels."""
+"""Offline tests of minutes_before_start in the local Pinnacle history."""
 import csv
 import importlib.util
 import tempfile
@@ -37,29 +37,31 @@ class LocalCloseLabelTests(unittest.TestCase):
         self.assertEqual(saved["player1_name"], "Example Player")
         self.assertEqual(row, before)  # Remote uploader input is unchanged.
 
-    def test_exactly_ten_minutes_is_close(self):
+    # The capture tag is never renamed here: every 30-minute run tags all its rows the same way,
+    # so a fixed cut-off would drop real closes. Readers judge the close by minutes_before_start
+    # (audit-strict-clv.py --max-close-lag-minutes, score-tennis-spread-history.py close_gap_hours).
+    def test_quote_ten_minutes_before_keeps_tag(self):
         self.check_saved_label("2026-12-15T14:50:00Z", "close", "close", "10.000000")
 
-    def test_just_over_ten_minutes_is_last_seen(self):
+    def test_quote_twenty_five_minutes_before_keeps_tag(self):
+        self.check_saved_label("2026-12-15T14:35:00Z", "close", "close", "25.000000")
+
+    def test_old_prematch_quote_keeps_tag_and_records_minutes(self):
         self.check_saved_label(
-            "2026-12-15T14:49:59.999Z", "close", "last_seen_prematch", "10.000017"
+            "2026-12-15T12:26:58.753149+00:00", "close", "close", "153.020781"
         )
 
-    def test_one_second_before_start_is_close(self):
-        self.check_saved_label("2026-12-15T14:59:59Z", "close", "close", "0.016667")
+    def test_quote_at_start_records_zero(self):
+        self.check_saved_label("2026-12-15T15:00:00Z", "close", "close", "0.000000")
 
-    def test_quote_at_start_is_not_close(self):
-        self.check_saved_label(
-            "2026-12-15T15:00:00Z", "close", "at_or_after_start", "0.000000"
-        )
+    def test_quote_after_start_records_negative(self):
+        self.check_saved_label("2026-12-15T15:05:00Z", "close", "close", "-5.000000")
 
-    def test_missing_timestamp_is_unverified(self):
-        self.check_saved_label("", "close", "start_unverified", "")
+    def test_missing_timestamp_leaves_minutes_blank(self):
+        self.check_saved_label("", "close", "close", "")
 
-    def test_old_prematch_quote_records_minutes(self):
-        self.check_saved_label(
-            "2026-12-15T12:26:58.753149+00:00", "close", "last_seen_prematch", "153.020781"
-        )
+    def test_naive_timestamp_leaves_minutes_blank(self):
+        self.check_saved_label("2026-12-15T14:50:00", "close", "close", "")
 
     def test_non_close_mode_is_preserved(self):
         self.check_saved_label(
