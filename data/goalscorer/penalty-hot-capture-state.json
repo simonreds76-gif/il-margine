@@ -353,9 +353,12 @@
     "14025811085412197001": "2026-12-14",
     "17751189649515134864": "2026-12-14",
     "10220605873848962513": "2026-12-14",
+    "2109273669824300000": "2026-12-15",
+    "6821471578098789720": "2026-12-15",
     "2963147828768734324": "2026-12-14",
     "16239483238426769883": "2026-12-14",
     "12245821072814773812": "2026-12-14",
+    "13781567369537994063": "2026-12-15",
     "17531288257244859940": "2026-12-14",
     "784962708022799074": "2026-12-14",
     "13219736932115386265": "2026-12-14",
@@ -400,9 +403,18 @@
     "15451965703361188201": "2026-12-14",
     "9382313872924146303": "2026-12-14"
   },
-  "updated_at": "2026-12-15T07:09:41.405696+00:00",
-  "checked_this_run": 16,
-  "errors": [],
+  "updated_at": "2026-12-15T07:37:30.442462+00:00",
+  "checked_this_run": 5,
+  "errors": [
+    {
+      "match_id": "11236345758553118575",
+      "reason": "unresolved_player_timeline"
+    },
+    {
+      "match_id": "12959641929790865016",
+      "reason": "Penalty reports disagree for Celta Vigo at Espanyol"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16352,15 +16364,15 @@
       },
       "date": "2026-12-07",
       "report_key": "2109273669824300000",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-07T01:10:57.627096+00:00",
       "pending_since": "2026-12-07T01:10:57.627096+00:00",
-      "last_attempt": "2026-12-14T02:11:05.363742+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "daily_reconciliation",
-      "verified_at": "2026-12-14T02:11:05.363742+00:00",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-15T07:37:30.442462+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -16387,15 +16399,15 @@
       },
       "date": "2026-12-07",
       "report_key": "6821471578098789720",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-07T01:10:57.627096+00:00",
       "pending_since": "2026-12-07T01:10:57.627096+00:00",
-      "last_attempt": "2026-12-14T02:11:05.363742+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "daily_reconciliation",
-      "verified_at": "2026-12-14T02:11:05.363742+00:00",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-15T07:37:30.442462+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -16527,18 +16539,18 @@
       },
       "date": "2026-12-11",
       "report_key": "13781567369537994063",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-13T21:55:42.308618+00:00",
-      "last_attempt": "2026-12-14T06:38:33.829894+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
+      "attempts": 7,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "daily_reconciliation",
-      "verified_at": "2026-12-14T06:38:33.829894+00:00",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-15T07:37:30.442462+00:00",
       "penalty_count": 0,
       "next_attempt": "",
-      "penalty_source": "private_feed"
+      "penalty_source": "pitchapi"
     },
     "17531288257244859940": {
       "league": "ligue-1",
@@ -18004,11 +18016,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-14T16:55:05.503325+00:00",
-      "attempts": 11,
+      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
+      "attempts": 12,
       "proof_version": 4,
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-14T22:55:05.503325+00:00",
+      "next_attempt": "2026-12-15T13:37:30.442462+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18022,8 +18034,8 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 5,
-        "last_observed": "2026-12-14T16:55:05.503325+00:00"
+        "attempts": 6,
+        "last_observed": "2026-12-15T07:37:30.442462+00:00"
       }
     },
     "12582829103403010805": {
@@ -18250,8 +18262,8 @@
       "state": "pending",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
       "pending_since": "2026-12-14T00:38:34.217211+00:00",
-      "last_attempt": "2026-12-14T22:24:54.956479+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18262,8 +18274,8 @@
           "missed"
         ]
       ],
-      "reason": "No verified penalty source for Celta Vigo at Espanyol",
-      "next_attempt": "2026-12-14T23:24:54.956479+00:00"
+      "reason": "Penalty reports disagree for Celta Vigo at Espanyol",
+      "next_attempt": "2026-12-15T08:37:30.442462+00:00"
     }
   },
   "schema_version": 2,
@@ -19045,7 +19057,7 @@
     },
     "20261210": {
       "ok": true,
-      "checked_at": "2026-12-14T21:09:17.738789+00:00",
+      "checked_at": "2026-12-15T07:37:30.442462+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19120,7 +19132,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-15T07:09:41.405696+00:00",
+      "checked_at": "2026-12-15T07:37:30.442462+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -19132,7 +19144,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-15T07:09:41.405696+00:00",
+      "checked_at": "2026-12-15T07:37:30.442462+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19141,9 +19153,9 @@
   "coverage": {
     "expected": 404,
     "linked_duplicate_ids": 3,
-    "verified": 399,
+    "verified": 402,
     "pending": 2,
-    "reverify": 3,
+    "reverify": 0,
     "deferred": 0,
     "overdue": 1,
     "stalled": 1,
