@@ -175,16 +175,19 @@ def same_taker(a, b):
             and (a[0].startswith(b[0]) or b[0].startswith(a[0])))
 
 
-def align_takers(incidents, reference):
+def align_takers(incidents, reference, outcome=None):
     """Write a taker as `reference` does when it is plainly the same penalty: same side, minute and result,
-    and the same taker written another way (PitchAPI "Oli McBurnie", the match report "Oliver McBurnie")."""
+    and the same taker written another way (PitchAPI "Oli McBurnie", the match report "Oliver McBurnie").
+    `outcome` maps this side's result to the reference's wording (saved/missed -> missed) when they differ."""
+    outcome = outcome or (lambda result: result)
+    names = {(r[0], r[1]) for r in reference}
     out = Counter()
     for key, count in incidents.items():
-        if key not in reference:
-            same = [r for r in reference if r not in incidents and r[0] == key[0] and r[2:] == key[2:]
-                    and same_taker(key[1], r[1])]
+        if (key[0], key[1]) not in names:
+            same = {r[1] for r in reference if r[0] == key[0] and r[2:4] == key[2:4] and r[4] == outcome(key[4])
+                    and same_taker(key[1], r[1])}
             if len(same) == 1:
-                key = same[0]
+                key = (key[0], same.pop(), *key[2:])
         out[key] += count
     return out
 

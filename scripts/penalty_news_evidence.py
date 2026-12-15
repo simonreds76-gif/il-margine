@@ -7,7 +7,7 @@ import requests
 from football_feed_consumers import fixture_teams
 from penalty_match_reports import MatchReports, checked_summary, matches_team, squad_and_changes
 from penalty_news_pitch import pitch_context
-from penalty_weekly import LEAGUES, UK, clock, normalized, participants, read_feed, require, review_outcomes, saved_match, saved_matches, verified_incidents
+from penalty_weekly import LEAGUES, UK, align_takers, clock, normalized, participants, read_feed, require, review_outcomes, saved_match, saved_matches, verified_incidents
 from soccer_data_feed import Pending, dt, opaque
 
 
@@ -153,6 +153,7 @@ class NewsEvidence:
             report, sides, crosscheck = checked_summary(league, event, self.matches.read)
         except requests.RequestException as exc:
             raise Pending("Match report cross-check unavailable") from exc
+        verified = align_takers(verified, crosscheck, lambda result: "scored" if result == "scored" else "missed")
         require(review_outcomes(verified) == crosscheck, "Penalty reports disagree")
         if not verified:
             return [], source
