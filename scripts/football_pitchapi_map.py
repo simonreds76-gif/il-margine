@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from datetime import date
 from hashlib import sha256
+from html import unescape
 import gzip
 from itertools import chain
 import json
@@ -171,7 +172,7 @@ class Links:
             keep = []
             for item in row.get("spellings", []):
                 if item.get("managed_by") == "pitchapi" and item.get("automatic"):
-                    self.prior[key, item["source"], item["text"]] = item
+                    self.prior[key, item["source"], unescape(item["text"])] = item
                 else:
                     keep.append(item)
             row["spellings"] = keep
@@ -187,6 +188,9 @@ class Links:
 
     def spelling(self, key, source, text, day, status, rule, undated=False):
         """Dated evidence moves first_seen/last_seen. Undated table text keeps the dates it first had."""
+        text = unescape(text)
+        if not valid_text(text):
+            return
         item_key = (key, source, text)
         if item_key not in self.names:
             old = self.prior.get(item_key, {})
