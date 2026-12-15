@@ -1,0 +1,115 @@
+name: Wake Claude on failure
+run-name: Wake Claude / ${{ github.event.workflow_run.name }}
+
+# When any other job fails (outside pull requests), start the Claude failure triage task once with the run's
+# details. It re-runs one-off glitches, opens fix PRs with tests (never merges or deploys) and tells Simone.
+# Needs two repository secrets set by Simone: ROUTINE_FIRE_URL and ROUTINE_FIRE_TOKEN. Without them it skips.
+on:
+  workflow_run:
+    workflows:
+      - "Assist Value Shadow"
+      - "Bet365 price capture"
+      - "Bet365 sources probe"
+      - "Bookmaker Margin Snapshot"
+      - "Club Penalty Weekly Evidence"
+      - "Club and player image backup"
+      - "Corners Refresh"
+      - "Fair Odds Lab Pre-kickoff Line-ups"
+      - "Fair Odds Lab daily research"
+      - "Football Atlas Weekly Pinnacle"
+      - "Football Counts vNext Shadow"
+      - "Football book prices"
+      - "Football identity map"
+      - "Football lineup paper comparison"
+      - "Football odds plan probe"
+      - "Football squad registry"
+      - "Goalscorer Expected Refresh"
+      - "Goalscorer Hot Live Poll"
+      - "Goalscorer Hot Live Watchdog"
+      - "Goalscorer Settlement"
+      - "Goalscorer Understat Backfill"
+      - "Goalscorer v3 price test"
+      - "History cross-check"
+      - "History timing"
+      - "Live data to golden"
+      - "Match archive backup"
+      - "Match archive size"
+      - "Matchday coach and thumbnail review"
+      - "MoviOdds history probe"
+      - "MoviOdds private live windows"
+      - "Odds-API.io history probe"
+      - "OddsPapi probe"
+      - "Ops Alert Check"
+      - "Ops Alert Check watchdog"
+      - "Ops run alerts"
+      - "Penalty News Daily"
+      - "Penalty evidence regression"
+      - "Penalty hold inspect"
+      - "Penalty review shadow on IDs"
+      - "Pinnacle Capture History"
+      - "Pinnacle Corners CLV Capture"
+      - "PitchAPI line-up check"
+      - "PitchAPI probe"
+      - "PitchAPI season export"
+      - "Private Desk reference comparison"
+      - "Private football match evidence"
+      - "Private morning StatsHub model capture"
+      - "Private tennis price moves"
+      - "Prop price history"
+      - "Sharp feed health"
+      - "Sharp quotes test"
+      - "Supabase Schema Maintenance"
+      - "Team Fouls Source Agreement"
+      - "Team Props Settlement"
+      - "Team Shots Refresh"
+      - "Team Shots Weekly Scrape"
+      - "Tennis Daily Signal Digest"
+      - "Tennis Props Bet365 Refresh"
+      - "Weekly Research Report"
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: wake-claude-on-failure
+  cancel-in-progress: false
+
+jobs:
+  wake:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      github.event.workflow_run.event != 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Start the failure triage task
+        env:
+          ROUTINE_FIRE_URL: ${{ secrets.ROUTINE_FIRE_URL }}
+          ROUTINE_FIRE_TOKEN: ${{ secrets.ROUTINE_FIRE_TOKEN }}
+          FAILED_NAME: ${{ github.event.workflow_run.name }}
+          FAILED_ID: ${{ github.event.workflow_run.id }}
+          FAILED_URL: ${{ github.event.workflow_run.html_url }}
+          FAILED_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          FAILED_EVENT: ${{ github.event.workflow_run.event }}
+          FAILED_AT: ${{ github.event.workflow_run.updated_at }}
+        run: |
+          if [[ -z "$ROUTINE_FIRE_URL" || -z "$ROUTINE_FIRE_TOKEN" ]]; then
+            echo "::notice::Failure triage task not connected yet (secrets missing); skipped."
+            exit 0
+          fi
+          body=$(jq -n --arg name "$FAILED_NAME" --arg id "$FAILED_ID" --arg url "$FAILED_URL" \
+            --arg branch "$FAILED_BRANCH" --arg event "$FAILED_EVENT" --arg at "$FAILED_AT" \
+            '{text: ("Failed workflow: " + $name + "\nRun id: " + $id + "\nLink: " + $url + "\nBranch: " + $branch + "\nTrigger: " + $event + "\nFinished (UTC): " + $at)}')
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$ROUTINE_FIRE_URL" \
+            -H "Authorization: Bearer $ROUTINE_FIRE_TOKEN" \
+            -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" \
+            -H "Content-Type: application/json" \
+            -d "$body")
+          echo "Triage task start: HTTP $status"
+          [[ "$status" == 2* ]]
