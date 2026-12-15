@@ -94,7 +94,7 @@ function Invoke-LoggedProcess {
     if ($TimeoutSeconds -le 0) { $TimeoutSeconds = 1800 }
     $runtimeLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Label))
     $runtimeScript = [IO.Path]::GetFileName($ArgumentList[0])
-    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds
+    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds --owner-pid $PID
     if ($LASTEXITCODE -ne 0) { throw "Could not record start of $Label" }
     $runtimeExit = 1
     $previousRuntimeParent = $env:TENNIS_RUNTIME_PARENT_TOKEN
@@ -157,6 +157,36 @@ function Set-RunStatusFailure([string]$Type, [string]$Message) {
     $script:runStatusErrorMessage = $Message
 }
 
+# Return Atlas, Matchday, Matchup Lab and the Challenger Atlas need only the OnCourt
+# import. Shared by the normal path and the pricing-failure cleanup; it never
+# replaces an earlier failure as the reason for the run.
+function Invoke-ReturnAtlasPostStep {
+    $script:atlasAttempted = $true
+    # Return Atlas uses the existing hidden morning job, after all betting alerts.
+    # The machine-local config opts this host in; no secret belongs in this file.
+    $atlasConfigPath = "D:\IlMargine\return-atlas-automation\config.json"
+    $atlasRunnerPath = "D:\IlMargine\return-atlas-automation\checkout\scripts\refresh-return-atlas.py"
+    if (Test-Path -LiteralPath $atlasConfigPath) {
+        Log "=== Post-step: validated Return Atlas refresh ==="
+        $atlasExit = Invoke-LoggedProcess -FilePath "C:\Python314\python.exe" -ArgumentList @($atlasRunnerPath, "--config", $atlasConfigPath) -Label "Return Atlas automatic publication" -TimeoutSeconds 3600
+        if ($atlasExit -ne 0) {
+            $atlasFailureType = "ReturnAtlasRefreshFailed"
+            $atlasFailureMessage = "Return Atlas publication failed; inspect D:\IlMargine\return-atlas-automation\status.json."
+            try {
+                $atlasStatus = Get-Content -LiteralPath "D:\IlMargine\return-atlas-automation\status.json" -Raw | ConvertFrom-Json
+                if ($atlasStatus.errorType -eq "PublicationAuthRequired") {
+                    $atlasFailureType = "ReturnAtlasAuthRequired"
+                    $atlasFailureMessage = "Return Atlas publication requires Vercel CLI sign-in on this PC. Do not rerun pricing or signals to retry publication."
+                }
+            } catch { Log "WARNING: Could not read the detailed Atlas publication status." }
+            if ([string]::IsNullOrWhiteSpace($script:runStatusErrorType)) {
+                Set-RunStatusFailure $atlasFailureType $atlasFailureMessage
+            }
+            Log "WARNING: Return Atlas refresh failed (exit $atlasExit); the last validated public archive is retained."
+        }
+    }
+}
+
 try { $lockHandle = Enter-TennisPriorityLock -RootPath $root -Priority:$OnDemand }
 catch {
     & python scripts/tennis_refresh_freshness.py lock-skip --pipeline oncourt-am-refresh
@@ -179,6 +209,8 @@ $runStatusErrorRecord = $null
 $runStatusErrorType = $null
 $runStatusErrorMessage = $null
 $privateSnapshotAttempted = $false
+$oncourtImported = $false
+$atlasAttempted = $false
 
 try {
     # Reconcile a previous boot before new attempts replace its step receipts.
@@ -229,6 +261,7 @@ try {
         exit 1
     }
 
+    $oncourtImported = $true
     Write-TennisManualProgress $root $manualRequest "pricing" "OnCourt imported. Refreshing live inputs, prices and fair odds." @{ oncourt_database_updated_at = $sourceDatabaseUpdatedAt; oncourt_extracted_at = $oncourtExtractedAt }
     $dailyOddsArguments = @("scripts\run-daily-odds.py", "--skip-strict-report", "--defer-context-research")
     if ($OnDemand) { $dailyOddsArguments += "--on-demand" }
@@ -428,7 +461,7 @@ try {
     $propsSeason = Get-TennisPropsSeason $root $refreshDate 3
     $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
     if ($propsOffSeason) {
-        Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
+        Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
         $tennisPropsCaptureExit = 0
         $hostedCaptureExit = 0
         $tennisPropsBoardExit = 0
@@ -645,29 +678,7 @@ try {
 
     Exit-TaskLock $lockHandle
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
-    # Return Atlas uses the existing hidden morning job, after all betting alerts.
-    # The machine-local config opts this host in; no secret belongs in this file.
-    $atlasConfigPath = "D:\IlMargine\return-atlas-automation\config.json"
-    $atlasRunnerPath = "D:\IlMargine\return-atlas-automation\checkout\scripts\refresh-return-atlas.py"
-    if (Test-Path -LiteralPath $atlasConfigPath) {
-        Log "=== Post-step: validated Return Atlas refresh ==="
-        $atlasExit = Invoke-LoggedProcess -FilePath "C:\Python314\python.exe" -ArgumentList @($atlasRunnerPath, "--config", $atlasConfigPath) -Label "Return Atlas automatic publication" -TimeoutSeconds 3600
-        if ($atlasExit -ne 0) {
-            $atlasFailureType = "ReturnAtlasRefreshFailed"
-            $atlasFailureMessage = "Return Atlas publication failed; inspect D:\IlMargine\return-atlas-automation\status.json."
-            try {
-                $atlasStatus = Get-Content -LiteralPath "D:\IlMargine\return-atlas-automation\status.json" -Raw | ConvertFrom-Json
-                if ($atlasStatus.errorType -eq "PublicationAuthRequired") {
-                    $atlasFailureType = "ReturnAtlasAuthRequired"
-                    $atlasFailureMessage = "Return Atlas publication requires Vercel CLI sign-in on this PC. Do not rerun pricing or signals to retry publication."
-                }
-            } catch { Log "WARNING: Could not read the detailed Atlas publication status." }
-            if ([string]::IsNullOrWhiteSpace($runStatusErrorType)) {
-                Set-RunStatusFailure $atlasFailureType $atlasFailureMessage
-            }
-            Log "WARNING: Return Atlas refresh failed (exit $atlasExit); the last validated public archive is retained."
-        }
-    }
+    Invoke-ReturnAtlasPostStep
 
     Log "============================================"
     Log "  AM Tennis Refresh finished at $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
@@ -700,6 +711,21 @@ finally {
                     $failureSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "private Monitor failure health" -TimeoutSeconds 120
                     if ($failureSnapshotExit -ne 0) { Log "WARNING: failure health snapshot upload failed (exit $failureSnapshotExit)." }
                 } catch { Log "WARNING: failure health upload failed: $($_.Exception.Message)" }
+            }
+        }
+        if (-not $OnDemand -and $runStatusFinal -ne "ok" -and $oncourtImported) {
+            # Pricing or signals failed after a fresh OnCourt import. Still publish the
+            # OnCourt-only public tools and the Monitor report; the original failure stands.
+            if (-not $privateSnapshotAttempted) {
+                $privateSnapshotAttempted = $true
+                try {
+                    $failureSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot after failure" -TimeoutSeconds 120
+                    if ($failureSnapshotExit -ne 0) { Log "WARNING: evidence snapshot after failure did not upload (exit $failureSnapshotExit)." }
+                } catch { Log "WARNING: evidence snapshot after failure: $($_.Exception.Message)" }
+            }
+            if (-not $atlasAttempted) {
+                try { Invoke-ReturnAtlasPostStep }
+                catch { Log "WARNING: public tools refresh after failure: $($_.Exception.Message)" }
             }
         }
         try {
