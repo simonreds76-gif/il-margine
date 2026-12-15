@@ -21,3 +21,20 @@ test("counts only today in London, only people with a portrait slot, and dedupli
     { kind: "player", club: "A", name: "Missing" },
   ]);
 });
+
+test("checks coaches for the next seven days, not only today, so gaps show before match day", () => {
+  const club = (name, portrait) => ({ name, manager: { name: "Coach " + name, portrait } });
+  const cards = [
+    { kickoff: "2026-12-18T19:45:00Z", home: club("Frosinone", null), away: club("Lazio", "/ok.webp") },
+    { kickoff: "2026-12-21T14:00:00Z", home: club("Sevilla", null), away: club("Betis", "/ok.webp") },
+    { kickoff: "2026-12-23T14:00:00Z", home: club("Too late", null), away: club("Later", null) },
+    { kickoff: "2026-12-14T14:00:00Z", home: club("Already played", null), away: club("Past", null) },
+  ];
+  const answer = auditThumbnails(cards, [], "2026-12-15", () => null, (_person, url) => url);
+  assert.equal(answer.coaches, 4);
+  assert.equal(answer.players, 0);
+  assert.deepEqual(answer.missing, [
+    { kind: "coach", club: "Frosinone", name: "Coach Frosinone" },
+    { kind: "coach", club: "Sevilla", name: "Coach Sevilla" },
+  ]);
+});
