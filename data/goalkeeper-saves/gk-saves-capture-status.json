@@ -41,7 +41,7 @@
   "capture_errors": [
     "MOVIODDS_MAIN_LINES_ONLY"
   ],
-  "capture_mode": "close",
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -71,13 +71,13 @@
   "events_selected": 0,
   "events_supported": 0,
   "events_with_lines": 0,
-  "generated_at": "2026-12-14T21:54:20Z",
+  "generated_at": "2026-12-15T05:14:35Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-14T09:57:43Z",
+  "last_publication_at": "2026-12-15T05:14:35Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -109,14 +109,14 @@
     "failing_since": "2026-12-14T21:54:20Z",
     "http_status": 200,
     "market_count": 0,
-    "received_at": "2026-12-14T21:54:23.220532+00:00",
+    "received_at": "2026-12-15T05:14:37.515372+00:00",
     "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
     "status": "SOURCE_FAILED"
   },
   "paddy_keeper_comparison": [],
-  "publication_recovery": false,
+  "publication_recovery": true,
   "request_budget": 4,
   "requests_used": 1,
   "rows_added": 0,
