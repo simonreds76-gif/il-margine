@@ -17,12 +17,16 @@ def write(root, rel, value):
     return path
 
 
+f.EXTERNAL_PATHS['sb1_forecasts'] = 'research/sb1-status.json'
+
+
 def iso(hours_ago):
     return (NOW - timedelta(hours=hours_ago)).isoformat()
 
 
 def healthy(root):
     """A PC folder where every writer ran on time."""
+    write(root, 'research/sb1-status.json', {'state': 'CURRENT', 'checked_at': iso(3)})
     write(root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(2)})
     write(root, 'data/tennis-input-health/forecast-freshness.json', {'state': 'VERIFIED', 'imported_at': iso(2)})
     write(root, 'data/tennis-input-health/refresh-freshness.json', {'player_profiles': {'state': 'VERIFIED', 'verified_at': iso(2)}})
@@ -89,6 +93,30 @@ class LocalFreshness(unittest.TestCase):
         r = rows(f.evaluate_local(self.root, NOW))['props_pipeline']
         self.assertEqual(r['state'], 'FAILED')
         self.assertIn('CORE_RUN_FAILED', r['detail'])
+
+    def test_close_capture_skipped_for_lock_is_not_a_failure(self):
+        # The 22:30 and 10:05 runs hold the tennis lock, so one close capture skips each time.
+        write(self.root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'skipped_locked', 'utc_time': iso(0.3)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pinnacle_close']['state'], 'CURRENT')
+
+    def test_close_capture_skipping_for_hours_is_flagged(self):
+        write(self.root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'skipped_locked', 'utc_time': iso(3)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pinnacle_close']['state'], 'STALE')
+
+    def test_close_capture_error_is_still_failed(self):
+        write(self.root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'error', 'utc_time': iso(0.3)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pinnacle_close']['state'], 'FAILED')
+
+    def test_sb1_forecasts_current_late_and_failed(self):
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sb1_forecasts']['state'], 'CURRENT')
+        write(self.root, 'research/sb1-status.json', {'state': 'CURRENT', 'checked_at': iso(31)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sb1_forecasts']['state'], 'STALE')
+        write(self.root, 'research/sb1-status.json', {'state': 'FAILED', 'checked_at': iso(1)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sb1_forecasts']['state'], 'FAILED')
+
+    def test_external_path_is_absolute_on_the_pc(self):
+        self.assertTrue(f.resolve_path(Path('/repo'), 'external:sb1_forecasts').name == 'sb1-status.json')
+        self.assertEqual(f.resolve_path(Path('/repo'), 'data/x.json'), Path('/repo/data/x.json'))
 
     def test_old_failure_is_reported_as_failure_not_just_late(self):
         write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
