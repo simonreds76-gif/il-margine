@@ -235,6 +235,18 @@ class HostedFreshness(unittest.TestCase):
     def test_softbook_capture_is_watched(self):
         self.assertIn('tennis-softbook-capture.yml', {w.workflow for w in f.HOSTED})
 
+    def test_delivered_alert_finishes_green(self):
+        # Known stale inputs are reported by Telegram and the Monitor; waking the triage every day adds nothing.
+        self.assertEqual(f.exit_code(problems=True, monitor_saved=True, telegram_sent=True), 0)
+
+    def test_undelivered_alert_fails_the_job(self):
+        self.assertEqual(f.exit_code(problems=True, monitor_saved=True, telegram_sent=False), 1)
+        self.assertEqual(f.exit_code(problems=True, monitor_saved=False, telegram_sent=True), 1)
+
+    def test_broken_monitor_save_fails_even_when_all_current(self):
+        self.assertEqual(f.exit_code(problems=False, monitor_saved=False, telegram_sent=False), 1)
+        self.assertEqual(f.exit_code(problems=False, monitor_saved=True, telegram_sent=False), 0)
+
     def test_all_clear_has_no_alert(self):
         report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
         self.assertEqual(report['stale'], [])
