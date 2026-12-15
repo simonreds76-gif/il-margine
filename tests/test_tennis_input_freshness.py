@@ -263,8 +263,36 @@ class HostedFreshness(unittest.TestCase):
         self.assertEqual(f.exit_code(problems=False, monitor_saved=False, telegram_sent=False), 1)
         self.assertEqual(f.exit_code(problems=False, monitor_saved=True, telegram_sent=False), 0)
 
+    def releases(self, day='2026-12-15', atp_through='2026-11-22'):
+        return {'src/data/return-atlas-release.json': {'checkedAt': '2026-11-23', 'through': atp_through},
+                'src/data/challenger-atlas-release.json': {'checkedAt': day, 'through': day},
+                'src/data/tennis-matchup-release.json': {'checkedAt': day, 'through': atp_through},
+                'public/tennis-matchday/context.json': {'asOf': day, 'sourceUpdatedAt': f'{day}T10:07:35+00:00'}}
+
+    def test_public_tools_current_when_published_today(self):
+        report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW,
+                                   releases=self.releases())
+        r = rows(report)
+        for key in ('challenger_atlas', 'matchup_lab', 'tennis_matchday'):
+            self.assertEqual(r[key]['state'], 'CURRENT', key)
+
+    def test_return_atlas_paused_off_season_and_late_in_season(self):
+        local = {**self.local_section(), 'props_season': 'OFF_SEASON'}
+        r = rows(f.evaluate_hosted(local, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=self.releases()))
+        self.assertEqual(r['return_atlas']['state'], 'PAUSED')
+        local['props_season'] = 'IN_SEASON'
+        r = rows(f.evaluate_hosted(local, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=self.releases()))
+        self.assertEqual(r['return_atlas']['state'], 'STALE')
+
+    def test_old_or_missing_public_release_is_flagged(self):
+        rel = self.releases(day='2026-12-12')
+        del rel['public/tennis-matchday/context.json']
+        r = rows(f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=rel))
+        self.assertEqual(r['matchup_lab']['state'], 'STALE')
+        self.assertEqual(r['tennis_matchday']['state'], 'MISSING')
+
     def test_all_clear_has_no_alert(self):
-        report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        report = f.evaluate_hosted(self.local_section(), self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW, releases=self.releases(atp_through='2026-12-14'))
         self.assertEqual(report['stale'], [])
         self.assertIsNone(f.alert_text(report))
 

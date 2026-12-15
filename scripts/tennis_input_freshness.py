@@ -155,6 +155,16 @@ HOSTED: tuple[Hosted, ...] = (
            'tennis-softbook-capture.yml', 8, 'Three times daily'),
 )
 
+# Public tennis tools, read from the published release files on golden-with-speed-insights.
+PUBLIC = (
+    # id, label, file, time field, max age hours, ATP main tour only (paused off-season)
+    ('return_atlas', 'Return Atlas (ATP)', 'src/data/return-atlas-release.json', 'through', 7 * 24, True),
+    ('challenger_atlas', 'Return Atlas (Challenger)', 'src/data/challenger-atlas-release.json', 'checkedAt', 30, False),
+    ('matchup_lab', 'Matchup Lab', 'src/data/tennis-matchup-release.json', 'checkedAt', 30, False),
+    ('tennis_matchday', 'Tennis Matchday', 'public/tennis-matchday/context.json', 'sourceUpdatedAt', 30, False),
+)
+PUBLIC_FILES = tuple(item[2] for item in PUBLIC)
+
 DB_TABLES = ('player_elo', 'player_surface_stats_v2', 'player_surface_stats', 'player_recent_activity',
              'player_advanced_stats', 'player_venue_stats', 'surface_league_averages', 'tournament_game_averages',
              'tournament_serve_profile', 'tournament_surface_speed', 'daily_fair_odds')
@@ -345,7 +355,7 @@ def load_local(root):
 
 # ---------- hosted (GitHub) checks ----------
 
-def evaluate_hosted(local, runs, db_newest, now=None):
+def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
     """local: PC section or None. runs: workflow file -> last successful run time. db_newest: table -> newest row."""
     now = now or datetime.now(timezone.utc)
     pc = Input('pc_pipeline', 'PC tennis pipeline report', ALL, 'Windows PC', 'tennis-evidence-snapshot.py',
@@ -361,6 +371,18 @@ def evaluate_hosted(local, runs, db_newest, now=None):
         holder = Input(item.id, item.label, item.tools, 'GitHub Actions', item.workflow, item.cadence,
                        item.max_age_hours, 'none')
         inputs.append(judge(holder, parse_time(runs.get(item.workflow)), now, 'Last successful run'))
+    season = (local or {}).get('props_season')
+    for key, label, path, field, hours, atp_only in PUBLIC:
+        holder = Input(key, label, ('Public site',), 'Published release file', 'refresh-return-atlas.py (PC, after the morning run)',
+                       'Daily', hours, 'none')
+        data = (releases or {}).get(path)
+        if not isinstance(data, dict):
+            inputs.append(row(holder, 'MISSING', None, now, f'{path} not read'))
+            continue
+        result = judge(holder, parse_time(data.get(field)), now, f'{field} {data.get(field)}')
+        if atp_only and season == 'OFF_SEASON' and result['state'] in PROBLEMS:
+            result.update(state='PAUSED', detail=f"Off-season: no ATP main-tour results (results through {data.get(field)}).")
+        inputs.append(result)
     report = summarise(inputs, now)
     report['db_newest_rows'] = {t: db_newest.get(t) for t in DB_TABLES if t in db_newest}
     report['db_note'] = 'Newest row date per table. Information only: most writers do not stamp updated_at.'
@@ -435,8 +457,10 @@ def run_hosted():
     local = None
     if snap.status_code == 200 and snap.json():
         local = snap.json()[0].get('tennis_input_freshness')
+    root = Path(__file__).resolve().parents[1]
+    releases = {p: read_json(root / p) for p in PUBLIC_FILES}
     report = evaluate_hosted(local, last_successes(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN']),
-                             db_newest_rows(get))
+                             db_newest_rows(get), releases=releases)
     import requests
     saved = requests.post(f'{base}/rest/v1/goalscorer_live_snapshot', params={'on_conflict': 'snapshot_key'},
                           json=[{'snapshot_key': SNAPSHOT_KEY, 'updated_at': report['checked_at'], 'payload': report}],
