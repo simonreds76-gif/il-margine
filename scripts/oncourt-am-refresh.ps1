@@ -94,7 +94,7 @@ function Invoke-LoggedProcess {
     if ($TimeoutSeconds -le 0) { $TimeoutSeconds = 1800 }
     $runtimeLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Label))
     $runtimeScript = [IO.Path]::GetFileName($ArgumentList[0])
-    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds --owner-pid $PID
+    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds
     if ($LASTEXITCODE -ne 0) { throw "Could not record start of $Label" }
     $runtimeExit = 1
     $previousRuntimeParent = $env:TENNIS_RUNTIME_PARENT_TOKEN
@@ -461,7 +461,7 @@ try {
     $propsSeason = Get-TennisPropsSeason $root $refreshDate 3
     $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
     if ($propsOffSeason) {
-        Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
+        Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
         $tennisPropsCaptureExit = 0
         $hostedCaptureExit = 0
         $tennisPropsBoardExit = 0

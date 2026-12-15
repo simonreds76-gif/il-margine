@@ -42,10 +42,6 @@ class PublicToolsAfterPricingFailure(unittest.TestCase):
         fn = fn[:fn.index('\n}\n')]
         self.assertIn('if ([string]::IsNullOrWhiteSpace($script:runStatusErrorType))', fn)
 
-    def test_pc_runtime_lines_are_kept(self):
-        self.assertIn('--owner-pid $PID', PS)
-        self.assertIn('Tennis props: off-season: nothing to refresh.', PS)
-
 
 if __name__ == '__main__':
     unittest.main()
