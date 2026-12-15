@@ -87,7 +87,7 @@ INPUTS: tuple[Input, ...] = (
     Input('live_elo', 'Live Elo ratings', ALL + ('Hardcourt Scout',),
           'Supabase player_elo (last loaded Feb 2026)', None, 'None: no job writes this table', 8 * 24, 'json_time',
           'data/tennis-input-health/status.json', 'elo_newest_row_timestamp', tables=('player_elo',),
-          note='Fresh rebuild exists only as research (tennis_elo_rebuild.py).'),
+          note='Fresh daily ratings exist as research only (tennis_elo_fresh.py); live still reads this table.'),
     Input('venue_stats', 'Venue serve averages', ('Match odds',),
           'Supabase player_venue_stats', None, 'None: no job writes this table', 8 * 24, 'none',
           tables=('player_venue_stats',)),
