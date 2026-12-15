@@ -35,3 +35,10 @@ test('rows without an id are dropped and a missing state is a problem', () => {
   assert.equal(r.rows[0].state, 'MISSING');
   assert.equal(r.problems, 1);
 });
+
+test('panel wording: no date reads as not uploaded yet, times as UK', () => {
+  const src = fs.readFileSync('src/components/model-monitor/TennisInputFreshnessPanel.tsx', 'utf8');
+  assert.ok(src.includes('"Not uploaded yet"'));
+  assert.ok(!src.includes('"Never"'));
+  assert.ok(src.includes('timeZone: "Europe/London"'));
+});

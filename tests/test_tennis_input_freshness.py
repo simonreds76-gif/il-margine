@@ -213,6 +213,22 @@ class HostedFreshness(unittest.TestCase):
         self.assertEqual(text.count('OnCourt exports'), 1)
         self.assertNotIn('—', text)
 
+    def test_alert_times_are_uk_time_not_utc(self):
+        report = {'inputs': [{'id': 'a', 'label': 'Winter input', 'state': 'STALE', 'writer': 'x.py',
+                              'last_update': '2026-12-15T10:07:35+00:00'},
+                             {'id': 'b', 'label': 'Summer input', 'state': 'STALE', 'writer': 'y.py',
+                              'last_update': '2026-07-01T09:00:00+00:00'}]}
+        text = f.alert_text(report)
+        self.assertIn('15 Dec 10:07 UK', text)
+        self.assertIn('1 Jul 10:00 UK', text)  # BST is UTC+1
+        self.assertNotIn('UTC', text)
+
+    def test_missing_pc_report_says_not_uploaded_yet(self):
+        report = f.evaluate_hosted(None, self.runs({w.workflow: 0.2 for w in f.HOSTED}), {}, NOW)
+        text = f.alert_text(report)
+        self.assertIn('PC tennis pipeline report: MISSING (not uploaded yet', text)
+        self.assertNotIn('never', text)
+
     def test_db_probe_falls_back_through_date_columns_and_never_guesses(self):
         class Resp:
             def __init__(self, code, data=None): self.status_code, self._data = code, data

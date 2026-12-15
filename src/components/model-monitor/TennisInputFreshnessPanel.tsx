@@ -3,7 +3,7 @@ import { isProblem, type FreshnessReport } from "@/lib/tennis-input-freshness";
 const when = (v: string | null) =>
   v && Number.isFinite(Date.parse(v))
     ? new Date(v).toLocaleString("en-GB", { timeZone: "Europe/London", dateStyle: "medium", timeStyle: "short" })
-    : "Never";
+    : "Not uploaded yet";
 
 const LABEL: Record<string, string> = {
   CURRENT: "Current", STALE: "Late", FAILED: "Failed", MISSING: "Missing",
