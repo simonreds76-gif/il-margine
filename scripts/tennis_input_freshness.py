@@ -63,6 +63,20 @@ class Input:
     seasonal: bool = False          # main-tour only: paused when the props season gate says OFF_SEASON
 
 
+# Files outside the repo, named here so the registry stays readable. TENNIS_SB1_STATUS overrides.
+EXTERNAL_PATHS = {
+    'sb1_forecasts': os.environ.get(
+        'TENNIS_SB1_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\softbook-forecasts\status.json'),
+}
+
+
+def resolve_path(root, rel):
+    if rel.startswith('external:'):
+        p = Path(EXTERNAL_PATHS[rel.split(':', 1)[1]])
+        return p if p.is_absolute() else root / p
+    return root / rel
+
+
 INPUTS: tuple[Input, ...] = (
     Input('oncourt_exports', 'OnCourt exports (fixtures, results, stats)', ALL + ('Matchup', 'Props', 'Match Shape'),
           'OnCourt local database', 'oncourt-extract-all.py', DAILY, 30, 'json_time',
@@ -114,6 +128,11 @@ INPUTS: tuple[Input, ...] = (
           # skipped_locked: a morning or evening run held the tennis lock, so this one capture
           # waited for the next. A lock held for hours is the runtime watchdog's job.
           ),
+    Input('sb1_forecasts', 'Soft-book forward test forecasts (SB1)', ('Research',),
+          'Frozen F1 model, OnCourt exports', 'tennis_softbook_forecast.py',
+          'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
+          'external:sb1_forecasts', 'checked_at', 'state', ('CURRENT',),
+          note='Research tier: paper forecasts only, nothing live reads them'),
     Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
           'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
     Input('injuries', 'Injured players list', ALL,
@@ -257,7 +276,7 @@ def tennis_data(path):
 
 
 def check_input(root, item, now):
-    path = root / item.path if item.path else None
+    path = resolve_path(root, item.path) if item.path else None
     if item.kind == 'none':
         return row(item, 'NO_WRITER', None, now, 'No scheduled job writes this input; see newest row date on the Monitor')
     if item.kind == 'json_time':
