@@ -367,15 +367,26 @@ def evaluate_hosted(local, runs, db_newest, now=None):
     return report
 
 
+def uk_time(value):
+    """'15 Dec 10:07 UK' in London time (GMT or BST); None when there is no usable time."""
+    from zoneinfo import ZoneInfo
+    stamp = parse_time(value)
+    if stamp is None:
+        return None
+    local = stamp.astimezone(ZoneInfo('Europe/London'))
+    return f"{local.day} {local.strftime('%b %H:%M')} UK"
+
+
 def alert_text(report):
     bad = [r for r in report['inputs'] if r['state'] in PROBLEMS]
     if not bad:
         return None
     lines = [f'Tennis input freshness: {len(bad)} input(s) need attention']
     for r in bad:
-        when = (r.get('last_update') or 'never')[:16].replace('T', ' ')
+        when = uk_time(r.get('last_update'))
+        when = f'last {when}' if when else 'not uploaded yet'
         writer = r.get('writer') or 'no writer'
-        lines.append(f"- {r['label']}: {r['state']} (last {when} UTC, writer {writer})")
+        lines.append(f"- {r['label']}: {r['state']} ({when}, writer {writer})")
     lines.append('Read-only check. Live prices unchanged. Details on the admin Monitor.')
     return '\n'.join(lines)
 
@@ -435,9 +446,9 @@ def run_hosted():
     monitor_saved = saved.status_code < 300
     print('Monitor snapshot saved' if monitor_saved else f'WARNING: Monitor snapshot not saved ({saved.status_code})')
     for r in report['inputs']:
-        print(f"{r['state']:<9} {r['label']} | last {r.get('last_update') or 'never'} | writer {r.get('writer') or 'none'}")
+        print(f"{r['state']:<9} {r['label']} | {uk_time(r.get('last_update')) or 'not uploaded yet'} | writer {r.get('writer') or 'none'}")
     for table, newest in report['db_newest_rows'].items():
-        print(f'DB newest row  {table}: {newest}')
+        print(f'DB newest row  {table}: {uk_time(newest) or "no date"}')
     text = alert_text(report)
     telegram_sent = False
     if text:
@@ -472,7 +483,7 @@ def main(argv=None):
         return run_hosted()
     report = write_local(args.root)
     for r in report['inputs']:
-        print(f"{r['state']:<9} {r['label']} | last {r.get('last_update') or 'never'}")
+        print(f"{r['state']:<9} {r['label']} | {uk_time(r.get('last_update')) or 'not uploaded yet'}")
     # Local half never blocks the pricing run; the hosted half raises the alarm.
     return 0
 
