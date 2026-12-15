@@ -1,6 +1,7 @@
 import json, os, sys, tempfile, unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 S = Path(__file__).resolve().parents[1] / 'scripts'
 sys.path.insert(0, str(S))
@@ -98,6 +99,30 @@ class LocalFreshness(unittest.TestCase):
     def test_fresh_elo_failure_is_loud(self):
         write(self.root, 'data/tennis-elo-fresh/status.json', {'state': 'FAILED', 'checked_at': iso(1)})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['fresh_elo']['state'], 'FAILED')
+
+    def test_off_season_pauses_main_tour_only_inputs(self):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
+        with patch.object(f, 'season_state', return_value='OFF_SEASON'):
+            report = f.evaluate_local(self.root, NOW)
+        r = rows(report)['props_pipeline']
+        self.assertEqual(r['state'], 'PAUSED')
+        self.assertIn('Off-season', r['detail'])
+        self.assertNotIn('props_pipeline', report['stale'])
+
+    def test_in_season_failure_stays_loud(self):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(200)})
+        with patch.object(f, 'season_state', return_value='IN_SEASON'):
+            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['props_pipeline']['state'], 'FAILED')
+
+    def test_off_season_never_pauses_all_year_inputs(self):
+        write(self.root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(40)})
+        with patch.object(f, 'season_state', return_value='OFF_SEASON'):
+            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['oncourt_exports']['state'], 'STALE')
+
+    def test_unknown_season_does_not_pause(self):
+        write(self.root, 'data/tennis-props/pipeline-health.json', {'state': 'CORE_RUN_FAILED', 'generated_at': iso(1)})
+        with patch.object(f, 'season_state', return_value=None):
+            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['props_pipeline']['state'], 'FAILED')
 
     def test_missing_file_is_missing_not_current(self):
         (self.root / 'data/oncourt/recent-activity-status.json').unlink()

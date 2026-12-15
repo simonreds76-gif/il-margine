@@ -59,6 +59,7 @@ class Input:
     ok_states: tuple[str, ...] = ()
     tables: tuple[str, ...] = ()
     note: str = ''
+    seasonal: bool = False          # main-tour only: paused when the props season gate says OFF_SEASON
 
 
 INPUTS: tuple[Input, ...] = (
@@ -116,17 +117,14 @@ INPUTS: tuple[Input, ...] = (
           'data/injured-players-tennisexplorer.csv'),
     Input('props_history', 'Props player count history', ('Props', 'Aces/DF'),
           'OnCourt results', 'run-tennis-props-daily.py', 'Daily', 48, 'json_time',
-          'data/tennis-props/player-history-status.json', 'generated_at', 'state', ('CURRENT',)),
+          'data/tennis-props/player-history-status.json', 'generated_at', 'state', ('CURRENT',), seasonal=True),
     Input('props_pipeline', 'Props daily run', ('Props', 'Aces/DF'),
           'Bet365 and other books', 'run-tennis-props-daily.py', 'Daily', 30, 'json_time',
-          'data/tennis-props/pipeline-health.json', 'generated_at', 'state', ('HEALTHY', 'OK', 'CURRENT')),
+          'data/tennis-props/pipeline-health.json', 'generated_at', 'state', ('HEALTHY', 'OK', 'CURRENT'), seasonal=True),
     Input('match_shape_capture', 'Match Shape capture', ('Match Shape',),
           'Grosvenor quotes + OnCourt', 'tennis_match_shape_collect.py', 'Daily', 30, 'json_time',
           'data/tennis-ml-research/match-shape-v1/capture-status.json', 'checked_at', 'state',
-          ('CAPTURED', 'CURRENT', 'NO_FIXTURES')),
-    Input('elo_rebuild', 'Elo rebuild (research)', ('Research',),
-          'OnCourt + Sackmann', 'tennis_elo_rebuild.py', 'Daily', 30, 'json_time',
-          'data/tennis-elo-rebuild/health.json', 'checked_at', 'status', ('ok', 'OK', 'CURRENT')),
+          ('CAPTURED', 'CURRENT', 'NO_FIXTURES'), seasonal=True),
     Input('fresh_elo', 'Fresh Elo ratings (research)', ('Research', '2027 rebuild'),
           'OnCourt + Sackmann', 'tennis_elo_fresh.py', 'Daily', 30, 'json_time',
           'data/tennis-elo-fresh/status.json', 'checked_at', 'state', ('CURRENT',),
@@ -284,6 +282,26 @@ def check_input(root, item, now):
     raise ValueError('unknown_check_kind')
 
 
+def season_state(root, now):
+    """Props season gate (main tour). None when it cannot be read: then nothing is paused."""
+    try:
+        from tennis_props_calendar import props_season
+        return props_season(root, now.date()).get('state')
+    except Exception:
+        return None
+
+
+def pause_off_season(inputs, season):
+    if season != 'OFF_SEASON':
+        return inputs
+    seasonal = {i.id for i in INPUTS if i.seasonal}
+    for r in inputs:
+        if r['id'] in seasonal and r['state'] in PROBLEMS:
+            r['detail'] = f"Off-season: no main-tour matches to price (last state {r['state']}). " + r['detail']
+            r['state'] = 'PAUSED'
+    return inputs
+
+
 def summarise(inputs, now):
     return {'version': VERSION, 'checked_at': now.isoformat(), 'inputs': inputs,
             'stale': [r['id'] for r in inputs if r['state'] in PROBLEMS],
@@ -298,7 +316,10 @@ def evaluate_local(root, now=None):
             inputs.append(check_input(root, item, now))
         except Exception as exc:  # a broken check is a loud check
             inputs.append(row(item, 'INVALID', None, now, f'Check failed: {type(exc).__name__}'))
-    return summarise(inputs, now)
+    season = season_state(root, now)
+    report = summarise(pause_off_season(inputs, season), now)
+    report['props_season'] = season
+    return report
 
 
 def atomic(path, value):

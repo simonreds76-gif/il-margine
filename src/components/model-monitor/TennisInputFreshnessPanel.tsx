@@ -7,7 +7,7 @@ const when = (v: string | null) =>
 
 const LABEL: Record<string, string> = {
   CURRENT: "Current", STALE: "Late", FAILED: "Failed", MISSING: "Missing",
-  NO_WRITER: "No writer", GAP: "Gap", INVALID: "Invalid",
+  NO_WRITER: "No writer", GAP: "Gap", INVALID: "Invalid", PAUSED: "Paused (off-season)",
 };
 
 /** Read-only: shows the daily tennis input check. Nothing here runs a job or changes a model. */
@@ -35,7 +35,7 @@ export default function TennisInputFreshnessPanel({ report }: { report: Freshnes
         <tbody>{report.rows.map(r => <tr key={r.id} className="border-t border-slate-800 align-top">
           <td className="py-2 pr-3"><span className="font-medium text-slate-100">{r.label}</span>
             {r.detail && <span className="block text-xs text-slate-400">{r.detail}</span>}</td>
-          <td className={`pr-3 ${isProblem(r.state) ? "text-rose-300" : "text-emerald-300"}`}>{LABEL[r.state] ?? r.state}</td>
+          <td className={`pr-3 ${isProblem(r.state) ? "text-rose-300" : r.state === "PAUSED" ? "text-slate-400" : "text-emerald-300"}`}>{LABEL[r.state] ?? r.state}</td>
           <td className="pr-3 tabular-nums text-slate-300">{when(r.lastUpdate)}</td>
           <td className="pr-3 text-slate-300">{r.writer ?? "Nothing scheduled"}</td>
           <td className="text-slate-400">{r.tools.join(", ")}</td>
