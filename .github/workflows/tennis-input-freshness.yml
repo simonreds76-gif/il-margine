@@ -7,9 +7,15 @@ run-name: Tennis input freshness / ${{ github.event_name }}
 # admin Monitor and sends one Telegram ops message when anything is late. Fails
 # only when the Monitor save fails, or a problem could not be sent to Telegram.
 # Never prices, selects, settles or changes a model.
+# GitHub's own timer drops many runs (16 Dec: 10:47 never started). The 15-minute tennis
+# clock starts this job; it checks once a day after 10:47 UK and otherwise stops at once.
+# The cron stays as a spare. A manual start always checks.
 on:
   schedule:
     - cron: "47 10 * * *"
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +40,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /scripts/tennis_input_freshness.py
+            /scripts/daily_slots.py
             /src/data/return-atlas-release.json
             /src/data/challenger-atlas-release.json
             /src/data/tennis-matchup-release.json
@@ -49,4 +56,10 @@ jobs:
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
           GITHUB_TOKEN: ${{ github.token }}
-        run: python scripts/tennis_input_freshness.py --hosted
+          MATCH_ARCHIVE_TOKEN: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/tennis_input_freshness.py --hosted
+          else
+            python scripts/tennis_input_freshness.py --hosted --due-after 10:47
+          fi

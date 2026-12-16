@@ -6,8 +6,14 @@ run-name: Tennis soft-book capture / ${{ github.event_name }}
 # singles, saved privately with capture time, the book's price time and the start time.
 # Runs through the shared provider meter as research, after GK saves and scorer calls.
 # No model, alert, price or record reads these files live.
+# GitHub's own timer drops many runs (16 Dec: 08:15 never started). The 15-minute tennis
+# clock starts this job; it captures only when an 08:15, 14:15 or 20:15 UK slot has passed
+# and nothing is saved since. The cron stays as a spare. A manual start always captures.
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
   schedule:
     - cron: "15 8,14,20 * * *"
 
@@ -39,6 +45,14 @@ jobs:
         run: pip install requests
       - name: Install shared provider meter
         uses: simonreds76-gif/il-margine/.github/actions/provider-allowance@main
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .softbook-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /prices/tennis-softbook/
       - name: Capture soft-book tennis prices
         id: capture
         env:
@@ -51,25 +65,20 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/softbook"
           status=0
-          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis_softbook_capture.py --out "$RUNNER_TEMP/softbook" || status=$?
+          gate=()
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
+            gate=(--due-in .softbook-archive/prices/tennis-softbook)
+          fi
+          python "$PROVIDER_ALLOWANCE_RUN" scripts/tennis_softbook_capture.py --out "$RUNNER_TEMP/softbook" "${gate[@]}" || status=$?
           echo "files=$(find "$RUNNER_TEMP/softbook" -name '*.gz' | wc -l)" >> "$GITHUB_OUTPUT"
           echo "status=$status" >> "$GITHUB_OUTPUT"
-      - name: Open the private copy
-        if: steps.capture.outputs.files != '0'
-        uses: actions/checkout@v5
-        with:
-          repository: simonreds76-gif/il-margine-match-archive
-          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
-          path: .softbook-archive
-          sparse-checkout-cone-mode: false
-          sparse-checkout: /prices/tennis-softbook/
       - name: Save soft-book prices privately
         if: steps.capture.outputs.files != '0'
         shell: bash
         run: |
           set -euo pipefail
           trap 'rm -rf .softbook-archive' EXIT
-          [ -d .softbook-archive/.git ] || { echo "::warning::Private copy not opened; prices not saved."; exit 1; }
+          [ -d .softbook-archive/.git ] || { echo "::error::Private copy not opened; prices not saved."; exit 1; }
           mkdir -p .softbook-archive/prices/tennis-softbook
           cp -r "$RUNNER_TEMP/softbook/." .softbook-archive/prices/tennis-softbook/
           cd .softbook-archive
