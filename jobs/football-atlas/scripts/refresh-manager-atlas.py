@@ -180,6 +180,7 @@ def main():
     ap.add_argument('--archive',type=Path,required=True);ap.add_argument('--state',type=Path,required=True)
     ap.add_argument('--max-matches',type=int,default=300);ap.add_argument('--max-dates',type=int,default=45)
     ap.add_argument('--offline',action='store_true')
+    ap.add_argument('--feed-fixtures',type=Path,help='Stored private football feed fixture records (coach of each side per match)')
     ap.add_argument('--strict',action='store_true',help='Retain the previous archive if any eligible fixture remains unresolved')
     ap.add_argument('--quarantine-unknown-managers',action='store_true',help='Publish verified fixtures while retaining exact unknown-manager fixtures for review')
     ap.add_argument('--quarantine-unresolved-fixtures',action='store_true',help='Publish only verified additions; durably hold every unresolved fixture independently')
@@ -192,6 +193,16 @@ def main():
     crosswalk=json.loads(xfile.read_text(encoding='utf-8')) if xfile.exists() else {}
     reviewfile=ROOT/'scripts/config/manager-fixture-reviews.json'
     reviews=json.loads(reviewfile.read_text(encoding='utf-8')) if reviewfile.exists() else {}
+    feed=None
+    if args.feed_fixtures:
+        # Coach of each side per stored feed match; links to Manager Atlas only on agreeing evidence.
+        import manager_feed_coaches as feed_coaches
+        def config(name,default):
+            path=ROOT/name
+            return json.loads(path.read_text(encoding='utf-8')) if path.exists() else default
+        feed=feed_coaches.CoachEvidence(feed_coaches.load_fixtures(args.feed_fixtures),
+            json.loads((ROOT/'scripts/config/manager-feed-clubs.json').read_text(encoding='utf-8')),
+            archive['fixtures'],config('src/data/atlas-fixtures.json',{}),config('scripts/config/manager-feed-coaches.json',{}))
     args.state.mkdir(parents=True,exist_ok=True)
     # Legacy date caches discarded groups whose id differed from primaryId.
     # Keep them for evidence, but never reuse that incomplete projection.
@@ -242,6 +253,9 @@ def main():
     pending=[];added=[];days={};day_errors={};new_coaches={};failures=[];fetched_dates=set()
     if len(existing)!=len(archive['fixtures']):raise ValueError('Duplicate existing manager fixture ID')
     if len({r[0] for r in candidates})!=len(candidates):raise ValueError('Duplicate candidate fixture ID')
+    def add(f,ids):
+        priced=all(type(v) in (int,float) and 1<v<1001 for v in f[8:11]) and f[11] in (1,2,3,4,5)
+        added.append({'id':f[0],'date':f[1],'league':atlas['leagues'][f[2]],'season':atlas['seasons'][f[3]],'home':atlas['teams'][f[4]],'away':atlas['teams'][f[5]],'hg':f[6],'ag':f[7],'odds':f[8:11] if priced else None,'basis':({1:'closing',2:'last-pre-match',3:'bet365-last-pre-match',4:'bet365-closing',5:'bet365-pre-match'}[f[11]]) if priced else None,'homeManager':ids[0],'awayManager':ids[1]})
     def hold(f,code,reason,**extra):
         pending.append({'id':f[0],'date':f[1],'league':atlas['leagues'][f[2]],
                         'home':atlas['teams'][f[4]],'away':atlas['teams'][f[5]],
@@ -251,6 +265,14 @@ def main():
             date=f[1];league=atlas['leagues'][f[2]];home=atlas['teams'][f[4]];away=atlas['teams'][f[5]]
             if position>=args.max_matches:
                 hold(f,'batch_limit','Per-run match limit; retry next refresh');continue
+            if feed is not None:
+                try:ids,m=feed.managers(date,league,home,away,f[6],f[7])
+                except feed_coaches.Hold as e:
+                    hold(f,e.code,str(e),**e.extra);continue
+                if ids[0]==ids[1]:hold(f,'identity_review','Same manager on both sides',providerMatchId='feed:'+str(m['id']));continue
+                add(f,ids)
+                for side,mid in zip(('homeCoach','awayCoach'),ids):new_coaches['feed:'+str(m[side])]={'managerId':mid,'basis':feed.basis[m[side]]}
+                continue
             if date not in days and date not in day_errors:
                 if not cache_usable(dates_dir/(date+'.json'),args.offline):
                     if len(fetched_dates)>=args.max_dates:
@@ -288,8 +310,7 @@ def main():
             except ValueError as e:
                 hold(f,'identity_review',str(e),providerMatchId=m['id'],source=row.get('source'),coaches=row['coaches']);continue
             if ids[0]==ids[1]:hold(f,'identity_review','Same manager on both sides',providerMatchId=m['id']);continue
-            priced=all(type(v) in (int,float) and 1<v<1001 for v in f[8:11]) and f[11] in (1,2,3,4,5)
-            added.append({'id':f[0],'date':date,'league':league,'season':atlas['seasons'][f[3]],'home':home,'away':away,'hg':f[6],'ag':f[7],'odds':f[8:11] if priced else None,'basis':({1:'closing',2:'last-pre-match',3:'bet365-last-pre-match',4:'bet365-closing',5:'bet365-pre-match'}[f[11]]) if priced else None,'homeManager':ids[0],'awayManager':ids[1]})
+            add(f,ids)
             for i,mid in enumerate(ids):new_coaches[row['coaches'][i]['id']]={'managerId':mid,'name':row['coaches'][i]['name']}
             if len(added)%20==0:print('Validated',len(added),'pending',len(pending),'requests',requests_count,flush=True)
     except Exception as e:failures.append(str(e))

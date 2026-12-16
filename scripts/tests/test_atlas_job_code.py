@@ -90,7 +90,8 @@ class VendoredCode(unittest.TestCase):
     ENTRY = ["football_atlas_weekly.py", "manager_atlas_weekly.py", "refresh-manager-atlas.py", "atlas_fixture_board.py",
              "atlas_covered_history.py", "football_atlas_update.py", "refresh-return-atlas.py", "package-manager-release.py",
              "build-manager-atlas.py", "atlas_production_release.py", "football_atlas_holds.py",
-             "tests/test_football_atlas_weekly.py", "tests/test_atlas_covered_history.py", "tests/football-atlas.test.mjs"]
+             "manager_feed_coaches.py", "tests/test_football_atlas_weekly.py", "tests/test_atlas_covered_history.py",
+             "tests/football-atlas.test.mjs", "tests/test_manager_feed_coaches.py"]
     # Loaded on purpose from this commit through the job's shared football tools path.
     SHARED = {"soccer_data_feed", "hosted_match_store", "hosted_match_consumers", "football_feed_fixtures",
               "football_feed_consumers", "football_feed_news"}
