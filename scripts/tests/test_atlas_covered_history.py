@@ -107,7 +107,7 @@ class CoveredHistoryTests(unittest.TestCase):
             self.assertEqual({key: new_clubs[key] for key in old_clubs}, old_clubs)
             self.assertTrue(all(r['league'] == 'championship' for key, r in new_clubs.items() if key not in old_clubs))
 
-    def test_repeated_refresh_keeps_provider_provenance_internal(self):
+    def copy_release_inputs(self, root):
         releases = ['football-atlas-release.json', 'manager-atlas-release.json']
         files = [
             'data/football-atlas/championship-seed.json',
@@ -119,14 +119,45 @@ class CoveredHistoryTests(unittest.TestCase):
         for name in releases:
             files.append('src/data/' + name)
             files.append('public' + extension.read(self.root / 'src/data' / name)['indexUrl'])
+        for relative in files:
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.root / relative, target)
+
+    @staticmethod
+    def board_built_from_current_releases(root):
+        # The live job always rebuilds atlas-fixtures.json from the current releases
+        # (atlas_fixture_board.refresh) immediately before this extension runs. A
+        # committed board may lag a release changed by hand between runs (#855), so
+        # mirror the job order here instead of depending on that committed snapshot.
+        board = extension.read(root / 'src/data/atlas-fixtures.json')
+        board['footballVersion'] = extension.read(root / 'src/data/football-atlas-release.json')['version']
+        board['managerVersion'] = extension.read(root / 'src/data/manager-atlas-release.json')['version']
+        extension.atomic(root / 'src/data/atlas-fixtures.json', board)
+
+    def test_refresh_refuses_a_board_built_from_other_releases(self):
+        current = extension.read(self.root / 'src/data/covered-leagues-release.json')
+        now = datetime.fromisoformat(current['through']).replace(tzinfo=timezone.utc) + timedelta(days=1)
+        for key in ('footballVersion', 'managerVersion'):
+            with self.subTest(key=key), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                self.copy_release_inputs(root)
+                self.board_built_from_current_releases(root)
+                board = extension.read(root / 'src/data/atlas-fixtures.json')
+                board[key] = '000000000000'
+                extension.atomic(root / 'src/data/atlas-fixtures.json', board)
+                with patch.object(extension, 'ROOT', root):
+                    with self.assertRaisesRegex(ValueError, 'Base archive/board versions do not match'):
+                        extension.refresh(root / 'state', offline=True, now=now)
+                self.assertFalse((root / 'state/covered-history/report.json').exists())
+
+    def test_repeated_refresh_keeps_provider_provenance_internal(self):
         current = extension.read(self.root / 'src/data/covered-leagues-release.json')
         expected = extension.read(self.root / ('public' + current['historyUrl']))['rows']
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            for relative in files:
-                target = root / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(self.root / relative, target)
+            self.copy_release_inputs(root)
+            self.board_built_from_current_releases(root)
             with patch.object(extension, 'ROOT', root):
                 now = datetime.fromisoformat(current['through']).replace(tzinfo=timezone.utc) + timedelta(days=1)
                 first = extension.refresh(root / 'state', offline=True, now=now)

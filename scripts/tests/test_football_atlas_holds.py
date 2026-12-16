@@ -800,10 +800,10 @@ class Main(Case):
         self.summary = {'held': 1, 'matches': [{'date': '2026-11-05', 'league': PL, 'home': 'Liverpool', 'away': 'Everton',
                                                 'since': '2026-11-10', 'state': 'held'}]}
         managers = types.ModuleType('manager_atlas_weekly')
-        managers.refresh_or_retain = lambda state: {'added': 0, 'manifest': {'version': 'm1', 'indexUrl': '/m'}, 'changed': False,
+        managers.refresh_or_retain = lambda state, offline=False: {'added': 0, 'manifest': {'version': 'm1', 'indexUrl': '/m'}, 'changed': False,
                                                     'paths': [], 'previous': '/m'}
         board = types.ModuleType('atlas_fixture_board')
-        board.refresh = lambda state: {'report': {'version': 'b1'}, 'changed': False, 'paths': []}
+        board.refresh = lambda state, offline=False: {'report': {'version': 'b1'}, 'changed': False, 'paths': []}
         modules = patch.dict(sys.modules, {'manager_atlas_weekly': managers, 'atlas_fixture_board': board})
         modules.start()
         self.addCleanup(modules.stop)
