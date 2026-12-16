@@ -23,6 +23,13 @@ FILES=tuple(sorted(set(M.FILES+(
     'scripts/tennis_match_winner_quotes.py','scripts/frozen_paper_common.py',
     'scripts/tennis_source_contract.py','scripts/tennis_match_shape_results.py'))))
 
+def verify_registration(root,folder):
+    from tennis_match_shape_logging import approved_hashes
+    reg=C.read(folder/'registration.json')
+    if not reg or reg['fingerprints']!=approved_hashes(root,C.hashes(root,FILES),'text'):
+        raise ValueError('frozen comparison changed; manual review required')
+    return reg
+
 def solve(p,center):
     from src.lib import tennis_prob as TP
     target=max(.02,min(.98,p));center=max(.43,min(.79,center))
@@ -122,7 +129,7 @@ def refresh(root,clock=None,receipt=None,settle_only=False):
     clock=clock or datetime.now(timezone.utc);folder=root/RELATIVE
     if not (folder/'registration.json').exists():return {}
     with M.locked(folder):
-        try:reg=C.verify(root,folder,FILES)
+        try:reg=verify_registration(root,folder)
         except (ValueError,OSError) as exc:
             C.atomic(folder/'capture-status.json',dict(state='BLOCKED_MODEL_CHANGE',reason=str(exc),checked_at=clock.isoformat()))
             return report(root)
@@ -160,7 +167,7 @@ def report(root):
 def register(root,clock=None):
     clock=clock or datetime.now(timezone.utc);folder=root/RELATIVE
     with M.locked(folder):
-        if (folder/'registration.json').exists():return C.verify(root,folder,FILES)
+        if (folder/'registration.json').exists():return verify_registration(root,folder)
         reg=dict(registered_at=clock.isoformat(),protocol=C.read(root/PROTOCOL),fingerprints=C.hashes(root,FILES),
             current_handicap_settings=M.settings(root)[2],actual_stake=0,historical_replay_included=False)
         assert reg['protocol']['actual_stake']==0 and not reg['protocol']['alerts'] and not reg['protocol']['automatic_promotion']

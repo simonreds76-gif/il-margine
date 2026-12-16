@@ -203,8 +203,24 @@ def settle(records, source, outcomes, now):
                and stamp(r['row'].get('match_start_utc'))
                and stamp(r['row']['match_start_utc']) < now]
     index = SETTLE['load_oncourt_index'](source, [r['row'] for r in pending])
+    import sys
+    if str(ROOT/'scripts') not in sys.path:sys.path.insert(0,str(ROOT/'scripts'))
+    from tennis_official_withdrawals import collect
+    journal=read_json(ROOT/'config/tennis-settlement-resolutions.json',[])
+    unresolved=[r['row'] for r in pending if not any(MODEL['tournament_identity'](c.get('tourney_name'))==MODEL['tournament_identity'](r['row']['tournament']) and abs((SETTLE['parse_sackmann_date'](c.get('tourney_date'))-SETTLE['parse_signal_date'](r['row']['date'])).days)<=3 for c in index.get((r['row']['tour'],int(r['row']['date'][:4]),SETTLE['pair_key'](r['row']['player'],r['row']['opponent'])),[]))]
+    names=[p.get('name','') for tour in ('atp','wta') for p in SETTLE['iter_csv'](source/f'players_{tour}.csv')] if unresolved else []
+    journal+=collect(unresolved,ROOT/'data/tennis-props/shadow/rate-trend-v1/official-draws',names,now) if unresolved else []
     for record in pending:
         row = record['row']
+        pair=sorted((norm(row['player']),norm(row['opponent'])))
+        approved=[v for v in journal if v.get('outcome')=='VOID' and v.get('source_url')
+                  and (not v.get('tour') or v['tour']==row['tour'])
+                  and (not v.get('tournament') or norm(v['tournament'])==norm(row['tournament']))
+                  and v['from']<=row['date']<=v['to'] and pair==sorted(map(norm,v['players']))]
+        if approved:
+            v=approved[0];outcomes[record['id']]={'status':'void','actual':None,'settled_at':now.isoformat(),
+                'source':'verified_cancellation','source_url':v['source_url'],'source_evidence_sha256':v.get('source_evidence_sha256'),'reason':v['reason']}
+            continue
         key = (row['tour'], int(row['date'][:4]), SETTLE['pair_key'](row['player'], row['opponent']))
         dates = accepted_result_dates(record)
         same_event = [c for c in index.get(key, [])
@@ -261,7 +277,7 @@ def report(records, outcomes, health, config, now, *, include_cohorts=True):
         fixtures = {r['fixture_key'] for r in settled}
         tournaments = {MODEL['tournament_identity'](r['row']['tournament']) for r in settled}
         age_days = max(0, (now - stamp(group[0]['registered_at'])).days) if group else 0
-        markets[market] = dict(registered=len(group), settled=len(settled), pending=sum(r['id'] not in outcomes for r in group),
+        markets[market] = dict(registered=len(group), settled=len(settled), void=sum(outcomes.get(r['id'],{}).get('status')=='void' for r in group), pending=sum(r['id'] not in outcomes for r in group),
                                overdue_quotes=sum(r['id'] not in outcomes and (now-stamp(r['row']['match_start_utc'])).total_seconds()>48*3600 for r in group),
                                independent_fixtures=len(fixtures), tournaments=len(tournaments), age_days=age_days,
                                review_floor_met=len(fixtures)>=200 and len(tournaments)>=4 and age_days>=56,

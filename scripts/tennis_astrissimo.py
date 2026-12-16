@@ -222,6 +222,8 @@ def capture(root,production_rows,folder=None,now=None):
         atomic(folder/'capture-status.json',status);return status
 
 def summarize(root,folder=None,now=None):
+    from tennis_settlement_evidence import require_valid
+    require_valid(root)
     folder=folder or root/RELATIVE;now=now or datetime.now(timezone.utc)
     records=[read(p) for p in sorted((folder/'captures').glob('*.json'))];wanted={(r['tour_id'],r['round_id'],*sorted(r['players'])) for r in records}
     games=defaultdict(list)
@@ -234,17 +236,23 @@ def summarize(root,folder=None,now=None):
         registered,kickoff=utc(r.get('registered_at')),utc(r['quote']['kickoff_iso'])
         valid=registered and kickoff and registered<kickoff and r.get('model_hash')==MODEL_HASH and r.get('actual_stake')==0
         if not valid:excluded['invalid_capture']+=1;continue
+        from tennis_settlement_evidence import preserved, resolve
+        previous=preserved(root,RELATIVE,r)
         status='pending';result={}
-        if kickoff<=now:
-            found=[g for g in games[(r['tour_id'],r['round_id'],*sorted(r['players']))] if g['date'][:10]<=now.date().isoformat() and abs((date.fromisoformat(g['date'][:10])-kickoff.date()).days)<=1]
-            if len(found)==1:
-                g=found[0];score=g['result'].upper();sets=[(int(a),int(b)) for a,b in re.findall(r'(\d+)-(\d+)',re.sub(r'\([^)]*\)','',score))]
+        if previous is not None:
+            status=previous['status'];result={k:v for k,v in previous.items() if k!='status'}
+        elif kickoff<=now:
+            found=resolve(root,r,games[(r['tour_id'],r['round_id'],*sorted(r['players']))],now)
+            if found['status']=='ready':
+                g=found['game'];score=g['result'].upper();sets=[(int(a),int(b)) for a,b in re.findall(r'(\d+)-(\d+)',re.sub(r'\([^)]*\)','',score))]
                 required=3 if r['category']=='Grand Slam' else 2
                 if re.search(r'RET|W/O|WALK|ABD|DEF|BYE',score):status='void'
                 elif sum(a>b for a,b in sets)==required and sum(b>a for a,b in sets)<required:status='settled'
                 else:excluded['incomplete_result']+=1
-                result={'winner_id':g['winner_id'],'score':score,'date':g['date'][:10]}
-            elif len(found)>1:excluded['ambiguous_result']+=1
+                result={'winner_id':g['winner_id'],'score':score,'date':g['date'][:10],**found.get('provenance',{})}
+            else:
+                status=found['status'];result={k:v for k,v in found.items() if k!='status'}
+                if found.get('result_date'):result['date']=found['result_date']
         outcomes[r['fixture_key']]={'status':status,**result}
         if status=='settled':paired.append((r,int(result['winner_id']==r['players'][0])))
         s=r['selection']
@@ -254,7 +262,7 @@ def summarize(root,folder=None,now=None):
                          'tournament':r['tournament'],'kickoff':r['quote']['kickoff_iso'],'registered_at':r['registered_at'],'quote_captured_at':r['quote'].get('captured_at'),
                          'status':status,'won':won if status=='settled' else None,'odds':s['odds'],'probability':s['probability'],
                          'ev_pct':s['ev_pct'],'stake_units':1.,'pnl_units':(s['odds']-1 if won else -1) if status=='settled' else 0.,'result':result})
-    settled=[b for b in bets if b['status']=='settled'];pending=[b for b in bets if b['status']=='pending'];profit=sum(b['pnl_units'] for b in settled)
+    settled=[b for b in bets if b['status']=='settled'];pending=[b for b in bets if b['status'] in ('pending','quarantined')];profit=sum(b['pnl_units'] for b in settled)
     scores={}
     for arm in ('model','market'):
         vals=[(r['probability'] if arm=='model' else r['quote']['market_p1'],y) for r,y in paired]
@@ -263,7 +271,7 @@ def summarize(root,folder=None,now=None):
     report={'name':'Astrissimo','version':MODEL['version'],'generated_at':now.isoformat(),'scope':MODEL['scope'],
             'status':'PAPER_ONLY','capture':read(folder/'capture-status.json'),'registered':len(records),'independent_fixtures':len(records),
             'settled_fixtures':len(paired),'settled':len(settled),'wins':sum(b['won'] for b in settled),'losses':sum(not b['won'] for b in settled),
-            'pending':len(pending),'void':sum(b['status']=='void' for b in bets),'stake_units':len(settled),'pnl_units':round(profit,6),
+            'pending':len(pending),'quarantined':sum(b['status']=='quarantined' for b in bets),'void':sum(b['status']=='void' for b in bets),'stake_units':len(settled),'pnl_units':round(profit,6),
             'roi_pct':100*profit/len(settled) if settled else None,'actual_stake':0,'clv_rows':0,
             'overdue':sum(now-utc(b['kickoff'])>timedelta(hours=48) for b in pending),'recent_pending':sum(now-utc(b['kickoff'])<=timedelta(hours=48) for b in pending),
             'as_of_date':max([b['result']['date'] for b in settled],default=None),'latest_signal_date':max([b['registered_at'] for b in bets],default=None),
@@ -272,6 +280,11 @@ def summarize(root,folder=None,now=None):
             'historical':{'settled':24,'wins':17,'losses':7,'profit_units':12.348,'roi_pct':51.45,'period':'2025 to 8 October 2026',
                           'scope':'ATP subset inspected after the research results; mixed historical price snapshots, not closing prices',
                           'included_in_forward_record':False},'model_hash':MODEL_HASH}
+    from tennis_settlement_evidence import health, archive_previous
+    report['settlement_reconciliation']=health(root)
+    report['all_forecast_statuses']=dict(Counter(o['status'] for o in outcomes.values()))
+    report['unresolved_forecasts']=[r['fixture_key'] for r in records if outcomes.get(r['fixture_key'],{}).get('status') in ('pending','quarantined') and utc(r['quote']['kickoff_iso'])<now-timedelta(hours=48)]
+    archive_previous(folder)
     atomic(folder/'outcomes.json',outcomes);atomic(folder/'report.json',report);return report
 
 def record_text(report):

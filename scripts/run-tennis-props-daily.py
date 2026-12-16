@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 import subprocess
@@ -47,11 +48,12 @@ def run(
     *,
     fatal: bool = True,
     timeout_seconds: int | None = None,
+    minimum_start_seconds: int = 0,
 ) -> int:
     timeout_seconds = timeout_seconds or DEFAULT_TIMEOUT
     print(f"\n=== {label} ===")
     try:
-        result = observed_run(cmd, root=ROOT, label=label, cwd=str(ROOT), timeout=timeout_seconds)
+        result = observed_run(cmd, root=ROOT, label=label, cwd=str(ROOT), timeout=timeout_seconds, minimum_start_seconds=minimum_start_seconds)
     except subprocess.TimeoutExpired:
         msg = f"{label} timed out after {timeout_seconds}s"
         if fatal:
@@ -430,6 +432,7 @@ def run_shadow_tracking(as_of: str) -> None:
         "Register and score ATP ace-over v4 challenger",
         fatal=False,
         timeout_seconds=180,
+        minimum_start_seconds=120,
     )
 
 
@@ -587,6 +590,7 @@ def capture_market_prices(args: argparse.Namespace) -> int:
             [
                 sys.executable,
                 str(ROOT / "scripts" / "tennis-props-scrape-bet365.py"),
+                "--defer-model-refresh",
                 "--date", args.as_of,
                 "--days-ahead", str(args.days_ahead),
                 "--max-events", str(args.max_events),
@@ -673,9 +677,53 @@ def run_comparison_only(
     return write_pipeline_health(as_of, market_file, strict=True)
 
 
+def capture_receipt(path: Path, args, started: datetime, exit_code: int) -> None:
+    """Bind the two nightly phases to this run's observed price snapshot."""
+    market = build_combined_market_file(args.as_of)
+    fresh_rows = 0
+    if market:
+        with market.open(encoding="utf-8-sig", newline="") as handle:
+            for row in csv.DictReader(handle):
+                try:
+                    captured = datetime.fromisoformat(row.get("capture_ts", "").replace("Z", "+00:00"))
+                    if started - timedelta(minutes=5) <= captured <= datetime.now(timezone.utc) + timedelta(minutes=5):
+                        fresh_rows += 1
+                except (ValueError, TypeError):
+                    pass
+    issues = runtime_summary(ROOT, observer_id=PROCESS_RUN)["issues"]
+    payload = {"schema_version": 1, "as_of": args.as_of,
+               "run_id": os.environ.get("TENNIS_RUNTIME_RUN_ID"),
+               "started_at": started.isoformat(), "finished_at": datetime.now(timezone.utc).isoformat(),
+               "exit_code": exit_code, "issues": issues, "fresh_rows": fresh_rows,
+               "market_file": str(market) if market else None,
+               "market_sha256": hashlib.sha256(market.read_bytes()).hexdigest() if market else None}
+    if not fresh_rows and not exit_code and not issues:
+        payload['empty_scope'] = verified_empty(ROOT, args.as_of, not_before=started, days_ahead=args.days_ahead)
+    from tennis_runtime_health import atomic
+    atomic(path, payload)
+
+
+def bound_market_file(path: Path, as_of: str, days_ahead: int = 3) -> Path | None:
+    receipt = json.loads(path.read_text(encoding="utf-8"))
+    if (receipt.get("as_of") != as_of or not receipt.get("run_id")
+            or receipt.get("run_id") != os.environ.get("TENNIS_RUNTIME_RUN_ID")
+            or receipt.get("exit_code") != 0 or receipt.get("issues")):
+        raise ValueError("Nightly capture incomplete or stale; refusing older prices")
+    if not receipt.get("fresh_rows"):
+        proof = receipt.get("empty_scope")
+        if proof and verified_empty(ROOT, as_of, not_before=datetime.fromisoformat(receipt["started_at"]), days_ahead=days_ahead) == proof:
+            return None
+        raise ValueError("Nightly capture incomplete or stale; refusing older prices")
+    market = Path(receipt["market_file"])
+    if hashlib.sha256(market.read_bytes()).hexdigest() != receipt.get("market_sha256"):
+        raise ValueError("Nightly capture changed between phases")
+    return market
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build tennis aces/DF projections and optional Bet365 comparison")
     parser.add_argument("--as-of", default=date.today().isoformat())
+    parser.add_argument("--capture-receipt", type=Path, help="Bind nightly capture and full-report phases to one run and exact price file")
     parser.add_argument("--start-year", type=int, default=2022)
     parser.add_argument("--end-year", type=int, default=date.today().year)
     parser.add_argument("--refresh-sackmann", action="store_true", help="Download fresh ATP/WTA Sackmann CSVs first")
@@ -705,7 +753,25 @@ def main() -> int:
         return run_monitor_only(args.as_of, selections_only=args.selections_only)
 
     if args.capture_only:
-        return capture_market_prices(args)
+        started = datetime.now(timezone.utc)
+        code = 1
+        try:
+            code = capture_market_prices(args)
+            return code
+        finally:
+            if args.capture_receipt:
+                capture_receipt(args.capture_receipt, args, started, code)
+
+    bound_market = None
+    if args.capture_receipt:
+        if not args.skip_odds:
+            parser.error("Bound full phase requires --skip-odds")
+        try:
+            bound_market = bound_market_file(args.capture_receipt, args.as_of, args.days_ahead)
+        except (OSError, ValueError, KeyError) as exc:
+            mark_pipeline_blocked(args.as_of, None, "nightly_capture_contract")
+            print(f"Nightly capture contract failed: {exc}")
+            return 1
 
     mark_pipeline_blocked(args.as_of, None, "full_refresh", running=True)
 
@@ -751,16 +817,17 @@ def main() -> int:
         ],
         "Compute tennis props venue factors",
         fatal=True,
+        timeout_seconds=180,
     )
     # A bound empty capture still settles pending records. No model consumes a player baseline.
-    empty = verified_empty(ROOT, args.as_of, days_ahead=args.days_ahead)
-    if empty:
+    if args.capture_receipt and bound_market is None:
         if not publish_empty_board(ROOT, args.as_of, args.days_ahead):
             mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
             return 1
         ensure_props_board(ROOT, args.as_of, runner=run, days_ahead=args.days_ahead)
         refresh_derived_ace_boards(args.as_of)
-        if verified_empty(ROOT, args.as_of, require_board=True, days_ahead=args.days_ahead) != empty:
+        if (bound_market_file(args.capture_receipt, args.as_of, args.days_ahead) is not None
+                or not verified_empty(ROOT, args.as_of, require_board=True, days_ahead=args.days_ahead)):
             mark_pipeline_blocked(args.as_of, None, "nightly_empty_scope_changed")
             return 1
         return finish_empty_scope(args.as_of)
@@ -801,7 +868,10 @@ def main() -> int:
 
     if args.skip_odds:
         print("\nBet365 scrape skipped by --skip-odds.")
-        market_file = select_market_file(args.as_of)
+        market_file = bound_market or select_market_file(args.as_of)
+        if bound_market:
+            # Recheck immediately before consumption, after optional hosted sync.
+            market_file = bound_market_file(args.capture_receipt, args.as_of, args.days_ahead)
         if market_file:
             print(f"Using hosted/local Bet365 capture: {market_file}")
             if not run_comparison(args.as_of, market_file):
@@ -842,6 +912,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     exit_code = main()
-    if runtime_summary(ROOT, run_id=os.environ.get("TENNIS_RUNTIME_RUN_ID") or PROCESS_RUN)["issues"]:
+    if runtime_summary(ROOT, run_id=os.environ.get("TENNIS_RUNTIME_RUN_ID") or PROCESS_RUN, observer_id=PROCESS_RUN)["issues"]:
         exit_code = exit_code or 1
     raise SystemExit(exit_code)

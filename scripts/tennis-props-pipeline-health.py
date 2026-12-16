@@ -19,6 +19,36 @@ DEFAULT_JSON = PROPS / "pipeline-health.json"
 DEFAULT_REPORT = PROPS / "pipeline-health.txt"
 MAX_CAPTURE_AGE_HOURS = 6.0
 FUTURE_CLOCK_TOLERANCE_SECONDS = 300
+MAX_BASELINE_SOURCE_AGE_DAYS = 30
+
+
+def baseline_source_health(directory: Path, as_of: str) -> dict[str, object]:
+    """Measure event coverage, never the file's modification/generation time.
+
+    This describes source freshness, not whether an individual is inactive.
+    Thirty days is an operational warning threshold, not a model parameter.
+    """
+    target = date.fromisoformat(as_of)
+    sources = []
+    for prefix in ("atp_matches", "wta_matches", "atp_matches_qual_chall"):
+        path = directory / f"{prefix}_{target.year}.csv"
+        dates = []
+        for row in read_csv(path):
+            try:
+                day = datetime.strptime(row.get("tourney_date", ""), "%Y%m%d").date()
+            except (ValueError, TypeError):
+                continue
+            if day <= target:
+                dates.append(day)
+        latest = max(dates, default=None)
+        age = (target - latest).days if latest else None
+        state = "MISSING" if age is None else "STALE" if age > MAX_BASELINE_SOURCE_AGE_DAYS else "CURRENT"
+        sources.append({"file": str(path), "latest_tournament_date": latest.isoformat() if latest else None,
+                        "age_days": age, "state": state})
+    healthy = all(source["state"] == "CURRENT" for source in sources)
+    return {"state": "CURRENT" if healthy else "BASELINE_SOURCE_NEEDS_REFRESH",
+            "warning_age_days": MAX_BASELINE_SOURCE_AGE_DAYS, "sources": sources,
+            "note": "Price-feed health is separate from player-history freshness. Old source coverage cannot establish player inactivity. Research collection may continue; current player form is not established by this baseline."}
 
 
 def upcoming_row(row: dict[str, str], as_of: str, now: datetime) -> bool:
@@ -279,6 +309,13 @@ def build_health(
         "player_history": current_history,
         "player_history_required": not bool(empty_scope),
         "fixture_quarantine": quarantine,
+        "baseline_source_health": ({
+            "state": "CURRENT", "warning_age_days": 14,
+            "sources": [{"file": "OnCourt " + tour.upper(), "latest_tournament_date": item['latest_appended'],
+                         "age_days": (date.fromisoformat(as_of)-date.fromisoformat(item['latest_appended'])).days,
+                         "state": "CURRENT"} for tour,item in current_history['sources'].items()],
+            "note": "Current player history is rebuilt from validated OnCourt results. The archival feed is historical only."
+        } if current_history and current_history['state']=='CURRENT' else baseline_source_health(baseline_directory or ROOT / "data" / "sackmann", as_of)),
         "generated_at": now_utc.isoformat(timespec="seconds"),
         "as_of": as_of,
         "state": state,
@@ -337,6 +374,9 @@ def write_report(path: Path, payload: dict[str, object]) -> None:
         f"As of: {payload['as_of']}",
         f"State: {payload['state']}",
         f"Fixture input coverage: {payload.get('fixture_quarantine', {}).get('state', 'not recorded')} | held={len(payload.get('fixture_quarantine', {}).get('held_fixtures', []))} | review required={payload.get('fixture_quarantine', {}).get('review_required', False)}",
+        f"Player-history source: {payload['baseline_source_health']['state']}",
+        *[f"  {Path(source['file']).name}: latest tournament {source['latest_tournament_date']}; {source['state']}"
+          for source in payload['baseline_source_health']['sources']],
         f"Upcoming capture freshness: {payload['fresh_upcoming_line_rows']}/{payload['upcoming_line_rows']} rows; uncompared={payload['uncompared_upcoming_rows']}",
         f"Actionable now: shadow={payload['actionable_shadow_rows']} public={payload['actionable_public_rows']}",
         "",

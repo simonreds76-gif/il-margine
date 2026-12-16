@@ -43,7 +43,7 @@ class WinnerBinding(unittest.TestCase):
         p,means,solved=J.candidate_probabilities([.64,.61],.62,q,.07653680377710538)
         self.assertLess(means['MJ1_S'],means['MJ1'])
         for vals in p.values():self.assertAlmostEqual(sum(vals),1,12)
-        self.assertLess(abs(J.M.joint(*solved) and J.M.handicap_module(ROOT).prob_match_best_of_3(*solved)-.62),.0005)
+        self.assertLess(abs(J.M.joint(*solved) and J.M.handicap_module(ROOT).match_win_probability(*solved,'bo3')-.62),.0005)
 
 class FrozenRates(unittest.TestCase):
     def test_causal_window_and_no_missing_player_fallback(self):

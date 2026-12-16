@@ -89,7 +89,7 @@ function Invoke-LoggedProcess {
     if ($TimeoutSeconds -le 0) { $TimeoutSeconds = 1800 }
     $runtimeLabel = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($Label))
     $runtimeScript = [IO.Path]::GetFileName($ArgumentList[0])
-    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds
+    $runtimeToken = & python scripts/tennis_runtime_health.py begin --label64 $runtimeLabel --script $runtimeScript --timeout $TimeoutSeconds --owner-pid $PID
     if ($LASTEXITCODE -ne 0) { throw "Could not record start of $Label" }
     $runtimeExit = 1
     $previousRuntimeParent = $env:TENNIS_RUNTIME_PARENT_TOKEN
@@ -288,7 +288,7 @@ $propsDate = Get-Date -Format "yyyy-MM-dd"
 $propsSeason = Get-TennisPropsSeason $root $propsDate 3
 $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
 if ($propsOffSeason) {
-    Log "Tennis props: $($propsSeason.message) (no main-tour matches played or scheduled). Props board and v4 paper alerts left unchanged."
+    Log "Tennis props: off-season: nothing to refresh. Props board and v4 paper alerts left unchanged."
     $tennisPropsCaptureExit = 0
     $tennisPropsCoreExit = 0
     $tennisPropsExit = 0
@@ -297,8 +297,9 @@ if ($propsOffSeason) {
     # One existing nightly run, two independently bounded phases. Network capture
     # must not consume the historical report's runtime allowance. Same requests,
     # same refresh date and models; the core phase explicitly skips recapture.
-    $tennisPropsCaptureExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-only", "--days-ahead", "3", "--max-events", "128") -Label "nightly tennis props price capture" -TimeoutSeconds 540 -Attempts 1
-    $tennisPropsCoreExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--skip-odds", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
+    $propsCaptureReceipt = "data/tennis-props/inbox/nightly-capture-$propsDate.json"
+    $tennisPropsCaptureExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--capture-only", "--days-ahead", "3", "--max-events", "128") -Label "nightly tennis props price capture" -TimeoutSeconds 540 -Attempts 1
+    $tennisPropsCoreExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\run-tennis-props-daily.py", "--as-of", $propsDate, "--capture-receipt", $propsCaptureReceipt, "--skip-odds", "--days-ahead", "3", "--max-events", "128", "--refresh-sackmann-current-season") -Label "tennis props aces/DF board" -TimeoutSeconds 900 -Attempts 1
     $tennisPropsExit = if ($tennisPropsCaptureExit -ne 0) { $tennisPropsCaptureExit } else { $tennisPropsCoreExit }
     if ($tennisPropsExit -ne 0) {
         Log "ERROR: tennis props aces/DF board failed/timed out (exit $tennisPropsExit); continuing remaining diagnostics"

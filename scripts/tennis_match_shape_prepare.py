@@ -14,6 +14,7 @@ import importlib.util
 import json
 import os
 import subprocess
+from tennis_runtime_health import observed_run
 import sys
 import time
 from unittest.mock import patch
@@ -68,7 +69,7 @@ def run_stage(root, label, args, timeout):
     # Three logs, replaced on retry; never serialize env/headers.
     try:
         with log.open('w',encoding='utf-8') as stream:
-            result=subprocess.run(args,cwd=root,stdout=stream,stderr=subprocess.STDOUT,
+            result=observed_run(args,root=root,label="Match Shape preparation: "+label,cwd=root,stdout=stream,stderr=subprocess.STDOUT,
                                   timeout=timeout,env={**os.environ,'PYTHONUNBUFFERED':'1'})
     finally:
         if log.exists() and log.stat().st_size>200000:
@@ -142,7 +143,8 @@ def prepare(root, clock=None, database=DATABASE, runner=run_stage):
         reg=read(out/'registration.json')
         if reg['fingerprints']!=fingerprints(root):raise RuntimeError('frozen_model_changed')
         previous=read(out/'preparation/status.json');last=utc(previous.get('checked_at'))
-        if previous.get('state')=='FAILED' and previous.get('source')==status['source'] and last and clock-last<timedelta(minutes=15):
+        preparation_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+        if previous.get('state')=='FAILED' and previous.get('source')==status['source'] and previous.get('preparation_sha256')==preparation_sha256 and last and clock-last<timedelta(minutes=15):
             return {**status,'ready':False,'refreshed':False,'reason':'input_refresh_retry_cooldown: '+previous.get('reason','failed')}
         load_env(root);started=status['source'];steps=[];began=time.monotonic()
         def stage(label,args,timeout):
@@ -161,6 +163,8 @@ def prepare(root, clock=None, database=DATABASE, runner=run_stage):
             # result/stat tables are skipped and pricing tables are untouched.
             stage('sync',[sys.executable,str(root/'scripts/oncourt-load-supabase.py'),'--quick','--current-players'],180)
             verified_schedule=verify_remote_schedule(root)
+            # Same validated context prerequisite as the daily pipeline, after input sync.
+            stage('context',[sys.executable,str(root/'scripts/refresh-tennis-context-serial.py'),'--root',str(root)],240)
             before_forecast=source_state(root,database)
             stage('forecast',[sys.executable,str(root/'scripts/tennis_match_shape_prepare.py'),'--root',str(root),'--forecast-only'],600)
             if source_state(root,database)!=before_forecast:raise RuntimeError('inputs_changed_during_recovery')
@@ -171,6 +175,7 @@ def prepare(root, clock=None, database=DATABASE, runner=run_stage):
             # Surface a specific blocker; never proceed with the older schedule.
             result={'ready':False,'refreshed':False,'state':'FAILED','reason':type(exc).__name__+': '+str(exc),
                     'steps':steps,'checked_at':datetime.now(timezone.utc).isoformat(),'source':source_state(root,database)}
+        result['preparation_sha256']=preparation_sha256
         atomic(out/'preparation/status.json',result);return result
 
 

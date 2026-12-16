@@ -5,7 +5,8 @@ Odds-API does not currently return those markets for US Open qualifying. BetsBK
 publishes pre-match prices on its public event pages, so this local-only fallback
 reads the public event hierarchy and renders each relevant event in one headless
 browser session. Aces, double faults and service-break totals are supported. It
-does not log in or write to Supabase.
+also retains raw break-point observations separately, pending confirmation of
+the bookmaker's market definition. It does not log in or write to Supabase.
 """
 
 from __future__ import annotations
@@ -58,6 +59,12 @@ AUDIT_FIELDS = [
     "status",
     "markets_captured",
     "detail",
+]
+BREAK_POINT_OBSERVATION_FIELDS = [
+    *OUTPUT_FIELDS,
+    "source_url",
+    "observation_status",
+    "model_eligible",
 ]
 
 
@@ -140,7 +147,12 @@ def parse_price_buttons(button_texts: list[str]) -> tuple[str, str, str] | None:
                 continue
         except ValueError:
             continue
-        parsed[side.upper()] = (line, odds)
+        side = side.upper()
+        # An accordion can contain an alternate-line ladder. Never silently
+        # select the last price or join an arbitrary over and under.
+        if side in parsed and parsed[side] != (line, odds):
+            return None
+        parsed[side] = (line, odds)
     if "OVER" not in parsed or "UNDER" not in parsed:
         return None
     over_line, over_odds = parsed["OVER"]
@@ -210,16 +222,20 @@ def append_history(path: Path, new_rows: list[dict[str, str]]) -> int:
     return added
 
 
-def extract_market(page: Any, heading: str, timeout_ms: int) -> tuple[str, str, str, list[str]] | None:
+def extract_market_buttons(page: Any, heading: str, timeout_ms: int) -> list[str]:
     locator = page.get_by_text(heading, exact=True).first
     if locator.count() == 0:
-        return None
+        return []
     target = locator.locator("xpath=..").get_attribute("aria-controls")
     if not target:
-        return None
+        return []
     region = page.locator(f"#{target}")
     region.get_by_role("button").first.wait_for(state="attached", timeout=min(timeout_ms, 5000))
-    button_texts = region.get_by_role("button").all_inner_texts()
+    return region.get_by_role("button").all_inner_texts()
+
+
+def extract_market(page: Any, heading: str, timeout_ms: int) -> tuple[str, str, str, list[str]] | None:
+    button_texts = extract_market_buttons(page, heading, timeout_ms)
     parsed = parse_price_buttons(button_texts)
     if parsed is None:
         return None
@@ -227,30 +243,75 @@ def extract_market(page: Any, heading: str, timeout_ms: int) -> tuple[str, str, 
     return line, over_odds, under_odds, button_texts
 
 
+def is_break_point_heading(heading: str) -> bool:
+    return re.search(r"\bbreak[\s-]*points?\b", str(heading or ""), flags=re.I) is not None
+
+
+def break_point_observation(
+    event: dict[str, str], heading: str, labels: list[str], captured_at: str
+) -> dict[str, str]:
+    """Quarantine an unverified bookmaker label without assigning a target."""
+    pair = split_match(event.get("name", "")) or ("", "")
+    prices = parse_price_buttons(labels)
+    return {
+        "event_id": event.get("event_id", ""),
+        "date": event.get("date", ""),
+        "tour": event.get("tour", ""),
+        "tournament": "US Open",
+        "bookmaker": "BetsBK",
+        "player": pair[0],
+        "opponent": pair[1],
+        # A label alone cannot distinguish opportunities from conversions or
+        # establish whose count is settled. Keep it out of the model schema.
+        "market": "",
+        "line": prices[0] if prices else "",
+        "over_odds": prices[1] if prices else "",
+        "under_odds": prices[2] if prices else "",
+        "capture_ts": captured_at,
+        "match_start_utc": event.get("start_utc", ""),
+        "raw_market_name": heading,
+        "raw_outcome_count": str(len(labels)),
+        "raw_label_sample": " | ".join(" ".join(label.split()) for label in labels),
+        "source_url": f"{WEB_BASE}/event/{event.get('event_id', '')}/",
+        "observation_status": "UNVERIFIED_MARKET_DEFINITION",
+        "model_eligible": "false",
+    }
+
+
+def append_break_point_observations(path: Path, rows: list[dict[str, str]]) -> int:
+    existing = read_rows(path)
+    seen = {tuple(row.get(field, "") for field in BREAK_POINT_OBSERVATION_FIELDS) for row in existing}
+    added = 0
+    for row in rows:
+        key = tuple(row.get(field, "") for field in BREAK_POINT_OBSERVATION_FIELDS)
+        if key not in seen:
+            existing.append(row)
+            seen.add(key)
+            added += 1
+    write_rows(path, existing, BREAK_POINT_OBSERVATION_FIELDS)
+    return added
+
+
 def market_heading(heading: str, player1: str, player2: str) -> tuple[str, str, str] | None:
     """Return market, player and opponent for a supported accordion heading."""
     text = " ".join(str(heading or "").split())
     lower = text.casefold()
     if (
-        "tie break" in lower
-        or "tiebreak" in lower
-        or re.search(r"\b(?:set\s*1|1st\s+set|first\s+set)\b", lower)
+        re.search(r"\btie[\s-]*break", lower)
+        or is_break_point_heading(lower)
+        or re.search(r"\b(?:sets?|games?)\s*\d+\b|\b(?:\d+(?:st|nd|rd|th)|first|second|third|fourth|fifth)\s+(?:set|game)\b", lower)
     ):
         return None
     players = ((player1, player2), (player2, player1))
     for player, opponent in players:
         if player.casefold() not in lower:
             continue
-        if "break point" in lower:
-            return "player_break_points", player, opponent
         if "double fault" in lower:
             return "double_faults", player, opponent
         if re.search(r"\baces?\b", lower):
             return "aces", player, opponent
         if "break" in lower:
             return "player_breaks", player, opponent
-    if "break point" in lower and any(token in lower for token in ("total", "match")):
-        return "match_break_points", player1, player2
     if "break" in lower and any(token in lower for token in ("total", "match", "service break", "breaks of serve")):
         return "match_breaks", player1, player2
     return None
@@ -287,6 +348,7 @@ def capture_events(
     events: list[dict[str, str]],
     *,
     timeout_seconds: int,
+    break_point_observations: list[dict[str, str]] | None = None,
 ) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
     try:
         from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
@@ -337,10 +399,23 @@ def capture_events(
                     raise LookupError("No market accordion headings loaded")
 
                 seen_rows: set[tuple[str, str, str]] = set()
+                seen_break_point_headings: set[str] = set()
                 inspected_headings: list[str] = []
                 for tab_label in ("Popular", "Players", "Game", "Other"):
                     open_market_tab(page, tab_label)
                     for heading in market_headings(page):
+                        if is_break_point_heading(heading):
+                            if heading not in seen_break_point_headings:
+                                seen_break_point_headings.add(heading)
+                                try:
+                                    labels = extract_market_buttons(page, heading, timeout_ms)
+                                except PlaywrightTimeoutError:
+                                    labels = []
+                                if break_point_observations is not None:
+                                    break_point_observations.append(
+                                        break_point_observation(event, heading, labels, captured_at)
+                                    )
+                            continue
                         classified = market_heading(heading, player1, player2)
                         if classified is None:
                             continue
@@ -378,14 +453,10 @@ def capture_events(
                             }
                         )
                 break_rows = sum(row["market"] in {"player_breaks", "match_breaks"} for row in event_rows)
-                break_point_rows = sum(
-                    row["market"] in {"player_break_points", "match_break_points"}
-                    for row in event_rows
-                )
                 status = "CAPTURED" if break_rows else "CAPTURED_NO_BREAKS" if event_rows else "NO_SUPPORTED_MARKETS"
                 detail = (
-                    f"break_rows={break_rows}; break_point_rows={break_point_rows}; "
-                    f"headings={len(inspected_headings)}"
+                    f"break_rows={break_rows}; headings={len(inspected_headings)}; "
+                    f"unverified_break_point_headings={len(seen_break_point_headings)}"
                 )
             except LookupError as exc:
                 detail = str(exc)
@@ -422,6 +493,7 @@ def main() -> int:
     parser.add_argument("--out", default="")
     parser.add_argument("--history-out", default="")
     parser.add_argument("--audit-out", default="")
+    parser.add_argument("--break-point-observations-out", default="", help="Raw unverified labels only; never model lines")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
@@ -438,8 +510,11 @@ def main() -> int:
     if not events:
         return 0
 
+    raw_break_points: list[dict[str, str]] = []
     try:
-        rows, audit_rows = capture_events(events, timeout_seconds=args.timeout_seconds)
+        rows, audit_rows = capture_events(
+            events, timeout_seconds=args.timeout_seconds, break_point_observations=raw_break_points
+        )
     except Exception as exc:
         print(f"BetsBK browser capture unavailable: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 3
@@ -448,12 +523,16 @@ def main() -> int:
     month = args.date[:7]
     history_out = Path(args.history_out) if args.history_out else OUT_DIR / f"betsbk-lines-history-{month}.csv"
     audit_out = Path(args.audit_out) if args.audit_out else OUT_DIR / f"betsbk-tennis-market-audit-{args.date}.csv"
+    observations_out = Path(args.break_point_observations_out) if args.break_point_observations_out else OUT_DIR / f"betsbk-break-point-observations-{month}.csv"
     print(f"BetsBK supported rows: {len(rows)}")
     if args.dry_run:
         for row in rows[:20]:
             print(row)
         return 0
     write_rows(audit_out, audit_rows, AUDIT_FIELDS)
+    if raw_break_points:
+        added = append_break_point_observations(observations_out, raw_break_points)
+        print(f"Unverified break-point observations: added {added}, file={observations_out}")
     if rows:
         merge_snapshot(out, rows)
         history_added = append_history(history_out, rows)

@@ -2,12 +2,12 @@
 Phase 1.3: Load OnCourt CSVs into Supabase via PostgREST API.
 
 Usage:
-  python scripts/oncourt-load-supabase.py          # full load (first time)
-  python scripts/oncourt-load-supabase.py --quick   # daily: players/tours/today only
+  python scripts/oncourt-load-supabase.py --allow-historical-overwrite  # reviewed full import ONLY
+  python scripts/oncourt-load-supabase.py --quick   # daily: players/tours/today + verified append-only recent history
   python scripts/oncourt-load-supabase.py --quick --current-players  # daily: current fixture players/tours/today
   python scripts/oncourt-load-supabase.py --quick --skip-players  # daily: tours/today only
-  python scripts/oncourt-load-supabase.py --recent  # last 365 days of games/stat
-  python scripts/oncourt-load-supabase.py --batch 10000   # larger batches (faster, may hit limits)
+  python scripts/oncourt-load-supabase.py --recent --allow-historical-overwrite  # reviewed 365-day overwrite ONLY
+  python scripts/oncourt-load-supabase.py --quick --batch 10000   # larger batches (faster, may hit limits)
 
 Default batch: 5,000 rows. Use --batch N to try larger (e.g. 10000) for faster loads.
 Uses requests (no supabase pip package needed).
@@ -70,6 +70,38 @@ def _load_env():
                     value = v.strip().strip('"').strip("'")
                     if not os.environ.get(key):
                         os.environ[key] = value
+
+def require_safe_import_mode(argv):
+    """Fail before any source read or remote write if historical merging is implicit."""
+    import argparse
+    parser = argparse.ArgumentParser(description='OnCourt sync; historical overwrite requires explicit review', allow_abbrev=False)
+    parser.add_argument('--quick', action='store_true')
+    parser.add_argument('--recent', action='store_true')
+    parser.add_argument('--skip-players', action='store_true')
+    parser.add_argument('--current-players', action='store_true')
+    parser.add_argument('--allow-historical-overwrite', action='store_true')
+    parser.add_argument('--batch', type=int, default=5000)
+    args = parser.parse_args(argv)
+    quick, recent, explicit = args.quick, args.recent, args.allow_historical_overwrite
+    if args.batch <= 0:
+        raise ValueError('--batch must be positive')
+    if quick and (recent or explicit):
+        raise ValueError('--quick cannot be combined with historical overwrite options')
+    if not quick and not explicit:
+        raise ValueError('Historical overwrite refused. Use --quick for append-only refreshes; '
+                         'a separately reviewed full/recent import requires --allow-historical-overwrite.')
+    return args
+
+
+def check_import_entry():
+    try:
+        return require_safe_import_mode(sys.argv[1:])
+    except ValueError as exc:
+        print('ERROR: ' + str(exc))
+        raise SystemExit(2) from None
+
+if __name__ == "__main__":
+    check_import_entry()
 
 _load_env()
 
@@ -477,6 +509,13 @@ def _upload_batched(table, rows, on_conflict, transform_fn, label=None):
 
 
 def main():
+    global QUICK, RECENT, SKIP_PLAYERS, CURRENT_PLAYERS_ONLY, BATCH
+    args = check_import_entry()
+    QUICK, RECENT = args.quick, args.recent
+    SKIP_PLAYERS, CURRENT_PLAYERS_ONLY = args.skip_players, args.current_players
+    BATCH = args.batch
+    if not QUICK:
+        print('WARNING: Explicit historical overwrite: stored rows may change and blank statistics become zeros.')
     schedule_rows = read_current_schedule(DATA_DIR / 'today_atp.csv')
     if not SUPABASE_URL or not SUPABASE_KEY:
         print("ERROR: Missing Supabase credentials.")
@@ -503,6 +542,14 @@ def main():
 
     tours_rows = load_csv(DATA_DIR / "tours_atp.csv")
     tour_date = {r["id"]: r["date"] for r in tours_rows if r.get("date")}
+
+    if not QUICK:
+        import json
+        receipt = {'started_at': datetime.now().astimezone().isoformat(), 'state': 'started',
+                   'mode': mode, 'explicit_historical_overwrite': True, 'tables': {}}
+        import uuid
+        receipt_path = DATA_DIR / ('historical-overwrite-' + datetime.now().strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex + '.json')
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
 
     # 1. Courts
     rows = load_csv(DATA_DIR / "courts.csv")
@@ -567,6 +614,8 @@ def main():
             before = len(rows)
             rows = [r for r in rows if (r.get("date") or tour_date.get(r.get("tour_id", ""), "")) >= cutoff]
             print(f"  oncourt_games: filtered {before:,} -> {len(rows):,} (since {cutoff})")
+        receipt["tables"]["oncourt_games"] = {"rows_attempted": len(rows)}
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         _upload_batched(
             "oncourt_games",
             rows,
@@ -591,6 +640,8 @@ def main():
             before = len(rows)
             rows = [r for r in rows if tour_date.get(r.get("tour_id", ""), "") >= cutoff]
             print(f"  oncourt_stat: filtered {before:,} -> {len(rows):,} (since {cutoff})")
+        receipt["tables"]["oncourt_stat"] = {"rows_attempted": len(rows)}
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
         _upload_batched(
             "oncourt_stat",
             rows,
@@ -648,6 +699,9 @@ def main():
     verified = verify_remote_schedule(Path(__file__).resolve().parents[1])
     print(f"  Verified current schedule: {verified['rows']} exact native rows")
 
+    if not QUICK:
+        receipt.update(state='completed', completed_at=datetime.now().astimezone().isoformat())
+        receipt_path.write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     print("\nDone.")
 
 

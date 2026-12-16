@@ -39,12 +39,22 @@ def native_epoch(root, database=DATABASE, *, allow_fixture_quarantine=False):
     files = ['courts.csv'] + [f'{kind}_{tour}.csv' for tour in ('atp', 'wta')
                              for kind in ('today', 'players', 'tours')]
     version = database.stat().st_mtime_ns if database.exists() else None
+    # Active refreshes consume one verified export/import snapshot. Updating the
+    # provider database later must not invalidate those unchanged bytes halfway
+    # through the run. Standalone use still requires the latest native export.
+    pinned = False
+    if os.environ.get('TENNIS_RUNTIME_RUN_ID') and (folder / 'extraction-status.json').exists():
+        from tennis_refresh_freshness import verify_extraction
+        # Native identities are checked before import in the AM pipeline.
+        # The pricing wrapper separately requires the completed import receipt.
+        verify_extraction(folder, database=database, allow_source_advance=True)
+        pinned = True
     result = {}
     for name in files:
         path = folder / name
         if not path.exists() or path.stat().st_size == 0:
             raise ValueError('native_export_missing:' + name)
-        if version and path.stat().st_mtime_ns < version:
+        if version and path.stat().st_mtime_ns < version and not pinned:
             raise ValueError('database_newer_than_export:' + name)
         result[name] = {'sha256': sha(path), 'mtime_ns': path.stat().st_mtime_ns}
     for tour in ('atp', 'wta'):
@@ -162,6 +172,13 @@ def board_state(root, as_of, *, expected=None, database=DATABASE, days_ahead=3):
         from tennis_props_empty_scope import empty_csv, verified_empty
         if empty_csv(path, {"tour", "player_id", "opponent_id", "generation_date"}):
             empty_proof = verified_empty(root, as_of, days_ahead=days_ahead)
+    snapshot = None
+    if os.environ.get('TENNIS_RUNTIME_RUN_ID') and (root / 'data/oncourt/extraction-status.json').exists():
+        from tennis_refresh_freshness import load, source_version
+        receipt = load(root / 'data/oncourt/extraction-status.json')
+        snapshot = {'run_id': receipt.get('run_id'),
+                    'source_advanced_after_extraction': source_version(database) != receipt.get('database'),
+                    'source_updated_at': receipt.get('database', {}).get('updated_at')}
     return {'state': 'CURRENT' if fresh and dated and (history_current or empty_proof) and not missing and not extra else 'REBUILD_REQUIRED',
             'as_of': as_of, 'expected_fixtures': len(expected), 'expected_sides': sum(want.values()),
             'actual_sides': len(rows), 'quarantined_fixtures': quarantined,
@@ -169,6 +186,7 @@ def board_state(root, as_of, *, expected=None, database=DATABASE, days_ahead=3):
             'verified_empty_without_history': bool(empty_proof),
             'player_history_current': history_current, 'missing_sides': missing, 'unexpected_sides': extra,
             'board_after_exports': fresh, 'generation_date_current': dated, 'native_epoch': epoch,
+            'native_snapshot': snapshot,
             'board_sha256': sha(path) if path.exists() else None}
 
 

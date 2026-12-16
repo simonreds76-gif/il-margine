@@ -66,6 +66,11 @@ SETTLEMENT_FIELDS = [
     "spread_line",
     "spread_odds",
     "game_margin",
+    "settlement_score",
+    "settlement_tour_id",
+    "settlement_round_id",
+    "settlement_version",
+    "source_tour_id",
 ]
 
 RETRYABLE_STATUSES = {
@@ -352,7 +357,7 @@ def _scan_local_games_window(path: Path, start_d: date, end_d: date) -> list[dic
                 continue
             if not w or not l:
                 continue
-            rows_all.append({"winner_id": w, "loser_id": l, "date": wd, "result": row.get("result")})
+            rows_all.append({"winner_id": w, "loser_id": l, "date": wd, "result": row.get("result"), "tour_id": row.get("tour_id"), "round_id": row.get("round_id")})
     return rows_all
 
 
@@ -382,7 +387,8 @@ def load_local_games_window(
         cached_start = parse_date(payload.get("start"))
         cached_end = parse_date(payload.get("end"))
         if (
-            payload.get("source") == signature
+            payload.get("version") == 2
+            and payload.get("source") == signature
             and cached_start is not None
             and cached_end is not None
             and cached_start <= start_d
@@ -399,6 +405,8 @@ def load_local_games_window(
                         "loser_id": int(item["loser_id"]),
                         "date": match_date,
                         "result": item.get("result"),
+                        "tour_id": item.get("tour_id"),
+                        "round_id": item.get("round_id"),
                     }
                 )
             print(f"Reused local games window cache: {len(rows):,} rows")
@@ -410,7 +418,7 @@ def load_local_games_window(
     cache_end = end_d + timedelta(days=SETTLEMENT_CACHE_LOOKAHEAD_DAYS)
     cached_rows = _scan_local_games_window(path, cache_start, cache_end)
     payload = {
-        "version": 1,
+        "version": 2,
         "source": signature,
         "start": cache_start.isoformat(),
         "end": cache_end.isoformat(),
@@ -420,6 +428,8 @@ def load_local_games_window(
                 "loser_id": row["loser_id"],
                 "date": row["date"].isoformat(),
                 "result": row.get("result"),
+                "tour_id": row.get("tour_id"),
+                "round_id": row.get("round_id"),
             }
             for row in cached_rows
         ],
@@ -434,18 +444,51 @@ def load_local_games_window(
     return [row for row in cached_rows if start_d <= row["date"] <= end_d]
 
 
-def choose_match_for_signal(signal_date: date, cand1: set[int], cand2: set[int], games: list[dict[str, Any]]) -> tuple[str, dict[str, Any] | None, str]:
-    matched = [g for g in games if (g["winner_id"] in cand1 and g["loser_id"] in cand2) or (g["winner_id"] in cand2 and g["loser_id"] in cand1)]
+def choose_match_for_signal(signal_date: date, cand1: set[int], cand2: set[int], games: list[dict[str, Any]], *, before_days: int = 1, after_days: int = 4, tour_id: str = "", round_id: str = "", as_of: date | None = None) -> tuple[str, dict[str, Any] | None, str]:
+    # The shared cache covers MANY signals. Each signal must enforce its own window.
+    start = signal_date - timedelta(days=max(0, before_days))
+    end = min(signal_date + timedelta(days=max(0, after_days)), as_of or date.today())
+    matched = [g for g in games if start <= g["date"] <= end
+               and ((g["winner_id"] in cand1 and g["loser_id"] in cand2) or (g["winner_id"] in cand2 and g["loser_id"] in cand1))
+               and (not tour_id or str(g.get("tour_id") or "") == str(tour_id))
+               and (not round_id or str(g.get("round_id") or "") == str(round_id))]
+    # Duplicate exports are not multiple meetings; contradictory results still are.
+    matched = list({(g["winner_id"], g["loser_id"], g["date"], str(g.get("tour_id")), str(g.get("round_id")), g.get("result")): g for g in matched}.values())
     if not matched:
-        return "no_match", None, "No oncourt_games row matched this player pair in date window"
+        return "no_match", None, "No completed result for this pair, tournament and signal date window"
+    same_day = [g for g in matched if g["date"] == signal_date]
+    if len(same_day) == 1 and not tour_id:
+        return "ok", same_day[0], "Exact pair and result date; later meeting excluded"
     if len(matched) == 1:
-        return "ok", matched[0], ""
-    matched.sort(key=lambda g: (abs((g["date"] - signal_date).days), g["date"]))
-    best_diff = abs((matched[0]["date"] - signal_date).days)
-    best = [g for g in matched if abs((g["date"] - signal_date).days) == best_diff]
-    if len(best) == 1:
-        return "ok", best[0], f"Picked closest date among {len(matched)} candidates"
-    return "ambiguous", None, f"{len(best)} matches tied at closest date (from {len(matched)} candidates)"
+        return "ok", matched[0], "Verified pair, date window" + (", tournament" if tour_id else "")
+    return "ambiguous", None, f"{len(matched)} meetings within signal window; exact fixture identity required"
+
+
+def resolve_row_ids(row: dict[str, str], field: str, name: str, idx: PlayerIndex) -> set[int]:
+    candidates = resolve_candidate_ids(name, idx)
+    raw = str(row.get(field) or "")
+    # Existing IDs can themselves have come from old settlements: require name agreement.
+    if raw.isdigit() and int(raw) in candidates:
+        return {int(raw)}
+    return candidates
+
+
+def incomplete_void_reason(score: str, handicap: bool) -> str:
+    text = str(score or "").upper()
+    if any(marker in text for marker in ("W/O", "WALKOVER", "DEF.", "DEFAULT")):
+        return "Walkover/default: no played match"
+    if not any(marker in text for marker in ("RET", "DISQ", "ABD", "ABAND")):
+        return ""
+    if handicap:
+        return "Retirement/disqualification: full-match handicap void"
+    sets = [(int(a), int(b)) for a,b in re.findall(r"(\d+)-(\d+)", text)]
+    complete = any((max(a,b) >= 6 and abs(a-b) >= 2) or sorted((a,b)) == [6,7] for a,b in sets)
+    return "" if complete else "Retirement before one complete set: moneyline void"
+
+
+def clear_settlement(row: dict[str, str]) -> None:
+    for key in ("result", "bet_outcome", "won_bet", "match_date", "winner_id", "loser_id", "settled_at", "game_margin", "settlement_score", "settlement_tour_id", "settlement_round_id", "settlement_version"):
+        row[key] = ""
 
 
 def has_today_pair(cand1: set[int], cand2: set[int], rows: list[dict[str, Any]]) -> bool:
@@ -518,7 +561,7 @@ def _lane_key_value(row: dict[str, str], field: str) -> str:
 
 
 def dedupe_rows_by_lane(rows: list[dict[str, str]]) -> tuple[list[dict[str, str]], int]:
-    lane_fields = ["date", "player1", "player2", "bet_type", "spread_line", "policy_mode", "signal_profile"]
+    lane_fields = ["date", "player1", "player2", "bet_type", "spread_line", "side", "policy_mode", "signal_profile"]
     by_lane: dict[tuple[str, ...], dict[str, str]] = {}
     for row in rows:
         lane_key = tuple(_lane_key_value(row, f) for f in lane_fields)
@@ -526,14 +569,51 @@ def dedupe_rows_by_lane(rows: list[dict[str, str]]) -> tuple[list[dict[str, str]
         if prev is None:
             by_lane[lane_key] = row
             continue
-        prev_settled = (prev.get("settlement_status") or "").strip().lower() == "settled"
-        curr_settled = (row.get("settlement_status") or "").strip().lower() == "settled"
-        # Prefer settled rows; otherwise keep the latest row seen in file order.
-        if prev_settled and not curr_settled:
-            continue
-        by_lane[lane_key] = row
+        # Keep the first recorded quote. Settlement is recalculated independently.
+        if (prev.get("settlement_status") or "").lower() != "settled" and (row.get("settlement_status") or "").lower() == "settled":
+            for field in ("settlement_status", "result", "bet_outcome", "won_bet", "match_date", "winner_id", "loser_id", "settled_at", "settlement_note", "game_margin"):
+                prev[field] = row.get(field, "")
     deduped = list(by_lane.values())
     return deduped, max(0, len(rows) - len(deduped))
+
+
+def identity_context() -> tuple[dict, list, list]:
+    gap_index = defaultdict(set)
+    gap_path = ROOT / "data/backtest/tennis-model-market-gap-archive.csv"
+    if gap_path.exists():
+        with gap_path.open(encoding="utf-8-sig", newline="") as f:
+            for r in csv.DictReader(f):
+                if r.get("tour_id"):
+                    key = (r.get("date"), tuple(sorted((normalize_name(r.get("player1")), normalize_name(r.get("player2"))))))
+                    gap_index[key].add(r["tour_id"])
+    tour_path = ROOT / "data/oncourt/tours_atp.csv"
+    tours = []
+    if tour_path.exists():
+        with tour_path.open(encoding="utf-8-sig", newline="") as f: tours = list(csv.DictReader(f))
+    override_path = ROOT / "config/tennis-settlement-resolutions.json"
+    resolutions = json.loads(override_path.read_text(encoding="utf-8")) if override_path.exists() else []
+    return gap_index, tours, resolutions
+
+
+def source_tournament(row, gap_index, tours):
+    explicit = row.get("tour_id") or row.get("source_tour_id")
+    if explicit: return explicit
+    key = (row.get("date"), tuple(sorted((normalize_name(row.get("player1")), normalize_name(row.get("player2"))))))
+    options = gap_index.get(key, set())
+    if len(options) == 1: return next(iter(options))
+    if row.get("series") == "Grand Slam":
+        day = parse_date(row.get("date"))
+        options = [t["id"] for t in tours if str(t.get("rank")) == "4" and parse_date(t.get("date")) and -7 <= (day-parse_date(t["date"])).days <= 21]
+        if len(options) == 1: return options[0]
+    return ""
+
+
+def verified_resolution(row, resolutions):
+    pair = sorted((normalize_name(row.get("player1")), normalize_name(row.get("player2"))))
+    for r in resolutions:
+        if (r.get("outcome") == "VOID" or r.get("score")) and r.get("source_url") and r["from"] <= row["date"] <= r["to"] and pair == sorted(map(normalize_name,r["players"])):
+            return r
+    return None
 
 
 def main() -> int:
@@ -545,6 +625,7 @@ def main() -> int:
     parser.add_argument("--resettle", action="store_true", help="Reprocess rows even if already settled")
     parser.add_argument("--no-backup", action="store_true", help="Skip backup before write")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--local-only", action="store_true", help="Require local OnCourt exports; no network fallback")
     args = parser.parse_args()
 
     load_env()
@@ -582,7 +663,7 @@ def main() -> int:
     local_today_rows: list[dict[str, Any]] = []
     if pending_dates:
         local_start = min(pending_dates) - timedelta(days=max(0, args.before_days))
-        local_end = max(pending_dates) + timedelta(days=max(0, args.after_days))
+        local_end = max(pending_dates) + timedelta(days=max(7, args.after_days))
         local_games_rows = load_local_games_window(LOCAL_GAMES_CSV, local_start, local_end)
         local_today_rows = load_local_today_rows(LOCAL_TODAY_CSV)
         print(f"Loaded local games fallback rows: {len(local_games_rows):,}")
@@ -593,6 +674,8 @@ def main() -> int:
         print("Loading player index...")
         players = load_local_players(LOCAL_PLAYERS_CSV)
         source = "local players_atp.csv"
+        if not players and args.local_only:
+            raise RuntimeError("Local OnCourt players export is missing")
         if not players:
             base, headers = supabase_base_and_headers()
             players = fetch_all_players(base, headers)
@@ -601,6 +684,11 @@ def main() -> int:
         p_index = build_player_index(players)
     else:
         print("No unsettled rows; skipped local games and player-index loading.")
+
+    gap_index, tour_context, resolutions = identity_context()
+    pair_index = defaultdict(list)
+    for game in local_games_rows:
+        pair_index[frozenset((game["winner_id"], game["loser_id"]))].append(game)
 
     games_cache: dict[tuple[str, str], list[dict[str, Any]]] = {}
     today_cache: dict[str, list[dict[str, Any]]] = {}
@@ -620,6 +708,7 @@ def main() -> int:
             stats["already_settled_skipped"] += 1
             continue
 
+        clear_settlement(row)
         signal_date = parse_date(row.get("date"))
         if signal_date is None:
             row["settlement_status"] = "invalid_date"
@@ -628,10 +717,17 @@ def main() -> int:
             changed += 1
             continue
 
+        resolution = verified_resolution(row, resolutions)
+        if resolution and resolution.get("outcome") == "VOID":
+            row.update(settlement_status="settled", bet_outcome="VOID", result="VOID", match_date=resolution["event_date"], settled_at=now_iso,
+                       settlement_note=resolution["reason"] + " | " + resolution["source_url"], settlement_version="2")
+            stats["settled_now"] += 1
+            changed += 1
+            continue
         p1_name = (row.get("player1") or "").strip()
         p2_name = (row.get("player2") or "").strip()
-        cand1 = resolve_candidate_ids(p1_name, p_index)
-        cand2 = resolve_candidate_ids(p2_name, p_index)
+        cand1 = resolve_row_ids(row, "player1_id", p1_name, p_index)
+        cand2 = resolve_row_ids(row, "player2_id", p2_name, p_index)
 
         if not cand1 or not cand2:
             row["settlement_status"] = "unmatched_name"
@@ -642,22 +738,25 @@ def main() -> int:
 
         start_d = signal_date - timedelta(days=max(0, args.before_days))
         end_d = signal_date + timedelta(days=max(0, args.after_days))
-        games = local_games_rows
-        if not games:
+        games = [game for a in cand1 for b in cand2 for game in pair_index.get(frozenset((a,b)), [])]
+        if not games and not args.local_only and not LOCAL_GAMES_CSV.exists():
             if "base" not in locals() or "headers" not in locals():
                 base, headers = supabase_base_and_headers()
             games = fetch_games_window(base, headers, start_d, end_d, games_cache)
 
-        status, match, note = choose_match_for_signal(signal_date, cand1, cand2, games)
-        local_today_pair_pending = status == "no_match" and has_today_pair(cand1, cand2, local_today_rows)
-        if status == "no_match":
-            if "base" not in locals() or "headers" not in locals():
-                base, headers = supabase_base_and_headers()
-            today_rows = fetch_today_completed(base, headers, today_cache)
-            if today_rows:
-                status, match, note = choose_match_for_signal(signal_date, cand1, cand2, today_rows)
-                if status == "ok" and match:
-                    note = (note or "") + " [from oncourt_today fallback]"
+        source_tour = source_tournament(row, gap_index, tour_context)
+        row["source_tour_id"] = source_tour
+        # Draws are published several days ahead of the opening round.
+        after_days = max(args.after_days, 7) if source_tour and row.get("series") == "Grand Slam" else args.after_days
+        status, match, note = choose_match_for_signal(signal_date, cand1, cand2, games,
+            before_days=args.before_days, after_days=after_days,
+            tour_id=source_tour, round_id=row.get("round_id", ""))
+        if resolution and resolution.get("score"):
+            match = dict(winner_id=resolution["winner_id"],loser_id=resolution["loser_id"],date=parse_date(resolution["event_date"]),result=resolution["score"],tour_id=resolution["tour_id"],round_id=resolution["round_id"])
+            status, note = "ok", resolution["reason"] + " | " + resolution["source_url"]
+        # oncourt_today has no verified match date and does not prove P1 won.
+        # Never use it to invent a completed settlement. Await the games export.
+        local_today_pair_pending = status == "no_match" and signal_date >= date.today() - timedelta(days=4) and has_today_pair(cand1, cand2, local_today_rows)
         if status == "no_match" and local_today_pair_pending:
             row["settlement_status"] = "pending"
             row["settlement_note"] = "Match still present in local today_atp schedule; awaiting completed result"
@@ -701,7 +800,11 @@ def main() -> int:
         side = (row.get("side") or "").strip().upper()
         bet_type = (row.get("bet_type") or "match").strip().lower()
 
-        if side in ("P1+", "P2-") or bet_type == "spread":
+        void_reason = incomplete_void_reason(match.get("result", ""), side in ("P1+", "P2-") or bet_type == "spread")
+        if void_reason:
+            result_side, bet_outcome, won_bet = "VOID", "VOID", ""
+            note = void_reason
+        elif side in ("P1+", "P2-") or bet_type == "spread":
             spread_line_val = row.get("spread_line")
             try:
                 spread_line = float(spread_line_val) if spread_line_val else None
@@ -735,10 +838,20 @@ def main() -> int:
                 bet_outcome = "WIN" if (side == "P1+" and p1_covers) or (side == "P2-" and p2_covers) else "LOSS"
                 won_bet = "1" if bet_outcome == "WIN" else "0"
         elif side in ("P1", "P2"):
+            if not str(match.get("result") or "").strip():
+                row["settlement_status"] = "no_score"
+                row["settlement_note"] = "Result row has no recorded score"
+                stats["no_score"] += 1
+                changed += 1
+                continue
             bet_outcome = "WIN" if side == result_side else "LOSS"
             won_bet = "1" if bet_outcome == "WIN" else "0"
         else:
-            bet_outcome, won_bet = "N/A", ""
+            row["settlement_status"] = "invalid_side"
+            row["settlement_note"] = "Unknown selection side"
+            stats["invalid_side"] += 1
+            changed += 1
+            continue
 
         row["player1_id"] = str(p1_id)
         row["player2_id"] = str(p2_id)
@@ -748,6 +861,10 @@ def main() -> int:
         row["result"] = result_side
         row["bet_outcome"] = bet_outcome
         row["won_bet"] = won_bet
+        row["settlement_score"] = str(match.get("result") or "")
+        row["settlement_tour_id"] = str(match.get("tour_id") or "")
+        row["settlement_round_id"] = str(match.get("round_id") or "")
+        row["settlement_version"] = "2"
         row["settlement_status"] = "settled"
         row["settled_at"] = now_iso
         row["settlement_note"] = note or ""

@@ -12,6 +12,9 @@ import re
 RELATIVE = Path('data/tennis-ml-research/match-shape-v1')
 DEPENDENCIES = (
     'scripts/tennis_match_shape_results.py', 'scripts/tennis_match_shape_integrity.py',
+    'scripts/tennis_match_shape_logging.py',
+    'data/tennis-ml-research/match-shape-v1/operational/logging-compatibility-20261112.json',
+    'data/tennis-ml-research/match-shape-v1/operational/logging-proof-20261112.json',
     'scripts/tennis_match_shape_collect.py', 'scripts/tennis_match_shape_prepare.py',
     'scripts/tennis_match_shape_quotes.py',
     'scripts/tennis_tournament_category.py', 'scripts/tennis_grosvenor.py',
@@ -137,8 +140,10 @@ def verify(root,clock):
         if not (root/name).is_file() or file_hash(root/name)!=wanted:
             raise ValueError('operational_code_changed: '+name)
     original=read(folder/'registration.json')
+    from tennis_match_shape_logging import approved_hashes
+    actual=approved_hashes(root,{name:file_hash(root/name) for name in original['fingerprints']})
     for name,wanted in original['fingerprints'].items():
-        if not (root/name).is_file() or file_hash(root/name)!=wanted:
+        if actual.get(name)!=wanted:
             raise ValueError('frozen_code_changed: '+name)
     return head
 

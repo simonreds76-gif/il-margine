@@ -61,7 +61,8 @@ def settings(root):
 
 
 def fingerprints(root):
-    return {p: file_sha(root / p) for p in FILES}
+    from tennis_match_shape_logging import approved_hashes
+    return approved_hashes(root, {p: file_sha(root / p) for p in FILES})
 
 
 def register(root, clock=None):

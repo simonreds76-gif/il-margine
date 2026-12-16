@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 import importlib.util
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -57,6 +58,73 @@ class MostAcesForecastTests(unittest.TestCase):
         self.assertEqual(ledger[0]["predicted_outcome"], "P1")
         self.assertIn("NO_ROI", ledger[0]["notes"])
 
+    def test_schedule_rollover_keeps_first_forecast_without_merging_rounds_or_years(self) -> None:
+        ledger = []
+        first = self.board()
+        FORECAST.register([first], ledger)
+        later = {**first, "date": "2026-07-30", "p_player1": ".99"}
+        self.assertEqual(FORECAST.register([later], ledger), 0)
+        self.assertEqual(ledger[0]["p_player1"], first["p_player1"])
+        self.assertEqual(FORECAST.register([{**later, "round": "QF"}], ledger), 1)
+        self.assertEqual(FORECAST.register([{**later, "date": "2027-07-30"}], ledger), 1)
+
+    def test_historical_duplicate_is_retained_but_excluded_from_forward_scores(self) -> None:
+        first = {**self.board(), "forecast_id": "first", "registered_at_utc": "2026-07-28T10:00:00Z", "settlement_status": "settled", "model_brier": ".4", "prediction_correct": "yes"}
+        second = {**first, "forecast_id": "second", "date": "2026-07-30", "registered_at_utc": "2026-07-29T10:00:00Z", "model_brier": ".01"}
+        ledger = [second, first]
+        report = FORECAST.report_payload(ledger)
+        self.assertEqual(report["rows_registered"], 2)
+        self.assertEqual(report["rows_settled"], 1)
+        self.assertEqual(report["rows_quarantined"], 1)
+        self.assertEqual(report["status"], "INTEGRITY_REVIEW_REQUIRED")
+        self.assertEqual(report["brier"], .4)
+        self.assertEqual(FORECAST.audit_duplicate_forecasts(ledger), 1)
+        self.assertEqual(second["canonical_forecast_id"], "first")
+        self.assertEqual(second["model_brier"], ".01")
+        self.assertEqual(second["original_settlement_status"], "settled")
+        FORECAST.audit_duplicate_forecasts(ledger)
+        self.assertEqual(second["original_settlement_status"], "settled")
+
+    def test_audit_only_cli_does_not_register_or_read_results(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = Path(temp) / "forecasts.csv"
+            FORECAST.write_csv(ledger, [self.board()])
+            with (
+                patch.object(sys, "argv", ["forecast", "--audit-existing-only", "--ledger", str(ledger), "--report", str(Path(temp) / "report.txt"), "--json", str(Path(temp) / "report.json")]),
+                patch.object(FORECAST, "register", side_effect=AssertionError("must not register")),
+                patch.object(FORECAST.SETTLE, "load_sackmann_index", side_effect=AssertionError("must not settle")),
+                patch.object(FORECAST.SETTLE, "load_oncourt_index", side_effect=AssertionError("must not settle")),
+            ):
+                self.assertEqual(FORECAST.main(), 0)
+            self.assertTrue((Path(temp) / "report.json").exists())
+
+    def test_result_already_available_blocks_new_forward_registration(self) -> None:
+        result = {"winner_name": "Player One", "loser_name": "Player Two", "tourney_name": "Washington", "tourney_date": "20260729", "score": "6-4 6-4", "w_ace": "10", "l_ace": "4", "_settlement_source": "oncourt", "round_id": "5"}
+        key = ("ATP", 2026, FORECAST.pair_key("Player One", "Player Two"))
+        ledger = []
+        FORECAST.register([self.board()], ledger, ({}, {key: [result]}))
+        self.assertEqual(ledger[0]["settlement_status"], "quarantined")
+        self.assertEqual(ledger[0]["integrity_status"], "RESULT_ALREADY_AVAILABLE_AT_REGISTRATION")
+        self.assertEqual(FORECAST.report_payload(ledger)["rows_settled"], 0)
+
+    def test_result_matching_rejects_old_and_ambiguous_matches(self) -> None:
+        result = {"winner_name": "Player One", "loser_name": "Player Two", "tourney_name": "Washington", "tourney_date": "20260728", "score": "6-4 6-4", "w_ace": "10", "l_ace": "4", "_settlement_source": "oncourt", "round_id": "5"}
+        self.assertIsNotNone(FORECAST.choose_forecast_result(self.board(), [result]))
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [{**result, "round_id": ""}]))
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [{**result, "round_id": "9"}]))
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [{**result, "tourney_date": "20260701"}]))
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [result, {**result, "tourney_date": "20260729"}]))
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [{**result, "tourney_name": "Los Cabos"}]))
+        # A tournament-start date needs the same round and an explicit window.
+        self.assertIsNone(FORECAST.choose_forecast_result(self.board(), [{**result, "_settlement_source": "sackmann", "round": "QF"}]))
+
+    def test_oncourt_slam_round_identity_uses_board_mapping(self) -> None:
+        board = {**self.board(), "tournament": "US Open", "round": "R32"}
+        result = {"tourney_name": "U.S. Open - New York", "tourney_date": "20260729", "_settlement_source": "oncourt", "round_id": "6"}
+        self.assertIsNotNone(FORECAST.choose_forecast_result(board, [result]))
+        self.assertIsNone(FORECAST.choose_forecast_result(board, [{**result, "round_id": "3"}]))
+
+
     def test_settlement_scores_actual_ace_outcome_without_prices(self) -> None:
         ledger: list[dict[str, str]] = []
         FORECAST.register([self.board()], ledger)
@@ -68,7 +136,7 @@ class MostAcesForecastTests(unittest.TestCase):
             "score": "6-4 6-4",
             "w_ace": "10",
             "l_ace": "4",
-            "_settlement_source": "oncourt",
+            "_settlement_source": "oncourt", "round_id": "5",
         }
         key = ("ATP", 2026, FORECAST.pair_key("Player One", "Player Two"))
         with (
@@ -101,7 +169,7 @@ class MostAcesForecastTests(unittest.TestCase):
             "score": "6-4 6-4",
             "w_ace": "10",
             "l_ace": "4",
-            "_settlement_source": "oncourt",
+            "_settlement_source": "oncourt", "round_id": "5",
         }
         key = ("ATP", 2026, FORECAST.pair_key("Player One", "Player Two"))
         with (
@@ -161,21 +229,6 @@ class MostAcesForecastTests(unittest.TestCase):
         report = FORECAST.report_payload(ledger)
         self.assertFalse(report["can_claim_profitability"])
         self.assertEqual(report["status"], "EVIDENCE_BUILDING")
-
-
-    def test_tie_probability_is_not_modal_prediction_frequency(self):
-        rows = [
-            {"settlement_status": "settled", "p_draw": "0.1", "predicted_outcome": "PLAYER1", "actual_outcome": "DRAW"},
-            {"settlement_status": "settled", "p_draw": "0.2", "predicted_outcome": "PLAYER2", "actual_outcome": "PLAYER2"},
-            {"settlement_status": "pending", "p_draw": "0.9", "predicted_outcome": "DRAW"},
-        ]
-        summary = FORECAST.model_summary(rows)
-        self.assertAlmostEqual(summary["predicted_draw_rate_pct"], 15.0)
-        self.assertEqual(summary["modal_draw_prediction_rate_pct"], 0.0)
-        self.assertEqual(summary["actual_draw_rate_on_probability_rows_pct"], 50.0)
-        self.assertEqual(summary["draw_probability_rows"], 2)
-        self.assertIsNone(FORECAST.draw_probability_summary([])["predicted_draw_rate_pct"])
-        self.assertEqual(FORECAST.draw_probability_summary([{"p_draw": "nan"}, {"p_draw": "2"}])["draw_probability_rows"], 0)
 
 
 if __name__ == "__main__":

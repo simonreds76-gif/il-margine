@@ -100,7 +100,7 @@ def build_active_models(root, sections):
         compass = sections.get('tennis_ace_compass', {})
         folder = root/'data/tennis-props/shadow/ace-compass-v1'
         observations = records(folder/'observations.jsonl'); outcomes = read(folder/'outcomes.json', {})
-        for arm, name in [('candidate','Ace Compass'),('control','Ace Compass · original reference')]:
+        for arm, name in [('candidate','Ace Compass v1 · original'),('control','Ace Compass · original control')]:
             entries = []
             for record in observations:
                 outcome = outcomes.get(record['id'], {})
@@ -112,9 +112,76 @@ def build_active_models(root, sections):
             raw=compass.get('arms',{}).get(arm,{})
             add('ace-compass-'+arm,name,raw,compass,'Frozen opponent-adjustment comparison. 1u per saved qualifying selection; historical replay excluded. Probability scores cover all settled observations, not only bets.',calibration={k:v for k,v in dict(raw,**bias).items() if k in ('brier','log_loss','bias_pct')},entries=entries)
 
+        paired = compass.get('dispersion') or {}
+        if paired:
+            pairs = records(folder/'dispersion-observations.jsonl')
+            grades = read(folder/'dispersion-outcomes.json', {})
+            for scope, scope_label in [('all','All verified lines'),('primary','Bet365 10+ milestones')]:
+                sample = paired.get(scope) or {}
+                for arm, label in [('adjusted','v2 · corrected high lines'),('candidate','v1 · original'),('control','Control')]:
+                    raw = sample.get('arms',{}).get(arm)
+                    if raw is None:
+                        continue
+                    entries = []
+                    for record in pairs:
+                        grade = grades.get(record['id'],{})
+                        if (scope=='primary' and not record['primary']) or not record[arm]['selected'] or grade.get('status')!='settled':
+                            continue
+                        quote = record['row']
+                        profit = float(quote['over_odds'])-1 if grade['actual'] > float(quote['line']) else -1
+                        entries.append((record['id'],quote['match_start_utc'],profit))
+                    note = (f"{sample['quotes']} verified offers across {sample['fixtures']} matches. "
+                            f"{raw['passes']} passes, {raw['void']} void. Calibration includes all {sample['graded']} graded offers.")
+                    if scope == 'primary':
+                        verified = [p for p in pairs if p.get('primary')]
+                        if verified:
+                            newest = max(verified,key=lambda p:p['registered_at'])
+                            batch = [p for p in verified if p['fixture_key']==newest['fixture_key']
+                                     and p['row']['capture_ts']==newest['row']['capture_ts']]
+                            by_player = {}
+                            for p in sorted(batch,key=lambda p:(p['row']['player'],float(p['row']['line'])))[:16]:
+                                q = p['row']
+                                decision = 'paper bet' if p[arm]['selected'] else 'pass'
+                                price = format(float(q['over_odds']),'.4f').rstrip('0').rstrip('.')
+                                by_player.setdefault(q['player'],[]).append(f"{p['proof']['literal']} @ {price} ({decision})")
+                            display = '; '.join(player+' '+', '.join(offers) for player,offers in by_player.items())
+                            note += ' Latest verified ladder, '+newest['row']['capture_ts'][:16].replace('T',' ')+' UTC: '+display+'.'
+                        receipts = sorted((root/'data/tennis-props/inbox').glob('bookmaker-check-????-??-??.json'),reverse=True)
+                        if receipts:
+                            info = read(receipts[0],{}) or {}
+                            source = (info.get('sources') or {}).get('Bet365',{})
+                            errors = source.get('error_types') or []
+                            reason = next((v for v in errors if isinstance(v,str) and v.startswith('MOVIODDS_')),None)
+                            if reason:
+                                note += ' Last Bet365 check '+str(source.get('checked_at') or '')[:16].replace('T',' ')+' UTC: '+reason.removeprefix('MOVIODDS_').replace('_',' ').lower()+'.'
+                    add('ace-compass-dispersion-'+scope+'-'+arm, 'Ace Compass · '+label+' · '+scope_label,
+                        raw, dict(compass, capture=paired['capture'],settled_fixtures=sample['settled_fixtures']),
+                        note, group='Ace Compass paper comparison', cohort='Paired from '+paired['start'][:10],
+                        calibration={k:raw[k] for k in ('brier','log_loss','expected_hit_rate','observed_hit_rate')},
+                        entries=entries)
+
+    def df_surface():
+        from df_surface_reporting import add_cards
+        add_cards(root, add)
+
     def most_df():
         report = sections.get('tennis_most_df',{})
         add('most-df','Most Double Faults 1X2',report,report,report.get('note','Saved 1u paper benchmark.'),calibration=report.get('calibration'),entries=selection_entries(report.get('selections',[])),link='/admin/models/signals?model=mostdf&view=most-df-current')
+
+    def qualifying_source():
+        report = sections.get('challenger_qualifying_source') or {}
+        for cohort in ('indoor', 'outdoor'):
+            group = report.get(cohort) or {}
+            for arm, label in [('issued','Issued ratings'), ('native','Adult-history ratings')]:
+                raw = group.get('arms', {}).get(arm)
+                if raw is None:
+                    continue
+                add('challenger-qual-'+cohort+'-'+arm,
+                    'Challenger qualifying · '+cohort+' · '+label, raw,
+                    dict(report, settled_fixtures=group['settled_fixtures']),
+                    'Paired match-winner forecasts on new editions. '+str(group['edition_count'])+
+                    ' settled editions. Scores include passes. 1u hypothetical per selection.',
+                    calibration=group['calibration'][arm], entries=selection_entries(raw['selections']))
 
     def scout():
         scout = sections.get('tennis_hardcourt_scout',{}).get('fable_comparison',{})
@@ -161,6 +228,14 @@ def build_active_models(root, sections):
             entries=[(r.get('signal_id') or str(i),r.get('match_date') or r.get('match_start_utc') or r.get('date'),float(r['pnl'])) for i,r in enumerate(settled)]
             add(id,name,raw,dict(report,generated_at=sections.get('tennis_props_v3',{}).get('generated_at')),'Separate running paper comparison, using the full retained selection ledger. No promotion implied by a positive period.',calibration={k:v for k,v in report.items() if 'brier' in k},entries=entries)
 
+    def masters_handicap():
+        from tennis_masters_handicap_reporting import add_cards
+        add_cards(add, sections.get("tennis_masters_handicap"))
+
+    def opponent_return():
+        from tennis_opponent_return_reporting import add_cards
+        add_cards(add, sections.get("tennis_opponent_return"))
+
     def first_return():
         # Keep the registered no-interim-comparison rule. Visibility is not permission
         # to unblind outcomes or create a new synthetic paper strategy.
@@ -168,8 +243,28 @@ def build_active_models(root, sections):
         blinded=add('first-return','First-return · keep/remove',{},first,
             f"Collecting {first.get('fixtures','unknown')} fixtures. Arm results remain blinded until the registered review ({first.get('descriptive_at','not supplied')}); no interim P/L comparison.",cohort='Active · blinded comparison')
         blinded['history']={'message':'Results intentionally blinded under the frozen protocol; capture and settlement progress remain visible.'}
+    def fixed_reference():
+        try:
+            from tennis_most_aces_reference import monitor_rows
+            report=sections.get('tennis_most_aces_reference') or read(root/'data/tennis-props/shadow/most-aces-fixed-reference-v1/report.json',{})
+            output.extend(monitor_rows(report))
+        except Exception as exc:
+            errors.append({'family':'fixed_reference','error_type':type(exc).__name__})
+
+    def single_book():
+        try:
+            from tennis_most_aces_single import monitor_rows
+            report=sections.get('tennis_most_aces_single') or read(root/'data/tennis-props/shadow/most-aces-single-book-v1/report.json',{})
+            output.extend(monitor_rows(report))
+        except Exception as exc:
+            errors.append({'family':'single_book','error_type':type(exc).__name__})
+
     errors = []
-    for family in [selection_lanes, compass, most_df, scout, rate_trend, most_aces, count_variants, first_return]:
+    def keeper_half():
+        from admin_keeper_half import add_cards
+        add_cards(root, add)
+
+    for family in [selection_lanes, compass, df_surface, most_df, scout, qualifying_source, rate_trend, most_aces, fixed_reference, single_book, count_variants, first_return, opponent_return, masters_handicap, keeper_half]:
         try: family()
         except (OSError, ValueError, KeyError, TypeError, ImportError, AttributeError) as error:
             errors.append({'family':family.__name__,'error_type':type(error).__name__})

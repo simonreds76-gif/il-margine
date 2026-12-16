@@ -20,6 +20,7 @@ class Tests(unittest.TestCase):
     def test_settlement_and_alert_dedup(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d);folder=root/a.RELATIVE;(folder/'captures').mkdir(parents=True);(root/'data/oncourt').mkdir(parents=True)
+            from settlement_registry_fixture import install;install(root)
             now=datetime(2026,10,11,12,tzinfo=timezone.utc)
             packet={'fixture_key':'1|4|10|20','registered_at':(now-timedelta(days=1,hours=2)).isoformat(),'players':['10','20'],'names':['A','B'],'tour_id':'1','round_id':'4','category':'ATP250','tournament':'Tokyo','model_hash':a.MODEL_HASH,'actual_stake':0,'probability':.6,'quote':{'kickoff_iso':(now-timedelta(days=1)).isoformat(),'market_p1':.55},'selection':a.choose(.6,{'odds1':2.,'odds2':1.8})}
             a.atomic(folder/'captures/one.json',packet)
@@ -31,6 +32,7 @@ class Tests(unittest.TestCase):
     def test_relay_failure_not_marked_sent(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
+            from settlement_registry_fixture import install;install(root)
             with self.assertRaises(RuntimeError):a.alerts(root,lambda _:(_ for _ in ()).throw(RuntimeError('failed')))
             self.assertFalse((root/a.RELATIVE/'telegram-state.json').exists())
     def test_stale_quotes_excluded(self):
