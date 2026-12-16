@@ -1,6 +1,7 @@
 """Manager append step inside the existing Football Atlas weekly transaction."""
 import importlib.util
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -60,6 +61,10 @@ def refresh(state, offline=False):
     archive=state/'candidate.json';archive.write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
     command=[sys.executable,str(ROOT/'scripts/refresh-manager-atlas.py'),'--archive',str(archive),'--state',str(state),'--strict','--quarantine-unresolved-fixtures']
     if offline:command.append('--offline')
+    # Coach of each side per match from the private football feed's stored match data.
+    # Replaces the retired coach source; nothing is downloaded here.
+    feed_fixtures=os.environ.get('MANAGER_FEED_FIXTURES')
+    if feed_fixtures:command+=['--feed-fixtures',feed_fixtures]
     prior_report=state/'refresh-report.json'
     prior_stamp=prior_report.stat().st_mtime_ns if prior_report.exists() else None
     subprocess.run(command,cwd=ROOT,check=True,timeout=900)
