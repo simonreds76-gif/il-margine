@@ -113,10 +113,11 @@ jobs:
           OPS_BOT: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_CHAT: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
         run: python3 -B scripts/private_corner_prices.py alert "$STOP_CODE"
-      - name: Flag missing prices after saving the reason privately
-        if: steps.plan.outputs.save == 'yes' || steps.last.outputs.save == 'yes'
-        run: |
-          if test -f "$RUNNER_TEMP/empty-corners"; then
-            echo "::error::No paired lines. See private receipt."
-            exit 1
-          fi
+      - name: Send one note for the first window without prices today
+        if: steps.plan.outputs.empty_note != '' || steps.last.outputs.empty_note != ''
+        env:
+          EMPTY_REASON: ${{ steps.plan.outputs.empty_note || steps.last.outputs.empty_note }}
+          EMPTY_AT: ${{ steps.plan.outputs.empty_at || steps.last.outputs.empty_at }}
+          OPS_BOT: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_CHAT: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python3 -B scripts/private_corner_prices.py empty-note

@@ -159,5 +159,42 @@ class PrivateCorners(unittest.TestCase):
             self.assertFalse(get.call_args.kwargs["allow_redirects"])
 
 
+
+class EmptyWindows(unittest.TestCase):
+    def empty(self, minute):
+        return {"observed_at": c.stamp(T.replace(minute=minute)), "lines": [], "private_status": "no_recent_pair",
+                "direct": [{"league": "epl", "stage": "list", "status": "http_403"}, {"calls": 1, "status": "no_pairs"}],
+                "sharp": {"attempted": False, "budget": {"reason": "blocked_today", "spare": 0}}}
+
+    def test_first_empty_window_of_the_day_gets_one_note_and_later_ones_stay_quiet(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            c.store(folder, c.extract(board(), T.replace(hour=10)))      # a window with prices earlier today
+            first = self.empty(5)
+            c.store(folder, first)
+            self.assertEqual(c.empty_note(folder, first),
+                             "direct http_403, no_pairs; private feed no_recent_pair; sharp feed blocked_today")
+            second = self.empty(20)
+            c.store(folder, second)
+            self.assertIsNone(c.empty_note(folder, second))
+
+    def test_a_window_with_prices_needs_no_note(self):
+        with tempfile.TemporaryDirectory() as folder:
+            snap = c.extract(board(), T)
+            c.store(Path(folder), snap)
+            self.assertIsNone(c.empty_note(Path(folder), snap))
+
+    def test_note_text_has_codes_only(self):
+        text = c.note_text("direct http_403; private feed no_recent_pair; sharp feed blocked_today", "2030-01-02T14:05:00Z")
+        self.assertEqual(text, "Corners: no prices in the 14:05 UK window (direct http_403; private feed no_recent_pair; "
+                               "sharp feed blocked_today). Later empty windows today stay quiet; reasons are saved privately.")
+        with self.assertRaises(ValueError):
+            c.note_text("https://x?key=abc", "2030-01-02T14:05:00Z")
+
+    def test_workflow_no_longer_fails_on_an_empty_window(self):
+        flow = (Path(__file__).resolve().parents[2] / ".github/workflows/private-football-corners.yml").read_text()
+        self.assertNotIn("No paired lines", flow)
+        self.assertIn("empty_note", flow)
+
 if __name__ == "__main__":
     unittest.main()
