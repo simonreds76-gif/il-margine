@@ -485,26 +485,23 @@ def alert(code):
 
 
 def main(args):
-    if args[0] == "alert":
-        return alert(args[1])
+    # Both scheduled and manual runs use only these two sources. Legacy
+    # reservations and manual reviews cannot spend the Desk allowance.
+    if not args or args[0] not in ("check", "capture"):
+        raise ValueError("Unknown command")
     root = Path(args[1])
     folder = root/"prices/football-corners"
     start = now()
-    review = os.getenv("REVIEW_CORNER_REFUSAL") == "true"
-    if args[0] == "complete":
-        snapshot = complete(root, args[2], start, review=review)
-    else:
-        slot = review_slot(start) if review else window(start, folder)
-        if not slot:
-            return
-        if args[0] == "check":
-            emit("due", "yes")
-            return
-        if args[0] != "plan":
-            raise ValueError("Unknown command")
-        snapshot = plan(root, Path(args[2]), start, slot, review=review)
-        if snapshot is None:
-            return
+    slot = window(start, folder)
+    if not slot:
+        return
+    if args[0] == "check":
+        emit("due", "yes")
+        return
+    snapshot = choose(lambda: direct(Path(args[2])),
+                      lambda: private_lines(root / "prices/football-books", now()),
+                      lambda: ([], dict(attempted=False, reason="reserved_for_desk")))
+    snapshot.update(schema=1, window=slot, observed_at=stamp(start))
     snapshot["finished_at"] = stamp(now())
     store(folder, snapshot)
     emit("save", "yes")

@@ -4,12 +4,55 @@ from datetime import timedelta
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from test_private_corner_prices import c, T
 
 
 class Routes(unittest.TestCase):
+    def test_no_desk_access_from_workflow(self):
+        workflow = Path(__file__).resolve().parents[2] / ".github/workflows/private-football-corners.yml"
+        text = workflow.read_text(encoding="utf-8")
+        for name in ("TENNIS_", "FEED_ACCESS", "FEED_URL", "review_refusal", "sharp-feed-health"):
+            self.assertNotIn(name, text)
+        self.assertIn("private_corner_prices.py capture ", text)
+
+    def test_capture_never_uses_desk_even_on_empty_or_invalid_archive(self):
+        for fallback in ([], ValueError(), [{"line": 9}]):
+            with self.subTest(fallback=fallback), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                env = dict(GITHUB_OUTPUT=str(root / "output"), RUNNER_TEMP=tmp,
+                           REVIEW_CORNER_REFUSAL="true")
+                secondary = Mock(side_effect=[fallback])
+                with (patch.dict(c.os.environ, env), patch.object(c, "now", return_value=T),
+                      patch.object(c, "direct", return_value=([], [{"status": "http_403"}])) as direct,
+                      patch.object(c, "private_lines", secondary),
+                      patch.object(c, "can_use_sharp", side_effect=AssertionError),
+                      patch.object(c, "read_sharp", side_effect=AssertionError)):
+                    c.main(["capture", tmp, "reader"])
+                    c.main(["capture", tmp, "reader"])
+                    direct.assert_called_once()
+                    secondary.assert_called_once()
+                receipt, = root.rglob("*.json.gz")
+                self.assertTrue(c.verified(receipt))
+                result = json.loads(gzip.decompress(receipt.read_bytes()))
+                self.assertFalse(result["sharp"]["attempted"])
+                self.assertEqual(result["direct"][0]["status"], "http_403")
+                self.assertEqual(result["private_reads"], 0)
+                self.assertEqual((root / "output").read_text().strip(), "save=yes")
+                if isinstance(fallback, list) and fallback:
+                    self.assertEqual(result["lines"][0]["route"], "private football feed")
+                    self.assertFalse((root / "empty-corners").exists())
+                else:
+                    self.assertEqual(result["sharp"]["reason"], "reserved_for_desk")
+                    self.assertTrue((root / "empty-corners").exists())
+
+    def test_old_commands_cannot_spend_desk_allowance(self):
+        with patch.object(c, "complete", side_effect=AssertionError):
+            for cmd in ("plan", "complete", "alert"):
+                with self.assertRaisesRegex(ValueError, "Unknown command"):
+                    c.main([cmd, "unused", "unused"])
+
     def test_priority(self):
         for outcome, expected in [("ok", "direct"), ("http_403", "private football feed")]:
             results = [{"line": 8.5}]
