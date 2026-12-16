@@ -20,6 +20,21 @@ class CoveredHistoryTests(unittest.TestCase):
         cls.seed = extension.read(cls.root / 'data/football-atlas/championship-seed.json')
         cls.rows = [dict(zip(extension.COLUMNS, r)) for r in cls.seed['rows']]
 
+    def test_checked_in_board_matches_checked_in_releases(self):
+        # A release swap without a board rebuild stops every weekly run before collection.
+        import hashlib
+        from atlas_fixture_board import encoded
+        board = extension.read(self.root / 'src/data/atlas-fixtures.json')
+        football = extension.read(self.root / 'src/data/football-atlas-release.json')
+        managers = extension.read(self.root / 'src/data/manager-atlas-release.json')
+        self.assertEqual(board['footballVersion'], football['version'])
+        self.assertEqual(board['managerVersion'], managers['version'])
+        self.assertEqual(board['managerThrough'], managers['through'])
+        evidence = extension.read(self.root / ('public' + board['evidenceUrl']))
+        payload = {k: v for k, v in board.items() if k not in ('version', 'evidenceUrl')}
+        self.assertEqual(hashlib.sha256(encoded([payload, evidence['fixtures']])).hexdigest()[:12], board['version'])
+        self.assertEqual(evidence['version'], board['version'])
+
     def test_complete_unique_seed(self):
         extension.validate(self.rows)
         self.assertEqual(len(self.rows), 7860)
