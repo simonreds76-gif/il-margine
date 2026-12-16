@@ -1,4 +1,5 @@
 import csv, gzip, json, sys, tempfile, unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -213,3 +214,43 @@ class Capture(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class BackupClock(unittest.TestCase):
+    """Started every 15 minutes by the tennis clock; captures only once per UK slot."""
+
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.archive = Path(self.tmp.name)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def saved(self, stamp):
+        folder = self.archive / stamp[:10].replace('-', '/')
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / f'{stamp[11:13]}{stamp[14:16]}-prices.csv.gz').write_bytes(b'')
+
+    def test_saved_times_read_from_archive_names(self):
+        self.saved('2026-12-16T08:16')
+        (self.archive / '2026/12/16/0816-raw.json.gz').write_bytes(b'')
+        self.assertEqual(cap.saved_capture_times(self.archive), [datetime(2026, 12, 16, 8, 16, tzinfo=timezone.utc)])
+
+    def test_not_due_when_slot_already_saved(self):
+        self.saved('2026-12-16T08:16')
+        now = datetime(2026, 12, 16, 8, 47, tzinfo=timezone.utc)
+        self.assertIsNone(cap.slot_due(now, self.archive))
+
+    def test_due_when_slot_missed(self):
+        self.saved('2026-12-15T21:57')
+        now = datetime(2026, 12, 16, 8, 32, tzinfo=timezone.utc)
+        self.assertEqual(cap.slot_due(now, self.archive), datetime(2026, 12, 16, 8, 15, tzinfo=timezone.utc))
+
+    def test_main_stops_before_any_call_when_not_due(self):
+        self.saved('2026-12-16T08:16')
+        out = self.archive / 'out'
+        with patch.object(cap, '_live_getters', side_effect=AssertionError('no provider call allowed')), \
+                patch.object(cap, '_now', return_value=datetime(2026, 12, 16, 9, 2, tzinfo=timezone.utc)):
+            self.assertEqual(cap.main(['--out', str(out), '--due-in', str(self.archive)]), 0)
+        self.assertFalse(out.exists() and any(out.rglob('*.gz')))

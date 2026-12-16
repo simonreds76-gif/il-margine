@@ -310,18 +310,52 @@ def _live_getters():
     return movi, odds
 
 
+SLOTS_UK = ('08:15', '14:15', '20:15')
+SLOT_GRACE_HOURS = 5
+SAVED = re.compile(r'(\d{4})/(\d{2})/(\d{2})/(\d{2})(\d{2})-prices\.csv\.gz$')
+
+
+def _now():
+    return datetime.now(timezone.utc).replace(second=0, microsecond=0)
+
+
+def saved_capture_times(folder):
+    """Capture times (UTC) of the price files already saved under the private archive folder."""
+    out = []
+    for path in Path(folder).rglob('*-prices.csv.gz'):
+        hit = SAVED.search(path.relative_to(folder).as_posix())
+        if hit:
+            out.append(datetime(*(int(x) for x in hit.groups()), tzinfo=timezone.utc))
+    return sorted(out)
+
+
+def slot_due(now, archive):
+    """The UK slot (08:15, 14:15, 20:15) to capture now, or None if none is due or it is saved."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import daily_slots
+    return daily_slots.due_slot(now, SLOTS_UK, saved_capture_times(archive), grace_hours=SLOT_GRACE_HOURS)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--players', type=Path, default=ROOT / 'data/oncourt/players_atp.csv')
     parser.add_argument('--map-only', action='store_true', help='Only fill OnCourt ids into saved files under --out')
+    parser.add_argument('--due-in', type=Path, help='Backup clock: capture only if a UK slot is due and not saved in this archive folder')
     args = parser.parse_args(argv)
     if args.map_only:
         print(f'Files updated with OnCourt ids: {map_folder(args.out, load_players(args.players))}')
         return 0
+    now = _now()
+    if args.due_in is not None:
+        slot = slot_due(now, args.due_in)
+        if slot is None:
+            print('Soft-book capture: no slot due (already saved or outside the window). No calls made.')
+            return 0
+        print(f'Soft-book capture: slot {slot:%H:%M} UTC is due.')
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     movi, odds = _live_getters()
-    receipt = capture(args.out, datetime.now(timezone.utc).replace(second=0, microsecond=0),
+    receipt = capture(args.out, now,
                       movi_get=movi, odds_get=odds, players=load_players(args.players))
     print(json.dumps(receipt, sort_keys=True))
     return 1 if failed_sources(receipt) else 0
