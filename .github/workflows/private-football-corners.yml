@@ -71,6 +71,9 @@ jobs:
         id: plan
         if: steps.slot.outputs.due == 'yes'
         run: python3 -B scripts/private_corner_prices.py plan .private-prices "$RUNNER_TEMP/direct.py"
+      - name: Install the same HTTP client as the Desk
+        if: steps.plan.outputs.reserved != ''
+        run: python3 -m pip install --quiet requests
       - name: Reserve before any sharp feed call
         if: steps.plan.outputs.reserved != ''
         working-directory: .private-prices
