@@ -114,7 +114,26 @@ class Frozen(unittest.TestCase):
     def test_the_registered_f1_hashes_are_the_ones_checked(self):
         self.assertEqual(fc.FROZEN['engine.py'], 'b1ca4b0ddef7683fc9d679b2f974e87368aff248e8a78a840a64e7b4421006ec')
         self.assertEqual(fc.FROZEN['model.py'], '6a235c3e5a277372a1f3fd7ae52482c89bd79b81b9566f710b2887ac38d02402')
-        self.assertEqual(set(fc.FROZEN), {'lib_data.py', 'build_spine.py', 'engine.py', 'tennis_math.py', 'model.py'})
+        self.assertEqual(set(fc.FROZEN), {'lib_data.py', 'build_spine.py', 'engine.py', 'engine_lean.py', 'tennis_math.py', 'model.py'})
+
+    def test_features_come_from_one_lean_engine_pass(self):
+        # engine_lean.py gives engine.py's table to the last digit with about half the memory (checked 16 Dec 2026).
+        calls = []
+        def fake(code, name, work, data, args=(), env=None):
+            calls.append((name, dict(env or {})))
+            if name.startswith('engine'):
+                raise RuntimeError('stop after the engine call')
+        keys = fc.build_keys(today((100, 1, 2, 4, '')), TOURS, PLAYERS)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(fc, '_frozen_script', fake):
+            root = Path(tmp) / 'repo'; (root / 'data/oncourt').mkdir(parents=True)
+            (root / 'data/oncourt/tours_atp.csv').write_text('id,date,rank\n100,2027-01-01,1\n300,2026-01-12,4\n', encoding='utf-8')
+            with self.assertRaises(RuntimeError):
+                fc.run_f1(keys, root=root, code=Path(tmp), out=Path(tmp) / 'out', ratings_day=datetime(2027, 1, 4).date())
+        self.assertEqual([c[0] for c in calls], ['build_spine.py', 'engine_lean.py'])
+        env = calls[1][1]
+        self.assertEqual((env['OUT'], env['OUT_F1_KEYS']), ('-', 'feat_keys.pkl'))
+        self.assertEqual(env['OUT_F1'], 'feat.pkl')           # no frozen training rows yet: the full table is written once
+        self.assertIn('engine.py', fc.FROZEN)                  # still pinned: the registered file is unchanged
 
 
 class TrainingRows(unittest.TestCase):

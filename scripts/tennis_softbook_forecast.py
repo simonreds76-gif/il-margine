@@ -50,6 +50,8 @@ FROZEN = {
     'lib_data.py': 'e29fc04b7cbdf901aa86fd17c5d227c87e919e2c79cf0b08b491367ff32531a3',
     'build_spine.py': '7608fe70b53b1f12e718a203ef926a9ffb443d6dd8674d0539bede9c37ef2893',
     'engine.py': 'b1ca4b0ddef7683fc9d679b2f974e87368aff248e8a78a840a64e7b4421006ec',
+    # Lean copy of engine_h2.py that also writes engine.py's table, equal to the last digit (checked 16 Dec 2026).
+    'engine_lean.py': 'c89d8c103bf14e9c8baf779b38b192646ae08bfdeb66efb4d82c2de1cac9eaab',
     'tennis_math.py': '5fc379241d1f98149ec5a3142549b011b8bd0f60c95dc41bcbae4311113e931d',
     'model.py': '6a235c3e5a277372a1f3fd7ae52482c89bd79b81b9566f710b2887ac38d02402',
 }
@@ -202,12 +204,15 @@ def run_f1(keys, *, root, code, out, ratings_day):
         probe_tours = {p['tour_id'] for p in probes}
         pd.concat([engine_keys, pd.DataFrame(probes)], ignore_index=True).to_csv(work / 'keys.csv', index=False)
         _frozen_script(code, 'build_spine.py', work, data)
-        _frozen_script(code, 'engine.py', work, data, env={'KEYS': 'keys.csv', 'OUT': 'feat.pkl'})
-        feat = pd.read_pickle(work / 'feat.pkl')
         year = ratings_day.year
+        # One pass of engine_lean.py: the key rows always, the full table only while this year's training rows are not frozen yet.
+        need_full = not (out / 'frozen' / f'f1-train-{year}.pkl').exists()
+        _frozen_script(code, 'engine_lean.py', work, data,
+                       env={'KEYS': 'keys.csv', 'OUT': '-', 'OUT_F1': 'feat.pkl' if need_full else '', 'OUT_F1_KEYS': 'feat_keys.pkl'})
+        feat = pd.read_pickle(work / 'feat.pkl') if need_full else None
         train, train_sha = training_rows(feat, year, out / 'frozen')
-        pd.concat([train, feat[feat['status'] == 'key']], ignore_index=True).to_pickle(work / 'feat_fit.pkl')
-        del feat
+        pd.concat([train, pd.read_pickle(work / 'feat_keys.pkl')], ignore_index=True).to_pickle(work / 'feat_fit.pkl')
+        del feat, train
         _frozen_script(code, 'model.py', work, data, args=(str(year), 'softbook'), env={'FEAT': 'feat_fit.pkl'})
         preds = pd.read_pickle(work / 'preds_softbook.pkl')
         preds = preds[(preds['status'] == 'key') & ~preds['tour_id'].isin(probe_tours)]

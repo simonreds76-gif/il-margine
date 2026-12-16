@@ -26,7 +26,7 @@ from tennis_softbook_forecast import FrozenCodeError, StaleExportError, verify_m
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
 VERSION = 'tennis-rebuild-prices-v1'
-RUNNER = 'live_prices.py'
+RUNNER = 'live_prices_v2.py'   # v2: one lean engine pass, same rows, about half the memory
 
 # The private files this job may run, by sha256. A changed or missing file stops the run before any model code.
 PINS = {
@@ -35,7 +35,7 @@ PINS = {
     'h2_core.py': 'f74e584d643746ed9f0710dd6985c655229ce53f60abcdf5c7fafafaf8c4ae32',
     'h2_model.py': '89efc91b982ca39d34713a323dd2d84bf62310cd0bbf08768e3723d23f86fac9',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
-    RUNNER: '5f16a7de92b21ca444de5cbeebfff99aead381636cfd4b43ae32e6a2abe093bb',
+    RUNNER: 'a0ee89852f32672949297882650704d280f3eade0db6b356bb44b85671545109',
 }
 
 # One entry per record. A new record is a new entry here plus rows from the runner; the file layout does not change.
