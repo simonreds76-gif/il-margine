@@ -7,11 +7,14 @@ writes nothing to the site or the database. Real stake is zero.
 For each book, a match counts when its listing has both sides priced, is not suspended,
 carries both exact OnCourt ids and has a price time before the start. The join then is:
   price    the first run that shows the match for that book ("first"), or the last one
-           before the start ("last"). An unusable first listing is left out; it is never
-           swapped for a later one.
-  forecast the newest saved forecast whose train_through is before the price time and
-           that was written before the start. Every forecast file is checked against the
-           hash-chained manifest first.
+           before the start ("last"). One match per book is the same event id, or the
+           same pair on the same start day. An unusable first listing is left out; it is
+           never swapped for a later one, also when the match comes back under a new id.
+  forecast the newest saved forecast that was written before the price time (so it
+           existed when the price was taken) and whose train_through is before it. Every
+           forecast file is checked against the hash-chained manifest first. A draw with
+           two formats takes the one of the listed round; the played round decides only
+           when no forecast file listed the match before its start.
   result   the one OnCourt result for that pair in that tournament. A retirement or a
            walkover is void. No result yet is pending, never a loss. Two results, two
            draws or a result dated far from the start: left out, never guessed.
@@ -21,6 +24,10 @@ own margin-free price ("blend", market-derived). The blend weights, the money ru
 the look points come from a private rules file:
   {"weights": {"<segment>": {"book": w, "model": w}}, "ev_min": x, "ev_max": x, "max_odds": x,
    "looks": [n, ...], "final_date": "YYYY-MM-DD", "primary": {"bookmaker": "...", "segments": ["..."]}}
+
+Blank OnCourt ids are filled with the capture's exact-name rule (--players), once per
+price file, and saved in <out>/id-fills.json. A saved fill is never changed, so a later
+player file cannot move old rows. The price files are not rewritten.
 
 Every run writes <out>/coverage.json with counts only. Money and probability numbers are
 written only with --reveal, and only when a registered look point is due for a segment
@@ -112,21 +119,42 @@ def read_prices(folder):
     rows = []
     for path in sorted(Path(folder).rglob('*-prices.csv.gz')):
         with gzip.open(path, 'rt', encoding='utf-8', newline='') as handle:
-            rows += list(csv.DictReader(handle))
+            for row in csv.DictReader(handle):
+                row['_file'] = path.relative_to(folder).as_posix()
+                rows.append(row)
     return rows
 
 
-def fill_ids(rows, players):
-    """Fill blank OnCourt ids with the capture's own exact-name rule (one singles player or nothing)."""
+def fill_ids(rows, players, sidecar=None, now=None):
+    """Fill blank OnCourt ids with the capture's own exact-name rule (one singles player or nothing).
+
+    With a side file, each price file's names are resolved once and saved; a saved answer, blank included,
+    is never changed. Without a player file only saved answers are applied."""
     import tennis_softbook_capture as capture
-    index, cache = capture.player_index(players), {}
+    saved = {'version': 1, 'files': {}}
+    if sidecar and Path(sidecar).is_file():
+        saved = json.loads(Path(sidecar).read_text(encoding='utf-8'))
+    index, changed = (capture.player_index(players) if players else None), False
     for r in rows:
+        known = saved['files'].get(r.get('_file')) if sidecar else None
         for side in ('home', 'away'):
-            if not str(r.get(f'{side}_oncourt_id') or '').strip():
-                name = r.get(side, '')
-                if name not in cache:
-                    cache[name] = capture.oncourt_id(name, index)
-                r[f'{side}_oncourt_id'] = cache[name]
+            if str(r.get(f'{side}_oncourt_id') or '').strip():
+                continue
+            name = r.get(side, '')
+            if known is not None and name in known['names']:
+                r[f'{side}_oncourt_id'] = known['names'][name]
+            elif index is not None and (known is None or known.get('open')):
+                found = capture.oncourt_id(name, index)
+                r[f'{side}_oncourt_id'] = found
+                if sidecar:
+                    known = saved['files'].setdefault(r.get('_file'), {'filled_at': (now or datetime.now(UTC)).replace(microsecond=0).isoformat(),
+                                                                       'names': {}, 'open': True})
+                    known['names'][name] = found
+                    changed = True
+    if changed:
+        for item in saved['files'].values():
+            item.pop('open', None)
+        _atomic(Path(sidecar), json.dumps(saved, indent=1, sort_keys=True, ensure_ascii=False).encode('utf-8'))
     return rows
 
 
@@ -154,7 +182,8 @@ def listings(rows):
                 if _same(r.get('side'), first.get(side)):
                     sides.setdefault(side, r)
         entry = {'bookmaker': book, 'run': run_time, 'event_id': key, 'kickoff': kickoff, 'league': first.get('league', ''),
-                 'home': first.get('home', ''), 'away': first.get('away', '')}
+                 'home': first.get('home', ''), 'away': first.get('away', ''),
+                 'ids': (min(home_id, away_id), max(home_id, away_id)) if None not in (home_id, away_id) and home_id != away_id else None}
         times = [parse_time(sides[s].get('price_time')) for s in sides]
         prices = {s: _float(sides[s].get('price')) for s in sides}
         if len(sides) < 2:
@@ -177,16 +206,36 @@ def listings(rows):
     return out
 
 
+def _pair_keys(entry):
+    """The pair by names and, when both ids are known, by ids."""
+    fold = lambda text: ' '.join(str(text or '').lower().split())
+    keys = [('names',) + tuple(sorted((fold(entry.get('home')), fold(entry.get('away')))))]
+    if entry.get('ids'):
+        keys.append(('ids',) + entry['ids'])
+    return keys
+
+
 def pick_listings(entries, which):
-    """'first': the first run that shows the match for that book, usable or not. 'last': the last usable one."""
-    chosen = {}
+    """One entry per book and match. 'first': the first run that shows the match, usable or not. 'last': the last usable one.
+
+    A match is the same event id, or the same pair on the same start day, so a match that comes back under a
+    new event id keeps its first listing. 'relisted' counts the extra event ids folded into the match."""
+    by_event, by_day, groups = {}, {}, []
     for entry in sorted(entries, key=lambda e: (e['run'] or datetime.min.replace(tzinfo=UTC))):
-        key = (entry['bookmaker'], entry['event_id'])
-        if which == 'first':
-            chosen.setdefault(key, entry)
-        elif entry['status'] == 'ok':
-            chosen[key] = entry
-    return list(chosen.values())
+        day = entry['kickoff'].date().isoformat() if entry['kickoff'] else ''
+        event_key = (entry['bookmaker'], entry['event_id'])
+        day_keys = [(entry['bookmaker'], key, day) for key in _pair_keys(entry)]
+        group = by_event.get(event_key) or next((by_day[k] for k in day_keys if k in by_day), None)
+        if group is None:
+            group = {'first': entry, 'last': None, 'events': set()}
+            groups.append(group)
+        by_event[event_key] = group
+        for key in day_keys:
+            by_day.setdefault(key, group)
+        group['events'].add(entry['event_id'])
+        if entry['status'] == 'ok':
+            group['last'] = entry
+    return [dict(g[which], relisted=len(g['events']) - 1) for g in groups if g[which] is not None]
 
 
 # ---------------------------------------------------------------- forecasts
@@ -208,21 +257,37 @@ def load_forecasts(folder):
 
 
 def pick_forecast(files, listing):
+    """The newest forecast for the pair that existed at the price time: written and trained before it."""
     for item in files:
-        if not (item['train_through'] < listing['price_time'] and item['generated_at'] < listing['kickoff']):
+        if not (item['generated_at'] < listing['price_time'] and item['train_through'] < listing['price_time']
+                and item['generated_at'] < listing['kickoff']):
             continue
         rows = item['pairs'].get((listing['lo'], listing['hi']))
         if not rows:
             continue
         if len({r['tour_id'] for r in rows}) > 1:
             return {'status': 'ambiguous_two_draws'}
-        formats = {_int(r['best_of']): r for r in rows}
-        listed = [r for r in rows if str(r.get('listed')) == '1']
-        row = listed[0] if len(listed) == 1 else (rows[0] if len(rows) == 1 else None)
-        return {'status': 'matched', 'file': item['file'], 'train_through': item['train_through'], 'tour_id': _int(rows[0]['tour_id']),
-                'level': rows[0]['level'], 'formats': {k: _float(v['p_f1']) for k, v in formats.items()},
-                'p_model': _float(row['p_f1']) if row else None, 'listed_round': _int(row.get('listed_round')) if row else None}
+        formats = {_int(r['best_of']): _float(r['p_f1']) for r in rows}
+        found = {'status': 'matched', 'file': item['file'], 'train_through': item['train_through'], 'tour_id': _int(rows[0]['tour_id']),
+                 'level': rows[0]['level'], 'formats': formats, 'p_model': None, 'listed_round': None}
+        listed = _listed(files, listing, rows[0]['tour_id'], preferred=item)
+        if listed:
+            found['listed_round'] = _int(listed.get('listed_round'))
+        if len(formats) == 1:
+            found['p_model'] = next(iter(formats.values()))
+        elif listed:
+            found['p_model'] = formats.get(_int(listed['best_of']))
+        return found
     return {'status': 'no_forecast'}
+
+
+def _listed(files, listing, tour_id, preferred):
+    """The row that lists this match with its round: from the chosen file, else from the newest file written before the start."""
+    for item in [preferred] + [f for f in files if f is not preferred and f['generated_at'] < listing['kickoff']]:
+        rows = [r for r in item['pairs'].get((listing['lo'], listing['hi']), []) if r['tour_id'] == tour_id and str(r.get('listed')) == '1']
+        if len(rows) == 1:
+            return rows[0]
+    return None
 
 
 # ---------------------------------------------------------------- results
@@ -323,6 +388,8 @@ def join(entries, files, results, rules, which):
     seen = set()
     for entry in sorted(pick_listings(entries, which), key=lambda e: e['run']):
         book = entry['bookmaker']
+        if entry.get('relisted'):
+            left_out[book]['relisted'] += entry['relisted']
         if entry['status'] != 'ok':
             left_out[book][entry['status']] += 1
             continue
@@ -336,9 +403,9 @@ def join(entries, files, results, rules, which):
             continue
         seen.add(key)
         outcome = settle(results, found['tour_id'], entry['lo'], entry['hi'], entry['kickoff'])
-        round_id = outcome.get('round_id', found['listed_round'])
+        round_id = found['listed_round'] if found['listed_round'] is not None else outcome.get('round_id')
         p_model = found['p_model']
-        if p_model is None and round_id is not None:        # a draw with two formats: the round decides which one was played
+        if p_model is None and round_id is not None:        # two formats and never listed: the played round decides
             p_model = found['formats'].get(5 if round_id >= MAIN_ROUND_MIN else 3)
         if outcome['status'] == 'ambiguous_result':
             left_out[book]['ambiguous_result'] += 1
@@ -366,7 +433,7 @@ def coverage(entries, rows, left_out, which):
     cells = {}
     for book in sorted({e['bookmaker'] for e in entries}):
         mine = [r for r in rows if r['bookmaker'] == book]
-        cell = {'listings': len({e['event_id'] for e in entries if e['bookmaker'] == book}),
+        cell = {'listings': sum(1 for e in pick_listings(entries, 'first') if e['bookmaker'] == book),
                 'left_out': dict(sorted(left_out.get(book, {}).items())), 'matched': dict(Counter(r['segment'] for r in mine)),
                 'outcomes': {}, 'bets': {}}
         for segment in sorted({r['segment'] for r in mine}):
@@ -452,8 +519,7 @@ def run(*, prices, forecasts, results, rules, out, players=None, reveal=False, t
     today = today or now.date().isoformat()
     out = Path(out)
     rows = read_prices(prices)
-    if players:
-        fill_ids(rows, players)
+    fill_ids(rows, players, out / 'id-fills.json', now)
     entries, files, outcome_index = listings(rows), load_forecasts(forecasts), load_results(results)
     joined, report = {}, {'version': VERSION, 'checked_at': now.replace(microsecond=0).isoformat(), 'live_writes': False,
                           'price_runs': len({r.get('captured_at') for r in rows}), 'price_rows': len(rows),

@@ -113,12 +113,69 @@ class Listings(unittest.TestCase):
         (one,) = sc.pick_listings(sc.listings(early + later), 'first')
         self.assertEqual(one['status'], 'suspended')
 
+    def test_a_new_event_id_never_swaps_in_after_an_unusable_first_listing(self):
+        early = pair(event='old', run='2026-12-15T20:15:00+00:00', price_time='2026-12-15T19:00:00Z', suspended='True')
+        later = pair(event='new', run='2026-12-16T08:15:00+00:00')
+        (one,) = sc.pick_listings(sc.listings(early + later), 'first')
+        self.assertEqual((one['status'], one['relisted']), ('suspended', 1))
+        (last,) = sc.pick_listings(sc.listings(early + later), 'last')
+        self.assertEqual((last['status'], last['event_id']), ('ok', 'new'))
+
+    def test_the_same_event_moved_to_the_next_day_is_still_one_match(self):
+        early = pair(run='2026-12-15T20:15:00+00:00', price_time='2026-12-15T19:00:00Z', odds=(2.10, 1.70))
+        moved = pair(run='2026-12-16T14:15:00+00:00', kickoff='2026-12-17T10:00:00Z', odds=(1.80, 2.00))
+        (one,) = sc.pick_listings(sc.listings(early + moved), 'first')
+        self.assertEqual((one['o_lo'], one['relisted']), (2.10, 0))
+
+    def test_a_relist_without_ids_is_keyed_by_the_names(self):
+        early = pair(event='old', ids=('', ''), run='2026-12-15T20:15:00+00:00', price_time='2026-12-15T19:00:00Z')
+        later = pair(event='new', ids=('', ''), run='2026-12-16T08:15:00+00:00')
+        other_day = pair(event='next', ids=('', ''), run='2026-12-16T08:15:00+00:00', kickoff='2026-12-19T12:00:00Z')
+        self.assertEqual(len(sc.pick_listings(sc.listings(early + later + other_day), 'first')), 2)
+
     def test_blank_ids_are_filled_only_by_the_exact_name_rule(self):
         rows = pair(ids=('', '')) + [price('Bet365', 'e2', 'Same Name', 'Ben Two', 'Same Name', 2.0, ids=('', ''))]
         players = [{'id': '1', 'name': 'Ada One'}, {'id': '2', 'name': 'Ben Two'}, {'id': '7', 'name': 'Same Name'}, {'id': '8', 'name': 'Same Name'}]
         sc.fill_ids(rows, players)
         self.assertEqual((rows[0]['home_oncourt_id'], rows[0]['away_oncourt_id']), ('1', '2'))
         self.assertEqual(rows[2]['home_oncourt_id'], '')
+
+
+class IdFills(unittest.TestCase):
+    PLAYERS = [{'id': '1', 'name': 'Ada One'}, {'id': '2', 'name': 'Ben Two'}]
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.prices, self.side = Path(self.tmp.name) / 'prices', Path(self.tmp.name) / 'score' / 'id-fills.json'
+        write_prices(self.prices, pair(ids=('', '')) + [price('Bet365', 'e2', 'Cal Three', 'Ben Two', 'Cal Three', 2.0, ids=('', ''))])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def ids(self, players):
+        rows = sc.fill_ids(sc.read_prices(self.prices), players, self.side)
+        return {(r['home'], r['home_oncourt_id']) for r in rows} | {(r['away'], r['away_oncourt_id']) for r in rows}
+
+    def test_fills_are_saved_once_and_a_later_player_file_cannot_move_them(self):
+        self.assertEqual(self.ids(self.PLAYERS), {('Ada One', '1'), ('Ben Two', '2'), ('Cal Three', '')})
+        saved = self.side.read_bytes()
+        later = [{'id': '9', 'name': 'Ada One'}, {'id': '2', 'name': 'Ben Two'}, {'id': '3', 'name': 'Cal Three'}]
+        self.assertEqual(self.ids(later), {('Ada One', '1'), ('Ben Two', '2'), ('Cal Three', '')})
+        self.assertEqual(self.side.read_bytes(), saved)
+        self.assertEqual(self.ids(None), {('Ada One', '1'), ('Ben Two', '2'), ('Cal Three', '')})      # no player file: saved fills still apply
+
+    def test_a_new_price_file_is_filled_with_the_player_file_of_its_own_day(self):
+        self.ids(self.PLAYERS)
+        write_prices(self.prices, [price('Bet365', 'e3', 'Cal Three', 'Ben Two', 'Cal Three', 2.0, ids=('', ''), run='2026-12-16T14:15:00+00:00')])
+        later = self.PLAYERS + [{'id': '3', 'name': 'Cal Three'}]
+        rows = sc.fill_ids(sc.read_prices(self.prices), later, self.side)
+        self.assertEqual({(r['_file'][-18:], r['home_oncourt_id']) for r in rows if r['home'] == 'Cal Three'},
+                         {('0815-prices.csv.gz', ''), ('1415-prices.csv.gz', '3')})
+
+    def test_an_id_already_in_the_price_file_is_kept(self):
+        write_prices(self.prices, pair(event='x', ids=('5', ''), run='2026-12-16T20:15:00+00:00'))
+        rows = [r for r in sc.fill_ids(sc.read_prices(self.prices), self.PLAYERS, self.side) if r['event_id'] == 'x']
+        self.assertEqual({(r['home_oncourt_id'], r['away_oncourt_id']) for r in rows}, {('5', '2')})
 
 
 class Forecasts(unittest.TestCase):
@@ -135,13 +192,21 @@ class Forecasts(unittest.TestCase):
     def listing(self, price_time, kickoff, lo=1, hi=2):
         return {'lo': lo, 'hi': hi, 'price_time': T(price_time), 'kickoff': T(kickoff)}
 
-    def test_newest_forecast_trained_before_the_price_and_written_before_the_start(self):
-        got = sc.pick_forecast(self.book, self.listing('2026-12-16T09:00:00', '2026-12-16T12:00:00'))
+    def test_newest_forecast_written_before_the_price_time(self):
+        got = sc.pick_forecast(self.book, self.listing('2026-12-16T11:00:00', '2026-12-16T12:00:00'))
         self.assertEqual((got['status'], got['p_model'], got['tour_id']), ('matched', 0.70, 100))
 
-    def test_a_forecast_trained_on_results_after_the_price_time_does_not_count(self):
-        got = sc.pick_forecast(self.book, self.listing('2026-12-15T19:00:00', '2026-12-16T12:00:00'))
+    def test_a_forecast_written_after_the_price_time_does_not_count(self):
+        # the 10:08 forecast did not exist when the 08:15 price was taken, so the evening one is used
+        got = sc.pick_forecast(self.book, self.listing('2026-12-16T08:00:00', '2026-12-16T12:00:00'))
         self.assertEqual((got['status'], got['p_model']), ('matched', 0.60))
+        none = sc.pick_forecast(self.book, self.listing('2026-12-15T19:00:00', '2026-12-16T12:00:00'))
+        self.assertEqual(none['status'], 'no_forecast')
+
+    def test_a_forecast_trained_on_results_after_the_price_time_does_not_count(self):
+        forecast_file(self.out, '2026-12-16T12:30:00', [(100, 'Challenger', 3, 1, 2, 0.90, 4)], '2026-12-16T12:45:00+00:00')
+        got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T12:40:00', '2026-12-16T15:00:00'))
+        self.assertEqual((got['status'], got['p_model']), ('matched', 0.70))
 
     def test_a_forecast_written_after_the_start_does_not_count(self):
         got = sc.pick_forecast(self.book, self.listing('2026-12-16T09:00:00', '2026-12-16T09:30:00'))
@@ -155,14 +220,25 @@ class Forecasts(unittest.TestCase):
     def test_a_pair_in_two_draws_is_left_out_not_guessed(self):
         forecast_file(self.out, '2026-12-16T22:45:00', [(100, 'Challenger', 3, 1, 2, 0.7, ''), (101, 'Challenger', 3, 1, 2, 0.7, '')],
                       '2026-12-16T07:59:59+00:00')
-        got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T09:00:00', '2026-12-17T12:00:00'))
+        got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00'))
         self.assertEqual(got['status'], 'ambiguous_two_draws')
 
     def test_a_draw_with_two_formats_waits_for_the_round(self):
         forecast_file(self.out, '2026-12-16T22:45:00', [(300, 'ATP', 3, 5, 6, 0.61, ''), (300, 'ATP', 5, 5, 6, 0.66, '')],
                       '2026-12-16T07:59:59+00:00')
-        got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T09:00:00', '2026-12-17T12:00:00', 5, 6))
+        got = sc.pick_forecast(sc.load_forecasts(self.out), self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00', 5, 6))
         self.assertEqual((got['status'], got['p_model'], got['formats']), ('matched', None, {3: 0.61, 5: 0.66}))
+
+    def test_the_listed_round_picks_the_format_even_from_a_later_file_written_before_the_start(self):
+        forecast_file(self.out, '2026-12-16T22:45:00', [(300, 'ATP', 3, 5, 6, 0.61, ''), (300, 'ATP', 5, 5, 6, 0.66, '')],
+                      '2026-12-16T07:59:59+00:00')
+        forecast_file(self.out, '2026-12-17T10:05:00', [(300, 'ATP', 3, 5, 6, 0.50, ''), (300, 'ATP', 5, 5, 6, 0.55, 4)],
+                      '2026-12-17T07:59:59+00:00')
+        book = sc.load_forecasts(self.out)
+        got = sc.pick_forecast(book, self.listing('2026-12-16T23:00:00', '2026-12-17T12:00:00', 5, 6))
+        self.assertEqual((got['p_model'], got['listed_round']), (0.66, 4))      # chance from the file that existed, format from the listing
+        early = sc.pick_forecast(book, self.listing('2026-12-16T23:00:00', '2026-12-17T09:00:00', 5, 6))
+        self.assertIsNone(early['p_model'])                                        # that listing came after this start: not used
 
     def test_a_changed_forecast_file_stops_the_run(self):
         path = next(self.out.rglob('1008-forecasts.csv.gz'))
@@ -319,6 +395,20 @@ class EndToEnd(unittest.TestCase):
                                                               sc.load_results(self.results), RULES, 'first')[0]}
         self.assertEqual(ledger[(21, 'ATP main')]['p_model'], 0.64)          # best of five from the first round on
         self.assertEqual(ledger[(23, 'ATP qualifying')]['p_model'], 0.60)
+
+    def test_the_listed_round_picks_the_format_before_the_played_round(self):
+        rows = [price('Bet365', 'a31', 'P31', 'P32', n, o, ids=('31', '32'), run='2026-12-16T09:15:00+00:00') for n, o in (('P31', 2.10), ('P32', 1.70))]
+        write_prices(self.prices, rows)
+        forecast_file(self.forecasts, '2026-12-16T07:30:00', [(300, 'ATP', 3, 31, 32, 0.60, ''), (300, 'ATP', 5, 31, 32, 0.64, 4)],
+                      '2026-12-15T07:59:59+00:00')
+        write_results(self.results, self.games + [(31, 32, 300, 2, '6-4 6-4', '2026-12-16')])     # a result row with an odd round
+        ledger = sc.join(sc.listings(sc.read_prices(self.prices)), sc.load_forecasts(self.forecasts), sc.load_results(self.results), RULES, 'first')[0]
+        self.assertEqual(next(r for r in ledger if r['lo'] == 31)['p_model'], 0.64)
+
+    def test_ids_filled_by_the_run_are_saved_beside_the_counts(self):
+        self.run_score(('players', [{'id': '2', 'name': 'Ben Two'}, {'id': '77', 'name': 'Ada One'}]))
+        saved = json.loads((self.out / 'id-fills.json').read_text())
+        self.assertEqual(saved['files']['2026/12/16/0815-prices.csv.gz']['names'], {'Ada One': '77'})
 
     def test_relisted_match_is_counted_once_per_book(self):
         again = [price('Bet365', 'e1-new', 'P1', 'P11', n, o, ids=('1', '11'), run='2026-12-16T14:15:00+00:00', kickoff='2026-12-16T20:00:00Z',
