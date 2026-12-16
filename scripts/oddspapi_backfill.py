@@ -40,6 +40,7 @@ FOOTBALL_LEAGUES = {
     "champions-league": (7, ("uefa-champions-league", "champions-league")),
 }
 FOOTBALL_WORDS = ("shot", "corner", "booking", "card")
+FOOTBALL_INPUTS = ("1x2", "totals")   # match result and goals over/under: inputs of the frozen shots and corners models
 SLAMS = ("australian open", "roland garros", "french open", "wimbledon", "us open")
 NOT_MEN = ("wta", "women", "ladies", "girls", "boys", "junior", "wheelchair", "legends", "mixed", "doubles")
 
@@ -51,7 +52,8 @@ Pulled in this order: ATP main tour, football, Challenger. Newest fixtures first
 
 - raw/<batch>/<YYYY-MM>/<fixtureId>.json.gz: the provider's own records, unchanged, for each book asked.
   Tennis books: Pinnacle, SBO, Bet365, Sisal, Snai (all markets). Football books: Bet365, Paddy Power,
-  Ladbrokes, Sisal, Snai, Goldbet (team and match shots, corners and bookings markets only).
+  Ladbrokes, Sisal, Snai, Goldbet (team and match shots, corners and bookings, plus match result and
+  goals totals, which the frozen shots and corners models read).
   Only records before the cutoff are kept. The cutoff is the provider's true start time; football falls back
   to the scheduled kick-off, tennis without a true start keeps every record (cutoff_source says which).
   counts gives kept and dropped in-play records per book. A book with no markets returned nothing; it is
@@ -131,9 +133,11 @@ def order(rows):
 
 
 def football_scope(catalogue):
-    """Team and match shots, corners and bookings; no player markets."""
+    """Team and match shots, corners and bookings, plus match result and goals totals; no player markets."""
+    def wanted(kind):
+        return kind in FOOTBALL_INPUTS or any(w in kind for w in FOOTBALL_WORDS)
     return {str(r["marketId"]) for r in catalogue if isinstance(r, dict) and r.get("marketId") is not None
-            and not r.get("playerProp") and any(w in str(r.get("marketType") or "").lower() for w in FOOTBALL_WORDS)}
+            and not r.get("playerProp") and wanted(str(r.get("marketType") or "").lower())}
 
 
 def trim(raw, true_start, scope):

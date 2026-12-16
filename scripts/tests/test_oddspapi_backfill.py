@@ -76,8 +76,9 @@ class Cutoff(unittest.TestCase):
     def test_football_scope_from_catalogue(self):
         cat = [{"marketId": 1, "marketType": "totals-corners"}, {"marketId": 2, "marketType": "1x2"},
                {"marketId": 3, "marketType": "teamtotals-shots-team1"}, {"marketId": 4, "marketType": "totals-bookings"},
-               {"marketId": 5, "marketType": "playertotals-shots", "playerProp": True}]
-        self.assertEqual(bf.football_scope(cat), {"1", "3", "4"})
+               {"marketId": 5, "marketType": "playertotals-shots", "playerProp": True}, {"marketId": 6, "marketType": "totals"},
+               {"marketId": 7, "marketType": "spreads"}, {"marketId": 8, "marketType": "bothteamsscore"}]
+        self.assertEqual(bf.football_scope(cat), {"1", "2", "3", "4", "6"})
 
 
 class Budget(unittest.TestCase):
