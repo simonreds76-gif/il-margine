@@ -94,6 +94,14 @@ class Output(Base):
         self.assertEqual(status['rows'], len(rows)); self.assertEqual(status['by_record'], {'F1': 6, 'H2': 16})
         self.assertEqual(status['listed_matches'], 1)
 
+    def test_team_events_and_short_set_finals_are_left_to_the_old_models(self):
+        # Laver Cup plays a 10-point match tiebreak for a third set; Next Gen Finals plays short sets.
+        tours = {i: {'name': n} for i, n in enumerate(('Laver Cup - London', 'Next Gen ATP Finals - Jeddah', 'United Cup - Australia',
+                                                       'Nitto ATP Finals - Turin', 'Brisbane International'))}
+        keep, skipped = pp.split_skipped(tours)
+        self.assertEqual(sorted(t['name'] for t in keep.values()), ['Brisbane International', 'Nitto ATP Finals - Turin'])
+        self.assertEqual(len(skipped), 3)
+
     def test_united_cup_is_left_to_the_old_models(self):
         status = self.run_job()
         self.assertFalse([r for r in self.rows(status) if r['tour_id'] == '200'])

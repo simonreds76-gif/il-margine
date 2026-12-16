@@ -44,8 +44,8 @@ RECORDS = {'F1': {'match_winner': 'p1'}, 'H2': {'total_games': 'over', 'games_ha
 LOW_TRUST = {('H2', 'total_games'): 0.58}
 # Saved for the record only: never a paper bet, never a signal.
 RECORD_ONLY = {('H2', 'games_handicap')}
-# These stay with the old models.
-SKIP_TOURNAMENTS = ('united cup',)
+# These stay with the old models: team events, and the Laver Cup (match-tiebreak third set) and Next Gen Finals (short sets).
+SKIP_TOURNAMENTS = ('united cup', 'laver cup', 'next gen')
 
 FIELDS = ('generated_at', 'ratings_day', 'train_through', 'export_completed_at', 'record', 'market', 'tour_id', 'tournament', 'level',
           'court_id', 'best_of', 'p1_id', 'p2_id', 'listed', 'listed_round', 'line', 'side', 'chance', 'fair_odds', 'low_trust', 'use',
