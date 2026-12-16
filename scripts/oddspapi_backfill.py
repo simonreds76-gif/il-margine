@@ -62,7 +62,8 @@ Pulled in this order: ATP main tour, football, Challenger. Newest fixtures first
 - fixtures/<batch>.csv: every listed fixture with the provider's ids (fixture, tournament, participants,
   Pinnacle, Betradar, Sofascore, Flashscore), status pulled, pending or failed, and the file.
 - fixtures/held.csv: fixtures not pulled because the provider's labels do not settle whether they are in scope.
-- lists/: the provider's fixture lists, tournament list and market catalogue as read (metered; read once).
+- lists/: the provider's fixture lists, tournament list and market catalogues (markets-10 football,
+  markets-12 tennis) as read (metered; read once).
 - index/<batch>.jsonl: one line per pull attempt.
 - progress.json: counts per batch at the last save.
 
@@ -320,6 +321,13 @@ class Lists:
         return as_rows((doc or {}).get("body"))
 
 
+
+def read_catalogues(lists):
+    """Read both market catalogues once (saved, reserve kept). Football's sets the pull scope; tennis pulls every
+    market, and its catalogue is kept so tennis market ids can be named later."""
+    lists.catalogue(TENNIS_SPORT)
+    return football_scope(lists.catalogue(FOOTBALL_SPORT))
+
 def retry_allowed(prior):
     """A fixture is tried again unless it failed 3 times for a reason other than 404 (no history for a book group)."""
     return not (prior.get("status") == "failed" and prior.get("attempts", 0) >= 3 and prior.get("http") != "404")
@@ -429,7 +437,7 @@ def main():
         frozen.parent.mkdir(parents=True, exist_ok=True)
         frozen.write_text(str(today))
     queue, held, health = build_queue(lists, today)
-    scope = football_scope(lists.catalogue(FOOTBALL_SPORT))
+    scope = read_catalogues(lists)
     if not scope:
         health["football_scope"] = "market catalogue not read; football waits"
     deadline = time.monotonic() + args.minutes * 60
