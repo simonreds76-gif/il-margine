@@ -168,6 +168,35 @@ def _unknown_schedule_column(text: str) -> bool:
     )
 
 
+def build_history_rows(results: list[dict[str, Any]], captured_at: datetime, capture_mode: str) -> list[dict[str, Any]]:
+    capture_date = captured_at.date().isoformat()
+    return [
+        {
+            "capture_date": capture_date,
+            "captured_at": captured_at.isoformat(),
+            "capture_mode": capture_mode,
+            "bookmaker": "Pinnacle",
+            "league": row.get("league", "ATP"),
+            "league_name": row.get("league_name"),
+            "player1_name": row["player1_name"],
+            "player2_name": row["player2_name"],
+            "odds1": row["odds1"],
+            "odds2": row["odds2"],
+            "pinnacle_margin": row.get("pinnacle_margin"),
+            "ou_line": row.get("ou_line"),
+            "ou_over": row.get("ou_over"),
+            "ou_under": row.get("ou_under"),
+            "spread_line": row.get("spread_line"),
+            "spread_odds1": row.get("spread_odds1"),
+            "spread_odds2": row.get("spread_odds2"),
+            "match_date": row.get("match_date"),
+            "kickoff_iso": row.get("kickoff_iso"),
+        }
+        for row in results
+    ]
+
+
+
 def minutes_before_start(row: dict[str, Any]) -> str | None:
     """Minutes from capture to the recorded start (negative after it). Blank if either time is missing or not timezone aware.
     The capture tag is left as it is: readers judge the close from these minutes."""
@@ -206,7 +235,7 @@ def save_local_csv(rows: list[dict[str, Any]], captured_at: datetime) -> Path:
         "kickoff_iso",
         "minutes_before_start",
     ]
-    with path.open("w", encoding="utf-8", newline="") as f:
+    with path.open("x", encoding="utf-8", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
         for row in rows:
@@ -238,31 +267,7 @@ def main() -> int:
         raise RuntimeError("Pinnacle scrape returned no match_date/kickoff_iso metadata; refusing undated history capture.")
 
     captured_at = datetime.now(timezone.utc)
-    capture_date = captured_at.date().isoformat()
-    history_rows = [
-        {
-            "capture_date": capture_date,
-            "captured_at": captured_at.isoformat(),
-            "capture_mode": args.capture_mode,
-            "bookmaker": "Pinnacle",
-            "league": row.get("league", "ATP"),
-            "league_name": row.get("league_name"),
-            "player1_name": row["player1_name"],
-            "player2_name": row["player2_name"],
-            "odds1": row["odds1"],
-            "odds2": row["odds2"],
-            "pinnacle_margin": row.get("pinnacle_margin"),
-            "ou_line": row.get("ou_line"),
-            "ou_over": row.get("ou_over"),
-            "ou_under": row.get("ou_under"),
-            "spread_line": row.get("spread_line"),
-            "spread_odds1": row.get("spread_odds1"),
-            "spread_odds2": row.get("spread_odds2"),
-            "match_date": row.get("match_date"),
-            "kickoff_iso": row.get("kickoff_iso"),
-        }
-        for row in results
-    ]
+    history_rows = build_history_rows(results,captured_at,args.capture_mode)
 
     local_csv = save_local_csv(history_rows, captured_at)
     print(f"Local history CSV: {local_csv}")
@@ -275,6 +280,17 @@ def main() -> int:
             except Exception as exc:
                 print(f"WARNING: Hardcourt Scout daily capture failed ({type(exc).__name__}); history capture continues.")
     append_history_rows(history_rows, dry_run=args.dry_run)
+    if not args.dry_run:
+        try:
+            from tennis_masters_handicap_paper import automatic as masters_paper
+            masters_paper(Path(__file__).resolve().parents[1], capture_prices=True)
+        except Exception as exc:
+            print("Hard Masters paper check unavailable:", type(exc).__name__)
+        try:
+            from tennis_opponent_return_forward import automatic
+            automatic(Path(__file__).resolve().parents[1])
+        except Exception as exc:
+            print("Opponent-return paper capture unavailable:", type(exc).__name__)
     return 0
 
 
