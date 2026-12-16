@@ -22,7 +22,9 @@ PREMIER_LEAGUE = 17
 SOFT_UK = ("bet365", "williamhill", "paddypower", "skybet", "ladbrokes", "betfred", "coral", "unibet", "betvictor")
 SOFT_IT = ("sisal.it", "snai.it", "goldbet.it", "lottomatica.it", "eurobet.it")
 SHARP = ("pinnacle", "singbet", "sbobet")
-TENNIS_EVENTS = ("australian open", "paris", "basel", "challenger")
+# Fixture lists by sport must span under 10 days, so each event gets its own week.
+TENNIS_WINDOWS = (("2026-01-24", "2026-02-01", "australian open"), ("2026-10-26", "2026-11-02", "paris"),
+                  ("2026-10-19", "2026-10-26", "basel"), ("2026-11-09", "2026-11-16", "challenger"))
 OUT = Path(os.environ.get("PROBE_OUT", "oddspapi-coverage"))
 
 
@@ -46,6 +48,18 @@ def pick(rows, words, id_key, name_key):
                 chosen.append(row.get(id_key))
                 break
     return chosen
+
+
+def atp_singles(rows, word, names=None):
+    """Finished men's singles from the named event; no doubles, no women's events."""
+    out = []
+    for r in rows:
+        name = str(r.get("tournamentName") or (names or {}).get(r.get("tournamentId")) or "").lower()
+        players = str(r.get("participant1Name") or "") + str(r.get("participant2Name") or "")
+        if (r.get("fixtureId") and r.get("statusId") == 2 and word in name and "doubles" not in name
+                and "wta" not in name and "women" not in name and "/" not in players):
+            out.append(r)
+    return out
 
 
 def _when(value):
@@ -145,26 +159,26 @@ def main():
     catalogue = as_rows(reader.get("/markets", sportId=10))
     now = datetime.now(timezone.utc)
     window = {"from": (now - timedelta(days=10)).strftime("%Y-%m-%dT00:00:00Z"), "to": now.strftime("%Y-%m-%dT00:00:00Z")}
-    games = [f for f in as_rows(reader.get("/fixtures", tournamentId=PREMIER_LEAGUE, statusId=2, **window)) if f.get("fixtureId")][:2]
+    games = [f for f in as_rows(reader.get("/fixtures", tournamentId=PREMIER_LEAGUE, statusId=2, **window)) if f.get("fixtureId")][:1]
     report["football"] = {label(f): history(reader, f, uk + it, catalogue, raw_out) for f in games}
 
-    # Tennis: Australian Open (January), two autumn ATP events and one Challenger.
+    # Tennis: one finished men's singles match per event week.
     sports = as_rows(reader.get("/sports"))
     tennis = next((s.get("sportId") for s in sports if "tennis" in str(s.get("slug") or s.get("sportName") or "").lower()), None)
     report["tennis_sport_id"] = tennis
     if tennis is not None:
         t_catalogue = as_rows(reader.get("/markets", sportId=tennis))
-        events = as_rows(reader.get("/tournaments", sportId=tennis))
-        chosen = pick(events, TENNIS_EVENTS, "tournamentId", "tournamentName")[:4]
-        report["tennis_events"] = [next((e.get("tournamentName") for e in events if e.get("tournamentId") == c), c) for c in chosen]
+        names = {e.get("tournamentId"): e.get("tournamentName") for e in as_rows(reader.get("/tournaments", sportId=tennis))}
         tennis_report = {}
-        for tid in chosen:
+        for start, end, word in TENNIS_WINDOWS:
             if reader.metered >= METERED:
                 break
-            rows = as_rows(reader.get("/fixtures", tournamentId=tid, statusId=2,
-                                      **{"from": "2026-01-01T00:00:00Z", "to": now.strftime("%Y-%m-%dT00:00:00Z")}))
-            for f in [r for r in rows if r.get("fixtureId")][-1:]:
-                tennis_report[label(f)] = history(reader, f, sharp + ["bet365"] + it[:2], t_catalogue, raw_out)
+            rows = as_rows(reader.get("/fixtures", sportId=tennis, statusId=2,
+                                      **{"from": start + "T00:00:00Z", "to": end + "T00:00:00Z"}))
+            for f in atp_singles(rows, word, names)[-1:]:
+                tennis_report[word + ": " + label(f)] = history(reader, f, sharp + ["bet365"] + it[:2], t_catalogue, raw_out)
+            if not atp_singles(rows, word, names):
+                tennis_report[word] = f"no finished men's singles found ({len(rows)} fixtures in the window)"
         report["tennis"] = tennis_report
 
     report["allowance_left_after"] = remaining(reader.get("/account", metered=False), 0)

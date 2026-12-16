@@ -1,6 +1,6 @@
 import unittest
 
-from oddspapi_coverage_probe import as_rows, pick, lines_report
+from oddspapi_coverage_probe import as_rows, pick, lines_report, TENNIS_WINDOWS, atp_singles
 
 CATALOGUE = [
     {"marketId": 1, "marketType": "playertotals-shots", "playerProp": True},
@@ -34,6 +34,23 @@ class ProbeHelpers(unittest.TestCase):
         self.assertEqual(out["earliest_hours_before"], 24.0)
         self.assertEqual(out["latest_minutes_before"], 30.0)
         self.assertTrue(out["has_limits"])
+
+
+class TennisWindows(unittest.TestCase):
+    def test_each_window_is_under_the_ten_day_limit_for_sport_queries(self):
+        from datetime import date
+        for start, end, _ in TENNIS_WINDOWS:
+            days = (date.fromisoformat(end) - date.fromisoformat(start)).days
+            self.assertLess(days, 10)
+
+    def test_only_finished_singles_from_the_named_event_are_kept(self):
+        rows = [{"fixtureId": "a", "statusId": 2, "tournamentName": "ATP Paris, France", "participant1Name": "A", "participant2Name": "B"},
+                {"fixtureId": "b", "statusId": 1, "tournamentName": "ATP Paris, France", "participant1Name": "C", "participant2Name": "D"},
+                {"fixtureId": "c", "statusId": 2, "tournamentName": "ATP Paris, France - Doubles", "participant1Name": "E/F", "participant2Name": "G/H"},
+                {"fixtureId": "d", "statusId": 2, "tournamentName": "WTA Ningbo", "participant1Name": "I", "participant2Name": "J"}]
+        self.assertEqual([r["fixtureId"] for r in atp_singles(rows, "paris")], ["a"])
+        bare = [{"fixtureId": "e", "statusId": 2, "tournamentId": 9, "participant1Name": "K", "participant2Name": "L"}]
+        self.assertEqual([r["fixtureId"] for r in atp_singles(bare, "basel", {9: "ATP Basel, Switzerland"})], ["e"])
 
 
 if __name__ == "__main__":
