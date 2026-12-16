@@ -30,6 +30,26 @@ class LimitFieldSummary(unittest.TestCase):
         self.assertEqual(pilot.limit_field_summary({}), "Tennis sharp feed limit fields: money_line max 0/0; meta none.")
 
 
+
+class UsableLimitCountTest(unittest.TestCase):
+    def test_counts_usable_limits_without_printing_values(self):
+        board = {"events": [
+            {"periods": {"num_0": {"meta": {"max_money_line": 750, "max_spread": None},
+                                   "spreads": {"-1.5": {"hdp": -1.5, "home": 1.9, "away": 1.9, "max": 500},
+                                               "2.5": {"hdp": 2.5, "home": 1.9, "away": 1.9}},
+                                   "totals": {"21.5": {"points": 21.5, "over": 1.9, "under": 1.9, "max": "x"}}}}},
+            {"periods": {"num_0": {"meta": {"max_money_line": 0}}}},
+        ]}
+        line = pilot.limit_value_summary(board)
+        self.assertEqual(line, "Tennis sharp feed usable limits: meta max_money_line 1/2, max_spread 0/1; "
+                               "spreads lines with max 1/2; totals lines with max 0/1.")
+        for value in ("750", "500"):
+            self.assertNotIn(value, line)
+
+    def test_odd_shapes(self):
+        self.assertEqual(pilot.limit_value_summary({}),
+                         "Tennis sharp feed usable limits: meta none; spreads lines with max 0/0; totals lines with max 0/0.")
+
 if __name__ == "__main__":
     unittest.main()
 
