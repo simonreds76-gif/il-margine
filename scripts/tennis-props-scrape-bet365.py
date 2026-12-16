@@ -19,6 +19,8 @@ from odds_api_allocation import selected_bookmakers
 
 import argparse
 import csv
+import io
+import tempfile
 import gzip
 import importlib.util
 import json
@@ -768,12 +770,23 @@ def run_zero_row_market_probe(api_key: str, events: list[dict[str, Any]], bookma
     print(f"    /value-bets tennis selected-book sample: status={status}; markets={summary}")
 
 
-def write_rows(path: Path, rows: list[dict[str, str]], fieldnames: list[str]) -> None:
+def atomic_bytes(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(rows)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="wb", dir=path.parent, prefix=".prices-", delete=False) as handle:
+            temporary = Path(handle.name)
+            handle.write(content);handle.flush();os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None: temporary.unlink(missing_ok=True)
+
+
+def write_rows(path: Path, rows: list[dict[str, str]], fieldnames: list[str]) -> None:
+    stream = io.StringIO(newline="")
+    writer = csv.DictWriter(stream, fieldnames=fieldnames, extrasaction="ignore")
+    writer.writeheader();writer.writerows(rows)
+    atomic_bytes(path, stream.getvalue().encode("utf-8"))
 
 
 def history_row_key(row: dict[str, str]) -> tuple[str, ...]:
@@ -846,6 +859,46 @@ def capture_api(api_key, args):
     return events, payload
 
 
+def run_capture_observers(args, raw_out, direct_receipt, out):
+    if not args.dry_run:
+        # Reuse saved raw offers for BP research; no extra requests or betting signals.
+        try:
+            from tennis_breakpoint_evidence import ingest
+            ingest(ROOT, direct_receipt or {}, raw_out)
+            # Freeze new BP paper forecasts immediately after the same raw capture.
+            # No extra request, alert or live pricing; absent local registration is a no-op.
+            bp_out = ROOT / 'data/tennis-break-points/forward-c-v1'
+            if not args.defer_model_refresh and (bp_out / 'registration.json').exists():
+                from tennis_breakpoint_forward import capture as capture_bp, summarize as summarize_bp
+                from tennis_breakpoint_evidence import RELATIVE as BP_EVIDENCE, process_lock as bp_lock
+                with bp_lock(bp_out):
+                    capture_bp(ROOT, bp_out, ROOT)
+                    summarize_bp(bp_out, ROOT / BP_EVIDENCE)
+        except Exception as exc:
+            print(f"WARNING: break-point evidence capture needs review: {type(exc).__name__}")
+    if not args.dry_run:
+        try:
+            if os.environ.get('GITHUB_ACTIONS') == 'true':
+                from tennis_match_shape_quotes import capture_quotes
+                health = capture_quotes(ROOT, direct_receipt or {})
+                print('Match Shape cloud quotes: ' + json.dumps(health, sort_keys=True))
+            else:
+                from tennis_match_shape_collect import capture_shared as refresh_match_shape
+                refresh_match_shape(ROOT, receipt=direct_receipt or {}, prepare_inputs=not args.defer_model_refresh)
+        except Exception as exc:
+            print(f"WARNING: Match Shape capture failed: {type(exc).__name__}; missing_module={getattr(exc, 'name', None)}")
+            if os.environ.get('GITHUB_ACTIONS') == 'true':
+                raise
+    # The installed Sisal comparison must see fresh quotes even if a later
+    # projection build times out. --defer-model-refresh (PC daily runner) leaves it
+    # to the later forecast and report stages; hosted runs never pass it.
+    if not args.defer_model_refresh:
+        from sisal_capture_handoff import run as handoff_sisal
+        print('Sisal paper handoff: '+json.dumps(handoff_sisal(ROOT, out)))
+    else:
+        print('Paper input preparation deferred to existing forecast/report stages; fresh prices saved.')
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Bet365 tennis props/side-market lines from odds-api.io")
     parser.add_argument("--date", default=datetime.now(timezone.utc).date().isoformat())
@@ -857,6 +910,7 @@ def main() -> None:
     parser.add_argument("--history-out", default="")
     parser.add_argument("--probe-markets", action="store_true", help="Force endpoint/tier probes for hidden tennis markets")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--defer-model-refresh", action="store_true", help="Save prices and raw evidence first; existing forecast/report stages own model preparation")
     args = parser.parse_args()
     args.bookmakers = selected_bookmakers(args.bookmakers, scope="tennis_props")
 
@@ -890,37 +944,8 @@ def main() -> None:
     raw_out = OUT_DIR / f"bet365-tennis-market-audit-{received_at.strftime('%Y%m%dT%H%M%SZ')}.json.gz"
     if not args.dry_run:
         raw_out.parent.mkdir(parents=True, exist_ok=True)
-        with gzip.open(raw_out, "wt", encoding="utf-8") as handle:
-            json.dump({"captured_at": captured_at, "source": f"{BASE_URL}/odds/multi",
-                       "bookmakers": args.bookmakers, "events": payload, "api_receipt": api_receipt, "grosvenor_receipt": direct_receipt, "moviodds_receipt": moviodds_receipt}, handle)
-        # Reuse saved raw offers for BP research; no extra requests or betting signals.
-        try:
-            from tennis_breakpoint_evidence import ingest
-            ingest(ROOT, direct_receipt or {}, raw_out)
-            # Freeze new BP paper forecasts immediately after the same raw capture.
-            # No extra request, alert or live pricing; absent local registration is a no-op.
-            bp_out = ROOT / 'data/tennis-break-points/forward-c-v1'
-            if (bp_out / 'registration.json').exists():
-                from tennis_breakpoint_forward import capture as capture_bp, summarize as summarize_bp
-                from tennis_breakpoint_evidence import RELATIVE as BP_EVIDENCE, process_lock as bp_lock
-                with bp_lock(bp_out):
-                    capture_bp(ROOT, bp_out, ROOT)
-                    summarize_bp(bp_out, ROOT / BP_EVIDENCE)
-        except Exception as exc:
-            print(f"WARNING: break-point evidence capture needs review: {type(exc).__name__}")
-    if not args.dry_run:
-        try:
-            if os.environ.get('GITHUB_ACTIONS') == 'true':
-                from tennis_match_shape_quotes import capture_quotes
-                health = capture_quotes(ROOT, direct_receipt or {})
-                print('Match Shape cloud quotes: ' + json.dumps(health, sort_keys=True))
-            else:
-                from tennis_match_shape_collect import capture_shared as refresh_match_shape
-                refresh_match_shape(ROOT, receipt=direct_receipt or {})
-        except Exception as exc:
-            print(f"WARNING: Match Shape capture failed: {type(exc).__name__}; missing_module={getattr(exc, 'name', None)}")
-            if os.environ.get('GITHUB_ACTIONS') == 'true':
-                raise
+        atomic_bytes(raw_out, gzip.compress(json.dumps({"captured_at": captured_at, "source": f"{BASE_URL}/odds/multi",
+                       "bookmakers": args.bookmakers, "events": payload, "api_receipt": api_receipt, "grosvenor_receipt": direct_receipt, "moviodds_receipt": moviodds_receipt}).encode("utf-8")))
     audited_event_ids: set[str] = set()
     for event in payload:
         try:
@@ -1042,11 +1067,7 @@ def main() -> None:
     if (ROOT / "data/tennis-props/shadow/df-surface-forward-v1/registration.json").is_file():
         from df_surface_reporting import observe
         observe(ROOT, lines=out)
-    # The installed Sisal comparison must see fresh quotes even if a later
-    # projection build times out, or the caller requested capture-only mode.
-    # Hosts without the local frozen model remain capture-only explicitly.
-    from sisal_capture_handoff import run as handoff_sisal
-    print('Sisal paper handoff: '+json.dumps(handoff_sisal(ROOT, out)))
+    run_capture_observers(args, raw_out, direct_receipt, out)
 
 
 if __name__ == "__main__":
