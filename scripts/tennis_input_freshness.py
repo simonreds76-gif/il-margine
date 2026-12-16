@@ -38,6 +38,9 @@ SNAPSHOT_KEY = 'tennis_input_freshness_v1'
 EVIDENCE_KEY = 'tennis_evidence_v1'
 GOOD = 'CURRENT'
 PROBLEMS = ('STALE', 'FAILED', 'MISSING', 'NO_WRITER', 'GAP', 'INVALID')
+# tennis-data.co.uk stopped publishing Pinnacle closing odds after this day (Bet365, Max and Avg continue).
+# Our own Pinnacle captures cover from 1 Mar 2026. A gap that opens later still alarms.
+PINNACLE_STOPPED_AT_SOURCE = '2026-01-13'
 
 ALL = ('Match odds', 'Handicaps', 'Totals', 'Challenger')
 DAILY = 'Twice daily (IlMargine-Daily-AM 10:05, IlMargine-Daily 22:30)'
@@ -61,6 +64,8 @@ class Input:
     tables: tuple[str, ...] = ()
     note: str = ''
     seasonal: bool = False          # main-tour only: paused when the props season gate says OFF_SEASON
+    frozen_since: str = ''          # known and accepted on purpose: shown as FROZEN with this date, no alert
+    frozen_reason: str = ''
 
 
 # Files outside the repo, named here so the registry stays readable. TENNIS_SB1_STATUS overrides.
@@ -102,23 +107,31 @@ INPUTS: tuple[Input, ...] = (
     Input('live_elo', 'Live Elo ratings', ALL + ('Hardcourt Scout',),
           'Supabase player_elo (last loaded Feb 2026)', None, 'None: no job writes this table', 8 * 24, 'json_time',
           'data/tennis-input-health/status.json', 'elo_newest_row_timestamp', tables=('player_elo',),
-          note='Fresh daily ratings exist as research only (tennis_elo_fresh.py); live still reads this table.'),
+          note=('Live prices still read this February table, also through player_recent_activity opponent strength. '
+               'Fresh daily ratings exist as research only (tennis_elo_fresh.py, data/tennis-elo-fresh). They go live '
+               'only with the chosen 2027 model, in Fable\'s live wiring before the first January event.')),
     Input('venue_stats', 'Venue serve averages', ('Match odds',),
           'Supabase player_venue_stats', None, 'None: no job writes this table', 8 * 24, 'none',
-          tables=('player_venue_stats',)),
+          tables=('player_venue_stats',), frozen_since='2026-02-27',
+          frozen_reason='one-off load in February, no writer exists; the 2027 models do not read it'),
     Input('league_averages', 'Surface league averages', ('Match odds', 'Handicaps'),
           'Supabase surface_league_averages', None, 'None: oncourt-compute-league-avg.py is empty', 8 * 24, 'none',
-          tables=('surface_league_averages',)),
+          tables=('surface_league_averages',), frozen_since='2026-02-27',
+          frozen_reason='one-off load in February, the writer script is empty; the 2027 models do not read it'),
     Input('tournament_pace', 'Tournament games and serve averages', ('Match odds', 'Totals', 'Handicaps'),
           'Supabase tournament_game_averages, tournament_serve_profile', None,
           'None: oncourt-compute-tournament-avg-games.py exists but is not scheduled', 8 * 24, 'none',
-          tables=('tournament_game_averages', 'tournament_serve_profile')),
+          tables=('tournament_game_averages', 'tournament_serve_profile'), frozen_since='2026-03-29',
+          frozen_reason='last run by hand 29 Mar; oncourt-compute-tournament-avg-games.py works but is not scheduled'),
     Input('surface_speed', 'Court speed (CPI)', ALL + ('Props',),
           'Tennis Abstract', 'scrape-tennisabstract-surface-speed.py', WEEKLY, 8 * 24, 'file_mtime',
           'data/backtest/tennisabstract-atp-surface-speed.csv', tables=('tournament_surface_speed',)),
     Input('sackmann_matches', 'Sackmann ATP and Challenger matches', ('Research', 'Props backtests'),
           'Sackmann (GitHub repo gone; frozen HuggingFace mirror)', 'sackmann-refresh-data.py', WEEKLY, 45 * 24,
-          'sackmann', 'data/sackmann', note='Age is the newest tournament start date in the files.'),
+          'sackmann', 'data/sackmann', note='Age is the newest tournament start date in the files.',
+          frozen_since='2026-06-01',
+          frozen_reason=('upstream stopped: newest tournament 1 Jun 2026 (main tour 25 May). OnCourt covers ATP and '
+                         'Challenger main draws since then, 99.4% with serve stats')),
     Input('tennis_data_closes', 'tennis-data.co.uk Pinnacle closing odds', ('Research', 'Backtests'),
           'tennis-data.co.uk', 'fetch-tennis-data-atp.py', WEEKLY, 8 * 24, 'tennis_data',
           'data/backtest/tennis-data-atp-refresh.txt'),
@@ -239,6 +252,11 @@ def row(item, state, last=None, now=None, detail=''):
             'age_hours': age, 'state': state, 'detail': detail or getattr(item, 'note', '')}
 
 
+def frozen(item, now):
+    return row(item, 'FROZEN', parse_time(item.frozen_since), now,
+               f'Frozen on purpose since {item.frozen_since}: {item.frozen_reason}')
+
+
 def judge(item, last, now, detail=''):
     if last is None:
         return row(item, 'MISSING', None, now, detail or 'No timestamp found')
@@ -280,6 +298,8 @@ def tennis_data(path):
 def check_input(root, item, now):
     path = resolve_path(root, item.path) if item.path else None
     if item.kind == 'none':
+        if item.frozen_since:
+            return frozen(item, now)
         return row(item, 'NO_WRITER', None, now, 'No scheduled job writes this input; see newest row date on the Monitor')
     if item.kind == 'json_time':
         data = read_json(path)
@@ -303,7 +323,11 @@ def check_input(root, item, now):
             return row(item, 'MISSING', None, now, 'No files found')
         return judge(item, max(mtime(p) for p in files), now, f'Newest file {max(files).name}')
     if item.kind == 'sackmann':
-        return judge(item, newest_sackmann(path), now, item.note)
+        newest = newest_sackmann(path)
+        result = judge(item, newest, now, item.note)
+        if item.frozen_since and result['state'] == 'STALE' and newest and newest <= parse_time(item.frozen_since):
+            result.update(state='FROZEN', detail=f'Frozen on purpose since {item.frozen_since}: {item.frozen_reason}')
+        return result
     if item.kind == 'tennis_data':
         if not path.is_file():
             return row(item, 'MISSING', None, now, 'Refresh report missing')
@@ -311,7 +335,11 @@ def check_input(root, item, now):
         result = judge(item, last, now)
         if result['state'] == GOOD:
             a, b = parse_time(results_end), parse_time(closes_end)
-            if a and (b is None or a - b > timedelta(days=14)):
+            known = b is not None and b <= parse_time(PINNACLE_STOPPED_AT_SOURCE)
+            if known:
+                result['detail'] = (f'Results to {results_end}. Pinnacle closes stopped at source on 13 Jan 2026 '
+                                    f'(known; our own Pinnacle captures cover from 1 Mar 2026)')
+            elif a and (b is None or a - b > timedelta(days=14)):
                 result.update(state='GAP', detail=f'Results to {results_end}, Pinnacle closes only to {closes_end}')
             else:
                 result['detail'] = f'Results to {results_end}, Pinnacle closes to {closes_end}'
