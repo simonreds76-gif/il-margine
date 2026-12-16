@@ -119,6 +119,8 @@ class CoveredHistoryTests(unittest.TestCase):
         for name in releases:
             files.append('src/data/' + name)
             files.append('public' + extension.read(self.root / 'src/data' / name)['indexUrl'])
+        # The board's own evidence is part of the release the extension stamps.
+        files.append('public' + extension.read(self.root / 'src/data/atlas-fixtures.json')['evidenceUrl'])
         for relative in files:
             target = root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -150,6 +152,28 @@ class CoveredHistoryTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, 'Base archive/board versions do not match'):
                         extension.refresh(root / 'state', offline=True, now=now)
                 self.assertFalse((root / 'state/covered-history/report.json').exists())
+
+    def test_release_is_current_for_the_site_build(self):
+        # The golden site build reruns this extension when the manifest does not
+        # name the exact board it was built from (baseBoardSha256), and that rerun
+        # cannot work on the build server. The job must write the full stamp.
+        import hashlib
+        current = extension.read(self.root / 'src/data/covered-leagues-release.json')
+        now = datetime.fromisoformat(current['through']).replace(tzinfo=timezone.utc) + timedelta(days=1)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.copy_release_inputs(root)
+            self.board_built_from_current_releases(root)
+            board = extension.read(root / 'src/data/atlas-fixtures.json')
+            target = root / 'public' / board['evidenceUrl'].lstrip('/')
+            with patch.object(extension, 'ROOT', root):
+                extension.refresh(root / 'state', offline=True, now=now)
+            manifest = extension.read(root / 'src/data/covered-leagues-release.json')
+            fingerprint = hashlib.sha256(extension.encoded([board, extension.read(target)])).hexdigest()
+            self.assertEqual(manifest['baseBoardVersion'], board['version'])
+            self.assertEqual(manifest.get('baseBoardSha256'), fingerprint)
+            for url in (manifest['historyUrl'], manifest['boardUrl'], f"/football-atlas/covered/evidence-{manifest['version']}.json"):
+                self.assertTrue((root / 'public' / url.lstrip('/')).is_file(), url)
 
     def test_repeated_refresh_keeps_provider_provenance_internal(self):
         current = extension.read(self.root / 'src/data/covered-leagues-release.json')

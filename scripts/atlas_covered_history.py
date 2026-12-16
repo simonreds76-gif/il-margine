@@ -6,8 +6,9 @@ The seed is frozen. New results come from the separate verified weekly ledger.
 Manager attribution requires a separate match-specific evidence record.
 """
 import argparse
+from collections import defaultdict
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import hashlib
 import io
 import json
@@ -123,10 +124,112 @@ def sync_forward_checkpoint():
     return [target.relative_to(ROOT).as_posix()]
 
 
+def base_board():
+    board = read(ROOT / 'src/data/atlas-fixtures.json')
+    detail = read(ROOT / 'public' / board['evidenceUrl'].lstrip('/'))
+    fixtures = {fixture['id'] for fixture in board['fixtures']}
+    if detail['version'] != board['version'] or fixtures != set(detail['fixtures']) or len(fixtures) != len(board['fixtures']):
+        raise ValueError('Fixture board and base evidence do not match')
+    fingerprint = hashlib.sha256(encoded([board, detail])).hexdigest()
+    return board, detail['fixtures'], fingerprint
+
+
+def needs_refresh():
+    board, _, fingerprint = base_board()
+    target = ROOT / 'src/data/covered-leagues-release.json'
+    if not target.exists():
+        return True
+    manifest = read(target)
+    if manifest.get('baseBoardVersion') != board['version'] or manifest.get('baseBoardSha256') != fingerprint:
+        return True
+    files = [manifest['historyUrl'], manifest['boardUrl'], f"/football-atlas/covered/evidence-{manifest['version']}.json"]
+    return any(not (ROOT / 'public' / file.lstrip('/')).is_file() for file in files)
+
+
+def extend_board(board, base, seed_rows, new_rows, now):
+    from atlas_fixture_board import orient, pair_key, summarize
+    seeds, recent = defaultdict(list), defaultdict(list)
+    for index, rows in ((seeds, seed_rows), (recent, new_rows)):
+        for row in rows:
+            index[pair_key(row['home'], row['away'])].append(row)
+    cutoff = datetime.fromisoformat(board['historyCutoff']).date()
+    cards, evidence = [], {}
+    for fixture in board['fixtures']:
+        if fixture['league'] not in {'premier-league', 'serie-a', 'la-liga', 'bundesliga', 'ligue-1'}:
+            raise ValueError('Historical extension must not add upcoming competitions')
+        kickoff = datetime.fromisoformat(fixture['kickoff'].replace('Z', '+00:00')).date()
+        home, away = fixture['home']['name'], fixture['away']['name']
+        pair = pair_key(home, away)
+        old = base[fixture['id']]
+        # The base board owns all existing results, manager attribution and crests.
+        # Championship contributes additional club rows only.
+        selected = [row for row in seeds[pair] if row['date'] < min(cutoff, kickoff).isoformat()]
+        selected.extend(row for row in recent[pair] if row['date'] < min(now.date(), kickoff).isoformat())
+        card = {**fixture, 'additionalClubMeetings': len(selected), 'additionalManagerMeetings': 0}
+        if selected:
+            club_rows = sorted(
+                [*old['clubs'], *(orient(row, row['home'] == home) for row in selected)],
+                key=lambda row: (row['date'], row['id']), reverse=True,
+            )
+            card['clubs'] = summarize(club_rows)
+            card['alignment'] = [i for i in range(3) if card['clubs']['outcomes'][i]['positive']
+                                 and card['managers']['outcomes'][i]['positive']]
+            evidence[fixture['id']] = {**old, 'clubs': club_rows}
+        else:
+            evidence[fixture['id']] = old
+        cards.append(card)
+    return cards, evidence
+
+
+def publish_covered(board, base, fingerprint, extension, internal_verified, now):
+    rows = [dict(zip(COLUMNS, row, strict=True)) for row in extension['rows']]
+    seed_count = extension['provenance']['seedRows']
+    cards, evidence = extend_board(board, base, rows[:seed_count], rows[seed_count:], now)
+    pipeline = extension['pipeline']
+    target = ROOT / 'src/data/covered-leagues-release.json'
+    previous = read(target) if target.exists() else None
+    version = hashlib.sha256(encoded([extension, fingerprint, cards, evidence])).hexdigest()[:12]
+    directory = Path('public/football-atlas/covered')
+    data_path, board_path, evidence_path = [directory / f'{kind}-{version}.json' for kind in ('history', 'board', 'evidence')]
+    expanded = {**board, 'version': version, 'fixtures': cards, 'scope': 'covered',
+                'evidenceUrl': '/' + evidence_path.relative_to('public').as_posix()}
+    manifest = {'scope': 'historical-clubs-only', 'version': version, 'baseBoardVersion': board['version'],
+                'baseBoardSha256': fingerprint, 'footballVersion': board['footballVersion'],
+                'managerVersion': board['managerVersion'], 'historyUrl': '/' + data_path.relative_to('public').as_posix(),
+                'boardUrl': '/' + board_path.relative_to('public').as_posix(), 'matches': len(rows),
+                'priced': sum(bool(r['odds']) for r in rows), 'verifiedManagerMatches': 0, 'internalVerifiedManagerMatches': internal_verified,
+                'through': max(r['date'] for r in rows), 'pipeline': pipeline,
+                'additionalClubMeetings': {f['id']: f['additionalClubMeetings'] for f in cards if f['additionalClubMeetings']}}
+    for path, payload in [(data_path, extension), (board_path, expanded), (evidence_path, {'version': version, 'fixtures': evidence})]:
+        atomic(ROOT / path, payload)
+    atomic(target, manifest)
+    paths = [p.as_posix() for p in (data_path, board_path, evidence_path)] + ['src/data/covered-leagues-release.json']
+    # Retain current and previous complete versions for open browser tabs.
+    keep = {version, (previous or {}).get('version')}
+    if previous != manifest:
+        for path in (ROOT / directory).glob('*.json'):
+            suffix = path.stem.rsplit('-', 1)[-1]
+            if len(suffix) == 12 and all(c in '0123456789abcdef' for c in suffix) and suffix not in keep:
+                path.unlink(); paths.append(path.relative_to(ROOT).as_posix())
+    return {'paths': paths, 'changed': previous != manifest, 'manifest': manifest}
+
+
+def rebase_published():
+    """Refresh the fixture projection using the existing published Championship history."""
+    board, base, fingerprint = base_board()
+    manifest = read(ROOT / 'src/data/covered-leagues-release.json')
+    extension = read(ROOT / 'public' / manifest['historyUrl'].lstrip('/'))
+    if (extension['scope'] != 'historical-clubs-only' or extension['columns'] != COLUMNS
+            or extension['managerRows'] or len(extension['rows']) != manifest['matches']
+            or sum(bool(row[8]) for row in extension['rows']) != manifest['priced']):
+        raise ValueError('Published Championship history does not match its manifest')
+    through = datetime.fromisoformat(manifest['through']).replace(tzinfo=timezone.utc)
+    now = max(datetime.now(timezone.utc), through + timedelta(days=1))
+    return publish_covered(board, base, fingerprint, extension, manifest['internalVerifiedManagerMatches'], now)
+
+
 def refresh(state, *, offline=False, now=None, extension_state=None):
-    from atlas_fixture_board import build
     now = now or datetime.now(timezone.utc)
-    state = Path(state) / 'covered-history'
     seed = read(ROOT / 'data/football-atlas/championship-seed.json')
     rows = [dict(zip(COLUMNS, r)) for r in seed['rows']]
     sources = seed['sources'].copy()
@@ -160,9 +263,8 @@ def refresh(state, *, offline=False, now=None, extension_state=None):
     validate(rows)
     football_release = read(ROOT / 'src/data/football-atlas-release.json')
     manager_release = read(ROOT / 'src/data/manager-atlas-release.json')
-    football = read(ROOT / 'public' / football_release['indexUrl'].lstrip('/'))
     managers = read(ROOT / 'public' / manager_release['indexUrl'].lstrip('/'))
-    board = read(ROOT / 'src/data/atlas-fixtures.json')
+    board, base, fingerprint = base_board()
     if board['footballVersion'] != football_release['version'] or board['managerVersion'] != manager_release['version']:
         raise ValueError('Base archive/board versions do not match')
     known_managers = {m['id'] for m in managers['managers']}
@@ -185,71 +287,28 @@ def refresh(state, *, offline=False, now=None, extension_state=None):
                  'managerColumns': managers['columns'], 'managerRows': [],
                  'scope': 'historical-clubs-only',
                  'provenance': {'seedRows': len(seed['rows']), 'independentNewRows': len(new_rows)}, 'pipeline': pipeline}
-    clubs = [{'id': r[0], 'date': r[1], 'league': football['leagues'][r[2]], 'season': football['seasons'][r[3]],
-              'home': football['teams'][r[4]], 'away': football['teams'][r[5]], 'hg': r[6], 'ag': r[7],
-              'odds': r[8:11] if r[8] else None, 'basis': BASES.get(r[11])} for r in football['fixtures']]
-    base_managers = [dict(zip(managers['columns'], r)) for r in managers['rows']]
-    cutoff = datetime.fromisoformat(board['historyCutoff']).replace(tzinfo=timezone.utc)
-    # Preserve the original board's result cutoff and every manager statistic.
-    # New Championship rows can appear in the extension only before the fixture date.
-    cards, evidence = [], {}
-    seed_rows = [dict(zip(COLUMNS, r)) for r in seed['rows']]
-    fixtures = list(board['fixtures'])
-    if any(f['league'] not in {'premier-league', 'serie-a', 'la-liga', 'bundesliga', 'ligue-1'} for f in fixtures):
-        raise ValueError('Historical extension must not add upcoming competitions')
-    for fixture in fixtures:
-        fixture_date = datetime.fromisoformat(fixture['kickoff'].replace('Z', '+00:00'))
-        extension_cutoff = min(now, fixture_date)
-        eligible_new = [r for r in new_rows if r['date'] < extension_cutoff.date().isoformat()]
-        eligible_seed = [r for r in seed_rows if r['date'] < min(cutoff, fixture_date).date().isoformat()]
-        eligible_clubs = [r for r in clubs if r['date'] < min(cutoff, fixture_date).date().isoformat()]
-        eligible_managers = [r for r in base_managers if r['date'] < min(cutoff, fixture_date).date().isoformat()]
-        batch, detail = build([fixture], eligible_clubs + eligible_seed + eligible_new, eligible_managers,
-                              max(cutoff, extension_cutoff), {**football['crests'], **extra_crests})
-        cards.extend(batch); evidence.update(detail)
-    base_by_id = {f['id']: f for f in board['fixtures']}
-    for card in cards:
-        original = base_by_id.get(card['id'])
-        if original is None:
-            card['additionalClubMeetings'] = 0
-            card['additionalManagerMeetings'] = 0
-            continue
-        card['additionalClubMeetings'] = card['clubs']['meetings'] - original['clubs']['meetings']
-        card['additionalManagerMeetings'] = card['managers']['meetings'] - original['managers']['meetings']
-    version = hashlib.sha256(encoded([extension, board['version'], cards, evidence])).hexdigest()[:12]
-    directory = Path('public/football-atlas/covered')
-    data_path, board_path, evidence_path = [directory / f'{kind}-{version}.json' for kind in ('history', 'board', 'evidence')]
-    expanded = {**board, 'version': version, 'fixtures': cards, 'scope': 'covered',
-                'evidenceUrl': '/' + evidence_path.relative_to('public').as_posix()}
-    manifest = {'scope': 'historical-clubs-only', 'version': version, 'baseBoardVersion': board['version'], 'footballVersion': football_release['version'],
-                'managerVersion': manager_release['version'], 'historyUrl': '/' + data_path.relative_to('public').as_posix(),
-                'boardUrl': '/' + board_path.relative_to('public').as_posix(), 'matches': len(rows),
-                'priced': sum(bool(r['odds']) for r in rows), 'verifiedManagerMatches': 0, 'internalVerifiedManagerMatches': len(verified),
-                'through': max(r['date'] for r in rows), 'pipeline': pipeline,
-                'additionalClubMeetings': {f['id']: f['additionalClubMeetings'] for f in cards if f['additionalClubMeetings']}}
-    target = ROOT / 'src/data/covered-leagues-release.json'
-    previous = read(target) if target.exists() else None
-    for path, payload in [(data_path, extension), (board_path, expanded), (evidence_path, {'version': version, 'fixtures': evidence})]:
-        atomic(ROOT / path, payload)
-    atomic(target, manifest)
-    paths = [p.as_posix() for p in (data_path, board_path, evidence_path)] + ['src/data/covered-leagues-release.json']
-    # Retain current and previous complete versions for open browser tabs.
-    keep = {version, (previous or {}).get('version')}
-    if previous != manifest:
-        for path in (ROOT / directory).glob('*.json'):
-            suffix = path.stem.rsplit('-', 1)[-1]
-            if len(suffix) == 12 and all(c in '0123456789abcdef' for c in suffix) and suffix not in keep:
-                path.unlink(); paths.append(path.relative_to(ROOT).as_posix())
+    result = publish_covered(board, base, fingerprint, extension, len(verified), now)
+    manifest = result.pop('manifest')
+    version = manifest['version']
     report = {'state': 'ready', 'version': version, 'sources': sources, 'matches': len(rows), 'priced': manifest['priced'],
               'verifiedManagerMatches': 0, 'internalVerifiedManagerMatches': len(verified), 'unverifiedManagerMatches': len(rows)-len(verified)}
-    atomic(state / 'report.json', report)
-    return {'paths': paths, 'changed': previous != manifest, 'report': report}
+    if state is not None:
+        atomic(Path(state) / 'covered-history/report.json', report)
+    return {**result, 'report': report}
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--state-directory', type=Path, required=True)
+    parser.add_argument('--state-directory', type=Path)
+    parser.add_argument('--if-stale', action='store_true')
     parser.add_argument('--offline', action='store_true')
     parser.add_argument('--extension-state', type=Path)
     args = parser.parse_args()
-    print(json.dumps(refresh(args.state_directory, offline=args.offline, extension_state=args.extension_state)['report']))
+    if args.if_stale:
+        if needs_refresh():
+            manifest = rebase_published()['manifest']
+            print(f"Regenerated covered history {manifest['version']} from saved fixtures.")
+        else:
+            print('Covered history already matches the saved fixtures.')
+    else:
+        print(json.dumps(refresh(args.state_directory, offline=args.offline, extension_state=args.extension_state)['report']))
