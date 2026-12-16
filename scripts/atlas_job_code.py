@@ -5,7 +5,7 @@ job code kept on main (jobs/football-atlas/scripts) over the data checkout's scr
 folder before anything runs:
 
 - identical files are left alone;
-- changed tracked files are replaced and marked skip-worktree;
+- changed tracked files are replaced and marked skip-worktree and assume-unchanged;
 - new files are added and listed in .git/info/exclude.
 
 So the job's own clean-checkout checks still pass, and its data commits (which stage
@@ -43,7 +43,9 @@ def overlay(code, checkout):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         if relative in tracked:
-            git(checkout, "update-index", "--skip-worktree", "--", relative)
+            # skip-worktree hides it from a full checkout; assume-unchanged also hides it
+            # in a sparse checkout, where git drops skip-worktree inside the cone.
+            git(checkout, "update-index", "--skip-worktree", "--assume-unchanged", "--", relative)
             result["replaced"].append(relative)
         else:
             result["added"].append(relative)

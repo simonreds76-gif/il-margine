@@ -58,6 +58,17 @@ class Overlay(unittest.TestCase):
             # The job's own clean-checkout checks must still pass.
             self.assertEqual(git(r.checkout, "status", "--porcelain"), "")
 
+    def test_a_sparse_checkout_also_stays_clean(self):
+        # The Championship job checks the data branch out sparsely; git drops the
+        # skip-worktree bit on files inside the sparse cone, so replaced code must stay hidden too.
+        with Repo() as r:
+            git(r.checkout, "sparse-checkout", "set", "--cone", "scripts", "src/data")
+            (r.code / "config/c.json").write_text('{"1": "reviewed"}\n')
+            result = job.overlay(r.code, r.checkout)
+            self.assertEqual(result["replaced"], ["scripts/config/c.json", "scripts/old.py"])
+            self.assertEqual(git(r.checkout, "status", "--porcelain"), "")
+            self.assertEqual((r.checkout / "scripts/config/c.json").read_text(), '{"1": "reviewed"}\n')
+
     def test_identical_code_changes_nothing_at_all(self):
         with Repo() as r:
             (r.code / "old.py").write_text("print('old')\n")
