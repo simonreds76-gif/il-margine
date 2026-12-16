@@ -40,6 +40,22 @@ jobs:
           ref: codex/fair-odds-daily-pitch-20260908
           fetch-depth: 0
 
+      # Job code comes from main (jobs/football-atlas); data stays on the data branch above.
+      - name: Load the weekly job code from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .atlas-job-code
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /jobs/football-atlas/
+            /scripts/atlas_job_code.py
+      - name: Run the job code from main
+        run: |
+          mv .atlas-job-code "$RUNNER_TEMP/atlas-job-code"
+          rm -rf .atlas-job-code
+          python "$RUNNER_TEMP/atlas-job-code/scripts/atlas_job_code.py" --code "$RUNNER_TEMP/atlas-job-code/jobs/football-atlas/scripts" --checkout "$GITHUB_WORKSPACE"
       - name: Load shared football calendar and quota controls
         uses: actions/checkout@v4
         with:
@@ -199,6 +215,22 @@ jobs:
             public/football-atlas
             public/manager-atlas
             data/football-atlas
+      # Job code comes from main (jobs/football-atlas); data stays on the data branch above.
+      - name: Load the weekly job code from main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: .atlas-job-code
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /jobs/football-atlas/
+            /scripts/atlas_job_code.py
+      - name: Run the job code from main
+        run: |
+          mv .atlas-job-code "$RUNNER_TEMP/atlas-job-code"
+          rm -rf .atlas-job-code
+          python "$RUNNER_TEMP/atlas-job-code/scripts/atlas_job_code.py" --code "$RUNNER_TEMP/atlas-job-code/jobs/football-atlas/scripts" --checkout "$GITHUB_WORKSPACE"
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
