@@ -219,3 +219,34 @@ class FailedLists(unittest.TestCase):
                 for _ in range(4):
                     self.assertIsNone(bf.Lists(bf.Client(KEY), Path(tmp), left=100).fetch("x.json.gz", "/fixtures"))
             self.assertEqual(len(calls), 2)
+
+
+class NoHistoryForAGroup(unittest.TestCase):
+    """A 404 on one book group means none of those books priced the match: keep the other books' prices."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        bf.GAP_HISTORY = bf.GAP_LIST = bf.RETRY_WAIT = 0
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_404_group_is_saved_as_empty_and_other_books_kept(self):
+        def fake(url, params=None, **kw):
+            if "sisal.it" in params["bookmakers"]:
+                return FakeResponse(404, {})
+            return FakeResponse(200, {"bookmakers": {"pinnacle": {"markets": {"10": {"outcomes": {"101": {"players": {"0": [
+                {"createdAt": "2026-11-01T10:00:00.000Z", "price": 2.0, "active": True}]}}}}}}}})
+        with mock.patch.object(bf.requests, "get", side_effect=fake):
+            out = bf.pull(bf.Client(KEY), self.root, "atp", tennis_row("n1"), bf.TENNIS_BOOKS, None)
+        self.assertEqual(out["status"], "pulled")
+        saved = json.loads(gzip.decompress((self.root / "raw/atp/2026-11/n1.json.gz").read_bytes()))
+        self.assertEqual(list(saved["bookmakers"]), ["pinnacle"])
+        self.assertEqual(saved["no_history_groups"], [["sisal.it", "snai.it"]])
+
+    def test_earlier_404_failures_are_tried_again(self):
+        self.assertTrue(bf.retry_allowed({"status": "failed", "attempts": 3, "http": "404"}))
+        self.assertFalse(bf.retry_allowed({"status": "failed", "attempts": 3, "http": "500"}))
+        self.assertTrue(bf.retry_allowed({"status": "failed", "attempts": 1, "http": "500"}))
+        self.assertTrue(bf.retry_allowed({}))

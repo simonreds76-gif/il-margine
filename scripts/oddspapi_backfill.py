@@ -57,7 +57,8 @@ Pulled in this order: ATP main tour, football, Challenger. Newest fixtures first
   Only records before the cutoff are kept. The cutoff is the provider's true start time; football falls back
   to the scheduled kick-off, tennis without a true start keeps every record (cutoff_source says which).
   counts gives kept and dropped in-play records per book. A book with no markets returned nothing; it is
-  not a zero price. Records include inactive and suspended updates; check active before using a price.
+  not a zero price. no_history_groups lists book groups the provider had nothing for (HTTP 404).
+  Records include inactive and suspended updates; check active before using a price.
 - fixtures/<batch>.csv: every listed fixture with the provider's ids (fixture, tournament, participants,
   Pinnacle, Betradar, Sofascore, Flashscore), status pulled, pending or failed, and the file.
 - fixtures/held.csv: fixtures not pulled because the provider's labels do not settle whether they are in scope.
@@ -240,9 +241,12 @@ def pull(client, root, batch, row, books, scope):
     path = raw_path(root, batch, row)
     if path.exists():
         return {"fixture": row["fixtureId"], "status": "already"}
-    merged = {"fixtureId": row["fixtureId"], "bookmakers": {}}
+    merged, empty = {"fixtureId": row["fixtureId"], "bookmakers": {}}, []
     for group in books:
         status, body = client.get("/historical-odds", GAP_HISTORY, fixtureId=row["fixtureId"], bookmakers=",".join(group))
+        if status == 404:
+            empty.append(list(group))      # none of these books priced the match; keep the other groups
+            continue
         if status != 200:
             return {"fixture": row["fixtureId"], "status": "failed", "http": str(status)}
         merged["bookmakers"].update((body or {}).get("bookmakers") or {})
@@ -251,7 +255,7 @@ def pull(client, root, batch, row, books, scope):
     doc = {"fixtureId": row["fixtureId"], "fetchedAt": utc_now().isoformat(timespec="seconds"),
            "books_requested": [b for g in books for b in g], "cutoff": cut,
            "cutoff_source": "trueStartTime" if row.get("trueStartTime") else ("startTime" if cut else "none"),
-           "counts": stats, "bookmakers": kept["bookmakers"]}
+           "no_history_groups": empty, "counts": stats, "bookmakers": kept["bookmakers"]}
     write_gz(path, doc)
     return {"fixture": row["fixtureId"], "status": "pulled",
             "books": sorted(b for b, s in stats.items() if s["kept"]),
@@ -314,6 +318,11 @@ class Lists:
     def catalogue(self, sport):
         doc = self.fetch(f"markets-{sport}.json.gz", "/markets", sportId=sport)
         return as_rows((doc or {}).get("body"))
+
+
+def retry_allowed(prior):
+    """A fixture is tried again unless it failed 3 times for a reason other than 404 (no history for a book group)."""
+    return not (prior.get("status") == "failed" and prior.get("attempts", 0) >= 3 and prior.get("http") != "404")
 
 
 def load_index(root, batch):
@@ -380,7 +389,7 @@ def write_tables(root, queue, held, health, spent, left):
             for group, r in queue[batch]:
                 rec = index.get(r["fixtureId"]) or {}
                 exists = raw_path(root, batch, r).exists()
-                status = "pulled" if exists else ("failed" if rec.get("status") == "failed" and rec.get("attempts", 0) >= 3 else "pending")
+                status = "pulled" if exists else ("pending" if retry_allowed(rec) else "failed")
                 counts[status] += 1
                 w.writerow({**fixture_row(batch, group, r), "status": status,
                             "file": str(raw_path(root, batch, r).relative_to(root)) if exists else "",
@@ -435,7 +444,7 @@ def main():
                 if time.monotonic() > deadline:
                     break
                 prior = index.get(row["fixtureId"]) or {}
-                if raw_path(root, batch, row).exists() or (prior.get("status") == "failed" and prior.get("attempts", 0) >= 3):
+                if raw_path(root, batch, row).exists() or not retry_allowed(prior):
                     continue
                 rec = pull(client, root, batch, row, books, scope if batch == "football" else None)
                 if rec["status"] == "failed":
