@@ -68,10 +68,12 @@ class Input:
     frozen_reason: str = ''
 
 
-# Files outside the repo, named here so the registry stays readable. TENNIS_SB1_STATUS overrides.
+# Files outside the repo, named here so the registry stays readable. TENNIS_SB1_STATUS and TENNIS_PAPER_PRICES_STATUS override.
 EXTERNAL_PATHS = {
     'sb1_forecasts': os.environ.get(
         'TENNIS_SB1_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\softbook-forecasts\status.json'),
+    'paper_prices': os.environ.get(
+        'TENNIS_PAPER_PRICES_STATUS', r'D:\IlMargine\benchmark\tennis-2027\fable\forward\paper-prices\status.json'),
 }
 
 
@@ -146,6 +148,12 @@ INPUTS: tuple[Input, ...] = (
           'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
           'external:sb1_forecasts', 'checked_at', 'state', ('CURRENT',),
           note='Research tier: paper forecasts only, nothing live reads them'),
+    Input('paper_prices', 'Paper records F1 and H2 (2027 rebuild)', ('Research',),
+          'Frozen F1 and H2 models, OnCourt exports', 'tennis_rebuild_prices.py',
+          'Twice daily after the 10:05 and 22:30 OnCourt exports', 30, 'json_time',
+          'external:paper_prices', 'checked_at', 'state', ('CURRENT',),
+          note=('Research tier: paper price records from 4 Jan 2027 (F1 match winner, H2 totals, handicaps as a record '
+                'only). Nothing live reads them; Matchup Lab and Tennis Matchday keep the old prices.')),
     Input('pinnacle_daily', 'Pinnacle daily odds file', ALL,
           'Pinnacle', 'pinnacle-scrape-odds.py', DAILY, 30, 'glob_latest', 'data/pinnacle-odds-*.csv'),
     Input('injuries', 'Injured players list', ALL,

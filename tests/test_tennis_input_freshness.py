@@ -18,6 +18,7 @@ def write(root, rel, value):
 
 
 f.EXTERNAL_PATHS['sb1_forecasts'] = 'research/sb1-status.json'
+f.EXTERNAL_PATHS['paper_prices'] = 'research/paper-prices-status.json'
 
 
 def iso(hours_ago):
@@ -27,6 +28,7 @@ def iso(hours_ago):
 def healthy(root):
     """A PC folder where every writer ran on time."""
     write(root, 'research/sb1-status.json', {'state': 'CURRENT', 'checked_at': iso(3)})
+    write(root, 'research/paper-prices-status.json', {'state': 'CURRENT', 'checked_at': iso(3), 'rows': 0})
     write(root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(2)})
     write(root, 'data/tennis-input-health/forecast-freshness.json', {'state': 'VERIFIED', 'imported_at': iso(2)})
     write(root, 'data/tennis-input-health/refresh-freshness.json', {'player_profiles': {'state': 'VERIFIED', 'verified_at': iso(2)}})
@@ -113,6 +115,18 @@ class LocalFreshness(unittest.TestCase):
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sb1_forecasts']['state'], 'STALE')
         write(self.root, 'research/sb1-status.json', {'state': 'FAILED', 'checked_at': iso(1)})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sb1_forecasts']['state'], 'FAILED')
+
+    def test_paper_prices_current_late_failed_and_missing(self):
+        r = rows(f.evaluate_local(self.root, NOW))['paper_prices']
+        self.assertEqual(r['state'], 'CURRENT')
+        self.assertIn('Paper records F1 and H2', r['label'])
+        write(self.root, 'research/paper-prices-status.json', {'state': 'CURRENT', 'checked_at': iso(31)})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['paper_prices']['state'], 'STALE')
+        write(self.root, 'research/paper-prices-status.json', {'state': 'FAILED', 'checked_at': iso(1), 'error_type': 'FrozenCodeError'})
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['paper_prices']['state'], 'FAILED')
+        (self.root / 'research/paper-prices-status.json').unlink()
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['paper_prices']['state'], 'MISSING')
+        self.assertEqual(f.resolve_path(Path('/repo'), 'external:paper_prices').name, 'paper-prices-status.json')
 
     def test_external_path_is_absolute_on_the_pc(self):
         self.assertTrue(f.resolve_path(Path('/repo'), 'external:sb1_forecasts').name == 'sb1-status.json')
