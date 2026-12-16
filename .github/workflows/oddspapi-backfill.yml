@@ -1,0 +1,83 @@
+name: OddsPapi history backfill
+run-name: OddsPapi history backfill
+# Pulls OddsPapi's free price histories into the private archive: ATP main tour, then football, then
+# Challenger. Resumable: each fixture is one file, and a fixture with a file is skipped. Saves to the
+# archive about every 10 minutes, runs up to about 5.5 hours, then starts itself again until nothing is
+# left. The schedule below is only a safety net if a restart is missed. Logs show counts only.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */2 * * *'
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: oddspapi-backfill
+  cancel-in-progress: false
+jobs:
+  pull:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private archive (backfill folder only)
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: prices/oddspapi-backfill
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests pytest
+      - name: Tests
+        run: cd scripts && python -m pytest -q tests/test_oddspapi_backfill.py
+      - name: Pull and save in 10-minute steps
+        id: pull
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+        run: |
+          set -u
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          save() {
+            git -C archive-copy add -A prices/oddspapi-backfill
+            if git -C archive-copy diff --cached --quiet; then return 0; fi
+            git -C archive-copy commit --quiet -m "OddsPapi backfill $(date -u +%FT%H:%MZ)"
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then return 0; fi
+              sleep $((attempt * 15))
+            done
+            echo "::error::Could not push to the private archive after 4 tries."; return 1
+          }
+          end=$((SECONDS + 320 * 60))
+          stopped=no
+          while [ $SECONDS -lt $end ]; do
+            set +e
+            python scripts/oddspapi_backfill.py --out archive-copy/prices/oddspapi-backfill --minutes 10 > step.json
+            code=$?
+            set -e
+            cat step.json
+            save
+            if [ "$code" != "0" ]; then stopped=yes; break; fi
+            left=$(python -c "import json;d=json.load(open('archive-copy/prices/oddspapi-backfill/progress.json'));print(sum(v['pending'] for v in d['batches'].values()))")
+            if [ "$left" = "0" ]; then break; fi
+          done
+          left=$(python -c "import json;d=json.load(open('archive-copy/prices/oddspapi-backfill/progress.json'));print(sum(v['pending'] for v in d['batches'].values()))")
+          echo "remaining=$left" >> "$GITHUB_OUTPUT"
+          echo "stopped=$stopped" >> "$GITHUB_OUTPUT"
+          python -c "import json;d=json.load(open('archive-copy/prices/oddspapi-backfill/progress.json'));print('| batch | listed | pulled | failed | pending |');print('|---|---:|---:|---:|---:|');[print(f'| {b} | {v[\"listed\"]} | {v[\"pulled\"]} | {v[\"failed\"]} | {v[\"pending\"]} |') for b,v in d['batches'].items()]" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$stopped" = "yes" ]; then echo "::error::The provider stopped the pull; see the last step line."; exit 1; fi
+      - name: Start again while fixtures are left
+        if: steps.pull.outputs.remaining != '0' && steps.pull.outputs.stopped == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oddspapi-backfill.yml --ref main --repo "$GITHUB_REPOSITORY"
