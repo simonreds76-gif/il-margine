@@ -76,6 +76,17 @@ def split_skipped(tours):
     return keep, skipped
 
 
+STALE_WORK_HOURS = 6     # a run takes minutes; an older work folder was left by a run that was killed
+
+
+def clear_stale_work(out, now):
+    """Remove work folders a killed run left behind (they hold about 1 GB). Recent ones may belong to a run still going."""
+    cutoff = now.timestamp() - STALE_WORK_HOURS * 3600
+    for folder in Path(out).glob('work-*'):
+        if folder.is_dir() and folder.stat().st_mtime < cutoff:
+            shutil.rmtree(folder, ignore_errors=True)
+
+
 def run_models(keys, *, root, code, out, ratings_day, f1_state):
     """Ask the private runner for its rows on these keys. Returns (rows, the runner's note on its frozen state)."""
     out = Path(out)
@@ -173,6 +184,8 @@ def run(root, out, code, now=None, *, pins=None, f1_state=None):
     ratings_day, train_through = sb.clock(now)
     status = {**STATUS_BASE, 'checked_at': sb._stamp(now), 'ratings_day': ratings_day.isoformat(), 'train_through': sb._stamp(train_through)}
     try:
+        if out.exists():
+            clear_stale_work(out, now)
         export_done = sb._export_time(root, now)
         code_sha = sb.verify_frozen(code, PINS if pins is None else pins)
         oncourt = root / 'data/oncourt'
