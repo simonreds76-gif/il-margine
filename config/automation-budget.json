@@ -237,7 +237,7 @@
       "file": "tennis-softbook-capture.yml",
       "models": ["tennis_2027_research"],
       "pending_activation": true,
-      "season_gate": "always; ATP and Challenger singles only; research tier of the shared meter, after GK saves and scorer reservations",
+      "season_gate": "always; started by the 15-minute tennis clock, captures once per 08:15, 14:15 and 20:15 UK slot (cron is a spare); ATP and Challenger singles only; research tier of the shared meter, after GK saves and scorer reservations",
       "database_mode": "shared provider allowance ledger; price files go to the private archive",
       "db_reads_max_per_run": null,
       "db_writes_max_per_run": 12,

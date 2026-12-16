@@ -327,3 +327,67 @@ class HostedFreshness(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class BackupClockFreshness(unittest.TestCase):
+    """Started every 15 minutes by the tennis clock; checks once a day after 10:47 UK."""
+
+    def test_due_after_slot_when_not_saved_today(self):
+        now = datetime(2026, 12, 16, 11, 2, tzinfo=timezone.utc)
+        self.assertTrue(f.check_due(now, '10:47', '2026-12-15T10:48:00+00:00'))
+
+    def test_not_due_once_saved_after_slot(self):
+        now = datetime(2026, 12, 16, 12, 2, tzinfo=timezone.utc)
+        self.assertFalse(f.check_due(now, '10:47', '2026-12-16T10:49:00+00:00'))
+
+    def test_not_due_before_slot(self):
+        now = datetime(2026, 12, 16, 9, 0, tzinfo=timezone.utc)
+        self.assertFalse(f.check_due(now, '10:47', None))
+
+    def test_hosted_run_stops_early_when_not_due(self):
+        class Resp:
+            status_code = 200
+            def json(self):
+                return [{'updated_at': '2026-12-16T10:49:00+00:00'}]
+        env = {'NEXT_PUBLIC_SUPABASE_URL': 'https://x', 'SUPABASE_SERVICE_ROLE_KEY': 'k'}
+        with patch.dict(os.environ, env), patch.object(f, '_rest', return_value=lambda table, params: Resp()), \
+                patch.object(f, '_utcnow', return_value=datetime(2026, 12, 16, 12, 0, tzinfo=timezone.utc)), \
+                patch.object(f, 'evaluate_hosted', side_effect=AssertionError('must not run')):
+            self.assertEqual(f.run_hosted(due_after='10:47'), 0)
+
+
+class SoftbookLastSave(unittest.TestCase):
+    """Gated runs succeed every 15 minutes, so the soft-book row reads the archive's last save."""
+
+    def fake_get(self, url, params=None, timeout=None, headers=None):
+        class R:
+            status_code = 200
+            def __init__(self, data):
+                self.data = data
+            def json(self):
+                return self.data
+        if 'il-margine-match-archive/commits' in url:
+            self.archive_calls.append((params, headers.get('Authorization', '')))
+            return R([{'commit': {'committer': {'date': '2026-12-16T08:16:30Z'}}}])
+        return R({'workflow_runs': [{'updated_at': '2026-12-16T11:00:00Z'}]})
+
+    def setUp(self):
+        self.archive_calls = []
+
+    def test_softbook_uses_last_archive_save_not_last_run(self):
+        import requests
+        with patch.object(requests, 'get', side_effect=self.fake_get):
+            runs = f.last_successes('o/r', 'gh-token', archive_token='arch-token')
+        self.assertEqual(runs['tennis-softbook-capture.yml'], '2026-12-16T08:16:30Z')
+        self.assertEqual(runs['tennis-sharp-feed.yml'], '2026-12-16T11:00:00Z')
+        self.assertEqual(self.archive_calls[0][0]['path'], 'prices/tennis-softbook')
+
+    def test_without_archive_token_the_save_is_unknown_not_a_gated_run(self):
+        import requests
+        with patch.object(requests, 'get', side_effect=self.fake_get):
+            runs = f.last_successes('o/r', 'gh-token')
+        self.assertIsNone(runs['tennis-softbook-capture.yml'])
+
+    def test_softbook_late_after_seven_hours(self):
+        item = [h for h in f.HOSTED if h.id == 'softbook_capture'][0]
+        self.assertEqual(item.max_age_hours, 7)

@@ -166,6 +166,7 @@ class Hosted:
     workflow: str
     max_age_hours: float
     cadence: str
+    saved_in: str = ''              # 'owner/repo:path': judge by the last commit there, not the last run
 
 
 HOSTED: tuple[Hosted, ...] = (
@@ -174,7 +175,8 @@ HOSTED: tuple[Hosted, ...] = (
            'Three times daily'),
     Hosted('signal_digest', 'Tennis daily digest', ALL, 'tennis-daily-signal-digest.yml', 26, 'Daily'),
     Hosted('softbook_capture', 'Soft-book prices (Bet365, Paddy Power, Ladbrokes)', ('Research', '2027 rebuild'),
-           'tennis-softbook-capture.yml', 8, 'Three times daily'),
+           'tennis-softbook-capture.yml', 7, '08:15, 14:15 and 20:15 UK',
+           saved_in='simonreds76-gif/il-margine-match-archive:prices/tennis-softbook'),
 )
 
 # Public tennis tools, read from the published release files on golden-with-speed-insights.
@@ -392,7 +394,7 @@ def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
     for item in HOSTED:
         holder = Input(item.id, item.label, item.tools, 'GitHub Actions', item.workflow, item.cadence,
                        item.max_age_hours, 'none')
-        inputs.append(judge(holder, parse_time(runs.get(item.workflow)), now, 'Last successful run'))
+        inputs.append(judge(holder, parse_time(runs.get(item.workflow)), now, 'Last save to the private archive' if item.saved_in else 'Last successful run'))
     season = (local or {}).get('props_season')
     for key, label, path, field, hours, atp_only in PUBLIC:
         holder = Input(key, label, ('Public site',), 'Published release file', 'refresh-return-atlas.py (PC, after the morning run)',
@@ -458,10 +460,24 @@ def db_newest_rows(get):
     return newest
 
 
-def last_successes(repo, token):
+def last_successes(repo, token, archive_token=None):
     import requests
     runs = {}
     for item in HOSTED:
+        if item.saved_in:
+            # The job is started every 15 minutes and most runs stop at the slot gate, so a
+            # successful run proves nothing. The last commit to the private folder is the last save.
+            runs[item.workflow] = None
+            if archive_token:
+                where, path = item.saved_in.split(':', 1)
+                response = requests.get(f'https://api.github.com/repos/{where}/commits',
+                                        params={'path': path, 'per_page': 1}, timeout=20,
+                                        headers={'Authorization': f'Bearer {archive_token}',
+                                                 'Accept': 'application/vnd.github+json'})
+                found = response.json() if response.status_code == 200 else []
+                if found:
+                    runs[item.workflow] = found[0]['commit']['committer']['date']
+            continue
         response = requests.get(f'https://api.github.com/repos/{repo}/actions/workflows/{item.workflow}/runs',
                                 params={'status': 'success', 'per_page': 1}, timeout=20,
                                 headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json'})
@@ -470,10 +486,27 @@ def last_successes(repo, token):
     return runs
 
 
-def run_hosted():
+def _utcnow():
+    return datetime.now(timezone.utc)
+
+
+def check_due(now, slot, last_saved):
+    """Backup clock: the daily check is due once its UK slot has passed and nothing was saved since."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import daily_slots
+    return daily_slots.due_slot(now, (slot,), [parse_time(last_saved)], grace_hours=13) is not None
+
+
+def run_hosted(due_after=None):
     base = os.environ['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/')
     key = os.environ['SUPABASE_SERVICE_ROLE_KEY']
     get = _rest(base, key)
+    if due_after:
+        prior = get('goalscorer_live_snapshot', {'select': 'updated_at', 'snapshot_key': f'eq.{SNAPSHOT_KEY}', 'limit': 1})
+        last = prior.json()[0].get('updated_at') if prior.status_code == 200 and prior.json() else None
+        if not check_due(_utcnow(), due_after, last):
+            print(f'Tennis input freshness: already checked after {due_after} UK today, or not yet time. Nothing to do.')
+            return 0
     snap = get('goalscorer_live_snapshot', {'select': 'payload->sections->tennis_input_freshness',
                                             'snapshot_key': f'eq.{EVIDENCE_KEY}', 'limit': 1})
     local = None
@@ -481,7 +514,8 @@ def run_hosted():
         local = snap.json()[0].get('tennis_input_freshness')
     root = Path(__file__).resolve().parents[1]
     releases = {p: read_json(root / p) for p in PUBLIC_FILES}
-    report = evaluate_hosted(local, last_successes(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN']),
+    report = evaluate_hosted(local, last_successes(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN'],
+                                                  os.environ.get('MATCH_ARCHIVE_TOKEN')),
                              db_newest_rows(get), releases=releases)
     import requests
     saved = requests.post(f'{base}/rest/v1/goalscorer_live_snapshot', params={'on_conflict': 'snapshot_key'},
@@ -524,9 +558,10 @@ def main(argv=None):
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--local', action='store_true')
     mode.add_argument('--hosted', action='store_true')
+    parser.add_argument('--due-after', help='Backup clock: run the hosted check only once a day after this UK time (HH:MM)')
     args = parser.parse_args(argv)
     if args.hosted:
-        return run_hosted()
+        return run_hosted(due_after=args.due_after)
     report = write_local(args.root)
     for r in report['inputs']:
         print(f"{r['state']:<9} {r['label']} | {uk_time(r.get('last_update')) or 'not uploaded yet'}")
