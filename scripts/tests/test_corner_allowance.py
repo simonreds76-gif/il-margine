@@ -96,13 +96,16 @@ class Allowance(unittest.TestCase):
             emit.assert_called_once_with("reserved",slot)
             self.assertIsNone(c.window(T, self.root/"prices/football-corners"))
             emit.reset_mock()
-            error = c.urllib.error.HTTPError("https://example.invalid", 403, "denied", {},
-                                             io.BytesIO(b'{"usage":{"remaining":910}}'))
+            import requests
+            response = requests.Response()
+            response.status_code = 403
+            response.headers["Content-Type"] = "application/json"
+            response._content = b'{"usage":{"remaining":910}}'
             with patch.dict(os.environ, {"FEED_URL":"https://example.invalid","FEED_ACCESS":"fake"}), \
-                 patch.object(c.urllib.request, "build_opener") as opener:
-                opener.return_value.open.side_effect = error
+                 patch("requests.get", return_value=response) as get, \
+                 patch("urllib.request.build_opener", side_effect=AssertionError):
                 snapshot = c.complete(self.root, slot, T)
-                opener.return_value.open.assert_called_once()
+                get.assert_called_once()
             emit.assert_called_once_with("alert","http_403")
             self.assertEqual(snapshot["sharp"]["remaining"],910)
             self.assertEqual(snapshot["private_reads"],0)

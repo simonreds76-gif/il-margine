@@ -7,7 +7,9 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
+
+import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import private_corner_prices as c
@@ -93,42 +95,68 @@ class PrivateCorners(unittest.TestCase):
         with self.assertRaises(ValueError):
             c.extract(dict(sport_id=2, events=[]), T)
 
+    def request_board(self, status, body, info, content="application/json"):
+        response = requests.Response()
+        response.status_code = status
+        response.headers.update({"Content-Type": content, "X-RateLimit-Remaining": "877"})
+        response._content = body
+        with patch.dict(c.os.environ, {"FEED_URL":"https://example.invalid/", "FEED_ACCESS":"test-only"}), \
+             patch("requests.adapters.HTTPAdapter.send", return_value=response) as send, \
+             patch("urllib.request.build_opener", side_effect=AssertionError):
+            try:
+                return c.read_sharp(info)
+            finally:
+                send.assert_called_once()
+                request = send.call_args.args[0]
+                self.assertEqual(request.method, "GET")
+                self.assertEqual(request.url, "https://example.invalid/kit/v1/prematch/fixtures?sport_id=1")
+                self.assertTrue(request.headers.get("x-portal-apikey") == "test-only")
+                self.assertEqual(send.call_args.kwargs["timeout"], 25)
+                for name in ("Accept", "Accept-Encoding", "User-Agent"):
+                    self.assertEqual(request.headers[name], requests.utils.default_headers()[name])
+
     def test_single_read_and_no_dump(self):
-        with tempfile.TemporaryDirectory() as folder, patch.dict(c.os.environ, {
-                "FEED_URL": "https://example.invalid", "FEED_ACCESS": "fake-test-value"
-        }), patch.object(c.urllib.request, "build_opener") as opener:
-            response = MagicMock(status=200, headers={"Content-Encoding": "gzip", "X-RateLimit-Remaining":"877"})
+        with tempfile.TemporaryDirectory() as folder:
             data = board()
             for event in data["events"]:
                 event["starts"] = "2099-01-01T00:00:00Z"
             data["events"][0]["unrelated"] = "ignored"
-            response.read.return_value = gzip.compress(json.dumps(data).encode())
-            client = opener.return_value
-            client.open.return_value = response
             info = {}
-            snap = c.read_sharp(info)
-            self.assertEqual(info["remaining"],877)
+            snap = self.request_board(200, json.dumps(data).encode(), info)
+            self.assertEqual(info["remaining"], 877)
             self.assertTrue(snap["lines"])
             c.store(Path(folder), snap)
-            client.open.assert_called_once()
-            request = client.open.call_args.args[0]
-            self.assertEqual(request.full_url, "https://example.invalid/kit/v1/prematch/fixtures?sport_id=1")
             path, = list(Path(folder).rglob("*.gz"))
             raw = gzip.decompress(path.read_bytes())
-            self.assertNotIn(b"fake-test-value", raw)
+            self.assertNotIn(b"test-only", raw)
             self.assertNotIn(b"ignored", raw)
-            self.assertIsNone(c.NoRedirect().redirect_request(None))
 
-    def test_one_failure_no_retry(self):
-        with tempfile.TemporaryDirectory() as folder, patch.dict(c.os.environ, {
-                "FEED_URL": "https://example.invalid", "FEED_ACCESS": "fake-test-value"
-        }), patch.object(c.urllib.request, "build_opener") as opener:
-            client = opener.return_value
-            client.open.side_effect = TimeoutError()
-            with self.assertRaises(TimeoutError):
+    def test_refusal_types_and_redaction(self):
+        for body, content, kind, reason in (
+            (b"<html>private text</html>", "text/html; charset=utf-8", "html", "unclassified"),
+            (b'{"error":{"code":"rate_limited"},"message":"private text"}',
+             "application/problem+json", "json", "rate_limited"),
+            (b'{"code":"private text","remaining":703}', "application/json", "json", "unclassified"),
+            (b"private text", "text/plain", "other", "unclassified"),
+        ):
+            info = {}
+            with self.assertRaises(ValueError):
+                self.request_board(403, body, info, content)
+            self.assertEqual(info["status"], "http_403")
+            self.assertEqual(info["response_type"], kind)
+            self.assertEqual(info["reason"], reason)
+            self.assertEqual(info["remaining"], 703 if b"703" in body else 877)
+            self.assertNotIn("private", json.dumps(info))
+            self.assertNotIn("test-only", json.dumps(info))
+
+    def test_one_failure_no_retry_or_redirect(self):
+        with patch.dict(c.os.environ, {"FEED_URL":"https://example.invalid", "FEED_ACCESS":"test-only"}), \
+             patch("requests.get", side_effect=requests.Timeout()) as get, \
+             patch("urllib.request.build_opener", side_effect=AssertionError):
+            with self.assertRaises(requests.Timeout):
                 c.read_sharp()
-            client.open.assert_called_once()
-            self.assertFalse(list(Path(folder).iterdir()))
+            get.assert_called_once()
+            self.assertFalse(get.call_args.kwargs["allow_redirects"])
 
 
 if __name__ == "__main__":

@@ -175,6 +175,20 @@ def remaining(headers, body):
     return min(found, default=None)
 
 
+def refusal_reason(body):
+    # Only documented categories. Never keep arbitrary upstream strings.
+    known = {"missing_key", "invalid_key", "unauthorized", "forbidden",
+             "plan_lacks_sse", "plan_lacks_ws", "rate_limited",
+             "internal", "prematch_disabled", "payload_too_large"}
+    if isinstance(body, dict):
+        error = body.get("error")
+        for value in (body.get("code"), body.get("error_code"),
+                      error.get("code") if isinstance(error, dict) else error):
+            if isinstance(value, str) and value.lower() in known:
+                return value.lower()
+    return "unclassified"
+
+
 def read_sharp(info=None):
     if info is None:
         info = {}
@@ -183,24 +197,28 @@ def read_sharp(info=None):
     if (parsed.scheme != "https" or not parsed.hostname or parsed.path or parsed.query
             or parsed.fragment or parsed.username or parsed.password or not os.environ["FEED_ACCESS"]):
         raise ValueError("Invalid private connection")
-    req = urllib.request.Request(origin + "/kit/v1/prematch/fixtures?sport_id=1",
-                                 headers={"x-portal-apikey": os.environ["FEED_ACCESS"],
-                                          "Accept": "application/json", "Accept-Encoding": "gzip"})
+    # Match the Desk's supported client and request options. The sport differs.
+    import requests
+    response = requests.get(origin + "/kit/v1/prematch/fixtures", params={"sport_id": 1},
+                            headers={"x-portal-apikey": os.environ["FEED_ACCESS"]},
+                            timeout=25, allow_redirects=False)
+    observed = now()
+    code = response.status_code
+    media = response.headers.get("Content-Type", "").partition(";")[0].lower().strip()
+    kind = "html" if media == "text/html" else "json" if media.endswith("json") else "other"
+    info.update(status=f"http_{code}", remaining=remaining(response.headers, {}),
+                response_type=kind)
     try:
-        response = urllib.request.build_opener(NoRedirect).open(req, timeout=35)
-    except urllib.error.HTTPError as exc:
-        response = exc
-    with response:
-        code = response.code if isinstance(response, urllib.error.HTTPError) else response.status
-        info.update(status=f"http_{code}", remaining=remaining(response.headers, {}))
-        raw = response.read()
-        observed = now()
-        if response.headers.get("Content-Encoding") == "gzip":
-            raw = gzip.decompress(raw)
-        board = json.loads(raw)
-        info["remaining"] = remaining(response.headers, board)
-        if code != 200:
-            raise ValueError("Feed unavailable")
+        board = response.json()
+    except ValueError:
+        board = None
+    info["remaining"] = remaining(response.headers, board)
+    if code != 200:
+        info["reason"] = refusal_reason(board)
+        raise ValueError("Feed unavailable")
+    if not isinstance(board, dict):
+        info["reason"] = "invalid_board"
+        raise ValueError("Unexpected board")
     return extract(board, observed)
 
 
