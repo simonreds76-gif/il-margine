@@ -392,10 +392,18 @@ def choose(primary, secondary, last):
     return snapshot
 
 
-def can_use_sharp(root, at, reservation=None):
+def review_slot(at):
+    # One private reservation across all manual dispatches for the UK day.
+    day = at.astimezone(ZoneInfo("Europe/London")).date()
+    if day != at.date():
+        raise ValueError("Wait for matching quota day")
+    return f"{day}-0"
+
+
+def can_use_sharp(root, at, reservation=None, *, review=False):
     from corner_allowance import spare
     try:
-        return spare(root, at, reservation)
+        return spare(root, at, reservation, review=review)
     except Exception:
         return dict(spare=0, reason="usage_unavailable")
 
@@ -405,13 +413,20 @@ def emit(name, value):
         print(f"{name}={value}", file=f)
 
 
-def plan(root, reader, start, slot):
+def plan(root, reader, start, slot, *, review=False):
     def consider():
-        budget = can_use_sharp(root, now())
+        budget = can_use_sharp(root, now(), review=review)
         return [], dict(attempted=False, budget=budget)
 
-    snapshot = choose(lambda: direct(reader),
-                      lambda: private_lines(root / "prices/football-books", now()), consider)
+    if review:
+        lines, sharp = consider()
+        if slot != review_slot(start) or not sharp["budget"]["spare"]:
+            raise ValueError("No eligible refusal or call allowance")
+        snapshot = dict(review_of=sharp["budget"]["review_of"], lines=lines, sharp=sharp,
+                        direct=[], private_status="prior_run", private_reads=0)
+    else:
+        snapshot = choose(lambda: direct(reader),
+                          lambda: private_lines(root / "prices/football-books", now()), consider)
     snapshot.update(schema=1, window=slot, observed_at=stamp(start))
     if snapshot["sharp"].get("budget", {}).get("spare", 0):
         # Persist a reservation BEFORE the request. Unresolved reservations
@@ -425,17 +440,21 @@ def plan(root, reader, start, slot):
     return snapshot
 
 
-def complete(root, reservation, at):
+def complete(root, reservation, at, *, review=False):
     from corner_allowance import STOP
     folder = root / "prices/football-corners"
-    if not reservation or window(at, folder, reservation) != reservation:
+    expected = review_slot(at) if review else window(at, folder, reservation)
+    if not reservation or expected != reservation:
         raise ValueError("Expired window")
     attempt = folder / str(at.date()) / "attempts" / (reservation+".json")
     snapshot = json.loads(attempt.read_bytes())
+    allowed = ("prior_run",) if review else ("no_recent_pair", "invalid_archive")
     if (snapshot["window"] != reservation or snapshot["lines"]
-            or snapshot["private_status"] not in ("no_recent_pair", "invalid_archive")):
+            or snapshot["private_status"] not in allowed):
         raise ValueError("Invalid reservation")
-    budget = can_use_sharp(root, at, reservation)
+    budget = can_use_sharp(root, at, reservation, review=review)
+    if review and budget["spare"] and snapshot["review_of"] != budget["review_of"]:
+        raise ValueError("Refusal changed during reservation")
     info = snapshot["sharp"] = dict(attempted=False, budget=budget)
     if budget["spare"] > 0:
         info.update(attempted=True, started_at=stamp(at))
@@ -471,10 +490,11 @@ def main(args):
     root = Path(args[1])
     folder = root/"prices/football-corners"
     start = now()
+    review = os.getenv("REVIEW_CORNER_REFUSAL") == "true"
     if args[0] == "complete":
-        snapshot = complete(root, args[2], start)
+        snapshot = complete(root, args[2], start, review=review)
     else:
-        slot = window(start, folder)
+        slot = review_slot(start) if review else window(start, folder)
         if not slot:
             return
         if args[0] == "check":
@@ -482,7 +502,7 @@ def main(args):
             return
         if args[0] != "plan":
             raise ValueError("Unknown command")
-        snapshot = plan(root, Path(args[2]), start, slot)
+        snapshot = plan(root, Path(args[2]), start, slot, review=review)
         if snapshot is None:
             return
     snapshot["finished_at"] = stamp(now())

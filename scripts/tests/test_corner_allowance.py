@@ -127,3 +127,69 @@ class Allowance(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.alert("http_500")
             client.open.assert_called_once()
+
+    def failed_slot(self, status="http_403", matched=False):
+        self.write()
+        folder = self.root/"prices/football-corners"
+        failed = {"window":"2030-01-02-810", "observed_at":c.stamp(T-timedelta(minutes=5)),
+                  "sharp":{"attempted":True,"status":status},
+                  "direct":[{"status":"http_403"},{"status":"no_pairs"}],
+                  "private_status":"no_recent_pair", "lines":[{}] if matched else []}
+        return c.store(folder,failed)
+
+    def test_owner_check_is_one_call_and_never_reopens_scheduled_reads(self):
+        self.failed_slot()
+        folder = self.root/"prices/football-corners"
+        self.assertFalse(spare(self.root,T)["spare"])
+        slot = c.review_slot(T)
+        with patch.object(c, "emit") as emit, patch.object(c, "now", return_value=T), \
+             patch.object(c, "direct", side_effect=AssertionError), \
+             patch.object(c, "private_lines", side_effect=AssertionError):
+            self.assertIsNone(c.plan(self.root,None,T,slot,review=True))
+            emit.assert_called_once_with("reserved",slot)
+            with patch.object(c,"read_sharp",return_value={"observed_at":c.stamp(T),"lines":[{"line":9}]}) as read:
+                with self.assertRaises(ValueError):
+                    c.complete(self.root,slot,T)
+                receipt = c.complete(self.root,slot,T,review=True)
+                read.assert_called_once()
+                self.assertEqual(receipt["review_of"],"2030-01-02-810")
+                self.assertEqual(receipt["lines"][0]["route"],"sharp feed")
+                self.assertEqual(receipt["observed_at"],c.stamp(T))
+                c.store(folder,receipt)
+                self.assertFalse(spare(self.root,T)["spare"])
+                self.assertFalse(spare(self.root,T,review=True)["spare"])
+                with self.assertRaises(ValueError):
+                    c.plan(self.root,None,T,slot,review=True)
+                self.assertFalse(c.complete(self.root,slot,T,review=True)["sharp"]["attempted"])
+                read.assert_called_once()
+
+    def test_owner_check_requires_refused_empty_run_and_headroom(self):
+        self.write()
+        self.assertFalse(spare(self.root,T,review=True)["spare"])
+        path=self.failed_slot()
+        self.assertEqual(spare(self.root,T,review=True)["spare"],1)
+        self.write(daily_used=4450)
+        self.assertFalse(spare(self.root,T,review=True)["spare"])
+        self.write()
+        path.write_bytes(b"invalid")
+        self.assertFalse(c.can_use_sharp(self.root,T,review=True)["spare"])
+
+    def test_owner_check_does_not_override_other_stops(self):
+        self.failed_slot(status="http_429")
+        self.assertFalse(spare(self.root,T,review=True)["spare"])
+
+    def test_owner_check_never_reuses_a_priced_run(self):
+        self.failed_slot(matched=True)
+        self.assertFalse(spare(self.root,T,review=True)["spare"])
+
+    def test_owner_check_rechecks_before_call(self):
+        self.failed_slot()
+        slot = c.review_slot(T)
+        with patch.object(c,"emit"),patch.object(c,"now",return_value=T):
+            c.plan(self.root,None,T,slot,review=True)
+        self.write(daily_used=4499)
+        with patch.object(c,"read_sharp",side_effect=AssertionError) as read:
+            self.assertFalse(c.complete(self.root,slot,T,review=True)["sharp"]["attempted"])
+            read.assert_not_called()
+            with self.assertRaises(ValueError):
+                c.complete(self.root,slot,T+timedelta(days=1),review=True)
