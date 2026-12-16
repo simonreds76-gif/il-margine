@@ -1,0 +1,70 @@
+{
+  "_about": "Weekly encrypted backup of irreplaceable Il Margine files on the PC to MEGA (restic over rclone). No keys here: the restic password is a DPAPI blob in the user profile, MEGA login lives only in rclone.conf.",
+  "repository": "rclone:mega-backup:ilmargine-restic",
+  "host": "ilmargine-pc",
+  "staging_dir": "D:/IlMargine/backup/staging",
+  "log_file": "D:/IlMargine/backup/pc-backup-log.txt",
+  "lock_file": "D:/IlMargine/backup/pc-backup.lock",
+  "restore_dir": "D:/IlMargine/backup/restore-test",
+  "password_blob": "~/.ilmargine-backup/restic-password.dpapi",
+  "quota_bytes": 21474836480,
+  "warn_fraction": 0.8,
+  "min_free_after_staging_bytes": 5368709120,
+  "retention": {
+    "keep_weekly": 8,
+    "keep_monthly": 12
+  },
+  "check_subset": "1%",
+  "include": [
+    "D:/IlMargine/il-margine",
+    "D:/IlMargine/benchmark",
+    "D:/IlMargine/handoff",
+    "D:/IlMargine/task-launchers",
+    "D:/IlMargine/admin-scripts",
+    "D:/IlMargine/backup",
+    "D:/IlMargine/statshub-capture",
+    "D:/IlMargine/private-archive/odds-hub-private"
+  ],
+  "databases": [
+    "D:/IlMargine/benchmark/fable-shots/forward/forward.sqlite3",
+    "D:/IlMargine/research-data/football-warehouse/football.sqlite3",
+    "D:/IlMargine/research-data/football-warehouse/model-fields.sqlite3",
+    "D:/IlMargine/private-archive/odds-hub-private/observations.sqlite3"
+  ],
+  "exclude": [
+    "**/rclone.conf",
+    "**/.env",
+    "**/.env.*",
+    "**/env.local",
+    "**/env.local.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/*credential*",
+    "**/Cookies",
+    "**/Login Data*",
+    "**/node_modules",
+    "**/.next",
+    "**/.venv",
+    "**/venv",
+    "**/__pycache__",
+    "**/.pytest_cache",
+    "**/.tmp*",
+    "**/.tmp-npm-cache",
+    "**/tmp-browser-profile",
+    "**/tmp-edge-profile*",
+    "**/statshub-capture/profile",
+    "**/.worktrees",
+    "**/.codex-worktrees",
+    "**/*.sqlite3",
+    "**/*.sqlite3-journal",
+    "**/*.sqlite3-wal",
+    "**/*.sqlite3-shm",
+    "**/backup/runtime-backup-clone",
+    "**/backup/restore-test",
+    "**/backup/pc-backup.lock"
+  ],
+  "restore_test": {
+    "database": "D:/IlMargine/research-data/football-warehouse/football.sqlite3",
+    "file": "D:/IlMargine/benchmark/master-rules.md"
+  }
+}
