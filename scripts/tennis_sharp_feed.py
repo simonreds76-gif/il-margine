@@ -297,6 +297,35 @@ def limit_field_summary(board):
     return f"Tennis sharp feed limit fields: money_line max {with_max}/{len(events)}; meta {meta_text}."
 
 
+
+def limit_value_summary(board):
+    """How many limit fields carry a usable amount (counts only, never values), to see when the feed stops filling them."""
+    events = board.get("events") if isinstance(board, dict) else None
+    events = events if isinstance(events, list) else []
+    sent, usable = Counter(), Counter()
+    lines = {"spreads": [0, 0], "totals": [0, 0]}
+    def ok(raw):
+        amount = valid_limit_amount(raw)
+        return amount is not None and amount > 0
+    for event in events:
+        periods = event.get("periods") if isinstance(event, dict) else None
+        p0 = periods.get("num_0") if isinstance(periods, dict) else None
+        p0 = p0 if isinstance(p0, dict) else {}
+        meta = p0.get("meta")
+        for k, raw in (meta.items() if isinstance(meta, dict) else ()):
+            if str(k).startswith("max_"):
+                sent[str(k)[:40]] += 1
+                usable[str(k)[:40]] += ok(raw)
+        for market in lines:
+            ladder = p0.get(market)
+            for v in (ladder.values() if isinstance(ladder, dict) else ()):
+                if isinstance(v, dict):
+                    lines[market][1] += 1
+                    lines[market][0] += ok(v.get("max"))
+    meta_text = ", ".join(f"{k} {usable[k]}/{n}" for k, n in sorted(sent.items())) or "none"
+    return (f"Tennis sharp feed usable limits: meta {meta_text}; spreads lines with max {lines['spreads'][0]}/{lines['spreads'][1]}; "
+            f"totals lines with max {lines['totals'][0]}/{lines['totals'][1]}.")
+
 def board_summary(snap):
     """One log line that says why a capture is empty: no events sent, or events without open prices."""
     def listed(counts):
@@ -598,6 +627,7 @@ def run():
         board=fetch_board()
         snap=board_rows(board,datetime.now(timezone.utc))
         print(limit_field_summary(board))
+        print(limit_value_summary(board))
         record_schedule_checks(store, last, snap)
         if not store.put("snapshots/"+path,snap): snap=store.get("snapshots/"+path)
     else:
