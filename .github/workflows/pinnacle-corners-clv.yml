@@ -38,6 +38,8 @@ jobs:
           pitchapi-key: ${{ secrets.PITCHAPI_API_KEY }}
 
       - name: Capture Pinnacle corners odds
+        env:
+          PINNACLE_API_KEY: ${{ secrets.PINNACLE_API_KEY }}
         run: python scripts/pinnacle-scrape-corners.py
 
       - name: Refresh football research pick feeds
