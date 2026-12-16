@@ -152,6 +152,17 @@ class Output(Base):
         self.assertEqual(models.call_args.kwargs['ratings_day'].isoformat(), '2027-01-04')
         self.assertEqual(models.call_args.kwargs['f1_state'], shared)
 
+    def test_old_work_folders_left_by_a_killed_run_are_cleared(self):
+        self.out.mkdir(parents=True, exist_ok=True)
+        old, recent = self.out / 'work-old', self.out / 'work-recent'
+        for d in (old, recent):
+            d.mkdir(); (d / 'big.pkl').write_bytes(b'x')
+        stamp = (NOW - timedelta(hours=7)).timestamp(); os.utime(old, (stamp, stamp))
+        stamp = (NOW - timedelta(hours=1)).timestamp(); os.utime(recent, (stamp, stamp))
+        self.run_job()
+        self.assertFalse(old.exists())
+        self.assertTrue(recent.exists())          # could belong to a run still going
+
     def test_work_files_are_removed(self):
         self.run_job()
         self.assertFalse(list(self.out.glob('work-*')))

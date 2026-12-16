@@ -26,7 +26,7 @@ from tennis_softbook_forecast import FrozenCodeError, StaleExportError, verify_m
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
 VERSION = 'tennis-rebuild-prices-v1'
-RUNNER = 'live_prices.py'
+RUNNER = 'live_prices_v2.py'   # v2: one lean engine pass, same rows, about half the memory
 
 # The private files this job may run, by sha256. A changed or missing file stops the run before any model code.
 PINS = {
@@ -35,7 +35,7 @@ PINS = {
     'h2_core.py': 'f74e584d643746ed9f0710dd6985c655229ce53f60abcdf5c7fafafaf8c4ae32',
     'h2_model.py': '89efc91b982ca39d34713a323dd2d84bf62310cd0bbf08768e3723d23f86fac9',
     'h2lib.py': 'b76e136f56077164c7fb509311a2e1010649a1f6f3a094b6d66ad23d7a426fa3',
-    RUNNER: '5f16a7de92b21ca444de5cbeebfff99aead381636cfd4b43ae32e6a2abe093bb',
+    RUNNER: 'a0ee89852f32672949297882650704d280f3eade0db6b356bb44b85671545109',
 }
 
 # One entry per record. A new record is a new entry here plus rows from the runner; the file layout does not change.
@@ -74,6 +74,17 @@ def split_skipped(tours):
         else:
             keep[tour_id] = tour
     return keep, skipped
+
+
+STALE_WORK_HOURS = 6     # a run takes minutes; an older work folder was left by a run that was killed
+
+
+def clear_stale_work(out, now):
+    """Remove work folders a killed run left behind (they hold about 1 GB). Recent ones may belong to a run still going."""
+    cutoff = now.timestamp() - STALE_WORK_HOURS * 3600
+    for folder in Path(out).glob('work-*'):
+        if folder.is_dir() and folder.stat().st_mtime < cutoff:
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 def run_models(keys, *, root, code, out, ratings_day, f1_state):
@@ -173,6 +184,8 @@ def run(root, out, code, now=None, *, pins=None, f1_state=None):
     ratings_day, train_through = sb.clock(now)
     status = {**STATUS_BASE, 'checked_at': sb._stamp(now), 'ratings_day': ratings_day.isoformat(), 'train_through': sb._stamp(train_through)}
     try:
+        if out.exists():
+            clear_stale_work(out, now)
         export_done = sb._export_time(root, now)
         code_sha = sb.verify_frozen(code, PINS if pins is None else pins)
         oncourt = root / 'data/oncourt'
