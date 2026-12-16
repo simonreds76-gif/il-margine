@@ -357,7 +357,8 @@
     "6821471578098789720": "2026-12-15",
     "2963147828768734324": "2026-12-15",
     "16239483238426769883": "2026-12-15",
-    "12245821072814773812": "2026-12-15",
+    "12245821072814773812": "2026-12-16",
+    "13781567369537994063": "2026-12-16",
     "17531288257244859940": "2026-12-15",
     "784962708022799074": "2026-12-15",
     "13219736932115386265": "2026-12-15",
@@ -400,10 +401,11 @@
     "17730484870690240864": "2026-12-15",
     "18327561618099583354": "2026-12-15",
     "15451965703361188201": "2026-12-15",
-    "9382313872924146303": "2026-12-15"
+    "9382313872924146303": "2026-12-15",
+    "12959641929790865016": "2026-12-16"
   },
-  "updated_at": "2026-12-16T10:24:55.508486+00:00",
-  "checked_this_run": 16,
+  "updated_at": "2026-12-16T10:39:40.799496+00:00",
+  "checked_this_run": 3,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -16497,13 +16499,13 @@
       "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-11T03:24:11.586628+00:00",
-      "last_attempt": "2026-12-15T10:24:58.636523+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "reason": "verified_no_penalty",
       "next_attempt": "",
       "observed_penalties": [],
-      "verified_at": "2026-12-15T10:24:58.636523+00:00",
+      "verified_at": "2026-12-16T10:39:40.799496+00:00",
       "penalty_count": 0,
       "penalty_source": "pitchapi"
     },
@@ -16529,15 +16531,15 @@
       },
       "date": "2026-12-11",
       "report_key": "13781567369537994063",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-13T21:55:42.308618+00:00",
-      "last_attempt": "2026-12-15T07:37:30.442462+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "daily_reconciliation",
-      "verified_at": "2026-12-15T07:37:30.442462+00:00",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-16T10:39:40.799496+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -18250,11 +18252,11 @@
       },
       "date": "2026-12-14",
       "report_key": "12959641929790865016",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
       "pending_since": "2026-12-14T00:38:34.217211+00:00",
-      "last_attempt": "2026-12-15T09:50:01.504397+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18265,10 +18267,10 @@
           "missed"
         ]
       ],
-      "reason": "daily_reconciliation",
+      "reason": "penalties_verified",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-15T09:50:01.504397+00:00",
+      "verified_at": "2026-12-16T10:39:40.799496+00:00",
       "penalty_count": 1
     }
   },
@@ -19058,7 +19060,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-15T22:24:49.023971+00:00",
+      "checked_at": "2026-12-16T10:39:40.799496+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -19138,14 +19140,14 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-16T10:24:55.508486+00:00",
+      "checked_at": "2026-12-16T10:39:40.799496+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-16T10:24:55.508486+00:00",
+      "checked_at": "2026-12-16T10:39:40.799496+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19154,9 +19156,9 @@
   "coverage": {
     "expected": 404,
     "linked_duplicate_ids": 3,
-    "verified": 401,
+    "verified": 403,
     "pending": 1,
-    "reverify": 2,
+    "reverify": 0,
     "deferred": 0,
     "overdue": 1,
     "stalled": 1,
@@ -19166,9 +19168,7 @@
     "evidence_held_long": [
       "2026-12-13 Lorient vs Lille (unresolved_player_timeline)"
     ],
-    "evidence_held_long_new": [
-      "2026-12-13 Lorient vs Lille (unresolved_player_timeline)"
-    ],
+    "evidence_held_long_new": [],
     "excluded": 0,
     "failed_discovery_days": []
   }
