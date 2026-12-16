@@ -163,6 +163,20 @@ class Queue(unittest.TestCase):
         self.assertEqual([r["fixtureId"] for r in bf.order(rows)], ["b", "a"])
 
 
+
+class Catalogues(unittest.TestCase):
+    def test_both_market_catalogues_are_read_so_tennis_ids_can_be_named(self):
+        asked = []
+
+        class FakeLists:
+            def catalogue(self, sport):
+                asked.append(sport)
+                return [{"marketId": 1010, "marketType": "corners"}] if sport == bf.FOOTBALL_SPORT else []
+
+        scope = bf.read_catalogues(FakeLists())
+        self.assertEqual(sorted(asked), sorted([bf.FOOTBALL_SPORT, bf.TENNIS_SPORT]))
+        self.assertEqual(scope, bf.football_scope([{"marketId": 1010, "marketType": "corners"}]))
+
 if __name__ == "__main__":
     unittest.main()
 
