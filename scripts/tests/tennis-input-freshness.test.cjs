@@ -42,3 +42,13 @@ test('panel wording: no date reads as not uploaded yet, times as UK', () => {
   assert.ok(!src.includes('"Never"'));
   assert.ok(src.includes('timeZone: "Europe/London"'));
 });
+
+test('frozen on purpose is shown but never counted as a problem', () => {
+  assert.equal(f.isProblem('FROZEN'), false);
+  const r = f.parseFreshness({checked_at: '2026-12-16T11:40:00Z', inputs: [
+    {id: 'v', label: 'Venue serve averages', state: 'FROZEN', tools: ['Match odds'], writer: null, last_update: '2026-02-27T00:00:00Z'},
+  ], db_newest_rows: {}});
+  assert.equal(r.problems, 0);
+  const panel = fs.readFileSync('src/components/model-monitor/TennisInputFreshnessPanel.tsx', 'utf8');
+  assert.match(panel, /FROZEN: "Frozen on purpose"/);
+});

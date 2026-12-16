@@ -169,8 +169,15 @@ class LocalFreshness(unittest.TestCase):
         write(self.root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date\n1,20260525\n')
         write(self.root, 'data/sackmann/atp_matches_qual_chall_2026.csv', 'tourney_id,tourney_date\n1,20260601\n')
         r = rows(f.evaluate_local(self.root, NOW))['sackmann_matches']
-        self.assertEqual(r['state'], 'STALE')
+        self.assertEqual(r['state'], 'FROZEN')  # upstream stopped 1 Jun 2026: frozen on purpose since 16 Dec
         self.assertTrue(r['last_update'].startswith('2026-06-01'))
+
+    def test_sackmann_still_stale_if_our_copy_falls_behind_a_live_upstream(self):
+        with patch.object(f, 'INPUTS', tuple(i if i.id != 'sackmann_matches' else
+                                             __import__('dataclasses').replace(i, frozen_since='') for i in f.INPUTS)):
+            write(self.root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date\n1,20260525\n')
+            write(self.root, 'data/sackmann/atp_matches_qual_chall_2026.csv', 'tourney_id,tourney_date\n1,20260601\n')
+            self.assertEqual(rows(f.evaluate_local(self.root, NOW))['sackmann_matches']['state'], 'STALE')
 
     def test_tennis_data_pinnacle_gap_is_flagged(self):
         write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
@@ -178,8 +185,8 @@ class LocalFreshness(unittest.TestCase):
         stamp = (NOW - timedelta(hours=3)).timestamp()
         os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
         r = rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']
-        self.assertEqual(r['state'], 'GAP')
-        self.assertIn('2026-01-13', r['detail'])
+        self.assertEqual(r['state'], 'CURRENT')  # the 13 Jan 2026 stop is at source and known
+        self.assertIn('13 Jan 2026', r['detail'])
 
     def test_date_only_field_counts_as_that_day(self):
         write(self.root, 'data/tennis-input-health/player-stats-source.json', {'state': 'ok', 'checked_on': '2026-12-01'})
@@ -391,3 +398,51 @@ class SoftbookLastSave(unittest.TestCase):
     def test_softbook_late_after_seven_hours(self):
         item = [h for h in f.HOSTED if h.id == 'softbook_capture'][0]
         self.assertEqual(item.max_age_hours, 7)
+
+
+class FrozenOnPurpose(unittest.TestCase):
+    """Known, dated, accepted: shown on the Monitor as frozen, not alarmed daily."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        healthy(self.root)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_reference_tables_are_frozen_with_their_date(self):
+        r = rows(f.evaluate_local(self.root, NOW))
+        for key, day in (('venue_stats', '2026-02-27'), ('league_averages', '2026-02-27'), ('tournament_pace', '2026-03-29')):
+            self.assertEqual(r[key]['state'], 'FROZEN', key)
+            self.assertTrue(r[key]['last_update'].startswith(day), key)
+            self.assertIn('Frozen on purpose', r[key]['detail'])
+
+    def test_frozen_is_not_a_problem(self):
+        self.assertNotIn('FROZEN', f.PROBLEMS)
+
+    def test_live_elo_still_alarms(self):
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['live_elo']['state'], 'NO_WRITER')
+
+    def test_sackmann_past_its_upstream_stop_is_frozen(self):
+        write(self.root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date,winner_id\n1,20260525,5\n')
+        write(self.root, 'data/sackmann/atp_matches_qual_chall_2026.csv', 'tourney_id,tourney_date,winner_id\n1,20260601,5\n')
+        r = rows(f.evaluate_local(self.root, NOW))['sackmann_matches']
+        self.assertEqual(r['state'], 'FROZEN')
+        self.assertIn('OnCourt', r['detail'])
+
+    def test_tennis_data_known_pinnacle_stop_is_not_a_gap(self):
+        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
+              'All-date range: 2026-01-04 -> 2026-11-22\nPSW/PSL date range: 2026-01-04 -> 2026-01-13\n')
+        stamp = (NOW - timedelta(hours=3)).timestamp()
+        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
+        r = rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']
+        self.assertEqual(r['state'], 'CURRENT')
+        self.assertIn('13 Jan 2026', r['detail'])
+
+    def test_a_new_pinnacle_gap_after_the_known_stop_still_alarms(self):
+        write(self.root, 'data/backtest/tennis-data-atp-refresh.txt',
+              'All-date range: 2027-01-04 -> 2027-06-01\nPSW/PSL date range: 2027-01-04 -> 2027-03-01\n')
+        stamp = (NOW - timedelta(hours=3)).timestamp()
+        os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']['state'], 'GAP')
