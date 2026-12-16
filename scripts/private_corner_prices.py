@@ -484,9 +484,55 @@ def alert(code):
             raise ValueError("Alert not accepted")
 
 
+
+def reason_codes(snapshot):
+    """Why a window had no prices, as status codes only (never URLs, keys or payloads)."""
+    direct = []
+    for d in snapshot.get("direct") or []:
+        code = str(d.get("status", ""))
+        if code and code not in direct:
+            direct.append(code)
+    sharp = snapshot.get("sharp") or {}
+    sharp_code = sharp.get("status") or (sharp.get("budget") or {}).get("reason") or "not_used"
+    return "direct %s; private feed %s; sharp feed %s" % (", ".join(direct) or "not_tried",
+                                                          snapshot.get("private_status") or "not_tried", sharp_code)
+
+
+def empty_note(folder, snapshot):
+    """Return the reason for the first empty window of the day; None for later ones or a window with prices."""
+    if snapshot["lines"]:
+        return None
+    day = folder / snapshot["observed_at"][:10]
+    empties = 0
+    for receipt in day.glob("*.json.gz"):
+        if verified(receipt):
+            other = json.loads(gzip.decompress(receipt.read_bytes()))
+            if not other.get("lines") and other.get("observed_at", "") <= snapshot["observed_at"]:
+                empties += 1
+    return reason_codes(snapshot) if empties == 1 else None
+
+
+def note_text(reason, observed_at):
+    if not re.fullmatch(r"[a-z0-9_ ,;]+", reason or ""):
+        raise ValueError("Unexpected reason")
+    at = parse(observed_at).astimezone(ZoneInfo("Europe/London"))
+    return ("Corners: no prices in the %s UK window (%s). Later empty windows today stay quiet; "
+            "reasons are saved privately." % (at.strftime("%H:%M"), reason))
+
+
+def send_note(text):
+    from urllib.parse import urlencode
+    data = urlencode({"chat_id": os.environ["OPS_CHAT"], "text": text}).encode()
+    url = "https://api.telegram.org/bot" + os.environ["OPS_BOT"] + "/sendMessage"
+    with urllib.request.build_opener(NoRedirect).open(url, data=data, timeout=15) as response:
+        if not json.load(response).get("ok"):
+            raise ValueError("Alert not accepted")
+
 def main(args):
     if args[0] == "alert":
         return alert(args[1])
+    if args[0] == "empty-note":
+        return send_note(note_text(os.environ.get("EMPTY_REASON", ""), os.environ.get("EMPTY_AT", "")))
     root = Path(args[1])
     folder = root/"prices/football-corners"
     start = now()
@@ -508,8 +554,10 @@ def main(args):
     snapshot["finished_at"] = stamp(now())
     store(folder, snapshot)
     emit("save", "yes")
-    if not snapshot["lines"]:
-        Path(os.environ["RUNNER_TEMP"], "empty-corners").touch()
+    reason = empty_note(folder, snapshot)
+    if reason:
+        emit("empty_note", reason)
+        emit("empty_at", snapshot["observed_at"])
 
 
 if __name__ == "__main__":
