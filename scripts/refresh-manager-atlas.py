@@ -162,6 +162,19 @@ def identity_quarantine_complete(candidates, added, pending):
             and all(p.get('reason','').startswith('Manager needs identity review: ')
                     and len(p.get('coaches',[]))==2 for p in pending))
 
+def merge_managers(prior, registry, used):
+    """Append-only manager list: the live release check refuses any dropped or reordered ID.
+
+    Keep every published manager in its published order, then add registry managers
+    that now have matches or a reviewed appointment (they may have no matches yet).
+    """
+    known={r['id']:r for r in prior}
+    for row in registry:
+        if row['id'] in used or row.get('status')=='appointment_verified':
+            known.setdefault(row['id'],{'id':row['id'],'name':row['name']})
+    return list(known.values())
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--archive',type=Path,required=True);ap.add_argument('--state',type=Path,required=True)
@@ -295,8 +308,7 @@ def main():
         for r in added:existing[r['id']]=r
         archive['fixtures']=sorted(existing.values(),key=lambda r:(r['date'],r['id']))
         used={r[k] for r in existing.values() for k in ['homeManager','awayManager']}
-        prior_managers={r['id']:r for r in archive['managers']}
-        archive['managers']=[prior_managers.get(r['id'],{'id':r['id'],'name':r['name']}) for r in registry['managers'] if r['id'] in used]
+        archive['managers']=merge_managers(archive['managers'],registry['managers'],used)
         archive.update(through=report['through'],atlasVersion=release['version'])
         archive['coverage'].update(currentSeasonConnected=bool(added) or archive['coverage'].get('currentSeasonConnected',False),basis=dict(Counter(r['basis'] for r in existing.values())),managerRefresh={'checkedAt':report['checkedAt'],'pending':len(pending),'automaticPublication':False})
         tmp=args.archive.with_suffix('.json.tmp');tmp.write_text(json.dumps(archive,ensure_ascii=False,separators=(',',':')),encoding='utf-8');tmp.replace(args.archive)
