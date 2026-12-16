@@ -404,8 +404,8 @@
     "9382313872924146303": "2026-12-15",
     "12959641929790865016": "2026-12-15"
   },
-  "updated_at": "2026-12-15T22:56:05.366945+00:00",
-  "checked_this_run": 14,
+  "updated_at": "2026-12-16T00:39:05.088923+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -19036,7 +19036,7 @@
     },
     "20261208": {
       "ok": true,
-      "checked_at": "2026-12-15T19:55:40.686076+00:00",
+      "checked_at": "2026-12-16T00:39:05.088923+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19139,7 +19139,14 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-15T22:56:05.366945+00:00",
+      "checked_at": "2026-12-16T00:39:05.088923+00:00",
+      "expected": 0,
+      "match_ids": [],
+      "missing_known_ids": []
+    },
+    "20261216": {
+      "ok": true,
+      "checked_at": "2026-12-16T00:39:05.088923+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19157,7 +19164,9 @@
     "evidence_review": 1,
     "operational_stalled": 0,
     "shared_evidence_errors": [],
-    "evidence_held_long": [],
+    "evidence_held_long": [
+      "2026-12-13 Lorient vs Lille (unresolved_player_timeline)"
+    ],
     "excluded": 0,
     "failed_discovery_days": []
   }
