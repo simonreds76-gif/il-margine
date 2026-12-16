@@ -154,16 +154,17 @@ class CoverageTests(unittest.TestCase):
                 fs={str(i):dict(f,match=dict(f['match'],id=i)) for i in range(1,5)}
                 statepath.write_text(json.dumps({'fixtures':fs,'discovery':{}}),encoding='utf8')
             if mode=='empty':p['props']['pageProps']['content']['shotmap']['shots']=[]
-            if mode=='stuck':
+            if mode in ('stuck','stuck_again'):
                 f.update(reason='unresolved_player_timeline',evidence_case={'reason':'unresolved_player_timeline',
                     'first_observed':'2026-10-22T12:00:00+00:00','attempts':4,'last_observed':'2026-10-25T12:00:00+00:00'})
+                if mode=='stuck_again':f['evidence_case']['escalated_at']='2026-10-25T12:00:00+00:00'
                 statepath.write_text(json.dumps({'fixtures':{'1':f},'discovery':{}}),encoding='utf-8')
-            if mode in ('unknown','stuck'):p['props']['pageProps']['content']['shotmap']['shots'][0].update(situation='Penalty',playerId=7,fullName='Player')
+            if mode in ('unknown','stuck','stuck_again'):p['props']['pageProps']['content']['shotmap']['shots'][0].update(situation='Penalty',playerId=7,fullName='Player')
             if mode in ('good', 'outage', 'malformed','reverify','equivalent_time'):
                 out.write_text('{"rows":[]}',encoding='utf8')
             def build(league,dates,health):
                 health.update(complete=True,matches_checked=1)
-                return [{**row(1),'event_evidence':[{'match_id':'1','source_event_id':'1'}]}] if mode in ('unknown','stuck') else []
+                return [{**row(1),'event_evidence':[{'match_id':'1','source_event_id':'1'}]}] if mode in ('unknown','stuck','stuck_again') else []
             fetch=Mock(return_value={'leagues':[]})
             if mode in ('mixed','shared'):
                 def fetch_mixed(url,params):
@@ -256,6 +257,14 @@ class CoverageTests(unittest.TestCase):
         self.assertIn('Home vs Away',coverage_failure(state['coverage']))
         fresh,_=self.scenario('unknown')
         self.assertEqual(fresh['coverage']['evidence_held_long'],[])
+        self.assertTrue(state['fixtures']['1']['evidence_case'].get('escalated_at'))
+
+    def test_a_long_hold_alarms_once_then_stays_visible_without_failing_every_poll(self):
+        # Lorient v Lille, 16 Dec: one known hold failed every poll and woke a new triage each time.
+        state,_=self.scenario('stuck_again')
+        self.assertEqual(state['coverage']['evidence_held_long'],['2026-09-01 Home vs Away (unresolved_player_timeline)'])
+        self.assertEqual(state['coverage']['evidence_held_long_new'],[])
+        self.assertIsNone(coverage_failure(state['coverage']))
 
     def test_dispute_preserves_the_review_and_other_fixtures_finish(self):
         for mode,disputes in [('mixed',1),('shared',3)]:
