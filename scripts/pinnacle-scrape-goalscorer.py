@@ -31,7 +31,8 @@ from player_name_matching import fold_name_text
 
 
 PINNACLE_API_BASE = "https://guest.api.arcadia.pinnacle.com/0.1"
-PINNACLE_API_KEY = "CmX2KcMrXuFmNg6YFbmTxE0y9CIrOi0R"
+import pinnacle_key  # never write the key here: the repo is public
+PINNACLE_API_KEY = pinnacle_key.read_key()
 SOCCER_SPORT_ID = 29
 DEFAULT_LEAGUE_NAME = "Italy - Serie A"
 DEFAULT_OUT_DIR = "data/goalscorer/inbox"

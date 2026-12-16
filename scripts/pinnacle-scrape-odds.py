@@ -78,7 +78,8 @@ PINNACLE_LEAGUES_ACTIVE_ONLY = "--active-leagues-only" in sys.argv or not PINNAC
 #   4. Update the constant below
 
 PINNACLE_API_BASE = "https://guest.api.arcadia.pinnacle.com/0.1"
-PINNACLE_API_KEY = "CmX2KcMrXuFmNg6YFbmTxE0y9CIrOi0R"
+import pinnacle_key  # never write the key here: the repo is public
+PINNACLE_API_KEY = pinnacle_key.read_key()
 PINNACLE_SPORT_ID_TENNIS = 33
 
 API_HEADERS = {

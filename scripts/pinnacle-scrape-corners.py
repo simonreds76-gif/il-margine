@@ -37,8 +37,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUTPUT = ROOT / "data" / "corners-ou" / "pinnacle-corners-odds.csv"
 
 PINNACLE_API_BASE = "https://guest.api.arcadia.pinnacle.com/0.1"
-PINNACLE_API_KEY = "CmX2KcMrXuFmNg6YFbmTxE0y9CIrOi0R"
-
+import pinnacle_key  # never write the key here: the repo is public
+PINNACLE_API_KEY = pinnacle_key.read_key()
 _HEADERS = {
     "X-API-Key": PINNACLE_API_KEY,
     "Accept": "application/json",
