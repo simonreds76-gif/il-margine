@@ -600,6 +600,7 @@ def do_restore_test(cfg: dict[str, Any], password: str, runner: Runner) -> RunRe
 def do_init(cfg: dict[str, Any], runner: Runner) -> RunReport:  # pragma: no cover - interactive, Windows
     import getpass
     rep = RunReport(mode="init", started=now_text())
+    t0 = time.monotonic()
     first = getpass.getpass("Type the new backup password (not shown): ")
     second = getpass.getpass("Type it again: ")
     if not first or first != second or len(first) < 12:
@@ -610,6 +611,7 @@ def do_init(cfg: dict[str, Any], runner: Runner) -> RunReport:  # pragma: no cov
     if res.returncode != 0:
         return _fail(rep, "restic init", res)
     rep.ok = True
+    rep.seconds = time.monotonic() - t0
     return rep
 
 
