@@ -662,3 +662,7 @@
 .staleNotice{color:var(--ds-warn);font-size:.85rem;margin:.25rem 0 .8rem}
 .board[data-stale] :is(.itemGain,.heroGain,.itemOdds,.legOdds,.latestOdds,.countdown){color:var(--ds-soft)}
 .board[data-stale] .item[data-drop]{border-inline-start-color:var(--ds-soft)}
+
+.bell{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.bell button[aria-pressed="true"]{border-color:var(--ds-accent);color:var(--ds-accent)}
+.bellNote{font-size:12px;opacity:.8}

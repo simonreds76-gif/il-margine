@@ -10,6 +10,7 @@ import brand from "./drop-shot-mark.png";
 import { DeskIcon } from "./DeskIcon";
 import Board from "./Board";
 import { RefreshBoard } from "./RefreshBoard";
+import { SignalBell } from "./SignalBell";
 import { tournamentDay, tournamentHost, tournamentKey } from "./tournament-labels";
 import type { VenueMap } from "./DeskParts";
 import { readArchive, readDay } from "./reader";
@@ -189,6 +190,7 @@ export default async function PriceMoves({searchParams}:{searchParams:Promise<{v
         <RefreshBoard key={[circuit, day, batch].join("/")} seen={scanTime} loadedAt={loadedAt} tour={circuit}
           liveDay={live ? today : undefined} isToday={day===today || !!playingDay} failed={loadFailed}
           jumpHref={live && !loadFailed ? "#desk-upcoming" : undefined}/>
+        {fullBoard && <SignalBell/>}
       </section>}
     </header>
     {loadFailed && await coverageTask}
