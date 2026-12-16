@@ -18,7 +18,7 @@ export function footballHomeFeed(board: FixtureBoard): HomeFeed {
   return { checkedAt: board.checkedAt, expiresAt: board.expiresAt, fixtures: board.fixtures.map(f => {
     const href = `/football-atlas/fixtures?fixture=${encodeURIComponent(f.id)}`;
     const summary = (record: typeof f.clubs): HomeHistory => ({ results: record.results ?? null, meetings: record.meetings ?? null });
-    return { id: f.id, start: f.kickoff, competition: leagues[f.league] ?? f.league, sides: [f.home, f.away].map(c => ({ name: c.name, image: c.crest })), history: summary(f.clubs), href: `${href}&history=clubs#${f.id}`, managers: { sides: [f.home, f.away].map(c => ({ name: c.manager?.name ?? 'Manager unconfirmed', image: managerPhoto(c.manager?.portrait) })), history: f.home.manager?.id && f.away.manager?.id ? summary(f.managers) : { results: null, meetings: null }, href: `${href}&history=managers#${f.id}` } };
+    return { id: f.id, start: f.kickoff, competition: leagues[f.league] ?? f.league, sides: [f.home, f.away].map(c => ({ name: c.name, image: c.crest })), history: summary(f.clubs), href: `${href}&history=clubs#${f.id}`, managers: { sides: [f.home, f.away].map(c => ({ name: c.manager?.name ?? 'Manager unconfirmed', image: managerPhoto(c.manager?.portrait, c.manager?.id) })), history: f.home.manager?.id && f.away.manager?.id ? summary(f.managers) : { results: null, meetings: null }, href: `${href}&history=managers#${f.id}` } };
   }) };
 }
 export function tennisHomeFeed(board: TennisBoard): HomeFeed {
