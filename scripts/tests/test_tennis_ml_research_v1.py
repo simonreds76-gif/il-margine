@@ -19,7 +19,9 @@ class EvidenceTests(unittest.TestCase):
    evidence.capture_components(r,[{'p_rank':.85}],at)
    self.assertEqual(evidence.capture_components(r,[{'p_rank':.91}],at),'daily_limit')
    self.assertEqual(first.read_bytes(),content)
-   self.assertEqual(len(list(r.rglob('*.json'))),8)
+   day=r/'data/tennis-ml-research/components/2026-09-09'
+   self.assertEqual(len(list(day.glob('*.json'))),8)  # the daily cap counts component files only
+   self.assertLessEqual(len(list((day/'replays').glob('*.json'))),8)  # one saved-input replay check per component
    self.assertIn('requires_verified_pre_match',json.loads(content)['timing_status'])
  def test_no_fake_forecast_or_naive_timestamp(self):
   with tempfile.TemporaryDirectory() as t:
