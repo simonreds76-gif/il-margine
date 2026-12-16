@@ -75,6 +75,13 @@ class Keys(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.keys(today((100, 1, 2, 4, ''), (100, 3, 4, 4, '')), max_players=3)
 
+    def test_team_events_and_short_set_finals_are_skipped(self):
+        # United Cup and Laver Cup are team events; Laver Cup and Next Gen Finals use other formats. All are ranked like tour events.
+        tours = {**TOURS, 600: {'name': 'United Cup - Australia', 'rank': 2, 'court_id': 1},
+                 601: {'name': 'Laver Cup - London', 'rank': 2, 'court_id': 3}, 602: {'name': 'Next Gen ATP Finals - Jeddah', 'rank': 2, 'court_id': 3}}
+        keys = fc.build_keys(today((600, 1, 2, 4, ''), (601, 3, 4, 4, ''), (602, 1, 3, 4, ''), (100, 1, 2, 4, '')), tours, PLAYERS)
+        self.assertEqual({k['tour_id'] for k in keys}, {100})
+
     def test_unknown_tournament_is_skipped(self):
         self.assertEqual(self.keys(today((555, 1, 2, 4, ''))), [])
 

@@ -109,13 +109,23 @@ def _single(player_id, players):
     return bool(name) and '/' not in name and '&' not in name and not name.strip().lower().startswith('unknown')
 
 
+# Ranked like tour events in the OnCourt export but left out by name: team events (United Cup, Laver Cup) and
+# events with other formats (Laver Cup match-tiebreak third set, Next Gen Finals short sets). Amendment 2 of SB1.
+SKIP_TOURNAMENTS = ('united cup', 'laver cup', 'next gen')
+
+
+def skipped_by_name(tour):
+    name = str((tour or {}).get('name', '')).lower()
+    return any(word in name for word in SKIP_TOURNAMENTS)
+
+
 def build_keys(today_rows, tours, players, max_players=MAX_PLAYERS):
     """Every pair of known singles players per ATP or Challenger draw. Lower id first. Nothing is guessed."""
     entrants, listed = {}, {}
     for row in today_rows:
         tour_id = _int(row.get('tour_id'))
         tour = tours.get(tour_id)
-        if not tour or _int(tour.get('rank')) not in (1, 2, 3, 4):
+        if not tour or _int(tour.get('rank')) not in (1, 2, 3, 4) or skipped_by_name(tour):
             continue
         pair = [_int(row.get('player1_id')), _int(row.get('player2_id'))]
         good = [p for p in pair if p is not None and _single(p, players)]
