@@ -4,6 +4,7 @@ run-name: OddsPapi history backfill
 # Challenger. Resumable: each fixture is one file, and a fixture with a file is skipped. Saves to the
 # archive about every 10 minutes, runs up to about 5.5 hours, then starts itself again until nothing is
 # left. The schedule below is only a safety net if a restart is missed. Logs show counts only.
+# Progress goes to the private ops Telegram chat hourly, and once when each batch is finished.
 on:
   workflow_dispatch:
   schedule:
@@ -39,11 +40,13 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install --quiet requests pytest
       - name: Tests
-        run: cd scripts && python -m pytest -q tests/test_oddspapi_backfill.py
+        run: cd scripts && python -m pytest -q tests/test_oddspapi_backfill.py tests/test_oddspapi_backfill_notify.py
       - name: Pull and save in 10-minute steps
         id: pull
         env:
           ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
         run: |
           set -u
           git -C archive-copy config user.name "github-actions[bot]"
@@ -66,6 +69,7 @@ jobs:
             code=$?
             set -e
             cat step.json
+            python scripts/oddspapi_backfill_notify.py archive-copy/prices/oddspapi-backfill || true
             save
             if [ "$code" != "0" ]; then stopped=yes; break; fi
             left=$(python -c "import json;d=json.load(open('archive-copy/prices/oddspapi-backfill/progress.json'));print(sum(v['pending'] for v in d['batches'].values()))")
