@@ -132,7 +132,14 @@ jobs:
           python scripts/backtest-tennis-player-props-v2.py
           python scripts/tennis-props-market-observations.py
           python scripts/tennis-derivatives-pinnacle-coverage.py --allow-missing-creds
-          python scripts/tennis-derivatives-evidence-report.py
+          # The PC builds this report daily from its own scored spread file; a
+          # hosted rebuild counts an older file. Build here only if the PC copy is missing.
+          python scripts/pull-pc-monitor-files.py \
+            --path data/vnext/tennis-derivatives-evidence-status.json \
+            --path data/vnext/tennis-derivatives-evidence-report.txt || {
+            echo "::warning::PC copy of the derivatives report unavailable; building the hosted copy instead."
+            python scripts/tennis-derivatives-evidence-report.py
+          }
           if [ -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ]; then
             python scripts/goalscorer-clv-monitor.py --supabase || {
               echo "::warning::Goalscorer Supabase CLV read failed; rebuilding from local history instead."
