@@ -130,6 +130,17 @@ def run(code_root, data_root, source, recheck=False):
         timings[name] = round(time.monotonic() - last_stage, 3)
         print(f'Settlement stage {name}: {timings[name]:.2f}s', flush=True)
         last_stage = time.monotonic()
+    if data_root.resolve() == ROOT.resolve() and source.resolve() == (ROOT/'data/oncourt').resolve():
+        try:
+            from tennis_masters_handicap_paper import automatic as masters_paper
+            masters_paper(data_root, capture_prices=False)
+        except Exception as exc:
+            print("Hard Masters paper check unavailable:", type(exc).__name__)
+        try:
+            from tennis_opponent_return_settlement_review import settle_and_review
+            settle_and_review(data_root)
+        except Exception as exc:
+            print("Opponent-return settlement review unavailable:", type(exc).__name__)
     from player_name_matching import fold_name_text
     import re
     norm=lambda name: re.sub(r'[^a-z0-9]+',' ',fold_name_text(name).lower()).strip()

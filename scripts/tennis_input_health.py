@@ -184,7 +184,13 @@ def observe(root, get, now):
               'context_generated_at':context.get('generated_at'),'context_status':context.get('status'),
               'history_generated_at':history.get('generated_at'),'history_status':history.get('state'),
               'history_feature_cutoff':history.get('feature_cutoff')}
+    profile_receipt=read(root/'data/tennis-input-health/player-profile-refresh.json')
+    if profile_receipt.get('state')=='VERIFIED':
+        metadata['profile_completed_at']=profile_receipt.get('checked_at')
+    metadata['daily_profile_refresh']={k:profile_receipt.get(k) for k in ('state','as_of','checked_at','profile_count','profile_digest')}
     status=evaluate(list(required.values()),elo,profiles,metadata,now)
+    status['checks']['daily_profiles']=('CURRENT' if profile_receipt.get('state')=='VERIFIED'
+        and profile_receipt.get('as_of')==now.date().isoformat() else 'CHECK_REQUIRED')
     status['stored_forecast_count']=len(fixtures)
     status['unpriced_export_candidates']=len(required)-len(fixtures)
     stored_keys={fixture_key(f) for f in fixtures}
@@ -282,7 +288,7 @@ def text(status):
             info = player.get('assessments', {}).get(surface, {})
             kind = info.get('state')
             if kind == 'NO_VALIDATED_SURFACE_HISTORY':
-                detail = 'no validated surface history; existing fallback still applies'
+                detail = 'no eligible research history (Davis Cup excluded); existing fallback still applies'
             elif kind == 'LIVE_GAP_WITH_RECONSTRUCTED_HISTORY':
                 count = info['validated_match_count']
                 detail = f"{count} validated match{'es' if count != 1 else ''}; reconstructed rating {info['reconstructed_rating']:.1f} remains research-only"

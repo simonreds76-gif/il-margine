@@ -23,6 +23,7 @@ class Expansion(unittest.TestCase):
         (p/'tours_atp.csv').write_text('id,name,date\n10,Stockholm,2026-11-09\n')
         (p/'today_atp.csv').write_text('tour_id,round_id,player1_id,player2_id,result,live\n10,3,1,2,,\n')
         (p/'games_atp.csv').write_text('tour_id,round_id,winner_id,loser_id,date,result\n')
+        from settlement_registry_fixture import install;install(self.root)
         self.row=dict(tour_id=10,round_id=3,player1_id=1,player2_id=2,player1='First Player',player2='Second Player',tour_name='Stockholm',event_key='stockholm',surface='I.hard',official_category='ATP250',best_of=3,confidence='high',source_contract='contract',model_policy='category_corrected',p1_win_prob=.60)
         self.q=dict(odds1='1.90',odds2='2.00',captured_at=(self.now-timedelta(minutes=1)).isoformat(),kickoff_iso=(self.now+timedelta(hours=1)).isoformat(),player1_name='First Player',player2_name='Second Player',bookmaker='Pinnacle',league='ATP',league_name='ATP Stockholm - Qualifiers',is_live='false')
         self.write_quote()

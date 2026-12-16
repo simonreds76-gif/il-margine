@@ -41,6 +41,8 @@ FIELDS = [
     "prediction_correct", "model_brier", "model_logloss", "player1_abs_error",
     "player2_abs_error", "settled_at_utc", "settlement_source",
     "settlement_note", "model", "notes",
+    "integrity_status", "integrity_note", "canonical_forecast_id", "settlement_match_date",
+    "original_settlement_status",
 ]
 
 
@@ -56,6 +58,20 @@ def load_settlement_module():
 
 
 SETTLE = load_settlement_module()
+
+
+def load_board_module():
+    path = ROOT / "scripts" / "build-tennis-props-board.py"
+    spec = importlib.util.spec_from_file_location("most_aces_forecast_board_identity", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"Cannot import board identity helpers from {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+BOARD = load_board_module()
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -105,13 +121,18 @@ def predicted_outcome(row: dict[str, str]) -> str:
     return max(probabilities, key=probabilities.get)
 
 
-def register(board_rows: list[dict[str, str]], ledger: list[dict[str, str]]) -> int:
+def register(board_rows: list[dict[str, str]], ledger: list[dict[str, str]], result_indexes: tuple[dict, dict] | None = None) -> int:
+    audit_duplicate_forecasts(ledger)
     known = {row.get("forecast_id", "") for row in ledger}
     now = datetime.now(UTC).isoformat(timespec="seconds")
     added = 0
     for board in board_rows:
         row_id = forecast_id(board)
         if not row_id or row_id in known:
+            continue
+        # A schedule rolling over midnight must not create another forward
+        # observation. Preserve the first forecast, including its probabilities.
+        if any(same_fixture(board, old) and board.get("model", "") == old.get("model", "") for old in ledger):
             continue
         row = {field: str(board.get(field) or "") for field in FIELDS}
         row.update(
@@ -123,6 +144,17 @@ def register(board_rows: list[dict[str, str]], ledger: list[dict[str, str]]) -> 
                 "notes": "OUTCOME_ONLY_NO_PRICE_NO_ROI_NO_CLV",
             }
         )
+        if result_indexes is not None:
+            target = SETTLE.parse_signal_date(row.get("date"))
+            if target is not None:
+                key = ((row.get("tour") or "").upper(), target.year, pair_key(row.get("player1"), row.get("player2")))
+                sackmann, oncourt = result_indexes
+                if choose_forecast_result(row, oncourt.get(key, []) or sackmann.get(key, [])) is not None:
+                    row.update({
+                        "settlement_status": "quarantined",
+                        "integrity_status": "RESULT_ALREADY_AVAILABLE_AT_REGISTRATION",
+                        "integrity_note": "Local completed result existed before registration; excluded from forward evidence.",
+                    })
         ledger.append(row)
         known.add(row_id)
         added += 1
@@ -139,14 +171,94 @@ def signal_row(row: dict[str, str]) -> dict[str, str]:
     }
 
 
+def same_fixture(left: dict[str, str], right: dict[str, str]) -> bool:
+    left_date = SETTLE.parse_signal_date(left.get("date"))
+    right_date = SETTLE.parse_signal_date(right.get("date"))
+    if left_date is None or right_date is None or left_date.year != right_date.year:
+        return False
+    same_identity = (
+        str(left.get("tour") or "").upper() == str(right.get("tour") or "").upper()
+        and SETTLE.tournament_overlap(left.get("tournament", ""), right.get("tournament", ""))
+        and pair_key(left.get("player1"), left.get("player2")) == pair_key(right.get("player1"), right.get("player2"))
+        and str(left.get("round") or "").upper() == str(right.get("round") or "").upper()
+    )
+    # Missing round is not enough evidence to collapse separate-day meetings.
+    max_shift = 14 if str(left.get("round") or "").strip() else 0
+    return same_identity and abs((left_date - right_date).days) <= max_shift
+
+
+def fixture_bucket(row):
+    # Necessary identity conditions only. Keep same_fixture's tournament,
+    # date, rescheduling and ambiguity rules as the final authority.
+    return (str(row.get("tour") or "").upper(),
+            str(row.get("round") or "").upper(),
+            pair_key(row.get("player1"), row.get("player2")))
+
+
+def audit_duplicate_forecasts(rows: list[dict[str, str]]) -> int:
+    """Preserve duplicate records for audit, excluding them from scored evidence."""
+    canonical: dict[tuple, list[dict[str, str]]] = {}
+    quarantined = 0
+    for row in sorted(rows, key=lambda item: (item.get("registered_at_utc") or "9999", item.get("forecast_id", ""))):
+        bucket = canonical.setdefault((row.get("model", ""), fixture_bucket(row)), [])
+        first = next((prior for prior in bucket if same_fixture(prior, row)), None)
+        if first is not None:
+            if not row.get("original_settlement_status") and row.get("settlement_status") != "quarantined":
+                row["original_settlement_status"] = row.get("settlement_status", "")
+            row.update({
+                "settlement_status": "quarantined",
+                "integrity_status": "DUPLICATE_FIXTURE_FORECAST",
+                "integrity_note": "Repeated schedule snapshot; excluded from forward scores. Original outcome retained for audit.",
+                "canonical_forecast_id": first.get("forecast_id", ""),
+            })
+            quarantined += 1
+        else:
+            bucket.append(row)
+    return quarantined
+
+
+def choose_forecast_result(row: dict[str, str], candidates: list[dict[str, str]]) -> dict[str, str] | None:
+    target = SETTLE.parse_signal_date(row.get("date"))
+    if target is None:
+        return None
+    valid: dict[tuple[str, ...], dict[str, str]] = {}
+    for match in candidates:
+        if not SETTLE.tournament_overlap(row.get("tournament", ""), match.get("tourney_name", "")):
+            continue
+        actual_date = SETTLE.parse_sackmann_date(match.get("tourney_date"))
+        if actual_date is None:
+            continue
+        if match.get("_settlement_source") == "oncourt":
+            if row.get("round"):
+                tournament = BOARD.canonical_tournament_name(match.get("tourney_name")) or row.get("tournament", "")
+                matched_round = str(match.get("round") or BOARD.round_label(match.get("round_id"), tournament)).upper()
+                if matched_round != str(row["round"]).upper():
+                    continue
+            # OnCourt supplies match dates; allow a local/UTC midnight boundary.
+            if abs((actual_date - target).days) > 1:
+                continue
+        else:
+            # Sackmann dates describe the tournament's start, not match kickoff.
+            # Require round identity as well as a bounded tournament window.
+            if not row.get("round") or str(row["round"]).upper() != str(match.get("round") or "").upper() or not 0 <= (target - actual_date).days <= 21:
+                continue
+        signature = tuple(str(match.get(key) or "") for key in ("tourney_date", "tourney_name", "winner_name", "loser_name", "round", "score", "w_ace", "l_ace"))
+        valid[signature] = match
+    return next(iter(valid.values())) if len(valid) == 1 else None
+
+
 def settle(
     ledger: list[dict[str, str]],
     sackmann_dir: Path,
     oncourt_dir: Path,
+    result_indexes: tuple[dict, dict] | None = None,
 ) -> int:
+    audit_duplicate_forecasts(ledger)
     signals = [signal_row(row) for row in ledger if row.get("settlement_status") == "pending"]
-    sackmann = SETTLE.load_sackmann_index(sackmann_dir)
-    oncourt = SETTLE.load_oncourt_index(oncourt_dir, signals)
+    sackmann, oncourt = result_indexes if result_indexes is not None else (
+        SETTLE.load_sackmann_index(sackmann_dir),
+        SETTLE.load_oncourt_index(oncourt_dir, signals),
+    )
     now = datetime.now(UTC)
     settled = 0
     for row in ledger:
@@ -166,7 +278,7 @@ def settle(
             pair_key(row.get("player1"), row.get("player2")),
         )
         candidates = oncourt.get(key, []) or sackmann.get(key, [])
-        match = SETTLE.choose_candidate(signal_row(row), candidates)
+        match = choose_forecast_result(row, candidates)
         if not match:
             row["settlement_note"] = "result_not_found"
             continue
@@ -224,6 +336,7 @@ def settle(
                 "settled_at_utc": now.isoformat(timespec="seconds"),
                 "settlement_source": match.get("_settlement_source", "sackmann"),
                 "settlement_note": f"{match.get('tourney_name', '')}:{score}",
+                "settlement_match_date": match.get("tourney_date", ""),
             }
         )
         settled += 1
@@ -258,6 +371,7 @@ def model_summary(rows: list[dict[str, str]]) -> dict[str, Any]:
         "rows_settled": len(settled_rows),
         "rows_pending": sum(row.get("settlement_status") == "pending" for row in rows),
         "rows_void": sum(row.get("settlement_status") == "void" for row in rows),
+        "rows_quarantined": sum(row.get("settlement_status") == "quarantined" for row in rows),
         "accuracy_pct": (100.0 * correct / len(settled_rows)) if settled_rows else None,
         "brier": mean(settled_rows, "model_brier"),
         "logloss": mean(settled_rows, "model_logloss"),
@@ -289,17 +403,29 @@ def paired_review_stage(paired_events: int) -> tuple[str, int | None]:
 
 
 def paired_comparison(rows: list[dict[str, str]]) -> dict[str, Any]:
+    rows = [row for row in rows if row.get("settlement_status") != "quarantined"]
+    buckets = {}
+    for row in rows:
+        buckets.setdefault(fixture_bucket(row), []).append(row)
+    paired_keys = {}
+    def paired_key(row: dict[str, str]):
+        # Align different model snapshots of the same rescheduled fixture;
+        # retain date separation for later editions/repeated tournaments.
+        if id(row) not in paired_keys:
+            peers = [candidate for candidate in buckets[fixture_bucket(row)] if same_fixture(candidate, row)]
+            paired_keys[id(row)] = event_key(min(peers, key=lambda item: (item.get("registered_at_utc") or "9999", item.get("date", "")))) if peers else event_key(row)
+        return paired_keys[id(row)]
     settled = [row for row in rows if row.get("settlement_status") == "settled"]
     all_by_model: dict[
         str, dict[tuple[str, str, str, str, tuple[str, str]], dict[str, str]]
     ] = {}
     for row in rows:
         model = row.get("model", "")
-        all_by_model.setdefault(model, {})[event_key(row)] = row
+        all_by_model.setdefault(model, {})[paired_key(row)] = row
     by_model: dict[str, dict[tuple[str, str, str, str, tuple[str, str]], dict[str, str]]] = {}
     for row in settled:
         model = row.get("model", "")
-        by_model.setdefault(model, {})[event_key(row)] = row
+        by_model.setdefault(model, {})[paired_key(row)] = row
 
     direct_model = "most_aces_direct_1x2_v1"
     direct_registered = all_by_model.get(direct_model, {})
@@ -362,6 +488,9 @@ def paired_comparison(rows: list[dict[str, str]]) -> dict[str, Any]:
 
 
 def report_payload(rows: list[dict[str, str]]) -> dict[str, Any]:
+    # Reports must also defend against historical files written before the guard.
+    rows = [dict(row) for row in rows]
+    audit_duplicate_forecasts(rows)
     settled_rows = [row for row in rows if row.get("settlement_status") == "settled"]
     pending = [row for row in rows if row.get("settlement_status") == "pending"]
     predicted_draw = sum(row.get("predicted_outcome") == "DRAW" for row in settled_rows)
@@ -374,11 +503,12 @@ def report_payload(rows: list[dict[str, str]]) -> dict[str, Any]:
     }
     return {
         "generated_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "status": "REVIEW_READY" if len(settled_rows) >= 200 else "EVIDENCE_BUILDING",
+        "status": "INTEGRITY_REVIEW_REQUIRED" if any(row.get("settlement_status") == "quarantined" for row in rows) else "REVIEW_READY" if any(summary["rows_settled"] >= 200 for summary in models.values()) else "EVIDENCE_BUILDING",
         "rows_registered": len(rows),
         "rows_settled": len(settled_rows),
         "rows_pending": len(pending),
         "rows_void": sum(row.get("settlement_status") == "void" for row in rows),
+        "rows_quarantined": sum(row.get("settlement_status") == "quarantined" for row in rows),
         "rows_quote_ready": sum(row.get("quote_status") == "READY" for row in rows),
         "rows_price_blocked": sum(row.get("quote_status") == "BLOCKED_INPUT_QUALITY" for row in rows),
         "accuracy_pct": (100.0 * correct / len(settled_rows)) if settled_rows else None,
@@ -398,9 +528,12 @@ def report_payload(rows: list[dict[str, str]]) -> dict[str, Any]:
         "paired_comparison": paired_comparison(rows),
         "minimum_review_sample": 200,
         "can_claim_profitability": False,
+        "temporal_validation": "HISTORICAL_KICKOFF_AND_FIRST_RESULT_TIMESTAMPS_UNAVAILABLE",
         "notes": [
             "Outcome-only validation; no bookmaker prices, ROI, value or CLV.",
             "Parameters remain frozen until a registered review at 200 settled forecasts.",
+            "Repeated schedules are quarantined; review samples are counted per model, not pooled across variants.",
+            "New registrations are checked against already available local results. Historical rows lack kickoff/first-result-seen timestamps, so strict pre-match causality is not established.",
         ],
     }
 
@@ -417,7 +550,7 @@ def write_report(path: Path, json_path: Path, payload: dict[str, Any]) -> None:
         f"Status: {payload['status']}",
         (
             f"Rows: {payload['rows_registered']} | settled: {payload['rows_settled']} | "
-            f"pending: {payload['rows_pending']} | void: {payload['rows_void']}"
+            f"pending: {payload['rows_pending']} | void: {payload['rows_void']} | quarantined: {payload['rows_quarantined']}"
         ),
         (
             f"Quote quality: ready {payload['rows_quote_ready']} | "
@@ -485,8 +618,16 @@ def main() -> int:
     parser.add_argument("--json", default=str(DEFAULT_JSON))
     parser.add_argument("--sackmann-dir", default=str(DEFAULT_SACKMANN))
     parser.add_argument("--oncourt-dir", default=str(DEFAULT_ONCOURT))
+    parser.add_argument("--audit-existing-only", action="store_true", help="Quarantine duplicate fixture forecasts and rebuild reports; do not register or settle any forecast.")
     args = parser.parse_args()
     ledger = read_csv(Path(args.ledger))
+    if args.audit_existing_only:
+        quarantined = audit_duplicate_forecasts(ledger)
+        write_csv(Path(args.ledger), ledger)
+        payload = report_payload(ledger)
+        write_report(Path(args.report), Path(args.json), payload)
+        print(f"Most Aces duplicate audit: quarantined={quarantined}, rows={len(ledger)}, settled={payload['rows_settled']}; no registration or settlement performed")
+        return 0
     board_rows = read_csv(Path(args.board))
     for additional in args.additional_board:
         board_rows.extend(read_csv(Path(additional)))
@@ -503,8 +644,12 @@ def main() -> int:
                     if (r.get("date"), pair_key(r.get("player1"), r.get("player2")), SETTLE.norm_text(r.get("tournament"))) in future
                     and utc(r.get("generated_at_utc"))
                     and 0 <= (now - utc(r["generated_at_utc"])).total_seconds() <= 21600]
-    added = 0 if most_aces_suspended() else register(fresh_boards, ledger)
-    settled_now = settle(ledger, Path(args.sackmann_dir), Path(args.oncourt_dir))
+    result_indexes = (
+        SETTLE.load_sackmann_index(Path(args.sackmann_dir)),
+        SETTLE.load_oncourt_index(Path(args.oncourt_dir), [signal_row(row) for row in [*ledger, *board_rows]]),
+    )
+    added = 0 if most_aces_suspended() else register(fresh_boards, ledger, result_indexes)
+    settled_now = settle(ledger, Path(args.sackmann_dir), Path(args.oncourt_dir), result_indexes)
     ledger.sort(key=lambda row: (row.get("date", ""), row.get("forecast_id", "")))
     write_csv(Path(args.ledger), ledger)
     payload = report_payload(ledger)

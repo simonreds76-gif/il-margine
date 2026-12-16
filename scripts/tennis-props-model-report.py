@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
+import re
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -48,6 +50,7 @@ SUMMARY_FIELDS = [
     "shadow_void",
     "shadow_pnl_units",
     "shadow_roi_pct",
+    "shadow_invalid_settlements",
     "break_calibration_rows",
     "break_calibration_settled",
 ]
@@ -76,7 +79,7 @@ def parse_float(value: object) -> float | None:
         parsed = float(text)
     except (TypeError, ValueError):
         return None
-    return parsed if parsed == parsed else None
+    return parsed if math.isfinite(parsed) else None
 
 
 def fmt(value: float | None, digits: int = 2) -> str:
@@ -139,7 +142,8 @@ def shadow_period_rows(rows: list[dict[str, str]], period_type: str) -> dict[str
 def shadow_stats(rows: list[dict[str, str]]) -> dict[str, str]:
     calibration = [row for row in rows if row.get("decision_mode") == BREAK_CALIBRATION_MODE]
     betting_rows = [row for row in rows if row.get("decision_mode") != BREAK_CALIBRATION_MODE]
-    settled = [row for row in betting_rows if str(row.get("settlement_status") or "").lower() == "settled"]
+    reported_settled = [row for row in betting_rows if str(row.get("settlement_status") or "").lower() == "settled"]
+    settled = [row for row in reported_settled if parse_float(row.get("pnl")) is not None]
     pending = [row for row in betting_rows if str(row.get("settlement_status") or "").lower() == "pending"]
     voided = [row for row in betting_rows if str(row.get("settlement_status") or "").lower() == "void"]
     pnl = sum(parse_float(row.get("pnl")) or 0.0 for row in settled)
@@ -150,7 +154,8 @@ def shadow_stats(rows: list[dict[str, str]]) -> dict[str, str]:
         "shadow_pending": str(len(pending)),
         "shadow_void": str(len(voided)),
         "shadow_pnl_units": fmt(pnl, 2),
-        "shadow_roi_pct": fmt((pnl / stake * 100.0) if stake else 0.0, 1),
+        "shadow_roi_pct": fmt((pnl / stake * 100.0) if stake else None, 1),
+        "shadow_invalid_settlements": str(len(reported_settled) - len(settled)),
         "break_calibration_rows": str(len(calibration)),
         "break_calibration_settled": str(sum(str(row.get("settlement_status") or "").lower() == "settled" for row in calibration)),
     }
@@ -202,11 +207,11 @@ def summarize_rows(
 def load_comparison_rows(start: str, end: str) -> list[tuple[Path, dict[str, str]]]:
     rows: list[tuple[Path, dict[str, str]]] = []
     for path in sorted(PROPS_DIR.glob("comparison-*.csv")):
-        if path.name.endswith("-unmatched.csv"):
+        # Challenger files share the prefix but are separate experiments.
+        if not re.fullmatch(r"comparison-\d{4}-\d{2}-\d{2}\.csv", path.name):
             continue
         for row in read_csv(path):
-            if not (row.get("scope") == "match_total" or row.get("market") in {"match_aces", "match_double_faults"}):
-                continue
+            # Include player props and service breaks as well as match totals.
             date_text = row_date(row)
             if start and date_text and date_text < start:
                 continue
@@ -250,7 +255,8 @@ def write_report(path: Path, rows: list[dict[str, str]]) -> None:
             f"main={row['main_line_rows']} bettable={row['bettable_rows']} "
             f"shadow_candidates={row['trackable_shadow_rows']} "
             f"top_blocker={row['top_blocker']} shadow_settled={row['shadow_settled']} "
-            f"pnl={row['shadow_pnl_units']}u roi={row['shadow_roi_pct']}% "
+            f"pnl={row['shadow_pnl_units']}u roi={row['shadow_roi_pct'] + '%' if row['shadow_roi_pct'] else 'n/a'} "
+            f"invalid_settlements={row['shadow_invalid_settlements']} "
             f"break_calibration={row['break_calibration_settled']}/{row['break_calibration_rows']}"
         )
 
@@ -271,7 +277,9 @@ def write_report(path: Path, rows: list[dict[str, str]]) -> None:
         "",
         "Interpretation:",
         "- bettable_rows is the only count that can become a recommendation candidate.",
-        "- trackable_shadow_rows are prospective over-only observations, never public recommendations.",
+        "- trackable_shadow_rows are prospective research observations, never public recommendations.",
+        "- Feed row counts include repeated daily observations; they are not independent bets.",
+        "- A settled row with missing/non-finite profit is excluded and reported as invalid, never treated as a push.",
         "- two_way_rows shows whether odds-api is giving both sides of a line.",
         "- best_available_rows shows the closest ladder row even when it is still blocked.",
         "- main_line_rows should rise only if the feed contains clean, fairly balanced two-way lines.",

@@ -181,7 +181,14 @@ def new_agg():
 # ══════════════════════════════════════════════════════════════════════════════
 
 def main():
+    global DATA_DIR
+    if "--data-dir" in sys.argv:
+        DATA_DIR = sys.argv[sys.argv.index("--data-dir") + 1]
+    as_of = (datetime.fromisoformat(sys.argv[sys.argv.index("--as-of") + 1]).date()
+             if "--as-of" in sys.argv else datetime.now().date())
     do_dry_run = "--dry-run" in sys.argv
+    if not do_dry_run and any(flag in sys.argv for flag in ("--as-of", "--data-dir")):
+        raise ValueError("profile_override_requires_dry_run")
     show_sample = 0
     for i, arg in enumerate(sys.argv):
         if arg == "--sample" and i + 1 < len(sys.argv):
@@ -193,8 +200,8 @@ def main():
     if do_dry_run:
         print("Dry run: will not write to Supabase\n")
 
-    cutoff = (datetime.now() - timedelta(days=ROLLING_DAYS)).date()
-    cutoff_long = (datetime.now() - timedelta(days=ROLLING_DAYS_LONG)).date()
+    cutoff = as_of - timedelta(days=ROLLING_DAYS)
+    cutoff_long = as_of - timedelta(days=ROLLING_DAYS_LONG)
     print(f"Windows: 12m from {cutoff}, 36m from {cutoff_long}\n")
 
     # ── Load reference data ──
@@ -254,7 +261,7 @@ def main():
         if not (w and l and t is not None):
             continue
         dt = parse_date(r.get("date"))
-        if dt is None or dt >= datetime.now().date():
+        if dt is None or dt >= as_of:
             continue
         surface = tour_id_to_surface.get(t, "N/A")
         if surface == "N/A":
@@ -292,7 +299,7 @@ def main():
         sys.exit(1)
 
     max_age_days = int(os.environ.get("ONCOURT_STATS_MAX_STALENESS_DAYS", "14") or "14")
-    stat_age_days = (datetime.now().date() - max_stat_date).days
+    stat_age_days = (as_of - max_stat_date).days
     print(
         f"  Stat latest joined match date: {max_stat_date} "
         f"(age {stat_age_days}d, joined rows {joined_stat_rows:,}, max allowed {max_age_days}d)"
@@ -581,7 +588,17 @@ def main():
     if "--output-json" in sys.argv:
         output_path = sys.argv[sys.argv.index("--output-json") + 1]
         with open(output_path, "w", encoding="utf-8") as handle:
-            json.dump({"source_contract": VERSION, "rows": out}, handle, allow_nan=False)
+            from tennis_profile_refresh import build_coverage
+            try:
+                coverage = build_coverage(games, stat_rows, game_key_to_info, out,
+                                          load_csv(os.path.join(DATA_DIR, "today_atp.csv")),
+                                          load_csv(os.path.join(DATA_DIR, "players_atp.csv")),
+                                          tour_id_to_surface, as_of)
+            except Exception as exc:
+                coverage = {"state":"COVERAGE_UNAVAILABLE", "error_type":type(exc).__name__}
+            coverage["source_exclusions"] = source_exclusions
+            coverage["latest_joined_stat_date"] = max_stat_date.isoformat()
+            json.dump({"source_contract": VERSION, "rows": out, "coverage": coverage}, handle, allow_nan=False)
 
     if do_dry_run:
         print("\nDry run done. Run without --dry-run to upsert.")

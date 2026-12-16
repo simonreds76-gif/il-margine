@@ -24,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+from tennis_tournament_category import resolve_category, POLICY_VERSION
 import csv
 import json
 import math
@@ -127,7 +128,6 @@ SPREAD_V1_CLAY_FAV_MAX_EDGE_PCT = env_float("SPREAD_V1_CLAY_FAV_MAX_EDGE_PCT", 1
 CHALLENGER_ML_ENABLE = env_bool(os.environ.get("CHALLENGER_ML_ENABLE"), False)
 CHALLENGER_ML_MIN_EDGE_PCT = env_float("CHALLENGER_ML_MIN_EDGE_PCT", 10.0)
 CHALLENGER_ML_MAX_EDGE_PCT = env_float("CHALLENGER_ML_MAX_EDGE_PCT", 15.0)
-# Native OnCourt forecasts use I.hard; retain Indoor for older input exports.
 CHALLENGER_ML_ALLOWED_SURFACES = {"Hard", "Clay", "Grass", "I.hard", "Indoor"}
 CHALLENGER_ML_ALLOWED_CONFIDENCE = {"high"}
 CHALLENGER_ML_REQUIRE_COVERAGE_TAG = "HIGH"
@@ -217,7 +217,8 @@ VOLUME_200_RULES: list[dict[str, Any]] = [
 
 MATCH_ONLY_SIGNAL_PROFILES = {"volume_200", "challenger_ml_shadow", "grass_bo3", "cpi_speed_shadow"}
 SPREAD_V1_SIGNAL_PROFILES = {"spread_v1_shadow", "spread_v1_clay_fav"}
-SPREAD_ONLY_SIGNAL_PROFILES = SPREAD_V1_SIGNAL_PROFILES
+SPREAD_BO5_SIGNAL_PROFILES = {"slam_bo5"}
+SPREAD_ONLY_SIGNAL_PROFILES = SPREAD_V1_SIGNAL_PROFILES | SPREAD_BO5_SIGNAL_PROFILES
 
 SHADOW_PROFILE_RULES: dict[str, list[dict[str, Any]]] = {
     "volume_275": VOLUME_275_RULES,
@@ -228,6 +229,7 @@ SHADOW_PROFILE_LABELS: dict[str, str] = {
     "volume_275": "Volume 275 (legacy shadow; includes Clay Masters)",
     "volume_200": "ATP-only ML research lane (main-tour only, no ATP250 shadow expansion, no spreads)",
     "spread_shadow": "Spread shadow (20%+ handicap edges; Clay + non-policy tournaments)",
+    "slam_bo5": "ATP Grand Slam BO5 handicap evidence (raw model, zero stake)",
     "spread_v1_shadow": "Spread v1 shadow (strict-first ATP bo3 hard-only research lane; real-market calibration required)",
     "spread_v1_clay_fav": "Clay favourite handicap shadow (fav HC 2.0-3.5 games, 8-18% edge, clay-only calibration required)",
     "challenger_ml_shadow": "Challenger ML v2 prospective evidence (HIGH coverage, 10-15% edge, zero stake)",
@@ -350,27 +352,9 @@ def load_env() -> None:
                     os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
 
-def series_bucket_from_tour(tour_name: str | None, tour_rank: int | None) -> str:
-    u = (tour_name or "").upper()
-    if any(x in u for x in ["AUSTRALIAN OPEN", "FRENCH OPEN", "ROLAND GARROS", "WIMBLEDON", "US OPEN", "U.S. OPEN", "GRAND SLAM"]):
-        return "Grand Slam"
-    if "MASTERS CUP" in u or "ATP FINALS" in u or "TOUR FINALS" in u:
-        return "Masters Cup"
-    if "MASTERS" in u or "1000" in u:
-        return "Masters 1000"
-    if "ATP 500" in u or "500" in u:
-        return "ATP500"
-    if "CHALLENGER" in u:
-        return "Challenger"
-    if "ATP 250" in u or "250" in u:
-        return "ATP250"
-    if tour_rank in {1, 4}:
-        return "Grand Slam"
-    if tour_rank == 3:
-        return "Masters 1000"
-    if tour_rank == 2:
-        return "ATP500"
-    return "ATP250"
+def series_bucket_from_tour(tour_name, tour_rank, edition_date=None, round_id=None):
+    """Official edition category, never a generic OnCourt rank fallback."""
+    return resolve_category(tour_name, edition_date, tour_rank, round_id)["official_category"]
 
 
 def league_bucket_from_tour(tour_name: str | None, pin_league: str | None = None) -> str:
@@ -955,12 +939,63 @@ def _is_doubles_name(name: str | None) -> bool:
     return "/" in (name or "") or "&" in (name or "")
 
 
+def signal_schedule_fields(pin: dict[str, Any], generation_date: str) -> dict[str, str]:
+    """Keep generation time separate from the fixture's confirmed schedule."""
+    scheduled_date = str(pin.get("match_date") or "").strip()
+    kickoff_iso = str(pin.get("kickoff_iso") or "").strip()
+    if not scheduled_date and len(kickoff_iso) >= 10:
+        scheduled_date = kickoff_iso[:10]
+    confirmed = bool(scheduled_date)
+    return {
+        # `date` remains the legacy settlement key. It is the real event date
+        # when known and only falls back to generation date for old consumers.
+        "date": scheduled_date or generation_date,
+        "generation_date": generation_date,
+        "match_date": scheduled_date,
+        "scheduled_date": scheduled_date,
+        "scheduled_start_utc": kickoff_iso,
+        "schedule_status": "confirmed" if confirmed else "tbd",
+        "schedule_source": "pinnacle" if confirmed else "unconfirmed_snapshot",
+    }
+
+
+def quote_time(value: Any) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
+        return parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None else parsed.astimezone(timezone.utc)
+    except (ValueError, TypeError):
+        return None
+
+
+def freshest_pinnacle_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Select by capture time, never source order; preserve whole quote orientation."""
+    floor_text = os.environ.get("TENNIS_REFRESH_STARTED_AT", "")
+    floor = quote_time(floor_text)
+    if floor_text and floor is None:
+        raise ValueError("Invalid tennis refresh freshness boundary")
+    now = datetime.now(timezone.utc)
+    oldest = datetime.min.replace(tzinfo=timezone.utc)
+    latest: dict[tuple[str, ...], tuple[datetime, dict[str, Any]]] = {}
+    for row in rows:
+        captured = quote_time(row.get("captured_at"))
+        kickoff = quote_time(row.get("kickoff_iso"))
+        if floor and (captured is None or captured < floor or (kickoff and kickoff <= now)):
+            continue
+        if captured and captured > now + timedelta(minutes=5):
+            continue
+        key = (*sorted((_full_name(str(row.get("player1_name") or "")), _full_name(str(row.get("player2_name") or "")))), str(row.get("league") or ""), str(row.get("match_date") or ""))
+        stamp = captured or oldest
+        if key not in latest or stamp > latest[key][0]:
+            latest[key] = (stamp, row)
+    return [item[1] for item in sorted(latest.values(), key=lambda item: item[0], reverse=True)]
+
+
 def match_pinnacle_rows(
     fair_rows: list[dict[str, Any]],
     pin_rows: list[dict[str, Any]],
 ) -> dict[int, dict[str, Any]]:
     pin_lookup: dict[str, list[tuple[dict[str, Any], bool]]] = {}
-    for pin in pin_rows:
+    for pin in freshest_pinnacle_rows(pin_rows):
         p1 = (pin.get("player1_name") or "").strip()
         p2 = (pin.get("player2_name") or "").strip()
         if _is_doubles_name(p1) or _is_doubles_name(p2):
@@ -1029,11 +1064,13 @@ def match_pinnacle_rows(
         o2 = pin.get("odds2")
         if o1 is None or o2 is None:
             continue
-        matched[int(fo_id)] = (
-            {"odds1": float(o2), "odds2": float(o1), "league": (pin.get("league") or "").strip()}
-            if reversed_for_fair
-            else {"odds1": float(o1), "odds2": float(o2), "league": (pin.get("league") or "").strip()}
-        )
+        matched[int(fo_id)] = {
+            "odds1": float(o2) if reversed_for_fair else float(o1),
+            "odds2": float(o1) if reversed_for_fair else float(o2),
+            "league": (pin.get("league") or "").strip(),
+            "match_date": str(pin.get("match_date") or "").strip(),
+            "kickoff_iso": str(pin.get("kickoff_iso") or "").strip(),
+        }
 
     return matched
 
@@ -1075,7 +1112,10 @@ def load_local_pinnacle_snapshot(snapshot_date: str) -> list[dict[str, Any]]:
                         "player2_name": p2,
                         "odds1": odds1,
                         "odds2": odds2,
+                        "captured_at": captured_at,
                         "league": league,
+                        "match_date": str(row.get("match_date") or "").strip(),
+                        "kickoff_iso": str(row.get("kickoff_iso") or "").strip(),
                     }
                     current = latest.get(pair_key)
                     if current is None or captured_at >= current[0]:
@@ -1168,6 +1208,19 @@ def has_favorite_spread_conflict(
     return spread_line > 0 and handicap_edge_p2 >= HANDICAP_MIN_EDGE_PCT
 
 
+def has_opposite_side_handicap_conflict(
+    side: str,
+    handicap_edge_p1: float | None,
+    handicap_edge_p2: float | None,
+) -> bool:
+    """Match the API veto when the opposing ML side has a strong handicap edge."""
+    if side == "P1":
+        return handicap_edge_p2 is not None and handicap_edge_p2 >= HANDICAP_MIN_EDGE_PCT
+    if side == "P2":
+        return handicap_edge_p1 is not None and handicap_edge_p1 >= HANDICAP_MIN_EDGE_PCT
+    return False
+
+
 def strict_min_value_for(surface: str, series_bucket: str, confidence: str) -> float | None:
     segment_key = f"{surface}|{series_bucket}"
     if segment_key != ALLOWED_SEGMENT:
@@ -1244,6 +1297,30 @@ def spread_v1_clay_fav_scope_reason(surface: str, series_bucket: str, league: st
         return "best_of_five"
     if (confidence or "").strip().lower() not in SPREAD_V1_CLAY_ALLOWED_CONFIDENCE:
         return "clay_confidence"
+    return None
+
+
+def spread_bo5_scope_reason(
+    surface: str,
+    series_bucket: str,
+    league: str,
+    confidence: str,
+    round_id: Any,
+) -> str | None:
+    if league != "ATP":
+        return "league"
+    if series_bucket != "Grand Slam":
+        return "not_grand_slam"
+    try:
+        numeric_round = int(round_id)
+    except (TypeError, ValueError):
+        return "round_unknown"
+    if numeric_round < 4:
+        return "qualifying_bo3"
+    if surface not in {"Hard", "Clay", "Grass"}:
+        return "surface"
+    if (confidence or "").strip().lower() not in {"high", "medium"}:
+        return "confidence_low"
     return None
 
 
@@ -1411,7 +1488,7 @@ def apply_profile_stake_policy(
     stake_model: str,
 ) -> tuple[float, float, str]:
     """Force research-only cohorts to remain non-actionable."""
-    if signal_profile == "challenger_ml_shadow":
+    if signal_profile in {"challenger_ml_shadow", "slam_bo5"}:
         return 0.0, 0.0, "prospective_evidence_no_stake"
     return stake_units, stake_gbp, stake_model
 
@@ -1872,7 +1949,7 @@ def write_signals_current_artifact() -> None:
     SIGNALS_CURRENT_JSON.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
-PHASE0_RESEARCH_LANE_STUBS = {"slam_bo5", "challenger_ml", "indoor_bo3"}
+PHASE0_RESEARCH_LANE_STUBS = {"challenger_ml", "indoor_bo3"}
 
 
 def phase0_signal_profile_dispatch(
@@ -1891,6 +1968,8 @@ def phase0_signal_profile_dispatch(
         return signal_profile, 2, "lane disabled: awaiting Pinnacle HC coverage + challenger_ml proof", True
     if signal_profile in {"clay_bo3", "grass_bo3", "cpi_speed_shadow"} and not internal_research_lanes:
         return signal_profile, 2, f"lane {signal_profile} requires INTERNAL_RESEARCH_LANES=1", True
+    if signal_profile == "slam_bo5" and not internal_research_lanes:
+        return signal_profile, 2, "lane slam_bo5 requires INTERNAL_RESEARCH_LANES=1", True
     if signal_profile in PHASE0_RESEARCH_LANE_STUBS:
         if not internal_research_lanes:
             return signal_profile, 2, f"lane {signal_profile} requires INTERNAL_RESEARCH_LANES=1", True
@@ -2001,7 +2080,7 @@ def main() -> int:
     if not args.output:
         args.output = str(profile_public_paths.live)
     if not args.internal_output:
-        if args.signal_profile in {"spread_shadow", "challenger_ml_shadow", "clay_bo3", "grass_bo3", "cpi_speed_shadow", *SPREAD_V1_SIGNAL_PROFILES}:
+        if args.signal_profile in {"spread_shadow", "challenger_ml_shadow", "clay_bo3", "grass_bo3", "cpi_speed_shadow", *SPREAD_ONLY_SIGNAL_PROFILES}:
             args.internal_output = ""
         else:
             args.internal_output = str((profile_internal_paths or STRICT_INTERNAL_SIGNAL_PATHS).live)
@@ -2174,8 +2253,8 @@ def main() -> int:
     injury_flagged_matches = 0
     injury_skipped_matches = 0
 
-    base_daily_select = "id,tour_id,player1_id,player2_id,surface,p1_win_prob,p2_win_prob,odds1,odds2,p_a,p_b,confidence,spread_line,spread_odds1,spread_odds2,handicap_edge_p1,handicap_edge_p2"
-    raw_daily_select = "id,tour_id,player1_id,player2_id,surface,p1_win_prob_raw,p2_win_prob_raw,p1_win_prob,p2_win_prob,odds1,odds2,p_a,p_b,confidence,spread_line,spread_odds1,spread_odds2,handicap_edge_p1,handicap_edge_p2"
+    base_daily_select = "id,tour_id,round_id,player1_id,player2_id,surface,p1_win_prob,p2_win_prob,odds1,odds2,p_a,p_b,confidence,spread_line,spread_odds1,spread_odds2,handicap_edge_p1,handicap_edge_p2"
+    raw_daily_select = "id,tour_id,round_id,player1_id,player2_id,surface,p1_win_prob_raw,p2_win_prob_raw,p1_win_prob,p2_win_prob,odds1,odds2,p_a,p_b,confidence,spread_line,spread_odds1,spread_odds2,handicap_edge_p1,handicap_edge_p2"
     coverage_daily_select = (
         raw_daily_select
         + ",match_count_12m_p1,match_count_12m_p2,matches_total_p1,matches_total_p2,"
@@ -2256,14 +2335,14 @@ def main() -> int:
             tr = requests.get(
                 f"{base}/oncourt_tours",
                 headers=headers,
-                params={"select": "id,name,rank", "id": f"in.({','.join(str(x) for x in chunk)})"},
+                params={"select": "id,name,rank,date", "id": f"in.({','.join(str(x) for x in chunk)})"},
                 timeout=30,
             )
             if tr.status_code == 200 and tr.json():
                 for t in tr.json():
                     tid = t.get("id")
                     if tid is not None:
-                        tours[int(tid)] = {"name": t.get("name") or "", "rank": t.get("rank")}
+                        tours[int(tid)] = {"name": t.get("name") or "", "rank": t.get("rank"), "date": t.get("date")}
 
     player_ids = list(
         {r["player1_id"] for r in rows if r.get("player1_id") is not None}
@@ -2285,17 +2364,16 @@ def main() -> int:
                     players[int(pid)] = p.get("name") or ""
 
     def fetch_pinnacle_snapshot(snapshot_date: str) -> list[dict[str, Any]]:
-        snap = requests.get(
-            f"{base}/bookmaker_odds_snapshot",
-            headers=headers,
-            params={
-                "select": "player1_name,player2_name,odds1,odds2,league",
-                "bookmaker": "eq.Pinnacle",
-                "capture_date": "eq." + snapshot_date,
-                "league": "in.(ATP,Challenger)",
-            },
-            timeout=30,
-        )
+        params = {
+            "select": "player1_name,player2_name,odds1,odds2,league,captured_at,match_date,kickoff_iso",
+            "bookmaker": "eq.Pinnacle",
+            "capture_date": "eq." + snapshot_date,
+            "league": "in.(ATP,Challenger)",
+        }
+        snap = requests.get(f"{base}/bookmaker_odds_snapshot", headers=headers, params=params, timeout=30)
+        if snap.status_code == 400 and any(token in snap.text.lower() for token in ("match_date", "kickoff_iso")):
+            params["select"] = "player1_name,player2_name,odds1,odds2,league,captured_at"
+            snap = requests.get(f"{base}/bookmaker_odds_snapshot", headers=headers, params=params, timeout=30)
         snap.raise_for_status()
         return snap.json() or []
 
@@ -2303,14 +2381,17 @@ def main() -> int:
     pin_rows = fetch_pinnacle_snapshot(snapshot_date_used)
     local_pin_rows = load_local_pinnacle_snapshot(snapshot_date_used)
     if local_pin_rows:
-        # Local rows come first so exact duplicate pairings keep the freshest
-        # capture when match_pinnacle_rows collapses candidates by identity.
+        # Quote selection below compares capture timestamps across both sources.
+        # An earlier local capture must never override a fresh database quote.
         pin_rows = local_pin_rows + pin_rows
         print(
             f"Merged {len(local_pin_rows)} latest local Pinnacle pairings "
             f"with {len(pin_rows) - len(local_pin_rows)} database snapshot rows."
         )
-    if not pin_rows:
+    refresh_floor = quote_time(os.environ.get("TENNIS_REFRESH_STARTED_AT"))
+    if refresh_floor and not any(quote_time(row.get("captured_at")) and quote_time(row.get("captured_at")) >= refresh_floor for row in pin_rows):
+        raise RuntimeError("No fresh Pinnacle prices were captured for this refresh; old prices will not be reused")
+    if not pin_rows and not os.environ.get("TENNIS_REFRESH_STARTED_AT"):
         # The evening pipeline often crosses midnight UTC after scraping odds.
         # Reuse the previous snapshot instead of publishing a false empty lane.
         yesterday = (report_day - timedelta(days=1)).isoformat()
@@ -2345,11 +2426,15 @@ def main() -> int:
         tour_id = r.get("tour_id")
         tour_meta = tours.get(tour_id, {}) if tour_id is not None else {}
         tournament_name = tour_meta.get("name") or ""
-        series_bucket = series_bucket_from_tour(tour_meta.get("name"), tour_meta.get("rank"))
+        category = resolve_category(tournament_name, tour_meta.get("date"), tour_meta.get("rank"), r.get("round_id"))
+        if not category["candidate_eligible"]:
+            print(f"  Excluded unverified/unsupported tournament {tour_id}: {category['category_reason']}")
+            continue
+        series_bucket = category["official_category"]
         strict_min_value = strict_min_value_for(surface, series_bucket, confidence)
         volume_min_value = (
             shadow_profile_min_value_for(args.signal_profile, surface, series_bucket, confidence, tournament_name)
-            if args.signal_profile not in {"strict", "spread_shadow", *SPREAD_V1_SIGNAL_PROFILES}
+            if args.signal_profile not in {"strict", "spread_shadow", *SPREAD_ONLY_SIGNAL_PROFILES}
             else None
         )
         if args.signal_profile == "clay_calibrated":
@@ -2363,6 +2448,7 @@ def main() -> int:
         grass_bo3_requested = args.signal_profile == "grass_bo3"
         cpi_speed_requested = args.signal_profile == "cpi_speed_shadow"
         spread_v1_requested = args.signal_profile in SPREAD_V1_SIGNAL_PROFILES
+        spread_bo5_requested = args.signal_profile in SPREAD_BO5_SIGNAL_PROFILES
         spread_v1_clay_fav_requested = args.signal_profile == "spread_v1_clay_fav"
         if (
             strict_min_value is None
@@ -2374,6 +2460,7 @@ def main() -> int:
             and not grass_bo3_requested
             and not cpi_speed_requested
             and not spread_v1_requested
+            and not spread_bo5_requested
         ):
             continue
 
@@ -2434,12 +2521,14 @@ def main() -> int:
             if spread_v1_clay_fav_requested
             else spread_v1_scope_reason(surface, series_bucket, league, confidence)
             if spread_v1_requested
+            else spread_bo5_scope_reason(surface, series_bucket, league, confidence, r.get("round_id"))
+            if spread_bo5_requested
             else None
         )
         spread_v1_eligible = (
-            spread_v1_requested
+            (spread_v1_requested or spread_bo5_requested)
             and spread_v1_scope is None
-            and spread_v1_calibration_status.get("valid") is True
+            and (spread_bo5_requested or spread_v1_calibration_status.get("valid") is True)
         )
         clay_bo3_scope = clay_bo3_scope_reason(surface, series_bucket, league, confidence) if clay_bo3_requested else None
         clay_bo3_scope_ok = clay_bo3_requested and clay_bo3_scope is None
@@ -2528,7 +2617,7 @@ def main() -> int:
         stored_pb = _parse_point_prob(r.get("p_b"))
         stored_match_prob = prob_match_best_of_3(stored_pa, stored_pb) if stored_pa is not None and stored_pb is not None else None
         handicap_point_prob_gap = stored_match_prob - p1_win_prob if stored_match_prob is not None else None
-        handicap_shape_trusted = (
+        handicap_shape_trusted = spread_bo5_requested or (
             handicap_point_prob_gap is not None
             and abs(handicap_point_prob_gap) <= POINT_PROB_MATCH_PROB_GAP_MAX
         )
@@ -2578,6 +2667,11 @@ def main() -> int:
             and has_favorite_spread_conflict(model_favorite_side, sl, he1, he2)
             and side != model_favorite_side
         )
+        strict_opposite_handicap_conflict = (
+            strict_min_value is not None
+            and not inj_any
+            and has_opposite_side_handicap_conflict(side, he1, he2)
+        )
         heavy_favorite_dog_excluded = is_excluded_heavy_favorite_dog(
             surface,
             series_bucket,
@@ -2610,6 +2704,7 @@ def main() -> int:
             and value_pct >= strict_min_value
             and not heavy_favorite_dog_excluded
             and not strict_favorite_spread_conflict
+            and not strict_opposite_handicap_conflict
         )
         volume_match = (
             volume_min_value is not None
@@ -2719,13 +2814,14 @@ def main() -> int:
                 cpi_skip_reason = "blocked"
             cpi_speed_nearmiss_rows.append(
                 {
-                    "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                     "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                     "player1": p1_name,
                     "player2": p2_name,
                     "surface": surface,
                     "league": league,
                     "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                     "confidence": confidence,
                     "side": side,
                     "value_pct": round(value_pct, 2) if value_pct is not None else "",
@@ -2754,13 +2850,14 @@ def main() -> int:
             if skip_reason:
                 clay_bo3_nearmiss_rows.append(
                     {
-                        "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                         "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                         "player1": p1_name,
                         "player2": p2_name,
                         "surface": surface,
                         "league": league,
                         "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                         "confidence": confidence,
                         "side": side,
                         "value_pct": round(value_pct, 2) if value_pct is not None else "",
@@ -2784,13 +2881,14 @@ def main() -> int:
             if skip_reason:
                 grass_bo3_nearmiss_rows.append(
                     {
-                        "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                         "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                         "player1": p1_name,
                         "player2": p2_name,
                         "surface": surface,
                         "league": league,
                         "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                         "confidence": confidence,
                         "side": side,
                         "value_pct": round(value_pct, 2) if value_pct is not None else "",
@@ -2825,13 +2923,14 @@ def main() -> int:
             if skip_reason:
                 challenger_nearmiss_rows.append(
                     {
-                        "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                         "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                         "player1": p1_name,
                         "player2": p2_name,
                         "surface": surface,
                         "league": league,
                         "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                         **challenger_fields,
                         "confidence": confidence,
                         "side": side,
@@ -2866,7 +2965,7 @@ def main() -> int:
         bet_side = "fav" if side == fav_side else "dog"
         tname = tournament_name
         tkey = tour_key(tname)
-        if args.signal_profile not in {"spread_shadow", *SPREAD_V1_SIGNAL_PROFILES} and (
+        if args.signal_profile not in {"spread_shadow", *SPREAD_ONLY_SIGNAL_PROFILES} and (
             strict_match or volume_match or challenger_ml_match or clay_bo3_ml_match or grass_bo3_ml_match or cpi_speed_match
         ):
             stake_units, stake_gbp, stake_model = compute_stake_units(
@@ -2887,13 +2986,14 @@ def main() -> int:
 
             candidates.append(
                 {
-                    "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                     "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                     "player1": p1_name,
                     "player2": p2_name,
                     "surface": surface,
                     "league": league,
                     "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                     "confidence": confidence,
                     **(challenger_fields if challenger_ml_match else {}),
                     "our_odds1": round(policy_odds1, 4),
@@ -2972,13 +3072,14 @@ def main() -> int:
             )
             candidates.append(
                 {
-                    "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                     "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                     "player1": p1_name,
                     "player2": p2_name,
                     "surface": surface,
                     "league": league,
                     "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                     "confidence": confidence,
                     "our_odds1": round(calibrated_odds1, 4),
                     "our_odds2": round(calibrated_odds2, 4),
@@ -3047,7 +3148,7 @@ def main() -> int:
             and handicap_shape_trusted
             and (
                 not model_market_gap_excluded
-                or args.signal_profile in SPREAD_V1_SIGNAL_PROFILES
+                or args.signal_profile in SPREAD_ONLY_SIGNAL_PROFILES
                 or clay_bo3_requested
             )
             and not inj_any
@@ -3060,7 +3161,7 @@ def main() -> int:
                 else SPREAD_V1_CLAY_FAV_MIN_EDGE_PCT
                 if spread_v1_clay_fav_requested
                 else SPREAD_V1_MIN_EDGE_PCT
-                if spread_v1_requested
+                if spread_v1_requested or spread_bo5_requested
                 else HANDICAP_MIN_EDGE_PCT
             )
             short_fav_dog_spread_p1_guarded = is_short_favorite_dog_spread_guarded(
@@ -3075,11 +3176,11 @@ def main() -> int:
                 model_ml_excluded,
                 pin_ml_excluded,
             )
-            spread_v1_segment_p1_guarded = is_spread_v1_segment_guarded("P1+", sl)
-            spread_v1_segment_p2_guarded = is_spread_v1_segment_guarded("P2-", sl)
+            spread_v1_segment_p1_guarded = False if spread_bo5_requested else is_spread_v1_segment_guarded("P1+", sl)
+            spread_v1_segment_p2_guarded = False if spread_bo5_requested else is_spread_v1_segment_guarded("P2-", sl)
             spread_v1_max_edge = SPREAD_V1_CLAY_FAV_MAX_EDGE_PCT if spread_v1_clay_fav_requested else SPREAD_V1_MAX_EDGE_PCT
-            spread_v1_p1_edge_guarded = spread_v1_requested and he1 > spread_v1_max_edge
-            spread_v1_p2_edge_guarded = spread_v1_requested and he2 > spread_v1_max_edge
+            spread_v1_p1_edge_guarded = (spread_v1_requested or spread_bo5_requested) and he1 > spread_v1_max_edge
+            spread_v1_p2_edge_guarded = (spread_v1_requested or spread_bo5_requested) and he2 > spread_v1_max_edge
             clay_bo3_p1_edge_guarded = clay_bo3_requested and he1 > CLAY_BO3_DOG_HC_MAX_EDGE_PCT
             clay_bo3_p2_edge_guarded = clay_bo3_requested and he2 > CLAY_BO3_DOG_HC_MAX_EDGE_PCT
             clay_bo3_p1_dog_side = our_odds1 > our_odds2
@@ -3101,7 +3202,7 @@ def main() -> int:
                 )
             )
             spread_v1_p1_allowed = (
-                not spread_v1_requested
+                not (spread_v1_requested or spread_bo5_requested)
                 or (
                     not spread_v1_segment_p1_guarded
                     and
@@ -3117,7 +3218,7 @@ def main() -> int:
                 )
             )
             spread_v1_p2_allowed = (
-                not spread_v1_requested
+                not (spread_v1_requested or spread_bo5_requested)
                 or (
                     not spread_v1_segment_p2_guarded
                     and
@@ -3141,6 +3242,8 @@ def main() -> int:
                 if spread_v1_clay_fav_requested
                 else "strict_first_atp_bo3_hard_clay"
                 if spread_v1_requested
+                else "atp_grand_slam_bo5_raw_zero_stake"
+                if spread_bo5_requested
                 else ""
             )
             calibration_reason = spread_v1_calibration_status.get("reason", "")
@@ -3154,15 +3257,19 @@ def main() -> int:
                     side="P1+",
                     bet_type="spread",
                 )
+                stake_units_h1, stake_gbp_h1, stake_model_h1 = apply_profile_stake_policy(
+                    args.signal_profile, stake_units_h1, stake_gbp_h1, stake_model_h1
+                )
                 candidates.append(
                     {
-                        "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                         "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                         "player1": p1_name,
                         "player2": p2_name,
                         "surface": surface,
                         "league": league,
                         "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                         "confidence": confidence,
                         "our_odds1": "",
                         "our_odds2": "",
@@ -3218,15 +3325,19 @@ def main() -> int:
                     side="P2-",
                     bet_type="spread",
                 )
+                stake_units_h2, stake_gbp_h2, stake_model_h2 = apply_profile_stake_policy(
+                    args.signal_profile, stake_units_h2, stake_gbp_h2, stake_model_h2
+                )
                 candidates.append(
                     {
-                        "date": snapshot_date_used,
+                    **signal_schedule_fields(pin, snapshot_date_used),
                         "time_utc": datetime.now(timezone.utc).strftime("%H:%M:%S"),
                         "player1": p1_name,
                         "player2": p2_name,
                         "surface": surface,
                         "league": league,
                         "series": series_bucket,
+                        "category_policy_version": POLICY_VERSION,
                         "confidence": confidence,
                         "our_odds1": "",
                         "our_odds2": "",
@@ -3287,7 +3398,7 @@ def main() -> int:
         profile_key = "_strict_match"
     elif args.signal_profile == "spread_shadow":
         profile_key = "_spread_shadow_match"
-    elif args.signal_profile in SPREAD_V1_SIGNAL_PROFILES:
+    elif args.signal_profile in SPREAD_ONLY_SIGNAL_PROFILES:
         profile_key = "_spread_v1_match"
     elif args.signal_profile == "challenger_ml_shadow":
         profile_key = "_challenger_ml_match"
@@ -3361,7 +3472,7 @@ def main() -> int:
             s["signal_profile"] = "spread_shadow"
         public_signals = signals
         internal_signals = []
-    elif args.signal_profile in SPREAD_V1_SIGNAL_PROFILES:
+    elif args.signal_profile in SPREAD_ONLY_SIGNAL_PROFILES:
         for s in signals:
             s["threshold_tier"] = "profile"
             s["signal_profile"] = args.signal_profile
@@ -3408,6 +3519,11 @@ def main() -> int:
                     f"Spread v1 edge window: {SPREAD_V1_MIN_EDGE_PCT:.1f}%"
                     f" to {SPREAD_V1_MAX_EDGE_PCT:.1f}%"
                 )
+        if args.signal_profile in SPREAD_BO5_SIGNAL_PROFILES:
+            print(
+                f"BO5 evidence gate: ATP Grand Slam | raw BO5 pricing | edge "
+                f"{SPREAD_V1_MIN_EDGE_PCT:.1f}-{SPREAD_V1_MAX_EDGE_PCT:.1f}% | stake=0u"
+            )
         if args.signal_profile == "challenger_ml_shadow":
             print(
                 "Challenger ML gate: "

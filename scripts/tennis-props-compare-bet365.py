@@ -20,6 +20,7 @@ from tennis_props_model import (
 
 from player_name_matching import fold_name_text
 from tennis_price_identity import canonical_price_name
+from tennis_tournament_identity import same_edition_label
 from tennis_paper_prices import latest_snapshot_rows, TOTALS as PAPER_TOTALS
 
 
@@ -822,7 +823,7 @@ def within_date_drift(line_date: str, row: dict[str, str], max_days: int) -> boo
     return drift is not None and drift <= max_days
 
 
-def undated_pair_candidates(line: dict[str, str], rows: list[dict[str, str]]) -> list[dict[str, str]]:
+def undated_pair_candidates(line: dict[str, str], rows: list[dict[str, str]], root=None) -> list[dict[str, str]]:
     """A TBD board date is generation time, not a confirmed fixture date.
 
     Accept only a full, unambiguous pair in the same tour and tournament within
@@ -856,7 +857,7 @@ def undated_pair_candidates(line: dict[str, str], rows: list[dict[str, str]]) ->
         if not 0 <= (event_date - generated).days <= 3:
             continue
         if (str(row.get("tour", "")).upper() == str(line.get("tour", "")).upper()
-                and norm_name(row.get("tournament")) == tournament
+                and same_edition_label(line, row, root or ROOT)
                 and all(full_name(row.get(key)) == full_name(line.get(key))
                         for key in ("player", "opponent"))):
             candidates.append(row)

@@ -31,6 +31,8 @@ from src.lib.tennis_prob import (
 from injury_overlay import env_bool, load_recent_injury_index
 from class_gap import apply_class_gap
 from tennis_ml_evidence import capture_components
+from tennis_tournament_category import resolve_category
+from tennis_category_shadow import capture_paired_comparison, write_live_category_status
 from pathlib import Path
 
 # Matchup-aware p_a/p_b from decomposed serve stats (Path B)
@@ -677,7 +679,9 @@ def _is_grand_slam_tour_name(tour_name):
     )
 
 
-def _series_bucket_from_tour(tour_name, tour_rank):
+def _legacy_series_bucket_from_tour(tour_name, tour_rank):
+    # Frozen legacy parameter bucket. Correct edition metadata lives in
+    # tennis_tournament_category; this legacy path is diagnostic only.
     u = (tour_name or "").upper()
     if _is_grand_slam_tour_name(tour_name):
         return "Grand Slam"
@@ -1256,14 +1260,15 @@ def _apply_surface_points_mismatch_guard(
     return adjusted, adjusted - p1_win, ratio
 
 
-def _calibrate_match_probability(p1_win, series_bucket, surface, confidence):
+def _calibrate_match_probability(p1_win, series_bucket, surface, confidence, *, zero_intercept=False):
     p = _clamp(float(p1_win), 1e-6, 1.0 - 1e-6)
     # No favourite exists at a numerical tie; preserve player-swap symmetry.
     if abs(p - 0.5) <= 1e-12:
         return 0.5
     fav_is_p1 = p >= 0.5
     q_raw = p if fav_is_p1 else (1.0 - p)
-    z = PROB_CAL_A + PROB_CAL_B * _logit(q_raw)
+    # Research ablation only: B and blend remain fixed; this is not a fitted model.
+    z = (0.0 if zero_intercept else PROB_CAL_A) + PROB_CAL_B * _logit(q_raw)
     q_cal = _sigmoid(z)
     blend = _series_calibration_blend(series_bucket, surface, confidence)
     q = (1.0 - blend) * q_raw + blend * q_cal
@@ -1827,137 +1832,27 @@ def main():
     has_overall_elo = any(s == "Overall" for (_, s) in elo_lookup)
     print(f"  Elo: {len(elo_lookup):,} rows" + (" (surface + Overall 50/50 blend)" if has_overall_elo else " (surface only)"))
 
-    # 4) Lefties: prefer player_hand_reference (hand=L), then fallback to player_extra + categories
-    leftie_ids = set()
-    try:
-        off = 0
-        while True:
-            r = requests.get(
-                f"{base}/player_hand_reference",
-                headers=headers,
-                params={"select": "player_id", "hand": "eq.L", "offset": off, "limit": 1000},
-                timeout=REQ_TIMEOUT,
-            )
-            if r.status_code != 200:
-                break
-            data = r.json()
-            if not data:
-                break
-            for row in data:
-                pid = row.get("player_id")
-                if pid is not None:
-                    leftie_ids.add(int(pid))
-            off += len(data)
-            if len(data) < 1000:
-                break
-        if leftie_ids:
-            pass  # use player_hand_reference
-        else:
-            for tbl, col in [("oncourt_player_extra", "plays"), ("oncourt_categories", "cat1")]:
-                off = 0
-                while True:
-                    sel = f"player_id,{col}" if tbl == "oncourt_player_extra" else "player_id,cat1"
-                    r = requests.get(f"{base}/{tbl}", headers=headers, params={"select": sel, "offset": off, "limit": 1000}, timeout=REQ_TIMEOUT)
-                    if r.status_code != 200:
-                        break
-                    data = r.json()
-                    if not data:
-                        break
-                    for row in data:
-                        if row.get("player_id") is None:
-                            continue
-                        if tbl == "oncourt_player_extra" and "Left-Handed" in (row.get("plays") or ""):
-                            leftie_ids.add(int(row["player_id"]))
-                        if tbl == "oncourt_categories" and row.get("cat1") is True:
-                            leftie_ids.add(int(row["player_id"]))
-                    off += len(data)
-                    if len(data) < 1000:
-                        break
-    except Exception:
-        pass
-    vs_leftie_rows = []
-    try:
-        off = 0
-        while True:
-            r = requests.get(
-                f"{base}/player_vs_leftie_stats",
-                headers=headers,
-                params={"select": "player_id,surface,win_pct_vs_leftie,match_count_vs_leftie", "offset": off, "limit": 1000},
-                timeout=REQ_TIMEOUT,
-            )
-            if r.status_code != 200:
-                break
-            data = r.json()
-            if not data:
-                break
-            vs_leftie_rows.extend(data)
-            off += len(data)
-            if len(data) < 1000:
-                break
-    except Exception:
-        pass
-    vs_leftie_lookup = {}
-    for r in vs_leftie_rows:
-        pid = r.get("player_id")
-        surf = (r.get("surface") or "N/A").strip()
-        if pid is not None and surf:
-            vs_leftie_lookup[(int(pid), surf)] = _float(r.get("win_pct_vs_leftie"), 0.5)
-    print(f"  Lefties: {len(leftie_ids)}, vs-leftie stats: {len(vs_leftie_lookup):,} rows")
-
-    # 4b) Big servers (hold_pct >= threshold on surface) and vs-big-server stats
-    big_server_set = set()
-    try:
-        off = 0
-        while True:
-            r = requests.get(
-                f"{base}/player_surface_stats",
-                headers=headers,
-                params={"select": "player_id,surface,hold_pct", "hold_pct": f"gte.{BIG_SERVER_HOLD_PCT}", "offset": off, "limit": 1000},
-                timeout=REQ_TIMEOUT,
-            )
-            if r.status_code != 200:
-                break
-            data = r.json()
-            if not data:
-                break
-            for row in data:
-                pid = row.get("player_id")
-                surf = (row.get("surface") or "N/A").strip()
-                if pid is not None and surf:
-                    big_server_set.add((int(pid), surf))
-            off += len(data)
-            if len(data) < 1000:
-                break
-    except Exception:
-        pass
-    vs_big_server_rows = []
-    try:
-        off = 0
-        while True:
-            r = requests.get(
-                f"{base}/player_vs_big_server_stats",
-                headers=headers,
-                params={"select": "player_id,surface,win_pct_vs_big_server", "offset": off, "limit": 1000},
-                timeout=REQ_TIMEOUT,
-            )
-            if r.status_code != 200:
-                break
-            data = r.json()
-            if not data:
-                break
-            vs_big_server_rows.extend(data)
-            off += len(data)
-            if len(data) < 1000:
-                break
-    except Exception:
-        pass
-    vs_big_server_lookup = {}
-    for r in vs_big_server_rows:
-        pid = r.get("player_id")
-        surf = (r.get("surface") or "N/A").strip()
-        if pid is not None and surf:
-            vs_big_server_lookup[(int(pid), surf)] = _float(r.get("win_pct_vs_big_server"), 0.5)
-    print(f"  Big servers: {len(big_server_set)} (player,surface), vs-big-server stats: {len(vs_big_server_lookup):,} rows")
+    # Validated, daily-refreshed inputs replace obsolete February aggregates.
+    # All downstream pricing equations and constants remain unchanged.
+    from tennis_pricing_context import load_inputs
+    context_data, leftie_ids, big_server_set, context_lookups = load_inputs(
+        Path(__file__).resolve().parents[1])
+    vs_leftie_lookup = context_lookups["left"]
+    vs_big_server_lookup = context_lookups["big"]
+    tour_to_altitude = {}
+    for context_tid, context_venue in context_data["venues"].items():
+        context_tid = int(context_tid)
+        if context_tid not in tours:
+            continue
+        if (str(tours[context_tid]) != str(context_venue["court_id"])
+                or tour_name_by_id[context_tid] != context_venue["name"]
+                or tour_date_by_id.get(context_tid) != context_venue["date"]):
+            raise ValueError(f"Pricing venue identity drift: {context_tid}; refresh inputs")
+        if context_venue["altitude"] is not None:
+            tour_to_altitude[context_tid] = context_venue["altitude"]
+    print(f"  Refreshed context inputs through {context_data['audit']['last_result']}: "
+          f"{len(vs_leftie_lookup)} leftie, {len(vs_big_server_lookup)} big-server records; "
+          f"{len(context_data['current_gaps'])} fixture coverage exceptions")
 
     # 5) Venue stats (player_id, tour_id) -> win_pct at this event (lifetime). Load only for players/tours in today's fixtures (avoids pulling ~1.2M rows).
     venue_player_ids = set()
@@ -2005,28 +1900,8 @@ def main():
             venue_lookup[(int(pid), int(tid))] = w / m
     print(f"  Venue stats: {len(venue_lookup):,} rows" + (" (venue adjustment active)" if venue_lookup else " (none – run venue pipeline or create table)"))
 
-    # 5b) Player record at altitude (win % at high-altitude venues by surface) – used when match is at altitude
-    altitude_rows = []
-    if venue_player_ids:
-        try:
-            r = requests.get(
-                f"{base}/player_altitude_stats",
-                headers=headers,
-                params={"player_id": "in.(" + ",".join(str(x) for x in list(venue_player_ids)) + ")", "limit": 5000},
-                timeout=REQ_TIMEOUT,
-            )
-            if r.status_code == 200:
-                altitude_rows = r.json() or []
-        except Exception:
-            pass
-    altitude_lookup = {}
-    for r in altitude_rows:
-        pid = r.get("player_id")
-        surf = (r.get("surface") or "N/A").strip()
-        if pid is not None and surf:
-            w = _float(r.get("win_pct_at_altitude"), 0.5)
-            altitude_lookup[(int(pid), surf)] = w
-    print(f"  Altitude stats: {len(altitude_lookup):,} rows" + (" (player record at altitude active)" if altitude_lookup else " (run oncourt-compute-altitude-stats.py after derive-altitude)"))
+    # Same raw altitude win fractions and downstream formula; fresh snapshot.
+    altitude_lookup = context_lookups["alt"]
 
     # 5c) League avg serve point win % per surface (for ratio p_a/p_b). Fallback to constants if missing.
     league_avg_by_surface = dict(SURFACE_LEAGUE_AVG)
@@ -2827,1088 +2702,1200 @@ def main():
     if "--debug" in sys.argv and not debug_names:
         debug_names = ["cerundolo"]  # default
 
-    out = []
-    research_components = []
-    skip_no_players = 0
-    skip_doubles = 0
-    skip_unknown = 0
-    skip_same_player = 0
-    skip_missing_both = 0
-    skip_missing_p1 = 0
-    skip_missing_p2 = 0
-    surface_points_guarded_matches = 0
-    surface_counts = {}
-    for f in fixtures:
-        tour_id = f.get("tour_id")
-        p1 = f.get("player1_id")
-        p2 = f.get("player2_id")
-        round_id = f.get("round_id")
-        draw = f.get("draw")
-        if p1 is None or p2 is None:
-            skip_no_players += 1
-            continue
-        p1, p2 = int(p1), int(p2)
-        if p1 == p2:
-            skip_same_player += 1
-            continue
-        n1 = (name_by_player.get(p1) or "")
-        n2 = (name_by_player.get(p2) or "")
-        n1_l = n1.lower()
-        n2_l = n2.lower()
-        if p1 in UNKNOWN_PLAYER_IDS or p2 in UNKNOWN_PLAYER_IDS or "unknown player" in n1_l or "unknown player" in n2_l:
-            skip_unknown += 1
-            continue
-        if "/" in n1 or "/" in n2 or "&" in n1 or "&" in n2:
-            skip_doubles += 1
-            continue
-        p1_recent_injured, p1_injury_mode = injury_index.match_name(n1)
-        p2_recent_injured, p2_injury_mode = injury_index.match_name(n2)
-        if p1_recent_injured:
-            injury_flagged_p1 += 1
-        if p2_recent_injured:
-            injury_flagged_p2 += 1
-        try:
-            tid = int(tour_id) if tour_id is not None else None
-        except (TypeError, ValueError):
-            tid = None
-        surface = (tour_to_surface.get(tid) or "N/A") if tid is not None else "N/A"
-        if surface not in {"Hard", "I.hard", "Clay", "Grass"}:
-            print(f"  Excluded unsupported court: tour={tid}, surface={surface}")
-            continue
-        surface_counts[surface] = surface_counts.get(surface, 0) + 1
-        tour_name = tour_name_by_id.get(tid, "")
-        series_bucket = _series_bucket_from_tour(tour_name, tour_rank_by_id.get(tid))
-        is_challenger = _is_challenger_tour(tour_name)
-        current_class_score = _tour_class_score(tour_rank_by_id.get(tid), tour_name)
-        # Preserve the existing ML solve in this totals-only correction. The
-        # actual match format below is used only by the totals diagnostic.
-        is_best_of_5 = series_bucket == "Grand Slam"
-        totals_best_of_5 = _is_best_of_five_match(series_bucket, round_id)
+    input_day = date.today()
+    def _compute_fixture_rows(policy="category_corrected", ml_only=False, deadline=None):
+        injury_flagged_p1 = injury_flagged_p2 = injury_adjusted_matches = 0
+        cpi_resolved_matches = cpi_delta_applied_matches = cpi_total_used_matches = 0
+        tournament_speed_resolved_matches = tournament_speed_adjusted_matches = 0
+        excluded = []
+        out = []
+        research_components = []
+        skip_no_players = 0
+        skip_doubles = 0
+        skip_unknown = 0
+        skip_same_player = 0
+        skip_missing_both = 0
+        skip_missing_p1 = 0
+        skip_missing_p2 = 0
+        surface_points_guarded_matches = 0
+        surface_counts = {}
+        for f in fixtures:
+            if deadline is not None and time.monotonic() > deadline:
+                raise TimeoutError("category shadow exceeded its CPU time budget")
+            tour_id = f.get("tour_id")
+            p1 = f.get("player1_id")
+            p2 = f.get("player2_id")
+            round_id = f.get("round_id")
+            draw = f.get("draw")
+            if p1 is None or p2 is None:
+                skip_no_players += 1
+                continue
+            p1, p2 = int(p1), int(p2)
+            if p1 == p2:
+                skip_same_player += 1
+                continue
+            n1 = (name_by_player.get(p1) or "")
+            n2 = (name_by_player.get(p2) or "")
+            n1_l = n1.lower()
+            n2_l = n2.lower()
+            if p1 in UNKNOWN_PLAYER_IDS or p2 in UNKNOWN_PLAYER_IDS or "unknown player" in n1_l or "unknown player" in n2_l:
+                skip_unknown += 1
+                continue
+            if "/" in n1 or "/" in n2 or "&" in n1 or "&" in n2:
+                skip_doubles += 1
+                continue
+            p1_recent_injured, p1_injury_mode = injury_index.match_name(n1)
+            p2_recent_injured, p2_injury_mode = injury_index.match_name(n2)
+            if p1_recent_injured:
+                injury_flagged_p1 += 1
+            if p2_recent_injured:
+                injury_flagged_p2 += 1
+            try:
+                tid = int(tour_id) if tour_id is not None else None
+            except (TypeError, ValueError):
+                tid = None
+            surface = (tour_to_surface.get(tid) or "N/A") if tid is not None else "N/A"
+            if surface not in {"Hard", "I.hard", "Clay", "Grass"}:
+                print(f"  Excluded unsupported court: tour={tid}, surface={surface}")
+                continue
+            surface_counts[surface] = surface_counts.get(surface, 0) + 1
+            tour_name = tour_name_by_id.get(tid, "")
+            series_bucket = _legacy_series_bucket_from_tour(tour_name, tour_rank_by_id.get(tid))
+            legacy_model_bucket = series_bucket
+            category = resolve_category(tour_name, tour_date_by_id.get(tid), tour_rank_by_id.get(tid), round_id)
+            if policy != "legacy":
+                if not category["candidate_eligible"]:
+                    excluded.append({"tour_id": tour_id, "player1_id": p1, "player2_id": p2,
+                                     "round_id": round_id, "draw": draw, **category})
+                    continue
+                series_bucket = category["model_bucket"]
+            is_challenger = _is_challenger_tour(tour_name) if policy == "legacy" else category["official_category"] == "Challenger"
+            current_class_score = _tour_class_score(tour_rank_by_id.get(tid), tour_name)
+            # Current forecasts use verified match format, including BO3 qualifying.
+            # Retain the old solve only for the isolated legacy reference.
+            is_best_of_5 = (series_bucket == "Grand Slam") if policy == "legacy" else category["best_of"] == 5
+            totals_best_of_5 = _is_best_of_five_match(series_bucket, round_id)
 
-        cpi_value = None
-        cpi_year = None
-        cpi_mode = "off"
-        cpi_z = 0.0
-        if cpi_enabled:
-            cpi_value, cpi_year, cpi_mode = _resolve_cpi_for_match(tid, surface)
-            if cpi_value is not None and cpi_year is not None:
-                cpi_resolved_matches += 1
-                cpi_z = _cpi_z_score(cpi_value, cpi_year, surface)
+            cpi_value = None
+            cpi_year = None
+            cpi_mode = "off"
+            cpi_z = 0.0
+            if cpi_enabled:
+                cpi_value, cpi_year, cpi_mode = _resolve_cpi_for_match(tid, surface)
+                if cpi_value is not None and cpi_year is not None:
+                    cpi_resolved_matches += 1
+                    cpi_z = _cpi_z_score(cpi_value, cpi_year, surface)
 
-        s1 = stats.get((p1, surface))
-        s2 = stats.get((p2, surface))
-        e1_s = elo_lookup.get((p1, surface), DEFAULT_ELO)
-        e2_s = elo_lookup.get((p2, surface), DEFAULT_ELO)
-        e1_o = elo_lookup.get((p1, "Overall"))
-        e2_o = elo_lookup.get((p2, "Overall"))
+            s1 = stats.get((p1, surface))
+            s2 = stats.get((p2, surface))
+            e1_s = elo_lookup.get((p1, surface), DEFAULT_ELO)
+            e2_s = elo_lookup.get((p2, surface), DEFAULT_ELO)
+            e1_o = elo_lookup.get((p1, "Overall"))
+            e2_o = elo_lookup.get((p2, "Overall"))
 
-        # Track whether player has real Elo (not default 1500)
-        e1_is_real = (p1, surface) in elo_lookup or (p1, "Overall") in elo_lookup
-        e2_is_real = (p2, surface) in elo_lookup or (p2, "Overall") in elo_lookup
+            # Track whether player has real Elo (not default 1500)
+            e1_is_real = (p1, surface) in elo_lookup or (p1, "Overall") in elo_lookup
+            e2_is_real = (p2, surface) in elo_lookup or (p2, "Overall") in elo_lookup
 
-        # Determine confidence and whether we have stats
-        has_s1 = s1 is not None
-        has_s2 = s2 is not None
-        if not has_s1 and not has_s2:
-            skip_missing_both += 1
-        elif not has_s1:
-            skip_missing_p1 += 1
-        elif not has_s2:
-            skip_missing_p2 += 1
+            # Determine confidence and whether we have stats
+            has_s1 = s1 is not None
+            has_s2 = s2 is not None
+            if not has_s1 and not has_s2:
+                skip_missing_both += 1
+            elif not has_s1:
+                skip_missing_p1 += 1
+            elif not has_s2:
+                skip_missing_p2 += 1
 
-        surf_hold = surface_hold_prior.get(surface, SURFACE_AVG_HOLD.get(surface, 0.44))
-        surf_ret = surface_ret_prior.get(surface, SURFACE_AVG_RETURN.get(surface, 0.35))
+            surf_hold = surface_hold_prior.get(surface, SURFACE_AVG_HOLD.get(surface, 0.44))
+            surf_ret = surface_ret_prior.get(surface, SURFACE_AVG_RETURN.get(surface, 0.35))
 
-        # Blend 12m with long-window (36m); use surface priors as fallback when stats missing
-        h1_12 = _float((s1 or {}).get("hold_pct"), surf_hold)
-        r1_12 = _float((s1 or {}).get("return_pct"), surf_ret)
-        h2_12 = _float((s2 or {}).get("hold_pct"), surf_hold)
-        r2_12 = _float((s2 or {}).get("return_pct"), surf_ret)
-        h1_long = _float((s1 or {}).get("hold_pct_long"), h1_12)
-        r1_long = _float((s1 or {}).get("return_pct_long"), r1_12)
-        h2_long = _float((s2 or {}).get("hold_pct_long"), h2_12)
-        r2_long = _float((s2 or {}).get("return_pct_long"), r2_12)
+            # Blend 12m with long-window (36m); use surface priors as fallback when stats missing
+            h1_12 = _float((s1 or {}).get("hold_pct"), surf_hold)
+            r1_12 = _float((s1 or {}).get("return_pct"), surf_ret)
+            h2_12 = _float((s2 or {}).get("hold_pct"), surf_hold)
+            r2_12 = _float((s2 or {}).get("return_pct"), surf_ret)
+            h1_long = _float((s1 or {}).get("hold_pct_long"), h1_12)
+            r1_long = _float((s1 or {}).get("return_pct_long"), r1_12)
+            h2_long = _float((s2 or {}).get("hold_pct_long"), h2_12)
+            r2_long = _float((s2 or {}).get("return_pct_long"), r2_12)
 
-        mc1_12 = int((s1 or {}).get("match_count") or 0) if has_s1 else 0
-        mc2_12 = int((s2 or {}).get("match_count") or 0) if has_s2 else 0
-        min_matches_12 = min(mc1_12, mc2_12)
-        r1 = atp_rank_by_player.get(p1)
-        r2 = atp_rank_by_player.get(p2)
-        p1_hist = recent_results_by_player.get(p1) or {}
-        p2_hist = recent_results_by_player.get(p2) or {}
-        both_elo_default = not e1_is_real and not e2_is_real
+            mc1_12 = int((s1 or {}).get("match_count") or 0) if has_s1 else 0
+            mc2_12 = int((s2 or {}).get("match_count") or 0) if has_s2 else 0
+            min_matches_12 = min(mc1_12, mc2_12)
+            r1 = atp_rank_by_player.get(p1)
+            r2 = atp_rank_by_player.get(p2)
+            p1_hist = recent_results_by_player.get(p1) or {}
+            p2_hist = recent_results_by_player.get(p2) or {}
+            both_elo_default = not e1_is_real and not e2_is_real
 
-        if both_elo_default and p1_hist.get("matches_total", 0) == 0 and p2_hist.get("matches_total", 0) == 0 and not has_s1 and not has_s2:
-            confidence = "none"
-        elif not has_s1 and not has_s2:
-            confidence = "low"
-        elif not has_s1 or not has_s2:
-            confidence = "low" if min(mc1_12, mc2_12) < 5 else "medium"
-        elif min(mc1_12, mc2_12) < 5:
-            confidence = "medium"
-        elif min(mc1_12, mc2_12) >= 10:
-            confidence = "high"
-        else:
-            confidence = "medium"
-
-        if confidence in ("high", "medium"):
-            if p1 not in recent_activity_by_player or p2 not in recent_activity_by_player:
-                confidence = "medium" if confidence == "high" else "low"
-
-        p1_established = _is_established_player(r1, e1_s, e1_o, mc1_12)
-        p2_established = _is_established_player(r2, e2_s, e2_o, mc2_12)
-        class_penalty_elo_1, class_sample_mult_1 = _class_jump_adjustment(
-            p1_hist, current_class_score, confidence, p2_established, p1_established
-        )
-        class_penalty_elo_2, class_sample_mult_2 = _class_jump_adjustment(
-            p2_hist, current_class_score, confidence, p1_established, p2_established
-        )
-
-        if min_matches_12 >= 25:
-            recent_weight = 0.75
-        elif min_matches_12 >= 15:
-            recent_weight = 0.6
-        elif min_matches_12 >= 8:
-            recent_weight = 0.5
-        else:
-            recent_weight = 0.3
-
-        if surface == "Clay":
-            recent_weight = min(recent_weight, 0.6)
-        elif surface == "Grass":
-            recent_weight = max(recent_weight, 0.55)
-
-        hold1_raw = recent_weight * h1_12 + (1.0 - recent_weight) * h1_long
-        ret1_raw = recent_weight * r1_12 + (1.0 - recent_weight) * r1_long
-        hold2_raw = recent_weight * h2_12 + (1.0 - recent_weight) * h2_long
-        ret2_raw = recent_weight * r2_12 + (1.0 - recent_weight) * r2_long
-
-        # Shrinkage toward surface priors when sample is low
-        mc1_eff = mc1_12 * class_sample_mult_1
-        mc2_eff = mc2_12 * class_sample_mult_2
-        alpha1 = mc1_eff / (mc1_eff + SHRINKAGE_N) if mc1_eff else 0.0
-        alpha2 = mc2_eff / (mc2_eff + SHRINKAGE_N) if mc2_eff else 0.0
-        hold1 = alpha1 * hold1_raw + (1.0 - alpha1) * surf_hold if alpha1 > 0 else surf_hold
-        ret1 = alpha1 * ret1_raw + (1.0 - alpha1) * surf_ret if alpha1 > 0 else surf_ret
-        hold2 = alpha2 * hold2_raw + (1.0 - alpha2) * surf_hold if alpha2 > 0 else surf_hold
-        ret2 = alpha2 * ret2_raw + (1.0 - alpha2) * surf_ret if alpha2 > 0 else surf_ret
-
-        # Convert raw stats scale -> SPW scale expected by tennis_prob
-        hold_shift = surface_hold_shift.get(surface, 0.0)
-        ret_shift = surface_ret_shift.get(surface, 0.0)
-
-        hold1_eff = _clamp(hold1 + hold_shift, POINT_CLAMP[0], POINT_CLAMP[1])
-        hold2_eff = _clamp(hold2 + hold_shift, POINT_CLAMP[0], POINT_CLAMP[1])
-        ret1_eff = _clamp(ret1 + ret_shift, RETURN_CLAMP[0], RETURN_CLAMP[1])
-        ret2_eff = _clamp(ret2 + ret_shift, RETURN_CLAMP[0], RETURN_CLAMP[1])
-
-        # p_A / p_B: use LiveModelV2 (matchup + fallback) when available
-        league_avg = league_avg_by_surface.get(surface, 0.64)
-        if league_avg <= 0 or league_avg >= 1:
-            league_avg = 0.64
-        tour_speed_signal = 0.0
-        tour_speed_debug = {}
-        if tournament_speed_point_weight > 0.0 and tour_id is not None:
-            venue_entry = venue_serve_lookup.get((int(tour_id), surface))
-            tour_shift_entry = tour_shift_lookup.get((int(tour_id), surface))
-            tour_speed_signal, tour_speed_debug = _compute_tournament_speed_signal(
-                league_avg=league_avg,
-                venue_entry=venue_entry,
-                tour_shift_entry=tour_shift_entry,
-            )
-            if abs(tour_speed_signal) > 1e-9:
-                tournament_speed_resolved_matches += 1
-
-        hold1_model = hold1_eff
-        hold2_model = hold2_eff
-        ret1_model = ret1_eff
-        ret2_model = ret2_eff
-        tour_speed_multiplier = 0.0
-        if abs(tour_speed_signal) > 1e-9 and tournament_speed_point_weight > 0.0:
-            tour_speed_multiplier = _clamp(
-                tour_speed_signal * tournament_speed_point_weight,
-                -0.35,
-                0.35,
-            )
-            return_baseline = 1.0 - league_avg
-            hold1_model = _clamp(league_avg + (hold1_eff - league_avg) * (1.0 + tour_speed_multiplier), POINT_CLAMP[0], POINT_CLAMP[1])
-            hold2_model = _clamp(league_avg + (hold2_eff - league_avg) * (1.0 + tour_speed_multiplier), POINT_CLAMP[0], POINT_CLAMP[1])
-            ret1_model = _clamp(return_baseline + (ret1_eff - return_baseline) * (1.0 - tour_speed_multiplier), RETURN_CLAMP[0], RETURN_CLAMP[1])
-            ret2_model = _clamp(return_baseline + (ret2_eff - return_baseline) * (1.0 - tour_speed_multiplier), RETURN_CLAMP[0], RETURN_CLAMP[1])
-            tournament_speed_adjusted_matches += 1
-
-        if v2_model is not None:
-            p_a, p_b, _ = v2_model.point_probs(
-                p1, p2, surface,
-                hold1=hold1_model, ret1=ret1_model,
-                hold2=hold2_model, ret2=ret2_model,
-                league_avg=league_avg,
-            )
-            p_a = _clamp(p_a, POINT_CLAMP[0], POINT_CLAMP[1])
-            p_b = _clamp(p_b, POINT_CLAMP[0], POINT_CLAMP[1])
-        elif HAS_MATCHUP_MODEL and (s1 or s2):
-            def _blend(s, k12, klong):
-                v12 = _float((s or {}).get(k12))
-                vlong = _float((s or {}).get(klong), v12)
-                if v12 is None:
-                    return vlong
-                if vlong is None:
-                    return v12
-                return recent_weight * v12 + (1.0 - recent_weight) * vlong
-
-            def _build_matchup_row(s, hold_val, ret_val):
-                row = {
-                    "hold_pct": hold_val, "return_pct": ret_val,
-                    "match_count": int((s or {}).get("match_count") or 0),
-                    "service_pts": int((s or {}).get("service_pts") or 0),
-                }
-                if s:
-                    row["first_serve_pct"] = _blend(s, "first_serve_pct", "first_serve_pct_long")
-                    row["first_serve_win_pct"] = _blend(s, "first_serve_win_pct", "first_serve_win_pct_long")
-                    row["second_serve_win_pct"] = _blend(s, "second_serve_win_pct", "second_serve_win_pct_long")
-                    row["ace_rate"] = _float(s.get("ace_rate"))
-                    row["df_rate"] = _float(s.get("df_rate"))
-                    row["bp_save_rate"] = _float(s.get("bp_save_rate"))
-                    row["bp_convert_rate"] = _float(s.get("bp_convert_rate"))
-                return row
-
-            # Use venue-speed adjusted SPW values when available, consistent with
-            # the fallback branch and tennis_prob expectations.
-            row1 = _build_matchup_row(s1, hold1_model, ret1_model)
-            row2 = _build_matchup_row(s2, hold2_model, ret2_model)
-            stats_a = MatchupStats.from_db_row(row1)
-            stats_b = MatchupStats.from_db_row(row2)
-            p_a, p_b, _ = compute_match_point_probs(stats_a, stats_b, surface)
-        else:
-            p_a = (hold1_model * (1.0 - ret2_model)) / league_avg
-            p_b = (hold2_model * (1.0 - ret1_model)) / league_avg
-            p_a = _clamp(p_a, POINT_CLAMP[0], POINT_CLAMP[1])
-            p_b = _clamp(p_b, POINT_CLAMP[0], POINT_CLAMP[1])
-
-        p_serve_return = prob_match_best_of_5(p_a, p_b) if is_best_of_5 else prob_match_best_of_3(p_a, p_b)
-
-        def _recent_reliability(pid):
-            act = recent_activity_by_player.get(pid)
-            if not act:
-                age = _age_years(birthdate_by_player.get(pid))
-                rel = 0.72
-                if age is not None and age >= 31:
-                    rel -= min(0.24, (age - 31) * 0.025)
-                return max(ELO_RELIABILITY_MIN, rel)
-            m21 = int(act.get("matches_last_21d") or 0)
-            if m21 >= 8:
-                return 1.00
-            if m21 >= 5:
-                return 0.95
-            if m21 >= 3:
-                return 0.90
-            if m21 >= 1:
-                return 0.84
-            last_d = act.get("last_match_date")
-            if last_d:
-                try:
-                    ld = date.fromisoformat(str(last_d)[:10])
-                    days = (date.today() - ld).days
-                    if days >= 90:
-                        return 0.55
-                    if days >= 60:
-                        return 0.65
-                    if days >= 35:
-                        return 0.75
-                except (ValueError, TypeError):
-                    pass
-            return 0.80
-
-        rel1 = _recent_reliability(p1)
-        rel2 = _recent_reliability(p2)
-        elo_reliability = 0.5 * (rel1 + rel2)
-
-        # Reliability-adjust Elo per player (directional; stale player is penalized individually)
-        e1_s_eff = DEFAULT_ELO + rel1 * ((e1_s - class_penalty_elo_1) - DEFAULT_ELO)
-        e2_s_eff = DEFAULT_ELO + rel2 * ((e2_s - class_penalty_elo_2) - DEFAULT_ELO)
-        p_elo_surface = 1.0 / (1.0 + 10.0 ** ((e2_s_eff - e1_s_eff) / 400.0))
-
-        if e1_o is not None and e2_o is not None:
-            e1_o_eff = DEFAULT_ELO + rel1 * ((float(e1_o) - class_penalty_elo_1 * 0.75) - DEFAULT_ELO)
-            e2_o_eff = DEFAULT_ELO + rel2 * ((float(e2_o) - class_penalty_elo_2 * 0.75) - DEFAULT_ELO)
-            p_elo_overall = 1.0 / (1.0 + 10.0 ** ((e2_o_eff - e1_o_eff) / 400.0))
-            p_elo = 0.5 * p_elo_surface + 0.5 * p_elo_overall
-        else:
-            p_elo = p_elo_surface
-
-        # Rank/points prior (stronger class-gap separation than old linear blend)
-        pts1 = surface_points_by_player.get(p1, {}).get(surface) if surface in ("Hard", "Clay", "Grass", "I.hard") else None
-        pts2 = surface_points_by_player.get(p2, {}).get(surface) if surface in ("Hard", "Clay", "Grass", "I.hard") else None
-
-        p_rank = None
-        p_rank_atp = None
-        p_rank_points = None
-        synthetic_r1 = None
-        synthetic_r2 = None
-
-        rank1_eff = r1
-        rank2_eff = r2
-        if (rank1_eff is None or rank1_eff <= 0) and (rank2_eff is not None and rank2_eff > 0):
-            synthetic_r1 = _synthetic_rank_for_unranked(p1_hist, current_class_score, confidence, p2_established)
-            if synthetic_r1 is not None:
-                rank1_eff = synthetic_r1
-        if (rank2_eff is None or rank2_eff <= 0) and (rank1_eff is not None and rank1_eff > 0):
-            synthetic_r2 = _synthetic_rank_for_unranked(p2_hist, current_class_score, confidence, p1_established)
-            if synthetic_r2 is not None:
-                rank2_eff = synthetic_r2
-
-        if rank1_eff is not None and rank2_eff is not None and rank1_eff > 0 and rank2_eff > 0:
-            log_ratio = math.log(max(1.0, float(rank2_eff)) / max(1.0, float(rank1_eff)))
-            p_rank_atp = _sigmoid(log_ratio / RANK_LOGIT_SCALE)
-            rr = max(rank1_eff, rank2_eff) / float(min(rank1_eff, rank2_eff))
-            if rr >= RANK_CLASS_GAP_RATIO_START:
-                extra = min(RANK_CLASS_GAP_CAP, math.log(rr / RANK_CLASS_GAP_RATIO_START) * 0.08)
-                p_rank_atp = _clamp(p_rank_atp + (extra if rank1_eff < rank2_eff else -extra), 0.02, 0.98)
-
-        if pts1 is not None and pts2 is not None and (pts1 > 0 or pts2 > 0):
-            log_pts_ratio = math.log((max(0.0, pts1) + POINTS_MIN_BASE) / (max(0.0, pts2) + POINTS_MIN_BASE))
-            p_rank_points = _sigmoid(log_pts_ratio / POINTS_LOGIT_SCALE)
-
-        if p_rank_atp is not None and p_rank_points is not None:
-            p_rank = (1.0 - RANK_POINTS_BLEND) * p_rank_atp + RANK_POINTS_BLEND * p_rank_points
-        elif p_rank_atp is not None:
-            p_rank = p_rank_atp
-        elif p_rank_points is not None:
-            p_rank = p_rank_points
-
-        h2h_row = _get_h2h_row(p1, p2, surface)
-        recent_rematch_winner_id = None
-        recent_rematch_days = None
-        if h2h_row:
-            last_match_date = _parse_iso_date(h2h_row.get("last_match_date"))
-            if last_match_date is not None:
-                days_since_h2h = (date.today() - last_match_date).days
-                if 0 < days_since_h2h <= RECENT_REMATCH_LOOKBACK_DAYS:
-                    last_winner_id = h2h_row.get("last_winner_id")
-                    if last_winner_id in {p1, p2}:
-                        recent_rematch_winner_id = last_winner_id
-                        recent_rematch_days = days_since_h2h
-
-        form_mult, results_mult, structural_mult, cap_mult = _series_delta_multipliers(series_bucket, surface, confidence)
-
-        # Blend in logit space (better behavior than linear prob mix when components disagree)
-        serve_rel = min(1.0, min(mc1_eff, mc2_eff) / float(HYBRID_ELO_WEIGHT_MIN_MATCHES)) if (has_s1 and has_s2) else 0.0
-        w_sr = (1.0 - HYBRID_ELO_WEIGHT_DEFAULT) * (0.35 + 0.65 * serve_rel) if (has_s1 and has_s2) else 0.0
-        w_sr *= math.sqrt(class_sample_mult_1 * class_sample_mult_2)
-        w_elo = HYBRID_ELO_WEIGHT_DEFAULT * (0.65 + 0.35 * elo_reliability)
-        w_elo *= _series_elo_weight_multiplier(series_bucket, confidence, is_challenger)
-
-        w_rank = 0.0
-        rank_gap_strength = 0.0
-        elo_magnitude_release = 0.0
-        if p_rank is not None:
-            if rank1_eff is not None and rank2_eff is not None and rank1_eff > 0 and rank2_eff > 0:
-                rr = max(rank1_eff, rank2_eff) / float(min(rank1_eff, rank2_eff))
-                rank_strength = _clamp((rr - 1.0) / 3.0, 0.25, 1.0)
+            if both_elo_default and p1_hist.get("matches_total", 0) == 0 and p2_hist.get("matches_total", 0) == 0 and not has_s1 and not has_s2:
+                confidence = "none"
+            elif not has_s1 and not has_s2:
+                confidence = "low"
+            elif not has_s1 or not has_s2:
+                confidence = "low" if min(mc1_12, mc2_12) < 5 else "medium"
+            elif min(mc1_12, mc2_12) < 5:
+                confidence = "medium"
+            elif min(mc1_12, mc2_12) >= 10:
+                confidence = "high"
             else:
-                rank_strength = 0.45
-            rank_gap_strength = _clamp(abs(p_rank - 0.5) * 2.0, 0.0, 1.0)
-            w_rank = 0.18 + 0.34 * rank_strength + 0.10 * rank_gap_strength
+                confidence = "medium"
 
-            # If rank and Elo disagree strongly, reduce Elo dominance.
-            if (p_rank - 0.5) * (p_elo - 0.5) < 0:
-                w_elo *= max(0.45, 1.0 - 0.75 * rank_gap_strength)
-                w_sr *= max(0.70, 1.0 - 0.35 * rank_gap_strength)
-                w_rank += 0.18 * rank_gap_strength
-            w_rank *= _series_rank_weight_multiplier(series_bucket, confidence)
-            w_sr, w_elo, w_rank, elo_magnitude_release = _apply_elo_magnitude_guard(
-                w_sr,
-                w_elo,
-                w_rank,
-                p_serve_return,
-                p_elo,
-                p_rank,
-                is_challenger,
+            if confidence in ("high", "medium"):
+                if p1 not in recent_activity_by_player or p2 not in recent_activity_by_player:
+                    confidence = "medium" if confidence == "high" else "low"
+
+            p1_established = _is_established_player(r1, e1_s, e1_o, mc1_12)
+            p2_established = _is_established_player(r2, e2_s, e2_o, mc2_12)
+            class_penalty_elo_1, class_sample_mult_1 = _class_jump_adjustment(
+                p1_hist, current_class_score, confidence, p2_established, p1_established
             )
-            w_sr, w_elo, w_rank, surface_rank_conflict_release = _apply_surface_rank_conflict_guard(
-                w_sr,
-                w_elo,
-                w_rank,
-                p_serve_return,
-                p_elo,
-                p_rank,
+            class_penalty_elo_2, class_sample_mult_2 = _class_jump_adjustment(
+                p2_hist, current_class_score, confidence, p1_established, p2_established
+            )
+
+            if min_matches_12 >= 25:
+                recent_weight = 0.75
+            elif min_matches_12 >= 15:
+                recent_weight = 0.6
+            elif min_matches_12 >= 8:
+                recent_weight = 0.5
+            else:
+                recent_weight = 0.3
+
+            if surface == "Clay":
+                recent_weight = min(recent_weight, 0.6)
+            elif surface == "Grass":
+                recent_weight = max(recent_weight, 0.55)
+
+            hold1_raw = recent_weight * h1_12 + (1.0 - recent_weight) * h1_long
+            ret1_raw = recent_weight * r1_12 + (1.0 - recent_weight) * r1_long
+            hold2_raw = recent_weight * h2_12 + (1.0 - recent_weight) * h2_long
+            ret2_raw = recent_weight * r2_12 + (1.0 - recent_weight) * r2_long
+
+            # Shrinkage toward surface priors when sample is low
+            mc1_eff = mc1_12 * class_sample_mult_1
+            mc2_eff = mc2_12 * class_sample_mult_2
+            alpha1 = mc1_eff / (mc1_eff + SHRINKAGE_N) if mc1_eff else 0.0
+            alpha2 = mc2_eff / (mc2_eff + SHRINKAGE_N) if mc2_eff else 0.0
+            hold1 = alpha1 * hold1_raw + (1.0 - alpha1) * surf_hold if alpha1 > 0 else surf_hold
+            ret1 = alpha1 * ret1_raw + (1.0 - alpha1) * surf_ret if alpha1 > 0 else surf_ret
+            hold2 = alpha2 * hold2_raw + (1.0 - alpha2) * surf_hold if alpha2 > 0 else surf_hold
+            ret2 = alpha2 * ret2_raw + (1.0 - alpha2) * surf_ret if alpha2 > 0 else surf_ret
+
+            # Convert raw stats scale -> SPW scale expected by tennis_prob
+            hold_shift = surface_hold_shift.get(surface, 0.0)
+            ret_shift = surface_ret_shift.get(surface, 0.0)
+
+            hold1_eff = _clamp(hold1 + hold_shift, POINT_CLAMP[0], POINT_CLAMP[1])
+            hold2_eff = _clamp(hold2 + hold_shift, POINT_CLAMP[0], POINT_CLAMP[1])
+            ret1_eff = _clamp(ret1 + ret_shift, RETURN_CLAMP[0], RETURN_CLAMP[1])
+            ret2_eff = _clamp(ret2 + ret_shift, RETURN_CLAMP[0], RETURN_CLAMP[1])
+
+            # p_A / p_B: use LiveModelV2 (matchup + fallback) when available
+            league_avg = league_avg_by_surface.get(surface, 0.64)
+            if league_avg <= 0 or league_avg >= 1:
+                league_avg = 0.64
+            tour_speed_signal = 0.0
+            tour_speed_debug = {}
+            if tournament_speed_point_weight > 0.0 and tour_id is not None:
+                venue_entry = venue_serve_lookup.get((int(tour_id), surface))
+                tour_shift_entry = tour_shift_lookup.get((int(tour_id), surface))
+                tour_speed_signal, tour_speed_debug = _compute_tournament_speed_signal(
+                    league_avg=league_avg,
+                    venue_entry=venue_entry,
+                    tour_shift_entry=tour_shift_entry,
+                )
+                if abs(tour_speed_signal) > 1e-9:
+                    tournament_speed_resolved_matches += 1
+
+            hold1_model = hold1_eff
+            hold2_model = hold2_eff
+            ret1_model = ret1_eff
+            ret2_model = ret2_eff
+            tour_speed_multiplier = 0.0
+            if abs(tour_speed_signal) > 1e-9 and tournament_speed_point_weight > 0.0:
+                tour_speed_multiplier = _clamp(
+                    tour_speed_signal * tournament_speed_point_weight,
+                    -0.35,
+                    0.35,
+                )
+                return_baseline = 1.0 - league_avg
+                hold1_model = _clamp(league_avg + (hold1_eff - league_avg) * (1.0 + tour_speed_multiplier), POINT_CLAMP[0], POINT_CLAMP[1])
+                hold2_model = _clamp(league_avg + (hold2_eff - league_avg) * (1.0 + tour_speed_multiplier), POINT_CLAMP[0], POINT_CLAMP[1])
+                ret1_model = _clamp(return_baseline + (ret1_eff - return_baseline) * (1.0 - tour_speed_multiplier), RETURN_CLAMP[0], RETURN_CLAMP[1])
+                ret2_model = _clamp(return_baseline + (ret2_eff - return_baseline) * (1.0 - tour_speed_multiplier), RETURN_CLAMP[0], RETURN_CLAMP[1])
+                tournament_speed_adjusted_matches += 1
+
+            if v2_model is not None:
+                p_a, p_b, _ = v2_model.point_probs(
+                    p1, p2, surface,
+                    hold1=hold1_model, ret1=ret1_model,
+                    hold2=hold2_model, ret2=ret2_model,
+                    league_avg=league_avg,
+                )
+                p_a = _clamp(p_a, POINT_CLAMP[0], POINT_CLAMP[1])
+                p_b = _clamp(p_b, POINT_CLAMP[0], POINT_CLAMP[1])
+            elif HAS_MATCHUP_MODEL and (s1 or s2):
+                def _blend(s, k12, klong):
+                    v12 = _float((s or {}).get(k12))
+                    vlong = _float((s or {}).get(klong), v12)
+                    if v12 is None:
+                        return vlong
+                    if vlong is None:
+                        return v12
+                    return recent_weight * v12 + (1.0 - recent_weight) * vlong
+
+                def _build_matchup_row(s, hold_val, ret_val):
+                    row = {
+                        "hold_pct": hold_val, "return_pct": ret_val,
+                        "match_count": int((s or {}).get("match_count") or 0),
+                        "service_pts": int((s or {}).get("service_pts") or 0),
+                    }
+                    if s:
+                        row["first_serve_pct"] = _blend(s, "first_serve_pct", "first_serve_pct_long")
+                        row["first_serve_win_pct"] = _blend(s, "first_serve_win_pct", "first_serve_win_pct_long")
+                        row["second_serve_win_pct"] = _blend(s, "second_serve_win_pct", "second_serve_win_pct_long")
+                        row["ace_rate"] = _float(s.get("ace_rate"))
+                        row["df_rate"] = _float(s.get("df_rate"))
+                        row["bp_save_rate"] = _float(s.get("bp_save_rate"))
+                        row["bp_convert_rate"] = _float(s.get("bp_convert_rate"))
+                    return row
+
+                # Use venue-speed adjusted SPW values when available, consistent with
+                # the fallback branch and tennis_prob expectations.
+                row1 = _build_matchup_row(s1, hold1_model, ret1_model)
+                row2 = _build_matchup_row(s2, hold2_model, ret2_model)
+                stats_a = MatchupStats.from_db_row(row1)
+                stats_b = MatchupStats.from_db_row(row2)
+                p_a, p_b, _ = compute_match_point_probs(stats_a, stats_b, surface)
+            else:
+                p_a = (hold1_model * (1.0 - ret2_model)) / league_avg
+                p_b = (hold2_model * (1.0 - ret1_model)) / league_avg
+                p_a = _clamp(p_a, POINT_CLAMP[0], POINT_CLAMP[1])
+                p_b = _clamp(p_b, POINT_CLAMP[0], POINT_CLAMP[1])
+
+            p_serve_return = prob_match_best_of_5(p_a, p_b) if is_best_of_5 else prob_match_best_of_3(p_a, p_b)
+
+            def _recent_reliability(pid):
+                act = recent_activity_by_player.get(pid)
+                if not act:
+                    age = _age_years(birthdate_by_player.get(pid))
+                    rel = 0.72
+                    if age is not None and age >= 31:
+                        rel -= min(0.24, (age - 31) * 0.025)
+                    return max(ELO_RELIABILITY_MIN, rel)
+                m21 = int(act.get("matches_last_21d") or 0)
+                if m21 >= 8:
+                    return 1.00
+                if m21 >= 5:
+                    return 0.95
+                if m21 >= 3:
+                    return 0.90
+                if m21 >= 1:
+                    return 0.84
+                last_d = act.get("last_match_date")
+                if last_d:
+                    try:
+                        ld = date.fromisoformat(str(last_d)[:10])
+                        days = (date.today() - ld).days
+                        if days >= 90:
+                            return 0.55
+                        if days >= 60:
+                            return 0.65
+                        if days >= 35:
+                            return 0.75
+                    except (ValueError, TypeError):
+                        pass
+                return 0.80
+
+            rel1 = _recent_reliability(p1)
+            rel2 = _recent_reliability(p2)
+            elo_reliability = 0.5 * (rel1 + rel2)
+
+            # Reliability-adjust Elo per player (directional; stale player is penalized individually)
+            e1_s_eff = DEFAULT_ELO + rel1 * ((e1_s - class_penalty_elo_1) - DEFAULT_ELO)
+            e2_s_eff = DEFAULT_ELO + rel2 * ((e2_s - class_penalty_elo_2) - DEFAULT_ELO)
+            p_elo_surface = 1.0 / (1.0 + 10.0 ** ((e2_s_eff - e1_s_eff) / 400.0))
+
+            if e1_o is not None and e2_o is not None:
+                e1_o_eff = DEFAULT_ELO + rel1 * ((float(e1_o) - class_penalty_elo_1 * 0.75) - DEFAULT_ELO)
+                e2_o_eff = DEFAULT_ELO + rel2 * ((float(e2_o) - class_penalty_elo_2 * 0.75) - DEFAULT_ELO)
+                p_elo_overall = 1.0 / (1.0 + 10.0 ** ((e2_o_eff - e1_o_eff) / 400.0))
+                p_elo = 0.5 * p_elo_surface + 0.5 * p_elo_overall
+            else:
+                p_elo = p_elo_surface
+
+            # Rank/points prior (stronger class-gap separation than old linear blend)
+            pts1 = surface_points_by_player.get(p1, {}).get(surface) if surface in ("Hard", "Clay", "Grass", "I.hard") else None
+            pts2 = surface_points_by_player.get(p2, {}).get(surface) if surface in ("Hard", "Clay", "Grass", "I.hard") else None
+
+            p_rank = None
+            p_rank_atp = None
+            p_rank_points = None
+            synthetic_r1 = None
+            synthetic_r2 = None
+
+            rank1_eff = r1
+            rank2_eff = r2
+            if (rank1_eff is None or rank1_eff <= 0) and (rank2_eff is not None and rank2_eff > 0):
+                synthetic_r1 = _synthetic_rank_for_unranked(p1_hist, current_class_score, confidence, p2_established)
+                if synthetic_r1 is not None:
+                    rank1_eff = synthetic_r1
+            if (rank2_eff is None or rank2_eff <= 0) and (rank1_eff is not None and rank1_eff > 0):
+                synthetic_r2 = _synthetic_rank_for_unranked(p2_hist, current_class_score, confidence, p1_established)
+                if synthetic_r2 is not None:
+                    rank2_eff = synthetic_r2
+
+            if rank1_eff is not None and rank2_eff is not None and rank1_eff > 0 and rank2_eff > 0:
+                log_ratio = math.log(max(1.0, float(rank2_eff)) / max(1.0, float(rank1_eff)))
+                p_rank_atp = _sigmoid(log_ratio / RANK_LOGIT_SCALE)
+                rr = max(rank1_eff, rank2_eff) / float(min(rank1_eff, rank2_eff))
+                if rr >= RANK_CLASS_GAP_RATIO_START:
+                    extra = min(RANK_CLASS_GAP_CAP, math.log(rr / RANK_CLASS_GAP_RATIO_START) * 0.08)
+                    p_rank_atp = _clamp(p_rank_atp + (extra if rank1_eff < rank2_eff else -extra), 0.02, 0.98)
+
+            if pts1 is not None and pts2 is not None and (pts1 > 0 or pts2 > 0):
+                log_pts_ratio = math.log((max(0.0, pts1) + POINTS_MIN_BASE) / (max(0.0, pts2) + POINTS_MIN_BASE))
+                p_rank_points = _sigmoid(log_pts_ratio / POINTS_LOGIT_SCALE)
+
+            if p_rank_atp is not None and p_rank_points is not None:
+                p_rank = (1.0 - RANK_POINTS_BLEND) * p_rank_atp + RANK_POINTS_BLEND * p_rank_points
+            elif p_rank_atp is not None:
+                p_rank = p_rank_atp
+            elif p_rank_points is not None:
+                p_rank = p_rank_points
+
+            h2h_row = _get_h2h_row(p1, p2, surface)
+            recent_rematch_winner_id = None
+            recent_rematch_days = None
+            if h2h_row:
+                last_match_date = _parse_iso_date(h2h_row.get("last_match_date"))
+                if last_match_date is not None:
+                    days_since_h2h = (date.today() - last_match_date).days
+                    if 0 < days_since_h2h <= RECENT_REMATCH_LOOKBACK_DAYS:
+                        last_winner_id = h2h_row.get("last_winner_id")
+                        if last_winner_id in {p1, p2}:
+                            recent_rematch_winner_id = last_winner_id
+                            recent_rematch_days = days_since_h2h
+
+            form_mult, results_mult, structural_mult, cap_mult = _series_delta_multipliers(series_bucket, surface, confidence)
+
+            # Blend in logit space (better behavior than linear prob mix when components disagree)
+            serve_rel = min(1.0, min(mc1_eff, mc2_eff) / float(HYBRID_ELO_WEIGHT_MIN_MATCHES)) if (has_s1 and has_s2) else 0.0
+            w_sr = (1.0 - HYBRID_ELO_WEIGHT_DEFAULT) * (0.35 + 0.65 * serve_rel) if (has_s1 and has_s2) else 0.0
+            w_sr *= math.sqrt(class_sample_mult_1 * class_sample_mult_2)
+            w_elo = HYBRID_ELO_WEIGHT_DEFAULT * (0.65 + 0.35 * elo_reliability)
+            w_elo *= _series_elo_weight_multiplier(series_bucket, confidence, is_challenger)
+
+            w_rank = 0.0
+            rank_gap_strength = 0.0
+            elo_magnitude_release = 0.0
+            if p_rank is not None:
+                if rank1_eff is not None and rank2_eff is not None and rank1_eff > 0 and rank2_eff > 0:
+                    rr = max(rank1_eff, rank2_eff) / float(min(rank1_eff, rank2_eff))
+                    rank_strength = _clamp((rr - 1.0) / 3.0, 0.25, 1.0)
+                else:
+                    rank_strength = 0.45
+                rank_gap_strength = _clamp(abs(p_rank - 0.5) * 2.0, 0.0, 1.0)
+                w_rank = 0.18 + 0.34 * rank_strength + 0.10 * rank_gap_strength
+
+                # If rank and Elo disagree strongly, reduce Elo dominance.
+                if (p_rank - 0.5) * (p_elo - 0.5) < 0:
+                    w_elo *= max(0.45, 1.0 - 0.75 * rank_gap_strength)
+                    w_sr *= max(0.70, 1.0 - 0.35 * rank_gap_strength)
+                    w_rank += 0.18 * rank_gap_strength
+                w_rank *= _series_rank_weight_multiplier(series_bucket, confidence)
+                w_sr, w_elo, w_rank, elo_magnitude_release = _apply_elo_magnitude_guard(
+                    w_sr,
+                    w_elo,
+                    w_rank,
+                    p_serve_return,
+                    p_elo,
+                    p_rank,
+                    is_challenger,
+                )
+                w_sr, w_elo, w_rank, surface_rank_conflict_release = _apply_surface_rank_conflict_guard(
+                    w_sr,
+                    w_elo,
+                    w_rank,
+                    p_serve_return,
+                    p_elo,
+                    p_rank,
+                    surface,
+                    series_bucket,
+                    confidence,
+                )
+            else:
+                surface_rank_conflict_release = 0.0
+
+            recent_rematch_rank_elo_release = 0.0
+            if (
+                recent_rematch_winner_id in {p1, p2}
+                and recent_rematch_days is not None
+                and recent_rematch_days <= RECENT_REMATCH_RANK_ELO_DAMP_LOOKBACK_DAYS
+                and surface in RECENT_REMATCH_RANK_ELO_DAMP_SURFACES
+                and min(mc1_eff, mc2_eff) <= RECENT_REMATCH_RANK_ELO_DAMP_MAX_MIN_MATCHES
+                and p_rank is not None
+            ):
+                rematch_sign = 1.0 if recent_rematch_winner_id == p1 else -1.0
+                elo_against_winner = (p_elo - 0.5) * rematch_sign < -RECENT_REMATCH_RANK_ELO_DAMP_MIN_MODEL_GAP
+                rank_against_winner = (p_rank - 0.5) * rematch_sign < -RECENT_REMATCH_RANK_ELO_DAMP_MIN_MODEL_GAP
+                sr_not_against_winner = (p_serve_return - 0.5) * rematch_sign >= -0.04
+                if elo_against_winner and rank_against_winner and sr_not_against_winner:
+                    before_elo_rank = w_elo + w_rank
+                    w_elo *= RECENT_REMATCH_RANK_ELO_DAMP_MULT
+                    w_rank *= RECENT_REMATCH_RANK_ELO_DAMP_MULT
+                    recent_rematch_rank_elo_release = max(0.0, before_elo_rank - (w_elo + w_rank))
+                    w_sr += recent_rematch_rank_elo_release
+
+            if not has_s1 or not has_s2:
+                w_sr *= 0.15
+                w_elo += 0.08
+                if p_rank is not None:
+                    w_rank += 0.12
+
+            if both_elo_default:
+                w_elo *= 0.30
+                if p_rank is not None:
+                    w_rank += 0.35
+
+            p1_crisis = _is_form_crisis(p1)
+            p2_crisis = _is_form_crisis(p2)
+            if p_rank is not None and w_rank > 0 and p1_crisis != p2_crisis:
+                rank_favors_p1 = p_rank > 0.5
+                crisis_favored_by_rank = (p1_crisis and rank_favors_p1) or (p2_crisis and not rank_favors_p1)
+                if crisis_favored_by_rank:
+                    w_rank *= _series_crisis_rank_multiplier(series_bucket)
+                else:
+                    w_rank *= RANK_WEIGHT_CRISIS_OPPOSED_MULT
+
+            total_w = w_sr + w_elo + w_rank
+            sr_weight = 0.0
+            elo_weight = 0.0
+            rank_weight = 0.0
+
+            if total_w <= 0:
+                p1_win = 0.5
+            else:
+                sr_weight = w_sr / total_w
+                elo_weight = w_elo / total_w
+                rank_weight = w_rank / total_w
+                z = sr_weight * _logit(p_serve_return) + elo_weight * _logit(p_elo)
+                if p_rank is not None and rank_weight > 0:
+                    z += rank_weight * _logit(p_rank)
+                p1_win = _sigmoid(z)
+
+            p2_win = 1.0 - p1_win
+
+            _adjustment_chain = []
+            _adjustment_chain.append({"stage": 'blend', "p": p1_win, "p_sr": p_serve_return, "p_elo": p_elo, "p_rank": p_rank, "weights": [sr_weight,elo_weight,rank_weight], "raw_elo": [e1_s,e2_s,e1_o,e2_o], "reliability": [rel1,rel2], "effective_surface_elo": [e1_s_eff,e2_s_eff], "class_penalties": [class_penalty_elo_1,class_penalty_elo_2], "ranks": [r1,r2], "effective_ranks": [rank1_eff,rank2_eff], "points": [pts1,pts2], "confidence": confidence, "is_challenger": is_challenger, "series": series_bucket, "surface": surface})
+            # Factor adjustments (small weights, capped so we don't flip favourites)
+            delta_p1 = 0.0
+            h2h_delta = 0.0
+            recent_rematch_delta = 0.0
+            adv_delta = 0.0
+            results_form_delta = 0.0
+            current_tournament_delta = 0.0
+            tour_history_delta = 0.0
+            crisis_shock_delta = 0.0
+            cpi_delta = 0.0
+
+            # H2H
+            if h2h_row:
+                h2h_n = int(h2h_row.get("match_count") or 0)
+                if h2h_n >= H2H_MIN_MATCHES:
+                    wins_p1 = h2h_row["wins_a"] if p1 == h2h_row["player_a_id"] else h2h_row["wins_b"]
+                    win_rate_p1 = wins_p1 / h2h_n if h2h_n > 0 else 0.5
+                    h2h_delta = _clamp((win_rate_p1 - 0.5) * H2H_WEIGHT, -H2H_CAP, H2H_CAP)
+                    delta_p1 += structural_mult * h2h_delta
+                if recent_rematch_winner_id in {p1, p2} and recent_rematch_days is not None:
+                    recency = 1.0 - ((recent_rematch_days - 1) / RECENT_REMATCH_LOOKBACK_DAYS)
+                    sign = 1.0 if recent_rematch_winner_id == p1 else -1.0
+                    recent_rematch_delta = _clamp(
+                        sign * RECENT_REMATCH_WEIGHT * recency,
+                        -RECENT_REMATCH_CAP,
+                        RECENT_REMATCH_CAP,
+                    )
+                    delta_p1 += structural_mult * recent_rematch_delta
+
+            _adjustment_chain.append({"stage": 'h2h', "delta": delta_p1, "h2h_delta": h2h_delta, "rematch_delta": recent_rematch_delta, "h2h": h2h_row, "structural_mult": structural_mult, "rematch_winner": recent_rematch_winner_id, "rematch_days": recent_rematch_days})
+            # Advanced serve/return profile
+            adv1 = _get_advanced_row(p1, surface)
+            adv2 = _get_advanced_row(p2, surface)
+            if adv1 and adv2:
+                adv_m1 = int(adv1.get("match_count") or 0)
+                adv_m2 = int(adv2.get("match_count") or 0)
+                adv_min = min(adv_m1, adv_m2)
+                if adv_min >= ADV_MIN_MATCHES:
+                    sample_scale = min(1.0, adv_min / 40.0)
+                    fs_pct_1 = _float(adv1.get("first_serve_pct"), 0.0) or 0.0
+                    fs_pct_2 = _float(adv2.get("first_serve_pct"), 0.0) or 0.0
+                    fsw_1 = _float(adv1.get("first_serve_win_pct"), 0.0) or 0.0
+                    fsw_2 = _float(adv2.get("first_serve_win_pct"), 0.0) or 0.0
+                    ssw_1 = _float(adv1.get("second_serve_win_pct"), 0.0) or 0.0
+                    ssw_2 = _float(adv2.get("second_serve_win_pct"), 0.0) or 0.0
+                    ace_1 = _float(adv1.get("ace_rate"), 0.0) or 0.0
+                    ace_2 = _float(adv2.get("ace_rate"), 0.0) or 0.0
+                    df_1 = _float(adv1.get("df_rate"), 0.0) or 0.0
+                    df_2 = _float(adv2.get("df_rate"), 0.0) or 0.0
+                    bp_save_1 = _float(adv1.get("bp_save_pct"), 0.5) or 0.5
+                    bp_save_2 = _float(adv2.get("bp_save_pct"), 0.5) or 0.5
+                    bp_conv_1 = _float(adv1.get("bp_convert_pct"), 0.5) or 0.5
+                    bp_conv_2 = _float(adv2.get("bp_convert_pct"), 0.5) or 0.5
+
+                    serve_matchup = (fsw_1 - fsw_2) * 0.45 + (ssw_1 - ssw_2) * 0.40 + (fs_pct_1 - fs_pct_2) * 0.15
+                    clutch_matchup = ((bp_save_1 - bp_conv_2) - (bp_save_2 - bp_conv_1)) * 0.5
+                    discipline_matchup = (ace_1 - df_1) - (ace_2 - df_2)
+
+                    adv_delta = sample_scale * (
+                        ADV_SERVE_MATCHUP_WEIGHT * serve_matchup
+                        + ADV_CLUTCH_WEIGHT * clutch_matchup
+                        + ADV_DISCIPLINE_WEIGHT * discipline_matchup
+                    )
+                    adv_delta = _clamp(adv_delta, -ADV_TOTAL_CAP, ADV_TOTAL_CAP)
+                    delta_p1 += adv_delta
+
+            _adjustment_chain.append({"stage": 'advanced', "delta": delta_p1, "term": adv_delta, "profiles": [adv1,adv2]})
+            # Vs leftie
+            if p2 in leftie_ids:
+                w1_vs_leftie = vs_leftie_lookup.get((p1, surface), 0.5)
+                delta_p1 += structural_mult * (w1_vs_leftie - 0.5) * VS_LEFTIE_WEIGHT
+            if p1 in leftie_ids:
+                w2_vs_leftie = vs_leftie_lookup.get((p2, surface), 0.5)
+                delta_p1 -= structural_mult * (w2_vs_leftie - 0.5) * VS_LEFTIE_WEIGHT
+            _adjustment_chain.append({"stage": 'leftie', "delta": delta_p1, "leftie": [p1 in leftie_ids,p2 in leftie_ids], "rates": [vs_leftie_lookup.get((p1,surface),0.5),vs_leftie_lookup.get((p2,surface),0.5)], "structural_mult": structural_mult})
+            # Vs big server: when opponent is big server, use win_pct_vs_big_server (continuous: weight by how much over surface avg)
+            if (p2, surface) in big_server_set:
+                w1_vs_bs = vs_big_server_lookup.get((p1, surface), 0.5)
+                server_strength = max(0.0, (hold2 - surf_hold) / 0.13) if surf_hold < 0.75 else 1.0  # 0.75 - 0.62 ≈ 0.13 for clay
+                server_strength = min(1.0, server_strength)
+                d_bs = (w1_vs_bs - 0.5) * VS_BIG_SERVER_WEIGHT * server_strength
+                delta_p1 += structural_mult * max(-VS_BIG_SERVER_CAP, min(VS_BIG_SERVER_CAP, d_bs))
+            if (p1, surface) in big_server_set:
+                w2_vs_bs = vs_big_server_lookup.get((p2, surface), 0.5)
+                server_strength = max(0.0, (hold1 - surf_hold) / 0.13) if surf_hold < 0.75 else 1.0
+                server_strength = min(1.0, server_strength)
+                d_bs = (w2_vs_bs - 0.5) * VS_BIG_SERVER_WEIGHT * server_strength
+                delta_p1 -= structural_mult * max(-VS_BIG_SERVER_CAP, min(VS_BIG_SERVER_CAP, d_bs))
+            _adjustment_chain.append({"stage": 'big_server', "delta": delta_p1, "flags": [(p1,surface) in big_server_set,(p2,surface) in big_server_set], "rates": [vs_big_server_lookup.get((p1,surface),0.5),vs_big_server_lookup.get((p2,surface),0.5)], "hold": [hold1,hold2,surf_hold]})
+            # Venue (same-event): better record at this tour gets a small boost
+            if tid is not None:
+                v1 = venue_lookup.get((p1, tid), 0.5)
+                v2 = venue_lookup.get((p2, tid), 0.5)
+                delta_p1 += structural_mult * ((v1 - 0.5) * VENUE_WEIGHT - (v2 - 0.5) * VENUE_WEIGHT)
+            _adjustment_chain.append({"stage": 'venue', "delta": delta_p1, "rates": [venue_lookup.get((p1,tid),0.5),venue_lookup.get((p2,tid),0.5)]})
+            # Tournament CPI overlay (surface-speed): faster courts amplify server-style edge.
+            if cpi_enabled and cpi_value is not None and cpi_match_weight > 0.0:
+                style_edge = (hold1 - hold2) - (ret1 - ret2)
+                cpi_match_cap_for_surface = cpi_grass_match_cap if surface == "Grass" else cpi_match_cap
+                cpi_delta = _clamp(
+                    cpi_z * style_edge * cpi_match_weight,
+                    -cpi_match_cap_for_surface,
+                    cpi_match_cap_for_surface,
+                )
+                if abs(cpi_delta) > 1e-9:
+                    delta_p1 += structural_mult * cpi_delta
+                    cpi_delta_applied_matches += 1
+            _adjustment_chain.append({"stage": 'cpi', "delta": delta_p1, "term": cpi_delta, "enabled": cpi_enabled, "cpi": cpi_value, "z": cpi_z, "weight": cpi_match_weight, "hold_return": [hold1,hold2,ret1,ret2]})
+            # Altitude: use player record at high-altitude venues (win_pct_at_altitude by surface); fallback to hold% proxy if no stats
+            alt = tour_to_altitude.get(tid) if tid is not None else None
+            if alt is not None and alt >= ALTITUDE_THRESHOLD_M:
+                a1 = altitude_lookup.get((p1, surface), 0.5)
+                a2 = altitude_lookup.get((p2, surface), 0.5)
+                if a1 != 0.5 or a2 != 0.5:
+                    d_alt = (a1 - 0.5) * ALTITUDE_WEIGHT - (a2 - 0.5) * ALTITUDE_WEIGHT
+                else:
+                    d_alt = (hold1 - hold2) * ALTITUDE_WEIGHT
+                d_alt = max(-ALTITUDE_CAP, min(ALTITUDE_CAP, d_alt))
+                delta_p1 += structural_mult * d_alt
+            _adjustment_chain.append({"stage": 'altitude', "delta": delta_p1, "metres": alt, "rates": [altitude_lookup.get((p1,surface),0.5),altitude_lookup.get((p2,surface),0.5)]})
+            # Age: prime vs decline (scale so max effect ~ ±0.01)
+            a1 = _age_factor(birthdate_by_player.get(p1))
+            a2 = _age_factor(birthdate_by_player.get(p2))
+            delta_p1 += 0.5 * (a1 - a2)
+            _adjustment_chain.append({"stage": 'age', "delta": delta_p1, "factors": [a1,a2], "birthdates": [birthdate_by_player.get(p1),birthdate_by_player.get(p2)]})
+            # --- V2 MODEL: compound fatigue + form ---
+            today_d = input_day
+
+            def _form_only(pid, player_elo_surface):
+                act = recent_activity_by_player.get(pid)
+                if not act:
+                    return 0.0
+                m21 = int(act.get("matches_last_21d") or 0)
+                wr = _float(act.get("win_rate_21d"))
+                avg_opp = _float(act.get("avg_opponent_elo"), 1500)
+                delta_form = 0.0
+                if m21 >= FORM_MIN_MATCHES and wr is not None and avg_opp is not None:
+                    expected_wr = 1.0 / (1.0 + 10.0 ** ((avg_opp - player_elo_surface) / 400.0))
+                    delta_form = (wr - expected_wr) * FORM_WEIGHT
+                    delta_form = max(-FORM_CAP, min(FORM_CAP, delta_form))
+                return delta_form
+
+            def _form_fatigue_rust(pid, player_elo_surface):
+                act = recent_activity_by_player.get(pid)
+                if not act:
+                    age = _age_years(birthdate_by_player.get(pid))
+                    penalty = MISSING_ACTIVITY_BASE_PENALTY
+                    if age is not None and age >= MISSING_ACTIVITY_AGE_START:
+                        penalty += (age - MISSING_ACTIVITY_AGE_START) * MISSING_ACTIVITY_AGE_WEIGHT
+                    if age is not None and age >= 34:
+                        penalty += min(0.010, (age - 34) * 0.002)
+                    return -min(MISSING_ACTIVITY_PENALTY_CAP, penalty)
+                m21 = int(act.get("matches_last_21d") or 0)
+                wr = _float(act.get("win_rate_21d"))
+                avg_opp = _float(act.get("avg_opponent_elo"), 1500)
+                delta_form = 0.0
+                if m21 >= FORM_MIN_MATCHES and wr is not None and avg_opp is not None:
+                    expected_wr = 1.0 / (1.0 + 10.0 ** ((avg_opp - player_elo_surface) / 400.0))
+                    delta_form = (wr - expected_wr) * FORM_WEIGHT
+                    delta_form = max(-FORM_CAP, min(FORM_CAP, delta_form))
+                delta_fatigue = 0.0
+                if act.get("played_yesterday"):
+                    delta_fatigue -= FATIGUE_PLAYED_YESTERDAY
+                m5 = int(act.get("matches_last_5d") or 0)
+                if m5 >= 3:
+                    delta_fatigue -= FATIGUE_DENSE_5D
+                elif m5 >= 2 and act.get("played_yesterday"):
+                    delta_fatigue -= FATIGUE_MODERATE_COMPOUND
+                delta_fatigue = max(-FATIGUE_CAP, delta_fatigue)
+                delta_rust = 0.0
+                last_d = act.get("last_match_date")
+                if last_d:
+                    try:
+                        if isinstance(last_d, str):
+                            last_d = date.fromisoformat(last_d[:10])
+                        days = (today_d - last_d).days
+                        if days >= RUST_THRESHOLD_SEVERE:
+                            delta_rust = -RUST_PENALTY_SEVERE
+                        elif days >= RUST_THRESHOLD_MODERATE:
+                            delta_rust = -RUST_PENALTY_MODERATE
+                        delta_rust = max(-RUST_CAP, delta_rust)
+                    except (ValueError, TypeError):
+                        pass
+                return delta_form + delta_fatigue + delta_rust
+
+            if v2_model is not None:
+                delta_fatigue_v2 = v2_model.fatigue_delta(p1, p2, today_d, surface, tid)
+                p1_form = _form_only(p1, e1_s)
+                p2_form = _form_only(p2, e2_s)
+                delta_p1_form = form_mult * 0.5 * (p1_form - p2_form)
+                delta_p1_form = max(-FORM_TOTAL_CAP, min(FORM_TOTAL_CAP, delta_p1_form))
+                delta_p1 += delta_p1_form + delta_fatigue_v2
+            else:
+                p1_form = _form_fatigue_rust(p1, e1_s)
+                p2_form = _form_fatigue_rust(p2, e2_s)
+                delta_p1_form = form_mult * 0.5 * (p1_form - p2_form)
+                delta_p1_form = max(-FORM_TOTAL_CAP, min(FORM_TOTAL_CAP, delta_p1_form))
+                delta_p1 += delta_p1_form
+            # --- END V2 ---
+
+            _adjustment_chain.append({"stage": 'form_fatigue', "delta": delta_p1, "form_term": delta_p1_form, "player_components": [p1_form,p2_form], "v2": v2_model is not None, "fatigue_output": delta_fatigue_v2 if v2_model is not None else None, "form_mult": form_mult, "activity": [recent_activity_by_player.get(p1),recent_activity_by_player.get(p2)]})
+            # Direct results-form layer (YTD + last5 + active streak)
+            p1_results_form = _results_form_component(p1)
+            p2_results_form = _results_form_component(p2)
+            results_form_delta = _clamp(
+                results_mult * (p1_results_form - p2_results_form),
+                -RESULTS_FORM_TOTAL_CAP,
+                RESULTS_FORM_TOTAL_CAP,
+            )
+            delta_p1 += results_form_delta
+
+            _adjustment_chain.append({"stage": 'results_form', "delta": delta_p1, "term": results_form_delta, "components": [p1_results_form,p2_results_form], "results_mult": results_mult, "results": [recent_results_by_player.get(p1),recent_results_by_player.get(p2)]})
+            # Current edition form: score dominance from already completed matches
+            # in this exact tournament_id, capped separately from long-form history.
+            p1_current_tour = _current_tournament_component(p1, tid)
+            p2_current_tour = _current_tournament_component(p2, tid)
+            current_tournament_delta = _clamp(
+                results_mult * (p1_current_tour - p2_current_tour),
+                -CURRENT_TOURNAMENT_CAP,
+                CURRENT_TOURNAMENT_CAP,
+            )
+            delta_p1 += current_tournament_delta
+
+            _adjustment_chain.append({"stage": 'current_tournament', "delta": delta_p1, "term": current_tournament_delta, "components": [p1_current_tour,p2_current_tour]})
+            # Tournament history (same event across years)
+            if tid is not None:
+                t1 = _tournament_history_component(p1, tid)
+                t2 = _tournament_history_component(p2, tid)
+                tour_history_delta = _clamp(t1 - t2, -TOURNAMENT_HISTORY_CAP, TOURNAMENT_HISTORY_CAP)
+                delta_p1 += structural_mult * tour_history_delta
+
+            _adjustment_chain.append({"stage": 'tournament_history', "delta": delta_p1, "term": tour_history_delta})
+            # Extra crisis shock (one-sided only): pushes severe losing-run players further out.
+            if p1_crisis and not p2_crisis:
+                crisis_shock_delta = -_form_crisis_shock(p1)
+            elif p2_crisis and not p1_crisis:
+                crisis_shock_delta = _form_crisis_shock(p2)
+            delta_p1 += crisis_shock_delta
+
+            _adjustment_chain.append({"stage": 'crisis', "delta": delta_p1, "term": crisis_shock_delta, "flags": [p1_crisis,p2_crisis]})
+            # Cap total adjustment
+            cap_components = [
+                VS_LEFTIE_CAP,
+                VS_BIG_SERVER_CAP,
+                VENUE_CAP,
+                cpi_match_cap if cpi_enabled else 0.0,
+                ALTITUDE_CAP,
+                AGE_CAP,
+                FORM_TOTAL_CAP,
+                RESULTS_FORM_TOTAL_CAP,
+                CURRENT_TOURNAMENT_CAP,
+                TOURNAMENT_HISTORY_CAP,
+                H2H_CAP,
+                RECENT_REMATCH_CAP,
+                ADV_TOTAL_CAP,
+            ]
+            component_cap = min(
+                DELTA_COMPONENT_SUM_CAP_MAX,
+                sum(cap_components) * DELTA_COMPONENT_SUM_CAP_FACTOR,
+            )
+            delta_p1 = _clamp(delta_p1, -component_cap, component_cap)
+
+            _adjustment_chain.append({"stage": 'component_cap', "delta": delta_p1, "cap": component_cap, "components": cap_components})
+            overall_cap = DELTA_CAP_HIGH if confidence == "high" else (DELTA_CAP_MEDIUM if confidence == "medium" else DELTA_CAP_LOW)
+            overall_cap *= cap_mult
+            delta_p1 = _clamp(delta_p1, -overall_cap, overall_cap)
+            _adjustment_chain.append({"stage": 'overall_cap', "delta": delta_p1, "cap": overall_cap, "multiplier": cap_mult})
+            p1_win += delta_p1
+            p2_win -= delta_p1
+
+            _adjustment_chain.append({"stage": 'pre_class', "p": p1_win, "inputs": {'p1_win': p1_win, 'p2_win': p2_win, 'e1_s': e1_s, 'e2_s': e2_s, 'e1_o': e1_o, 'e2_o': e2_o, 'rank1_eff': rank1_eff, 'rank2_eff': rank2_eff, 'is_challenger': is_challenger, 'series_bucket': series_bucket, 'surface': surface, 'confidence': confidence, 'pts1': pts1, 'pts2': pts2, 'p_rank_points': p_rank_points, 'p_elo': p_elo, 'p_rank': p_rank, 'has_s1': has_s1, 'has_s2': has_s2, 'mc1_12': mc1_12, 'mc2_12': mc2_12, 'e1_is_real': e1_is_real, 'e2_is_real': e2_is_real, 'r1': r1, 'r2': r2, 'current_class_score': current_class_score, 'p1_hist': p1_hist, 'p2_hist': p2_hist, 'p1_established': p1_established, 'p2_established': p2_established, 'injury_downweight_enabled': injury_downweight_enabled, 'injury_delta': injury_delta, 'p1_recent_injured': p1_recent_injured, 'p2_recent_injured': p2_recent_injured, 'policy': policy}})
+            # Class gap: push heavy mismatches toward Elo expectation (before normalisation)
+            if is_challenger:
+                class_gap_kwargs = CHALLENGER_CLASS_GAP_KWARGS
+            else:
+                class_gap_kwargs = SERIES_CLASS_GAP_KWARGS.get(series_bucket, {})
+            p1_win = apply_class_gap(
+                p1_win, e1_s, e2_s, e1_o, e2_o,
+                rank1_eff, rank2_eff,
+                **class_gap_kwargs,
+            )
+            p2_win = 1.0 - p1_win
+
+            _adjustment_chain.append({"stage": 'class_gap', "p": p1_win, "kwargs": class_gap_kwargs})
+            surface_points_guard_delta = 0.0
+            surface_points_guard_ratio = 0.0
+            p1_win, surface_points_guard_delta, surface_points_guard_ratio = _apply_surface_points_mismatch_guard(
+                p1_win,
                 surface,
                 series_bucket,
                 confidence,
+                pts1,
+                pts2,
+                p_rank_points,
             )
-        else:
-            surface_rank_conflict_release = 0.0
+            if abs(surface_points_guard_delta) > 1e-9:
+                surface_points_guarded_matches += 1
+            p2_win = 1.0 - p1_win
 
-        recent_rematch_rank_elo_release = 0.0
-        if (
-            recent_rematch_winner_id in {p1, p2}
-            and recent_rematch_days is not None
-            and recent_rematch_days <= RECENT_REMATCH_RANK_ELO_DAMP_LOOKBACK_DAYS
-            and surface in RECENT_REMATCH_RANK_ELO_DAMP_SURFACES
-            and min(mc1_eff, mc2_eff) <= RECENT_REMATCH_RANK_ELO_DAMP_MAX_MIN_MATCHES
-            and p_rank is not None
-        ):
-            rematch_sign = 1.0 if recent_rematch_winner_id == p1 else -1.0
-            elo_against_winner = (p_elo - 0.5) * rematch_sign < -RECENT_REMATCH_RANK_ELO_DAMP_MIN_MODEL_GAP
-            rank_against_winner = (p_rank - 0.5) * rematch_sign < -RECENT_REMATCH_RANK_ELO_DAMP_MIN_MODEL_GAP
-            sr_not_against_winner = (p_serve_return - 0.5) * rematch_sign >= -0.04
-            if elo_against_winner and rank_against_winner and sr_not_against_winner:
-                before_elo_rank = w_elo + w_rank
-                w_elo *= RECENT_REMATCH_RANK_ELO_DAMP_MULT
-                w_rank *= RECENT_REMATCH_RANK_ELO_DAMP_MULT
-                recent_rematch_rank_elo_release = max(0.0, before_elo_rank - (w_elo + w_rank))
-                w_sr += recent_rematch_rank_elo_release
+            _adjustment_chain.append({"stage": 'surface_guard', "p": p1_win, "delta": surface_points_guard_delta, "ratio": surface_points_guard_ratio})
+            # Normalize
+            tot = p1_win + p2_win
+            if tot > 0:
+                p1_win, p2_win = p1_win / tot, p2_win / tot
 
-        if not has_s1 or not has_s2:
-            w_sr *= 0.15
-            w_elo += 0.08
-            if p_rank is not None:
-                w_rank += 0.12
+            p1_win_raw = p1_win
+            p2_win_raw = p2_win
 
-        if both_elo_default:
-            w_elo *= 0.30
-            if p_rank is not None:
-                w_rank += 0.35
-
-        p1_crisis = _is_form_crisis(p1)
-        p2_crisis = _is_form_crisis(p2)
-        if p_rank is not None and w_rank > 0 and p1_crisis != p2_crisis:
-            rank_favors_p1 = p_rank > 0.5
-            crisis_favored_by_rank = (p1_crisis and rank_favors_p1) or (p2_crisis and not rank_favors_p1)
-            if crisis_favored_by_rank:
-                w_rank *= _series_crisis_rank_multiplier(series_bucket)
-            else:
-                w_rank *= RANK_WEIGHT_CRISIS_OPPOSED_MULT
-
-        total_w = w_sr + w_elo + w_rank
-        sr_weight = 0.0
-        elo_weight = 0.0
-        rank_weight = 0.0
-
-        if total_w <= 0:
-            p1_win = 0.5
-        else:
-            sr_weight = w_sr / total_w
-            elo_weight = w_elo / total_w
-            rank_weight = w_rank / total_w
-            z = sr_weight * _logit(p_serve_return) + elo_weight * _logit(p_elo)
-            if p_rank is not None and rank_weight > 0:
-                z += rank_weight * _logit(p_rank)
-            p1_win = _sigmoid(z)
-
-        p2_win = 1.0 - p1_win
-
-        # Factor adjustments (small weights, capped so we don't flip favourites)
-        delta_p1 = 0.0
-        h2h_delta = 0.0
-        recent_rematch_delta = 0.0
-        adv_delta = 0.0
-        results_form_delta = 0.0
-        current_tournament_delta = 0.0
-        tour_history_delta = 0.0
-        crisis_shock_delta = 0.0
-        cpi_delta = 0.0
-
-        # H2H
-        if h2h_row:
-            h2h_n = int(h2h_row.get("match_count") or 0)
-            if h2h_n >= H2H_MIN_MATCHES:
-                wins_p1 = h2h_row["wins_a"] if p1 == h2h_row["player_a_id"] else h2h_row["wins_b"]
-                win_rate_p1 = wins_p1 / h2h_n if h2h_n > 0 else 0.5
-                h2h_delta = _clamp((win_rate_p1 - 0.5) * H2H_WEIGHT, -H2H_CAP, H2H_CAP)
-                delta_p1 += structural_mult * h2h_delta
-            if recent_rematch_winner_id in {p1, p2} and recent_rematch_days is not None:
-                recency = 1.0 - ((recent_rematch_days - 1) / RECENT_REMATCH_LOOKBACK_DAYS)
-                sign = 1.0 if recent_rematch_winner_id == p1 else -1.0
-                recent_rematch_delta = _clamp(
-                    sign * RECENT_REMATCH_WEIGHT * recency,
-                    -RECENT_REMATCH_CAP,
-                    RECENT_REMATCH_CAP,
-                )
-                delta_p1 += structural_mult * recent_rematch_delta
-
-        # Advanced serve/return profile
-        adv1 = _get_advanced_row(p1, surface)
-        adv2 = _get_advanced_row(p2, surface)
-        if adv1 and adv2:
-            adv_m1 = int(adv1.get("match_count") or 0)
-            adv_m2 = int(adv2.get("match_count") or 0)
-            adv_min = min(adv_m1, adv_m2)
-            if adv_min >= ADV_MIN_MATCHES:
-                sample_scale = min(1.0, adv_min / 40.0)
-                fs_pct_1 = _float(adv1.get("first_serve_pct"), 0.0) or 0.0
-                fs_pct_2 = _float(adv2.get("first_serve_pct"), 0.0) or 0.0
-                fsw_1 = _float(adv1.get("first_serve_win_pct"), 0.0) or 0.0
-                fsw_2 = _float(adv2.get("first_serve_win_pct"), 0.0) or 0.0
-                ssw_1 = _float(adv1.get("second_serve_win_pct"), 0.0) or 0.0
-                ssw_2 = _float(adv2.get("second_serve_win_pct"), 0.0) or 0.0
-                ace_1 = _float(adv1.get("ace_rate"), 0.0) or 0.0
-                ace_2 = _float(adv2.get("ace_rate"), 0.0) or 0.0
-                df_1 = _float(adv1.get("df_rate"), 0.0) or 0.0
-                df_2 = _float(adv2.get("df_rate"), 0.0) or 0.0
-                bp_save_1 = _float(adv1.get("bp_save_pct"), 0.5) or 0.5
-                bp_save_2 = _float(adv2.get("bp_save_pct"), 0.5) or 0.5
-                bp_conv_1 = _float(adv1.get("bp_convert_pct"), 0.5) or 0.5
-                bp_conv_2 = _float(adv2.get("bp_convert_pct"), 0.5) or 0.5
-
-                serve_matchup = (fsw_1 - fsw_2) * 0.45 + (ssw_1 - ssw_2) * 0.40 + (fs_pct_1 - fs_pct_2) * 0.15
-                clutch_matchup = ((bp_save_1 - bp_conv_2) - (bp_save_2 - bp_conv_1)) * 0.5
-                discipline_matchup = (ace_1 - df_1) - (ace_2 - df_2)
-
-                adv_delta = sample_scale * (
-                    ADV_SERVE_MATCHUP_WEIGHT * serve_matchup
-                    + ADV_CLUTCH_WEIGHT * clutch_matchup
-                    + ADV_DISCIPLINE_WEIGHT * discipline_matchup
-                )
-                adv_delta = _clamp(adv_delta, -ADV_TOTAL_CAP, ADV_TOTAL_CAP)
-                delta_p1 += adv_delta
-
-        # Vs leftie
-        if p2 in leftie_ids:
-            w1_vs_leftie = vs_leftie_lookup.get((p1, surface), 0.5)
-            delta_p1 += structural_mult * (w1_vs_leftie - 0.5) * VS_LEFTIE_WEIGHT
-        if p1 in leftie_ids:
-            w2_vs_leftie = vs_leftie_lookup.get((p2, surface), 0.5)
-            delta_p1 -= structural_mult * (w2_vs_leftie - 0.5) * VS_LEFTIE_WEIGHT
-        # Vs big server: when opponent is big server, use win_pct_vs_big_server (continuous: weight by how much over surface avg)
-        if (p2, surface) in big_server_set:
-            w1_vs_bs = vs_big_server_lookup.get((p1, surface), 0.5)
-            server_strength = max(0.0, (hold2 - surf_hold) / 0.13) if surf_hold < 0.75 else 1.0  # 0.75 - 0.62 ≈ 0.13 for clay
-            server_strength = min(1.0, server_strength)
-            d_bs = (w1_vs_bs - 0.5) * VS_BIG_SERVER_WEIGHT * server_strength
-            delta_p1 += structural_mult * max(-VS_BIG_SERVER_CAP, min(VS_BIG_SERVER_CAP, d_bs))
-        if (p1, surface) in big_server_set:
-            w2_vs_bs = vs_big_server_lookup.get((p2, surface), 0.5)
-            server_strength = max(0.0, (hold1 - surf_hold) / 0.13) if surf_hold < 0.75 else 1.0
-            server_strength = min(1.0, server_strength)
-            d_bs = (w2_vs_bs - 0.5) * VS_BIG_SERVER_WEIGHT * server_strength
-            delta_p1 -= structural_mult * max(-VS_BIG_SERVER_CAP, min(VS_BIG_SERVER_CAP, d_bs))
-        # Venue (same-event): better record at this tour gets a small boost
-        if tid is not None:
-            v1 = venue_lookup.get((p1, tid), 0.5)
-            v2 = venue_lookup.get((p2, tid), 0.5)
-            delta_p1 += structural_mult * ((v1 - 0.5) * VENUE_WEIGHT - (v2 - 0.5) * VENUE_WEIGHT)
-        # Tournament CPI overlay (surface-speed): faster courts amplify server-style edge.
-        if cpi_enabled and cpi_value is not None and cpi_match_weight > 0.0:
-            style_edge = (hold1 - hold2) - (ret1 - ret2)
-            cpi_match_cap_for_surface = cpi_grass_match_cap if surface == "Grass" else cpi_match_cap
-            cpi_delta = _clamp(
-                cpi_z * style_edge * cpi_match_weight,
-                -cpi_match_cap_for_surface,
-                cpi_match_cap_for_surface,
+            _adjustment_chain.append({"stage": 'normalized', "p": p1_win})
+            # Post-hoc calibration by tour tier (trained on historical backtest).
+            p1_win = _calibrate_match_probability(p1_win, series_bucket, surface, confidence,
+                zero_intercept=policy == "calibration_zero_intercept")
+            _adjustment_chain.append({"stage": 'calibration', "p": p1_win})
+            p1_win = _apply_series_probability_guard(
+                p1_win,
+                series_bucket,
+                surface,
+                confidence,
+                is_challenger=is_challenger,
             )
-            if abs(cpi_delta) > 1e-9:
-                delta_p1 += structural_mult * cpi_delta
-                cpi_delta_applied_matches += 1
-        # Altitude: use player record at high-altitude venues (win_pct_at_altitude by surface); fallback to hold% proxy if no stats
-        alt = tour_to_altitude.get(tid) if tid is not None else None
-        if alt is not None and alt >= ALTITUDE_THRESHOLD_M:
-            a1 = altitude_lookup.get((p1, surface), 0.5)
-            a2 = altitude_lookup.get((p2, surface), 0.5)
-            if a1 != 0.5 or a2 != 0.5:
-                d_alt = (a1 - 0.5) * ALTITUDE_WEIGHT - (a2 - 0.5) * ALTITUDE_WEIGHT
-            else:
-                d_alt = (hold1 - hold2) * ALTITUDE_WEIGHT
-            d_alt = max(-ALTITUDE_CAP, min(ALTITUDE_CAP, d_alt))
-            delta_p1 += structural_mult * d_alt
-        # Age: prime vs decline (scale so max effect ~ ±0.01)
-        a1 = _age_factor(birthdate_by_player.get(p1))
-        a2 = _age_factor(birthdate_by_player.get(p2))
-        delta_p1 += 0.5 * (a1 - a2)
-        # --- V2 MODEL: compound fatigue + form ---
-        today_d = date.today()
+            p2_win = 1.0 - p1_win
 
-        def _form_only(pid, player_elo_surface):
-            act = recent_activity_by_player.get(pid)
-            if not act:
-                return 0.0
-            m21 = int(act.get("matches_last_21d") or 0)
-            wr = _float(act.get("win_rate_21d"))
-            avg_opp = _float(act.get("avg_opponent_elo"), 1500)
-            delta_form = 0.0
-            if m21 >= FORM_MIN_MATCHES and wr is not None and avg_opp is not None:
-                expected_wr = 1.0 / (1.0 + 10.0 ** ((avg_opp - player_elo_surface) / 400.0))
-                delta_form = (wr - expected_wr) * FORM_WEIGHT
-                delta_form = max(-FORM_CAP, min(FORM_CAP, delta_form))
-            return delta_form
-
-        def _form_fatigue_rust(pid, player_elo_surface):
-            act = recent_activity_by_player.get(pid)
-            if not act:
-                age = _age_years(birthdate_by_player.get(pid))
-                penalty = MISSING_ACTIVITY_BASE_PENALTY
-                if age is not None and age >= MISSING_ACTIVITY_AGE_START:
-                    penalty += (age - MISSING_ACTIVITY_AGE_START) * MISSING_ACTIVITY_AGE_WEIGHT
-                if age is not None and age >= 34:
-                    penalty += min(0.010, (age - 34) * 0.002)
-                return -min(MISSING_ACTIVITY_PENALTY_CAP, penalty)
-            m21 = int(act.get("matches_last_21d") or 0)
-            wr = _float(act.get("win_rate_21d"))
-            avg_opp = _float(act.get("avg_opponent_elo"), 1500)
-            delta_form = 0.0
-            if m21 >= FORM_MIN_MATCHES and wr is not None and avg_opp is not None:
-                expected_wr = 1.0 / (1.0 + 10.0 ** ((avg_opp - player_elo_surface) / 400.0))
-                delta_form = (wr - expected_wr) * FORM_WEIGHT
-                delta_form = max(-FORM_CAP, min(FORM_CAP, delta_form))
-            delta_fatigue = 0.0
-            if act.get("played_yesterday"):
-                delta_fatigue -= FATIGUE_PLAYED_YESTERDAY
-            m5 = int(act.get("matches_last_5d") or 0)
-            if m5 >= 3:
-                delta_fatigue -= FATIGUE_DENSE_5D
-            elif m5 >= 2 and act.get("played_yesterday"):
-                delta_fatigue -= FATIGUE_MODERATE_COMPOUND
-            delta_fatigue = max(-FATIGUE_CAP, delta_fatigue)
-            delta_rust = 0.0
-            last_d = act.get("last_match_date")
-            if last_d:
-                try:
-                    if isinstance(last_d, str):
-                        last_d = date.fromisoformat(last_d[:10])
-                    days = (today_d - last_d).days
-                    if days >= RUST_THRESHOLD_SEVERE:
-                        delta_rust = -RUST_PENALTY_SEVERE
-                    elif days >= RUST_THRESHOLD_MODERATE:
-                        delta_rust = -RUST_PENALTY_MODERATE
-                    delta_rust = max(-RUST_CAP, delta_rust)
-                except (ValueError, TypeError):
-                    pass
-            return delta_form + delta_fatigue + delta_rust
-
-        if v2_model is not None:
-            delta_fatigue_v2 = v2_model.fatigue_delta(p1, p2, today_d, surface, tid)
-            p1_form = _form_only(p1, e1_s)
-            p2_form = _form_only(p2, e2_s)
-            delta_p1_form = form_mult * 0.5 * (p1_form - p2_form)
-            delta_p1_form = max(-FORM_TOTAL_CAP, min(FORM_TOTAL_CAP, delta_p1_form))
-            delta_p1 += delta_p1_form + delta_fatigue_v2
-        else:
-            p1_form = _form_fatigue_rust(p1, e1_s)
-            p2_form = _form_fatigue_rust(p2, e2_s)
-            delta_p1_form = form_mult * 0.5 * (p1_form - p2_form)
-            delta_p1_form = max(-FORM_TOTAL_CAP, min(FORM_TOTAL_CAP, delta_p1_form))
-            delta_p1 += delta_p1_form
-        # --- END V2 ---
-
-        # Direct results-form layer (YTD + last5 + active streak)
-        p1_results_form = _results_form_component(p1)
-        p2_results_form = _results_form_component(p2)
-        results_form_delta = _clamp(
-            results_mult * (p1_results_form - p2_results_form),
-            -RESULTS_FORM_TOTAL_CAP,
-            RESULTS_FORM_TOTAL_CAP,
-        )
-        delta_p1 += results_form_delta
-
-        # Current edition form: score dominance from already completed matches
-        # in this exact tournament_id, capped separately from long-form history.
-        p1_current_tour = _current_tournament_component(p1, tid)
-        p2_current_tour = _current_tournament_component(p2, tid)
-        current_tournament_delta = _clamp(
-            results_mult * (p1_current_tour - p2_current_tour),
-            -CURRENT_TOURNAMENT_CAP,
-            CURRENT_TOURNAMENT_CAP,
-        )
-        delta_p1 += current_tournament_delta
-
-        # Tournament history (same event across years)
-        if tid is not None:
-            t1 = _tournament_history_component(p1, tid)
-            t2 = _tournament_history_component(p2, tid)
-            tour_history_delta = _clamp(t1 - t2, -TOURNAMENT_HISTORY_CAP, TOURNAMENT_HISTORY_CAP)
-            delta_p1 += structural_mult * tour_history_delta
-
-        # Extra crisis shock (one-sided only): pushes severe losing-run players further out.
-        if p1_crisis and not p2_crisis:
-            crisis_shock_delta = -_form_crisis_shock(p1)
-        elif p2_crisis and not p1_crisis:
-            crisis_shock_delta = _form_crisis_shock(p2)
-        delta_p1 += crisis_shock_delta
-
-        # Cap total adjustment
-        cap_components = [
-            VS_LEFTIE_CAP,
-            VS_BIG_SERVER_CAP,
-            VENUE_CAP,
-            cpi_match_cap if cpi_enabled else 0.0,
-            ALTITUDE_CAP,
-            AGE_CAP,
-            FORM_TOTAL_CAP,
-            RESULTS_FORM_TOTAL_CAP,
-            CURRENT_TOURNAMENT_CAP,
-            TOURNAMENT_HISTORY_CAP,
-            H2H_CAP,
-            RECENT_REMATCH_CAP,
-            ADV_TOTAL_CAP,
-        ]
-        component_cap = min(
-            DELTA_COMPONENT_SUM_CAP_MAX,
-            sum(cap_components) * DELTA_COMPONENT_SUM_CAP_FACTOR,
-        )
-        delta_p1 = _clamp(delta_p1, -component_cap, component_cap)
-
-        overall_cap = DELTA_CAP_HIGH if confidence == "high" else (DELTA_CAP_MEDIUM if confidence == "medium" else DELTA_CAP_LOW)
-        overall_cap *= cap_mult
-        delta_p1 = _clamp(delta_p1, -overall_cap, overall_cap)
-        p1_win += delta_p1
-        p2_win -= delta_p1
-
-        # Class gap: push heavy mismatches toward Elo expectation (before normalisation)
-        if is_challenger:
-            class_gap_kwargs = CHALLENGER_CLASS_GAP_KWARGS
-        else:
-            class_gap_kwargs = SERIES_CLASS_GAP_KWARGS.get(series_bucket, {})
-        p1_win = apply_class_gap(
-            p1_win, e1_s, e2_s, e1_o, e2_o,
-            rank1_eff, rank2_eff,
-            **class_gap_kwargs,
-        )
-        p2_win = 1.0 - p1_win
-
-        surface_points_guard_delta = 0.0
-        surface_points_guard_ratio = 0.0
-        p1_win, surface_points_guard_delta, surface_points_guard_ratio = _apply_surface_points_mismatch_guard(
-            p1_win,
-            surface,
-            series_bucket,
-            confidence,
-            pts1,
-            pts2,
-            p_rank_points,
-        )
-        if abs(surface_points_guard_delta) > 1e-9:
-            surface_points_guarded_matches += 1
-        p2_win = 1.0 - p1_win
-
-        # Normalize
-        tot = p1_win + p2_win
-        if tot > 0:
-            p1_win, p2_win = p1_win / tot, p2_win / tot
-
-        p1_win_raw = p1_win
-        p2_win_raw = p2_win
-
-        # Post-hoc calibration by tour tier (trained on historical backtest).
-        p1_win = _calibrate_match_probability(p1_win, series_bucket, surface, confidence)
-        p1_win = _apply_series_probability_guard(
-            p1_win,
-            series_bucket,
-            surface,
-            confidence,
-            is_challenger=is_challenger,
-        )
-        p2_win = 1.0 - p1_win
-
-        low_conf_dog_delta = 0.0
-        p1_win, low_conf_dog_delta = _apply_low_confidence_dog_guard(
-            p1_win,
-            p_elo,
-            p_rank,
-            confidence,
-            has_s1,
-            has_s2,
-            mc1_12,
-            mc2_12,
-            e1_is_real,
-            e2_is_real,
-            e1_s,
-            e2_s,
-            e1_o,
-            e2_o,
-            r1,
-            r2,
-        )
-        p2_win = 1.0 - p1_win
-
-        stepup_dog_delta = 0.0
-        p1_win, stepup_dog_delta = _apply_stepup_dog_guard(
-            p1_win,
-            p_elo,
-            p_rank,
-            confidence,
-            current_class_score,
-            p1_hist,
-            p2_hist,
-            r1,
-            r2,
-            p1_established,
-            p2_established,
-        )
-        p2_win = 1.0 - p1_win
-
-        injury_delta_p1 = 0.0
-        if injury_downweight_enabled and injury_delta > 0.0:
-            if p1_recent_injured and not p2_recent_injured:
-                injury_delta_p1 = -injury_delta
-            elif p2_recent_injured and not p1_recent_injured:
-                injury_delta_p1 = injury_delta
-            if injury_delta_p1 != 0.0:
-                # Risk-control cap: do not flip the pre-adjustment favorite.
-                fav_before_p1 = p1_win >= 0.5
-                p1_adj = _clamp(p1_win + injury_delta_p1, 0.02, 0.98)
-                if fav_before_p1:
-                    p1_adj = max(0.5001, p1_adj)
-                else:
-                    p1_adj = min(0.4999, p1_adj)
-                if abs(p1_adj - p1_win) > 1e-9:
-                    injury_adjusted_matches += 1
-                p1_win = p1_adj
-                p2_win = 1.0 - p1_win
-
-        odds1 = 1.0 / p1_win if p1_win > 0 else 100.0
-        odds2 = 1.0 / p2_win if p2_win > 0 else 100.0
-
-        # ─── Solve SPW from final p1_win, then compute E[G] and O/U ──────
-        # avg_spw for this surface (used as centre point for the solve)
-        avg_spw_surface_base = league_avg_by_surface.get(surface, 0.64)
-        avg_spw_surface = avg_spw_surface_base
-        venue_entry = venue_serve_lookup.get((tid, surface)) if tid is not None else None
-        venue_spw = _float((venue_entry or {}).get("venue_avg_spw"))
-        cpi_ratio = 1.0
-        cpi_used_in_totals = False
-
-        if cpi_enabled and cpi_value is not None and cpi_total_ratio_weight > 0.0:
-            cpi_ratio = _clamp(
-                1.0 + cpi_total_ratio_weight * cpi_z,
-                cpi_total_ratio_min,
-                cpi_total_ratio_max,
+            _adjustment_chain.append({"stage": 'series_guard', "p": p1_win})
+            low_conf_dog_delta = 0.0
+            p1_win, low_conf_dog_delta = _apply_low_confidence_dog_guard(
+                p1_win,
+                p_elo,
+                p_rank,
+                confidence,
+                has_s1,
+                has_s2,
+                mc1_12,
+                mc2_12,
+                e1_is_real,
+                e2_is_real,
+                e1_s,
+                e2_s,
+                e1_o,
+                e2_o,
+                r1,
+                r2,
             )
-            cpi_spw_center = _clamp(
-                avg_spw_surface_base * cpi_ratio,
-                POINT_CLAMP[0] + 0.01,
-                POINT_CLAMP[1] - 0.01,
+            p2_win = 1.0 - p1_win
+
+            _adjustment_chain.append({"stage": 'low_confidence_guard', "p": p1_win, "delta": low_conf_dog_delta})
+            stepup_dog_delta = 0.0
+            p1_win, stepup_dog_delta = _apply_stepup_dog_guard(
+                p1_win,
+                p_elo,
+                p_rank,
+                confidence,
+                current_class_score,
+                p1_hist,
+                p2_hist,
+                r1,
+                r2,
+                p1_established,
+                p2_established,
             )
-            if venue_spw is not None:
-                # Blend CPI with venue-SPW to avoid double counting pace information.
-                avg_spw_surface = (
-                    (1.0 - cpi_with_venue_blend) * venue_spw
-                    + cpi_with_venue_blend * cpi_spw_center
+            p2_win = 1.0 - p1_win
+
+            _adjustment_chain.append({"stage": 'stepup_guard', "p": p1_win, "delta": stepup_dog_delta})
+            injury_delta_p1 = 0.0
+            if injury_downweight_enabled and injury_delta > 0.0:
+                if p1_recent_injured and not p2_recent_injured:
+                    injury_delta_p1 = -injury_delta
+                elif p2_recent_injured and not p1_recent_injured:
+                    injury_delta_p1 = injury_delta
+                if injury_delta_p1 != 0.0:
+                    # Risk-control cap: do not flip the pre-adjustment favorite.
+                    fav_before_p1 = p1_win >= 0.5
+                    p1_adj = _clamp(p1_win + injury_delta_p1, 0.02, 0.98)
+                    if fav_before_p1:
+                        p1_adj = max(0.5001, p1_adj)
+                    else:
+                        p1_adj = min(0.4999, p1_adj)
+                    if abs(p1_adj - p1_win) > 1e-9:
+                        injury_adjusted_matches += 1
+                    p1_win = p1_adj
+                    p2_win = 1.0 - p1_win
+
+            _adjustment_chain.append({"stage": 'final', "p": p1_win, "p2": p2_win, "injury_delta": injury_delta_p1})
+            odds1 = 1.0 / p1_win if p1_win > 0 else 100.0
+            odds2 = 1.0 / p2_win if p2_win > 0 else 100.0
+
+            p1_activity = recent_activity_by_player.get(p1) or {}
+            p2_activity = recent_activity_by_player.get(p2) or {}
+            ml_evidence = {
+                "adjustment_chain": _adjustment_chain,
+                "source_contract": "oncourt-surface-points-20261007-v1",
+                "tour_id": tour_id, "player1_id": p1, "player2_id": p2,
+                "player1": n1, "player2": n2, "tour_name": tour_name, "tour_rank": tour_rank_by_id.get(tid),
+                "round_id": round_id, "draw": draw, "surface": surface,
+                "p1_win_prob": round(p1_win, 4), "p2_win_prob": round(p2_win, 4),
+                "p1_win_prob_raw": round(p1_win_raw, 4), "p2_win_prob_raw": round(p2_win_raw, 4),
+                "p_serve_return": round(p_serve_return, 4), "p_elo": round(p_elo, 4),
+                "p_rank": round(p_rank, 6) if p_rank is not None else None,
+                "confidence": confidence,
+                "data_coverage_tag": _data_coverage_tag(mc1_12, mc2_12, p1_hist, p2_hist, p1_activity, p2_activity, today_d),
+                "series": series_bucket, "legacy_model_bucket": legacy_model_bucket,
+                "model_policy": policy, **category,
+                "component_weights": {"serve_return": sr_weight, "elo": elo_weight, "rank": rank_weight},
+                # Private evidence only: preserve exact inputs used by hybrid weights.
+                "p_serve_return_unrounded": p_serve_return,
+                "recent_rematch_winner_id": recent_rematch_winner_id,
+                "recent_rematch_days": recent_rematch_days,
+            }
+            if ml_only:
+                out.append(ml_evidence)
+                research_components.append(ml_evidence)
+                continue
+
+            # ─── Solve SPW from final p1_win, then compute E[G] and O/U ──────
+            # avg_spw for this surface (used as centre point for the solve)
+            avg_spw_surface_base = league_avg_by_surface.get(surface, 0.64)
+            avg_spw_surface = avg_spw_surface_base
+            venue_entry = venue_serve_lookup.get((tid, surface)) if tid is not None else None
+            venue_spw = _float((venue_entry or {}).get("venue_avg_spw"))
+            cpi_ratio = 1.0
+            cpi_used_in_totals = False
+
+            if cpi_enabled and cpi_value is not None and cpi_total_ratio_weight > 0.0:
+                cpi_ratio = _clamp(
+                    1.0 + cpi_total_ratio_weight * cpi_z,
+                    cpi_total_ratio_min,
+                    cpi_total_ratio_max,
                 )
-            else:
-                avg_spw_surface = cpi_spw_center
-            cpi_used_in_totals = True
-            cpi_total_used_matches += 1
-        elif venue_spw is not None:
-            # Default behavior: venue-specific SPW centre when available.
-            avg_spw_surface = venue_spw
-        prob_match_fn = prob_match_best_of_5 if is_best_of_5 else prob_match_best_of_3
-        p_a_eg, p_b_eg = _solve_spw_for_match_prob(
-            p1_win, avg_spw_surface,
-            clamp_lo=POINT_CLAMP[0], clamp_hi=POINT_CLAMP[1],
-            prob_fn=prob_match_fn,
-        )
-        match_pmf = match_games_pmf(p_a_eg, p_b_eg, best_of=5 if totals_best_of_5 else 3)
-        exp_games = expected_total_games_from_pmf(match_pmf)
-        diagnostic_raw_games = exp_games
-
-        # Tournament residual shift (e.g. court speed effects not captured by venue SPW)
-        tour_shift_entry = tour_shift_lookup.get((tid, surface)) if tid is not None else None
-        tour_shift = _float((tour_shift_entry or {}).get("shift_from_surface"))
-        tournament_total_adjustment = 0.0
-        if tour_shift is not None:
-            raw_add = TOURNAMENT_TOTAL_WEIGHT * tour_shift
-            tournament_total_adjustment = max(
-                -TOURNAMENT_TOTAL_SHIFT_CAP,
-                min(TOURNAMENT_TOTAL_SHIFT_CAP, raw_add),
-            )
-            exp_games += tournament_total_adjustment
-        exp_games = max(12.0, min(48.0, exp_games))
-
-        # Market calibration for totals: our raw model tends to run high on E[G].
-        # Shift line-space up when pricing P(over), equivalent to a left shift in
-        # total-games distribution.
-        ou_shift = OU_LINE_SHIFT_BY_SURFACE.get(surface, OU_LINE_SHIFT_BY_SURFACE["N/A"])
-        if tid is not None:
-            tname = (tour_name_by_id.get(tid) or "").upper()
-            if "CHALLENGER" in tname:
-                ou_shift += OU_CHALLENGER_EXTRA_SHIFT
-            elif "ATP" in tname or "MASTERS" in tname or "GRAND SLAM" in tname:
-                ou_shift += OU_ATP_MAIN_TOUR_EXTRA_SHIFT
-        exp_games_cal = max(12.0, min(48.0, exp_games - ou_shift))
-
-        # O/U: use STANDARD bookie lines (not centred on mean E[G]).
-        # Find the line where P(over) crosses 50% (median), then show that line ± 1 — like Pinnacle.
-        ou_data = _build_ou_data(
-            match_pmf,
-            confidence=confidence,
-            is_best_of_5=totals_best_of_5,
-            ou_shift=ou_shift,
-            tournament_total_adjustment=tournament_total_adjustment,
-        )
-
-        if do_debug:
-            n1, n2 = name_by_player.get(p1, ""), name_by_player.get(p2, "")
-            n1_l, n2_l = n1.lower(), n2.lower()
-            if any(d in n1_l or d in n2_l for d in debug_names):
-                print(f"\n  [DEBUG] {n1} (P1 id={p1}) vs {n2} (P2 id={p2}) surface={surface}")
-                print(f"    Elo surface: P1={e1_s:.0f} P2={e2_s:.0f}  Overall: P1={e1_o} P2={e2_o}  real_elo: P1={e1_is_real} P2={e2_is_real}  confidence={confidence}")
-                mc1 = (s1 or {}).get("match_count"); sp1 = (s1 or {}).get("service_pts"); mc2 = (s2 or {}).get("match_count"); sp2 = (s2 or {}).get("service_pts")
-                print(f"    Hold/return 12m: P1 hold={hold1:.3f} ret={ret1:.3f}  P2 hold={hold2:.3f} ret={ret2:.3f}  (P1 matches={mc1} svc_pts={sp1}  P2 matches={mc2} svc_pts={sp2})")
-                print(f"    Shrinkage: alpha1={alpha1:.3f} alpha2={alpha2:.3f}  mc_eff=({mc1_eff:.1f}/{mc2_eff:.1f})  class_mult=({class_sample_mult_1:.2f}/{class_sample_mult_2:.2f})  (SHRINKAGE_N={SHRINKAGE_N})")
-                print(
-                    f"    ATP rank: P1={atp_rank_by_player.get(p1)} P2={atp_rank_by_player.get(p2)} "
-                    f"synthetic=({synthetic_r1}/{synthetic_r2}) p_rank={p_rank}  both_elo_default={both_elo_default}"
+                cpi_spw_center = _clamp(
+                    avg_spw_surface_base * cpi_ratio,
+                    POINT_CLAMP[0] + 0.01,
+                    POINT_CLAMP[1] - 0.01,
                 )
-                print(f"    p_elo={p_elo:.4f} p_rank={p_rank} p_serve_return={p_serve_return:.4f} weights(sr/elo/rank)=({sr_weight:.2f}/{elo_weight:.2f}/{rank_weight:.2f}) -> p1_win={p1_win:.4f} (after adj+cal), series={series_bucket}, challenger={is_challenger}")
-                print(f"    Class jump: current={current_class_score:.1f} recent_avg=({p1_hist.get('recent_class_avg')}/{p2_hist.get('recent_class_avg')})  elo_penalty=({class_penalty_elo_1:.1f}/{class_penalty_elo_2:.1f})")
-                print(f"    Effective SPW inputs: P1 serve={hold1_eff:.3f} ret={ret1_eff:.3f} | P2 serve={hold2_eff:.3f} ret={ret2_eff:.3f} | shifts hold={hold_shift:+.3f} ret={ret_shift:+.3f}")
-                print(
-                    f"    Tournament speed: signal={tour_speed_signal:+.3f} mult={tour_speed_multiplier:+.3f} "
-                    f"venue_spw={tour_speed_debug.get('venue_spw')} n={tour_speed_debug.get('venue_spw_matches')} "
-                    f"ratio={tour_speed_debug.get('venue_ratio')} shift={tour_speed_debug.get('tour_shift')} "
-                    f"shift_n={tour_speed_debug.get('tour_shift_matches')}"
-                )
-                if abs(tour_speed_multiplier) > 1e-9:
-                    print(
-                        f"    Venue-adjusted SPW: P1 serve={hold1_model:.3f} ret={ret1_model:.3f} | "
-                        f"P2 serve={hold2_model:.3f} ret={ret2_model:.3f}"
+                if venue_spw is not None:
+                    # Blend CPI with venue-SPW to avoid double counting pace information.
+                    avg_spw_surface = (
+                        (1.0 - cpi_with_venue_blend) * venue_spw
+                        + cpi_with_venue_blend * cpi_spw_center
                     )
-                print(
-                    f"    Injury: p1={p1_recent_injured}({p1_injury_mode}) "
-                    f"p2={p2_recent_injured}({p2_injury_mode}) "
-                    f"enabled={injury_downweight_enabled} delta={injury_delta_p1:+.4f}"
-                )
-                print(
-                    f"    CPI: enabled={cpi_enabled} value={cpi_value} year={cpi_year} mode={cpi_mode} "
-                    f"z={cpi_z:+.3f} delta={cpi_delta:+.4f} "
-                    f"cap={(cpi_grass_match_cap if surface == 'Grass' else cpi_match_cap):.3f} "
-                    f"ratio={cpi_ratio:.3f} totals_used={cpi_used_in_totals}"
-                )
-                print(
-                    f"    H2H={h2h_delta:+.4f} ADV={adv_delta:+.4f} "
-                    f"recent_rematch={recent_rematch_delta:+.4f}"
-                    f"{'' if recent_rematch_days is None else f'/{recent_rematch_days}d'} "
-                    f"form_base={delta_p1_form:+.4f} results_form={results_form_delta:+.4f} "
-                    f"current_tour={current_tournament_delta:+.4f} "
-                    f"tour_hist={tour_history_delta:+.4f} crisis_shock={crisis_shock_delta:+.4f} "
-                    f"total_delta={delta_p1:+.4f} elo_mag_release={elo_magnitude_release:+.4f} "
-                    f"rank_conflict_release={surface_rank_conflict_release:+.4f} "
-                    f"rematch_rank_elo_release={recent_rematch_rank_elo_release:+.4f} "
-                    f"surface_points_guard={surface_points_guard_delta:+.4f} (ratio={surface_points_guard_ratio:.1f}) "
-                    f"low_conf_guard={low_conf_dog_delta:+.4f} "
-                    f"stepup_guard={stepup_dog_delta:+.4f} "
-                    f"crisis(P1/P2)={p1_crisis}/{p2_crisis}"
-                )
-                o1 = 1.0 / p1_win if p1_win > 0 else 0
-                o2 = 1.0 / p2_win if p2_win > 0 else 0
-                print(f"    Our fair odds: P1={o1:.2f} P2={o2:.2f}  (if P1 favoured, P1 odds should be lower e.g. ~1.2)")
-                print(f"    Expected total games: raw={exp_games:.1f} calibrated={exp_games_cal:.1f} (ou_shift={ou_shift:+.2f})")
-                print(f"    p_a_eg={p_a_eg:.4f} p_b_eg={p_b_eg:.4f}  (solved from p1_win={p1_win:.4f}, avg_spw={avg_spw_surface:.3f})")
-                if (mc1 is not None and int(mc1 or 0) < 10) or (mc2 is not None and int(mc2 or 0) < 10):
-                    print(f"    ^ Low match_count -> hold/return may be noisy. Re-run oncourt-compute-player-stats after fresh extract, or add prior when sample small.")
+                else:
+                    avg_spw_surface = cpi_spw_center
+                cpi_used_in_totals = True
+                cpi_total_used_matches += 1
+            elif venue_spw is not None:
+                # Default behavior: venue-specific SPW centre when available.
+                avg_spw_surface = venue_spw
+            prob_match_fn = prob_match_best_of_5 if is_best_of_5 else prob_match_best_of_3
+            p_a_eg, p_b_eg = _solve_spw_for_match_prob(
+                p1_win, avg_spw_surface,
+                clamp_lo=POINT_CLAMP[0], clamp_hi=POINT_CLAMP[1],
+                prob_fn=prob_match_fn,
+            )
+            match_pmf = match_games_pmf(p_a_eg, p_b_eg, best_of=5 if totals_best_of_5 else 3)
+            exp_games = expected_total_games_from_pmf(match_pmf)
+            diagnostic_raw_games = exp_games
 
-        p1_activity = recent_activity_by_player.get(p1) or {}
-        p2_activity = recent_activity_by_player.get(p2) or {}
+            # Tournament residual shift (e.g. court speed effects not captured by venue SPW)
+            tour_shift_entry = tour_shift_lookup.get((tid, surface)) if tid is not None else None
+            tour_shift = _float((tour_shift_entry or {}).get("shift_from_surface"))
+            tournament_total_adjustment = 0.0
+            if tour_shift is not None:
+                raw_add = TOURNAMENT_TOTAL_WEIGHT * tour_shift
+                tournament_total_adjustment = max(
+                    -TOURNAMENT_TOTAL_SHIFT_CAP,
+                    min(TOURNAMENT_TOTAL_SHIFT_CAP, raw_add),
+                )
+                exp_games += tournament_total_adjustment
+            exp_games = max(12.0, min(48.0, exp_games))
 
-        # Store the same point-probability shape used to price totals/spreads.
-        # The raw matchup p_a/p_b still feeds p_serve_return as one ML blend
-        # component, but the published ML fair can move after Elo/rank/form/
-        # calibration overlays. Persisting the raw pair made the handicap layer
-        # reject many rows as "divergent" from the final fair.
-        out.append({
-            "tour_id": tour_id,
-            "player1_id": p1,
-            "player2_id": p2,
-            "surface": surface,
-            "round_id": round_id,
-            "draw": draw,
-            "p1_win_prob_raw": round(p1_win_raw, 4),
-            "p2_win_prob_raw": round(p2_win_raw, 4),
-            "p1_win_prob": round(p1_win, 4),
-            "p2_win_prob": round(p2_win, 4),
-            "p_a": round(p_a_eg, 4),
-            "p_b": round(p_b_eg, 4),
-            "p_serve_return": round(p_serve_return, 4),
-            "p_elo": round(p_elo, 4),
-            "odds1": round(odds1, 2),
-            "odds2": round(odds2, 2),
-            "expected_total_games": round(exp_games_cal, 1),
-            "confidence": confidence,
-            "match_count_12m_p1": mc1_12,
-            "match_count_12m_p2": mc2_12,
-            "matches_total_p1": int((p1_hist or {}).get("matches_total") or 0),
-            "matches_total_p2": int((p2_hist or {}).get("matches_total") or 0),
-            "recent_challenger_plus_p1": int((p1_hist or {}).get("recent_challenger_plus_matches") or 0),
-            "recent_challenger_plus_p2": int((p2_hist or {}).get("recent_challenger_plus_matches") or 0),
-            "last_match_days_p1": _days_since(p1_activity.get("last_match_date"), today_d),
-            "last_match_days_p2": _days_since(p2_activity.get("last_match_date"), today_d),
-            "data_coverage_tag": _data_coverage_tag(mc1_12, mc2_12, p1_hist, p2_hist, p1_activity, p2_activity, today_d),
-            **ou_data,
-        })
-        # Keep components for offline model research without adding DB columns.
-        research_components.append({**{key: out[-1].get(key) for key in (
-            "tour_id", "player1_id", "player2_id", "surface", "round_id", "draw",
-            "p1_win_prob_raw", "p1_win_prob", "p_serve_return", "p_elo", "p_a", "p_b",
-            "confidence", "data_coverage_tag", "match_count_12m_p1", "match_count_12m_p2",
-            "matches_total_p1", "matches_total_p2", "last_match_days_p1", "last_match_days_p2",
-            "recent_challenger_plus_p1", "recent_challenger_plus_p2",
-        )},
-            "p_rank": round(p_rank, 6) if p_rank is not None else None,
-            "series": series_bucket,
-            "component_weights": {"serve_return": sr_weight, "elo": elo_weight, "rank": rank_weight},
-            "opportunity_diagnostics": {
-                "schema_version": 1, "timing_status": "actual_calculation_not_a_verified_prematch_capture",
-                "raw_expected_games": diagnostic_raw_games,
-                "post_tournament_clamped_games": exp_games,
-                "tournament_residual_adjustment": tournament_total_adjustment,
-                "ou_shift": ou_shift, "final_expected_games_unrounded": exp_games_cal,
-                "final_expected_games_published": out[-1]["expected_total_games"],
-                "p_a_unrounded": p_a_eg, "p_b_unrounded": p_b_eg,
-                "best_of": 5 if totals_best_of_5 else 3,
-                "venue_spw": venue_spw, "spw_center": avg_spw_surface,
-                "cpi_used_in_totals": cpi_used_in_totals,
-            },
-        })
+            # Market calibration for totals: our raw model tends to run high on E[G].
+            # Shift line-space up when pricing P(over), equivalent to a left shift in
+            # total-games distribution.
+            ou_shift = OU_LINE_SHIFT_BY_SURFACE.get(surface, OU_LINE_SHIFT_BY_SURFACE["N/A"])
+            if tid is not None:
+                tname = (tour_name_by_id.get(tid) or "").upper()
+                if "CHALLENGER" in tname:
+                    ou_shift += OU_CHALLENGER_EXTRA_SHIFT
+                elif "ATP" in tname or "MASTERS" in tname or "GRAND SLAM" in tname:
+                    ou_shift += OU_ATP_MAIN_TOUR_EXTRA_SHIFT
+            exp_games_cal = max(12.0, min(48.0, exp_games - ou_shift))
 
-    print(f"Computed {len(out)} fair odds rows")
-    if v2_model is not None:
-        v2_model.print_summary()
-    print(f"  Fixture surfaces (from tour_id): {dict(surface_counts)}")
-    print(f"  Skipped: no player1/player2 = {skip_no_players}, same-player = {skip_same_player}, unknown = {skip_unknown}, doubles/team (name contains / or &) = {skip_doubles}")
-    print(f"  Elo/rank fallback (missing stats): both = {skip_missing_both}, P1 only = {skip_missing_p1}, P2 only = {skip_missing_p2}")
-    print(f"  Surface-points mismatch guard: adjusted_matches={surface_points_guarded_matches}")
-    conf_counts = {"high": 0, "medium": 0, "low": 0, "none": 0}
-    for row in out:
-        c = row.get("confidence", "high")
-        conf_counts[c] = conf_counts.get(c, 0) + 1
-    print(f"  Confidence: high={conf_counts['high']}, medium={conf_counts['medium']}, low={conf_counts['low']}, none={conf_counts['none']}")
-    print(
-        "  Injury flags: "
-        f"P1={injury_flagged_p1}, P2={injury_flagged_p2}, "
-        f"adjusted_matches={injury_adjusted_matches} "
-        f"(downweight={'on' if injury_downweight_enabled else 'off'})"
-    )
-    if cpi_enabled:
-        print(
-            "  CPI overlay: "
-            f"rows={cpi_rows_loaded:,}, resolved_matches={cpi_resolved_matches}, "
-            f"delta_applied={cpi_delta_applied_matches}, totals_used={cpi_total_used_matches}"
-        )
-    print(
-        "  Tournament speed overlay: "
-        f"weight={tournament_speed_point_weight:.3f}, "
-        f"resolved_matches={tournament_speed_resolved_matches}, "
-        f"adjusted_matches={tournament_speed_adjusted_matches}"
-    )
-    if out:
-        for row in out[:3]:
-            print(f"  P1={row['player1_id']} P2={row['player2_id']} surface={row['surface']} P1={row['p1_win_prob']} odds1={row['odds1']} odds2={row['odds2']}")
+            # O/U: use STANDARD bookie lines (not centred on mean E[G]).
+            # Find the line where P(over) crosses 50% (median), then show that line ± 1 — like Pinnacle.
+            ou_data = _build_ou_data(
+                match_pmf,
+                confidence=confidence,
+                is_best_of_5=totals_best_of_5,
+                ou_shift=ou_shift,
+                tournament_total_adjustment=tournament_total_adjustment,
+            )
+
+            if do_debug:
+                n1, n2 = name_by_player.get(p1, ""), name_by_player.get(p2, "")
+                n1_l, n2_l = n1.lower(), n2.lower()
+                if any(d in n1_l or d in n2_l for d in debug_names):
+                    print(f"\n  [DEBUG] {n1} (P1 id={p1}) vs {n2} (P2 id={p2}) surface={surface}")
+                    print(f"    Elo surface: P1={e1_s:.0f} P2={e2_s:.0f}  Overall: P1={e1_o} P2={e2_o}  real_elo: P1={e1_is_real} P2={e2_is_real}  confidence={confidence}")
+                    mc1 = (s1 or {}).get("match_count"); sp1 = (s1 or {}).get("service_pts"); mc2 = (s2 or {}).get("match_count"); sp2 = (s2 or {}).get("service_pts")
+                    print(f"    Hold/return 12m: P1 hold={hold1:.3f} ret={ret1:.3f}  P2 hold={hold2:.3f} ret={ret2:.3f}  (P1 matches={mc1} svc_pts={sp1}  P2 matches={mc2} svc_pts={sp2})")
+                    print(f"    Shrinkage: alpha1={alpha1:.3f} alpha2={alpha2:.3f}  mc_eff=({mc1_eff:.1f}/{mc2_eff:.1f})  class_mult=({class_sample_mult_1:.2f}/{class_sample_mult_2:.2f})  (SHRINKAGE_N={SHRINKAGE_N})")
+                    print(
+                        f"    ATP rank: P1={atp_rank_by_player.get(p1)} P2={atp_rank_by_player.get(p2)} "
+                        f"synthetic=({synthetic_r1}/{synthetic_r2}) p_rank={p_rank}  both_elo_default={both_elo_default}"
+                    )
+                    print(f"    p_elo={p_elo:.4f} p_rank={p_rank} p_serve_return={p_serve_return:.4f} weights(sr/elo/rank)=({sr_weight:.2f}/{elo_weight:.2f}/{rank_weight:.2f}) -> p1_win={p1_win:.4f} (after adj+cal), series={series_bucket}, challenger={is_challenger}")
+                    print(f"    Class jump: current={current_class_score:.1f} recent_avg=({p1_hist.get('recent_class_avg')}/{p2_hist.get('recent_class_avg')})  elo_penalty=({class_penalty_elo_1:.1f}/{class_penalty_elo_2:.1f})")
+                    print(f"    Effective SPW inputs: P1 serve={hold1_eff:.3f} ret={ret1_eff:.3f} | P2 serve={hold2_eff:.3f} ret={ret2_eff:.3f} | shifts hold={hold_shift:+.3f} ret={ret_shift:+.3f}")
+                    print(
+                        f"    Tournament speed: signal={tour_speed_signal:+.3f} mult={tour_speed_multiplier:+.3f} "
+                        f"venue_spw={tour_speed_debug.get('venue_spw')} n={tour_speed_debug.get('venue_spw_matches')} "
+                        f"ratio={tour_speed_debug.get('venue_ratio')} shift={tour_speed_debug.get('tour_shift')} "
+                        f"shift_n={tour_speed_debug.get('tour_shift_matches')}"
+                    )
+                    if abs(tour_speed_multiplier) > 1e-9:
+                        print(
+                            f"    Venue-adjusted SPW: P1 serve={hold1_model:.3f} ret={ret1_model:.3f} | "
+                            f"P2 serve={hold2_model:.3f} ret={ret2_model:.3f}"
+                        )
+                    print(
+                        f"    Injury: p1={p1_recent_injured}({p1_injury_mode}) "
+                        f"p2={p2_recent_injured}({p2_injury_mode}) "
+                        f"enabled={injury_downweight_enabled} delta={injury_delta_p1:+.4f}"
+                    )
+                    print(
+                        f"    CPI: enabled={cpi_enabled} value={cpi_value} year={cpi_year} mode={cpi_mode} "
+                        f"z={cpi_z:+.3f} delta={cpi_delta:+.4f} "
+                        f"cap={(cpi_grass_match_cap if surface == 'Grass' else cpi_match_cap):.3f} "
+                        f"ratio={cpi_ratio:.3f} totals_used={cpi_used_in_totals}"
+                    )
+                    print(
+                        f"    H2H={h2h_delta:+.4f} ADV={adv_delta:+.4f} "
+                        f"recent_rematch={recent_rematch_delta:+.4f}"
+                        f"{'' if recent_rematch_days is None else f'/{recent_rematch_days}d'} "
+                        f"form_base={delta_p1_form:+.4f} results_form={results_form_delta:+.4f} "
+                        f"current_tour={current_tournament_delta:+.4f} "
+                        f"tour_hist={tour_history_delta:+.4f} crisis_shock={crisis_shock_delta:+.4f} "
+                        f"total_delta={delta_p1:+.4f} elo_mag_release={elo_magnitude_release:+.4f} "
+                        f"rank_conflict_release={surface_rank_conflict_release:+.4f} "
+                        f"rematch_rank_elo_release={recent_rematch_rank_elo_release:+.4f} "
+                        f"surface_points_guard={surface_points_guard_delta:+.4f} (ratio={surface_points_guard_ratio:.1f}) "
+                        f"low_conf_guard={low_conf_dog_delta:+.4f} "
+                        f"stepup_guard={stepup_dog_delta:+.4f} "
+                        f"crisis(P1/P2)={p1_crisis}/{p2_crisis}"
+                    )
+                    o1 = 1.0 / p1_win if p1_win > 0 else 0
+                    o2 = 1.0 / p2_win if p2_win > 0 else 0
+                    print(f"    Our fair odds: P1={o1:.2f} P2={o2:.2f}  (if P1 favoured, P1 odds should be lower e.g. ~1.2)")
+                    print(f"    Expected total games: raw={exp_games:.1f} calibrated={exp_games_cal:.1f} (ou_shift={ou_shift:+.2f})")
+                    print(f"    p_a_eg={p_a_eg:.4f} p_b_eg={p_b_eg:.4f}  (solved from p1_win={p1_win:.4f}, avg_spw={avg_spw_surface:.3f})")
+                    if (mc1 is not None and int(mc1 or 0) < 10) or (mc2 is not None and int(mc2 or 0) < 10):
+                        print(f"    ^ Low match_count -> hold/return may be noisy. Re-run oncourt-compute-player-stats after fresh extract, or add prior when sample small.")
+
+            p1_activity = recent_activity_by_player.get(p1) or {}
+            p2_activity = recent_activity_by_player.get(p2) or {}
+
+            # Store the same point-probability shape used to price totals/spreads.
+            # The raw matchup p_a/p_b still feeds p_serve_return as one ML blend
+            # component, but the published ML fair can move after Elo/rank/form/
+            # calibration overlays. Persisting the raw pair made the handicap layer
+            # reject many rows as "divergent" from the final fair.
+            out.append({
+                "tour_id": tour_id,
+                "player1_id": p1,
+                "player2_id": p2,
+                "surface": surface,
+                "round_id": round_id,
+                "draw": draw,
+                "p1_win_prob_raw": round(p1_win_raw, 4),
+                "p2_win_prob_raw": round(p2_win_raw, 4),
+                "p1_win_prob": round(p1_win, 4),
+                "p2_win_prob": round(p2_win, 4),
+                "p_a": round(p_a_eg, 4),
+                "p_b": round(p_b_eg, 4),
+                "p_serve_return": round(p_serve_return, 4),
+                "p_elo": round(p_elo, 4),
+                "odds1": round(odds1, 2),
+                "odds2": round(odds2, 2),
+                "expected_total_games": round(exp_games_cal, 1),
+                "confidence": confidence,
+                "match_count_12m_p1": mc1_12,
+                "match_count_12m_p2": mc2_12,
+                "matches_total_p1": int((p1_hist or {}).get("matches_total") or 0),
+                "matches_total_p2": int((p2_hist or {}).get("matches_total") or 0),
+                "recent_challenger_plus_p1": int((p1_hist or {}).get("recent_challenger_plus_matches") or 0),
+                "recent_challenger_plus_p2": int((p2_hist or {}).get("recent_challenger_plus_matches") or 0),
+                "last_match_days_p1": _days_since(p1_activity.get("last_match_date"), today_d),
+                "last_match_days_p2": _days_since(p2_activity.get("last_match_date"), today_d),
+                "data_coverage_tag": _data_coverage_tag(mc1_12, mc2_12, p1_hist, p2_hist, p1_activity, p2_activity, today_d),
+                **ou_data,
+            })
+            # Keep components for offline model research without adding DB columns.
+            research_components.append({**ml_evidence, **{key: out[-1].get(key) for key in (
+                "tour_id", "player1_id", "player2_id", "surface", "round_id", "draw",
+                "p1_win_prob_raw", "p1_win_prob", "p_serve_return", "p_elo", "p_a", "p_b",
+                "confidence", "data_coverage_tag", "match_count_12m_p1", "match_count_12m_p2",
+                "matches_total_p1", "matches_total_p2", "last_match_days_p1", "last_match_days_p2",
+                "recent_challenger_plus_p1", "recent_challenger_plus_p2",
+            )},
+                "p_rank": round(p_rank, 6) if p_rank is not None else None,
+                "series": series_bucket,
+                "component_weights": {"serve_return": sr_weight, "elo": elo_weight, "rank": rank_weight},
+                # Private evidence only: preserve exact inputs used by hybrid weights.
+                "p_serve_return_unrounded": p_serve_return,
+                "recent_rematch_winner_id": recent_rematch_winner_id,
+                "recent_rematch_days": recent_rematch_days,
+                "opportunity_diagnostics": {
+                    "schema_version": 1, "timing_status": "actual_calculation_not_a_verified_prematch_capture",
+                    "raw_expected_games": diagnostic_raw_games,
+                    "post_tournament_clamped_games": exp_games,
+                    "tournament_residual_adjustment": tournament_total_adjustment,
+                    "ou_shift": ou_shift, "final_expected_games_unrounded": exp_games_cal,
+                    "final_expected_games_published": out[-1]["expected_total_games"],
+                    "p_a_unrounded": p_a_eg, "p_b_unrounded": p_b_eg,
+                    "best_of": 5 if totals_best_of_5 else 3,
+                    "venue_spw": venue_spw, "spw_center": avg_spw_surface,
+                    "cpi_used_in_totals": cpi_used_in_totals,
+                },
+            })
+
+        if not ml_only:
+            print(f"Computed {len(out)} fair odds rows")
+            if v2_model is not None:
+                v2_model.print_summary()
+            print(f"  Fixture surfaces (from tour_id): {dict(surface_counts)}")
+            print(f"  Skipped: no player1/player2 = {skip_no_players}, same-player = {skip_same_player}, unknown = {skip_unknown}, doubles/team (name contains / or &) = {skip_doubles}")
+            print(f"  Elo/rank fallback (missing stats): both = {skip_missing_both}, P1 only = {skip_missing_p1}, P2 only = {skip_missing_p2}")
+            print(f"  Surface-points mismatch guard: adjusted_matches={surface_points_guarded_matches}")
+            conf_counts = {"high": 0, "medium": 0, "low": 0, "none": 0}
+            for row in out:
+                c = row.get("confidence", "high")
+                conf_counts[c] = conf_counts.get(c, 0) + 1
+            print(f"  Confidence: high={conf_counts['high']}, medium={conf_counts['medium']}, low={conf_counts['low']}, none={conf_counts['none']}")
+            print(
+                "  Injury flags: "
+                f"P1={injury_flagged_p1}, P2={injury_flagged_p2}, "
+                f"adjusted_matches={injury_adjusted_matches} "
+                f"(downweight={'on' if injury_downweight_enabled else 'off'})"
+            )
+            if cpi_enabled:
+                print(
+                    "  CPI overlay: "
+                    f"rows={cpi_rows_loaded:,}, resolved_matches={cpi_resolved_matches}, "
+                    f"delta_applied={cpi_delta_applied_matches}, totals_used={cpi_total_used_matches}"
+                )
+            print(
+                "  Tournament speed overlay: "
+                f"weight={tournament_speed_point_weight:.3f}, "
+                f"resolved_matches={tournament_speed_resolved_matches}, "
+                f"adjusted_matches={tournament_speed_adjusted_matches}"
+            )
+            if out:
+                for row in out[:3]:
+                    print(f"  P1={row['player1_id']} P2={row['player2_id']} surface={row['surface']} P1={row['p1_win_prob']} odds1={row['odds1']} odds2={row['odds2']}")
+
+        return out, research_components, excluded
+
+    out, research_components, category_excluded = _compute_fixture_rows("category_corrected")
+    print(f"  Live tournament classification: {len(out)} forecasts, {len(category_excluded)} unsupported/unverified fixtures")
+    if not out and category_excluded:
+        print("ERROR: no verified tournament categories; preserve existing published forecasts.")
+        raise SystemExit(1)
+    # Research is opt-in in the existing refresh, and never writes live forecasts.
+    if "--category-shadow" in sys.argv:
+        try:
+            status = capture_paired_comparison(
+                Path(_script_dir).parent, _compute_fixture_rows, research_components,
+                as_of=input_day, model_path=Path(__file__), production_policy="category_corrected",
+            )
+            print("  Category comparison: " + status)
+        except Exception as exc:
+            print(f"WARNING: category comparison failed ({type(exc).__name__}); live forecasts unchanged.")
+
+    if not do_dry_run or "--hardcourt-scout-capture" in sys.argv:
+        # Hardcourt Scout only consumes completed forecasts; it never alters them.
+        try:
+            from tennis_hardcourt_scout import capture_current as capture_hardcourt_scout
+            print("  Hardcourt Scout paper research: " + capture_hardcourt_scout(Path(_script_dir).parent, research_components, as_of=input_day.isoformat()))
+        except Exception as exc:
+            print(f"WARNING: Hardcourt Scout capture failed ({type(exc).__name__}); live forecasts unchanged.")
 
     if do_dry_run:
         print("\nDry run done. Run without --dry-run to upsert to daily_fair_odds.")
-        return
+        return out
 
     out = _filter_rows_with_known_players(out)
     _sync_daily_fair_odds(out)
+    try:
+        write_live_category_status(Path(_script_dir).parent, research_components, category_excluded)
+    except Exception as exc:
+        print(f"WARNING: category status write failed ({type(exc).__name__}); forecasts already saved.")
     try:
         known = {(r["tour_id"], r["player1_id"], r["player2_id"]) for r in out}
         evidence = [r for r in research_components if (r["tour_id"], r["player1_id"], r["player2_id"]) in known]
         print("  Local ML component evidence: " + capture_components(Path(_script_dir).parent, evidence))
     except Exception as exc:
         print(f"WARNING: local ML evidence capture failed ({type(exc).__name__}); live forecasts already saved.")
+    if "--category-shadow" in sys.argv:
+        try:
+            from tennis_context_forward import capture_current
+            print("  Astra Volume research: " + capture_current(Path(_script_dir).parent, evidence))
+        except Exception as exc:
+            print(f"WARNING: Astra context capture failed ({type(exc).__name__}); published forecasts unchanged.")
+
     try:
-        from tennis_astrissimo import capture_current as capture_astrissimo, current_fixture_rows
-        print("  Astrissimo paper research: " + capture_astrissimo(Path(_script_dir).parent, current_fixture_rows(Path(_script_dir).parent)))
+        from tennis_astrissimo import capture_current as capture_astrissimo
+        print("  Astrissimo paper research: " + capture_astrissimo(Path(_script_dir).parent, evidence))
     except Exception as exc:
         print(f"WARNING: Astrissimo capture failed ({type(exc).__name__}); published forecasts unchanged.")
 

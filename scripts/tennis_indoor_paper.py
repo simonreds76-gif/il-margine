@@ -31,7 +31,9 @@ RULES = dict(surface='I.hard', category='Masters 1000', qualifying=True,
 
 
 def hashes(root):
-    return {f:sha256(ast.dump(ast.parse((root/f).read_text(encoding='utf-8-sig'))).encode()).hexdigest() for f in FILES}
+    from tennis_logging_compatibility import compatible_hashes
+    current = {f:sha256(ast.dump(ast.parse((root/f).read_text(encoding='utf-8-sig'))).encode()).hexdigest() for f in FILES}
+    return compatible_hashes(root, current, 'ast')
 
 
 def register(root, now=None):
@@ -136,21 +138,26 @@ def capture(root,rows,now=None,forecast_generated_at=None):
     return health
 
 
-def settle(r,matched,now,effective,reg_hash):
+def settle(r,matched,now,effective,reg_hash,*,root=None):
     stamp=utc(r['captured_at']); start=utc(r['quote']['kickoff_iso'])
     if not stamp or not start or not effective<=stamp<start or r['registration_sha256']!=reg_hash or r['actual_stake']!=0:
         return dict(status='quarantined',reason='capture_integrity')
-    if start>now: return dict(status='pending')
-    if len(matched)>1: return dict(status='quarantined',reason='ambiguous_result')
-    if not matched: return dict(status='pending',reason='result_not_available')
-    g=matched[0]; day=date.fromisoformat(g['date'][:10]); score=g['result'].upper()
-    if day>now.date() or day<stamp.date() or abs((day-start.date()).days)>1: return dict(status='quarantined',reason='result_timing')
+    from tennis_settlement_evidence import preserved, resolve
+    root=Path(root) if root is not None else Path(__file__).resolve().parent.parent
+    previous=preserved(root,RELATIVE,r)
+    if previous is not None:return previous
+    if start>now:return dict(status='pending')
+    found=resolve(root,r,matched,now)
+    if found['status']!='ready':return found
+    g=found['game'];day=date.fromisoformat(g['date'][:10]);score=g['result'].upper()
     if re.search(r'RET|W/O|WALK|DEF|ABD|BYE',score): return dict(status='void',score=score,result_date=day.isoformat())
     if not completed(score): return dict(status='pending',reason='incomplete_score')
-    return dict(status='settled',score=score,result_date=day.isoformat(),winner_id=g['winner_id'])
+    return dict(status='settled',score=score,result_date=day.isoformat(),winner_id=g['winner_id'],**found.get('provenance',{}))
 
 
 def summarize(root,now=None):
+    from tennis_settlement_evidence import require_valid
+    require_valid(root)
     now=now or datetime.now(timezone.utc);folder=root/RELATIVE
     with locked(folder):
         reg=read(folder/'registration.json')
@@ -159,7 +166,7 @@ def summarize(root,now=None):
         records=[read(p) for p in sorted((folder/'captures').glob('*.json'))]; games=game_index(root,{r['fixture_key'] for r in records}) if records else {}
         outcomes={}; selections=[]; forecasts=[]; accuracy=[]
         for r in records:
-            out=settle(r,games.get(r['fixture_key'],[]),now,effective,reg_hash); outcomes[r['fixture_key']]=out
+            out=settle(r,games.get(r['fixture_key'],[]),now,effective,reg_hash,root=root); outcomes[r['fixture_key']]=out
             q=r['quote']; sel=r['selection']; side=sel['side']; won=None; pnl=None
             if out['status']=='settled':
                 y=int(out['winner_id']==r['players'][0]);accuracy.append((r['probability'],q['market_p1'],y))
@@ -190,6 +197,9 @@ def summarize(root,now=None):
         if previous and previous!=outcomes:
             path=folder/'outcome-history'/(sha256(json.dumps(previous,sort_keys=True).encode()).hexdigest()+'.json')
             if not path.exists():immutable(path,previous)
+        from tennis_settlement_evidence import health, archive_previous
+        report['settlement_reconciliation']=health(root)
+        archive_previous(folder)
         atomic(folder/'outcomes.json',outcomes);atomic(folder/'report.json',report)
         fields=['fixture_key','kickoff','captured_at','tournament','round_id','qualifying','player','opponent','probability','fair_odds','odds','bookmaker','ev_pct','status','score','result_date','won','pnl_units','qualifies','rejections','paper_stake','actual_stake']
         for name,rows in [('selections',selections),('forecasts',forecasts)]:

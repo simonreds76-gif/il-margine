@@ -50,10 +50,11 @@ class PrepareTests(unittest.TestCase):
         ready=dict(ready=True,reason='current',source=state)
         with patch.object(P,'readiness',side_effect=[missing,ready]),patch.object(P,'fingerprints',return_value={'model':'fixed'}):
             r=P.prepare(self.root,NOW,self.db,runner)
-        self.assertEqual(r['steps'],['sync','forecast']);self.assertTrue(r['refreshed'])
+        self.assertEqual(r['steps'],['sync','context','forecast']);self.assertTrue(r['refreshed'])
         args=runner.call_args_list[0].args[2]
         self.assertIn('--quick',args);self.assertIn('--current-players',args)
-        self.assertIn('--forecast-only',runner.call_args_list[1].args[2])
+        self.assertIn('refresh-tennis-context-serial.py',' '.join(map(str,runner.call_args_list[1].args[2])))
+        self.assertIn('--forecast-only',runner.call_args_list[2].args[2])
 
     def test_failed_sync_never_runs_forecast(self):
         state=P.source_state(self.root,self.db);runner=Mock(side_effect=RuntimeError('sync_failed'))

@@ -81,7 +81,9 @@ def rates(model,a,b,cal):
         calibrated=[float(expit(center+cal['gam']*G/2)),float(expit(center-cal['gam']*G/2))])
 
 def signature(base):
-    return {n:dict(size=(base/n).stat().st_size,mtime_ns=(base/n).stat().st_mtime_ns) for n in INPUTS}
+    from tennis_j1_input_recovery import signature as supplement_signature
+    return {**{n:dict(size=(base/n).stat().st_size,mtime_ns=(base/n).stat().st_mtime_ns) for n in INPUTS},
+            'paper_supplements':supplement_signature(base.parents[1])}
 
 def native_history(root,day):
     base=root/'data/oncourt'; before=signature(base)
@@ -95,9 +97,20 @@ def native_history(root,day):
     key=lambda r:tuple(int(r[k]) for k in ('winner_id','loser_id','tour_id','round_id'))
     games={key(r):r for r in unique_fixture_rows([r for r in rows('games_atp.csv')
         if start<=r.get('date','')<day and all('/' not in players.get(r[k],'/') for k in ('winner_id','loser_id'))])}
-    stats,rejected=validated_stat_rows(rows('stat_atp.csv'),set(games));history=[]
+    native_present=set()
+    def tracked_rows():
+        for r in rows('stat_atp.csv'):
+            try:
+                k=key(r)
+                if k in games:native_present.add(k)
+            except (KeyError,ValueError,TypeError):pass
+            yield r
+    stats,rejected=validated_stat_rows(tracked_rows(),set(games));history=[]
+    from tennis_j1_input_recovery import merge
+    stats,recovery,evidence=merge(root,day,games,stats,native_present,tours,courts)
+    for e in evidence:sha['paper_supplements/'+e['file']]=e['sha256']
     for r in stats:
-        g=games[key(r)];t=tours.get(r['tour_id']);sf=courts.get(t['court_id']) if t else None
+        g=games[key(r)];t=tours.get(str(r['tour_id']));sf=courts.get(t['court_id']) if t else None
         if not sf or sf=='N/A':continue
         rank=int(t['rank']);name=t['name'].upper()
         wt=WEIGHTS[6] if 'JUNIOR' in name else WEIGHTS[5] if 'DAVIS CUP' in name or 'BILLIE JEAN KING' in name else WEIGHTS.get(rank,.80)
@@ -108,7 +121,7 @@ def native_history(root,day):
         history.append(rr)
     history.sort(key=lambda x:(x[0],x[1],x[2],x[6],x[7]))
     if before!=signature(base):raise ValueError('native_inputs_changed_during_fit')
-    return history,dict(source_sha256=sha,source_metadata=before,stat_exclusions=rejected,
+    return history,dict(source_sha256=sha,source_metadata=before,stat_exclusions=rejected,input_recovery=recovery,
         latest_result_date=max((r[0] for r in history),default=None),eligible_history_matches=len(history))
 
 class DailyRates:

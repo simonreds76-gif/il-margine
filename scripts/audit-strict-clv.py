@@ -186,6 +186,12 @@ def parse_signal_ts(signal_date: str | None, time_utc: str | None) -> datetime |
     return datetime.combine(d, time.min, tzinfo=timezone.utc)
 
 
+def signal_generated_ts(row: dict[str, str]) -> datetime | None:
+    """When the signal was created. `date` is the fixture's scheduled date on newer rows,
+    so it is only a fallback for old rows that have no generation_date."""
+    return parse_signal_ts(row.get("generation_date") or row.get("date"), row.get("time_utc"))
+
+
 def parse_timestamp(v: str | None) -> datetime | None:
     txt = (v or "").strip()
     if not txt:
@@ -626,7 +632,7 @@ def match_signal_to_history(
     require_verified_kickoff: bool = False,
     max_close_lag_minutes: int | None = None,
 ) -> tuple[HistoryRow | None, bool, str]:
-    signal_ts = parse_signal_ts(row.get("date"), row.get("time_utc"))
+    signal_ts = signal_generated_ts(row)
     match_dt = parse_iso_date(row.get("match_date"))
     p1 = (row.get("player1") or "").strip()
     p2 = (row.get("player2") or "").strip()
@@ -767,7 +773,7 @@ def summarize_bucket(rows: list[dict[str, Any]], key: str) -> list[str]:
 
 
 def history_window_for_signal(row: dict[str, str]) -> tuple[datetime, datetime] | None:
-    signal_ts = parse_signal_ts(row.get("date"), row.get("time_utc"))
+    signal_ts = signal_generated_ts(row)
     match_dt = parse_iso_date(row.get("match_date"))
     if signal_ts is None or match_dt is None:
         return None
@@ -816,7 +822,7 @@ def nearest_history_candidates(
             score += 4
         if score <= 0:
             continue
-        signal_ts = parse_signal_ts(row.get("date"), row.get("time_utc")) or hist.captured_ts
+        signal_ts = signal_generated_ts(row) or hist.captured_ts
         distance = abs((hist.captured_ts - signal_ts).total_seconds())
         scored.append((score, distance, hist, overlap_keys))
 
@@ -840,7 +846,7 @@ def build_unmatched_diagnostic_row(
 ) -> dict[str, Any]:
     nearest = nearest_history_candidates(row, history_rows, signal_line=signal_line, limit=3)
     return {
-        "signal_date": row.get("date") or "",
+        "signal_date": row.get("generation_date") or row.get("date") or "",
         "time_utc": row.get("time_utc") or "",
         "match_date": row.get("match_date") or "",
         "bet_type": norm(row.get("bet_type") or "match"),
@@ -956,7 +962,7 @@ def filter_signal_cohort(
     return [
         row for row in rows
         if (date_from is None or (
-            (signal_date := parse_iso_date(row.get("date"))) is not None
+            (signal_date := parse_iso_date(row.get("generation_date") or row.get("date"))) is not None
             and signal_date >= date_from
         ))
         and (policy_mode is None or norm(row.get("policy_mode") or "base") == policy_mode)
@@ -1085,7 +1091,7 @@ def main() -> None:
                 build_unmatched_diagnostic_row(row, "missing_player_ids", "", history_rows)
             )
             continue
-        signal_dt = parse_iso_date(row.get("date"))
+        signal_dt = parse_iso_date(row.get("generation_date") or row.get("date"))
         match_dt = parse_iso_date(row.get("match_date"))
         if signal_dt is None or match_dt is None:
             unmatched_reasons["missing_signal_or_match_date"] += 1

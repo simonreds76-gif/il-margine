@@ -28,9 +28,22 @@ def refresh(root, *args, **kwargs):
     return report
 
 
-def capture_shared(root,receipt):
+def capture_shared(root,receipt,*,prepare_inputs=True):
     out=root/RELATIVE
     if not (out/'registration.json').exists():return {}
+    # Acquisition must survive slow model preparation. Preserve the original
+    # observation timestamp; refresh_saved can consume it after normal forecasts.
+    if receipt.get('events'):
+        saved=out/'quote-evidence'/(digest(receipt)+'.json')
+        if not saved.exists():immutable(saved,receipt)
+    if not prepare_inputs:
+        current=readiness(root)
+        if not current['ready']:
+            status=dict(state='INPUT_REFRESH_REQUIRED',reason=current['reason'],captured=0,
+                        checked_at=datetime.now(timezone.utc).isoformat(),quotes_saved=bool(receipt.get('events')))
+            atomic(out/'capture-status.json',status)
+            return status
+        return refresh(root,receipt=receipt)
     prepared=prepare(root)
     if not prepared['ready']:
         atomic(out/'capture-status.json',dict(state='INPUT_REFRESH_REQUIRED',reason=prepared['reason'],captured=0,checked_at=datetime.now(timezone.utc).isoformat()))

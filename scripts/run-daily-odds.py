@@ -143,9 +143,21 @@ def main() -> int:
         fatal=True, timeout_seconds=90,
     )
 
+    run_cmd(
+        [sys.executable, str(ROOT / "scripts" / "tennis_profile_refresh.py")],
+        label="Daily player profiles: exact inputs, changed rows and readback",
+        fatal=True, timeout_seconds=240,
+    )
+
+    run_cmd(
+        [sys.executable, str(ROOT / "scripts" / "tennis_elo_fresh.py")],
+        label="Fresh Elo ratings (research only, live unchanged)",
+        fatal=False, timeout_seconds=180,
+    )
+
     # Required production inputs: a failed rebuild must not price with stale tables.
     run_cmd(
-        [sys.executable, str(ROOT / "scripts" / "tennis_pricing_context.py"),
+        [sys.executable, str(ROOT / "scripts" / "refresh-tennis-context-serial.py"),
          "--root", str(ROOT)],
         label="0/6 Live altitude, leftie and big-server inputs",
         fatal=True,
@@ -174,6 +186,11 @@ def main() -> int:
         label="2/6 ATP qualifying schedule and price coverage",
         fatal=True,
         timeout_seconds=min(step_timeout, 180),
+    )
+
+    run_cmd(
+        [sys.executable, str(ROOT / "scripts" / "tennis_serve_split_check.py")],
+        label="Verify missing serve splits before pricing", fatal=False, timeout_seconds=100,
     )
 
     # Independent read-only health observer; no changes to model hashes,
@@ -346,6 +363,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     exit_code = main()
-    if runtime_summary(ROOT, run_id=os.environ.get("TENNIS_RUNTIME_RUN_ID") or PROCESS_RUN)["issues"]:
+    if runtime_summary(ROOT, run_id=os.environ.get("TENNIS_RUNTIME_RUN_ID") or PROCESS_RUN, observer_id=PROCESS_RUN)["issues"]:
         exit_code = exit_code or 1
     raise SystemExit(exit_code)

@@ -16,7 +16,7 @@ VERSION = 'hardcourt-scout-v1'
 MODEL_FILES = ('scripts/oncourt-compute-fair-odds.py', 'scripts/live_model_v2.py',
                'scripts/matchup_model.py', 'scripts/tennis_tournament_category.py',
                'scripts/tennis_source_contract.py', 'src/lib/tennis_prob.py',
-               'scripts/tennis_hardcourt_scout.py')
+               'scripts/tennis_hardcourt_scout.py', 'scripts/tennis_pricing_context.py')
 RULES = {'surface':'Hard', 'category':'Challenger', 'confidence':'high', 'coverage':'HIGH',
          'model_favourite_max':.8, 'minimum_both_prices':1.25, 'max_favourite_gap':.10,
          'side_flip_distance':.03, 'ev_min_pct':10, 'ev_max_pct':15,
@@ -71,9 +71,37 @@ def environment(root):
 
 
 def hashes(root):
-    # Formatting-only changes do not change the registered model identity.
-    return {name:sha256(ast.dump(ast.parse((root/name).read_text(encoding='utf-8-sig')),
+    from tennis_logging_compatibility import compatible_hashes
+    current = {name:sha256(ast.dump(ast.parse((root/name).read_text(encoding='utf-8-sig')),
                                 include_attributes=False).encode()).hexdigest() for name in MODEL_FILES}
+    return compatible_hashes(root, current, 'ast')
+
+
+def registrations(folder):
+    """Original registration stays immutable; approved input revisions are chained."""
+    original = folder/'registration.json'
+    reg = read(original)
+    if not reg:
+        return []
+    entries = [(sha256(original.read_bytes()).hexdigest(), reg)]
+    for path in sorted((folder/'input-revisions').glob('*.json')):
+        item = read(path)
+        if item.get('parent_sha256') != entries[-1][0]:
+            raise ValueError('input revision chain mismatch')
+        if item.get('rules') != reg['rules'] or item.get('actual_stake') != 0:
+            raise ValueError('input revision changed frozen rules or stake')
+        if not utc(item.get('effective_at')) or utc(item['effective_at']) <= utc(entries[-1][1].get('effective_at',reg['registered_at'])):
+            raise ValueError('input revision chronology mismatch')
+        entries.append((sha256(path.read_bytes()).hexdigest(),item))
+    return entries
+
+
+def active_registration(folder, now):
+    entries = registrations(folder)
+    eligible = [(h,r) for h,r in entries if utc(r.get('effective_at',r['registered_at'])) <= now]
+    if not eligible:
+        raise ValueError('tracker not registered at capture time')
+    return eligible[-1]
 
 
 def register(root, now=None):
@@ -114,7 +142,10 @@ def normal(value):
 
 
 def tokens(value):
-    return set(normal(value).split())-{'atp','challenger','masters','1000','500','250','qualifying','qualification'}
+    # Native OnCourt Ningboo Challenger and Pinnacle Ningbo: verified same
+    # edition and exact player pairs. No fuzzy player or tournament matching.
+    aliases={'ningboo':'ningbo'}
+    return {aliases.get(t,t) for t in normal(value).split()}-{'atp','challenger','masters','1000','500','250','qualifying','qualification'}
 
 
 def quotes(root, now):
@@ -140,8 +171,10 @@ def match_quote(row, available, root=None):
     if not all(names) or not tour:return None,'missing_identity'
     matches=[q for q in available if {normal(q['player1_name']),normal(q['player2_name'])}==set(names) and tour<=tokens(q['league_name'])]
     if not matches:return None,'no_fresh_matching_price'
-    if len({q['kickoff_iso'] for q in matches})!=1:return None,'ambiguous_start'
     latest=max(utc(q['captured_at']) for q in matches);matches=[q for q in matches if utc(q['captured_at'])==latest]
+    # A provider can revise the scheduled start. Conflicts in the newest poll
+    # still fail; superseded snapshots must not block a unique current quote.
+    if len({q['kickoff_iso'] for q in matches})!=1:return None,'ambiguous_start'
     aligned=[]
     for q in matches:
         rev=normal(q['player1_name'])!=names[0]
@@ -165,19 +198,37 @@ def fixture_key(row):
 def capture(root,rows,now=None,as_of=None,forecast_generated_at=None):
     now=now or datetime.now(timezone.utc);folder=root/RELATIVE
     with locked(folder):
-        reg=read(folder/'registration.json');reasons=Counter()
+        reg_hash,reg=active_registration(folder,now);reasons=Counter()
         if not reg or not utc(reg.get('registered_at')) or now<utc(reg['registered_at']):raise ValueError('tracker not registered')
-        from tennis_observation_amendments import accepted_observation_amendment
         current_hashes=hashes(root)
-        observation_amendment=accepted_observation_amendment(folder, sha256((folder/'registration.json').read_bytes()).hexdigest(), reg['model_hashes'], current_hashes, 'model', now)
+        changed=[k for k in sorted(set(reg['model_hashes'])|set(current_hashes)) if reg['model_hashes'].get(k)!=current_hashes.get(k)]
+        amendment=read(folder/'comparison-registration.json')
+        recorder='scripts/tennis_hardcourt_scout.py'
+        approved_recorder=amendment.get('approved_recorder_hash')
+        repair=read(folder/'quote-identity-amendment-20261030.json')
+        if (repair.get('reason')=='exact_tournament_alias_and_latest_snapshot'
+                and repair.get('comparison_registration_sha256')==sha256((folder/'comparison-registration.json').read_bytes()).hexdigest()
+                and repair.get('before')==approved_recorder
+                and repair.get('after')==current_hashes.get(recorder)):
+            approved_recorder=repair['after']
+        if (amendment.get('baseline_registration_sha256')==reg_hash
+            and approved_recorder==current_hashes.get(recorder)
+            and amendment.get('original_recorder_hash')==reg['model_hashes'].get(recorder)):
+            changed=[k for k in changed if k!=recorder]
+        from tennis_observation_amendments import accepted_observation_amendment
+        observation_amendment = accepted_observation_amendment(folder, reg_hash, reg['model_hashes'], current_hashes, 'model', now)
+        if observation_amendment:
+            changed = []
         from tennis_paper_quote_guard import accepted as accepted_quote_repair
-        quote_repair=accepted_quote_repair(root,folder,sha256((folder/'registration.json').read_bytes()).hexdigest(),current_hashes,now)
-        if quote_repair: observation_amendment=quote_repair
-        if (reg['model_hashes']!=current_hashes and not observation_amendment) or reg['model_environment']!=environment(root):raise ValueError('frozen model code or environment changed')
+        quote_repair=accepted_quote_repair(root,folder,reg_hash,current_hashes,now)
+        if quote_repair:
+            changed=[]
+            observation_amendment=quote_repair
+        if changed or reg['model_environment']!=environment(root):raise ValueError('frozen model code or environment changed: '+', '.join(changed or ['model_environment']))
         if reg['rules']!=RULES:raise ValueError('frozen rules changed')
         if str(as_of)!=now.date().isoformat():raise ValueError('forecast must be freshly generated today')
         forecast_stamp=utc(forecast_generated_at) if forecast_generated_at else now
-        if not forecast_stamp or not utc(reg['registered_at'])<=forecast_stamp<=now or now-forecast_stamp>timedelta(hours=2):raise ValueError('forecast generation time invalid or stale')
+        if not forecast_stamp or not utc(reg.get('effective_at',reg['registered_at']))<=forecast_stamp<=now or now-forecast_stamp>timedelta(hours=2):raise ValueError('forecast generation time invalid or stale')
         available,price_hashes=quotes(root,now)
         known_results=set();game_file=root/'data/oncourt/games_atp.csv'
         if game_file.exists():
@@ -203,9 +254,12 @@ def capture(root,rows,now=None,as_of=None,forecast_generated_at=None):
                 players=[str(row['player1_id']),str(row['player2_id'])],names=[row['player1'],row['player2']],
                 tournament=row['tour_name'],surface='Hard',category='Challenger',
                 probability=p,market_probability=q['market_p1'],selection=selection,quote=q,
-                components=row,price_hashes=price_hashes,observation_amendment_sha256=observation_amendment,implementation_hashes=current_hashes,registration_sha256=sha256((folder/'registration.json').read_bytes()).hexdigest(),
+                components=row,price_hashes=price_hashes,observation_amendment_sha256=observation_amendment,implementation_hashes=current_hashes,registration_sha256=reg_hash,input_revision=reg.get('input_revision','original'),
                 paper_stake=1 if selection['qualifies'] else 0,actual_stake=0)))
         if len(pending)>150:raise ValueError('unexpected fixture volume')
+        if (folder/'comparison-registration.json').exists():
+            from tennis_scout_opposition import attach
+            attach(root,folder,pending,now,forecast_stamp)
         for path,packet in pending:immutable(path,packet);reasons['captured']+=1
         health={'state':'CAPTURED' if pending else 'WAITING_FOR_ELIGIBLE_FIXTURES','checked_at':now.isoformat(),
                 'captured':len(pending),'selected':sum(p['selection']['qualifies'] for _,p in pending),
@@ -231,7 +285,8 @@ def summarize(root,folder=None,now=None):
     now=now or datetime.now(timezone.utc);folder=folder or root/RELATIVE
     with locked(folder):
         reg=read(folder/'registration.json');records=[read(p) for p in sorted((folder/'captures').glob('*.json'))]
-        reg_hash=sha256((folder/'registration.json').read_bytes()).hexdigest() if reg else None
+        registry=registrations(folder);registered={h:r for h,r in registry}
+        active_hash,active=active_registration(folder,now) if registry else (None,{})
         games=defaultdict(list);game_path=root/'data/oncourt/games_atp.csv';source_hash=None
         if records and game_path.exists():
             raw=game_path.read_bytes();source_hash=sha256(raw).hexdigest()
@@ -239,10 +294,12 @@ def summarize(root,folder=None,now=None):
             for g in csv.DictReader(io.StringIO(raw.decode('utf-8-sig'))):
                 k='|'.join([g['tour_id'],g['round_id']]+sorted([g['winner_id'],g['loser_id']]))
                 if k in wanted:games[k].append(g)
-        outcomes={};selected=[];scores=[];exclusions=Counter()
+        outcomes={};selected=[];scores=[];exclusions=Counter();all_selected=[]
         for r in records:
             k=r['fixture_key'];q=r['quote'];start=utc(q['kickoff_iso']);stamp=utc(r['registered_at']);out={'status':'pending'}
-            if r['registration_sha256']!=reg_hash or not stamp or not start or not utc(reg['registered_at'])<=stamp<start or r['actual_stake']!=0:
+            rreg=registered.get(r['registration_sha256']);effective=utc(rreg.get('effective_at',rreg['registered_at'])) if rreg else None
+            latest=active_registration(folder,stamp)[0] if stamp and registry and stamp>=utc(reg['registered_at']) else None
+            if not rreg or not stamp or not start or not effective<=stamp<start or r['actual_stake']!=0 or latest!=r['registration_sha256']:
                 out={'status':'quarantined','reason':'capture_integrity'}
             elif start<=now:
                 matched=games[k]
@@ -254,16 +311,17 @@ def summarize(root,folder=None,now=None):
                     elif completed(score):out={'status':'settled','winner_id':g['winner_id'],'score':score,'date':day.isoformat()}
                     else:out={'status':'pending','reason':'incomplete_or_unrecognised_score'}
             outcomes[k]=out
-            if out['status']=='settled':scores.append((r['probability'],r['market_probability'],int(out['winner_id']==r['players'][0])))
+            if out['status']=='settled' and r['registration_sha256']==active_hash:scores.append((r['probability'],r['market_probability'],int(out['winner_id']==r['players'][0])))
             if not r['selection']['qualifies']:exclusions[r['selection']['reason']]+=1;continue
             side=r['selection']['side'];odds=q['odds'+str(side)];won=None;profit=None
             if out['status']=='settled':won=r['players'][side-1]==out['winner_id'];profit=odds-1 if won else -1
             elif out['status']=='void':profit=0
-            selected.append(dict(fixture_key=k,kickoff=q['kickoff_iso'],captured_at=r['registered_at'],
+            all_selected.append(dict(input_revision=r.get('input_revision','original'),fixture_key=k,kickoff=q['kickoff_iso'],captured_at=r['registered_at'],
                 player=r['names'][side-1],opponent=r['names'][2-side],tournament=r['tournament'],
                 probability=r['probability'] if side==1 else 1-r['probability'],odds=odds,
                 ev_pct=r['selection']['ev_pct'],status=out['status'],reason=out.get('reason'),score=out.get('score'),
                 result_date=out.get('date'),won=won,pnl_units=profit,paper_stake=1,actual_stake=0))
+        selected=[b for b in all_selected if b['input_revision']==active.get('input_revision','original')]
         tally=Counter(b['status'] for b in selected);settled=tally['settled'];profit=math.fsum(b['pnl_units'] for b in selected if b['status']=='settled')
         overdue=sum(b['status']=='pending' and now-utc(b['kickoff'])>timedelta(hours=48) for b in selected)
         performance={name:{'n':len(scores),'brier':sum((r[i]-r[2])**2 for r in scores)/len(scores) if scores else None,
@@ -271,7 +329,7 @@ def summarize(root,folder=None,now=None):
                      for name,i in [('baseline',0),('market',1)]}
         result={'name':NAME,'version':VERSION,'generated_at':now.isoformat(),'registered_at':reg.get('registered_at'),
                 'capture':read(folder/'capture-status.json'),'actual_stake':0,'paper_stake_per_bet':1,
-                'registered_fixtures':len(records),'settled_fixtures':len(scores),'selections_total':len(selected),
+                'registered_fixtures':sum(r['registration_sha256']==active_hash for r in records),'settled_fixtures':len(scores),'selections_total':len(selected),
                 'settled':settled,'wins':sum(b['won'] is True for b in selected),'losses':sum(b['won'] is False for b in selected),
                 'pending':tally['pending'],'void':tally['void'],'quarantined':tally['quarantined'],'overdue':overdue,
                 'recent_pending':tally['pending']-overdue,'stake_units':settled,'pnl_units':profit,
@@ -285,11 +343,31 @@ def summarize(root,folder=None,now=None):
                 'result_source_sha256':source_hash,'historical_replay_included':False,
                 'evidence_period':'prospective paper only; 2026 historical replay excluded',
                 'timing_note':'Pre scheduled kickoff only; actual first serve and fill limits unverified.'}
+        result['active_input_revision']=active.get('input_revision','original')
+        result['input_revisions']={}
+        for h,rr in registry:
+            label=rr.get('input_revision','original');bets=[b for b in all_selected if b['input_revision']==label]
+            done=[b for b in bets if b['status']=='settled'];profit=math.fsum(b['pnl_units'] for b in done)
+            result['input_revisions'][label]={'effective_at':rr.get('effective_at',rr['registered_at']),
+                'registered_fixtures':sum(r['registration_sha256']==h for r in records),
+                'settled':len(done),'wins':sum(b['won'] is True for b in done),'losses':sum(b['won'] is False for b in done),
+                'pending':sum(b['status']=='pending' for b in bets),'void':sum(b['status']=='void' for b in bets),
+                'stake_units':len(done),'pnl_units':profit,'roi_pct':100*profit/len(done) if done else None}
+        result['archived_selections']=[b for b in all_selected if b['input_revision']!=active.get('input_revision','original')]
+        result['lifetime_registered_fixtures']=len(records)
+        note='Current input revision: '+active.get('input_revision','original')+'. '
+        for label,c in result['input_revisions'].items():
+            if label!=active.get('input_revision','original'):
+                note+=f"Prior {label}: {c['wins']}W/{c['losses']}L, {c['pnl_units']:+.2f}u on {c['stake_units']:g}u, kept separately. "
+        result['capture']=dict(result['capture'],reason=note+result['capture'].get('reason',''))
         previous=read(folder/'outcomes.json')
         if previous and previous!=outcomes:
             old_hash=sha256(json.dumps(previous,sort_keys=True).encode()).hexdigest()
             audit=folder/'outcome-history'/f'{old_hash}.json'
             if not audit.exists():immutable(audit,previous)
+        if (folder/'comparison-registration.json').exists():
+            from tennis_scout_opposition import summary
+            result['fable_comparison']=summary(folder,records,outcomes,active_hash,now)
         atomic(folder/'outcomes.json',outcomes);atomic(folder/'report.json',result)
         return result
 
@@ -311,14 +389,20 @@ def capture_current(root,rows,as_of=None,forecast_generated_at=None):
 def capture_latest(root,now=None):
     """The existing daily price save can follow forecasting; reuse only its fresh packet."""
     now=now or datetime.now(timezone.utc);folder=root/RELATIVE
-    reg=read(folder/'registration.json')
-    if not reg:return 'not registered'
+    if not (folder/'registration.json').exists():return 'not registered'
+    _,reg=active_registration(folder,now)
     packets=[]
     for path in (root/'data/tennis-ml-research/components'/now.strftime('%Y-%m-%d')).glob('*.json'):
         if path.stat().st_size>500_000:continue
         packet=read(path);stamp=utc(packet.get('captured_at'))
-        if stamp and utc(reg['registered_at'])<=stamp<=now and now-stamp<=timedelta(hours=2):packets.append((stamp,packet))
-    if not packets:return 'No fresh post-registration component packet; next normal forecast required.'
+        if stamp and utc(reg.get('effective_at',reg['registered_at']))<=stamp<=now and now-stamp<=timedelta(hours=2):packets.append((stamp,packet))
+    if not packets:
+        reason='No fresh post-registration component packet; next normal forecast required.'
+        with locked(folder):
+            atomic(folder/'capture-status.json',{'state':'AWAITING_FRESH_FORECAST','checked_at':now.isoformat(),
+                   'reason':reason,'captured':0,'actual_stake':0})
+        summarize(root,now=now)
+        return reason
     stamp,packet=max(packets,key=lambda item:item[0])
     if packet.get('model_file_sha256')!=sha256((root/MODEL_FILES[0]).read_bytes()).hexdigest():return 'Component engine version mismatch; new forecast required.'
     body=json.dumps(packet['rows'],sort_keys=True,separators=(',',':'),allow_nan=False)
@@ -335,7 +419,8 @@ def weekly_text(report):
             f"{report.get('pending',0)} pending ({report.get('overdue',0)} overdue), {report.get('void',0)} void, {report.get('quarantined',0)} quarantined. "
             f"1u hypothetical stakes; zero real stake. Review at 50 and 100 settled selections. "
             f"Capture {c.get('state','UNKNOWN')} at {c.get('checked_at','unknown')}. "
-            f"Report {report.get('generated_at','unknown')}. Historical +22.65% replay excluded; closing prices unverified.")
+            f"Input revision {report.get('active_input_revision','original')}; current cohort only. "
+            f"{c.get('reason','')} Report {report.get('generated_at','unknown')}. Historical +22.65% replay excluded; closing prices unverified.")
     if report.get('fable_comparison'):
         from tennis_scout_opposition import weekly_text as comparison_text
         text += '\n' + comparison_text(report['fable_comparison'])
@@ -348,4 +433,3 @@ if __name__=='__main__':
     if args.register:register(args.root)
     report=summarize(args.root)
     print(weekly_text(report))
-

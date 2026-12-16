@@ -880,6 +880,18 @@ def save_csv(results: list[dict]):
 
 # ─── JSON dump (debug) ──────────────────────────────────────────────
 
+def append_forecast_price_history(results, captured_at=None, history_module=None):
+    """Save this fetch before forecasts run, without another odds request."""
+    if history_module is None:
+        import importlib.util
+        path=Path(__file__).with_name('pinnacle-capture-history.py')
+        spec=importlib.util.spec_from_file_location('_forecast_price_history',path)
+        history_module=importlib.util.module_from_spec(spec);spec.loader.exec_module(history_module)
+    stamp=captured_at or datetime.now(timezone.utc)
+    rows=history_module.build_history_rows(results,stamp,'daily_forecast')
+    return history_module.save_local_csv(rows,stamp)
+
+
 def save_debug_json(results: list[dict]):
     """Write raw results as JSON for debugging."""
     json_path = Path(f"data/pinnacle-debug-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')}.json")
@@ -1028,6 +1040,11 @@ def main():
             print(f"    {r['player1_name']:>25s}  {r['odds1']:.3f}  vs  {r['odds2']:.3f}  {r['player2_name']:<25s}  m={r['pinnacle_margin']:.1f}%  {ou_str}  {spread_str}  [{r['league']}]")
 
     save_csv(results)
+    if not DRY_RUN:
+        try:
+            print(f"  Forecast price history: {append_forecast_price_history(results)}")
+        except (OSError, ValueError, ImportError) as exc:
+            print(f"  WARNING: paper price history unavailable ({type(exc).__name__}); existing history retained.")
 
     if VERBOSE:
         save_debug_json(results)

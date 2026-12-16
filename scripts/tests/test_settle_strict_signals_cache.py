@@ -33,6 +33,8 @@ class LocalGamesWindowCacheTests(unittest.TestCase):
                     "loser_id": 2,
                     "date": date(2026, 7, 16),
                     "result": "6-4 6-4",
+                    "tour_id": "10",
+                    "round_id": "4",
                 }
             ]
             with mock.patch.object(MODULE, "_scan_local_games_window", return_value=rows) as scanner:

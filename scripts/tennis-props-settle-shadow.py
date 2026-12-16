@@ -233,6 +233,8 @@ def parse_signal_date(value: object) -> date | None:
     text = str(value or "").strip()
     if len(text) >= 10:
         try:
+            if text[4] == "-" and text[7] == "-":
+                return date.fromisoformat(text[:10])
             return datetime.strptime(text[:10], "%Y-%m-%d").date()
         except ValueError:
             return None
@@ -551,7 +553,12 @@ def _load_native_index(
                       for row in read_csv(oncourt_dir / f"tours_{suffix}.csv") if row.get("id")}
         candidate_games: list[tuple[dict[str, str], tuple[str, str, str, str], tuple[str, int, tuple[str, str]]]] = []
         stat_keys: set[tuple[str, str, str, str]] = set()
-        for game in iter_csv(oncourt_dir / f"games_{suffix}.csv"):
+        from oncourt_nonplayed import settlement_games
+        for game in settlement_games(oncourt_dir, suffix, iter_csv):
+            # Most of this archive predates the pending observations. Avoid
+            # expensive date/name parsing for years that cannot match.
+            if parse_year(game.get("date")) not in relevant_years:
+                continue
             game_date = parse_signal_date(game.get("date"))
             if game_date is None or game_date.year not in relevant_years:
                 continue
@@ -565,7 +572,7 @@ def _load_native_index(
             matching_participants = {
                 name for name in (norm_text(winner_name), norm_text(loser_name)) if name in participant_names
             }
-            if matching_participants:
+            if matching_participants and game.get("status") != "walkover":
                 appearance = {
                     "winner_name": winner_name,
                     "loser_name": loser_name,
@@ -607,8 +614,9 @@ def _load_native_index(
             if stat_key in conflicting_stats:
                 continue
             stat = stats.get(stat_key)
-            if not stat:
+            if not stat and not is_void_score(game.get("result")):
                 continue
+            stat = stat or {}
             game_date = parse_signal_date(game.get("date"))
             winner_name = players.get(stat_key[0], "")
             loser_name = players.get(stat_key[1], "")
