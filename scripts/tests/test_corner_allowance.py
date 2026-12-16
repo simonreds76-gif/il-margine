@@ -1,0 +1,126 @@
+import json
+from unittest.mock import patch
+import io
+import os
+import tempfile
+import unittest
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+
+from test_private_corner_prices import c
+from corner_allowance import spare
+
+T = datetime(2030, 1, 2, 14, tzinfo=timezone.utc)
+
+
+class Allowance(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.health = self.root / "analysis/sharp-feed-health/2030-01-02.jsonl"
+        self.health.parent.mkdir(parents=True)
+
+    def write(self, **data):
+        row = {"checked_at": c.stamp(T), "event_count": 4, **data}
+        self.health.write_text(json.dumps(row) + "\n")
+
+    def test_missing_bad_or_stale(self):
+        self.assertFalse(c.can_use_sharp(self.root, T)["spare"])
+        self.health.write_text("bad input")
+        self.assertFalse(c.can_use_sharp(self.root, T)["spare"])
+        self.write(checked_at=c.stamp(T-timedelta(minutes=31)))
+        self.assertFalse(c.can_use_sharp(self.root, T)["spare"])
+
+    def test_desk_and_reserve(self):
+        self.write()
+        usage = spare(self.root, T)
+        self.assertGreaterEqual(usage["desk"], 96)
+        self.assertEqual(usage["spare"], 4)
+        self.write(daily_used=4403)
+        self.assertEqual(spare(self.root, T)["spare"], 0)
+        self.write(daily_used=4402)
+        self.assertEqual(spare(self.root, T)["spare"], 1)
+
+    def test_daily_cap_includes_failed_reads(self):
+        self.write()
+        for n in range(4):
+            c.store(self.root/"prices/football-corners",
+                    {"observed_at":c.stamp(T-timedelta(minutes=n+1)), "lines":[],
+                     "sharp":{"attempted":True, "status":"http_500"}})
+        self.assertFalse(c.can_use_sharp(self.root, T)["spare"])
+
+    def test_count_health_attempts_even_without_usage_field(self):
+        self.write()
+        self.health.write_text(self.health.read_text()*2202)
+        self.assertEqual(spare(self.root, T)["spare"], 0)
+
+    def test_stop_for_day(self):
+        self.write()
+        for code in (401, 403, 429):
+            c.store(self.root/"prices/football-corners",
+                        {"observed_at":c.stamp(T-timedelta(seconds=code)), "lines":[],
+                         "sharp":{"attempted":True, "status":f"http_{code}"}})
+            self.assertEqual(spare(self.root,T)["reason"],"blocked_today")
+            self.assertFalse(spare(self.root,T)["spare"])
+            # The first refusal already closes the day.
+
+    def test_prior_remaining(self):
+        self.write()
+        c.store(self.root/"prices/football-corners",
+                {"observed_at":c.stamp(T-timedelta(hours=1)), "lines":[],
+                 "sharp":{"attempted":True,"remaining":597}})
+        self.assertFalse(spare(self.root,T)["spare"])
+
+    def test_remaining_parser(self):
+        self.assertEqual(c.remaining({"X-RateLimit-Remaining":"765"}, {}), 765)
+        self.assertEqual(c.remaining({}, {"usage":{"requests_remaining":888}}),888)
+        self.assertEqual(c.remaining({"RateLimit":"daily;r=123;t=800"},{}),123)
+        self.assertEqual(c.remaining({}, {"events":[{"remaining":900}]}),None)
+        self.assertEqual(c.remaining({}, {"meta":{"calls_remaining":0}}),0)
+        self.assertIsNone(c.remaining({}, {"remaining":"unknown"}))
+
+    def test_unfinished_reservation_blocks_further_calls(self):
+        self.write()
+        r = self.root/"prices/football-corners/2030-01-02/attempts"
+        r.mkdir(parents=True)
+        (r/"first.json").write_text("{}")
+        self.assertEqual(spare(self.root,T)["reason"], "unfinished_attempt")
+
+    def test_reserve_then_refusal_without_retry(self):
+        self.write()
+        slot = c.window(T, self.root/"prices/football-corners")
+        with patch.object(c, "direct", return_value=([], [{"status":"http_403"}])), \
+             patch.object(c, "now", return_value=T), patch.object(c, "emit") as emit:
+            self.assertIsNone(c.plan(self.root, None, T, slot))
+            emit.assert_called_once_with("reserved",slot)
+            self.assertIsNone(c.window(T, self.root/"prices/football-corners"))
+            emit.reset_mock()
+            error = c.urllib.error.HTTPError("https://example.invalid", 403, "denied", {},
+                                             io.BytesIO(b'{"usage":{"remaining":910}}'))
+            with patch.dict(os.environ, {"FEED_URL":"https://example.invalid","FEED_ACCESS":"fake"}), \
+                 patch.object(c.urllib.request, "build_opener") as opener:
+                opener.return_value.open.side_effect = error
+                snapshot = c.complete(self.root, slot, T)
+                opener.return_value.open.assert_called_once()
+            emit.assert_called_once_with("alert","http_403")
+            self.assertEqual(snapshot["sharp"]["remaining"],910)
+            self.assertEqual(snapshot["private_reads"],0)
+            c.store(self.root/"prices/football-corners",snapshot)
+            self.assertEqual(spare(self.root,T)["reason"],"blocked_today")
+            with self.assertRaises(ValueError):
+                c.complete(self.root,slot,T)
+
+    def test_alert_contains_no_price(self):
+        with patch.dict(os.environ, {"OPS_CHAT":"demo", "OPS_BOT":"not-a-real-access-value"}), \
+             patch.object(c.urllib.request, "build_opener") as opener:
+            client = opener.return_value
+            client.open.return_value.__enter__.return_value = io.BytesIO(b'{"ok":true}')
+            c.alert("http_429")
+            client.open.assert_called_once()
+            data = client.open.call_args.kwargs["data"]
+            self.assertIn(b"429", data)
+            self.assertNotIn(b"access-value", data)
+            with self.assertRaises(ValueError):
+                c.alert("http_500")
+            client.open.assert_called_once()

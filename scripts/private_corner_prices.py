@@ -1,0 +1,481 @@
+"""Private pre-match corner pairs. No raw feed dumps or public price output."""
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+import gzip
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import sys
+from urllib.parse import urlsplit
+import urllib.request
+import urllib.error
+
+
+def stamp(t):
+    if t.tzinfo is None:
+        raise ValueError("Timezone required")
+    return t.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def number(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        x = float(value)
+    except (ValueError, TypeError, OverflowError):
+        return None
+    return x if math.isfinite(x) else None
+
+
+def available(obj):
+    return (isinstance(obj, dict) and not obj.get("suspended") and not obj.get("is_suspended")
+            and str(obj.get("status", "open")).lower() in {"o", "open", "1", "pending", "scheduled"})
+
+
+def fixture_key(event, observed):
+    if (not available(event) or event.get("event_type") != "prematch"
+            or str(event.get("sport_id")) != "1" or event.get("is_live")
+            or not re.fullmatch("[1-9][0-9]*", str(event.get("event_id")))):
+        return None
+    try:
+        kickoff = datetime.fromisoformat(event["starts"].replace("Z", "+00:00"))
+        if kickoff.tzinfo is None or kickoff <= observed:
+            return None
+    except (KeyError, ValueError, AttributeError, TypeError):
+        return None
+    fields = [event.get(k) for k in ("league_name", "home", "away")]
+    if not all(isinstance(s, str) and s.strip() for s in fields):
+        return None
+    league, home, away = (s.strip() for s in fields)
+    suffix = " (Corners)"
+    is_corner = home.endswith(suffix) and away.endswith(suffix)
+    if is_corner:
+        league = re.sub(r" (?:Corners|\(Corners\))$", "", league)
+        home, away = home[:-len(suffix)], away[:-len(suffix)]
+    elif any(s.endswith(suffix) for s in (home, away)) or event.get("parent_id") not in (0, "0", None, ""):
+        return None
+    if not home or not away or home == away:
+        return None
+    return is_corner, (league, home, away, stamp(kickoff))
+
+
+def pairs(child):
+    periods = child.get("periods")
+    period = periods.get("num_0") if isinstance(periods, dict) else None
+    if (child.get("is_have_odds") is not True or not available(period)
+            or str(period.get("number", 0)) != "0" or not isinstance(period.get("totals"), dict)):
+        return []
+    result = defaultdict(list)
+    for raw, offer in period["totals"].items():
+        if not available(offer):
+            continue
+        points, over, under = (number(offer.get(k)) for k in ("points", "over", "under"))
+        if (points is None or points <= 0 or number(raw) != points or not (points * 4).is_integer()
+                or over is None or over <= 1 or under is None or under <= 1):
+            continue
+        pair = dict(line=points, over=over, under=under)
+        limit = number(offer.get("max"))
+        if limit is not None and limit >= 0:
+            pair["max"] = limit
+            if re.fullmatch("[A-Z]{3}", str(offer.get("currency", ""))):
+                pair["currency"] = offer["currency"]
+        result[points].append(pair)
+    return [items[0] for items in result.values() if len(items) == 1]
+
+
+def extract(board, observed):
+    if (not isinstance(board, dict) or str(board.get("sport_id")) != "1"
+            or not isinstance(board.get("events"), list)):
+        raise ValueError("Unexpected football board")
+    parents, children = defaultdict(list), defaultdict(list)
+    ids = Counter(str(e.get("event_id")) for e in board["events"] if isinstance(e, dict))
+    for event in board["events"]:
+        parsed = fixture_key(event, observed)
+        if parsed:
+            child, key = parsed
+            (children if child else parents)[key].append(event)
+    lines, counts = [], Counter()
+    for key, events in children.items():
+        if len(events) != 1 or len(parents[key]) != 1:
+            counts["ambiguous_or_missing"] += 1
+            continue
+        parent, child = parents[key][0], events[0]
+        pid, eid = str(parent["event_id"]), str(child["event_id"])
+        if (ids[pid] != 1 or ids[eid] != 1 or pid == eid
+                or str(child.get("parent_id") or "") not in ("", "0", pid)):
+            counts["id_conflict"] += 1
+            continue
+        quotes = pairs(child)
+        if not quotes:
+            counts["no_open_pair"] += 1
+            continue
+        league, home, away, kickoff = key
+        for offer in quotes:
+            lines.append(dict(parent_id=pid, event_id=eid, league=league, home=home, away=away,
+                              kickoff=kickoff, market="total_corners", period=0, **offer))
+    return dict(schema=1, observed_at=stamp(observed), corner_events=sum(map(len, children.values())),
+                exclusions=dict(counts), lines=lines)
+
+
+def verified(path):
+    return (path.with_suffix(".sha256").read_text().strip()
+            == hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name)
+
+
+def store(folder, snapshot):
+    at = datetime.fromisoformat(snapshot["observed_at"].replace("Z", "+00:00"))
+    path = folder / at.strftime("%Y-%m-%d/%H%M%S-%f.json.gz")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    data = gzip.compress(json.dumps(snapshot, allow_nan=False, sort_keys=True).encode(), mtime=0)
+    with path.open("xb") as out:
+        out.write(data)
+    with path.with_suffix(".sha256").open("x", encoding="ascii") as out:
+        out.write(hashlib.sha256(data).hexdigest() + "  " + path.name + "\n")
+    if not verified(path) or json.loads(gzip.decompress(path.read_bytes())) != snapshot:
+        raise ValueError("Archive verification failed")
+    return path
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+def remaining(headers, body):
+    """Store numbers only. Ignore arbitrary fields inside events."""
+    found = []
+    def add(value):
+        if re.fullmatch(r"[0-9]{1,12}", str(value).strip()):
+            found.append(int(value))
+    for name, value in headers.items():
+        name = re.sub("[^a-z]", "", name.lower())
+        if name.endswith(("ratelimitremaining", "ratelimitremainingday", "dailyremainingrequests", "remainingrequests", "requestsremaining",
+                          "remainingcalls", "callsremaining", "quotaremaining",
+                          "remainingdaily", "dailyremaining", "remainingcredits", "remainingquota", "requestsleft")):
+            add(value)
+        if name in ("ratelimit", "xratelimit"):
+            for n in re.findall(r"(?:^|[;, ])r=([0-9]+)", value):
+                add(n)
+    def walk(obj, depth=0):
+        if not isinstance(obj, dict) or depth > 3:
+            return
+        for field, value in obj.items():
+            name = re.sub("[^a-z]", "", field.lower())
+            if name in ("remaining", "callsremaining", "remainingcalls", "requestsremaining",
+                        "remainingrequests", "dailyremaining", "remainingtoday", "quotaremaining",
+                        "requestsleft", "callsleft", "dailyrequestsremaining", "ratelimitremaining"):
+                add(value)
+            elif name in ("meta", "usage", "limits", "quota", "ratelimit", "daily", "plan"):
+                walk(value, depth+1)
+    walk(body)
+    return min(found, default=None)
+
+
+def read_sharp(info=None):
+    if info is None:
+        info = {}
+    origin = os.environ["FEED_URL"].rstrip("/")
+    parsed = urlsplit(origin)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.path or parsed.query
+            or parsed.fragment or parsed.username or parsed.password or not os.environ["FEED_ACCESS"]):
+        raise ValueError("Invalid private connection")
+    req = urllib.request.Request(origin + "/kit/v1/prematch/fixtures?sport_id=1",
+                                 headers={"x-portal-apikey": os.environ["FEED_ACCESS"],
+                                          "Accept": "application/json", "Accept-Encoding": "gzip"})
+    try:
+        response = urllib.request.build_opener(NoRedirect).open(req, timeout=35)
+    except urllib.error.HTTPError as exc:
+        response = exc
+    with response:
+        code = response.code if isinstance(response, urllib.error.HTTPError) else response.status
+        info.update(status=f"http_{code}", remaining=remaining(response.headers, {}))
+        raw = response.read()
+        observed = now()
+        if response.headers.get("Content-Encoding") == "gzip":
+            raw = gzip.decompress(raw)
+        board = json.loads(raw)
+        info["remaining"] = remaining(response.headers, board)
+        if code != 200:
+            raise ValueError("Feed unavailable")
+    return extract(board, observed)
+
+
+TARGET_BOOK_ID = 5
+READER_SHA = "9d500d1e11678f4e292c8472c47947756d01886905b5ef4448f6c3d2477f5174"
+WINDOWS = (810, 960, 1110, 1260)  # UK minutes from midnight
+
+
+def now():
+    return datetime.now(timezone.utc)
+
+
+def parse(value):
+    try:
+        result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return result.astimezone(timezone.utc) if result.tzinfo else None
+    except (ValueError, AttributeError, TypeError):
+        return None
+
+
+def window(t, folder, reserved=None):
+    local = t.astimezone(ZoneInfo("Europe/London"))
+    minute = local.hour * 60 + local.minute
+    for start in WINDOWS:
+        if 0 <= minute-start < 60:
+            slot = f"{local.date()}-{start}"
+            if reserved != slot and (folder / str(t.date()) / "attempts" / (slot + ".json")).exists():
+                return None
+            for receipt in (folder / str(t.date())).glob("*.json.gz"):
+                if not verified(receipt):
+                    raise ValueError("Invalid private receipt")
+                if json.loads(gzip.decompress(receipt.read_bytes())).get("window") == slot:
+                    return None
+            return slot
+    return None
+
+
+def pair_direct(rows, at):
+    groups = defaultdict(list)
+    for r in rows:
+        kickoff = parse(r["kickoff_iso"])
+        line = number(r["line"])
+        price = number(r["odds_decimal"])
+        if (kickoff and kickoff > at and line and line > 0 and price and price > 1
+                and r["side"] in ("over", "under")):
+            groups[r["league"], r["home_team"], r["away_team"], stamp(kickoff), line].append((r["side"],price))
+    return [dict(league=k[0], home=k[1], away=k[2], kickoff=k[3], line=k[4],
+                 observed_at=stamp(at), **dict(sides))
+            for k, sides in groups.items() if len(sides) == 2 and len(dict(sides)) == 2]
+
+
+def direct(reader):
+    # Use the reviewed, hash-pinned parser. Its default command and CSV writer never run.
+    import contextlib
+    import importlib.util
+    import io
+    import socket
+    if hashlib.sha256(reader.read_bytes()).hexdigest() != READER_SHA:
+        raise ValueError("Direct reader changed")
+    spec = importlib.util.spec_from_file_location("direct_reader", reader)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    records, audit = [], []
+    started = now()
+    # The original reader catches per-match errors. Retain only safe codes.
+    original = module._get
+    blocked = False
+    calls = 0
+
+    def get(path):
+        nonlocal blocked, calls
+        if blocked or calls >= 180 or (now()-started).total_seconds() >= 180:
+            raise RuntimeError("Direct read stopped")
+        calls += 1
+        try:
+            return original(path, retries=1)
+        except Exception as exc:
+            status = "request_error"
+            if isinstance(exc, urllib.error.HTTPError):
+                status = f"http_{exc.code}"
+            elif isinstance(exc, (TimeoutError, socket.timeout)):
+                status = "timeout"
+            elif isinstance(exc, urllib.error.URLError):
+                status = "connection"
+            elif isinstance(exc, RuntimeError):
+                status = "http_429"  # sole retry exhaustion path in the pinned reader
+            elif isinstance(exc, ValueError):
+                status = "invalid_response"
+            blocked = status in ("http_401", "http_403", "http_429")
+            audit.append(dict(at=stamp(now()), league=league, status=status,
+                              stage="list" if path.startswith("leagues/") else "market"))
+            raise
+
+    module._get = get
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        for league, lid in module.LEAGUES.items():
+            if blocked:
+                break
+            if calls >= 180 or (now()-started).total_seconds() >= 180:
+                audit.append(dict(at=stamp(now()), status="limit"))
+                break
+            try:
+                batch = module._scrape_league(league, lid, stamp(now()), False)
+                records.extend(pair_direct(batch, now()))
+            except Exception:
+                audit.append(dict(at=stamp(now()), league=league, status="parse_failure"))
+    audit.append(dict(at=stamp(now()), started_at=stamp(started), calls=calls,
+                      status="ok" if records else "no_pairs"))
+    return records, audit
+
+
+def private_lines(root, at):
+    # Never manufacture a pair across captures. A newer one-sided change
+    # invalidates both sides of the older pair. Keep the native fixture id.
+    groups = defaultdict(list)
+    for day in {at.date(), (at - timedelta(minutes=60)).date()}:
+        for path in (root / str(day)).glob("*.jsonl.gz"):
+            captured = parse(f"{day}T{path.name.split('.')[0]}Z")
+            if not captured or not timedelta(0) <= at-captured <= timedelta(minutes=60):
+                continue
+            with gzip.open(path) as f:
+                for line in f:
+                    row = json.loads(line)
+                    if (row.get("bookmaker_id") != TARGET_BOOK_ID
+                            or not row.get("bookmaker_slug")
+                            or row.get("bookmaker_slug") != str(row.get("bookmaker_name")).casefold()
+                            or row.get("market") != "total_corners" or row.get("is_live") is not False):
+                        continue
+                    seen = parse(row.get("observed_at"))
+                    updated = parse(row.get("updated_at"))
+                    points = number(row.get("line"))
+                    eid = str(row.get("event_id"))
+                    if (not seen or not updated or not (captured <= seen <= at)
+                            or at-seen > timedelta(minutes=30) or not points or points <= 0
+                            or not eid.isdigit() or not int(eid)):
+                        continue
+                    groups[eid, points].append((seen, path.name, row, updated))
+    result = []
+    for (eid, points), rows in groups.items():
+        latest = max((when, file) for when, file, _, _ in rows)
+        pair = [(r, up) for when, file, r, up in rows if (when, file) == latest]
+        if len(pair) != 2 or {r["outcome"] for r, _ in pair} != {"over", "under"}:
+            continue
+        if any(not (timedelta(0) <= at-up <= timedelta(minutes=30) and up <= latest[0]) for _, up in pair):
+            continue
+        prices = {r["outcome"]: number(r.get("decimal_odds")) for r, _ in pair}
+        if all(p and p > 1 for p in prices.values()):
+            result.append(dict(event_id=eid, bookmaker_id=TARGET_BOOK_ID,
+                               line=points, observed_at=stamp(latest[0]),
+                               source_file=latest[1], updated_at={r["outcome"]:stamp(up) for r,up in pair},
+                               **prices))
+    return result
+
+
+def choose(primary, secondary, last):
+    lines, audit = primary()
+    snapshot = {"direct": audit, "private_status": "unused", "sharp": {"attempted": False}}
+    route = "direct"
+    if not lines:
+        route = "private football feed"
+        try:
+            lines = secondary()
+            snapshot["private_status"] = "ok" if lines else "no_recent_pair"
+        except (OSError, ValueError, KeyError, TypeError, EOFError):
+            snapshot["private_status"] = "invalid_archive"
+    if not lines:
+        route = "sharp feed"
+        lines, snapshot["sharp"] = last()
+    snapshot["lines"] = [dict(row, route=route, market="total_corners", period=0) for row in lines]
+    snapshot["private_reads"] = 0  # archive reuse only, never touch the shared daily allowance
+    return snapshot
+
+
+def can_use_sharp(root, at, reservation=None):
+    from corner_allowance import spare
+    try:
+        return spare(root, at, reservation)
+    except Exception:
+        return dict(spare=0, reason="usage_unavailable")
+
+
+def emit(name, value):
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+        print(f"{name}={value}", file=f)
+
+
+def plan(root, reader, start, slot):
+    def consider():
+        budget = can_use_sharp(root, now())
+        return [], dict(attempted=False, budget=budget)
+
+    snapshot = choose(lambda: direct(reader),
+                      lambda: private_lines(root / "prices/football-books", now()), consider)
+    snapshot.update(schema=1, window=slot, observed_at=stamp(start))
+    if snapshot["sharp"].get("budget", {}).get("spare", 0):
+        # Persist a reservation BEFORE the request. Unresolved reservations
+        # block any later sharp call, even after a runner or storage outage.
+        attempt = root/"prices/football-corners"/str(start.date())/"attempts"/(slot+".json")
+        attempt.parent.mkdir(parents=True, exist_ok=True)
+        with attempt.open("x", encoding="utf-8") as f:
+            json.dump(snapshot, f, allow_nan=False)
+        emit("reserved", slot)
+        return None
+    return snapshot
+
+
+def complete(root, reservation, at):
+    from corner_allowance import STOP
+    folder = root / "prices/football-corners"
+    if not reservation or window(at, folder, reservation) != reservation:
+        raise ValueError("Expired window")
+    attempt = folder / str(at.date()) / "attempts" / (reservation+".json")
+    snapshot = json.loads(attempt.read_bytes())
+    if (snapshot["window"] != reservation or snapshot["lines"]
+            or snapshot["private_status"] not in ("no_recent_pair", "invalid_archive")):
+        raise ValueError("Invalid reservation")
+    budget = can_use_sharp(root, at, reservation)
+    info = snapshot["sharp"] = dict(attempted=False, budget=budget)
+    if budget["spare"] > 0:
+        info.update(attempted=True, started_at=stamp(at))
+        try:
+            result = read_sharp(info)
+            info.update({k:v for k,v in result.items() if k != "lines"})
+            snapshot["lines"] = [dict(r, route="sharp feed", observed_at=result["observed_at"])
+                                 for r in result["lines"]]
+        except Exception:
+            info.setdefault("status", "read_failed")
+        if info.get("status") in STOP:
+            emit("alert", info["status"])
+    return snapshot
+
+
+def alert(code):
+    from corner_allowance import STOP
+    from urllib.parse import urlencode
+    if code not in STOP:
+        raise ValueError("Unexpected alert")
+    text = ("Corners: sharp feed HTTP " + code[-3:]
+            + ". Paused that route until UK midnight. No change to the Desk.")
+    data = urlencode({"chat_id":os.environ["OPS_CHAT"], "text":text}).encode()
+    url = "https://api.telegram.org/bot" + os.environ["OPS_BOT"] + "/sendMessage"
+    with urllib.request.build_opener(NoRedirect).open(url, data=data, timeout=15) as response:
+        if not json.load(response).get("ok"):
+            raise ValueError("Alert not accepted")
+
+
+def main(args):
+    if args[0] == "alert":
+        return alert(args[1])
+    root = Path(args[1])
+    folder = root/"prices/football-corners"
+    start = now()
+    if args[0] == "complete":
+        snapshot = complete(root, args[2], start)
+    else:
+        slot = window(start, folder)
+        if not slot:
+            return
+        if args[0] == "check":
+            emit("due", "yes")
+            return
+        if args[0] != "plan":
+            raise ValueError("Unknown command")
+        snapshot = plan(root, Path(args[2]), start, slot)
+        if snapshot is None:
+            return
+    snapshot["finished_at"] = stamp(now())
+    store(folder, snapshot)
+    emit("save", "yes")
+    if not snapshot["lines"]:
+        Path(os.environ["RUNNER_TEMP"], "empty-corners").touch()
+
+
+if __name__ == "__main__":
+    try:
+        main(sys.argv[1:])
+    except Exception as exc:
+        sys.exit("Private capture failed (%s)" % type(exc).__name__)

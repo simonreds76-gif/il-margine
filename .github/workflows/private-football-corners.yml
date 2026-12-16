@@ -1,0 +1,107 @@
+name: Private football corners
+on:
+  workflow_run:
+    workflows: ["Football book prices"]
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: private-football-corners
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    if: >-
+      github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main' &&
+      github.run_attempt == 1 &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Use the existing clock without an extra schedule
+        id: clock
+        run: |
+          echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          case "$(TZ=Europe/London date +%H%M)" in
+            13[345]?|14[012]?|16??|18[345]?|19[012]?|21??) echo "due=yes" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - uses: actions/checkout@v5
+        if: steps.clock.outputs.due == 'yes'
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Verify private destination before reading prices
+        if: steps.clock.outputs.due == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/simonreds76-gif/il-margine-match-archive --jq .private)" = true
+      - uses: actions/checkout@v5
+        if: steps.clock.outputs.due == 'yes'
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .private-prices
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /prices/football-corners/
+            /prices/football-books/${{ steps.clock.outputs.day }}/
+            /analysis/sharp-feed-health/
+      - name: Check for an existing private receipt
+        if: steps.clock.outputs.due == 'yes'
+        id: slot
+        run: python3 -B scripts/private_corner_prices.py check .private-prices
+      - name: Load the reviewed direct reader outside the checkout
+        if: steps.slot.outputs.due == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/simonreds76-gif/il-margine/git/blobs/9f98e213a00d1441709b93e36164bdc778023806 --jq .content |
+            base64 --decode > "$RUNNER_TEMP/direct.py"
+      - name: Read direct then check the private football feed
+        id: plan
+        if: steps.slot.outputs.due == 'yes'
+        run: python3 -B scripts/private_corner_prices.py plan .private-prices "$RUNNER_TEMP/direct.py"
+      - name: Reserve before any sharp feed call
+        if: steps.plan.outputs.reserved != ''
+        working-directory: .private-prices
+        env:
+          GH_TOKEN: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+        run: bash ../scripts/save_private_corners.sh reserve
+      - name: Check headroom again and use the sharp feed at most once
+        id: last
+        if: steps.plan.outputs.reserved != ''
+        env:
+          SLOT: ${{ steps.plan.outputs.reserved }}
+          FEED_URL: ${{ secrets.TENNIS_SHARP_FEED_URL }}
+          FEED_ACCESS: ${{ secrets.TENNIS_SHARP_FEED_KEY }}
+        run: python3 -B scripts/private_corner_prices.py complete .private-prices "$SLOT"
+      - name: Save paired lines and private audit
+        if: steps.plan.outputs.save == 'yes' || steps.last.outputs.save == 'yes'
+        working-directory: .private-prices
+        env:
+          GH_TOKEN: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+        run: bash ../scripts/save_private_corners.sh save
+      - name: Send a single stop alert
+        if: always() && steps.last.outputs.alert != ''
+        env:
+          STOP_CODE: ${{ steps.last.outputs.alert }}
+          OPS_BOT: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_CHAT: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python3 -B scripts/private_corner_prices.py alert "$STOP_CODE"
+      - name: Flag missing prices after saving the reason privately
+        if: steps.plan.outputs.save == 'yes' || steps.last.outputs.save == 'yes'
+        run: |
+          if test -f "$RUNNER_TEMP/empty-corners"; then
+            echo "::error::No paired lines. See private receipt."
+            exit 1
+          fi
