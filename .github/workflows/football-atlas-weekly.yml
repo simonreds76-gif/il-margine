@@ -130,8 +130,25 @@ jobs:
         run: |
           if [ -d .goaloo-calendars/calendars/goaloo ]; then mv .goaloo-calendars/calendars/goaloo "$RUNNER_TEMP/goaloo-calendars"; fi
           rm -rf .goaloo-calendars
+      # Coach of each side per match for Manager Atlas: the private football feed's stored
+      # fixture records (small current.json files only), kept outside the publication checkout.
+      - name: Open the stored feed match records
+        continue-on-error: true
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .feed-match-records
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /match-evidence-v1/fixtures/*/current.json
+      - name: Keep the feed match records outside the publication checkout
+        run: |
+          if [ -d .feed-match-records/match-evidence-v1/fixtures ]; then mv .feed-match-records/match-evidence-v1/fixtures "$RUNNER_TEMP/feed-match-records"; fi
+          rm -rf .feed-match-records
       - name: Download, reconcile and update Atlas
         env:
+          MANAGER_FEED_FIXTURES: ${{ runner.temp }}/feed-match-records
           GOALOO_CALENDAR_DIR: ${{ runner.temp }}/goaloo-calendars
           FOOTBALL_DATA_TOKEN: ${{ secrets.FOOTBALL_DATA_TOKEN }}
           FOOTBALL_SHARED_FEED: "1"
