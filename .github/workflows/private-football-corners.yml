@@ -5,6 +5,11 @@ on:
     branches: [main]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      review_refusal:
+        description: "After investigation, retest today's refused sharp read once. Keep the daily stop."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,8 +22,11 @@ jobs:
     if: >-
       github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main' &&
       github.run_attempt == 1 &&
+      (!inputs.review_refusal || (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner)) &&
       (github.event_name == 'workflow_dispatch' ||
        github.event.workflow_run.head_repository.full_name == github.repository)
+    env:
+      REVIEW_CORNER_REFUSAL: ${{ github.event_name == 'workflow_dispatch' && inputs.review_refusal && 'true' || 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 9
     steps:
@@ -28,6 +36,10 @@ jobs:
         id: clock
         run: |
           echo "day=$(date -u +%F)" >> "$GITHUB_OUTPUT"
+          if [[ "$REVIEW_CORNER_REFUSAL" == true ]]; then
+            echo "due=yes" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           case "$(TZ=Europe/London date +%H%M)" in
             13[345]?|14[012]?|16??|18[345]?|19[012]?|21??) echo "due=yes" >> "$GITHUB_OUTPUT" ;;
           esac
@@ -60,14 +72,14 @@ jobs:
         id: slot
         run: python3 -B scripts/private_corner_prices.py check .private-prices
       - name: Load the reviewed direct reader outside the checkout
-        if: steps.slot.outputs.due == 'yes'
+        if: steps.slot.outputs.due == 'yes' && !inputs.review_refusal
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh api repos/simonreds76-gif/il-margine/git/blobs/9f98e213a00d1441709b93e36164bdc778023806 --jq .content |
             base64 --decode > "$RUNNER_TEMP/direct.py"
-      - name: Read direct then check the private football feed
+      - name: Read in source order or verify a reviewed refusal
         id: plan
         if: steps.slot.outputs.due == 'yes'
         run: python3 -B scripts/private_corner_prices.py plan .private-prices "$RUNNER_TEMP/direct.py"
