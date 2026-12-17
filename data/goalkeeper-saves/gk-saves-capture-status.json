@@ -18,10 +18,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 1,
+      "events_with_save_markets": 3,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 10
+      "unnamed_or_team_lines": 29
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 1,
+      "events_with_any_market": 3,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -71,34 +71,36 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 4,
+      "attempted": 10,
       "legacy_fallbacks": 0,
-      "matched": 4
+      "matched": 10
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 22,
+      "current_quotes": 61,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 13,
+      "price_or_status_changes": 26,
       "rules": "unverified"
     },
-    "matched": 1,
+    "matched": 3,
     "missing": [],
-    "requests": 2,
-    "rows": 94
+    "requests": 5,
+    "rows": 275
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945492": "2026-12-17T17:54:00Z"
+    "71945492": "2026-12-17T19:53:58Z",
+    "71945496": "2026-12-17T19:53:58Z",
+    "72513382": "2026-12-17T19:53:58Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 1,
-  "events_supported": 1,
-  "events_with_lines": 1,
-  "generated_at": "2026-12-17T17:54:00Z",
+  "events_selected": 3,
+  "events_supported": 3,
+  "events_with_lines": 3,
+  "generated_at": "2026-12-17T19:53:58Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -107,8 +109,8 @@
   "last_publication_at": "2026-12-17T09:56:39Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 0,
-      "with_prices": 0
+      "selected": 1,
+      "with_prices": 1
     },
     "epl": {
       "selected": 0,
@@ -123,11 +125,11 @@
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 2,
+      "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 76,
+  "market_inventory_rows_added": 217,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -186,6 +188,22 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
+        "away": "Werder Bremen",
+        "event_id": "72513382",
+        "home": "Bayern Munich",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Inter Milano",
+        "event_id": "71945496",
+        "home": "US Lecce",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
         "away": "Lazio Rome",
         "event_id": "71945492",
         "home": "Frosinone Calcio",
@@ -199,14 +217,14 @@
     "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 1,
+      "deferred_outside_window": 3,
       "errors": {},
       "read": 0,
       "requests": 1,
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-17T17:54:05.730150+00:00",
+    "received_at": "2026-12-17T19:54:03.979556+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -217,9 +235,23 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 10,
-  "rows_observed": 10,
+  "rows_added": 29,
+  "rows_observed": 29,
   "selected_events": [
+    {
+      "away": "Werder Bremen",
+      "competition": "Germany - Bundesliga",
+      "home": "Bayern Munich",
+      "id": 72513382,
+      "kickoff_at": "2026-12-18T19:30:00Z"
+    },
+    {
+      "away": "Inter Milano",
+      "competition": "Italy - Serie A",
+      "home": "US Lecce",
+      "id": 71945496,
+      "kickoff_at": "2026-12-18T19:45:00Z"
+    },
     {
       "away": "Lazio Rome",
       "competition": "Italy - Serie A",
@@ -229,5 +261,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 1
+  "three_way_events": 3
 }
