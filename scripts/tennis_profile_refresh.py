@@ -21,6 +21,17 @@ from pathlib import Path
 
 from tennis_source_contract import VERSION, validate_profiles, write_profile_contract
 
+
+DEFAULT_BUILD_TIMEOUT_SECONDS=300
+
+
+def build_timeout_seconds(env)->int:
+    # The build took 63-125 s in Dec 2026; a cold start after a restart needs headroom.
+    try:value=int(str(env.get('TENNIS_PROFILE_BUILD_TIMEOUT_SECONDS','')).strip())
+    except ValueError:return DEFAULT_BUILD_TIMEOUT_SECONDS
+    return value if value>0 else DEFAULT_BUILD_TIMEOUT_SECONDS
+
+
 BASE_COLS = ('player_id','surface','hold_pct','return_pct','match_count',
              'service_pts','return_pts','hold_pct_long','return_pct_long','match_count_long')
 INPUT_FILES = ('games_atp.csv','stat_atp.csv','tours_atp.csv','courts.csv',
@@ -218,7 +229,7 @@ def _ensure_profiles(root,*,audit_only=False,receipt_path=None):
             try:
                 proc=subprocess.run([sys.executable,str(Path(__file__).with_name('oncourt-compute-player-stats-extended.py')),
                     '--dry-run','--as-of',as_of.isoformat(),'--data-dir',str(root/'data/oncourt'),'--output-json',str(output)],
-                    capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=120,
+                    capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=build_timeout_seconds(os.environ),
                     env={**os.environ,'PYTHONIOENCODING':'utf-8'})
             except subprocess.TimeoutExpired:raise RuntimeError('profile_build_timeout') from None
             if proc.returncode:raise RuntimeError('profile_build_failed')

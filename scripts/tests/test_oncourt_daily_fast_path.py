@@ -38,7 +38,7 @@ class NightlyFastPathTests(unittest.TestCase):
                 self.assertIn(command, DAILY)
 
     def test_fair_odds_does_not_repeat_long_timeouts(self) -> None:
-        self.assertIn("$dailyOddsTimeoutSeconds = 1200", DAILY)
+        self.assertIn("$dailyOddsTimeoutSeconds = 1500", DAILY)
         self.assertIn("-Attempts 1", DAILY)
         self.assertNotIn("-Attempts 3", DAILY)
 
