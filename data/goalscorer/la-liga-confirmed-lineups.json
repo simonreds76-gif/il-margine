@@ -37,13 +37,257 @@
       "changed_at": "2026-12-16T02:40:25.345472+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Odysseas Vlachodimos",
+        "Gabriel Suazo",
+        "Kike Salas",
+        "Andrés Castrin",
+        "Juan Iglesias",
+        "Lucien Agoumé",
+        "Youssouf Fofana",
+        "Félix Correia",
+        "Jon Guridi",
+        "Chidera Ejuke",
+        "Lucas Stassin"
+      ],
+      "away_players": [
+        "Julen Agirrezabala",
+        "Jorge Salinas",
+        "Pedro Felipe",
+        "Jeanuël Belocian",
+        "Facundo González",
+        "Matteo Prati",
+        "Iván Martín",
+        "Iñigo Vicente",
+        "Sergio Canales",
+        "Iker Luque",
+        "Yassir Zabiri"
+      ],
+      "home_starters": [
+        {
+          "name": "Odysseas Vlachodimos",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Gabriel Suazo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5e0bec17a0fcc43eddd6abcb"
+        },
+        {
+          "name": "Kike Salas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "35c5ffe262673144cdebaf52"
+        },
+        {
+          "name": "Andrés Castrin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa658c8a01ffc5eb03d72029"
+        },
+        {
+          "name": "Juan Iglesias",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a1d58ab610e544543203dce3"
+        },
+        {
+          "name": "Lucien Agoumé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "797c947c26bbd739c371280e"
+        },
+        {
+          "name": "Youssouf Fofana",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9e42f31379b42837f790fca7"
+        },
+        {
+          "name": "Félix Correia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d5a89ba6a266623a0a72349e"
+        },
+        {
+          "name": "Jon Guridi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d0c3108549fc750394356509"
+        },
+        {
+          "name": "Chidera Ejuke",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3e11397c6b6d26b2abe6cc82"
+        },
+        {
+          "name": "Lucas Stassin",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6ad75b69f76dce0c78f5116d"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Julen Agirrezabala",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Jorge Salinas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d8ef8e4826828f2d99bd2875"
+        },
+        {
+          "name": "Pedro Felipe",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "09ac786c29cddc8999c32033"
+        },
+        {
+          "name": "Jeanuël Belocian",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c816b113674660e8c2e751b8"
+        },
+        {
+          "name": "Facundo González",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2d85517cbafad4c8c860a5dc"
+        },
+        {
+          "name": "Matteo Prati",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c833488b3390a07563347ec4"
+        },
+        {
+          "name": "Iván Martín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ed05ec2bcdc18f9af77c715d"
+        },
+        {
+          "name": "Iñigo Vicente",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9c8793b119b01bf47d1a399a"
+        },
+        {
+          "name": "Sergio Canales",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6af6c96a52a7b16acec0bf9e"
+        },
+        {
+          "name": "Iker Luque",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9a5a94d52299e07b20f886ba"
+        },
+        {
+          "name": "Yassir Zabiri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1e4b69e35017c74064aa757e"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-5f18b28c089c33d20e01ea7b",
@@ -51,8 +295,10 @@
       "kickoff_utc": "2026-12-19T13:00:00+00:00",
       "home_team": "Sevilla",
       "away_team": "Racing de Santander",
-      "observed_at": "2026-12-16T02:40:25.345472+00:00",
-      "changed_at": "2026-12-16T02:40:25.345472+00:00"
+      "observed_at": "2026-12-17T13:26:49.944329+00:00",
+      "changed_at": "2026-12-17T13:26:49.944329+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
