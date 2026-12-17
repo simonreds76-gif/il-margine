@@ -80,3 +80,22 @@ try { $bad=Wait-IdleOperaHandoff 0 } catch { $bad=$false }
 Assert-True (!$bad -and (Test-Path -LiteralPath $marker)) 'An unreadable shutdown identity must not allow reuse'
 [IO.File]::Delete($marker)
 'PowerShell mocked shutdown handoff tests passed'
+
+$fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Publish-IdleOperaMarker'},$true)
+Assert-True ($null -ne $fn) 'Missing atomic marker publisher'
+. ([scriptblock]::Create($fn.Extent.Text))
+$temp=$marker+'.tmp'
+[IO.File]::WriteAllText($temp,'{"pid":')
+Assert-True (Wait-IdleOperaHandoff 0) 'An interrupted temp write must not hold startup'
+$handle=[IO.File]::Open($temp,'Open','ReadWrite','None')
+$failed=$false
+try { Publish-IdleOperaMarker $marker '{"pid":4321,"started":123}' } catch { $failed=$true } finally { $handle.Dispose() }
+Assert-True ($failed -and !(Test-Path -LiteralPath $marker)) 'A failed temp write must not publish a marker'
+Publish-IdleOperaMarker $marker '{"pid":4321,"started":123}'
+Assert-True (([IO.File]::ReadAllText($marker) | ConvertFrom-Json).pid -eq 4321 -and !(Test-Path -LiteralPath $temp)) 'Only a complete marker is published'
+$failed=$false
+try { Publish-IdleOperaMarker $marker '{"pid":1111,"started":456}' } catch { $failed=$true }
+Assert-True ($failed -and ([IO.File]::ReadAllText($marker) | ConvertFrom-Json).pid -eq 4321) 'Never overwrite an existing shutdown hold'
+[IO.File]::Delete($marker)
+[IO.File]::Delete($temp)
+'PowerShell interrupted marker publication tests passed'

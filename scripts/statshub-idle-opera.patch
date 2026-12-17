@@ -1,8 +1,8 @@
 diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
-index c1a1416..d17e424 100644
+index c1a1416..71043cd 100644
 --- a/Run-Capture.ps1
 +++ b/Run-Capture.ps1
-@@ -55,6 +55,106 @@ function Get-Dedicated {
+@@ -55,6 +55,113 @@ function Get-Dedicated {
    })
  }
  
@@ -48,6 +48,13 @@ index c1a1416..d17e424 100644
 +  return $true
 +}
 +
++function Publish-IdleOperaMarker([string]$marker,[string]$record) {
++  # Both the temp file and final marker live beside the launcher. No overwrite.
++  $temp=$marker+'.tmp'
++  [IO.File]::WriteAllText($temp,$record)
++  [IO.File]::Move($temp,$marker)
++}
++
 +function Request-DedicatedOperaClose {
 +  $owners=@(Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction Stop)
 +  $candidate=@(Get-Dedicated | Where-Object {
@@ -74,7 +81,7 @@ index c1a1416..d17e424 100644
 +  # that accepted a close while still listening. Both paths hold the bootstrap lock.
 +  $marker=Join-Path $root 'idle-opera-closing.json'
 +  $record=@{pid=$proc.Id;started=$proc.StartTime.ToUniversalTime().Ticks} | ConvertTo-Json -Compress
-+  [IO.File]::WriteAllText($marker,$record)
++  Publish-IdleOperaMarker $marker $record
 +  if($proc.CloseMainWindow()){return 'close_requested'}
 +  [IO.File]::Delete($marker)
 +  return 'close_declined'
@@ -109,7 +116,7 @@ index c1a1416..d17e424 100644
  function Invoke-TabGuard([string]$phase) {
    # Keep tabs from the other lane if it is already active. Hold its lock during
    # cleanup when it is idle so a new run cannot create a tab in the middle.
-@@ -166,7 +266,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
+@@ -166,7 +273,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
  try {
    if($Kind -eq 'fixtureprops'){
      & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'fixture-props.js') --due
@@ -118,7 +125,7 @@ index c1a1416..d17e424 100644
      if($LASTEXITCODE -ne 0){Write-Launcher 'FIXTURE_DUE_ERROR';exit 1}
    }
    if (-not $Smoke -and (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))) { throw 'Scheduled runs are on hold' }
-@@ -202,6 +302,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+@@ -202,6 +309,7 @@ public static extern uint SetThreadExecutionState(uint flags);
      catch [IO.IOException] {Start-Sleep -Milliseconds 400}
    }
    if($null -eq $bootstrap){throw 'Timed out waiting for dedicated Opera startup'}
