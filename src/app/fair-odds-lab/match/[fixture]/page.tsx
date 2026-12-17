@@ -8,7 +8,7 @@ import { labBoardUrl } from "@/lib/lab-board-artifact";
 import { ScorerPricingClock } from "@/components/fair-odds-lab/ScorerPricingClock";
 
 export const metadata: Metadata = { title: "Football fixture research", robots: { index: false, follow: false } };
-export const revalidate = 300;
+export const revalidate = 600;
 
 export default async function FixtureResearchPage({params, searchParams}: {
   params: Promise<{fixture: string}>;

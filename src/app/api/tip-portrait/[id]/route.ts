@@ -15,7 +15,7 @@ const readPick = (id: number) => unstable_cache(async () => {
   if (tipIdentityColumnMissing(result.error)) result = await read(columns);
   if (result.error) throw new Error("Pick lookup unavailable");
   return result.data as unknown as PickIdentity | null;
-}, ["tip-portrait-pick-v4", String(id)], { revalidate: 60, tags: [`tip-portrait:${id}`] })();
+}, ["tip-portrait-pick-v4", String(id)], { revalidate: 86400, tags: [`tip-portrait:${id}`] })();
 
 function portraitRedirect(source: string, request: Request) {
   const width = new URL(request.url).searchParams.get("thumb");

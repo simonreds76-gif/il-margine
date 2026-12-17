@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/fair-odds-lab" },
   openGraph: { title: "Goalscorer Fair Odds Lab | Il Margine", url: `${BASE_URL}/fair-odds-lab`, type: "website" },
 };
-export const revalidate = 300;
+export const revalidate = 600;
 type Highlight = { id: string; player: string; player_photo_url?: string; match: string; date: string; kickoff?: string; settled_at?: string; call_type?: string; best_odds: number; fair_odds: number;
   league?: string; competition?: string; team?: string; best_bookmaker?: string; goals_scored: number; super_sub_win?: boolean; super_sub_replacement?: string; super_sub_replacement_goals?: number };
 

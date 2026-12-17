@@ -17,7 +17,7 @@ import portraitCredits from '../../../../public/manager-atlas/portraits.json';
 import './fixtures.css';
 
 export const dynamic = 'force-static';
-export const revalidate = 300;
+export const revalidate = 3600;
 // Stable build timestamp for the static HTML and its first hydrated render.
 const renderedAt = Date.now();
 const url = 'https://ilmargine.bet/football-atlas/fixtures';

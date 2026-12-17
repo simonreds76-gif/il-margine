@@ -12,7 +12,7 @@ export const labBoardUrl = () => process.env.FAIR_ODDS_LAB_BOARD_URL?.trim() || 
 
 export async function readLabArtifact(url: string): Promise<unknown> {
   try {
-    const response = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(6000) });
+    const response = await fetch(url, { next: { revalidate: 600 }, signal: AbortSignal.timeout(6000) });
     return response.ok ? await response.json() : null;
   } catch { return null; }
 }
