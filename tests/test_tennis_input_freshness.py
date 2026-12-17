@@ -75,15 +75,15 @@ class LocalFreshness(unittest.TestCase):
     def test_healthy_folder_only_flags_inputs_without_a_writer(self):
         report = f.evaluate_local(self.root, NOW)
         bad = {r['id'] for r in report['inputs'] if r['state'] != 'CURRENT'}
-        # Live Elo has no scheduled writer, so it can never be current.
+        # Inputs with no scheduled writer can never be current; live Elo is one of them, frozen on purpose.
         self.assertEqual(bad, {'live_elo'} | {i.id for i in f.INPUTS if i.writer is None})
-        self.assertIn('live_elo', report['stale'])
+        self.assertNotIn('live_elo', report['stale'])
 
-    def test_live_elo_is_no_writer_with_its_last_row_date(self):
+    def test_live_elo_is_frozen_with_its_date(self):
         r = rows(f.evaluate_local(self.root, NOW))['live_elo']
-        self.assertEqual(r['state'], 'NO_WRITER')
+        self.assertEqual(r['state'], 'FROZEN')
         self.assertTrue(r['last_update'].startswith('2026-02-27'))
-        self.assertGreater(r['age_hours'], 24 * 200)
+        self.assertIn('2027 model', r['detail'])
 
     def test_old_export_goes_stale(self):
         write(self.root, 'data/oncourt/extraction-status.json', {'state': 'VERIFIED', 'completed_at': iso(40)})
@@ -435,8 +435,8 @@ class FrozenOnPurpose(unittest.TestCase):
     def test_frozen_is_not_a_problem(self):
         self.assertNotIn('FROZEN', f.PROBLEMS)
 
-    def test_live_elo_still_alarms(self):
-        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['live_elo']['state'], 'NO_WRITER')
+    def test_live_elo_is_frozen_until_a_2027_model_is_promoted(self):
+        self.assertEqual(rows(f.evaluate_local(self.root, NOW))['live_elo']['state'], 'FROZEN')
 
     def test_sackmann_past_its_upstream_stop_is_frozen(self):
         write(self.root, 'data/sackmann/atp_matches_2026.csv', 'tourney_id,tourney_date,winner_id\n1,20260525,5\n')
