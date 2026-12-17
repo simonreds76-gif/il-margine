@@ -1,8 +1,8 @@
 diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
-index c1a1416..d6312c9 100644
+index c1a1416..d17e424 100644
 --- a/Run-Capture.ps1
 +++ b/Run-Capture.ps1
-@@ -55,6 +55,78 @@ function Get-Dedicated {
+@@ -55,6 +55,106 @@ function Get-Dedicated {
    })
  }
  
@@ -27,6 +27,27 @@ index c1a1416..d6312c9 100644
 +  } finally { if($runway){$runway.Dispose()} }
 +}
 +
++function Test-IdleOperaOwnerStillRunning($record) {
++  try { $old=[Diagnostics.Process]::GetProcessById([int]$record.pid) }
++  catch [ArgumentException] { return $false }
++  try { return (!$old.HasExited -and $old.StartTime.ToUniversalTime().Ticks -eq [long]$record.started) }
++  finally { $old.Dispose() }
++}
++
++function Wait-IdleOperaHandoff([int]$budgetMs) {
++  $marker=Join-Path $root 'idle-opera-closing.json'
++  if(!(Test-Path -LiteralPath $marker)){return $true}
++  $record=[IO.File]::ReadAllText($marker) | ConvertFrom-Json
++  if([int]$record.pid -le 0 -or [long]$record.started -le 0){return $false}
++  $clock=[Diagnostics.Stopwatch]::StartNew()
++  while(Test-IdleOperaOwnerStillRunning $record){
++    if($clock.ElapsedMilliseconds -ge $budgetMs){return $false}
++    Start-Sleep -Milliseconds 200
++  }
++  [IO.File]::Delete($marker)
++  return $true
++}
++
 +function Request-DedicatedOperaClose {
 +  $owners=@(Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction Stop)
 +  $candidate=@(Get-Dedicated | Where-Object {
@@ -49,7 +70,13 @@ index c1a1416..d6312c9 100644
 +  $rect=New-Object 'IlMargine.StatsHubIdleWindow+Rect'
 +  if(![IlMargine.StatsHubIdleWindow]::GetWindowRect($proc.MainWindowHandle,[ref]$rect) -or
 +     $rect.Right -ge -10000 -or $rect.Bottom -ge -10000){return 'not_offscreen'}
++  # Write before requesting shutdown so that startup can never reuse a browser
++  # that accepted a close while still listening. Both paths hold the bootstrap lock.
++  $marker=Join-Path $root 'idle-opera-closing.json'
++  $record=@{pid=$proc.Id;started=$proc.StartTime.ToUniversalTime().Ticks} | ConvertTo-Json -Compress
++  [IO.File]::WriteAllText($marker,$record)
 +  if($proc.CloseMainWindow()){return 'close_requested'}
++  [IO.File]::Delete($marker)
 +  return 'close_declined'
 +}
 +
@@ -60,6 +87,7 @@ index c1a1416..d6312c9 100644
 +       !(Test-Path -LiteralPath (Join-Path $root 'idle-opera-close.enabled') -PathType Leaf) -or
 +       (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))){return}
 +    if(!(Test-LocalOperaPort)){return}
++    if(Test-Path -LiteralPath (Join-Path $root 'idle-opera-closing.json')){return}
 +    $last=(Get-Item -LiteralPath $log -ErrorAction Stop).LastWriteTimeUtc
 +    if(([datetime]::UtcNow-$last).TotalMinutes -lt 8){return}
 +    # No retries or waits: capture work wins over reclaiming memory.
@@ -81,7 +109,7 @@ index c1a1416..d6312c9 100644
  function Invoke-TabGuard([string]$phase) {
    # Keep tabs from the other lane if it is already active. Hold its lock during
    # cleanup when it is idle so a new run cannot create a tab in the middle.
-@@ -166,7 +238,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
+@@ -166,7 +266,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
  try {
    if($Kind -eq 'fixtureprops'){
      & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'fixture-props.js') --due
@@ -90,6 +118,14 @@ index c1a1416..d6312c9 100644
      if($LASTEXITCODE -ne 0){Write-Launcher 'FIXTURE_DUE_ERROR';exit 1}
    }
    if (-not $Smoke -and (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))) { throw 'Scheduled runs are on hold' }
+@@ -202,6 +302,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+     catch [IO.IOException] {Start-Sleep -Milliseconds 400}
+   }
+   if($null -eq $bootstrap){throw 'Timed out waiting for dedicated Opera startup'}
++  if(!(Wait-IdleOperaHandoff 10000)){Write-Launcher 'OPERA_IDLE_CLOSE still_exiting';throw 'Dedicated Opera shutdown not finished; debugger not reused'}
+   $required=@('--remote-debugging-port=9222','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows')
+   $localListeners=@(Get-NetTCPConnection -LocalAddress 127.0.0.1 -LocalPort 9222 -State Listen -ErrorAction SilentlyContinue)
+   $debugOwners=@($localListeners|ForEach-Object OwningProcess)
 diff --git a/fixture-props.js b/fixture-props.js
 index 6cf1391..23ebfc4 100644
 --- a/fixture-props.js

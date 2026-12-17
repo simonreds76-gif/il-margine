@@ -48,3 +48,35 @@ foreach($name in 'fixture-capture.lock','capture.lock','opera-bootstrap.lock'){
  $held=[IO.File]::Open((Join-Path $root $name),'Open','ReadWrite','None');$held.Dispose()
 }
 'PowerShell mocked idle-close tests passed'
+
+# Mock only process inspection and time. Never open or close a real browser.
+foreach($name in 'Wait-IdleOperaHandoff','Test-IdleOperaOwnerStillRunning'){
+  $fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name},$true)
+  Assert-True ($null -ne $fn) "Missing handoff function: $name"
+  . ([scriptblock]::Create($fn.Extent.Text))
+}
+$launcher=$ast.Extent.Text
+$bootstrapCheck=$launcher.IndexOf("throw 'Timed out waiting for dedicated Opera startup'")
+$handoff=$launcher.IndexOf('Wait-IdleOperaHandoff 10000')
+$listener=$launcher.IndexOf('$localListeners=@(')
+Assert-True ($bootstrapCheck -ge 0 -and $bootstrapCheck -lt $handoff -and $handoff -lt $listener) 'Resolve idle shutdown under the bootstrap lock before looking up the debugger'
+$marker=Join-Path $root 'idle-opera-closing.json'
+[IO.File]::WriteAllText($marker,'{"pid":4321,"started":123}')
+$script:poll=0
+$script:lingering=$true
+function Test-IdleOperaOwnerStillRunning($record){
+  Assert-True ($record.pid -eq 4321 -and $record.started -eq 123) 'Check the exact identity recorded before close'
+  $script:poll++
+  return ($script:lingering -or $script:poll -lt 3)
+}
+function Start-Sleep { param($Milliseconds) }
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'Lingering owner must block reuse and keep the marker for the next run'
+$script:poll=0
+$script:lingering=$false
+Assert-True ((Wait-IdleOperaHandoff 500) -and $script:poll -eq 3 -and !(Test-Path -LiteralPath $marker)) 'Wait for the same owner to exit, then allow normal startup'
+Assert-True (Wait-IdleOperaHandoff 0) 'No shutdown in progress must not add a wait'
+[IO.File]::WriteAllText($marker,'{}')
+try { $bad=Wait-IdleOperaHandoff 0 } catch { $bad=$false }
+Assert-True (!$bad -and (Test-Path -LiteralPath $marker)) 'An unreadable shutdown identity must not allow reuse'
+[IO.File]::Delete($marker)
+'PowerShell mocked shutdown handoff tests passed'
