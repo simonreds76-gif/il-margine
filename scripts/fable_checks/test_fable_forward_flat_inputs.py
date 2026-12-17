@@ -149,6 +149,7 @@ class ScanInputsTests(unittest.TestCase):
 class HistoryCacheTests(unittest.TestCase):
     def test_a_fixture_dropped_from_the_cache_is_rebuilt_without_a_duplicate_key(self):
         working = sqlite3.connect(":memory:")
+        self.addCleanup(working.close)
         working.execute("create table player_match(fixture text, native_player integer, primary key(fixture,native_player))")
         working.execute("create table offers(key text primary key)")
 
@@ -194,6 +195,7 @@ class AsOfHistoryTests(unittest.TestCase):
             return (facts[eid], "ok") if facts[eid] else (None, "missing")
 
         working = sqlite3.connect(":memory:")
+        self.addCleanup(working.close)
         with patch.object(ff, "native_result", fake_native), patch.object(ff, "HISTORY_FIXTURES_CACHED", 3), \
              patch.object(ff, "HISTORY_PLAYERS_CACHED", 2), patch.object(ff, "HISTORY_AS_OF_CACHED", 4):
             as_of = ff.dated_start_history(FakeDb(), working, "bsd", {})

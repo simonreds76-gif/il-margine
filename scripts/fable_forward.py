@@ -1,6 +1,7 @@
 """Append verified StatsHub, MoviOdds and Theo observations to the PC research dataset."""
 import argparse
 from collections import Counter, defaultdict
+from contextlib import closing
 import csv
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -473,7 +474,8 @@ def resolve(args, captured, cutoff, emit=None):
     checked={}
     known={}
     errors={}
-    with sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True) as db, sqlite3.connect(":memory:") as working, sqlite3.connect(":memory:") as history_working:
+    with closing(sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True)) as db, \
+         closing(sqlite3.connect(":memory:")) as working, closing(sqlite3.connect(":memory:")) as history_working:
         db.execute("begin")
         setup(working)
         setup(history_working)
@@ -717,7 +719,8 @@ def publish_readme(folder,report):
 
 def deliver(args, rows, report, ladder_rows=(), before_publish=None):
     args.out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(args.out/"forward.sqlite3") as db:
+    # closing(): Windows cannot remove or replace a database file that still has an open handle.
+    with closing(sqlite3.connect(args.out/"forward.sqlite3")) as db, db:
         added,collision=append(db,rows)
         ladder_added,ladder_conflicts=append_ladder(db,ladder_rows)
         if before_publish:
