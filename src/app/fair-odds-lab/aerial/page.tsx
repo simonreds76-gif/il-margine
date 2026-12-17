@@ -13,7 +13,7 @@ import './aerial.css';
 
 export const metadata:Metadata={title:'Air Control: Lineup Height, Headers & Delivery',description:'Compare football starting XIs in height, aerial duels and headed shots. Explore the players and the corners and crosses behind each matchup.',alternates:{canonical:'/fair-odds-lab/aerial'},openGraph:{title:'Air Control | Il Margine',description:'The height. The players. The delivery. Explore the aerial side of the next football fixtures.',url:'/fair-odds-lab/aerial'}};
 // The page now joins the Lab's line-up board, which is refreshed every five minutes from the same public snapshot.
-export const revalidate=300;
+export const revalidate=900;
 /** Every Lab fixture, on every date in the board, as a join key for Air Control's own calendar. No aerial figure is derived here. */
 async function labLinks():Promise<LabLink[]> {
  const board=await readLabBoard();

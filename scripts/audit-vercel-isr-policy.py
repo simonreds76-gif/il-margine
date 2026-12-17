@@ -28,7 +28,20 @@ MIN_REVALIDATE_SECONDS = {
     "src/app/penalty-takers/page.tsx": 43_200,
     "src/app/penalty-takers/[leagueSlug]/page.tsx": 43_200,
     "src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx": 43_200,
+    # Added 17 Dec 2026 after ISR writes reached 626K in half a billing cycle.
+    "src/app/football-atlas/fixtures/page.tsx": 3_600,
+    "src/app/fair-odds-lab/page.tsx": 600,
+    "src/app/fair-odds-lab/match/[fixture]/page.tsx": 600,
+    "src/app/fair-odds-lab/aerial/page.tsx": 900,
 }
+
+# Data caches (unstable_cache / fetch revalidate) that regenerate on their own.
+MIN_DATA_CACHE_SECONDS = {
+    "src/app/api/tip-portrait/[id]/route.ts": 86_400,
+    "src/lib/lab-board-artifact.ts": 600,
+    "src/lib/tennis-evidence-reader.ts": 3_600,
+}
+DATA_CACHE_PATTERN = re.compile(r"revalidate\s*:\s*(\d+)")
 
 ADMIN_BETS_ROUTE = "src/app/api/admin/bets/route.ts"
 REVALIDATE_PATTERN = re.compile(r"export\s+const\s+revalidate\s*=\s*(\d+)\s*;?")
@@ -52,6 +65,17 @@ def audit_isr_policy(root: Path = ROOT) -> list[str]:
             issues.append(
                 f"short revalidate on {relative_path}: {actual}s (minimum {minimum}s)"
             )
+
+    for relative_path, minimum in MIN_DATA_CACHE_SECONDS.items():
+        path = root / relative_path
+        if not path.exists():
+            issues.append(f"missing protected data cache: {relative_path}")
+            continue
+        values = [int(v) for v in DATA_CACHE_PATTERN.findall(path.read_text(encoding="utf-8"))]
+        if not values:
+            issues.append(f"missing data cache revalidate: {relative_path}")
+        elif min(values) < minimum:
+            issues.append(f"short data cache on {relative_path}: {min(values)}s (minimum {minimum}s)")
 
     admin_path = root / ADMIN_BETS_ROUTE
     if not admin_path.exists():

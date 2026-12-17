@@ -13,7 +13,7 @@ const hosted = unstable_cache(async (): Promise<EvidenceObject | null> => {
     if (!error && data && object(data).sections) return object(data);
   } catch { /* The UI explicitly reports unavailable evidence. */ }
   return null;
-}, ["tennis-monitor-evidence-v1"], { revalidate: 300 });
+}, ["tennis-monitor-evidence-v1"], { revalidate: 3600 });
 
 async function readSnapshot(): Promise<EvidenceObject | null> {
   if (!process.env.VERCEL) {

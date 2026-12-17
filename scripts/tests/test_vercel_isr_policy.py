@@ -21,6 +21,11 @@ class VercelIsrPolicyTests(unittest.TestCase):
             value = homepage_revalidate if relative_path == "src/app/page.tsx" else minimum
             path.write_text(f"export const revalidate = {value};\n", encoding="utf-8")
 
+        for relative_path, minimum in MODULE.MIN_DATA_CACHE_SECONDS.items():
+            path = root / relative_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"cache(fn, ['k'], {{ revalidate: {minimum} }});\n", encoding="utf-8")
+
         admin_path = root / MODULE.ADMIN_BETS_ROUTE
         admin_path.parent.mkdir(parents=True, exist_ok=True)
         admin_path.write_text(
@@ -62,6 +67,17 @@ class VercelIsrPolicyTests(unittest.TestCase):
             issues = MODULE.audit_isr_policy(root)
             self.assertTrue(any("broad dynamic tip-page invalidation" in issue for issue in issues))
 
+
+
+    def test_short_data_cache_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.make_fixture(root)
+            (root / "src/app/api/tip-portrait/[id]/route.ts").write_text(
+                "cache(fn, ['k'], { revalidate: 60 });\n", encoding="utf-8")
+            self.assertIn(
+                "short data cache on src/app/api/tip-portrait/[id]/route.ts: 60s (minimum 86400s)",
+                MODULE.audit_isr_policy(root))
 
 if __name__ == "__main__":
     unittest.main()
