@@ -445,10 +445,14 @@ def agreement_window(offset):
     return "earlier" if offset < -60 else "between"
 
 
-def bet365_agreement(rows):
-    windows = defaultdict(Counter)
-    markets = defaultdict(Counter)
-    total = Counter()
+def new_agreement_counts():
+    return Counter(), defaultdict(Counter), defaultdict(Counter)
+
+
+def add_agreement_counts(rows, counts):
+    """Add one batch of rows to the Bet365 agreement counts. Every comparison stays inside one contract
+    (fixture, player, market, line, side), so batches that keep a fixture's rows together add up exactly."""
+    total, windows, markets = counts
     movi, hub = defaultdict(list), {}
     for row in rows:
         if row["kind"]!="price" or canonical_book(row["book"])!="Bet365":
@@ -483,6 +487,11 @@ def bet365_agreement(rows):
             else:
                 bucket["compared"]+=1
                 bucket["agree"]+=rounded(price)==rounded(prices[0])
+    return counts
+
+
+def agreement_summary(counts):
+    total, windows, markets = counts
 
     def summarize(counts):
         return dict(statshub_quotes=counts["statshub_quotes"],moviodds_quotes=counts["moviodds_quotes"],
@@ -494,6 +503,10 @@ def bet365_agreement(rows):
     return dict(max_quote_gap_seconds=300,decimal_price_places=2,total=summarize(total),
                 by_window={k:summarize(windows[k]) for k in ("T-50","T-10","earlier","between")},
                 by_market={k:summarize(v) for k,v in sorted(markets.items())})
+
+
+def bet365_agreement(rows):
+    return agreement_summary(add_agreement_counts(rows, new_agreement_counts()))
 
 
 def with_theo(rows):
@@ -567,13 +580,31 @@ def deliver(args, rows, report, ladder_rows=()):
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
         db.execute("begin immediate")
-        all_rows=[json.loads(p[0]) for p in db.execute("select payload from observations order by date,fixture,captured_at,key")]
-        return publish(args,all_rows,report,added,collision)
+        return publish_groups(args,observation_groups(db),report,added,collision)
 
 
-def publish(args,all_rows,report,added,collision):
-    projected=list(with_theo(all_rows))
-    assert len(projected)==sum(r["kind"]=="price" for r in all_rows)
+def observation_groups(db):
+    """Yield the stored observations one fixture at a time, in ledger order (date, fixture, captured_at, key).
+
+    Only one fixture's rows are decoded at once, so memory stays flat however large the ledger grows.
+    Every pairing (with_theo, Bet365 agreement) is inside one contract, and a contract belongs to one fixture.
+    A fixture stored under two dates (rescheduled) is kept together and emitted with its last date."""
+    keys=db.execute("select distinct date,fixture from observations order by date,fixture").fetchall()
+    dates=Counter(fixture for _,fixture in keys)
+    last={fixture:i for i,(_,fixture) in enumerate(keys)}
+    held=defaultdict(list)
+    for i,(day,fixture) in enumerate(keys):
+        rows=[json.loads(p) for (p,) in db.execute(
+            "select payload from observations where date=? and fixture=? order by captured_at,key",(day,fixture))]
+        if dates[fixture]==1:
+            yield rows
+            continue
+        held[fixture].extend(rows)
+        if last[fixture]==i:
+            yield held.pop(fixture)
+
+
+def check_projected(projected):
     assert all(r["book"]!="Theo" and r["price"]>1 and r["offset_minutes"]<0 for r in projected)
     assert all(h["available_at"] and datetime.fromisoformat(h["available_at"])<=datetime.fromisoformat(r["captured_at"])
                and datetime.fromisoformat(h["kickoff"])<=datetime.fromisoformat(r["captured_at"])-timedelta(hours=3)
@@ -582,20 +613,50 @@ def publish(args,all_rows,report,added,collision):
         if r["t50_status"]=="eligible":
             assert all(-60 <= (datetime.fromisoformat(r[k])-datetime.fromisoformat(r["kickoff"])).total_seconds()/60 <= -40
                        for k in ("bet365_t50_captured_at","theo_t50_captured_at"))
+
+
+def publish(args,all_rows,report,added,collision):
+    return publish_groups(args,[all_rows],report,added,collision)
+
+
+def publish_groups(args,groups,report,added,collision):
+    """Write quotes.csv.gz and the report from fixture groups, streaming: nothing holds the whole ledger."""
+    stored_prices=stored_theo=superseded_theo=with_history=0
+    first_capture=None
+    by_source,t50_counts=Counter(),Counter()
+    agreement=new_agreement_counts()
     tmp=args.out/("quotes-"+uuid4().hex+".tmp")
-    with gzip.open(tmp,"wt",encoding="utf-8",newline="") as stream:
-        writer=csv.DictWriter(stream,fieldnames=DATASET_FIELDS,extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(dict(r, starts_history=json.dumps(r["starts_history"],separators=(",",":"))) for r in projected)
-    os.replace(tmp,args.out/"quotes.csv.gz")
-    report.update(rows_appended=added,existing_conflicts=collision,stored_prices=len(projected),
-                  stored_theo=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in all_rows),
-                  superseded_theo=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in all_rows),
-                  first_joined_capture=min((r["captured_at"] for r in all_rows),default=None),
-                  bet365_source_agreement=bet365_agreement(projected),
-                  stored_prices_by_source=dict(Counter(r["source"] for r in projected)),
-                  t50_status=dict(Counter(r["t50_status"] for r in projected)),
-                  covered_prices_with_history=sum(bool(r["starts_history"]) for r in projected))
+    try:
+        with gzip.open(tmp,"wt",encoding="utf-8",newline="") as stream:
+            writer=csv.DictWriter(stream,fieldnames=DATASET_FIELDS,extrasaction="ignore")
+            writer.writeheader()
+            for rows in groups:
+                projected=list(with_theo(rows))
+                assert len(projected)==sum(r["kind"]=="price" for r in rows)
+                check_projected(projected)
+                writer.writerows(dict(r, starts_history=json.dumps(r["starts_history"],separators=(",",":"))) for r in projected)
+                stored_prices+=len(projected)
+                stored_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in rows)
+                superseded_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in rows)
+                first=min((r["captured_at"] for r in rows),default=None)
+                if first is not None and (first_capture is None or first<first_capture):
+                    first_capture=first
+                add_agreement_counts(projected,agreement)
+                by_source.update(r["source"] for r in projected)
+                t50_counts.update(r["t50_status"] for r in projected)
+                with_history+=sum(bool(r["starts_history"]) for r in projected)
+        os.replace(tmp,args.out/"quotes.csv.gz")
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    report.update(rows_appended=added,existing_conflicts=collision,stored_prices=stored_prices,
+                  stored_theo=stored_theo,
+                  superseded_theo=superseded_theo,
+                  first_joined_capture=first_capture,
+                  bet365_source_agreement=agreement_summary(agreement),
+                  stored_prices_by_source=dict(by_source),
+                  t50_status=dict(t50_counts),
+                  covered_prices_with_history=with_history)
     atomic_json(args.out/("report-"+report["as_of"][:10]+".json"),report)
     atomic_json(args.out/"report.json",report)
     publish_readme(args.out,report)
