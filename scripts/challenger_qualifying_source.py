@@ -401,6 +401,9 @@ def run(root, prices_only=False):
             state=read(folder/'capture.json')
             state.update(price_checked_at=at.isoformat(),price_health=dict(health))
             if failure:state.update(state='REGISTERED_SOURCE_CHANGED',error=failure)
+            elif state.get('error')=='registered_source_changed':
+                # A recorded amendment resolved it; the next full capture writes the real state.
+                state.update(state='AWAITING_FULL_CAPTURE',error=None)
             atomic(folder/'capture.json',state)
             return dict(capture=state,forecasts=len({f['key'] for f in before}),priced=sum(1 for _ in (folder/'decisions').glob('*.json')),
                         settled_fixtures=read(folder/'report.json').get('settled_fixtures',0))
