@@ -565,13 +565,257 @@
       "changed_at": "2026-12-16T02:40:19.454234+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Arijanet Murić",
+        "Josh Doig",
+        "Duje Ćaleta-Car",
+        "Jay Idzes",
+        "Ignace Van der Brempt",
+        "Andrea Ghion",
+        "Nemanja Matić",
+        "Kristian Thorstvedt",
+        "Armand Laurienté",
+        "Sebastiano Esposito",
+        "Domenico Berardi"
+      ],
+      "away_players": [
+        "Giovanni Daffara",
+        "Mariano Troilo",
+        "Enrico Delprato",
+        "Abdoulaye Ndiaye",
+        "Emanuele Valeri",
+        "Pontus Almqvist",
+        "Hans Nicolussi Caviglia",
+        "Mandela Keita",
+        "Vincent Sierro",
+        "El Bilal Touré",
+        "Nesta Elphege"
+      ],
+      "home_starters": [
+        {
+          "name": "Arijanet Murić",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Josh Doig",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4698c0a8ca372dcb0b76b7d1"
+        },
+        {
+          "name": "Duje Ćaleta-Car",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9d9e13bb838e23cb6db4edfd"
+        },
+        {
+          "name": "Jay Idzes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "80114c4f6d31a1a71fdccaa2"
+        },
+        {
+          "name": "Ignace Van der Brempt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cd8edb95b8fc1cb2060fb2bb"
+        },
+        {
+          "name": "Andrea Ghion",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7c7c2995733264f1146a8cf5"
+        },
+        {
+          "name": "Nemanja Matić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa44f541ac96109723fcd032"
+        },
+        {
+          "name": "Kristian Thorstvedt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4a2662334920af18a303ed32"
+        },
+        {
+          "name": "Armand Laurienté",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c49407bfb5b6eedbb3f02c09"
+        },
+        {
+          "name": "Sebastiano Esposito",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d8a8e0f1ac699769e05ed1e5"
+        },
+        {
+          "name": "Domenico Berardi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c18029cd71250162a84e3ef5"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Giovanni Daffara",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mariano Troilo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "606a5ab8193b575ee2b02c43"
+        },
+        {
+          "name": "Enrico Delprato",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "00bf5b4709fce077093fbf32"
+        },
+        {
+          "name": "Abdoulaye Ndiaye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1d126b30a6ce4677a856ae84"
+        },
+        {
+          "name": "Emanuele Valeri",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5d3ec8ccfc63274625c7ea46"
+        },
+        {
+          "name": "Pontus Almqvist",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d3fbacb71d8b07a65efd3ac6"
+        },
+        {
+          "name": "Hans Nicolussi Caviglia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7f424cc7c33bd12ad1bd9eec"
+        },
+        {
+          "name": "Mandela Keita",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "323823fb37c8657056df92be"
+        },
+        {
+          "name": "Vincent Sierro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "69f72967bd461289c3a3754a"
+        },
+        {
+          "name": "El Bilal Touré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5fddd8c545b85779a03ae163"
+        },
+        {
+          "name": "Nesta Elphege",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "03d7f9dd3cb3f2e3e62ebf38"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-0a6c1b19c6875a7efc5d4fd4",
@@ -579,8 +823,10 @@
       "kickoff_utc": "2026-12-19T14:00:00+00:00",
       "home_team": "Sassuolo",
       "away_team": "Parma",
-      "observed_at": "2026-12-16T02:40:19.454234+00:00",
-      "changed_at": "2026-12-16T02:40:19.454234+00:00"
+      "observed_at": "2026-12-17T14:25:14.124897+00:00",
+      "changed_at": "2026-12-17T14:25:14.124897+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
