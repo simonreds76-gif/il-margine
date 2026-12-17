@@ -87,5 +87,47 @@ class Registration(unittest.TestCase):
             q.register(self.root, NOW)
 
 
+class PricesOnly(unittest.TestCase):
+    """The half-hour price poll must not keep a registration error that a recorded amendment has resolved."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / 'scripts').mkdir()
+        for name in q.PIN:
+            (self.root / 'scripts' / name).write_text(f'# {name} v1\n', encoding='utf-8')
+        self.folder = self.root / q.REL
+        self.folder.mkdir(parents=True)
+        (self.folder / 'registration.md').write_text('registered\n', encoding='utf-8')
+        q.register(self.root, NOW)
+        oc = self.root / 'data/oncourt'; oc.mkdir(parents=True)
+        (oc / 'tours_atp.csv').write_text('id,name,date,rank\n', encoding='utf-8')
+        (oc / 'today_atp.csv').write_text('tour_id,round_id,id1,id2,result\n', encoding='utf-8')
+        (self.folder / 'report.json').write_text('{}', encoding='utf-8')
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def capture(self, **state):
+        (self.folder / 'capture.json').write_text(json.dumps(state), encoding='utf-8')
+
+    def test_resolved_registration_error_is_cleared(self):
+        self.capture(state='REGISTERED_SOURCE_CHANGED', error='registered_source_changed')
+        out = q.run(self.root, prices_only=True)['capture']
+        self.assertIsNone(out.get('error'))
+        self.assertEqual(out['state'], 'AWAITING_FULL_CAPTURE')
+
+    def test_other_errors_wait_for_the_full_capture(self):
+        self.capture(state='REPLAY_FAILED', error='replay_mismatch')
+        out = q.run(self.root, prices_only=True)['capture']
+        self.assertEqual((out['state'], out['error']), ('REPLAY_FAILED', 'replay_mismatch'))
+
+    def test_an_unresolved_change_is_still_reported(self):
+        self.capture(state='CAPTURING', error=None)
+        (self.root / 'scripts/matchup_model.py').write_text('# silent change\n', encoding='utf-8')
+        out = q.run(self.root, prices_only=True)['capture']
+        self.assertEqual((out['state'], out['error']), ('REGISTERED_SOURCE_CHANGED', 'registered_source_changed'))
+
+
 if __name__ == '__main__':
     unittest.main()
