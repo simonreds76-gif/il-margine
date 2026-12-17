@@ -30,6 +30,12 @@ PIN = ('oncourt-compute-fair-odds.py','live_model_v2.py','matchup_model.py','cla
        'challenger_qualifying_source.py','challenger_qualifying_scores.py')
 
 
+# Recorded changes to pinned files, applied in this order. The first moved this script (name spacing, 17 Nov);
+# the second moves tennis_pricing_context.py (live altitude only from reviewed venues, PR #848, on the PC 15 Dec)
+# and this script again (this list of amendments).
+AMENDMENTS = ('exact-name-spacing-amendment.json', 'pricing-altitude-amendment.json')
+
+
 def sha(path):
     h=hashlib.sha256()
     with path.open('rb') as stream:
@@ -55,10 +61,23 @@ def register(root, clock):
         atomic(path, dict(registered_at=clock.isoformat(), dependencies=expected))
     reg = read(path)
     if reg['dependencies'] != expected:
-        change=read(folder/'exact-name-spacing-amendment.json')
-        before=reg['dependencies']; key='challenger_qualifying_source.py'
-        if not (change.get('baseline')==digest(reg) and change.get('before')==before[key]
-                and change.get('after')==expected[key] and {**before,key:expected[key]}==expected):
+        # Each recorded amendment moves pinned files from their current hash to one new hash, in order.
+        # Any other difference still stops the run.
+        deps = dict(reg['dependencies'])
+        for name in AMENDMENTS:
+            if not (folder/name).exists():
+                continue
+            change = read(folder/name)
+            moves = change.get('changes') or [{'file': 'challenger_qualifying_source.py',
+                                               'before': change.get('before'), 'after': change.get('after')}]
+            if change.get('baseline') != digest(reg):
+                raise ValueError('registered_source_changed')
+            for move in moves:
+                key = move.get('file')
+                if key not in deps or move.get('before') != deps[key]:
+                    raise ValueError('registered_source_changed')
+                deps[key] = move.get('after')
+        if deps != expected:
             raise ValueError('registered_source_changed')
     return reg
 
