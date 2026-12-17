@@ -81,7 +81,7 @@
       "current_quotes": 61,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 26,
+      "price_or_status_changes": 2,
       "rules": "unverified"
     },
     "matched": 3,
@@ -92,15 +92,15 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945492": "2026-12-17T19:53:58Z",
-    "71945496": "2026-12-17T19:53:58Z",
-    "72513382": "2026-12-17T19:53:58Z"
+    "71945492": "2026-12-17T21:54:46Z",
+    "71945496": "2026-12-17T21:54:46Z",
+    "72513382": "2026-12-17T21:54:46Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 3,
   "events_supported": 3,
   "events_with_lines": 3,
-  "generated_at": "2026-12-17T19:53:58Z",
+  "generated_at": "2026-12-17T21:54:46Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -129,7 +129,7 @@
       "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 217,
+  "market_inventory_rows_added": 220,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -162,6 +162,7 @@
     "Player Offsides",
     "Player Shots",
     "Player Shots on Target",
+    "Player Tackles",
     "Player To Assist",
     "Player To Be Fouled",
     "Player To Score or Assist",
@@ -188,6 +189,14 @@
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
       {
+        "away": "Lazio Rome",
+        "event_id": "71945492",
+        "home": "Frosinone Calcio",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
         "away": "Werder Bremen",
         "event_id": "72513382",
         "home": "Bayern Munich",
@@ -199,14 +208,6 @@
         "away": "Inter Milano",
         "event_id": "71945496",
         "home": "US Lecce",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Lazio Rome",
-        "event_id": "71945492",
-        "home": "Frosinone Calcio",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -224,7 +225,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-17T19:54:03.979556+00:00",
+    "received_at": "2026-12-17T21:54:53.259570+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -239,6 +240,13 @@
   "rows_observed": 29,
   "selected_events": [
     {
+      "away": "Lazio Rome",
+      "competition": "Italy - Serie A",
+      "home": "Frosinone Calcio",
+      "id": 71945492,
+      "kickoff_at": "2026-12-18T17:30:00Z"
+    },
+    {
       "away": "Werder Bremen",
       "competition": "Germany - Bundesliga",
       "home": "Bayern Munich",
@@ -251,13 +259,6 @@
       "home": "US Lecce",
       "id": 71945496,
       "kickoff_at": "2026-12-18T19:45:00Z"
-    },
-    {
-      "away": "Lazio Rome",
-      "competition": "Italy - Serie A",
-      "home": "Frosinone Calcio",
-      "id": 71945492,
-      "kickoff_at": "2026-12-18T17:30:00Z"
     }
   ],
   "status": "CAPTURED",

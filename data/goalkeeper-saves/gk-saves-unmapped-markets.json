@@ -1,6 +1,608 @@
 {
-  "captured_at": "2026-12-17T19:53:58Z",
+  "captured_at": "2026-12-17T21:54:46Z",
   "contracts": [
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.24
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730707347",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730707347,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459080606,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1240,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2730707347,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "6/25",
+              "oddsAmerican": "-420",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 3.0
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730707349",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730707349,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459080610,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3000,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2730707349,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "2/1",
+              "oddsAmerican": "200",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730707380",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730707380,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459080672,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2400,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2730707380,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "7/5",
+              "oddsAmerican": "140",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 3.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730707381",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730707381,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459080674,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3500,
+              "line": 5500,
+              "type": "OT_OVER",
+              "betOfferId": 2730707381,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "5/2",
+              "oddsAmerican": "250",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.56
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730724942",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730724942,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459069390,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1560,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2730724942,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "11/20",
+              "oddsAmerican": "-180",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 6.5,
+            "over": 4.4
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730724943",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730724943,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459069392,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4400,
+              "line": 6500,
+              "type": "OT_OVER",
+              "betOfferId": 2730724943,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "17/5",
+              "oddsAmerican": "340",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.09
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730724948",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730724948,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459069402,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1090,
+              "line": 1500,
+              "type": "OT_OVER",
+              "betOfferId": 2730724948,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "1/12",
+              "oddsAmerican": "-1115",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.71
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730724972",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730724972,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459069452,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1710,
+              "line": 3500,
+              "type": "OT_OVER",
+              "betOfferId": 2730724972,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "7/10",
+              "oddsAmerican": "-141",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.1
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730733563",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730733563,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459057704,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2100,
+              "line": 4500,
+              "type": "OT_OVER",
+              "betOfferId": 2730733563,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "11/10",
+              "oddsAmerican": "110",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "71945492",
+      "home": "Frosinone Calcio",
+      "away": "Lazio Rome",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.3
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1027911627",
+        "source_offer_id": "2730733582",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
+        "updatedAt": "2026-12-17T20:24:53Z",
+        "captured_at": "2026-12-17T21:54:46+00:00",
+        "raw_offer": {
+          "id": 2730733582,
+          "closed": "2026-12-18T17:30:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1027911627,
+          "outcomes": [
+            {
+              "id": 4459057742,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1300,
+              "line": 2500,
+              "type": "OT_OVER",
+              "betOfferId": 2730733582,
+              "changedDate": "2026-12-17T20:24:53Z",
+              "oddsFractional": "3/10",
+              "oddsAmerican": "-335",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
     {
       "event_id": "72513382",
       "home": "Bayern Munich",
@@ -19,7 +621,7 @@
         "source_offer_id": "2727680852",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2727680852,
           "closed": "2026-12-18T19:30:00Z",
@@ -79,7 +681,7 @@
         "source_offer_id": "2727680883",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2727680883,
           "closed": "2026-12-18T19:30:00Z",
@@ -139,7 +741,7 @@
         "source_offer_id": "2727680888",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2727680888,
           "closed": "2026-12-18T19:30:00Z",
@@ -200,7 +802,7 @@
         "source_offer_id": "2731150328",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731150328,
           "closed": "2026-12-18T19:30:00Z",
@@ -260,7 +862,7 @@
         "source_offer_id": "2731150329",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731150329,
           "closed": "2026-12-18T19:30:00Z",
@@ -320,7 +922,7 @@
         "source_offer_id": "2731150332",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:56Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731150332,
           "closed": "2026-12-18T19:30:00Z",
@@ -380,7 +982,7 @@
         "source_offer_id": "2731167430",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731167430,
           "closed": "2026-12-18T19:30:00Z",
@@ -441,7 +1043,7 @@
         "source_offer_id": "2731167432",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731167432,
           "closed": "2026-12-18T19:30:00Z",
@@ -501,7 +1103,7 @@
         "source_offer_id": "2731167438",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731167438,
           "closed": "2026-12-18T19:30:00Z",
@@ -561,7 +1163,7 @@
         "source_offer_id": "2731178909",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028230585.json",
         "updatedAt": "2026-12-17T18:26:55Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2731178909,
           "closed": "2026-12-18T19:30:00Z",
@@ -621,7 +1223,7 @@
         "source_offer_id": "2730856401",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730856401,
           "closed": "2026-12-18T19:45:00Z",
@@ -681,7 +1283,7 @@
         "source_offer_id": "2730856409",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730856409,
           "closed": "2026-12-18T19:45:00Z",
@@ -742,7 +1344,7 @@
         "source_offer_id": "2730856414",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:13Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730856414,
           "closed": "2026-12-18T19:45:00Z",
@@ -802,7 +1404,7 @@
         "source_offer_id": "2730856422",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730856422,
           "closed": "2026-12-18T19:45:00Z",
@@ -862,7 +1464,7 @@
         "source_offer_id": "2730862138",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730862138,
           "closed": "2026-12-18T19:45:00Z",
@@ -923,7 +1525,7 @@
         "source_offer_id": "2730862139",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:13Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730862139,
           "closed": "2026-12-18T19:45:00Z",
@@ -983,7 +1585,7 @@
         "source_offer_id": "2730862145",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730862145,
           "closed": "2026-12-18T19:45:00Z",
@@ -1043,7 +1645,7 @@
         "source_offer_id": "2730896465",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730896465,
           "closed": "2026-12-18T19:45:00Z",
@@ -1103,7 +1705,7 @@
         "source_offer_id": "2730896472",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911633.json",
         "updatedAt": "2026-12-17T16:09:12Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
+        "captured_at": "2026-12-17T21:54:46+00:00",
         "raw_offer": {
           "id": 2730896472,
           "closed": "2026-12-18T19:45:00Z",
@@ -1132,608 +1734,6 @@
               "changedDate": "2026-12-17T16:09:12Z",
               "oddsFractional": "Evens",
               "oddsAmerican": "100",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.23
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730707347",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730707347,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459080606,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1230,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2730707347,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "2/9",
-              "oddsAmerican": "-435",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 2.95
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730707349",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730707349,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459080610,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2950,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2730707349,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "39/20",
-              "oddsAmerican": "195",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.45
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730707380",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730707380,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459080672,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2450,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2730707380,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "29/20",
-              "oddsAmerican": "145",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 5.5,
-            "over": 3.6
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730707381",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730707381,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459080674,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 3600,
-              "line": 5500,
-              "type": "OT_OVER",
-              "betOfferId": 2730707381,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "13/5",
-              "oddsAmerican": "260",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.54
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730724942",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730724942,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459069390,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1540,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2730724942,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "8/15",
-              "oddsAmerican": "-186",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 6.5,
-            "over": 4.3
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730724943",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730724943,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459069392,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 4300,
-              "line": 6500,
-              "type": "OT_OVER",
-              "betOfferId": 2730724943,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "33/10",
-              "oddsAmerican": "330",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 1.5,
-            "over": 1.09
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730724948",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730724948,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459069402,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1090,
-              "line": 1500,
-              "type": "OT_OVER",
-              "betOfferId": 2730724948,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "1/12",
-              "oddsAmerican": "-1115",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 3.5,
-            "over": 1.74
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730724972",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730724972,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459069452,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1740,
-              "line": 3500,
-              "type": "OT_OVER",
-              "betOfferId": 2730724972,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "8/11",
-              "oddsAmerican": "-136",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "MAIN_LINE",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Away",
-        "odds": [
-          {
-            "hdp": 4.5,
-            "over": 2.06
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730733563",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730733563,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086017,
-            "label": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Lazio (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459057704,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 2060,
-              "line": 4500,
-              "type": "OT_OVER",
-              "betOfferId": 2730733563,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "21/20",
-              "oddsAmerican": "106",
-              "status": "OPEN",
-              "cashOutStatus": "DISABLED",
-              "displayOrder": 0
-            }
-          ],
-          "tags": [
-            "OFFERED_PREMATCH",
-            "BET_BUILDER"
-          ],
-          "cashOutStatus": "ENABLED"
-        }
-      }
-    },
-    {
-      "event_id": "71945492",
-      "home": "Frosinone Calcio",
-      "away": "Lazio Rome",
-      "bookmaker": "Grosvenor",
-      "market": {
-        "name": "Goalkeeper Saves Home",
-        "odds": [
-          {
-            "hdp": 2.5,
-            "over": 1.32
-          }
-        ],
-        "source": "grosvenor_direct",
-        "source_event_id": "1027911627",
-        "source_offer_id": "2730733582",
-        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1027911627.json",
-        "updatedAt": "2026-12-17T19:44:05Z",
-        "captured_at": "2026-12-17T19:53:58+00:00",
-        "raw_offer": {
-          "id": 2730733582,
-          "closed": "2026-12-18T17:30:00Z",
-          "criterion": {
-            "id": 2100086018,
-            "label": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "englishLabel": "Goalkeeper Saves - Frosinone (Settled using Opta data)",
-            "order": [],
-            "lifetime": "FULL_TIME"
-          },
-          "betOfferType": {
-            "id": 6,
-            "name": "Over/Under",
-            "englishName": "Over/Under"
-          },
-          "eventId": 1027911627,
-          "outcomes": [
-            {
-              "id": 4459057742,
-              "label": "Over",
-              "englishLabel": "Over",
-              "odds": 1320,
-              "line": 2500,
-              "type": "OT_OVER",
-              "betOfferId": 2730733582,
-              "changedDate": "2026-12-17T19:44:05Z",
-              "oddsFractional": "8/25",
-              "oddsAmerican": "-315",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
