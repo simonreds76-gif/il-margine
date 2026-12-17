@@ -214,7 +214,15 @@ def stage_databases(
             if item.quick_check != "ok":
                 item.skipped = f"copy failed quick_check: {item.quick_check[:80]}"
         except sqlite3.Error as exc:
-            item.skipped = f"sqlite error: {exc}"
+            journal = Path(source + "-journal")
+            if journal.is_file() and journal.stat().st_size > 0:
+                # read-only open refuses a hot journal (interrupted write) instead of reading half-written data
+                item.skipped = ("INTERRUPTED WRITE (hot journal), not copied. Do NOT delete the -journal file; "
+                                "copy both files first, then repair on a copy")
+            else:
+                item.skipped = f"sqlite error: {exc}"
+            for leftover in db_dir.glob(dest.name + ".part*"):
+                leftover.unlink()
         out.append(item)
     return out
 
@@ -272,7 +280,7 @@ def cleanup_staging(staging: Path) -> None:
     db_dir = staging / "db"
     if db_dir.is_dir():
         for f in db_dir.iterdir():
-            if f.name.endswith(SNAPSHOT_SUFFIX) or f.name.endswith(".part"):
+            if f.name.endswith(SNAPSHOT_SUFFIX) or ".snapshot.part" in f.name:
                 f.unlink()
 
 
@@ -411,7 +419,13 @@ def load_password(blob_path: str) -> str:  # pragma: no cover - Windows only
 def format_report(rep: RunReport) -> str:
     head = {"run": "PC backup", "dry-run": "PC backup DRY RUN", "restore-test": "PC backup RESTORE TEST",
             "init": "PC backup SETUP"}.get(rep.mode, rep.mode)
-    status = "OK" if rep.ok else "FAILED"
+    not_saved = [Path(s.source).name for s in rep.staged if s.skipped]
+    if not rep.ok:
+        status = "FAILED"
+    elif not_saved and rep.mode == "run":
+        status = f"DONE, BUT NOT BACKED UP: {', '.join(not_saved)}"
+    else:
+        status = "OK"
     lines = [f"{head}: {status}", f"Started {rep.started}, took {rep.seconds / 60:.1f} min"]
     if rep.mode in ("run", "dry-run"):
         verb = "Would upload" if rep.mode == "dry-run" else "Uploaded"

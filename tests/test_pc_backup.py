@@ -141,6 +141,53 @@ class SqliteStaging(Base):
         self.assertEqual([Path(p).name for p, _ in found], ["shots.sqlite3"])
 
 
+class HotJournal(Base):
+    def test_interrupted_write_is_never_copied_and_is_shouted(self):
+        src = self.cfg["databases"][0]
+        Path(src + "-journal").write_bytes(b"x" * 100)
+        staged = b.stage_databases(self.cfg, Path(self.cfg["staging_dir"]), free_bytes=lambda p: 10 ** 12)
+        self.assertIn("INTERRUPTED WRITE", staged[0].skipped)
+        self.assertEqual(staged[1].skipped, "")
+        self.assertTrue(Path(src + "-journal").exists())  # journal left untouched
+        db_dir = Path(self.cfg["staging_dir"]) / "db"
+        self.assertFalse(any(n.name.startswith("forward__") for n in db_dir.iterdir()))
+        runner = FakeRunner({"backup": b.CmdResult(0, summary_line(), ""),
+                             "stats": b.CmdResult(0, json.dumps({"total_size": b.GB}), "")})
+        rep = b.do_backup(self.cfg, "pw", runner, dry_run=False, free_bytes=lambda p: 10 ** 12)
+        text = b.format_report(rep)
+        self.assertIn("DONE, BUT NOT BACKED UP: forward.sqlite3", text.splitlines()[0])
+        self.assertIn("INTERRUPTED WRITE", text)
+
+    def test_real_crash_mid_write_is_refused_and_original_untouched(self):
+        import subprocess
+        src = self.cfg["databases"][0]
+        script = self.d / "crash_writer.py"
+        script.write_text(
+            "import os, sqlite3, sys\n"
+            "c = sqlite3.connect(sys.argv[1], isolation_level=None)\n"
+            "c.execute('pragma cache_size=10')\n"
+            "c.execute('begin')\n"
+            "c.execute(\"update t set v = v || 'x'\")\n"
+            "for _ in range(3000):\n"
+            "    c.execute('insert into t(v) values (randomblob(4000))')\n"
+            "os._exit(0)\n", encoding="utf-8")
+        subprocess.run([sys.executable, str(script), src], check=True)
+        journal = Path(src + "-journal")
+        self.assertTrue(journal.exists() and journal.stat().st_size > 0, "test did not leave a hot journal")
+        before = (Path(src).read_bytes(), journal.read_bytes())
+        staged = b.stage_databases(self.cfg, Path(self.cfg["staging_dir"]), free_bytes=lambda p: 10 ** 12)
+        self.assertIn("INTERRUPTED WRITE", staged[0].skipped)
+        self.assertEqual((Path(src).read_bytes(), journal.read_bytes()), before)  # nothing rolled back or changed
+
+    def test_leftover_part_files_are_cleaned(self):
+        db_dir = Path(self.cfg["staging_dir"]) / "db"
+        db_dir.mkdir(parents=True)
+        for n in ("a.sqlite3.snapshot.part", "a.sqlite3.snapshot.part-wal", "a.sqlite3.snapshot.part-shm"):
+            (db_dir / n).write_bytes(b"")
+        b.cleanup_staging(Path(self.cfg["staging_dir"]))
+        self.assertEqual(list(db_dir.iterdir()), [])
+
+
 class ResticCommands(Base):
     def test_backup_cmd_has_excludes_host_tag_and_no_password(self):
         excl = b.write_exclude_file(self.cfg, self.d)
