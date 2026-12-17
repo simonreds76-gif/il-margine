@@ -357,6 +357,8 @@
     "6821471578098789720": "2026-12-15",
     "2963147828768734324": "2026-12-17",
     "16239483238426769883": "2026-12-17",
+    "12245821072814773812": "2026-12-17",
+    "13781567369537994063": "2026-12-17",
     "17531288257244859940": "2026-12-17",
     "784962708022799074": "2026-12-16",
     "13219736932115386265": "2026-12-16",
@@ -399,10 +401,11 @@
     "17730484870690240864": "2026-12-17",
     "18327561618099583354": "2026-12-16",
     "15451965703361188201": "2026-12-17",
-    "9382313872924146303": "2026-12-17"
+    "9382313872924146303": "2026-12-17",
+    "12959641929790865016": "2026-12-17"
   },
-  "updated_at": "2026-12-17T10:54:18.096526+00:00",
-  "checked_this_run": 16,
+  "updated_at": "2026-12-17T11:24:22.913995+00:00",
+  "checked_this_run": 3,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -16493,16 +16496,16 @@
       },
       "date": "2026-12-11",
       "report_key": "12245821072814773812",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-11T03:24:11.586628+00:00",
-      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-17T11:24:22.913995+00:00",
+      "attempts": 7,
       "proof_version": 4,
-      "reason": "daily_reconciliation",
+      "reason": "verified_no_penalty",
       "next_attempt": "",
       "observed_penalties": [],
-      "verified_at": "2026-12-16T10:39:40.799496+00:00",
+      "verified_at": "2026-12-17T11:24:22.913995+00:00",
       "penalty_count": 0,
       "penalty_source": "pitchapi"
     },
@@ -16528,15 +16531,15 @@
       },
       "date": "2026-12-11",
       "report_key": "13781567369537994063",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-11T03:24:11.586628+00:00",
       "pending_since": "2026-12-13T21:55:42.308618+00:00",
-      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-17T11:24:22.913995+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "daily_reconciliation",
-      "verified_at": "2026-12-16T10:39:40.799496+00:00",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-17T11:24:22.913995+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -18249,11 +18252,11 @@
       },
       "date": "2026-12-14",
       "report_key": "12959641929790865016",
-      "state": "reverify",
+      "state": "verified",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
       "pending_since": "2026-12-14T00:38:34.217211+00:00",
-      "last_attempt": "2026-12-16T10:39:40.799496+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-17T11:24:22.913995+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18264,10 +18267,10 @@
           "missed"
         ]
       ],
-      "reason": "daily_reconciliation",
+      "reason": "penalties_verified",
       "next_attempt": "",
       "penalty_source": "pitchapi",
-      "verified_at": "2026-12-16T10:39:40.799496+00:00",
+      "verified_at": "2026-12-17T11:24:22.913995+00:00",
       "penalty_count": 1
     }
   },
@@ -19057,7 +19060,7 @@
     },
     "20261211": {
       "ok": true,
-      "checked_at": "2026-12-16T22:55:27.492210+00:00",
+      "checked_at": "2026-12-17T11:24:22.913995+00:00",
       "expected": 4,
       "match_ids": [
         "12245821072814773812",
@@ -19144,14 +19147,14 @@
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-17T10:54:18.096526+00:00",
+      "checked_at": "2026-12-17T11:24:22.913995+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-17T10:54:18.096526+00:00",
+      "checked_at": "2026-12-17T11:24:22.913995+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19160,9 +19163,9 @@
   "coverage": {
     "expected": 404,
     "linked_duplicate_ids": 3,
-    "verified": 400,
+    "verified": 403,
     "pending": 1,
-    "reverify": 3,
+    "reverify": 0,
     "deferred": 0,
     "overdue": 1,
     "stalled": 1,
