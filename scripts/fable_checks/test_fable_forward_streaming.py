@@ -161,8 +161,63 @@ class Streaming(unittest.TestCase):
         src = (Path(ff.__file__)).read_text(encoding="utf-8")
         deliver = src[src.index("def deliver("):src.index("def observation_groups(")]
         self.assertNotIn("for p in db.execute", deliver)
-        self.assertIn("observation_groups(db)", deliver)
+        self.assertIn("contract_batches(db)", deliver)
 
+    def fixture_and_contract_exports(self, rows):
+        out = self.build(rows)
+        args = SimpleNamespace(out=out)
+        with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
+            by_fixture = ff.publish_groups(args, ff.observation_groups(db), base_report(), 5, 0)
+            fixture_csv = read_csv(out / "quotes.csv.gz")
+            by_contract = ff.publish_groups(args, ff.contract_batches(db), base_report(), 5, 0)
+            contract_csv = read_csv(out / "quotes.csv.gz")
+        return by_fixture, fixture_csv, by_contract, contract_csv
+
+    def test_contract_batches_export_exactly_as_fixture_groups(self):
+        import random
+        for rescheduled in (False, True):
+            rows = ledger_rows(rescheduled=rescheduled)
+            # Contracts that first appear at different times, so contract order is really exercised.
+            rows += [dict(r, key=r["key"] + "-late", captured_at=r["captured_at"][:11] + "19:55:00Z",
+                          player_identity_id="IMP-000000", offset_minutes=-5)
+                     for r in rows_for("102", "2026-12-09", "2026-12-09T20:00:00Z", "IMP-000000", n_lines=2)]
+            random.Random(5).shuffle(rows)  # insertion order must not matter
+            by_fixture, fixture_csv, by_contract, contract_csv = self.fixture_and_contract_exports(rows)
+            self.assertEqual(contract_csv, fixture_csv, rescheduled)  # byte for byte, same row order
+            self.assertEqual(json.dumps(by_contract), json.dumps(by_fixture))
+            self.assertGreater(by_fixture["stored_prices"], 0)
+            self.assertGreater(by_fixture["superseded_theo"], 0)
+
+    def test_contract_batches_hold_one_contract_not_one_fixture(self):
+        """Contract export memory stays flat as one fixture grows; the fixture export grows with it.
+        (A ratio at one size is fragile: fixed costs such as CSV and gzip buffers differ by platform.)"""
+        import tracemalloc
+
+        def peaks(players):
+            rows = []
+            for n in range(players):
+                rows += rows_for("777", "2026-12-09", "2026-12-09T20:00:00Z", f"IMP-{n:06d}", n_lines=4)
+            out = self.build(rows)
+            args = SimpleNamespace(out=out)
+
+            def peak(fn):
+                tracemalloc.start()
+                fn()
+                top = tracemalloc.get_traced_memory()[1]
+                tracemalloc.stop()
+                return top
+
+            with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
+                fixture = peak(lambda: ff.publish_groups(args, ff.observation_groups(db), base_report(), 0, 0))
+                contract = peak(lambda: ff.publish_groups(args, ff.contract_batches(db), base_report(), 0, 0))
+            self.tmp.cleanup()
+            return fixture, contract
+
+        small_fixture, small_contract = peaks(20)
+        large_fixture, large_contract = peaks(160)  # 8 times the rows in one fixture
+        self.assertGreater(large_fixture, small_fixture * 4, (small_fixture, large_fixture))
+        self.assertLess(large_contract, small_contract * 2, (small_contract, large_contract))
+        self.assertLess(large_contract, large_fixture / 3, (large_contract, large_fixture))
 
 if __name__ == "__main__":
     unittest.main()

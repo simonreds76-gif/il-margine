@@ -1,6 +1,7 @@
 """Append verified StatsHub, MoviOdds and Theo observations to the PC research dataset."""
 import argparse
 from collections import Counter, defaultdict
+from contextlib import closing
 import csv
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
@@ -12,12 +13,16 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import sys
+import tempfile
+import time
 from uuid import uuid4
 
 from fable_dataset import collect_match, observation, resource, setup, sheet_id_evidence
 from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, moviodds_observations,
                                   prop_observations, value_observations)
 from fable_fouls import nonnegative
+import fable_forward_guard as guard
 from fable_theo_ladder import append_ladder, read_ladder
 from football_identity_names import ClubNames, folded
 from football_identity_review import disputed_keys
@@ -59,17 +64,122 @@ def obs_key(r):
     return digest(key)
 
 
+def choose_step(staged, conflicts, late, row, position=None):
+    """One step of the observation choice. staged maps key -> (position first staged, row)."""
+    key = obs_key(row)
+    if row["offset_minutes"] >= 0:
+        late.add(key)
+    elif key in staged and staged[key][1]["decimal_odds"]!=row["decimal_odds"]:
+        conflicts.add(key)
+    elif key not in staged or row["capture_kind"] in ("fixture","value-fixture"):
+        # Replacing a staged row keeps its first position, as a dict keeps an existing key's place.
+        staged[key] = (staged[key][0] if key in staged else position, dict(row,key=key))
+
+
 def choose_observations(rows):
     staged, conflicts, late = {}, set(), set()
     for row in rows:
-        key = obs_key(row)
-        if row["offset_minutes"] >= 0:
-            late.add(key)
-        elif key in staged and staged[key]["decimal_odds"]!=row["decimal_odds"]:
-            conflicts.add(key)
-        elif key not in staged or row["capture_kind"] in ("fixture","value-fixture"):
-            staged[key] = dict(row,key=key)
-    return [r for k,r in staged.items() if k not in conflicts], conflicts, late
+        choose_step(staged, conflicts, late, row)
+    return [r for k,(_,r) in staged.items() if k not in conflicts], conflicts, late
+
+
+def observation_group(row):
+    """Rows that can share an observation key always share this group: the key holds the event and the source."""
+    return (row.get("source") or STATSHUB_SOURCE)+"|"+str(row.get("source_event"))
+
+
+class Scratch:
+    """On-disk working tables for one run, so the 14-day window is never held in memory as dicts."""
+
+    def __init__(self, folder):
+        self.db=sqlite3.connect(Path(folder)/"forward-scratch.sqlite3")
+        self.db.executescript("""
+          pragma journal_mode=off; pragma synchronous=off; pragma temp_store=file; pragma cache_size=-65536;
+          create table raw(seq integer primary key, grp text not null, body text not null);
+          create table chosen(position integer primary key, body text not null);
+          create table joined(seq integer primary key, body text not null);
+        """)
+        self.raw_rows=self.joined_rows=0
+
+    def add_raw(self, row):
+        self.raw_rows+=1
+        self.db.execute("insert into raw values(?,?,?)",(self.raw_rows,observation_group(row),
+                        json.dumps(row,ensure_ascii=False,separators=(",",":"))))
+
+    def add_joined(self, row):
+        self.joined_rows+=1
+        self.db.execute("insert into joined values(?,?)",(self.joined_rows,
+                        json.dumps(row,ensure_ascii=False,separators=(",",":"))))
+
+    def raw_groups(self):
+        """Yield one group at a time as a stream of (seq, row): a group is never held in memory whole."""
+        self.db.commit()
+        self.db.execute("create index if not exists raw_group on raw(grp,seq)")
+        for (grp,) in self.db.execute("select distinct grp from raw order by grp").fetchall():
+            yield ((seq,json.loads(body)) for seq,body in
+                   self.db.execute("select seq,body from raw where grp=? order by seq",(grp,)))
+
+    def raw_row(self, seq):
+        return json.loads(self.db.execute("select body from raw where seq=?",(seq,)).fetchone()[0])
+
+    def chosen(self):
+        """The chosen observations in the same order choose_observations would return them."""
+        return Rows(self.db,"select body from chosen order by position")
+
+    def joined(self):
+        return Rows(self.db,"select body from joined order by seq")
+
+    def close(self):
+        self.db.close()
+
+
+class Rows:
+    """A re-iterable view of stored rows, decoded one at a time."""
+
+    def __init__(self, db, query):
+        self.db,self.query=db,query
+
+    def __iter__(self):
+        self.db.commit()
+        for (body,) in self.db.execute(self.query):
+            yield json.loads(body)
+
+
+def choose_light_step(staged, conflicts, late, row, seq):
+    """choose_step keeping only what the choice reads: key -> (first position, seq, odds, kind, captured_at)."""
+    key = obs_key(row)
+    if row["offset_minutes"] >= 0:
+        late.add(key)
+    elif key in staged and staged[key][2]!=row["decimal_odds"]:
+        conflicts.add(key)
+    elif key not in staged or row["capture_kind"] in ("fixture","value-fixture"):
+        staged[key] = (staged[key][0] if key in staged else seq, seq, row["decimal_odds"], row["kind"], row["captured_at"])
+
+
+def choose_staged(scratch):
+    """choose_observations, one observation group at a time from the scratch table: the same rows, order and counts.
+
+    Exact because two rows with the same key always fall in the same group, and order inside a group is kept."""
+    conflicts_n=late_n=prices=0
+    first_capture=None
+    for rows in scratch.raw_groups():
+        staged, conflicts, late = {}, set(), set()
+        for seq,row in rows:
+            choose_light_step(staged, conflicts, late, row, seq)
+        conflicts_n+=len(conflicts)
+        late_n+=len(late)
+        for key,(position,seq,_,kind,captured_at) in staged.items():
+            if key in conflicts:
+                continue
+            prices+=kind=="price"
+            if first_capture is None or captured_at<first_capture:
+                first_capture=captured_at
+            row=dict(scratch.raw_row(seq),key=key)
+            scratch.db.execute("insert into chosen values(?,?)",
+                               (position,json.dumps(row,ensure_ascii=False,separators=(",",":"))))
+    scratch.db.commit()
+    return dict(observed_prices=prices,first_saved_capture=first_capture,quote_conflicts=conflicts_n,
+                at_or_after_kickoff=late_n)
 
 
 def supports_primary(status, rule):
@@ -170,7 +280,15 @@ def native_result(db, working, feed, eid, home, away, native_people):
 
 
 def read_inputs(args, cutoff):
-    bad, observations, processed = {}, [], []
+    observations=[]
+    processed,bad,inventory=scan_inputs(args,cutoff,observations.append)
+    return observations,processed,bad,inventory
+
+
+def scan_inputs(args, cutoff, keep):
+    """Read the capture files one at a time and pass each row in the window to keep(), in file order."""
+    bad, processed = {}, []
+    pre_kickoff = 0
     moviodds = args.archive/"prices/moviodds-bet365-props"
     inventory = {"files_read":0,"price_rows_in_archive":0,"pre_kickoff_rows_in_replay":0}
     fixture_counts = defaultdict(set)
@@ -191,12 +309,14 @@ def read_inputs(args, cutoff):
             bad[str(p)]=str(error)
             continue
         processed.append(str(p))
-        observations.extend(r for r in rows if args.first<=r["kickoff"][:10]<=args.last and r["kickoff"]<cutoff
-                            and datetime.fromisoformat(r["captured_at"])<=instant)
-    inventory["pre_kickoff_rows_in_replay"]=sum(
-        r.get("source")==MOVIODDS_SOURCE and r["offset_minutes"]<0 for r in observations)
+        for r in rows:
+            if args.first<=r["kickoff"][:10]<=args.last and r["kickoff"]<cutoff and datetime.fromisoformat(r["captured_at"])<=instant:
+                pre_kickoff+=r.get("source")==MOVIODDS_SOURCE and r["offset_minutes"]<0
+                keep(r)
+        del rows,data
+    inventory["pre_kickoff_rows_in_replay"]=pre_kickoff
     inventory["archive_fixtures_by_kickoff_day"]={day:len(events) for day,events in sorted(fixture_counts.items())}
-    return observations,processed,bad,inventory
+    return processed,bad,inventory
 
 
 def label(r):
@@ -233,15 +353,41 @@ def history_before(records, capture):
             and datetime.fromisoformat(r["available_at"])<=instant]
 
 
+def fixture_tables(working):
+    """Working tables keyed by fixture, each indexed so one fixture's rows can be cleared quickly."""
+    tables=[]
+    for (name,) in working.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%'").fetchall():
+        if "fixture" in {c[1] for c in working.execute(f'pragma table_info("{name}")')}:
+            working.execute(f'create index if not exists "forget_{name}" on "{name}"(fixture)')
+            tables.append(name)
+    return tables
+
+
+HISTORY_FIXTURES_CACHED=4096
+HISTORY_PLAYERS_CACHED=4096
+HISTORY_AS_OF_CACHED=8192
+
+
 def dated_start_history(db,working,feed,native_people):
-    @lru_cache(maxsize=4096)
+    tables=fixture_tables(working)
+
+    def forget(eid):
+        for table in tables:
+            working.execute(f'delete from "{table}" where fixture=?',(eid,))
+
+    @lru_cache(maxsize=HISTORY_FIXTURES_CACHED)
     def historical_fixture(eid,home,away):
+        # The result is read into Python, then the fixture's working rows are cleared: a fixture that falls out
+        # of this cache is rebuilt cleanly instead of failing on a duplicate key, and the table never grows.
+        forget(eid)
         try:
             return native_result(db,working,feed,eid,home,away,native_people)
         except (AttributeError,TypeError,KeyError,ValueError):
             return None,"invalid-historical-evidence"
+        finally:
+            forget(eid)
 
-    @lru_cache(maxsize=None)
+    @lru_cache(maxsize=HISTORY_PLAYERS_CACHED)
     def records(pid):
         rows=db.execute("""select f.match_id,f.when_utc,f.home_id,f.away_id,p.team_id,
              ro.ended,po.ended,lo.ended,so.ended,ts.ended,lro.ended
@@ -268,18 +414,31 @@ def dated_start_history(db,working,feed,native_people):
                 available_at=max(dates,key=datetime.fromisoformat),home=int(home),away=int(away),team=int(team)))
         return result
 
-    @lru_cache(maxsize=None)
-    def as_of(pid,market,capture):
-        results=[]
-        for row in history_before(records(pid),capture):
+    @lru_cache(maxsize=HISTORY_PLAYERS_CACHED)
+    def player_facts(pid):
+        # Each past fixture of this player is read once; as-of histories are then cut from this list.
+        out=[]
+        for row in records(pid):
             native, _ = historical_fixture(row["fixture"],row["home"],row["away"])
-            fact=native[1].get(pid) if native else None
+            out.append((row,native[1].get(pid) if native else None))
+        return tuple(out)
+
+    @lru_cache(maxsize=HISTORY_AS_OF_CACHED)
+    def as_of(pid,market,capture):
+        instant=datetime.fromisoformat(capture)
+        limit=instant-timedelta(hours=3)
+        results=[]
+        for row,fact in player_facts(pid):
+            if not (datetime.fromisoformat(row["kickoff"])<=limit and datetime.fromisoformat(row["available_at"])<=instant):
+                continue  # the same rule as history_before
             if not (fact and "started" in fact and fact["native_club"]==row["team"]
                     and fact.get(market) is not None and (fact.get("minutes") or 0)>0):
                 continue
             results.append({**{k:row[k] for k in ("fixture","date","kickoff","available_at")},
                             "stat_value":fact[market],"minutes":fact["minutes"],"started":fact["started"]})
         return results
+    as_of.historical_fixture=historical_fixture
+    as_of.records=records
     return as_of
 
 
@@ -315,7 +474,8 @@ def fixture_club_lookup(club_names, clubs, scheduled):
     return resolve_clubs
 
 
-def resolve(args, captured, cutoff):
+def resolve(args, captured, cutoff, emit=None):
+    """captured may be a list or any re-iterable (it is read twice). Joined rows go to emit, or are returned."""
     root=args.archive
     identity=root/"identity"
     people,clubs,leagues,review=[document(identity/(k+".json")) for k in ("players","clubs","leagues","review")]
@@ -324,14 +484,14 @@ def resolve(args, captured, cutoff):
     native_people={p["ids"]["feed"]:pid for pid,p in people.items() if p["ids"].get("feed")
                    and p.get("status")=="confirmed" and not p.get("merged_into")}
 
-    mapped={}
     names={}
     requested={}
     outcomes={}
     checked={}
     known={}
     errors={}
-    with sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True) as db, sqlite3.connect(":memory:") as working, sqlite3.connect(":memory:") as history_working:
+    with closing(sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True)) as db, \
+         closing(sqlite3.connect(":memory:")) as working, closing(sqlite3.connect(":memory:")) as history_working:
         db.execute("begin")
         setup(working)
         setup(history_working)
@@ -351,15 +511,17 @@ def resolve(args, captured, cutoff):
                 fixture_rows.append((eid,scope,kickoff,int(h),int(a),home,away))
                 scheduled[scope,kickoff].add((home,away))
         clubs_for_fixture=fixture_club_lookup(club_names,clubs,scheduled)
-        for row in captured:
-            scope,kickoff=row["scope"],row["kickoff"]
-            home,away,stated=clubs_for_fixture(scope,kickoff,row["home_text"],row["away_text"],row.get("club_text"))
-            n=dict(source=row.get("source",STATSHUB_SOURCE),event=row["source_event"],kickoff=kickoff,home=home,away=away,
+
+        def name_of(row):
+            home,away,stated=clubs_for_fixture(row["scope"],row["kickoff"],row["home_text"],row["away_text"],row.get("club_text"))
+            n=dict(source=row.get("source",STATSHUB_SOURCE),event=row["source_event"],kickoff=row["kickoff"],home=home,away=away,
                    name=row["name"],club=stated,source_id=row["source_player"])
-            key=source_key(n)
+            return source_key(n),n
+
+        for row in captured:
+            key,n=name_of(row)
             names.setdefault(key,n)
-            mapped[row["key"]]=key
-            requested.setdefault((kickoff,home,away),set()).add(scope)
+            requested.setdefault((row["kickoff"],n["home"],n["away"]),set()).add(row["scope"])
         for eid,scope,kickoff,h,a,home,away in fixture_rows:
             if scope not in requested.get((kickoff,home,away),set()):
                 continue
@@ -382,12 +544,13 @@ def resolve(args, captured, cutoff):
         decisions.update((source_key(r),r) for r in apply_names(people,review,hub_names,candidates,cutoff[:10],squad_observations(root)))
         historical=dated_start_history(db,history_working,args.feed,native_people)
         rows=[]
+        emit=emit or rows.append
         reasons=Counter()
         joined_names=set()
         scope_names=set()
         missed=defaultdict(set)
         for row in captured:
-            key=mapped[row["key"]]
+            key,_=name_of(row)  # the same key as the first pass: name_of depends only on the row
             c=decisions[key]
             if c.get("fixture"):
                 scope_names.add(key)
@@ -408,7 +571,7 @@ def resolve(args, captured, cutoff):
                          minutes=f["minutes"],position=f["position"],started=f["started"],
                          **{m:f.get(m) for m in MARKET_FIELDS})
                     payload["starts_history"]=historical(pid,row["market"],row["captured_at"])
-                    rows.append(payload)
+                    emit(payload)
                     continue
                 reason="market-check-"+checks[row["market"]] if checks[row["market"]]!="agree" else "no-verified-player-outcome"
             b=(row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE))
@@ -570,17 +733,20 @@ def publish_readme(folder,report):
     os.replace(tmp,folder/"README.md")
 
 
-def deliver(args, rows, report, ladder_rows=()):
+def deliver(args, rows, report, ladder_rows=(), before_publish=None):
     args.out.mkdir(parents=True,exist_ok=True)
-    with sqlite3.connect(args.out/"forward.sqlite3") as db:
+    # closing(): Windows cannot remove or replace a database file that still has an open handle.
+    with closing(sqlite3.connect(args.out/"forward.sqlite3")) as db, db:
         added,collision=append(db,rows)
         ladder_added,ladder_conflicts=append_ladder(db,ladder_rows)
+        if before_publish:
+            before_publish()
         report.update(theo_full_ladder_added=ladder_added,theo_full_ladder_conflicts=ladder_conflicts,
                       stored_theo_full_ladder=db.execute("select count(*) from theo_full_ladder").fetchone()[0])
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
         db.execute("begin immediate")
-        return publish_groups(args,observation_groups(db),report,added,collision)
+        return publish_groups(args,contract_batches(db),report,added,collision)
 
 
 def observation_groups(db):
@@ -602,6 +768,48 @@ def observation_groups(db):
         held[fixture].extend(rows)
         if last[fixture]==i:
             yield held.pop(fixture)
+
+
+def fixture_dates(db):
+    """(fixture, [dates]) in the order observation_groups emits fixtures: a fixture stored under two dates
+    (rescheduled) comes once, at its last date."""
+    keys=db.execute("select distinct date,fixture from observations order by date,fixture").fetchall()
+    dates=defaultdict(list)
+    for day,fixture in keys:
+        dates[fixture].append(day)
+    last={fixture:i for i,(_,fixture) in enumerate(keys)}
+    for i,(_,fixture) in enumerate(keys):
+        if last[fixture]==i:
+            yield fixture,dates[fixture]
+
+
+def contract_batches(db):
+    """Yield the ledger one contract (fixture, player, market, line, side) at a time, in the order with_theo
+    would emit a whole fixture: contracts by first appearance, rows in ledger order. Every pairing
+    (T-50, Theo, Bet365 agreement) stays inside one contract, so the export is the same, with one
+    contract in memory instead of one fixture (a fixture can hold 150,000 rows)."""
+    match=" from observations where date=? and fixture=?"
+    for fixture,days in fixture_dates(db):
+        first,others=Counter(),set()
+        position=0
+        for day in days:
+            for *c,kind,schema in db.execute("select player_identity_id,market,line,side,kind,"
+                                              "json_extract(payload,'$.theo_schema')"+match+" order by captured_at,key",(day,fixture)):
+                c=tuple(c)
+                if kind=="theo" and schema!=2:
+                    others.add(c)  # with_theo leaves these out of the pairing; counted, never exported
+                    continue
+                if c not in first:
+                    first[c]=position
+                    position+=1
+        order=sorted(first,key=first.get)+sorted(others-first.keys(),key=repr)
+        for c in order:
+            rows=[]
+            for day in days:
+                rows.extend(json.loads(p) for (p,) in db.execute(
+                    "select payload"+match+" and player_identity_id=? and market=? and line=? and side=? order by captured_at,key",
+                    (day,fixture,*c)))
+            yield rows
 
 
 def check_projected(projected):
@@ -663,34 +871,85 @@ def publish_groups(args,groups,report,added,collision):
     return report
 
 
+class JoinedTally:
+    """Counts what run() reports about the joined rows while they stream to the scratch table."""
+
+    def __init__(self, store):
+        self.store=store
+        self.metrics=defaultdict(Counter)
+        self.prices=self.theo=self.movi=0
+        self.price_fixtures,self.any_fixtures,self.movi_fixtures=set(),set(),set()
+
+    def __call__(self, row):
+        self.store(row)
+        self.metrics[row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE)]["joined"]+=1
+        self.any_fixtures.add(row["fixture"])
+        if row["kind"]!="price":
+            self.theo+=1
+            return
+        self.prices+=1
+        self.price_fixtures.add(row["fixture"])
+        if row.get("source")==MOVIODDS_SOURCE:
+            self.movi+=1
+            self.movi_fixtures.add(row["fixture"])
+
+
 def run(args):
+    """Join the 14-day window with flat memory: rows go to an on-disk scratch table, never to lists."""
     cutoff=now_utc()
-    raw,inputs,bad,moviodds=read_inputs(args,cutoff)
-    ladder_rows,ladder_errors=read_ladder(args.value,args.first,args.last,cutoff)
-    observed, conflicts, late=choose_observations(raw)
-    rows,coverage,reasons,missed,known,checked,errors=resolve(args,observed,cutoff)
-    actual=[r for r in rows if r["kind"]=="price"]
-    metrics=defaultdict(Counter)
-    for row in rows:
-        metrics[row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE)]["joined"]+=1
-    for (kind,book,market,source,reason),n in reasons.items():
-        metrics[kind,book,market,source][reason]+=n
-    for b,players in missed.items():
-        metrics[b]["unmatched_players"]=len(players)
-    all_books=[dict(kind=k[0],book=k[1],market=k[2],source=k[3],**m) for k,m in sorted(metrics.items())]
-    movi_joined=[r for r in actual if r.get("source")==MOVIODDS_SOURCE]
-    moviodds.update(joined_prices=len(movi_joined),joined_fixtures=len({r["fixture"] for r in movi_joined}))
-    revision=args.archive/"revision.txt"
-    archive_revision=revision.read_text(encoding="ascii").strip() if revision.is_file() else None
-    report=dict(as_of=cutoff,archive_revision=archive_revision,first_fixture_date=args.first,last_fixture_date=args.last,
-         leagues=list(LEAGUES.values()),fixtures_seen=len(known),fixtures_with_prices_joined=len({r["fixture"] for r in actual}),
-         fixtures_with_any_row_joined=len({r["fixture"] for r in rows}),prices_joined=len(actual),
-         theo_quotes_joined=len(rows)-len(actual), pricing_inputs=len(inputs), input_errors={**bad,**ladder_errors},
-         observed_prices=sum(r["kind"]=="price" for r in observed),first_saved_capture=min((r["captured_at"] for r in observed),default=None),
-         quote_conflicts=len(conflicts),at_or_after_kickoff=len(late),identity=coverage[STATSHUB_SOURCE],
-         identity_by_source=coverage,moviodds_archive=moviodds,
-         fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
-    return deliver(args,rows,report,ladder_rows)
+    clock,stages=time.monotonic(),{}
+
+    def stage(name):
+        nonlocal clock
+        now=time.monotonic()
+        stages[name]=round((now-clock)/60,2)
+        clock=now
+
+    root=guard.scratch_root()
+    if root is not None:
+        root.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="fable-forward-",dir=root) as folder:
+        guard.keep_temp_files_in(folder)
+        scratch=Scratch(folder)
+        try:
+            inputs,bad,moviodds=scan_inputs(args,cutoff,scratch.add_raw)
+            ladder_rows,ladder_errors=read_ladder(args.value,args.first,args.last,cutoff)
+            stage("read_inputs")
+            chosen=choose_staged(scratch)
+            stage("choose")
+            tally=JoinedTally(scratch.add_joined)
+            _,coverage,reasons,missed,known,checked,errors=resolve(args,scratch.chosen(),cutoff,emit=tally)
+            stage("resolve")
+            metrics=tally.metrics
+            for (kind,book,market,source,reason),n in reasons.items():
+                metrics[kind,book,market,source][reason]+=n
+            for b,players in missed.items():
+                metrics[b]["unmatched_players"]=len(players)
+            all_books=[dict(kind=k[0],book=k[1],market=k[2],source=k[3],**m) for k,m in sorted(metrics.items())]
+            moviodds.update(joined_prices=tally.movi,joined_fixtures=len(tally.movi_fixtures))
+            revision=args.archive/"revision.txt"
+            archive_revision=revision.read_text(encoding="ascii").strip() if revision.is_file() else None
+            report=dict(as_of=cutoff,archive_revision=archive_revision,first_fixture_date=args.first,last_fixture_date=args.last,
+                 leagues=list(LEAGUES.values()),fixtures_seen=len(known),fixtures_with_prices_joined=len(tally.price_fixtures),
+                 fixtures_with_any_row_joined=len(tally.any_fixtures),prices_joined=tally.prices,
+                 theo_quotes_joined=tally.theo, pricing_inputs=len(inputs), input_errors={**bad,**ladder_errors},
+                 observed_prices=chosen["observed_prices"],first_saved_capture=chosen["first_saved_capture"],
+                 quote_conflicts=chosen["quote_conflicts"],at_or_after_kickoff=chosen["at_or_after_kickoff"],
+                 identity=coverage[STATSHUB_SOURCE],
+                 identity_by_source=coverage,moviodds_archive=moviodds,
+                 fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
+            run_stats=dict(scratch_rows=scratch.raw_rows,joined_rows=scratch.joined_rows,minutes_by_stage=stages,
+                           memory_cap_mb=getattr(args,"memory_cap_mb",None),memory_cap_applied=getattr(args,"memory_cap_applied",False),
+                           preflight=getattr(args,"preflight",None))
+            report["run"]=run_stats
+            result=deliver(args,scratch.joined(),report,ladder_rows,before_publish=lambda: stage("append"))
+            stage("export")
+            run_stats["peak_memory_mb"]=guard.peak_memory_mb()
+            atomic_json(args.out/("report-"+report["as_of"][:10]+".json"),report)
+            atomic_json(args.out/"report.json",report)
+            return result
+        finally:
+            scratch.close()
 
 
 def main():
@@ -705,11 +964,25 @@ def main():
     p.add_argument("--archive",type=Path,required=True)
     p.add_argument("--golden",type=Path,required=True)
     p.add_argument("--feed",default="bsd")
+    p.add_argument("--memory-cap-mb",type=int,default=2048,help="per-process memory limit on Windows; 0 turns it off")
+    p.add_argument("--min-free-gb",type=float,default=10,help="refuse to start with less free space on the output or scratch drive")
+    p.add_argument("--min-commit-headroom-gb",type=float,default=4,help="refuse to start with less Windows commit headroom")
     args=p.parse_args()
     if args.first>args.last:
         p.error("--first must be no later than --last")
     args.first,args.last=args.first.isoformat(),args.last.isoformat()
-    print(json.dumps(run(args),indent=2,ensure_ascii=False))
+    scratch=guard.scratch_root()
+    try:
+        args.preflight=guard.preflight([args.out]+([scratch] if scratch else []),args.min_free_gb,args.min_commit_headroom_gb)
+    except guard.StartRefused as refused:
+        print(str(refused),file=sys.stderr)
+        sys.exit(3)
+    args.memory_cap_applied=guard.apply_memory_cap(args.memory_cap_mb)
+    try:
+        print(json.dumps(run(args),indent=2,ensure_ascii=False))
+    except MemoryError:
+        print(f"Stopped: the forward join reached its {args.memory_cap_mb} MB memory cap. Any append in progress was rolled back.",file=sys.stderr)
+        sys.exit(4)
 
 
 if __name__=="__main__":
