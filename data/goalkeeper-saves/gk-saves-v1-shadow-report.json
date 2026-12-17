@@ -6,7 +6,7 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 0,
-    "priced_lines": 0,
+    "priced_lines": 10,
     "provisional_lines": 0,
     "signals_added": 0,
     "value_ladder_lines": 0
@@ -205,14 +205,18 @@
     "void": 6
   },
   "forecast_input_capture": {
-    "accepted_packets": [],
+    "accepted_packets": [
+      "43606fa86577f60801f560ac690c5acf5ebe67ffccd946bc308cc112ce692a51"
+    ],
     "actual_stake": 0,
-    "checked_at": "2026-12-17T15:54:05.038440+00:00",
-    "counts": {},
-    "saved": 0,
-    "status": "NO_NEW_ELIGIBLE_INPUTS"
+    "checked_at": "2026-12-17T17:54:08.309214+00:00",
+    "counts": {
+      "offers_saved": 10
+    },
+    "saved": 1,
+    "status": "CAPTURED"
   },
-  "generated_at": "2026-12-17T15:54:03Z",
+  "generated_at": "2026-12-17T17:54:07Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -250,10 +254,12 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-17T15:54:05.258046+00:00",
+    "generated_at": "2026-12-17T17:54:08.523683+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
-    "scan_exclusions": {},
+    "scan_exclusions": {
+      "ineligible_contract_or_input": 10
+    },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
   },
@@ -261,10 +267,12 @@
     "actual_stake": 0,
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
-    "exclusions": {},
+    "exclusions": {
+      "exact_identity_unavailable": 10
+    },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-17T15:54:05.071504+00:00",
+    "generated_at": "2026-12-17T17:54:08.343258+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
