@@ -36,7 +36,7 @@ if ([string]::IsNullOrWhiteSpace($env:STRICT_HARD_CALIBRATION_LIVE)) { $env:STRI
 if ([string]::IsNullOrWhiteSpace($env:STRICT_HARD_CALIBRATION_PROFILES)) { $env:STRICT_HARD_CALIBRATION_PROFILES = "strict" }
 # Scheduled runs are hard-safe: clay spread-v1 can only be enabled by a manual research run.
 $env:SPREAD_V1_ENABLE_CLAY = "0"
-$dailyOddsTimeoutSeconds = 1200
+$dailyOddsTimeoutSeconds = 1500
 $supabaseSyncTimeoutSeconds = 600
 $strictReportTimeoutSeconds = 600
 $shadowLaneTimeoutSeconds = 300

@@ -206,6 +206,33 @@ class ProfileRefreshTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError,'profile_build_timeout'):m.ensure_profiles(Path(tmp))
             build.assert_called_once()
 
+    def test_builder_gets_enough_time(self):
+        # 17 Dec 2026: the build took ~125 s after a restart and hit a 120 s cap.
+        with tempfile.TemporaryDirectory() as tmp,patch.dict(m.os.environ,{'ILMARGINE_SCRATCH':tmp}), \
+             patch.object(m,'source_signature',return_value=({},'test')), \
+             patch.object(m.subprocess,'run',side_effect=subprocess.TimeoutExpired(['builder'],1)) as build:
+            m.os.environ.pop('TENNIS_PROFILE_BUILD_TIMEOUT_SECONDS',None)
+            with self.assertRaisesRegex(RuntimeError,'profile_build_timeout'):m.ensure_profiles(Path(tmp))
+            self.assertEqual(build.call_args.kwargs['timeout'],300)
+
+    def test_builder_timeout_can_be_set_and_bad_values_fall_back(self):
+        self.assertEqual(m.build_timeout_seconds({'TENNIS_PROFILE_BUILD_TIMEOUT_SECONDS':'450'}),450)
+        for bad in ('', 'x', '0', '-5'):
+            self.assertEqual(m.build_timeout_seconds({'TENNIS_PROFILE_BUILD_TIMEOUT_SECONDS':bad}),300)
+
+    def test_daily_odds_step_outlasts_the_builder(self):
+        src=(S/'run-daily-odds.py').read_text(encoding='utf-8')
+        i=src.index('label="Daily player profiles: exact inputs, changed rows and readback"')
+        block=src[i:i+200]
+        outer=int(block.split('timeout_seconds=')[1].split(')')[0].split(',')[0])
+        self.assertGreaterEqual(outer,m.build_timeout_seconds({})+120)
+
+    def test_whole_odds_step_has_room_for_the_longer_profile_step(self):
+        # The odds step usually takes 9-16 min; the profile step may now take 3 min longer.
+        for name in ('oncourt-am-refresh.ps1','oncourt-daily.ps1'):
+            src=(S/name).read_text(encoding='utf-8-sig')
+            self.assertIn('$dailyOddsTimeoutSeconds = 1500',src,name)
+
     def test_date_change_invalidates_signature(self):
         with patch.object(m,'file_hash',return_value='same'):
             a=m.source_signature(Path('/not-read'),date(2026,11,15))[1]

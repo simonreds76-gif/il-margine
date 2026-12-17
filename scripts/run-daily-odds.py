@@ -146,7 +146,7 @@ def main() -> int:
     run_cmd(
         [sys.executable, str(ROOT / "scripts" / "tennis_profile_refresh.py")],
         label="Daily player profiles: exact inputs, changed rows and readback",
-        fatal=True, timeout_seconds=240,
+        fatal=True, timeout_seconds=420,
     )
 
     run_cmd(
