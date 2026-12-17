@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-17T11:55:56Z",
+  "generated_at": "2026-12-17T12:25:46Z",
   "source_status": {
-    "compared_at": "2026-12-17T11:55:28Z",
-    "hot_live_updated_at": "2026-12-17T11:55:42Z",
-    "expected_refresh_updated_at": "2026-12-17T11:55:28Z",
+    "compared_at": "2026-12-17T12:25:33Z",
+    "hot_live_updated_at": "2026-12-17T12:25:34Z",
+    "expected_refresh_updated_at": "2026-12-17T12:25:33Z",
     "settlement_updated_at": "2026-12-17T11:24:22.913995+00:00",
-    "scheduler_heartbeat_at": "2026-12-17T11:55:42Z",
-    "snapshot_generated_at": "2026-12-17T11:55:56Z",
-    "live_status_state": "skipped",
-    "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
+    "scheduler_heartbeat_at": "2026-12-17T12:25:34Z",
+    "snapshot_generated_at": "2026-12-17T12:25:46Z",
+    "live_status_state": "idle",
+    "live_status_message": "Goalscorer live poll finished (4 league(s) ran)."
   },
   "league_cards": [
     {
@@ -18,12 +18,12 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-17T11:55:28Z",
-      "live_rows": 455,
+      "updated_at": "2026-12-17T12:24:58Z",
+      "live_rows": 543,
       "public_now": 0,
-      "shadow_now": 17,
+      "shadow_now": 16,
       "clean_fixtures": 0,
-      "degraded_fixtures": 7,
+      "degraded_fixtures": 8,
       "quarantined_fixtures": 0,
       "public_record": {
         "settled": 42,
@@ -49,8 +49,8 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-17T11:55:27Z",
-      "live_rows": 397,
+      "updated_at": "2026-12-17T12:25:10Z",
+      "live_rows": 396,
       "public_now": 0,
       "shadow_now": 0,
       "clean_fixtures": 0,
@@ -80,7 +80,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-17T11:55:28Z",
+      "updated_at": "2026-12-17T12:25:22Z",
       "live_rows": 338,
       "public_now": 0,
       "shadow_now": 0,
@@ -111,7 +111,7 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-17T11:55:27Z",
+      "updated_at": "2026-12-17T12:25:33Z",
       "live_rows": 489,
       "public_now": 0,
       "shadow_now": 9,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-17T11:55:28Z",
+      "updated_at": "2026-12-17T12:24:28Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -354,29 +354,6 @@
       "stake_label": "-"
     },
     {
-      "key": "Anthony Oyono-2026-12-18-Paddy Power-shadow_track",
-      "status": "SHADOW",
-      "action": "shadow_track",
-      "action_label": "shadow",
-      "league_key": "serie-a",
-      "league_label": "SA",
-      "competition": "Italy - Serie A",
-      "player": "Anthony Oyono",
-      "team": "Frosinone",
-      "opponent": "Lazio Rome",
-      "match": "Frosinone vs Lazio Rome",
-      "match_date": "2026-12-18",
-      "kickoff": "2026-12-18",
-      "bookmaker": "Paddy Power",
-      "lineup_short": "~",
-      "lineup_label": "FotMob Expected XI",
-      "lineup_status": "expected_starter",
-      "odds": 21.0,
-      "fair": 15.499,
-      "edge_pct": 35.4924,
-      "stake_label": "-"
-    },
-    {
       "key": "Dayot Upamecano-2026-12-18-Grosvenor-shadow_track",
       "status": "SHADOW",
       "action": "shadow_track",
@@ -420,6 +397,29 @@
       "odds": 6.5,
       "fair": 5.0122,
       "edge_pct": 29.6848,
+      "stake_label": "-"
+    },
+    {
+      "key": "Anthony Oyono-2026-12-18-Paddy Power-shadow_track",
+      "status": "SHADOW",
+      "action": "shadow_track",
+      "action_label": "shadow",
+      "league_key": "serie-a",
+      "league_label": "SA",
+      "competition": "Italy - Serie A",
+      "player": "Anthony Oyono",
+      "team": "Frosinone",
+      "opponent": "Lazio Rome",
+      "match": "Frosinone vs Lazio Rome",
+      "match_date": "2026-12-18",
+      "kickoff": "2026-12-18",
+      "bookmaker": "Paddy Power",
+      "lineup_short": "~",
+      "lineup_label": "FotMob Expected XI",
+      "lineup_status": "expected_starter",
+      "odds": 20.0,
+      "fair": 15.499,
+      "edge_pct": 29.040300000000002,
       "stake_label": "-"
     },
     {
@@ -561,29 +561,6 @@
       "stake_label": "-"
     },
     {
-      "key": "Giacomo Calo-2026-12-18-Ladbrokes-shadow_track",
-      "status": "SHADOW",
-      "action": "shadow_track",
-      "action_label": "shadow",
-      "league_key": "serie-a",
-      "league_label": "SA",
-      "competition": "Italy - Serie A",
-      "player": "Giacomo Calo",
-      "team": "Frosinone",
-      "opponent": "Lazio Rome",
-      "match": "Frosinone vs Lazio Rome",
-      "match_date": "2026-12-18",
-      "kickoff": "2026-12-18",
-      "bookmaker": "Ladbrokes",
-      "lineup_short": "~",
-      "lineup_label": "FotMob Expected XI",
-      "lineup_status": "expected_starter",
-      "odds": 5.75,
-      "fair": 4.902,
-      "edge_pct": 17.2998,
-      "stake_label": "-"
-    },
-    {
       "key": "Konan N'Dri-2026-12-18-Paddy Power-shadow_track",
       "status": "SHADOW",
       "action": "shadow_track",
@@ -716,9 +693,9 @@
       "lineup_short": "~",
       "lineup_label": "FotMob Expected XI",
       "lineup_status": "expected_starter",
-      "odds": 2.6,
+      "odds": 2.63,
       "fair": 2.3596,
-      "edge_pct": 10.1863,
+      "edge_pct": 11.457699999999999,
       "stake_label": "-"
     },
     {
@@ -877,6 +854,24 @@
         "match_date": "2026-12-19",
         "home_team": "Sassuolo Calcio",
         "away_team": "Parma Calcio",
+        "competition": "Italy - Serie A",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      {
+        "key": "serie-a|2026-12-20|fiorentina|bologna",
+        "league_key": "serie-a",
+        "league_label": "Serie A",
+        "match_date": "2026-12-20",
+        "home_team": "ACF Fiorentina",
+        "away_team": "Bologna FC",
         "competition": "Italy - Serie A",
         "bookmaker": "Grosvenor",
         "lineup_input": "none",
@@ -1174,9 +1169,9 @@
       }
     ],
     "clean_count": 0,
-    "degraded_count": 23,
+    "degraded_count": 24,
     "quarantined_count": 0,
-    "hidden_pending_count": 17,
+    "hidden_pending_count": 18,
     "hidden_expected_count": 6,
     "flagged_rows": []
   },
@@ -2949,6 +2944,171 @@
       "has_any_lineup": false
     },
     {
+      "key": "2026-12-20|Grosvenor|ACF Fiorentina|Bologna FC",
+      "league_key": "serie-a",
+      "league_label": "Serie A",
+      "competition": "Italy - Serie A",
+      "match_date": "2026-12-20",
+      "kickoff": "2026-12-20",
+      "bookmaker": "Grosvenor",
+      "home_team": "ACF Fiorentina",
+      "away_team": "Bologna FC",
+      "matched_player_prices": 23,
+      "health": {
+        "key": "serie-a|2026-12-20|fiorentina|bologna",
+        "league_key": "serie-a",
+        "league_label": "Serie A",
+        "match_date": "2026-12-20",
+        "home_team": "ACF Fiorentina",
+        "away_team": "Bologna FC",
+        "competition": "Italy - Serie A",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "ACF Fiorentina",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Bologna FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-20|Ladbrokes|ACF Fiorentina|Bologna FC",
+      "league_key": "serie-a",
+      "league_label": "Serie A",
+      "competition": "Italy - Serie A",
+      "match_date": "2026-12-20",
+      "kickoff": "2026-12-20",
+      "bookmaker": "Ladbrokes",
+      "home_team": "ACF Fiorentina",
+      "away_team": "Bologna FC",
+      "matched_player_prices": 29,
+      "health": {
+        "key": "serie-a|2026-12-20|fiorentina|bologna",
+        "league_key": "serie-a",
+        "league_label": "Serie A",
+        "match_date": "2026-12-20",
+        "home_team": "ACF Fiorentina",
+        "away_team": "Bologna FC",
+        "competition": "Italy - Serie A",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "ACF Fiorentina",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Bologna FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-20|Paddy Power|ACF Fiorentina|Bologna FC",
+      "league_key": "serie-a",
+      "league_label": "Serie A",
+      "competition": "Italy - Serie A",
+      "match_date": "2026-12-20",
+      "kickoff": "2026-12-20",
+      "bookmaker": "Paddy Power",
+      "home_team": "ACF Fiorentina",
+      "away_team": "Bologna FC",
+      "matched_player_prices": 36,
+      "health": {
+        "key": "serie-a|2026-12-20|fiorentina|bologna",
+        "league_key": "serie-a",
+        "league_label": "Serie A",
+        "match_date": "2026-12-20",
+        "home_team": "ACF Fiorentina",
+        "away_team": "Bologna FC",
+        "competition": "Italy - Serie A",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "ACF Fiorentina",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Bologna FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
       "key": "2026-12-19|Grosvenor|AFC Bournemouth|Coventry City",
       "league_key": "epl",
       "league_label": "Premier League",
@@ -3398,7 +3558,7 @@
       "bookmaker": "Ladbrokes",
       "home_team": "Liverpool FC",
       "away_team": "Tottenham Hotspur",
-      "matched_player_prices": 26,
+      "matched_player_prices": 25,
       "health": {
         "key": "epl|2026-12-19|liverpool|tottenham hotspur",
         "league_key": "epl",
@@ -5445,12 +5605,12 @@
         "primary_pre_match": "Pedro Goncalves",
         "secondary_pre_match": "Franco Mastantuono",
         "tertiary_pre_match": "Mateo Pellegrino",
-        "primary_lineup_status": "",
-        "secondary_lineup_status": "",
-        "tertiary_lineup_status": "",
+        "primary_lineup_status": "unknown",
+        "secondary_lineup_status": "unknown",
+        "tertiary_lineup_status": "unknown",
         "active_taker_pre_match": "",
         "active_slot_pre_match": "",
-        "team_lineup_status": "",
+        "team_lineup_status": "unknown",
         "penalty_transfer_pre_match": 0,
         "inherited_from_pre_match": "",
         "transfer_level_pre_match": "",
@@ -7878,18 +8038,18 @@
     "recent_rows": []
   },
   "diagnostics": {
-    "matched_rows": 1679,
+    "matched_rows": 1766,
     "suppressed_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_xis": 0,
-    "history_mapped_rows": 1679,
+    "history_mapped_rows": 1766,
     "roster_mapped_rows": 0,
     "fallback_rows": 33,
-    "low_confidence_rows": 396,
-    "missing_player_history_rows": 301,
+    "low_confidence_rows": 414,
+    "missing_player_history_rows": 311,
     "starter_rows": 0,
     "expected_starter_rows": 166,
-    "avg_ev_pct": -52.002441512805284,
+    "avg_ev_pct": -51.95102417893545,
     "source_feed_gap_leagues": [
       {
         "key": "ligue-1",
@@ -7897,12 +8057,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 17/12/2026, 11:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T11:24:45Z\n\nHistorical Rows          33,711\nOdds Rows                515\nMatched Rows             455\nMissing Player History   66\nMissing Team Mapping     0\nFallback Rows            9\nQualified Rows           49\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   314\nLow Confidence Rows      141\nPublic High Signals      0\nPublic Caveat Signals    38\nShadow Track Rows        17\nPenalty Transfer Rows    3\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 4\nFixtures Clean           0\nFixtures Degraded        7\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    111\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        62\n\nAverage EV               -0.5238\n\n\n=== Premier League | Updated 17/12/2026, 11:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T11:24:58Z\n\nHistorical Rows          32,984\nOdds Rows                448\nMatched Rows             397\nMissing Player History   51\nMissing Team Mapping     0\nFallback Rows            4\nQualified Rows           50\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   336\nLow Confidence Rows      61\nPublic High Signals      0\nPublic Caveat Signals    41\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        5\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.4539\n\n\n=== La Liga | Updated 17/12/2026, 11:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T11:25:09Z\n\nHistorical Rows          35,048\nOdds Rows                436\nMatched Rows             338\nMissing Player History   98\nMissing Team Mapping     0\nFallback Rows            9\nQualified Rows           21\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   271\nLow Confidence Rows      67\nPublic High Signals      0\nPublic Caveat Signals    19\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.6088\n\n\n=== Bundesliga | Updated 17/12/2026, 11:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T11:25:24Z\n\nHistorical Rows          27,248\nOdds Rows                572\nMatched Rows             489\nMissing Player History   86\nMissing Team Mapping     0\nFallback Rows            11\nQualified Rows           45\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   362\nLow Confidence Rows      127\nPublic High Signals      0\nPublic Caveat Signals    42\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        7\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    55\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.5089\n\n\n=== Ligue 1 | Updated 17/12/2026, 11:55 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-16T17:39:09Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 17/12/2026, 12:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T12:24:56Z\n\nHistorical Rows          33,711\nOdds Rows                613\nMatched Rows             543\nMissing Player History   76\nMissing Team Mapping     0\nFallback Rows            9\nQualified Rows           54\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   384\nLow Confidence Rows      159\nPublic High Signals      0\nPublic Caveat Signals    43\nShadow Track Rows        16\nPenalty Transfer Rows    3\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 4\nFixtures Clean           0\nFixtures Degraded        8\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    111\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        62\n\nAverage EV               -0.5213\n\n\n=== Premier League | Updated 17/12/2026, 12:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T12:25:08Z\n\nHistorical Rows          32,984\nOdds Rows                447\nMatched Rows             396\nMissing Player History   51\nMissing Team Mapping     0\nFallback Rows            4\nQualified Rows           48\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   335\nLow Confidence Rows      61\nPublic High Signals      0\nPublic Caveat Signals    41\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        5\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.4534\n\n\n=== La Liga | Updated 17/12/2026, 12:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T12:25:20Z\n\nHistorical Rows          35,048\nOdds Rows                436\nMatched Rows             338\nMissing Player History   98\nMissing Team Mapping     0\nFallback Rows            9\nQualified Rows           21\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   271\nLow Confidence Rows      67\nPublic High Signals      0\nPublic Caveat Signals    19\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        4\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.6091\n\n\n=== Bundesliga | Updated 17/12/2026, 12:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-17T12:25:31Z\n\nHistorical Rows          27,248\nOdds Rows                572\nMatched Rows             489\nMissing Player History   86\nMissing Team Mapping     0\nFallback Rows            11\nQualified Rows           45\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   362\nLow Confidence Rows      127\nPublic High Signals      0\nPublic Caveat Signals    42\nShadow Track Rows        9\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 2\nFixtures Clean           0\nFixtures Degraded        7\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    55\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        22\n\nAverage EV               -0.5092\n\n\n=== Ligue 1 | Updated 17/12/2026, 12:24 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-16T17:39:09Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-17T11:55:27Z",
+    "updated_at": "2026-12-17T12:24:28Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -7945,5 +8105,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "72110139b61696d9da0e39e7ae5c857ffac35ecd9038045fe2a30cc0840dc0b4"
+  "payload_hash": "ba6d3b03b98a87046bbbf0fa1016f64747deb9529a491aaee8fb6e8724496c29"
 }
