@@ -126,7 +126,7 @@ class ChooseStagedTests(unittest.TestCase):
         small, large, old_large = peak(50), peak(800), list_peak(800)
         # 16 times the fixtures: the list-based way grows with them, the scratch table barely does.
         self.assertLess(large, old_large / 10, (small, large, old_large))
-        self.assertLess(large, small * 4, (small, large))
+        self.assertLess(large, 1_000_000, (small, large))  # under 1 MB for 9,600 rows: nothing per row is kept
 
 
 class ScanInputsTests(unittest.TestCase):

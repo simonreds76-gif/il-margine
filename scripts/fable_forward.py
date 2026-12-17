@@ -112,11 +112,15 @@ class Scratch:
                         json.dumps(row,ensure_ascii=False,separators=(",",":"))))
 
     def raw_groups(self):
+        """Yield one group at a time as a stream of (seq, row): a group is never held in memory whole."""
         self.db.commit()
         self.db.execute("create index if not exists raw_group on raw(grp,seq)")
         for (grp,) in self.db.execute("select distinct grp from raw order by grp").fetchall():
-            yield [(seq,json.loads(body)) for seq,body in
-                   self.db.execute("select seq,body from raw where grp=? order by seq",(grp,))]
+            yield ((seq,json.loads(body)) for seq,body in
+                   self.db.execute("select seq,body from raw where grp=? order by seq",(grp,)))
+
+    def raw_row(self, seq):
+        return json.loads(self.db.execute("select body from raw where seq=?",(seq,)).fetchone()[0])
 
     def chosen(self):
         """The chosen observations in the same order choose_observations would return them."""
@@ -141,6 +145,17 @@ class Rows:
             yield json.loads(body)
 
 
+def choose_light_step(staged, conflicts, late, row, seq):
+    """choose_step keeping only what the choice reads: key -> (first position, seq, odds, kind, captured_at)."""
+    key = obs_key(row)
+    if row["offset_minutes"] >= 0:
+        late.add(key)
+    elif key in staged and staged[key][2]!=row["decimal_odds"]:
+        conflicts.add(key)
+    elif key not in staged or row["capture_kind"] in ("fixture","value-fixture"):
+        staged[key] = (staged[key][0] if key in staged else seq, seq, row["decimal_odds"], row["kind"], row["captured_at"])
+
+
 def choose_staged(scratch):
     """choose_observations, one observation group at a time from the scratch table: the same rows, order and counts.
 
@@ -150,15 +165,16 @@ def choose_staged(scratch):
     for rows in scratch.raw_groups():
         staged, conflicts, late = {}, set(), set()
         for seq,row in rows:
-            choose_step(staged, conflicts, late, row, seq)
+            choose_light_step(staged, conflicts, late, row, seq)
         conflicts_n+=len(conflicts)
         late_n+=len(late)
-        for key,(position,row) in staged.items():
+        for key,(position,seq,_,kind,captured_at) in staged.items():
             if key in conflicts:
                 continue
-            prices+=row["kind"]=="price"
-            if first_capture is None or row["captured_at"]<first_capture:
-                first_capture=row["captured_at"]
+            prices+=kind=="price"
+            if first_capture is None or captured_at<first_capture:
+                first_capture=captured_at
+            row=dict(scratch.raw_row(seq),key=key)
             scratch.db.execute("insert into chosen values(?,?)",
                                (position,json.dumps(row,ensure_ascii=False,separators=(",",":"))))
     scratch.db.commit()
@@ -730,7 +746,7 @@ def deliver(args, rows, report, ladder_rows=(), before_publish=None):
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
         db.execute("begin immediate")
-        return publish_groups(args,observation_groups(db),report,added,collision)
+        return publish_groups(args,contract_batches(db),report,added,collision)
 
 
 def observation_groups(db):
@@ -752,6 +768,48 @@ def observation_groups(db):
         held[fixture].extend(rows)
         if last[fixture]==i:
             yield held.pop(fixture)
+
+
+def fixture_dates(db):
+    """(fixture, [dates]) in the order observation_groups emits fixtures: a fixture stored under two dates
+    (rescheduled) comes once, at its last date."""
+    keys=db.execute("select distinct date,fixture from observations order by date,fixture").fetchall()
+    dates=defaultdict(list)
+    for day,fixture in keys:
+        dates[fixture].append(day)
+    last={fixture:i for i,(_,fixture) in enumerate(keys)}
+    for i,(_,fixture) in enumerate(keys):
+        if last[fixture]==i:
+            yield fixture,dates[fixture]
+
+
+def contract_batches(db):
+    """Yield the ledger one contract (fixture, player, market, line, side) at a time, in the order with_theo
+    would emit a whole fixture: contracts by first appearance, rows in ledger order. Every pairing
+    (T-50, Theo, Bet365 agreement) stays inside one contract, so the export is the same, with one
+    contract in memory instead of one fixture (a fixture can hold 150,000 rows)."""
+    match=" from observations where date=? and fixture=?"
+    for fixture,days in fixture_dates(db):
+        first,others=Counter(),set()
+        position=0
+        for day in days:
+            for *c,kind,schema in db.execute("select player_identity_id,market,line,side,kind,"
+                                              "json_extract(payload,'$.theo_schema')"+match+" order by captured_at,key",(day,fixture)):
+                c=tuple(c)
+                if kind=="theo" and schema!=2:
+                    others.add(c)  # with_theo leaves these out of the pairing; counted, never exported
+                    continue
+                if c not in first:
+                    first[c]=position
+                    position+=1
+        order=sorted(first,key=first.get)+sorted(others-first.keys(),key=repr)
+        for c in order:
+            rows=[]
+            for day in days:
+                rows.extend(json.loads(p) for (p,) in db.execute(
+                    "select payload"+match+" and player_identity_id=? and market=? and line=? and side=? order by captured_at,key",
+                    (day,fixture,*c)))
+            yield rows
 
 
 def check_projected(projected):
