@@ -109,6 +109,9 @@ INPUTS: tuple[Input, ...] = (
     Input('live_elo', 'Live Elo ratings', ALL + ('Hardcourt Scout',),
           'Supabase player_elo (last loaded Feb 2026)', None, 'None: no job writes this table', 8 * 24, 'json_time',
           'data/tennis-input-health/status.json', 'elo_newest_row_timestamp', tables=('player_elo',),
+          frozen_since='2026-02-27',
+          frozen_reason=('the old live models keep this February table until Simone promotes a 2027 model; '
+                         'the 2027 models (paper from 4 Jan) use fresh daily Elo instead'),
           note=('Live prices still read this February table, also through player_recent_activity opponent strength. '
                'Fresh daily ratings exist as research only (tennis_elo_fresh.py, data/tennis-elo-fresh). They go live '
                'only with the chosen 2027 model, in Fable\'s live wiring before the first January event.')),
@@ -304,6 +307,15 @@ def tennis_data(path):
 
 
 def check_input(root, item, now):
+    result = _check_input(root, item, now)
+    # A table no job writes, accepted on purpose (live Elo): keep its real newest row date, but no daily alert.
+    if item.frozen_since and item.writer is None and result['state'] == 'NO_WRITER':
+        result = {**result, 'state': 'FROZEN',
+                  'detail': f'Frozen on purpose since {item.frozen_since}: {item.frozen_reason}'}
+    return result
+
+
+def _check_input(root, item, now):
     path = resolve_path(root, item.path) if item.path else None
     if item.kind == 'none':
         if item.frozen_since:
