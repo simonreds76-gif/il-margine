@@ -71,6 +71,7 @@ class RunReport:
     started: str = ""
     seconds: float = 0.0
     data_added: int = 0
+    data_added_packed: int = 0
     files_new: int = 0
     files_changed: int = 0
     bytes_processed: int = 0
@@ -414,7 +415,8 @@ def format_report(rep: RunReport) -> str:
     lines = [f"{head}: {status}", f"Started {rep.started}, took {rep.seconds / 60:.1f} min"]
     if rep.mode in ("run", "dry-run"):
         verb = "Would upload" if rep.mode == "dry-run" else "Uploaded"
-        lines.append(f"{verb} {gb(rep.data_added)} new ({rep.files_new} new, {rep.files_changed} changed files; "
+        packed = f", {gb(rep.data_added_packed)} after compression" if rep.data_added_packed else ""
+        lines.append(f"{verb} {gb(rep.data_added)} new{packed} ({rep.files_new} new, {rep.files_changed} changed files; "
                      f"{gb(rep.bytes_processed)} scanned)")
         if rep.snapshot_id:
             lines.append(f"Snapshot {rep.snapshot_id[:8]}")
@@ -422,11 +424,16 @@ def format_report(rep: RunReport) -> str:
         lines.append(f"MEGA backup size {gb(rep.repo_bytes)} ({rep.quota_pct:.0f}% of 20 GB): {rep.quota}")
     for s in rep.staged:
         name = Path(s.source).name
-        lines.append(f"DB {name}: " + (f"skipped, {s.skipped}" if s.skipped else f"copied {gb(s.size)}, check {s.quick_check}"))
+        if s.skipped:
+            lines.append(f"DB {name}: skipped, {s.skipped}")
+        elif rep.mode == "dry-run":
+            lines.append(f"DB {name}: would copy {gb(s.size)}")
+        else:
+            lines.append(f"DB {name}: copied {gb(s.size)}, check {s.quick_check}")
     if rep.unstaged_sqlite:
         total = sum(size for _, size in rep.unstaged_sqlite)
-        lines.append(f"Not backed up: {len(rep.unstaged_sqlite)} other .sqlite3 files ({gb(total)}), "
-                     f"largest {Path(rep.unstaged_sqlite[0][0]).name}")
+        top = ", ".join("/".join(Path(p).parts[-3:]) + f" {gb(sz)}" for p, sz in rep.unstaged_sqlite[:3])
+        lines.append(f"Not backed up: {len(rep.unstaged_sqlite)} other .sqlite3 files ({gb(total)}); largest: {top}")
     for k, v in rep.restore_detail.items():
         lines.append(f"{k}: {v}")
     lines += [f"Warning: {w}" for w in rep.warnings]
@@ -515,6 +522,9 @@ def do_backup(cfg: dict[str, Any], password: str, runner: Runner, dry_run: bool,
         if res.returncode == 3:
             rep.warnings.append("some files could not be read (in use?)")
         rep.data_added = int(summary.get("data_added", 0))
+        packed = int(summary.get("data_added_packed", 0) or 0)
+        if packed and not dry_run:
+            rep.data_added_packed = packed
         rep.files_new = int(summary.get("files_new", 0))
         rep.files_changed = int(summary.get("files_changed", 0))
         rep.bytes_processed = int(summary.get("total_bytes_processed", 0))

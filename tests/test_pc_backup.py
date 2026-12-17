@@ -74,7 +74,8 @@ class ConfigSafety(unittest.TestCase):
         cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
         ex = cfg["exclude"]
         for must in ("**/rclone.conf", "**/.env", "**/.env.*", "**/env.local", "**/node_modules",
-                     "**/statshub-capture/profile", "**/.worktrees", "**/*.sqlite3"):
+                     "**/statshub-capture/profile", "**/.worktrees", "**/*.sqlite3",
+                     "**/il-margine/.git"):
             self.assertIn(must, ex)
 
     def test_config_has_no_secret_values(self):
@@ -87,10 +88,12 @@ class ConfigSafety(unittest.TestCase):
         self.assertEqual(cfg["retention"], {"keep_weekly": 8, "keep_monthly": 12})
         self.assertEqual(cfg["quota_bytes"], 20 * b.GB)
 
-    def test_every_staged_database_is_inside_or_beside_known_roots(self):
+    def test_every_staged_database_sits_under_an_included_folder(self):
         cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
         for db in cfg["databases"]:
             self.assertTrue(db.endswith(".sqlite3"))
+            self.assertTrue(any(db.startswith(root + "/") for root in cfg["include"]), db)
+        self.assertIn(cfg["restore_test"]["database"], cfg["databases"])
 
 
 class StagedName(unittest.TestCase):
@@ -229,7 +232,16 @@ class WeeklyRun(Base):
         self.assertNotIn("forget", [c[1] for c in cmds if c[0] == "restic"])
         db_total = sum(os.path.getsize(p) for p in self.cfg["databases"])
         self.assertEqual(rep.data_added, 1000 + db_total)
-        self.assertIn("Would upload", b.format_report(rep))
+        text = b.format_report(rep)
+        self.assertIn("Would upload", text)
+        self.assertIn("would copy", text)
+        self.assertNotIn("copied", text)
+
+    def test_real_run_shows_compressed_size(self):
+        runner = FakeRunner({"backup": b.CmdResult(0, summary_line(data_added_packed=b.GB // 2), ""),
+                             "stats": b.CmdResult(0, json.dumps({"total_size": b.GB}), "")})
+        rep = b.do_backup(self.cfg, "pw", runner, dry_run=False, free_bytes=lambda p: 10 ** 12)
+        self.assertIn("0.50 GB after compression", b.format_report(rep))
 
 
 class RestoreTest(Base):

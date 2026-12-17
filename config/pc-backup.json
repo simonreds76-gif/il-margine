@@ -23,13 +23,14 @@
     "D:/IlMargine/admin-scripts",
     "D:/IlMargine/backup",
     "D:/IlMargine/statshub-capture",
-    "D:/IlMargine/private-archive/odds-hub-private"
+    "D:/IlMargine/private-archive/football-warehouse",
+    "D:/IlMargine/research-data/odds-hub-private"
   ],
   "databases": [
     "D:/IlMargine/benchmark/fable-shots/forward/forward.sqlite3",
-    "D:/IlMargine/research-data/football-warehouse/football.sqlite3",
-    "D:/IlMargine/research-data/football-warehouse/model-fields.sqlite3",
-    "D:/IlMargine/private-archive/odds-hub-private/observations.sqlite3"
+    "D:/IlMargine/private-archive/football-warehouse/football.sqlite3",
+    "D:/IlMargine/private-archive/football-warehouse/model-fields.sqlite3",
+    "D:/IlMargine/research-data/odds-hub-private/observations.sqlite3"
   ],
   "exclude": [
     "**/rclone.conf",
@@ -61,10 +62,12 @@
     "**/*.sqlite3-shm",
     "**/backup/runtime-backup-clone",
     "**/backup/restore-test",
-    "**/backup/pc-backup.lock"
+    "**/backup/pc-backup.lock",
+    "**/il-margine/.git",
+    "**/il-margine/tmp"
   ],
   "restore_test": {
-    "database": "D:/IlMargine/research-data/football-warehouse/football.sqlite3",
+    "database": "D:/IlMargine/private-archive/football-warehouse/football.sqlite3",
     "file": "D:/IlMargine/benchmark/master-rules.md"
   }
 }
