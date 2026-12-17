@@ -276,6 +276,16 @@ def export_tasks(staging: Path, runner: Runner) -> str:
     return ""
 
 
+def disabled_tasks(runner: Runner) -> list[str]:
+    """Il Margine scheduled tasks that are switched off (so a paused job is never forgotten)."""
+    ps = ("Get-ScheduledTask | Where-Object { ($_.TaskName -like 'IlMargine*' -or $_.TaskName -like 'Il Margine*') "
+          "-and $_.State -eq 'Disabled' } | ForEach-Object { $_.TaskName }")
+    res = runner(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", ps], dict(os.environ))
+    if res.returncode != 0:
+        return []
+    return [line.strip() for line in res.stdout.splitlines() if line.strip()]
+
+
 def cleanup_staging(staging: Path) -> None:
     db_dir = staging / "db"
     if db_dir.is_dir():
@@ -524,6 +534,9 @@ def do_backup(cfg: dict[str, Any], password: str, runner: Runner, dry_run: bool,
             warn = export_tasks(staging, runner)
             if warn:
                 rep.warnings.append(warn)
+            off = disabled_tasks(runner)
+            if off:
+                rep.warnings.append("scheduled tasks switched OFF: " + ", ".join(off))
         rep.warnings += [f"DB {Path(s.source).name} {s.skipped}" for s in rep.staged
                          if s.skipped and s.skipped != "missing"]
         rep.unstaged_sqlite = find_unstaged_sqlite(cfg)

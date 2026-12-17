@@ -260,6 +260,17 @@ class WeeklyRun(Base):
         self.assertIn("6.00 GB (30% of 20 GB): ok", text)
         self.assertNotIn("pw-not-printed-123", text)
 
+    def test_switched_off_tasks_are_reported(self):
+        def ps(cmd):
+            if "Disabled" in cmd[-1]:
+                return b.CmdResult(0, "IlMargine Fable Forward Research Join\r\n")
+            return b.CmdResult(0)
+        runner = FakeRunner({"backup": b.CmdResult(0, summary_line(), ""),
+                             "stats": b.CmdResult(0, json.dumps({"total_size": b.GB}), ""),
+                             "powershell.exe": ps})
+        rep = b.do_backup(self.cfg, "pw", runner, dry_run=False, free_bytes=lambda p: 10 ** 12)
+        self.assertIn("scheduled tasks switched OFF: IlMargine Fable Forward Research Join", b.format_report(rep))
+
     def test_backup_failure_stops_and_reports(self):
         runner = FakeRunner({"backup": b.CmdResult(1, "", "Fatal: unable to open repo password=hunter2hunter2")})
         rep = b.do_backup(self.cfg, "pw", runner, dry_run=False, free_bytes=lambda p: 10 ** 12)
