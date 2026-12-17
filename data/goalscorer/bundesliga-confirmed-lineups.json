@@ -1057,13 +1057,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Maarten Vandevoordt",
+        "David Raum",
+        "Willi Orbán",
+        "Abdoul Kone",
+        "Ridle Baku",
+        "Neil El Aynaoui",
+        "Ezechiel Banzuzi",
+        "Antonio Nusa",
+        "Christoph Baumgartner",
+        "Brajan Gruda",
+        "Rômulo"
+      ],
+      "away_players": [
+        "Alexander Meyer",
+        "Ramy Bensebaini",
+        "Nico Schlotterbeck",
+        "Joane Gadou",
+        "Waldemar Anton",
+        "Julian Ryerson",
+        "Joey Veerman",
+        "Jobe Bellingham",
+        "Serhou Guirassy",
+        "Fábio Silva",
+        "Maximilian Beier"
+      ],
+      "home_starters": [
+        {
+          "name": "Maarten Vandevoordt",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "David Raum",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1501a94f5260b8c200d3da29"
+        },
+        {
+          "name": "Willi Orbán",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2a6ff30a04c9a471af0601c7"
+        },
+        {
+          "name": "Abdoul Kone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51707ea39e1239e999b60b44"
+        },
+        {
+          "name": "Ridle Baku",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7ee81b39f09b103fd02f0dbf"
+        },
+        {
+          "name": "Neil El Aynaoui",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f45feeb06033d307fa99388e"
+        },
+        {
+          "name": "Ezechiel Banzuzi",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "30e126879ad5a0bb22ead2da"
+        },
+        {
+          "name": "Antonio Nusa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d9d95d2548db809c7592c82b"
+        },
+        {
+          "name": "Christoph Baumgartner",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e822263fe318b1f9be09abba"
+        },
+        {
+          "name": "Brajan Gruda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fd8943454fd7569a0ece2936"
+        },
+        {
+          "name": "Rômulo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2eaf81081b4798ef36f16b7e"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Alexander Meyer",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ramy Bensebaini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "994abdbbd54765eedbf242e1"
+        },
+        {
+          "name": "Nico Schlotterbeck",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "186c2410a172fdf3c3093ec8"
+        },
+        {
+          "name": "Joane Gadou",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1266e385e11d0bde340d9f05"
+        },
+        {
+          "name": "Waldemar Anton",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bcf9eddb8b72394bc5e4d718"
+        },
+        {
+          "name": "Julian Ryerson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d62b1634dab7a77208cbdc41"
+        },
+        {
+          "name": "Joey Veerman",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "91b363c64309c15d2a8009c9"
+        },
+        {
+          "name": "Jobe Bellingham",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "46277ee127efddb4848c1232"
+        },
+        {
+          "name": "Serhou Guirassy",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "08f4ee45c8ad1b3a782ab925"
+        },
+        {
+          "name": "Fábio Silva",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "839078154e8bfb1b3ffda3ae"
+        },
+        {
+          "name": "Maximilian Beier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f606333ca293df3926fdc65c"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-145906ce26cb73c43fb602c5",
@@ -1071,8 +1315,10 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "RB Leipzig",
       "away_team": "Borussia Dortmund",
-      "observed_at": "2026-12-16T02:40:33.004774+00:00",
-      "changed_at": "2026-12-16T02:40:33.004774+00:00"
+      "observed_at": "2026-12-17T18:26:49.111615+00:00",
+      "changed_at": "2026-12-17T18:26:49.111615+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
