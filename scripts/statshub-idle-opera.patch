@@ -1,0 +1,131 @@
+diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
+index c1a1416..d6312c9 100644
+--- a/Run-Capture.ps1
++++ b/Run-Capture.ps1
+@@ -55,6 +55,78 @@ function Get-Dedicated {
+   })
+ }
+ 
++function Test-LocalOperaPort {
++  return [bool](@([Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $_.Port -eq 9222 -and [Net.IPAddress]::IsLoopback($_.Address) }).Count)
++}
++
++function Test-ScoringRunway {
++  $runway=$null
++  try {
++    $start=[Diagnostics.ProcessStartInfo]::new()
++    $start.FileName='C:\Program Files\nodejs\node.exe'
++    $start.Arguments='"'+(Join-Path $root 'fixture-props.js')+'" --browser-idle-check'
++    $start.UseShellExecute=$false
++    $start.CreateNoWindow=$true
++    $runway=[Diagnostics.Process]::Start($start)
++    if(!$runway.WaitForExit(1200)){
++      $runway.Kill() # Only this invocation's offline calendar check.
++      return $false
++    }
++    return ($runway.ExitCode -eq 0)
++  } finally { if($runway){$runway.Dispose()} }
++}
++
++function Request-DedicatedOperaClose {
++  $owners=@(Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction Stop)
++  $candidate=@(Get-Dedicated | Where-Object {
++    $_.CommandLine -match '(?:^|\s)--window-position=-32000,-32000(?=\s|$)' -and
++    $_.CommandLine -match '(?:^|\s)--remote-debugging-port=9222(?=\s|$)'
++  })
++  if($candidate.Count -ne 1 -or !$owners.Count -or @($owners|Where-Object {
++    $_.OwningProcess -ne $candidate[0].ProcessId -or $_.LocalAddress -notin @('127.0.0.1','::1')
++  }).Count){return 'not_verified'}
++  $proc=Get-Process -Id $candidate[0].ProcessId -ErrorAction Stop
++  if(!$proc.MainWindowHandle -or !$proc.Responding){return 'not_verified'}
++  if(!('IlMargine.StatsHubIdleWindow' -as [type])){
++    Add-Type -Namespace IlMargine -Name StatsHubIdleWindow -MemberDefinition '
++[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
++public struct Rect { public int Left, Top, Right, Bottom; }
++[System.Runtime.InteropServices.DllImport("user32.dll")]
++public static extern bool GetWindowRect(System.IntPtr window, out Rect rect);
++'
++  }
++  $rect=New-Object 'IlMargine.StatsHubIdleWindow+Rect'
++  if(![IlMargine.StatsHubIdleWindow]::GetWindowRect($proc.MainWindowHandle,[ref]$rect) -or
++     $rect.Right -ge -10000 -or $rect.Bottom -ge -10000){return 'not_offscreen'}
++  if($proc.CloseMainWindow()){return 'close_requested'}
++  return 'close_declined'
++}
++
++function Invoke-IdleOperaClose {
++  $held=@()
++  try {
++    if($Smoke -or $Kind -ne 'fixtureprops' -or
++       !(Test-Path -LiteralPath (Join-Path $root 'idle-opera-close.enabled') -PathType Leaf) -or
++       (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))){return}
++    if(!(Test-LocalOperaPort)){return}
++    $last=(Get-Item -LiteralPath $log -ErrorAction Stop).LastWriteTimeUtc
++    if(([datetime]::UtcNow-$last).TotalMinutes -lt 8){return}
++    # No retries or waits: capture work wins over reclaiming memory.
++    foreach($name in 'fixture-capture.lock','capture.lock','opera-bootstrap.lock'){
++      $held+=@([IO.File]::Open((Join-Path $root $name),'Open','ReadWrite','None'))
++    }
++    $last=(Get-Item -LiteralPath $log -ErrorAction Stop).LastWriteTimeUtc
++    if(([datetime]::UtcNow-$last).TotalMinutes -lt 8 -or !(Test-ScoringRunway)){return}
++    $result=Request-DedicatedOperaClose
++    if($result -in @('close_requested','close_declined')){Write-Launcher ('OPERA_IDLE_CLOSE '+$result)}
++  } catch {
++    # No close if locks, calendar or process ownership cannot be verified.
++  } finally {
++    foreach($handle in $held){$handle.Dispose()}
++  }
++}
++
++
+ function Invoke-TabGuard([string]$phase) {
+   # Keep tabs from the other lane if it is already active. Hold its lock during
+   # cleanup when it is idle so a new run cannot create a tab in the middle.
+@@ -166,7 +238,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
+ try {
+   if($Kind -eq 'fixtureprops'){
+     & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'fixture-props.js') --due
+-    if($LASTEXITCODE -eq 11){exit 0}
++    if($LASTEXITCODE -eq 11){Invoke-IdleOperaClose;exit 0}
+     if($LASTEXITCODE -ne 0){Write-Launcher 'FIXTURE_DUE_ERROR';exit 1}
+   }
+   if (-not $Smoke -and (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))) { throw 'Scheduled runs are on hold' }
+diff --git a/fixture-props.js b/fixture-props.js
+index 6cf1391..23ebfc4 100644
+--- a/fixture-props.js
++++ b/fixture-props.js
+@@ -61,6 +61,19 @@ function isDue(s,t) {
+  return t-s.lastDiscovery>=discovery||p.due.length>0||p.expired.length>0||s.moreCatchups
+    ||(theo&&theo.dueFixtures(Object.values(s.fixtures).filter(inScope),theoDir,t).length>0);
+ }
++// Protect the entire scoring window and a five-minute cold-start runway.
++function canParkOpera(s,t) {
++ if(!s||!Number.isFinite(s.lastDiscovery)||s.lastDiscovery<=0||s.lastDiscovery>t||
++    t-s.lastDiscovery>=discovery||!s.fixtures||typeof s.fixtures!=='object'||Array.isArray(s.fixtures))return false;
++ for(const f of Object.values(s.fixtures)){
++  if(!f||!Number.isSafeInteger(f.start)||!Number.isFinite(Number(f.tournamentId)))return false;
++  if(!inScope(f))continue;
++  const lead=(f.start*1000-t)/unit;
++  if((lead>=40&&lead<=65)||(lead>6&&lead<=16))return false;
++ }
++ return true;
++}
++
+ function offWindow(a,b,power){
+  if(!power?.available||!Array.isArray(power.spans))return null;
+  let total=0, end=a;
+@@ -373,6 +386,7 @@ async function runPriorityPage(page){
+  return summary;
+ }
+ async function main(){
++ if(process.argv.includes('--browser-idle-check')){const t=Date.now();process.exitCode=canParkOpera(read(sfile(base),null),t)?0:11;return;}
+  if(process.argv.includes('--due')){process.exitCode=isDue(read(sfile(base),initial(Date.now())),Date.now())?0:11;return;}
+  const {chromium}=require('playwright-core');
+  const {ownedEndpoint,position}=require('./visible-capture');
+@@ -399,5 +413,5 @@ async function main(){
+   await b.close().catch(()=>{});
+  }
+ }
+-module.exports={competitionIds,offsets,slotsFor,pending,isDue,propsURL,rowKey,fixtureRecord,normalize,offWindow,knownOffline,initial,refresh,capture,captureValue,valueURL,runPage,priorityWork,runPriorityPage};
++module.exports={canParkOpera,competitionIds,offsets,slotsFor,pending,isDue,propsURL,rowKey,fixtureRecord,normalize,offWindow,knownOffline,initial,refresh,capture,captureValue,valueURL,runPage,priorityWork,runPriorityPage};
+ if(require.main===module)main().catch(()=>{console.error('FIXTURE_LAUNCH_FAILED');process.exitCode=1;});
