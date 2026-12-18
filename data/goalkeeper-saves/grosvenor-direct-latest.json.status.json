@@ -1,11 +1,34 @@
 {
-  "captured_at": "2026-12-18T15:05:17.763352+00:00",
+  "captured_at": "2026-12-18T15:55:13.248528+00:00",
   "bookmaker": "Grosvenor",
   "requests": 1,
-  "matched": 5,
-  "rows": 380,
-  "errors": [],
-  "missing": [],
+  "matched": 0,
+  "rows": 0,
+  "errors": [
+    "catalog:germany-bundesliga:HTTPError"
+  ],
+  "missing": [
+    {
+      "id": "72513382",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72513386",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72513390",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72513392",
+      "reason": "no_exact_fixture"
+    },
+    {
+      "id": "72513398",
+      "reason": "no_exact_fixture"
+    }
+  ],
   "deferred": [],
   "headed_goal_research": {
     "price_or_status_changes": 0,
@@ -16,8 +39,8 @@
   },
   "club_matcher": "confirmed-map",
   "club_names": {
-    "matched": 13,
-    "attempted": 13,
+    "matched": 0,
+    "attempted": 0,
     "legacy_fallbacks": 0
   }
 }
