@@ -1,11 +1,72 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T09:52:09.117537+00:00",
+  "generatedAt": "2026-12-18T20:49:47.421619+00:00",
   "coverageStart": "2026-10-17",
-  "checkedThrough": "2026-12-15",
+  "checkedThrough": "2026-12-18",
   "captureStatus": "complete",
-  "matchesChecked": 49,
+  "matchesChecked": 1,
   "articles": [
+    {
+      "id": "p-5e85594ff853a69612755b7e",
+      "slug": "2026-12-18-antonio-raimondo-5e85594ff853a69612755b7e",
+      "matchId": "m-d5357b3f6d62fafa857e75b4",
+      "eventId": "5e85594ff853a69612755b7e",
+      "date": "2026-12-18",
+      "kickoff": "2026-12-18T17:30:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Antonio Raimondo",
+      "playerId": null,
+      "portrait": null,
+      "club": "Frosinone",
+      "clubSlug": "frosinone",
+      "clubUrl": "/penalty-takers/serie-a/frosinone",
+      "crest": "/team-logos/serie-a/frosinone.png",
+      "opponent": "Lazio",
+      "home": "Frosinone",
+      "away": "Lazio",
+      "homeScore": 2,
+      "awayScore": 6,
+      "minute": "82",
+      "outcome": "scored",
+      "title": "Antonio Raimondo scores from the spot against Lazio",
+      "sentences": [
+        "Antonio Raimondo scored a penalty for Frosinone in minute 82 against Lazio.",
+        "The match finished Frosinone 2–6 Lazio."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Diogo Leite",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "112",
+          "111"
+        ],
+        "type": "foul",
+        "wonBy": "Antonio Raimondo",
+        "sentence": "Antonio Raimondo won the penalty after a foul by Diogo Leite inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Antonio Raimondo converted a penalty in the 82nd minute of Frosinone’s 2–6 defeat to Lazio.",
+        "Antonio Raimondo won the penalty after a foul by Diogo Leite inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Giacomo Calò (off the pitch), Ben Lhassine Kone (off the pitch), Antonio Raimondo (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "40dc9bb3f5a9c02165929b67",
+      "eventHash": "c8fb11f74fbdec6a359d3c10",
+      "publishedAt": "2026-12-18T20:49:47.421619+00:00",
+      "updatedAt": "2026-12-18T20:49:47.421619+00:00"
+    },
     {
       "id": "p-d0ccc91ce0145e0c9fdbeccb",
       "slug": "2026-12-14-javier-puado-d0ccc91ce0145e0c9fdbeccb",
@@ -68,7 +129,7 @@
       "paragraphs": [
         "Javier Puado missed a penalty in added time (90+7 minutes) of Espanyol’s 1–1 draw with Celta Vigo.",
         "Roberto Fernández won the penalty after a foul by Aleix Febas inside the area.",
-        "Javier Puado finished with 0 goals and 1 shot, including 0 on target, in 1 minute.",
+        "Javier Puado finished with 0 goals and 1 shot, including 0 on target, in 1 minutes.",
         "At the time of the penalty, the pre-match listed takers were Roberto Fernández (on the pitch), Pere Milla (off the pitch), Kike García (off the pitch)."
       ],
       "sourceUrl": null,
