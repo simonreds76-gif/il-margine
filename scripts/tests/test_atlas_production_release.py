@@ -166,3 +166,48 @@ class ReleaseIntegration(unittest.TestCase):
    alert.assert_called_once()
 
 if __name__=='__main__':unittest.main()
+
+
+class GoldenFetchRetryTests(unittest.TestCase):
+ """18 Dec: one dropped connection during the golden fetch cost the day's Return Atlas publication."""
+ RESET = 'git failed (128): error: RPC failed; curl 56 Recv failure: Connection was reset\nfatal: early EOF'
+
+ def test_network_drop_is_retried_then_succeeds(self):
+  from atlas_production_release import fetch_golden
+  calls, waits = [], []
+  def run(args, root):
+   calls.append(args)
+   if len(calls) < 3: raise RuntimeError(self.RESET)
+   return ''
+  fetch_golden(run, '.', wait=waits.append)
+  self.assertEqual(len(calls), 3)
+  self.assertEqual(waits, [15, 45])
+  self.assertTrue(all(c[:2] == ['git', 'fetch'] for c in calls))
+
+ def test_network_drop_on_every_attempt_still_fails_loudly(self):
+  from atlas_production_release import fetch_golden
+  calls = []
+  def run(args, root):
+   calls.append(args); raise RuntimeError(self.RESET)
+  with self.assertRaisesRegex(RuntimeError, 'Connection was reset'):
+   fetch_golden(run, '.', wait=lambda s: None)
+  self.assertEqual(len(calls), 3)
+
+ def test_other_git_errors_are_not_retried(self):
+  from atlas_production_release import fetch_golden
+  calls = []
+  def run(args, root):
+   calls.append(args); raise RuntimeError("git failed (128): fatal: couldn't find remote ref refs/heads/x")
+  with self.assertRaisesRegex(RuntimeError, "couldn't find remote ref"):
+   fetch_golden(run, '.', wait=lambda s: None)
+  self.assertEqual(len(calls), 1)
+
+ def test_golden_base_fetches_through_the_retry(self):
+  import atlas_production_release as apr
+  with patch.object(apr, 'fetch_golden') as fetch, patch.object(apr, 'require_golden_head'):
+   def run(args, root):
+    if args[:2] == ['git', 'rev-parse']: return 'a' * 40 + '\n'
+    if args[:2] == ['git', 'show']: return json.dumps({'git': {'deploymentEnabled': False}})
+    return ''
+   self.assertEqual(apr.golden_base(run, '.', 'a' * 40), 'a' * 40)
+  fetch.assert_called_once()
