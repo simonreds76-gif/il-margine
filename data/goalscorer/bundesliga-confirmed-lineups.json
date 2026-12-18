@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Jonas Urbig",
         "Josip Stanišić",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-18T19:30:00+00:00",
       "home_team": "FC Bayern München",
       "away_team": "SV Werder Bremen",
-      "observed_at": "2026-12-18T18:26:57.742158+00:00",
-      "changed_at": "2026-12-18T18:26:57.742158+00:00",
+      "observed_at": "2026-12-18T18:54:29.297736+00:00",
+      "changed_at": "2026-12-18T18:54:29.297736+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-58338394cba51593f503ff65",
+        "kickoff_utc": "2026-12-18T19:30:00+00:00",
+        "lineup_fingerprint": "6fd58754f1bbfb8f8a6b",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
