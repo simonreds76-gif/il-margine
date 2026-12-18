@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 
 
 GOLDEN = 'golden-with-speed-insights'
@@ -68,8 +69,28 @@ def require_golden_head(run, root, sha):
         raise GoldenAdvanced('Golden advanced during release; stage and verify again')
 
 
+# A dropped connection is worth another try; any other git error is real and stops at once.
+NETWORK_DROPS = ('rpc failed', 'connection was reset', 'connection reset', 'early eof', 'unexpected disconnect',
+                 'could not resolve host', 'timed out', 'operation timed out', 'remote end hung up')
+FETCH_WAITS = (15, 45)
+
+
+def fetch_golden(run, root, wait=time.sleep):
+    """Fetch golden, retrying up to twice after a dropped connection (18 Dec: one reset cost a day's release)."""
+    for attempt in range(len(FETCH_WAITS) + 1):
+        try:
+            return run(['git', 'fetch', '--no-tags', 'origin', GOLDEN_REF], root)
+        except RuntimeError as error:
+            dropped = any(marker in str(error).lower() for marker in NETWORK_DROPS)
+            if not dropped or attempt == len(FETCH_WAITS):
+                raise
+            print(f'Golden fetch lost its connection (attempt {attempt + 1}/{len(FETCH_WAITS) + 1}); '
+                  f'retrying in {FETCH_WAITS[attempt]}s.', flush=True)
+            wait(FETCH_WAITS[attempt])
+
+
 def golden_base(run, root, live_sha):
-    run(['git', 'fetch', '--no-tags', 'origin', GOLDEN_REF], root)
+    fetch_golden(run, root)
     base = run(['git', 'rev-parse', 'FETCH_HEAD'], root).strip()
     require_golden_head(run, root, base)
     try:
