@@ -104,15 +104,6 @@
       "schedules": [{"cron": "35 8 * * 2", "request_caps": {"oddspapi": 3018}}]
     },
     {
-      "file": "oddspapi-backfill.yml",
-      "models": ["oddspapi_history_backfill"],
-      "season_gate": "one-off backfill; stops itself when no fixtures are left",
-      "database_mode": "none; private archive repository only",
-      "db_reads_max_per_run": 0,
-      "db_writes_max_per_run": 0,
-      "schedules": [{"cron": "23 */2 * * *", "request_caps": {"oddspapi": 47}}]
-    },
-    {
       "file": "assist-value-shadow.yml",
       "models": ["assist_v1"],
       "season_gate": "August-May",
