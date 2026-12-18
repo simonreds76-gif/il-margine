@@ -77,6 +77,14 @@ test('treats the new prop finder route like the old screener',async()=>{
  assert.deepEqual(browser.closed,['dup','fixture']);
  assert.equal(s.remaining,4);
 });
+test('treats the Team Screener job tab as a daily tab',async()=>{
+ const team=site+'/team-screener';
+ const keepDaily=fake([tab('anchor',home),tab('team',team+'?_ilmargine_team_screener=1'),tab('manual',team)]);
+ assert.equal((await sweepTabs(keepDaily,'daily')).remaining,3);
+ const sweep=fake([tab('anchor',home),tab('team',team+'?_ilmargine_team_screener=1'),tab('manual',team)]);
+ await sweepTabs(sweep,'fixture');
+ assert.deepEqual(sweep.closed,['team']);
+});
 for(const mode of ['success','navigation timeout','capture error','close error'])test('job-owned tab is closed after '+mode,async()=>{
  let closed=0,called=0;
  const page={goto:async()=>{if(mode==='navigation timeout')throw Error('timeout');},
