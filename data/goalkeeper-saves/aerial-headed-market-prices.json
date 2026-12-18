@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T11:55:23Z",
+  "generated_at": "2026-12-18T13:54:42Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -8,7 +8,7 @@
       "home": "Frosinone Calcio",
       "away": "Lazio Rome",
       "kickoff": "2026-12-18T17:30:00Z",
-      "captured_at": "2026-12-18T11:55:23Z",
+      "captured_at": "2026-12-18T13:54:42Z",
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
@@ -32,6 +32,103 @@
       "bookmaker": "Bet365",
       "source": "odds-api.io/v3/odds/multi",
       "markets": []
+    },
+    {
+      "event_id": "72221500",
+      "home": "Brentford FC",
+      "away": "Newcastle United",
+      "kickoff": "2026-12-19T12:30:00Z",
+      "captured_at": "2026-12-18T13:54:42Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-18T12:22:03.389Z",
+          "odds": [
+            {
+              "label": "Anthony Elanga",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Dan Burn",
+              "hdp": 0.5,
+              "over": "5.00"
+            },
+            {
+              "label": "Dango Ouattara",
+              "hdp": 0.5,
+              "over": "4.33"
+            },
+            {
+              "label": "Harvey Barnes",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Igor Thiago",
+              "hdp": 0.5,
+              "over": "6.00"
+            },
+            {
+              "label": "Jacob Ramsey",
+              "hdp": 0.5,
+              "over": "19.00"
+            },
+            {
+              "label": "Keane Lewis-Potter",
+              "hdp": 0.5,
+              "over": "17.00"
+            },
+            {
+              "label": "Kevin Schade",
+              "hdp": 0.5,
+              "over": "2.50"
+            },
+            {
+              "label": "Kristoffer Ajer",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Lewis Hall",
+              "hdp": 0.5,
+              "over": "23.00"
+            },
+            {
+              "label": "Malick Thiaw",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Mathias Jensen",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Michael Kayode",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Mikkel Damsgaard",
+              "hdp": 0.5,
+              "over": "4.20"
+            },
+            {
+              "label": "Vitaly Janelt",
+              "hdp": 0.5,
+              "over": "9.50"
+            },
+            {
+              "label": "Yoane Wissa",
+              "hdp": 0.5,
+              "over": "3.20"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
