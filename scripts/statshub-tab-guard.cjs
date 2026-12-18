@@ -20,6 +20,7 @@ function classify(tab){
   if(u.searchParams.get('_ilmargine_props')==='1')return 'daily';
   if(!u.search&&!u.hash)return 'anchor';
  }
+ if(u.pathname==='/team-screener'&&u.searchParams.get('_ilmargine_team_screener')==='1')return 'daily';
  if(u.pathname==='/value-bets-v2'){
   if(u.searchParams.get('_ilmargine_valuebets')==='1')return 'daily';
   if(!u.hash&&u.searchParams.size===2&&u.searchParams.get('when')==='24h'&&u.searchParams.get('act')==='1')return 'daily';
