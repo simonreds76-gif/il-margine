@@ -1,51 +1,51 @@
 {
-  "updated_at": "2026-12-18T21:57:47Z",
+  "updated_at": "2026-12-18T22:27:14Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
     "serie-a": {
-      "last_successful_run_at": "2026-12-18T21:13:13Z",
-      "last_price_run_at": "2026-12-18T21:13:13Z",
+      "last_successful_run_at": "2026-12-18T22:26:18Z",
+      "last_price_run_at": "2026-12-18T22:26:18Z",
       "last_detail_run_at": "2026-12-18T07:10:54Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip serie-a: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "board",
+      "last_decision": "ran",
+      "last_message": "Ran serie-a in board tier (cadence 55m, fixtures 8).",
+      "next_kickoff_utc": "2026-12-19T14:00:00Z"
     },
     "epl": {
-      "last_successful_run_at": "2026-12-18T21:13:45Z",
-      "last_price_run_at": "2026-12-18T21:13:45Z",
+      "last_successful_run_at": "2026-12-18T22:26:37Z",
+      "last_price_run_at": "2026-12-18T22:26:37Z",
       "last_detail_run_at": "2026-12-18T07:11:07Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip epl: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "board",
+      "last_decision": "ran",
+      "last_message": "Ran epl in board tier (cadence 55m, fixtures 10).",
+      "next_kickoff_utc": "2026-12-19T12:30:00Z"
     },
     "la-liga": {
-      "last_successful_run_at": "2026-12-18T21:14:15Z",
-      "last_price_run_at": "2026-12-18T21:14:15Z",
+      "last_successful_run_at": "2026-12-18T22:26:56Z",
+      "last_price_run_at": "2026-12-18T22:26:56Z",
       "last_detail_run_at": "2026-12-18T07:11:19Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip la-liga: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "board",
+      "last_decision": "ran",
+      "last_message": "Ran la-liga in board tier (cadence 55m, fixtures 10).",
+      "next_kickoff_utc": "2026-12-19T13:00:00Z"
     },
     "bundesliga": {
-      "last_successful_run_at": "2026-12-18T21:14:43Z",
-      "last_price_run_at": "2026-12-18T21:14:43Z",
+      "last_successful_run_at": "2026-12-18T22:27:14Z",
+      "last_price_run_at": "2026-12-18T22:27:14Z",
       "last_detail_run_at": "2026-12-18T07:11:35Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip bundesliga: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "board",
+      "last_decision": "ran",
+      "last_message": "Ran bundesliga in board tier (cadence 55m, fixtures 8).",
+      "next_kickoff_utc": "2026-12-19T14:30:00Z"
     },
     "ligue-1": {
       "last_successful_run_at": "2026-12-13T19:27:14Z",
