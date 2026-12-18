@@ -13,7 +13,9 @@ function classify(tab){
  if(typeof tab.url==='string'&&blankPage.test(tab.url))return 'blank';
  let u;try{u=new URL(tab.url)}catch{return ''}
  if(u.origin!==origin)return '';
- if(u.pathname==='/prop-screener'){
+// StatsHub moved the Prop Screener to /prop-finder/hit-rates on 17 Dec 2026; the old address redirects.
+ const propPages=['/prop-screener','/prop-finder/hit-rates'];
+ if(propPages.includes(u.pathname)){
   if(u.searchParams.get('_ilmargine_fixture')==='1')return 'fixture';
   if(u.searchParams.get('_ilmargine_props')==='1')return 'daily';
   if(!u.search&&!u.hash)return 'anchor';
