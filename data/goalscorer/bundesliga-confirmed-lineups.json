@@ -1585,13 +1585,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Frederik Rønnow",
+        "Tom Alexander Rothe",
+        "Zeno Van Den Bosch",
+        "Marvin Friedrich",
+        "Janik Haberer",
+        "András Schäfer",
+        "Michel Aebischer",
+        "Livan Burcu",
+        "Woo-Yeong Jeong",
+        "Oliver Burke",
+        "Andrej Ilić"
+      ],
+      "away_players": [
+        "Oliver Baumann",
+        "Mats Rots",
+        "Koki Machida",
+        "Robin Hranáč",
+        "Vladimír Coufal",
+        "Bambasé Conté",
+        "Leon Avdullahu",
+        "Alexander Prass",
+        "Patrick Wimmer",
+        "Fisnik Asllani",
+        "Adam Daghim"
+      ],
+      "home_starters": [
+        {
+          "name": "Frederik Rønnow",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Tom Alexander Rothe",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9e9270cb239a8d84b88c238c"
+        },
+        {
+          "name": "Zeno Van Den Bosch",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "534daf244ecf109b7be5ff56"
+        },
+        {
+          "name": "Marvin Friedrich",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2586d840bba967ba37018095"
+        },
+        {
+          "name": "Janik Haberer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "96b6dce950b256fa1f9225d3"
+        },
+        {
+          "name": "András Schäfer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ba214510fabd8bd95faa55c8"
+        },
+        {
+          "name": "Michel Aebischer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c19f3b5ee8644265561ce86a"
+        },
+        {
+          "name": "Livan Burcu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4a7a3018f079c23f7198c3e5"
+        },
+        {
+          "name": "Woo-Yeong Jeong",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "60d6bc0d6c1fa5499332a22a"
+        },
+        {
+          "name": "Oliver Burke",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "38c2e8d669b0020edb1df039"
+        },
+        {
+          "name": "Andrej Ilić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0c105369975a10080bc2d737"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Oliver Baumann",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Mats Rots",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f6130875c3f7b40504550f3c"
+        },
+        {
+          "name": "Koki Machida",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c943aa8999caa939db0ec81d"
+        },
+        {
+          "name": "Robin Hranáč",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "18db500dd50354b4f8e1cea4"
+        },
+        {
+          "name": "Vladimír Coufal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "07dfc7c35ced2d5286696abe"
+        },
+        {
+          "name": "Bambasé Conté",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "709de74b1e923e4e77f8c788"
+        },
+        {
+          "name": "Leon Avdullahu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9f89a8a4e49151136f8c172a"
+        },
+        {
+          "name": "Alexander Prass",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ce2b451711633331d69bcb08"
+        },
+        {
+          "name": "Patrick Wimmer",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "85dfcf944a65cf9cb680f26a"
+        },
+        {
+          "name": "Fisnik Asllani",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "82f5e375ee9420e36d1c4c87"
+        },
+        {
+          "name": "Adam Daghim",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d3b4c91016bb48bd950007fc"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-fdb33f14455a18d041a72671",
@@ -1599,8 +1843,10 @@
       "kickoff_utc": "2026-12-20T16:30:00+00:00",
       "home_team": "1. FC Union Berlin",
       "away_team": "TSG Hoffenheim",
-      "observed_at": "2026-12-17T01:26:43.233658+00:00",
-      "changed_at": "2026-12-17T01:26:43.233658+00:00"
+      "observed_at": "2026-12-18T17:26:40.146324+00:00",
+      "changed_at": "2026-12-18T17:26:40.146324+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
