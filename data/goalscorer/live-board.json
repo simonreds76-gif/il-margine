@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T16:30:44Z",
+  "generated_at": "2026-12-18T16:56:15Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 22,
+    "missing_player_history": 24,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -56,7 +56,7 @@
           "flags": []
         },
         {
-          "name": "Gabriele Bracaglia",
+          "name": "Anthony Oyono",
           "status": "plausible",
           "known_team_keys": [
             "frosinone"
@@ -83,16 +83,7 @@
           "flags": []
         },
         {
-          "name": "Anthony Oyono",
-          "status": "plausible",
-          "known_team_keys": [
-            "frosinone"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Giacomo Calò",
+          "name": "Gabriele Bracaglia",
           "status": "plausible",
           "known_team_keys": [
             "frosinone"
@@ -110,16 +101,7 @@
           "flags": []
         },
         {
-          "name": "Giorgi Kvernadze",
-          "status": "plausible",
-          "known_team_keys": [
-            "frosinone"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Romano Schmid",
+          "name": "Giacomo Calò",
           "status": "plausible",
           "known_team_keys": [
             "frosinone"
@@ -137,11 +119,27 @@
           "flags": []
         },
         {
-          "name": "Antonio Raimondo",
+          "name": "Romano Schmid",
           "status": "plausible",
           "known_team_keys": [
             "frosinone"
           ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giorgi Kvernadze",
+          "status": "plausible",
+          "known_team_keys": [
+            "frosinone"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Tomáš Bobček",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }
@@ -157,7 +155,14 @@
           "flags": []
         },
         {
-          "name": "Nuno Tavares",
+          "name": "Romano Floriani Mussolini",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Diogo Leite",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -175,7 +180,7 @@
           "flags": []
         },
         {
-          "name": "Danilho Doekhi",
+          "name": "Nuno Tavares",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -184,14 +189,16 @@
           "flags": []
         },
         {
-          "name": "Romano Floriani Mussolini",
-          "status": "untracked",
-          "known_team_keys": [],
+          "name": "Fisayo Dele-Bashiru",
+          "status": "plausible",
+          "known_team_keys": [
+            "lazio"
+          ],
           "score": 0.0,
           "flags": []
         },
         {
-          "name": "Kenneth Taylor",
+          "name": "Nicolò Rovella",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -209,16 +216,7 @@
           "flags": []
         },
         {
-          "name": "Davide Frattesi",
-          "status": "plausible",
-          "known_team_keys": [
-            "lazio"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Mattia Zaccagni",
+          "name": "Gustav Isaksen",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
@@ -236,7 +234,7 @@
           "flags": []
         },
         {
-          "name": "Gustav Isaksen",
+          "name": "Mattia Zaccagni",
           "status": "plausible",
           "known_team_keys": [
             "lazio"
