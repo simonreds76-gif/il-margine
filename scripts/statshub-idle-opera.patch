@@ -1,8 +1,8 @@
 diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
-index c1a1416..71043cd 100644
+index ccefc1d..b62a0bc 100644
 --- a/Run-Capture.ps1
 +++ b/Run-Capture.ps1
-@@ -55,6 +55,113 @@ function Get-Dedicated {
+@@ -56,6 +56,144 @@ function Get-Dedicated {
    })
  }
  
@@ -34,13 +34,44 @@ index c1a1416..71043cd 100644
 +  finally { $old.Dispose() }
 +}
 +
++function Test-LingeringIdleOperaReusable($record) {
++  try {
++    $owners=@(Get-NetTCPConnection -LocalPort 9222 -State Listen -ErrorAction Stop)
++    if(!$owners.Count -or @($owners | Where-Object {
++      $_.OwningProcess -ne [int]$record.pid -or $_.LocalAddress -notin @('127.0.0.1','::1')
++    }).Count){return $false}
++    $candidate=@(Get-Dedicated | Where-Object {
++      $_.ProcessId -eq [int]$record.pid -and
++      $_.CommandLine -match '(?:^|\s)--remote-debugging-port=9222(?=\s|$)' -and
++      $_.CommandLine -notmatch '(?:^|\s)--headless'
++    })
++    if($candidate.Count -ne 1){return $false}
++    $old=Get-Process -Id ([int]$record.pid) -ErrorAction Stop
++    try {
++      return (!$old.HasExited -and $old.StartTime.ToUniversalTime().Ticks -eq [long]$record.started -and $old.Responding)
++    } finally { $old.Dispose() }
++  } catch {
++    return $false
++  }
++}
++
 +function Wait-IdleOperaHandoff([int]$budgetMs) {
 +  $marker=Join-Path $root 'idle-opera-closing.json'
 +  if(!(Test-Path -LiteralPath $marker)){return $true}
 +  $record=[IO.File]::ReadAllText($marker) | ConvertFrom-Json
 +  if([int]$record.pid -le 0 -or [long]$record.started -le 0){return $false}
++  $requested=(Get-Item -LiteralPath $marker -ErrorAction Stop).LastWriteTimeUtc
 +  $clock=[Diagnostics.Stopwatch]::StartNew()
++  $checkedRecovery=$false
 +  while(Test-IdleOperaOwnerStillRunning $record){
++    if(!$checkedRecovery -and ([datetime]::UtcNow-$requested).TotalSeconds -ge 120){
++      $checkedRecovery=$true
++      if(Test-LingeringIdleOperaReusable $record){
++        [IO.File]::Delete($marker)
++        Write-Launcher 'OPERA_IDLE_CLOSE aborted'
++        return $true
++      }
++    }
 +    if($clock.ElapsedMilliseconds -ge $budgetMs){return $false}
 +    Start-Sleep -Milliseconds 200
 +  }
@@ -116,7 +147,7 @@ index c1a1416..71043cd 100644
  function Invoke-TabGuard([string]$phase) {
    # Keep tabs from the other lane if it is already active. Hold its lock during
    # cleanup when it is idle so a new run cannot create a tab in the middle.
-@@ -166,7 +273,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
+@@ -167,7 +305,7 @@ function Invoke-TeamNative([string]$FilePath,[string[]]$ArgumentList,[string]$St
  try {
    if($Kind -eq 'fixtureprops'){
      & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'fixture-props.js') --due
@@ -125,7 +156,7 @@ index c1a1416..71043cd 100644
      if($LASTEXITCODE -ne 0){Write-Launcher 'FIXTURE_DUE_ERROR';exit 1}
    }
    if (-not $Smoke -and (Test-Path -LiteralPath (Join-Path $root 'diagnostic-hold'))) { throw 'Scheduled runs are on hold' }
-@@ -202,6 +309,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+@@ -203,6 +341,7 @@ public static extern uint SetThreadExecutionState(uint flags);
      catch [IO.IOException] {Start-Sleep -Milliseconds 400}
    }
    if($null -eq $bootstrap){throw 'Timed out waiting for dedicated Opera startup'}

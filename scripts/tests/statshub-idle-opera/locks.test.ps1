@@ -99,3 +99,57 @@ Assert-True ($failed -and ([IO.File]::ReadAllText($marker) | ConvertFrom-Json).p
 [IO.File]::Delete($marker)
 [IO.File]::Delete($temp)
 'PowerShell interrupted marker publication tests passed'
+
+# A close request may have been accepted but not taken effect. Keep the
+# shutdown protection until the grace period and a fresh ownership check pass.
+foreach($name in 'Get-Dedicated','Test-LingeringIdleOperaReusable'){
+  $fn=$ast.Find({param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq $name},$true)
+  Assert-True ($null -ne $fn) "Missing recovery function: $name"
+  . ([scriptblock]::Create($fn.Extent.Text))
+}
+$pinnedOperaRoot=Join-Path $Collector 'browser-runtime'
+$profile=Join-Path $Collector 'profile\opera'
+$procRow=[pscustomobject]@{ProcessId=4321;ExecutablePath=(Join-Path $pinnedOperaRoot '130.0.5847.12\opera.exe');CommandLine=('--user-data-dir="'+$profile+'" --remote-debugging-port=9222')}
+function Get-CimInstance {
+  param($ClassName,$Filter)
+  $procRow
+  [pscustomobject]@{ProcessId=4322;ExecutablePath=(Join-Path $Collector 'Opera-Personal\opera.exe');CommandLine=$procRow.CommandLine}
+  [pscustomobject]@{ProcessId=4323;ExecutablePath=(Join-Path $Collector 'browser-runtime-extra\130.0.5847.12\opera.exe');CommandLine=$procRow.CommandLine}
+  [pscustomobject]@{ProcessId=4324;ExecutablePath=$procRow.ExecutablePath;CommandLine=($procRow.CommandLine+' --type=renderer')}
+  [pscustomobject]@{ProcessId=4325;ExecutablePath=$procRow.ExecutablePath;CommandLine=('--user-data-dir="'+$profile+'-other" --remote-debugging-port=9222')}
+}
+Assert-True (@(Get-Dedicated).Count -eq 1 -and (Get-Dedicated).ProcessId -eq 4321) 'Get-Dedicated must reject personal Opera, a path lookalike, helpers and the wrong profile'
+$script:ownerPid=4321
+$script:binding='127.0.0.1'
+$script:responding=$true
+$script:processStart=[datetime]::new(123,[DateTimeKind]::Utc)
+function Get-NetTCPConnection {
+  param($LocalPort,$State,$ErrorAction)
+  Assert-True ($LocalPort -eq 9222 -and $State -eq 'Listen') 'Check the actual debugging listener'
+  [pscustomobject]@{OwningProcess=$script:ownerPid;LocalAddress=$script:binding}
+}
+function Get-Process {
+  param($Id,$ErrorAction)
+  Assert-True ($Id -eq 4321) 'Re-examine only the original browser'
+  $mock=[pscustomobject]@{Responding=$script:responding;HasExited=$false;StartTime=$script:processStart}
+  $mock | Add-Member -MemberType ScriptMethod -Name Dispose -Value {}
+  $mock
+}
+$script:lingering=$true
+[IO.File]::WriteAllText($marker,'{"pid":4321,"started":123}')
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'An accepted close keeps its hold during the grace period'
+(Get-Item -LiteralPath $marker).LastWriteTimeUtc=[datetime]::UtcNow.AddSeconds(-125)
+$script:responding=$false
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'An unresponsive owner must not be reused'
+$script:responding=$true
+$script:ownerPid=1111
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'A different 9222 owner fails closed'
+$script:ownerPid=4321
+$script:binding='0.0.0.0'
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'A non-loopback listener fails closed'
+$script:binding='127.0.0.1'
+$script:processStart=[datetime]::new(124,[DateTimeKind]::Utc)
+Assert-True (!(Wait-IdleOperaHandoff 0) -and (Test-Path -LiteralPath $marker)) 'A reused PID cannot clear the marker'
+$script:processStart=[datetime]::new(123,[DateTimeKind]::Utc)
+Assert-True ((Wait-IdleOperaHandoff 0) -and !(Test-Path -LiteralPath $marker) -and $notes -contains 'OPERA_IDLE_CLOSE aborted') 'A responsive same-PID loopback owner after two minutes must resume normal reuse and log aborted'
+'PowerShell mocked two-minute recovery and pinned ownership tests passed'
