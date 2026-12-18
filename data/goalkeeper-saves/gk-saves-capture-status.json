@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 53,
+    "history_rows_added": 21,
     "saved_ladders": {
-      "events_with_saved_ladder": 4,
+      "events_with_saved_ladder": 5,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 53
+    "shown_not_counted": 63
   },
   "bookmaker_coverage": {
     "Bet365": {
       "events_with_observed_save_markets": 1,
-      "events_with_save_markets": 5,
-      "named_player_lines": 53,
+      "events_with_save_markets": 6,
+      "named_player_lines": 63,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 13,
+      "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 95
+      "status": "NO_SAVE_MARKETS",
+      "unnamed_or_team_lines": 0
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 13,
+      "events_with_any_market": 14,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -67,52 +67,120 @@
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [],
+  "capture_errors": [
+    "catalog:england-premier-league:HTTPError",
+    "catalog:germany-bundesliga:HTTPError",
+    "catalog:italy-serie-a:HTTPError",
+    "catalog:spain-la-liga:HTTPError"
+  ],
   "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 39,
+      "attempted": 0,
       "legacy_fallbacks": 0,
-      "matched": 39
+      "matched": 0
     },
     "deferred": [],
-    "errors": [],
+    "errors": [
+      "catalog:england-premier-league:HTTPError",
+      "catalog:germany-bundesliga:HTTPError",
+      "catalog:italy-serie-a:HTTPError",
+      "catalog:spain-la-liga:HTTPError"
+    ],
     "headed_goal_research": {
       "current_quotes": 189,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 48,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 13,
-    "missing": [],
-    "requests": 17,
-    "rows": 1122
+    "matched": 0,
+    "missing": [
+      {
+        "id": "71945492",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72478804",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513382",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "71945496",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72221500",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72478802",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "71945502",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513386",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513390",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513392",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72513398",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72221498",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72221506",
+        "reason": "no_exact_fixture"
+      },
+      {
+        "id": "72221510",
+        "reason": "no_exact_fixture"
+      }
+    ],
+    "requests": 4,
+    "rows": 0
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945492": "2026-12-18T15:04:31Z",
-    "71945496": "2026-12-18T15:04:31Z",
-    "71945502": "2026-12-18T15:04:31Z",
-    "72221498": "2026-12-18T15:04:31Z",
-    "72221500": "2026-12-18T15:04:31Z",
-    "72221506": "2026-12-18T15:04:31Z",
-    "72221510": "2026-12-18T15:04:31Z",
-    "72478802": "2026-12-18T15:04:31Z",
-    "72513382": "2026-12-18T15:04:31Z",
-    "72513386": "2026-12-18T15:04:31Z",
-    "72513390": "2026-12-18T15:04:31Z",
-    "72513392": "2026-12-18T15:04:31Z",
-    "72513398": "2026-12-18T15:04:31Z"
+    "71945492": "2026-12-18T15:54:45Z",
+    "71945496": "2026-12-18T15:54:45Z",
+    "71945502": "2026-12-18T15:54:45Z",
+    "72221498": "2026-12-18T15:54:45Z",
+    "72221500": "2026-12-18T15:54:45Z",
+    "72221506": "2026-12-18T15:54:45Z",
+    "72221510": "2026-12-18T15:54:45Z",
+    "72478802": "2026-12-18T15:54:45Z",
+    "72478804": "2026-12-18T15:54:45Z",
+    "72513382": "2026-12-18T15:54:45Z",
+    "72513386": "2026-12-18T15:54:45Z",
+    "72513390": "2026-12-18T15:54:45Z",
+    "72513392": "2026-12-18T15:54:45Z",
+    "72513398": "2026-12-18T15:54:45Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 13,
-  "events_supported": 13,
-  "events_with_lines": 13,
-  "generated_at": "2026-12-18T15:04:31Z",
+  "events_selected": 14,
+  "events_supported": 14,
+  "events_with_lines": 0,
+  "generated_at": "2026-12-18T15:54:45Z",
   "keeper_display_coverage": {
     "browser_status": "ReadTimeout",
     "fixtures": {},
@@ -123,15 +191,15 @@
   "league_coverage": {
     "bundesliga": {
       "selected": 5,
-      "with_prices": 5
+      "with_prices": 0
     },
     "epl": {
       "selected": 4,
-      "with_prices": 4
+      "with_prices": 0
     },
     "la-liga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 2,
+      "with_prices": 0
     },
     "ligue-1": {
       "selected": 0,
@@ -139,12 +207,11 @@
     },
     "serie-a": {
       "selected": 3,
-      "with_prices": 3
+      "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 929,
+  "market_inventory_rows_added": 857,
   "market_names_observed": [
-    "Anytime Assist",
     "Anytime Goalscorer",
     "Bookings Totals",
     "Bookings Totals Away",
@@ -164,8 +231,6 @@
     "European Handicap",
     "First Goalscorer",
     "First Team To Score",
-    "Goalkeeper Saves Away",
-    "Goalkeeper Saves Home",
     "Half Time / Full Time",
     "ML",
     "ML 2H",
@@ -207,6 +272,56 @@
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_display_only": 11,
     "goalkeeper_fixture_coverage": [
+      {
+        "away": "Lazio Rome",
+        "event_id": "71945492",
+        "home": "Frosinone Calcio",
+        "market_polled_at": "2026-12-18T15:54:45.765614601Z",
+        "quote_count": 11,
+        "source_event_id": "204738719",
+        "source_site": "com",
+        "status": "CAPTURED"
+      },
+      {
+        "away": "Espanyol Barcelona",
+        "event_id": "72478804",
+        "home": "Valencia CF",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Werder Bremen",
+        "event_id": "72513382",
+        "home": "Bayern Munich",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Inter Milano",
+        "event_id": "71945496",
+        "home": "US Lecce",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Newcastle United",
+        "event_id": "72221500",
+        "home": "Brentford FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Racing Santander",
+        "event_id": "72478802",
+        "home": "Sevilla FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
       {
         "away": "Parma Calcio",
         "event_id": "71945502",
@@ -270,48 +385,6 @@
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Lazio Rome",
-        "event_id": "71945492",
-        "home": "Frosinone Calcio",
-        "market_polled_at": "2026-12-18T15:04:33.922593928Z",
-        "quote_count": 11,
-        "source_event_id": "204738719",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Werder Bremen",
-        "event_id": "72513382",
-        "home": "Bayern Munich",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Inter Milano",
-        "event_id": "71945496",
-        "home": "US Lecce",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Newcastle United",
-        "event_id": "72221500",
-        "home": "Brentford FC",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
-      },
-      {
-        "away": "Racing Santander",
-        "event_id": "72478802",
-        "home": "Sevilla FC",
-        "quote_count": 0,
-        "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
       }
     ],
     "goalkeeper_match_checks": {},
@@ -319,14 +392,14 @@
     "market_count": 2,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 12,
+      "deferred_outside_window": 13,
       "errors": {},
       "read": 1,
       "requests": 2,
       "wrong_fixture": 0
     },
-    "quote_count": 85,
-    "received_at": "2026-12-18T15:04:46.470728+00:00",
+    "quote_count": 83,
+    "received_at": "2026-12-18T15:54:51.143574+00:00",
     "requests": 3,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -337,9 +410,51 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 3,
-  "rows_added": 95,
-  "rows_observed": 95,
+  "rows_added": 0,
+  "rows_observed": 0,
   "selected_events": [
+    {
+      "away": "Lazio Rome",
+      "competition": "Italy - Serie A",
+      "home": "Frosinone Calcio",
+      "id": 71945492,
+      "kickoff_at": "2026-12-18T17:30:00Z"
+    },
+    {
+      "away": "Espanyol Barcelona",
+      "competition": "Spain - LaLiga",
+      "home": "Valencia CF",
+      "id": 72478804,
+      "kickoff_at": "2026-12-19T15:15:00Z"
+    },
+    {
+      "away": "Werder Bremen",
+      "competition": "Germany - Bundesliga",
+      "home": "Bayern Munich",
+      "id": 72513382,
+      "kickoff_at": "2026-12-18T19:30:00Z"
+    },
+    {
+      "away": "Inter Milano",
+      "competition": "Italy - Serie A",
+      "home": "US Lecce",
+      "id": 71945496,
+      "kickoff_at": "2026-12-18T19:45:00Z"
+    },
+    {
+      "away": "Newcastle United",
+      "competition": "England - Premier League",
+      "home": "Brentford FC",
+      "id": 72221500,
+      "kickoff_at": "2026-12-19T12:30:00Z"
+    },
+    {
+      "away": "Racing Santander",
+      "competition": "Spain - LaLiga",
+      "home": "Sevilla FC",
+      "id": 72478802,
+      "kickoff_at": "2026-12-19T13:00:00Z"
+    },
     {
       "away": "Parma Calcio",
       "competition": "Italy - Serie A",
@@ -395,43 +510,8 @@
       "home": "Manchester City",
       "id": 72221510,
       "kickoff_at": "2026-12-19T15:00:00Z"
-    },
-    {
-      "away": "Lazio Rome",
-      "competition": "Italy - Serie A",
-      "home": "Frosinone Calcio",
-      "id": 71945492,
-      "kickoff_at": "2026-12-18T17:30:00Z"
-    },
-    {
-      "away": "Werder Bremen",
-      "competition": "Germany - Bundesliga",
-      "home": "Bayern Munich",
-      "id": 72513382,
-      "kickoff_at": "2026-12-18T19:30:00Z"
-    },
-    {
-      "away": "Inter Milano",
-      "competition": "Italy - Serie A",
-      "home": "US Lecce",
-      "id": 71945496,
-      "kickoff_at": "2026-12-18T19:45:00Z"
-    },
-    {
-      "away": "Newcastle United",
-      "competition": "England - Premier League",
-      "home": "Brentford FC",
-      "id": 72221500,
-      "kickoff_at": "2026-12-19T12:30:00Z"
-    },
-    {
-      "away": "Racing Santander",
-      "competition": "Spain - LaLiga",
-      "home": "Sevilla FC",
-      "id": 72478802,
-      "kickoff_at": "2026-12-19T13:00:00Z"
     }
   ],
-  "status": "CAPTURED",
-  "three_way_events": 13
+  "status": "PARTIAL_CAPTURE_FAILURE",
+  "three_way_events": 0
 }

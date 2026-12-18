@@ -1,7 +1,7 @@
 {
   "capture_mode": "near_kickoff",
-  "control_odds_rows_added": 1160,
-  "control_odds_rows_observed": 1160,
+  "control_odds_rows_added": 1019,
+  "control_odds_rows_observed": 1019,
   "days_ahead": 2,
   "discovery_diagnostics": [
     {
@@ -30,12 +30,14 @@
         "bookmaker": "Grosvenor",
         "club_matcher": "confirmed-map",
         "club_names": {
-          "attempted": 11,
+          "attempted": 0,
           "legacy_fallbacks": 0,
-          "matched": 11
+          "matched": 0
         },
         "deferred": [],
-        "errors": [],
+        "errors": [
+          "catalog:england-premier-league:HTTPError"
+        ],
         "headed_goal_research": {
           "current_quotes": 189,
           "mapped_quotes": 0,
@@ -43,20 +45,37 @@
           "price_or_status_changes": 0,
           "rules": "unverified"
         },
-        "matched": 4,
-        "missing": [],
+        "matched": 0,
+        "missing": [
+          {
+            "id": "72221500",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72221498",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72221506",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72221510",
+            "reason": "no_exact_fixture"
+          }
+        ],
         "requests": 1,
-        "rows": 359
+        "rows": 0
       },
-      "from": "2026-12-18T15:05:02Z",
+      "from": "2026-12-18T15:55:04Z",
       "kickoff_within_minutes": 1440,
       "league": "epl",
       "league_events": 8,
-      "provider_events": 1606,
-      "rows_scraped": 134,
+      "provider_events": 1645,
+      "rows_scraped": 111,
       "selected_events": 4,
       "state": "PRICES_CAPTURED",
-      "to": "2026-12-20T15:05:02Z"
+      "to": "2026-12-20T15:55:04Z"
     },
     {
       "bet365_count_source": {
@@ -84,12 +103,14 @@
         "bookmaker": "Grosvenor",
         "club_matcher": "confirmed-map",
         "club_names": {
-          "attempted": 12,
+          "attempted": 0,
           "legacy_fallbacks": 0,
-          "matched": 12
+          "matched": 0
         },
         "deferred": [],
-        "errors": [],
+        "errors": [
+          "catalog:italy-serie-a:HTTPError"
+        ],
         "headed_goal_research": {
           "current_quotes": 189,
           "mapped_quotes": 0,
@@ -97,20 +118,33 @@
           "price_or_status_changes": 0,
           "rules": "unverified"
         },
-        "matched": 3,
-        "missing": [],
+        "matched": 0,
+        "missing": [
+          {
+            "id": "71945492",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "71945496",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "71945502",
+            "reason": "no_exact_fixture"
+          }
+        ],
         "requests": 1,
-        "rows": 287
+        "rows": 0
       },
-      "from": "2026-12-18T15:05:02Z",
+      "from": "2026-12-18T15:55:04Z",
       "kickoff_within_minutes": 1440,
       "league": "serie-a",
       "league_events": 8,
-      "provider_events": 1606,
-      "rows_scraped": 108,
+      "provider_events": 1645,
+      "rows_scraped": 91,
       "selected_events": 3,
       "state": "PRICES_CAPTURED",
-      "to": "2026-12-20T15:05:02Z"
+      "to": "2026-12-20T15:55:04Z"
     },
     {
       "bet365_count_source": {
@@ -138,12 +172,14 @@
         "bookmaker": "Grosvenor",
         "club_matcher": "confirmed-map",
         "club_names": {
-          "attempted": 3,
+          "attempted": 0,
           "legacy_fallbacks": 0,
-          "matched": 3
+          "matched": 0
         },
         "deferred": [],
-        "errors": [],
+        "errors": [
+          "catalog:spain-la-liga:HTTPError"
+        ],
         "headed_goal_research": {
           "current_quotes": 189,
           "mapped_quotes": 0,
@@ -151,20 +187,29 @@
           "price_or_status_changes": 0,
           "rules": "unverified"
         },
-        "matched": 1,
-        "missing": [],
+        "matched": 0,
+        "missing": [
+          {
+            "id": "72478802",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72478804",
+            "reason": "no_exact_fixture"
+          }
+        ],
         "requests": 1,
-        "rows": 96
+        "rows": 0
       },
-      "from": "2026-12-18T15:05:02Z",
+      "from": "2026-12-18T15:55:04Z",
       "kickoff_within_minutes": 1440,
       "league": "la-liga",
-      "league_events": 5,
-      "provider_events": 1606,
-      "rows_scraped": 33,
-      "selected_events": 1,
+      "league_events": 6,
+      "provider_events": 1645,
+      "rows_scraped": 56,
+      "selected_events": 2,
       "state": "PRICES_CAPTURED",
-      "to": "2026-12-20T15:05:02Z"
+      "to": "2026-12-20T15:55:04Z"
     },
     {
       "bet365_count_source": {
@@ -192,12 +237,14 @@
         "bookmaker": "Grosvenor",
         "club_matcher": "confirmed-map",
         "club_names": {
-          "attempted": 13,
+          "attempted": 0,
           "legacy_fallbacks": 0,
-          "matched": 13
+          "matched": 0
         },
         "deferred": [],
-        "errors": [],
+        "errors": [
+          "catalog:germany-bundesliga:HTTPError"
+        ],
         "headed_goal_research": {
           "current_quotes": 189,
           "mapped_quotes": 0,
@@ -205,33 +252,54 @@
           "price_or_status_changes": 0,
           "rules": "unverified"
         },
-        "matched": 5,
-        "missing": [],
+        "matched": 0,
+        "missing": [
+          {
+            "id": "72513382",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72513386",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72513390",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72513392",
+            "reason": "no_exact_fixture"
+          },
+          {
+            "id": "72513398",
+            "reason": "no_exact_fixture"
+          }
+        ],
         "requests": 1,
-        "rows": 380
+        "rows": 0
       },
-      "from": "2026-12-18T15:05:02Z",
+      "from": "2026-12-18T15:55:04Z",
       "kickoff_within_minutes": 1440,
       "league": "bundesliga",
       "league_events": 7,
-      "provider_events": 1606,
-      "rows_scraped": 162,
+      "provider_events": 1645,
+      "rows_scraped": 143,
       "selected_events": 5,
       "state": "PRICES_CAPTURED",
-      "to": "2026-12-20T15:05:02Z"
+      "to": "2026-12-20T15:55:04Z"
     },
     {
-      "from": "2026-12-18T15:05:02Z",
+      "from": "2026-12-18T15:55:04Z",
       "kickoff_within_minutes": 1440,
       "league": "ligue-1",
       "league_events": 0,
-      "provider_events": 1606,
+      "provider_events": 1645,
       "selected_events": 0,
       "state": "NO_LEAGUE_EVENTS_IN_FEED",
-      "to": "2026-12-20T15:05:02Z"
+      "to": "2026-12-20T15:55:04Z"
     }
   ],
-  "events_found": 13,
+  "events_found": 14,
   "kickoff_within_minutes": 1440,
   "leagues": [
     "epl",
@@ -242,10 +310,15 @@
   ],
   "odds_api_http_request_limit": 9,
   "odds_api_http_requests": 5,
-  "provider_errors": [],
-  "rows_scraped": 437,
-  "run_at": "2026-12-18T15:05:02Z",
-  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/50321844202",
+  "provider_errors": [
+    "catalog:england-premier-league:HTTPError",
+    "catalog:italy-serie-a:HTTPError",
+    "catalog:spain-la-liga:HTTPError",
+    "catalog:germany-bundesliga:HTTPError"
+  ],
+  "rows_scraped": 401,
+  "run_at": "2026-12-18T15:55:04Z",
+  "run_url": "https://github.com/simonreds76-gif/il-margine/actions/runs/50331676180",
   "sources_used": [
     "odds-api",
     "odds-api",
