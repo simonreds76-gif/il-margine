@@ -206,20 +206,20 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "e653ca1c8299d91ae8fc54681c8b56c8bf287f1aab8c3eff30a75d3f1b3caa94",
-      "8cd8aefc2627601febc2f4525d5bef348db6ca8ecad1371d8a66609be70211c0",
-      "a8b7eee24352d8762c7dc7a0e4bd9058aff368c84fa8306abee88e0549de3873"
+      "5e05c7274a19dfed48884c8077e65e2c5a1f8abe06c7b94a2246ed7be2a7990a",
+      "3e24bb65dbd6b601e6d2a5323300e7bf753524b626a2e19075d5f1819ff13751",
+      "7f66077aa54582baeb434d1d2028180b8f898f36aea11df77514af745e1816ea"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-18T09:58:22.929539+00:00",
+    "checked_at": "2026-12-18T11:55:32.898503+00:00",
     "counts": {
-      "already_saved": 3,
-      "not_fresh_prematch": 1
+      "not_fresh_prematch": 1,
+      "offers_saved": 29
     },
-    "saved": 0,
-    "status": "NO_NEW_ELIGIBLE_INPUTS"
+    "saved": 3,
+    "status": "CAPTURED"
   },
-  "generated_at": "2026-12-18T09:58:21Z",
+  "generated_at": "2026-12-18T11:55:31Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -257,7 +257,7 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-18T09:58:23.106598+00:00",
+    "generated_at": "2026-12-18T11:55:33.123406+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
@@ -276,7 +276,7 @@
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-18T09:58:22.958665+00:00",
+    "generated_at": "2026-12-18T11:55:32.955206+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
