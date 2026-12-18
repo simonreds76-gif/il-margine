@@ -36,6 +36,9 @@ def decide(progress, state, now):
         if v["listed"] and v["pending"] == 0 and b not in done:
             texts.append(f"OddsPapi backfill: {label} done ({v['pulled']} pulled, {v['failed']} failed).{DONE_NOTE[b]}")
             done.add(b)
+    state["done"] = sorted(done)
+    if done >= set(LABELS):
+        return texts, state  # Everything is in: no more hourly progress messages.
     last = state.get("last_progress")
     if last is None or now - datetime.fromisoformat(last) >= timedelta(minutes=60):
         texts.append(f"OddsPapi backfill {now.strftime('%H:%M')} UK: {line(progress)}")
