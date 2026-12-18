@@ -272,9 +272,9 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Wladimiro Falcone",
         "Danilo Veiga",
@@ -530,10 +530,17 @@
       "kickoff_utc": "2026-12-18T19:45:00+00:00",
       "home_team": "Lecce",
       "away_team": "Inter",
-      "observed_at": "2026-12-18T18:55:52.546203+00:00",
-      "changed_at": "2026-12-18T18:55:52.546203+00:00",
+      "observed_at": "2026-12-18T19:18:33.043036+00:00",
+      "changed_at": "2026-12-18T19:18:33.043036+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-0ff977a6f0e0347c1fc844db",
+        "kickoff_utc": "2026-12-18T19:45:00+00:00",
+        "lineup_fingerprint": "26b956d7d753d4a53f3f",
+        "home": "4-3-3",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "predicted",
