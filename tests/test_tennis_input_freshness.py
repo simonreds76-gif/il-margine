@@ -460,3 +460,70 @@ class FrozenOnPurpose(unittest.TestCase):
         stamp = (NOW - timedelta(hours=3)).timestamp()
         os.utime(self.root / 'data/backtest/tennis-data-atp-refresh.txt', (stamp, stamp))
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['tennis_data_closes']['state'], 'GAP')
+
+
+class WaitForMorningRun(unittest.TestCase):
+    """The 10:47 check can beat a slow PC morning run. Rows that run writes wait, and are
+    rechecked every 15 minutes, until 12:30 UK; only then are they called late."""
+
+    def report(self, state='STALE', ids=('challenger_atlas', 'matchup_lab', 'sharp_feed')):
+        inputs = [{'id': i, 'label': i, 'state': state, 'detail': 'checkedAt 2026-12-17',
+                   'last_update': '2026-12-17T00:00:00+00:00'} for i in ids]
+        return {'inputs': inputs, 'stale': [r['id'] for r in inputs]}
+
+    def test_morning_rows_wait_before_the_deadline(self):
+        out = f.hold_for_morning_run(self.report(), datetime(2026, 12, 18, 10, 48, tzinfo=timezone.utc))
+        r = rows(out)
+        self.assertEqual(r['challenger_atlas']['state'], 'WAITING')
+        self.assertEqual(r['matchup_lab']['state'], 'WAITING')
+        self.assertIn('12:30 UK', r['matchup_lab']['detail'])
+        self.assertEqual(sorted(out['waiting']), ['challenger_atlas', 'matchup_lab'])
+        self.assertEqual(out['stale'], ['sharp_feed'])  # a hosted job is not the morning run: still loud
+
+    def test_waiting_rows_are_not_in_the_alert(self):
+        out = f.hold_for_morning_run(self.report(ids=('challenger_atlas', 'matchup_lab')),
+                                     datetime(2026, 12, 18, 10, 48, tzinfo=timezone.utc))
+        self.assertIsNone(f.alert_text(out))
+
+    def test_late_after_the_deadline(self):
+        out = f.hold_for_morning_run(self.report(), datetime(2026, 12, 18, 12, 31, tzinfo=timezone.utc))
+        self.assertEqual(rows(out)['matchup_lab']['state'], 'STALE')
+        self.assertEqual(out['waiting'], [])
+        self.assertIn('Matchup', f.alert_text({'inputs': [{**rows(out)['matchup_lab'], 'label': 'Matchup Lab'}]}))
+
+    def test_deadline_is_uk_time_in_summer(self):
+        # 11:45 UTC is 12:45 BST: past the deadline.
+        out = f.hold_for_morning_run(self.report(), datetime(2026, 7, 1, 11, 45, tzinfo=timezone.utc))
+        self.assertEqual(rows(out)['matchup_lab']['state'], 'STALE')
+
+    def test_missing_or_failed_release_never_waits(self):
+        for state in ('MISSING', 'FAILED', 'INVALID'):
+            out = f.hold_for_morning_run(self.report(state=state, ids=('matchup_lab',)),
+                                         datetime(2026, 12, 18, 10, 48, tzinfo=timezone.utc))
+            self.assertEqual(rows(out)['matchup_lab']['state'], state)
+
+    def test_pc_report_and_every_public_tool_can_wait(self):
+        self.assertEqual(set(f.MORNING_RUN_ROWS),
+                         {'pc_pipeline', 'return_atlas', 'challenger_atlas', 'matchup_lab', 'tennis_matchday'})
+
+    def test_recheck_due_while_rows_wait_today(self):
+        now = datetime(2026, 12, 18, 11, 3, tzinfo=timezone.utc)
+        self.assertTrue(f.check_due(now, '10:47', '2026-12-18T10:48:00+00:00', last_waiting=['matchup_lab']))
+        self.assertFalse(f.check_due(now, '10:47', '2026-12-18T10:48:00+00:00', last_waiting=[]))
+
+    def test_yesterdays_waiting_does_not_start_an_early_check(self):
+        now = datetime(2026, 12, 19, 0, 15, tzinfo=timezone.utc)
+        self.assertFalse(f.check_due(now, '10:47', '2026-12-18T12:15:00+00:00', last_waiting=['matchup_lab']))
+
+    def test_hosted_run_rechecks_when_last_save_was_waiting(self):
+        class Resp:
+            status_code = 200
+            def json(self):
+                return [{'updated_at': '2026-12-18T10:48:00+00:00', 'waiting': ['matchup_lab']}]
+        env = {'NEXT_PUBLIC_SUPABASE_URL': 'https://x', 'SUPABASE_SERVICE_ROLE_KEY': 'k', 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_TOKEN': 't'}
+        with patch.dict(os.environ, env), patch.object(f, '_rest', return_value=lambda table, params: Resp()), \
+                patch.object(f, '_utcnow', return_value=datetime(2026, 12, 18, 11, 3, tzinfo=timezone.utc)), \
+                patch.object(f, 'last_successes', return_value={}), patch.object(f, 'db_newest_rows', return_value={}), \
+                patch.object(f, 'evaluate_hosted', side_effect=RuntimeError('ran')):
+            with self.assertRaisesRegex(RuntimeError, 'ran'):
+                f.run_hosted(due_after='10:47')
