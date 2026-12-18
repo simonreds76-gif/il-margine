@@ -1,9 +1,83 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T16:55:55.813242+00:00",
+  "generated_at": "2026-12-18T19:26:28.077367+00:00",
   "league": "serie-a",
-  "row_count": 2,
+  "row_count": 3,
   "rows": [
+    {
+      "date": "2026-12-18",
+      "league": "serie-a",
+      "review_source": "verified_match_report",
+      "match": "Frosinone vs Lazio",
+      "team": "Frosinone",
+      "opponent": "Lazio",
+      "actual_taker": "Antonio Raimondo",
+      "actual_role_pre_match": "tertiary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "82",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Giacomo Calò",
+      "secondary_pre_match": "Ben Lhassine Kone",
+      "tertiary_pre_match": "Antonio Raimondo",
+      "primary_lineup_status": "confirmed_starter",
+      "secondary_lineup_status": "unknown",
+      "tertiary_lineup_status": "unknown",
+      "active_taker_pre_match": "Giacomo Calò",
+      "active_slot_pre_match": "primary",
+      "team_lineup_status": "unknown",
+      "review_type": "expected_backup_held",
+      "review_priority": "low",
+      "editorial_note": "Antonio Raimondo took 1 penalty attempt and scored for Frosinone vs Lazio. Primary pre-match: Giacomo Calò (confirmed_starter). Secondary pre-match: Ben Lhassine Kone (unknown). Pre-match active slot was primary -> Giacomo Calò. Expected backup took the penalty with every higher-ranked taker confirmed off the pitch. No hierarchy change implied.",
+      "context_generated_at": "2026-12-18T18:55:54Z",
+      "context_source_path": "data/goalscorer/penalty-duty-context.json",
+      "actual_taker_match_status": "Yes - bench, on 56'",
+      "primary_on_pitch_at_penalty": "No - started, off 67'",
+      "secondary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "tertiary_on_pitch_at_penalty": "Yes - bench, on 56'",
+      "actual_taker_on_pitch_at_penalty": "Yes - bench, on 56'",
+      "event_evidence": [
+        {
+          "id": "review|serie-a|2465797817871651807|8701952977890515199",
+          "source_event_id": "8701952977890515199",
+          "match_id": "2465797817871651807",
+          "source_url": "",
+          "observed_at": "2026-12-18T19:26:32+00:00",
+          "event_date": "2026-12-18",
+          "season": "2026/27",
+          "team": "Frosinone",
+          "taker": "Antonio Raimondo",
+          "primary": "Giacomo Calò",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Giacomo Calò",
+            "minute": 82,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "236038",
+            "bucket": "starters",
+            "substitutions": [
+              {
+                "type": "subout",
+                "time": 67,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 82,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Frosinone vs Lazio",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
     {
       "date": "2026-12-13",
       "league": "serie-a",
@@ -181,6 +255,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261218"
+    ]
   }
 }
