@@ -1585,13 +1585,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Leo Román",
+        "Adrià Altimira",
+        "Miguel Loureiro",
+        "Giacomo Quagliata",
+        "Arnau Comas",
+        "Mario Soriano",
+        "Yayo González",
+        "Rubén López",
+        "Lorenzo Amatucci",
+        "Pierre-Emerick Aubameyang",
+        "Adama Traoré"
+      ],
+      "away_players": [
+        "Thibaut Courtois",
+        "Marc Cucurella",
+        "Antonio Rüdiger",
+        "Álvaro Carreras",
+        "Denzel Dumfries",
+        "Arda Güler",
+        "Eduardo Camavinga",
+        "Vinícius Júnior",
+        "Jude Bellingham",
+        "Yan Diomande",
+        "Kylian Mbappé"
+      ],
+      "home_starters": [
+        {
+          "name": "Leo Román",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adrià Altimira",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "37408a1ca78ee814c03263b4"
+        },
+        {
+          "name": "Miguel Loureiro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "994e06a21d6bad82941ca124"
+        },
+        {
+          "name": "Giacomo Quagliata",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0be0bbdfe14886a2c8770174"
+        },
+        {
+          "name": "Arnau Comas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fb0ca5b9ee88a3319c57ebfc"
+        },
+        {
+          "name": "Mario Soriano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8d9db3fdda78282bd36fb842"
+        },
+        {
+          "name": "Yayo González",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a9f7a64337118e4b52d9e3b0"
+        },
+        {
+          "name": "Rubén López",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b0cd89708734a00e8dbd7a15"
+        },
+        {
+          "name": "Lorenzo Amatucci",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0cd3fb1f1dea91f2ff8205f7"
+        },
+        {
+          "name": "Pierre-Emerick Aubameyang",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2171f7d48d43d20e580db0d9"
+        },
+        {
+          "name": "Adama Traoré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b71acce0f13a37f604ac7a6f"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Thibaut Courtois",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Marc Cucurella",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ba685097e3d979a4b4fd15c6"
+        },
+        {
+          "name": "Antonio Rüdiger",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "987127fcfa080870e27a8a02"
+        },
+        {
+          "name": "Álvaro Carreras",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6dd54eebe431aec1b50de83"
+        },
+        {
+          "name": "Denzel Dumfries",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f9eb8a3f00d090979f796a64"
+        },
+        {
+          "name": "Arda Güler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8c6ce793a6b472e10442a405"
+        },
+        {
+          "name": "Eduardo Camavinga",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fc67920a730898cb43605d2f"
+        },
+        {
+          "name": "Vinícius Júnior",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9ed2a9c98e01c205aa25eb0c"
+        },
+        {
+          "name": "Jude Bellingham",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bcfad57cbe218e2c422e689f"
+        },
+        {
+          "name": "Yan Diomande",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "47f8142405571fec50469f95"
+        },
+        {
+          "name": "Kylian Mbappé",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b8b6e5de2445aac9323bb15"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-0b97536e5b7ad06b429fe057",
@@ -1599,8 +1843,10 @@
       "kickoff_utc": "2026-12-20T20:00:00+00:00",
       "home_team": "Deportivo La Coruña",
       "away_team": "Real Madrid",
-      "observed_at": "2026-12-17T01:26:33.305404+00:00",
-      "changed_at": "2026-12-17T01:26:33.305404+00:00"
+      "observed_at": "2026-12-18T21:13:59.323172+00:00",
+      "changed_at": "2026-12-18T21:13:59.323172+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "predicted",
