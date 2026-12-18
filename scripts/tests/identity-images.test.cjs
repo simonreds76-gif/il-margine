@@ -180,6 +180,45 @@ function deps(meta = missing) {
     now: () => 1000000,
   };
 }
+test("verified portrait versions use saved storage while the export still says on demand", async () => {
+  const { IdentityMap } = require("../../src/lib/identity-map.ts");
+  const versions = {
+    "IMP-020699": "694a9487ccc0",
+    "IMP-037760": "a1fc513e6dd1",
+  };
+  const makeMap = (image) => new IdentityMap({
+    version: 1,
+    players: Object.fromEntries(
+      [...Object.keys(versions), key].map((id) => [id, { status: "confirmed", image }]),
+    ),
+    clubs: {},
+    leagues: {},
+  });
+  const map = makeMap(missing);
+  for (const [id, version] of Object.entries(versions)) {
+    const meta = map.image("players", id);
+    for (const size of [96, 256]) {
+      const portrait = { kind: "player", id, size };
+      assert.equal(imageFor(portrait, meta).src, `/api/img/player/${id}/${size}?v=${version}`);
+      const response = await imageResponse(portrait, version, {
+        ...deps(meta),
+        saved: async (q, v) => {
+          assert.deepEqual(q, portrait);
+          assert.equal(v, version);
+          return Uint8Array.of(1, 2, 3);
+        },
+        source: async () => assert.fail("The provider must not be called for a saved portrait"),
+      });
+      assert.equal(response.headers.get("content-type"), "image/webp");
+      assert.deepEqual(new Uint8Array(await response.arrayBuffer()), Uint8Array.of(1, 2, 3));
+    }
+  }
+  assert.equal(map.image("players", key), missing);
+  assert.equal(makeMap(saved).image("players", "IMP-020699"), saved);
+  const blocked = { ...missing, blocked: true };
+  assert.equal(makeMap(blocked).image("players", "IMP-020699"), blocked);
+});
+
 test("route authenticates canonical id, applies block before IO, serves local bytes only", async () => {
   let d = deps(),
     calls = 0;

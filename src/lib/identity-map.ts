@@ -25,6 +25,11 @@ type ArtworkMatch = {id: string; name: string | null; clubs: string[]; exact: bo
 type Result = {id: string; status: Status; mode: Mode};
 
 const kinds: Kind[] = ["players","clubs","leagues"];
+// Both thumbnail sizes were checksum-verified in storage. The published saved version takes precedence.
+const verifiedSavedPortraitVersions = new Map([
+  ["IMP-020699", "694a9487ccc0"],
+  ["IMP-037760", "a1fc513e6dd1"],
+]);
 const fold = (s?: string | null) => foldNameText(s).toLowerCase().trim().replace(/\s+/gu," ");
 const clubKey = (s: string) => (fold(s).replace(/^1\.\s*/,"").match(/[\p{L}\p{N}]+/gu) ?? [])
   .filter(t=>t!=="fc" && t!=="de").join(" ");
@@ -123,6 +128,10 @@ export class IdentityMap {
     const records=this.data[kind];
     const row=Object.hasOwn(records,id) ? records[id] : null;
     if (!row || row.merged_into || !row.image || (row.status !== "confirmed" && !row.image.blocked)) return null;
+    if (kind === "players" && row.image.on_demand && !row.image.saved && !row.image.blocked) {
+      const version = verifiedSavedPortraitVersions.get(id);
+      if (version) return { ...row.image, saved: true, version };
+    }
     return kind==="clubs" ? {...row.image,label:row.name??""} : row.image;
   }
 
