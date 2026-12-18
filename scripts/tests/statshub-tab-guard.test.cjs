@@ -68,6 +68,15 @@ test('only accepts a browser websocket on the configured loopback port',()=>{
   'ws://name@127.0.0.1:9222/devtools/browser/abc','ws://127.0.0.1:9222/devtools/page/abc',
   'ws://127.0.0.1:9222/devtools/browser/abc?data=private'])assert.throws(()=>localEndpoint(url),/TAB_GUARD_DEBUG/);
 });
+test('treats the new prop finder route like the old screener',async()=>{
+ const finder=site+'/prop-finder/hit-rates';
+ const browser=fake([tab('anchor',finder),tab('dup',finder),tab('fixture',finder+'?_ilmargine_fixture=1'),
+  tab('daily',finder+'?_ilmargine_props=1'),tab('manual',finder+'?filter=keeper'),
+  tab('other',site+'/prop-finder/hit-rates-beta')]);
+ const s=await sweepTabs(browser,'daily');
+ assert.deepEqual(browser.closed,['dup','fixture']);
+ assert.equal(s.remaining,4);
+});
 for(const mode of ['success','navigation timeout','capture error','close error'])test('job-owned tab is closed after '+mode,async()=>{
  let closed=0,called=0;
  const page={goto:async()=>{if(mode==='navigation timeout')throw Error('timeout');},
