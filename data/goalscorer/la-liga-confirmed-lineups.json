@@ -1129,13 +1129,257 @@
       "changed_at": "2026-12-17T01:26:33.305404+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Emil Audero",
+        "Adrià Pedrosa",
+        "Mujaid Sadick",
+        "Pelayo Fernández",
+        "Andrei Rațiu",
+        "Pathé Ismaël Ciss",
+        "Unai López",
+        "Álvaro García",
+        "Isi Palazón",
+        "Jorge de Frutos",
+        "Sergio Camello"
+      ],
+      "away_players": [
+        "Alfonso Herrero",
+        "Einar Galilea",
+        "Fernando Calero",
+        "Ángel Recio",
+        "Adam Aznou",
+        "Álex Pastor",
+        "Joaquín Muñoz",
+        "Izan Merino",
+        "Jens-Lys Cajuste",
+        "David Larrubia",
+        "Adrián Niño"
+      ],
+      "home_starters": [
+        {
+          "name": "Emil Audero",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adrià Pedrosa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c2d64c6be03f693c6e144910"
+        },
+        {
+          "name": "Mujaid Sadick",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e39ef99557a8e82ed64a4a37"
+        },
+        {
+          "name": "Pelayo Fernández",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c5e1f19e843373f5a1b612e4"
+        },
+        {
+          "name": "Andrei Rațiu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "83cc60cd4328001a9bd90e5a"
+        },
+        {
+          "name": "Pathé Ismaël Ciss",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3439ca77eeab23df0d0658db"
+        },
+        {
+          "name": "Unai López",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "15aa618b4b9bad295f284eb6"
+        },
+        {
+          "name": "Álvaro García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "04f7299cf5c1e0d5beff2d8d"
+        },
+        {
+          "name": "Isi Palazón",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6b3ff44d959c1da881dfe592"
+        },
+        {
+          "name": "Jorge de Frutos",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "533c5b75b228a16a7bc732f5"
+        },
+        {
+          "name": "Sergio Camello",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51d5113afb4555f9b33ab677"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Alfonso Herrero",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Einar Galilea",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "76d22a9f2050fe1d30f273c0"
+        },
+        {
+          "name": "Fernando Calero",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "46a85f2079a19cfd4639b866"
+        },
+        {
+          "name": "Ángel Recio",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "877dae3d0a67351e0b4d78fb"
+        },
+        {
+          "name": "Adam Aznou",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "712a14d8c82c7d18757c55df"
+        },
+        {
+          "name": "Álex Pastor",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "73f8d6ce67b9706d82be54ac"
+        },
+        {
+          "name": "Joaquín Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c6c1c5f1820ba6e015b2616c"
+        },
+        {
+          "name": "Izan Merino",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "7112fd89e767caf359503ce2"
+        },
+        {
+          "name": "Jens-Lys Cajuste",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1e600c1cc7376875ad68a56e"
+        },
+        {
+          "name": "David Larrubia",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0d17619ee3f2e907eddce410"
+        },
+        {
+          "name": "Adrián Niño",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "741ba1dd192faf7b24106ffd"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-81fd04008098a2ffc59e8c91",
@@ -1143,8 +1387,10 @@
       "kickoff_utc": "2026-12-20T13:00:00+00:00",
       "home_team": "Rayo Vallecano",
       "away_team": "Málaga",
-      "observed_at": "2026-12-17T01:26:33.305404+00:00",
-      "changed_at": "2026-12-17T01:26:33.305404+00:00"
+      "observed_at": "2026-12-18T13:24:54.288492+00:00",
+      "changed_at": "2026-12-18T13:24:54.288492+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
