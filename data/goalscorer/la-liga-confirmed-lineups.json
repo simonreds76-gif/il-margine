@@ -278,8 +278,8 @@
         "Jon Moncayola",
         "Ante Budimir",
         "Rubén García",
-        "Romain Del Castillo",
-        "Kike Barja"
+        "Kike Barja",
+        "Raúl García de Haro"
       ],
       "away_players": [
         "Luiz Júnior",
@@ -385,16 +385,6 @@
           "lineup_player_key": "e04a5516755cc872272847a2"
         },
         {
-          "name": "Romain Del Castillo",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "0b598c4db008e337f3567178"
-        },
-        {
           "name": "Kike Barja",
           "line_index": -1,
           "line_size": 0,
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "8d931a8dba5fec68ea021611"
+        },
+        {
+          "name": "Raúl García de Haro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e1725b30d639bfdbdb848d75"
         }
       ],
       "away_starters": [
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "Osasuna",
       "away_team": "Villarreal",
-      "observed_at": "2026-12-17T18:26:30.924491+00:00",
-      "changed_at": "2026-12-17T18:26:30.924491+00:00",
+      "observed_at": "2026-12-18T01:30:13.923568+00:00",
+      "changed_at": "2026-12-18T01:30:13.923568+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1145,6 +1145,24 @@
       "away_team": "Málaga",
       "observed_at": "2026-12-17T01:26:33.305404+00:00",
       "changed_at": "2026-12-17T01:26:33.305404+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-eaf2f82852bdad8c65381b08",
+      "match_date": "2026-12-21",
+      "kickoff_utc": "2026-12-21T20:00:00+00:00",
+      "home_team": "Athletic Club",
+      "away_team": "Real Betis",
+      "observed_at": "2026-12-18T01:30:13.923568+00:00",
+      "changed_at": "2026-12-18T01:30:13.923568+00:00"
     }
   ]
 }

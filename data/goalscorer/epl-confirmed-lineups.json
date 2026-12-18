@@ -800,8 +800,8 @@
         "Alisson",
         "Miloš Kerkez",
         "Jérémy Jacquet",
+        "Virgil van Dijk",
         "Ronald Araújo",
-        "Kostas Tsimikas",
         "Florian Wirtz",
         "Dominik Szoboszlai",
         "Bradley Barcola",
@@ -853,6 +853,16 @@
           "lineup_player_key": "377ec5a66399e2ff7b4d4ff0"
         },
         {
+          "name": "Virgil van Dijk",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "60d6c56343b634e4cb746db9"
+        },
+        {
           "name": "Ronald Araújo",
           "line_index": -1,
           "line_size": 0,
@@ -861,16 +871,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "76b1534891f48894e1428e90"
-        },
-        {
-          "name": "Kostas Tsimikas",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "0b50cdd6f7ff47de3a4d4a59"
         },
         {
           "name": "Florian Wirtz",
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "Liverpool",
       "away_team": "Tottenham Hotspur",
-      "observed_at": "2026-12-17T18:26:14.890437+00:00",
-      "changed_at": "2026-12-17T18:26:14.890437+00:00",
+      "observed_at": "2026-12-18T01:29:53.156992+00:00",
+      "changed_at": "2026-12-18T01:29:53.156992+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1391,6 +1391,24 @@
       "away_team": "Crystal Palace",
       "observed_at": "2026-12-17T01:26:24.131382+00:00",
       "changed_at": "2026-12-17T01:26:24.131382+00:00"
+    },
+    {
+      "lineup_type": "pending",
+      "home_status": "Lineup Pending",
+      "away_status": "Lineup Pending",
+      "home_players": [],
+      "away_players": [],
+      "home_starters": [],
+      "away_starters": [],
+      "home_subs": [],
+      "away_subs": [],
+      "fixture_id": "m-1254ddda5281ec7ade635f47",
+      "match_date": "2026-12-21",
+      "kickoff_utc": "2026-12-21T20:00:00+00:00",
+      "home_team": "Chelsea",
+      "away_team": "Aston Villa",
+      "observed_at": "2026-12-18T01:29:53.156992+00:00",
+      "changed_at": "2026-12-18T01:29:53.156992+00:00"
     }
   ]
 }
