@@ -37,6 +37,13 @@ class Messages(unittest.TestCase):
         texts, _ = N.decide(progress(0), state, NOW + timedelta(minutes=20))
         self.assertFalse(any("ATP done" in t for t in texts))
 
+    def test_no_progress_messages_once_everything_is_done(self):
+        _, state = N.decide(progress(0, 0, 10), {}, NOW)
+        texts, state = N.decide(progress(0, 0, 0), state, NOW + timedelta(minutes=10))
+        self.assertTrue(any("Challenger done" in t for t in texts))
+        texts, _ = N.decide(progress(0, 0, 0), state, NOW + timedelta(hours=2))
+        self.assertEqual(texts, [])
+
     def test_failures_show_in_the_text(self):
         p = progress(5)
         p["batches"]["atp"]["failed"] = 3
