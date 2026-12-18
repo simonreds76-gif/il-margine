@@ -404,9 +404,14 @@
     "9382313872924146303": "2026-12-18",
     "12959641929790865016": "2026-12-18"
   },
-  "updated_at": "2026-12-18T12:54:59.951123+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-18T13:31:23.987419+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "11236345758553118575",
+      "reason": "unresolved_player_timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18008,11 +18013,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-18T07:10:26.667112+00:00",
-      "attempts": 22,
+      "last_attempt": "2026-12-18T13:31:23.987419+00:00",
+      "attempts": 23,
       "proof_version": 4,
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-18T13:10:26.667112+00:00",
+      "next_attempt": "2026-12-18T19:31:23.987419+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18026,8 +18031,8 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 16,
-        "last_observed": "2026-12-18T07:10:26.667112+00:00",
+        "attempts": 17,
+        "last_observed": "2026-12-18T13:31:23.987419+00:00",
         "escalated_at": "2026-12-16T10:24:55.508486+00:00"
       }
     },
@@ -19218,7 +19223,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-18T07:10:26.667112+00:00",
+      "checked_at": "2026-12-18T13:31:23.987419+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19232,14 +19237,14 @@
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-18T12:54:59.951123+00:00",
+      "checked_at": "2026-12-18T13:31:23.987419+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-18T12:54:59.951123+00:00",
+      "checked_at": "2026-12-18T13:31:23.987419+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
