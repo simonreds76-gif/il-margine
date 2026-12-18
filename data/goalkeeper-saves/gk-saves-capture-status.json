@@ -14,14 +14,14 @@
       "events_with_observed_save_markets": 0,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "status": "SOURCE_CHECK_INCOMPLETE",
+      "status": "NO_SAVE_MARKETS",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 16,
+      "events_with_save_markets": 17,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 113
+      "unnamed_or_team_lines": 123
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 16,
+      "events_with_any_market": 17,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -51,9 +51,11 @@
         "ML",
         "ML HT",
         "Player Fouls",
+        "Player Headed Shots on Target",
         "Player Headed Shots on Target incl. Substitute",
         "Player Shots",
         "Player Shots on Target",
+        "Player Shots on Target Outside Box",
         "Player Shots on Target Outside Box incl. Substitute",
         "Player To Assist",
         "Player To Be Fouled",
@@ -67,57 +69,56 @@
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [
-    "ValueError"
-  ],
+  "capture_errors": [],
   "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 50,
+      "attempted": 53,
       "legacy_fallbacks": 0,
-      "matched": 50
+      "matched": 53
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 243,
+      "current_quotes": 259,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 1,
+      "price_or_status_changes": 24,
       "rules": "unverified"
     },
-    "matched": 16,
+    "matched": 17,
     "missing": [],
-    "requests": 20,
-    "rows": 1448
+    "requests": 21,
+    "rows": 1550
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945498": "2026-12-18T19:54:59Z",
-    "71945500": "2026-12-18T19:54:59Z",
-    "71945502": "2026-12-18T19:54:59Z",
-    "72221498": "2026-12-18T19:54:59Z",
-    "72221500": "2026-12-18T19:54:59Z",
-    "72221506": "2026-12-18T19:54:59Z",
-    "72221508": "2026-12-18T19:54:59Z",
-    "72221510": "2026-12-18T19:54:59Z",
-    "72478798": "2026-12-18T19:54:59Z",
-    "72478802": "2026-12-18T19:54:59Z",
-    "72478804": "2026-12-18T19:54:59Z",
-    "72513384": "2026-12-18T19:54:59Z",
-    "72513386": "2026-12-18T19:54:59Z",
-    "72513390": "2026-12-18T19:54:59Z",
-    "72513392": "2026-12-18T19:54:59Z",
-    "72513398": "2026-12-18T19:54:59Z"
+    "71945498": "2026-12-18T21:55:00Z",
+    "71945500": "2026-12-18T21:55:00Z",
+    "71945502": "2026-12-18T21:55:00Z",
+    "72221498": "2026-12-18T21:55:00Z",
+    "72221500": "2026-12-18T21:55:00Z",
+    "72221506": "2026-12-18T21:55:00Z",
+    "72221508": "2026-12-18T21:55:00Z",
+    "72221510": "2026-12-18T21:55:00Z",
+    "72478794": "2026-12-18T21:55:00Z",
+    "72478798": "2026-12-18T21:55:00Z",
+    "72478802": "2026-12-18T21:55:00Z",
+    "72478804": "2026-12-18T21:55:00Z",
+    "72513384": "2026-12-18T21:55:00Z",
+    "72513386": "2026-12-18T21:55:00Z",
+    "72513390": "2026-12-18T21:55:00Z",
+    "72513392": "2026-12-18T21:55:00Z",
+    "72513398": "2026-12-18T21:55:00Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 16,
-  "events_supported": 16,
-  "events_with_lines": 16,
-  "generated_at": "2026-12-18T19:54:59Z",
+  "events_selected": 17,
+  "events_supported": 17,
+  "events_with_lines": 17,
+  "generated_at": "2026-12-18T21:55:00Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -134,8 +135,8 @@
       "with_prices": 5
     },
     "la-liga": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 4,
+      "with_prices": 4
     },
     "ligue-1": {
       "selected": 0,
@@ -146,7 +147,7 @@
       "with_prices": 3
     }
   },
-  "market_inventory_rows_added": 1128,
+  "market_inventory_rows_added": 1213,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -176,10 +177,12 @@
     "ML HT",
     "Odd/Even",
     "Player Fouls",
+    "Player Headed Shots on Target",
     "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
     "Player Shots",
     "Player Shots on Target",
+    "Player Shots on Target Outside Box",
     "Player Shots on Target Outside Box incl. Substitute",
     "Player Tackles",
     "Player To Assist",
@@ -201,29 +204,181 @@
     "Totals HT"
   ],
   "moviodds_source": {
-    "errors": [
-      "ValueError"
+    "errors": [],
+    "excluded": {},
+    "failing_since": null,
+    "goalkeeper_coverage_status": "INCOMPLETE",
+    "goalkeeper_display_only": 0,
+    "goalkeeper_fixture_coverage": [
+      {
+        "away": "Real Sociedad San Sebastian",
+        "event_id": "72478794",
+        "home": "FC Barcelona",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Newcastle United",
+        "event_id": "72221500",
+        "home": "Brentford FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Racing Santander",
+        "event_id": "72478802",
+        "home": "Sevilla FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Parma Calcio",
+        "event_id": "71945502",
+        "home": "Sassuolo Calcio",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Eintracht Frankfurt",
+        "event_id": "72513386",
+        "home": "Bayer Leverkusen",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "SC Paderborn 07",
+        "event_id": "72513390",
+        "home": "FC Augsburg",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "1. FC Cologne",
+        "event_id": "72513392",
+        "home": "FSV Mainz",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Hamburger SV",
+        "event_id": "72513398",
+        "home": "SV 07 Elversberg",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Coventry City",
+        "event_id": "72221498",
+        "home": "AFC Bournemouth",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Fulham FC",
+        "event_id": "72221506",
+        "home": "Leeds United",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Hull City",
+        "event_id": "72221510",
+        "home": "Manchester City",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Espanyol Barcelona",
+        "event_id": "72478804",
+        "home": "Valencia CF",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Como 1907",
+        "event_id": "71945498",
+        "home": "AC Milan",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Villarreal CF",
+        "event_id": "72478798",
+        "home": "CA Osasuna",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Tottenham Hotspur",
+        "event_id": "72221508",
+        "home": "Liverpool FC",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Borussia Dortmund",
+        "event_id": "72513384",
+        "home": "RB Leipzig",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      },
+      {
+        "away": "Juventus Turin",
+        "event_id": "71945500",
+        "home": "AS Roma",
+        "quote_count": 0,
+        "source_site": "com",
+        "status": "FIXTURE_NOT_FOUND"
+      }
     ],
-    "failing_since": "2026-12-18T19:54:59Z",
+    "goalkeeper_match_checks": {},
+    "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
     "market_count": 0,
-    "requests": 1,
+    "per_match": {
+      "deferred_by_cap": 0,
+      "deferred_outside_window": 17,
+      "errors": {},
+      "read": 0,
+      "requests": 1,
+      "wrong_fixture": 0
+    },
+    "quote_count": 0,
+    "received_at": "2026-12-18T21:55:13.534903+00:00",
+    "requests": 2,
+    "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "SOURCE_FAILED"
+    "status": "NO_VERIFIED_MARKETS"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 3,
-  "rows_added": 113,
-  "rows_observed": 113,
+  "rows_added": 123,
+  "rows_observed": 123,
   "selected_events": [
     {
-      "away": "Juventus Turin",
-      "competition": "Italy - Serie A",
-      "home": "AS Roma",
-      "id": 71945500,
-      "kickoff_at": "2026-12-19T19:45:00Z"
+      "away": "Real Sociedad San Sebastian",
+      "competition": "Spain - LaLiga",
+      "home": "FC Barcelona",
+      "id": 72478794,
+      "kickoff_at": "2026-12-19T20:00:00Z"
     },
     {
       "away": "Newcastle United",
@@ -329,8 +484,15 @@
       "home": "RB Leipzig",
       "id": 72513384,
       "kickoff_at": "2026-12-19T17:30:00Z"
+    },
+    {
+      "away": "Juventus Turin",
+      "competition": "Italy - Serie A",
+      "home": "AS Roma",
+      "id": 71945500,
+      "kickoff_at": "2026-12-19T19:45:00Z"
     }
   ],
-  "status": "PARTIAL_CAPTURE_FAILURE",
-  "three_way_events": 16
+  "status": "CAPTURED",
+  "three_way_events": 17
 }
