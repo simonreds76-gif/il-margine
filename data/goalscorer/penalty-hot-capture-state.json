@@ -404,7 +404,7 @@
     "9382313872924146303": "2026-12-17",
     "12959641929790865016": "2026-12-17"
   },
-  "updated_at": "2026-12-17T22:55:05.756931+00:00",
+  "updated_at": "2026-12-18T00:59:42.417070+00:00",
   "checked_this_run": 0,
   "errors": [],
   "fixtures": {
@@ -18272,6 +18272,84 @@
       "penalty_source": "pitchapi",
       "verified_at": "2026-12-17T11:24:22.913995+00:00",
       "penalty_count": 1
+    },
+    "2465797817871651807": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "2465797817871651807",
+        "home": {
+          "id": 4057,
+          "name": "Frosinone"
+        },
+        "away": {
+          "id": 112,
+          "name": "Lazio"
+        },
+        "status": {
+          "utcTime": "2026-12-18T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-18",
+      "report_key": "2465797817871651807",
+      "state": "pending",
+      "first_seen": "2026-12-18T00:59:42.417070+00:00",
+      "pending_since": "2026-12-18T00:59:42.417070+00:00"
+    },
+    "477225638365528468": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "477225638365528468",
+        "home": {
+          "id": 113,
+          "name": "Lecce"
+        },
+        "away": {
+          "id": 110,
+          "name": "Internazionale"
+        },
+        "status": {
+          "utcTime": "2026-12-18T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-18",
+      "report_key": "477225638365528468",
+      "state": "pending",
+      "first_seen": "2026-12-18T00:59:42.417070+00:00",
+      "pending_since": "2026-12-18T00:59:42.417070+00:00"
+    },
+    "13009669540895703830": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "13009669540895703830",
+        "home": {
+          "id": 132,
+          "name": "Bayern Munich"
+        },
+        "away": {
+          "id": 137,
+          "name": "Werder Bremen"
+        },
+        "status": {
+          "utcTime": "2026-12-18T19:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-18",
+      "report_key": "13009669540895703830",
+      "state": "pending",
+      "first_seen": "2026-12-18T00:59:42.417070+00:00",
+      "pending_since": "2026-12-18T00:59:42.417070+00:00"
     }
   },
   "schema_version": 2,
@@ -19053,7 +19131,7 @@
     },
     "20261210": {
       "ok": true,
-      "checked_at": "2026-12-17T20:24:59.090427+00:00",
+      "checked_at": "2026-12-18T00:59:42.417070+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19154,17 +19232,28 @@
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-17T22:55:05.756931+00:00",
+      "checked_at": "2026-12-18T00:59:42.417070+00:00",
       "expected": 0,
       "match_ids": [],
+      "missing_known_ids": []
+    },
+    "20261218": {
+      "ok": true,
+      "checked_at": "2026-12-18T00:59:42.417070+00:00",
+      "expected": 3,
+      "match_ids": [
+        "13009669540895703830",
+        "2465797817871651807",
+        "477225638365528468"
+      ],
       "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 404,
+    "expected": 407,
     "linked_duplicate_ids": 3,
     "verified": 403,
-    "pending": 1,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
