@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-18T15:55:19Z",
+  "generated_at": "2026-12-18T17:55:34Z",
   "activated_at": "2026-12-07T16:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Shots Fable 5.2",
@@ -10,10 +10,10 @@
   "promotion_gate": "PAPER ONLY",
   "live_routing": false,
   "prospective": {
-    "signals": 48,
+    "signals": 55,
     "settled": 45,
     "void": 0,
-    "pending": 3,
+    "pending": 10,
     "wins": 23,
     "losses": 22,
     "pnl_units": 2.7420000000000013,
@@ -22,10 +22,10 @@
     "mean_clv": 0.020276583333333334,
     "line_roles": {
       "main": {
-        "signals": 27,
+        "signals": 33,
         "settled": 26,
         "void": 0,
-        "pending": 1,
+        "pending": 7,
         "wins": 15,
         "losses": 11,
         "pnl_units": 1.6119999999999992,
@@ -34,10 +34,10 @@
         "mean_clv": 0.03660005882352941
       },
       "other": {
-        "signals": 21,
+        "signals": 22,
         "settled": 19,
         "void": 0,
-        "pending": 2,
+        "pending": 3,
         "wins": 8,
         "losses": 11,
         "pnl_units": 1.1299999999999992,
@@ -49,14 +49,14 @@
   },
   "history_to": "2026-12-14",
   "latest_scan": {
-    "scored_rows": 0,
-    "scored_fixtures": 0,
+    "scored_rows": 53,
+    "scored_fixtures": 5,
     "club_matching": {
       "source": "confirmed-only",
-      "matched": 0,
-      "lookups": 0,
+      "matched": 76,
+      "lookups": 76,
       "legacy_fallbacks": 0
     }
   },
-  "explanation": "0 fresh paired contracts; 0 sides scored on the main line; 0 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-14. Left out: stale_price=2949."
+  "explanation": "10 fresh paired contracts; 53 sides scored on the main line; 7 new selection(s). One 1u paper selection per team per match at 5% edge or more; real stake 0. Shot history to 2026-12-14. Match odds: 38 fixtures from this scan's own prices, 1 from the public file. Left out: stale_price=2844."
 }
