@@ -396,18 +396,24 @@
     "15247219181081366322": "2026-12-18",
     "16144271554136387064": "2026-12-18",
     "5710001422407205121": "2026-12-18",
-    "14459453959062273637": "2026-12-17",
+    "14459453959062273637": "2026-12-18",
     "12582829103403010805": "2026-12-18",
     "17730484870690240864": "2026-12-18",
     "18327561618099583354": "2026-12-18",
     "15451965703361188201": "2026-12-18",
     "9382313872924146303": "2026-12-18",
     "12959641929790865016": "2026-12-18",
-    "2465797817871651807": "2026-12-18"
+    "2465797817871651807": "2026-12-18",
+    "13009669540895703830": "2026-12-18"
   },
-  "updated_at": "2026-12-18T21:18:33.019202+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-18T21:57:18.823769+00:00",
+  "checked_this_run": 3,
+  "errors": [
+    {
+      "match_id": "477225638365528468",
+      "reason": "No verified penalty source for Internazionale at Lecce"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -17974,13 +17980,13 @@
       "state": "verified",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-17T21:56:38.379034+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-17T21:56:38.379034+00:00",
+      "verified_at": "2026-12-18T21:57:18.823769+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18333,7 +18339,7 @@
         "status": {
           "utcTime": "2026-12-18T19:45Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18341,7 +18347,13 @@
       "report_key": "477225638365528468",
       "state": "pending",
       "first_seen": "2026-12-18T00:59:42.417070+00:00",
-      "pending_since": "2026-12-18T00:59:42.417070+00:00"
+      "pending_since": "2026-12-18T00:59:42.417070+00:00",
+      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Internazionale at Lecce",
+      "next_attempt": "2026-12-18T22:57:18.823769+00:00"
     },
     "13009669540895703830": {
       "league": "bundesliga",
@@ -18359,15 +18371,24 @@
         "status": {
           "utcTime": "2026-12-18T19:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-18",
       "report_key": "13009669540895703830",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-18T00:59:42.417070+00:00",
-      "pending_since": "2026-12-18T00:59:42.417070+00:00"
+      "pending_since": "2026-12-18T00:59:42.417070+00:00",
+      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-18T21:57:18.823769+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -19243,21 +19264,21 @@
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-18T18:25:13.560969+00:00",
+      "checked_at": "2026-12-18T21:57:18.823769+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-18T21:18:33.019202+00:00",
+      "checked_at": "2026-12-18T21:57:18.823769+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-18T21:18:33.019202+00:00",
+      "checked_at": "2026-12-18T21:57:18.823769+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19270,8 +19291,8 @@
   "coverage": {
     "expected": 407,
     "linked_duplicate_ids": 3,
-    "verified": 404,
-    "pending": 3,
+    "verified": 405,
+    "pending": 2,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
