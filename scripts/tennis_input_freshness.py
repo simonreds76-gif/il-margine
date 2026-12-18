@@ -213,6 +213,12 @@ PUBLIC = (
 )
 PUBLIC_FILES = tuple(item[2] for item in PUBLIC)
 
+# The PC morning run starts at 10:05 UK and usually publishes these by 10:30 to 10:55. On a slow
+# morning the 10:47 check beat it and sent a false alarm (18 Dec). A late row the morning run
+# writes waits, and the check runs again every 15 minutes, until this UK time; then it is late.
+MORNING_RUN_ROWS = ('pc_pipeline',) + tuple(item[0] for item in PUBLIC)
+MORNING_RUN_DEADLINE = '12:30'
+
 DB_TABLES = ('player_elo', 'player_surface_stats_v2', 'player_surface_stats', 'player_recent_activity',
              'player_advanced_stats', 'player_venue_stats', 'surface_league_averages', 'tournament_game_averages',
              'tournament_serve_profile', 'tournament_surface_speed', 'daily_fair_odds')
@@ -461,6 +467,25 @@ def evaluate_hosted(local, runs, db_newest, now=None, releases=None):
     return report
 
 
+def hold_for_morning_run(report, now, deadline=MORNING_RUN_DEADLINE):
+    """Before the UK deadline, a STALE row the morning run writes becomes WAITING (no alert).
+    MISSING, FAILED and other states never wait: they are not a slow run."""
+    from zoneinfo import ZoneInfo
+    local = now.astimezone(ZoneInfo('Europe/London'))
+    hour, minute = (int(x) for x in deadline.split(':'))
+    before = (local.hour, local.minute) < (hour, minute)
+    waiting = []
+    for r in report['inputs']:
+        if before and r.get('id') in MORNING_RUN_ROWS and r.get('state') == 'STALE':
+            r['state'] = 'WAITING'
+            r['detail'] = (f'Morning run not published yet; checked again every 15 minutes until {deadline} UK. '
+                           + (r.get('detail') or ''))
+            waiting.append(r['id'])
+    report['waiting'] = waiting
+    report['stale'] = [r['id'] for r in report['inputs'] if r.get('state') in PROBLEMS]
+    return report
+
+
 def uk_time(value):
     """'15 Dec 10:07 UK' in London time (GMT or BST); None when there is no usable time."""
     from zoneinfo import ZoneInfo
@@ -538,11 +563,18 @@ def _utcnow():
     return datetime.now(timezone.utc)
 
 
-def check_due(now, slot, last_saved):
-    """Backup clock: the daily check is due once its UK slot has passed and nothing was saved since."""
+def check_due(now, slot, last_saved, last_waiting=None):
+    """Backup clock: the daily check is due once its UK slot has passed and nothing was saved since,
+    or again while today's last save still had rows waiting for the morning run."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import daily_slots
-    return daily_slots.due_slot(now, (slot,), [parse_time(last_saved)], grace_hours=13) is not None
+    if daily_slots.due_slot(now, (slot,), [parse_time(last_saved)], grace_hours=13) is not None:
+        return True
+    saved = parse_time(last_saved)
+    if not last_waiting or saved is None:
+        return False
+    today_slot = daily_slots._slot_times(now.astimezone(daily_slots.UK).date(), (slot,))[0]
+    return today_slot <= saved <= now
 
 
 def run_hosted(due_after=None):
@@ -550,9 +582,10 @@ def run_hosted(due_after=None):
     key = os.environ['SUPABASE_SERVICE_ROLE_KEY']
     get = _rest(base, key)
     if due_after:
-        prior = get('goalscorer_live_snapshot', {'select': 'updated_at', 'snapshot_key': f'eq.{SNAPSHOT_KEY}', 'limit': 1})
-        last = prior.json()[0].get('updated_at') if prior.status_code == 200 and prior.json() else None
-        if not check_due(_utcnow(), due_after, last):
+        prior = get('goalscorer_live_snapshot', {'select': 'updated_at,waiting:payload->waiting',
+                                                 'snapshot_key': f'eq.{SNAPSHOT_KEY}', 'limit': 1})
+        found = prior.json()[0] if prior.status_code == 200 and prior.json() else {}
+        if not check_due(_utcnow(), due_after, found.get('updated_at'), found.get('waiting')):
             print(f'Tennis input freshness: already checked after {due_after} UK today, or not yet time. Nothing to do.')
             return 0
     snap = get('goalscorer_live_snapshot', {'select': 'payload->sections->tennis_input_freshness',
@@ -565,6 +598,7 @@ def run_hosted(due_after=None):
     report = evaluate_hosted(local, last_successes(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_TOKEN'],
                                                   os.environ.get('MATCH_ARCHIVE_TOKEN')),
                              db_newest_rows(get), releases=releases)
+    report = hold_for_morning_run(report, _utcnow())
     import requests
     saved = requests.post(f'{base}/rest/v1/goalscorer_live_snapshot', params={'on_conflict': 'snapshot_key'},
                           json=[{'snapshot_key': SNAPSHOT_KEY, 'updated_at': report['checked_at'], 'payload': report}],
@@ -587,6 +621,8 @@ def run_hosted(due_after=None):
             telegram_sent = sent.ok
             print('Telegram ops alert sent' if sent.ok else 'WARNING: Telegram ops alert failed')
         print(text)
+    elif report['waiting']:
+        print(f"Waiting for the PC morning run: {', '.join(report['waiting'])}. Checked again until {MORNING_RUN_DEADLINE} UK.")
     else:
         print('All tennis inputs current.')
     return exit_code(problems=bool(text), monitor_saved=monitor_saved, telegram_sent=telegram_sent)
