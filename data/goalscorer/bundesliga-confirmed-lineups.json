@@ -1621,13 +1621,257 @@
       "changed_at": "2026-12-17T01:26:43.233658+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Mio Backhaus",
+        "Matthias Ginter",
+        "Philipp Lienhart",
+        "Philipp Treu",
+        "Lukas Kübler",
+        "Maximilian Eggestein",
+        "Yannick Engelhardt",
+        "Lucas Höler",
+        "Yuito Suzuki",
+        "Keisuke Goto",
+        "Vincenzo Grifo"
+      ],
+      "away_players": [
+        "Fabian Bredlow",
+        "Maximilian Mittelstädt",
+        "Luca Jaquez",
+        "Finn Jeltsch",
+        "Josha Vagnoman",
+        "Atakan Karazor",
+        "Angelo Stiller",
+        "Chris Führich",
+        "Bilal El Khannouss",
+        "Jamie Leweling",
+        "Deniz Undav"
+      ],
+      "home_starters": [
+        {
+          "name": "Mio Backhaus",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Matthias Ginter",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8920e12c1d7160b612314b14"
+        },
+        {
+          "name": "Philipp Lienhart",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6ed9ad8b317ea755156d5cfa"
+        },
+        {
+          "name": "Philipp Treu",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "66fa39f916fae399183267fb"
+        },
+        {
+          "name": "Lukas Kübler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9dd2c2a5d97cd877639223af"
+        },
+        {
+          "name": "Maximilian Eggestein",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8fb84066e21d501513660628"
+        },
+        {
+          "name": "Yannick Engelhardt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bfb939566d22c3596e998fd2"
+        },
+        {
+          "name": "Lucas Höler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "dfadccea09ccefef43428859"
+        },
+        {
+          "name": "Yuito Suzuki",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9a7b4e423d8b0539ee60b0cc"
+        },
+        {
+          "name": "Keisuke Goto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "48867ee54aa31f96063e0212"
+        },
+        {
+          "name": "Vincenzo Grifo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42594ceca7da8dc5a5856006"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Fabian Bredlow",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Maximilian Mittelstädt",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "dcd268ca5a6fc0b4bc66a219"
+        },
+        {
+          "name": "Luca Jaquez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "81b64b6e5ec1dac44ba53260"
+        },
+        {
+          "name": "Finn Jeltsch",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bafe9c1496c70fffbce83a2f"
+        },
+        {
+          "name": "Josha Vagnoman",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "22a245c606369a07c792113a"
+        },
+        {
+          "name": "Atakan Karazor",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "18a143f51678be0ffb36dd78"
+        },
+        {
+          "name": "Angelo Stiller",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c87df829bdd79a0f3fffb370"
+        },
+        {
+          "name": "Chris Führich",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0cbe5c68ca4652021d9e3c15"
+        },
+        {
+          "name": "Bilal El Khannouss",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a92c538a3e6f6e155bdb5497"
+        },
+        {
+          "name": "Jamie Leweling",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b63c579a4f58ac94e6f39ade"
+        },
+        {
+          "name": "Deniz Undav",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "90a98dadd3a202d706e3a948"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-e00f7aa2714cf5a5f60b2fd5",
@@ -1635,8 +1879,10 @@
       "kickoff_utc": "2026-12-20T14:30:00+00:00",
       "home_team": "SC Freiburg",
       "away_team": "VfB Stuttgart",
-      "observed_at": "2026-12-17T01:26:43.233658+00:00",
-      "changed_at": "2026-12-17T01:26:43.233658+00:00"
+      "observed_at": "2026-12-18T15:26:23.095951+00:00",
+      "changed_at": "2026-12-18T15:26:23.095951+00:00",
+      "home_formation": "",
+      "away_formation": ""
     }
   ]
 }

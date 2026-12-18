@@ -1621,13 +1621,257 @@
       "changed_at": "2026-12-17T01:26:13.272950+00:00"
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Lucas Perri",
+        "Saúl Coco",
+        "Ardian Ismajli",
+        "Gvidas Gineitis",
+        "Nathan Patterson",
+        "Zakaria Aboukhlal",
+        "Nikola Vlašić",
+        "Rolando Mandragora",
+        "Daniel Bragança",
+        "Che Adams",
+        "Giovanni Simeone"
+      ],
+      "away_players": [
+        "Elia Caprile",
+        "Adam Obert",
+        "Zé Pedro",
+        "Juan Rodríguez",
+        "Yukinari Sugawara",
+        "Harry Winks",
+        "Alessandro Romano",
+        "Michel Adopo",
+        "Alieu Fadera",
+        "M'bala Nzola",
+        "Daniel Maldini"
+      ],
+      "home_starters": [
+        {
+          "name": "Lucas Perri",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Saúl Coco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ca47415722c2be2232f6218a"
+        },
+        {
+          "name": "Ardian Ismajli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "47ebfc8917386df6cc48f32f"
+        },
+        {
+          "name": "Gvidas Gineitis",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1eadba3f27442e3c4b3633a7"
+        },
+        {
+          "name": "Nathan Patterson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac905b751f5f8190096423a5"
+        },
+        {
+          "name": "Zakaria Aboukhlal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "413923a7cbdd369631e5e049"
+        },
+        {
+          "name": "Nikola Vlašić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b98aa4fa547affc59e6d7185"
+        },
+        {
+          "name": "Rolando Mandragora",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c8eb0f8c7587a05853c71b0a"
+        },
+        {
+          "name": "Daniel Bragança",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5b6af528d59be6e400f3742e"
+        },
+        {
+          "name": "Che Adams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "046cdd7f61595a024a5e783c"
+        },
+        {
+          "name": "Giovanni Simeone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "96b08b9b13102a5af50189ca"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Elia Caprile",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Adam Obert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "802eb7f96c6894886cb702a4"
+        },
+        {
+          "name": "Zé Pedro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "07381e14e28575bee25bd0d5"
+        },
+        {
+          "name": "Juan Rodríguez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0accba992e6630d9775ac288"
+        },
+        {
+          "name": "Yukinari Sugawara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "339ccbdd54a260915dc8e480"
+        },
+        {
+          "name": "Harry Winks",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "45124053642e541a21c0195c"
+        },
+        {
+          "name": "Alessandro Romano",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3a47924b5bdf4141c404dc38"
+        },
+        {
+          "name": "Michel Adopo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e596d8e0f2ba71f79a3b3540"
+        },
+        {
+          "name": "Alieu Fadera",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec5ac66cc97f2804e48c2ff6"
+        },
+        {
+          "name": "M'bala Nzola",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "66e7856c4a65a2fe505c168c"
+        },
+        {
+          "name": "Daniel Maldini",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1a5f071b6b7a7a06a15c8ab0"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-c4876b131a006f4e241b7b1f",
@@ -1635,17 +1879,263 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Torino",
       "away_team": "Cagliari",
-      "observed_at": "2026-12-17T01:26:13.272950+00:00",
-      "changed_at": "2026-12-17T01:26:13.272950+00:00"
+      "observed_at": "2026-12-18T15:25:14.675760+00:00",
+      "changed_at": "2026-12-18T15:25:14.675760+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Filip Stanković",
+        "Redouane Halhal",
+        "Juan Jesus",
+        "Matías Moreno",
+        "Ridgeciano Haps",
+        "Antoine Hainaut",
+        "Toma Bašić",
+        "Simon Sohm",
+        "Kike Pérez",
+        "Akor Adams",
+        "John Yeboah"
+      ],
+      "away_players": [
+        "Demba Thiam",
+        "Ricardo Mangas",
+        "Eddy Kouadio",
+        "Saba Goglichidze",
+        "Adam Bakoune",
+        "Matteo Pessina",
+        "Leonardo Colombo",
+        "Ebenezer Akinsanmiro",
+        "Jay Robinson",
+        "Dany Mota",
+        "Exequiel Zeballos"
+      ],
+      "home_starters": [
+        {
+          "name": "Filip Stanković",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Redouane Halhal",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "326dba521c3bb43b81ece1c5"
+        },
+        {
+          "name": "Juan Jesus",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "13a8f7c3e93632720f415ede"
+        },
+        {
+          "name": "Matías Moreno",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "2cba555701c3ffdb5db0d895"
+        },
+        {
+          "name": "Ridgeciano Haps",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "444d7770323f23425d280861"
+        },
+        {
+          "name": "Antoine Hainaut",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c5e1b1024c508ce8484a63ea"
+        },
+        {
+          "name": "Toma Bašić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aee77bf0111e56d8334207f8"
+        },
+        {
+          "name": "Simon Sohm",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62c46a0db918b0ade3377f8a"
+        },
+        {
+          "name": "Kike Pérez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "556d27b37e6415a0c310c0fe"
+        },
+        {
+          "name": "Akor Adams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9d30d7f5fd21a0833fc1d622"
+        },
+        {
+          "name": "John Yeboah",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c846926b64dd70b0f9bf585a"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Demba Thiam",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Ricardo Mangas",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bc9f3b37104010ede8baeee8"
+        },
+        {
+          "name": "Eddy Kouadio",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4b15cb3389bd0a652b1b4f70"
+        },
+        {
+          "name": "Saba Goglichidze",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a94c1a693d9c21f497ddcb09"
+        },
+        {
+          "name": "Adam Bakoune",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "267cd263f8823cf7438832cd"
+        },
+        {
+          "name": "Matteo Pessina",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "706a1697cdd872d8ae8e21ae"
+        },
+        {
+          "name": "Leonardo Colombo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "01f6e83f6e8c0f0fc7835593"
+        },
+        {
+          "name": "Ebenezer Akinsanmiro",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6bd1883af02b2953162da1f9"
+        },
+        {
+          "name": "Jay Robinson",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "249e34c7009c47c68bb071cc"
+        },
+        {
+          "name": "Dany Mota",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "81a50c59fc051477d1059a6d"
+        },
+        {
+          "name": "Exequiel Zeballos",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0eb04787706e95e4d010a51e"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-a4c9443e9ad5bba1c10f48e9",
@@ -1653,8 +2143,10 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Venezia",
       "away_team": "Monza",
-      "observed_at": "2026-12-17T01:26:13.272950+00:00",
-      "changed_at": "2026-12-17T01:26:13.272950+00:00"
+      "observed_at": "2026-12-18T15:25:14.675760+00:00",
+      "changed_at": "2026-12-18T15:25:14.675760+00:00",
+      "home_formation": "",
+      "away_formation": ""
     }
   ]
 }

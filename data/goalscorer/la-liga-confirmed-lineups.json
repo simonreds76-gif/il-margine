@@ -1057,13 +1057,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Ionuț Radu",
+        "Marcos Alonso",
+        "Yoel Lago",
+        "Abdoulaye Faye",
+        "Javi Galán",
+        "Javi Rodríguez",
+        "Hugo Burcio",
+        "Ilaix Moriba",
+        "Williot Swedberg",
+        "Pablo Durán",
+        "Hugo González"
+      ],
+      "away_players": [
+        "Jan Oblak",
+        "Dávid Hancko",
+        "Marcos Llorente",
+        "Marc Pubill",
+        "Robin Le Normand",
+        "Alejandro Grimaldo",
+        "Giuliano Simeone",
+        "Koke",
+        "Pablo Barrios",
+        "Jonathan David",
+        "Julián Alvarez"
+      ],
+      "home_starters": [
+        {
+          "name": "Ionuț Radu",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Marcos Alonso",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "316efe0a3cdc030d02a29b32"
+        },
+        {
+          "name": "Yoel Lago",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ae12b202b32dcaee71b79f6d"
+        },
+        {
+          "name": "Abdoulaye Faye",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "12dabb6a5b8f26031bd4e72c"
+        },
+        {
+          "name": "Javi Galán",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f50407b534cf4c05e7805c0d"
+        },
+        {
+          "name": "Javi Rodríguez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ca2f54643d103e742187ac4a"
+        },
+        {
+          "name": "Hugo Burcio",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f0776abb8b3de2a95e1ca3f2"
+        },
+        {
+          "name": "Ilaix Moriba",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0d9fc1dd1bfd5ab72c74cd04"
+        },
+        {
+          "name": "Williot Swedberg",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fbcb5e4e60d775a081226495"
+        },
+        {
+          "name": "Pablo Durán",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "68ea51908b00addcc53d8475"
+        },
+        {
+          "name": "Hugo González",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0e7d2dafa3cb9f4fb09c9ad7"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Jan Oblak",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Dávid Hancko",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "8b32504dad5bc6af2470940f"
+        },
+        {
+          "name": "Marcos Llorente",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f68ae7f1aaf0369b77f3d852"
+        },
+        {
+          "name": "Marc Pubill",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "68745804f470d21347bb2eba"
+        },
+        {
+          "name": "Robin Le Normand",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "48182505edce83cfd80d22e9"
+        },
+        {
+          "name": "Alejandro Grimaldo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1fc9414b755e2b24c98cf7d0"
+        },
+        {
+          "name": "Giuliano Simeone",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b0f7b52626801addb78e1678"
+        },
+        {
+          "name": "Koke",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "eb83b6a51fc83fe4c29f24bc"
+        },
+        {
+          "name": "Pablo Barrios",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51e0aaaf77531adc30d82972"
+        },
+        {
+          "name": "Jonathan David",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e3abd69ea4605e685fca61bd"
+        },
+        {
+          "name": "Julián Alvarez",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e69d5da02357c9bfe077bac1"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-eb536488ed676e3c83e50f75",
@@ -1071,8 +1315,10 @@
       "kickoff_utc": "2026-12-20T15:15:00+00:00",
       "home_team": "Celta Vigo",
       "away_team": "Atlético Madrid",
-      "observed_at": "2026-12-17T01:26:33.305404+00:00",
-      "changed_at": "2026-12-17T01:26:33.305404+00:00"
+      "observed_at": "2026-12-18T15:26:00.749147+00:00",
+      "changed_at": "2026-12-18T15:26:00.749147+00:00",
+      "home_formation": "",
+      "away_formation": ""
     },
     {
       "lineup_type": "pending",
