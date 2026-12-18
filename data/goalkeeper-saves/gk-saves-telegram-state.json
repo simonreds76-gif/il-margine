@@ -5852,7 +5852,7 @@
       "sent_at": "2026-12-13T00:18:57.455070+00:00"
     },
     "grosvenor|72221506|james trafford|2.5|over": {
-      "status": "claimed",
+      "status": "sent",
       "run_token": "50321844202:1",
       "claimed_at": "2026-12-18T15:05:51.538748+00:00",
       "signal": {
@@ -5924,11 +5924,13 @@
             "contract_scope": "team_goalkeeper_home"
           }
         ],
-        "price_checked_at": "2026-12-18T15:05:51.538748+00:00"
-      }
+        "price_checked_at": "2026-12-18T15:06:06.621067+00:00"
+      },
+      "message_id": 1408,
+      "sent_at": "2026-12-18T15:06:07.117136+00:00"
     },
     "grosvenor|72513392|away goalkeeper|3.5|over": {
-      "status": "claimed",
+      "status": "sent",
       "run_token": "50321844202:1",
       "claimed_at": "2026-12-18T15:05:51.538748+00:00",
       "signal": {
@@ -5980,11 +5982,14 @@
             "contract_scope": "team_goalkeeper_away"
           }
         ],
-        "price_checked_at": "2026-12-18T15:05:51.538748+00:00"
-      }
+        "price_checked_at": "2026-12-18T15:06:07.125324+00:00",
+        "display_prices": []
+      },
+      "message_id": 1409,
+      "sent_at": "2026-12-18T15:06:07.686222+00:00"
     },
     "grosvenor|72513386|noah atubolu|4.5|over": {
-      "status": "claimed",
+      "status": "sent",
       "run_token": "50321844202:1",
       "claimed_at": "2026-12-18T15:05:51.538748+00:00",
       "signal": {
@@ -6036,8 +6041,11 @@
             "contract_scope": "team_goalkeeper_away"
           }
         ],
-        "price_checked_at": "2026-12-18T15:05:51.538748+00:00"
-      }
+        "price_checked_at": "2026-12-18T15:06:07.693491+00:00",
+        "display_prices": []
+      },
+      "message_id": 1410,
+      "sent_at": "2026-12-18T15:06:08.175952+00:00"
     }
   },
   "preparation_checks": {
