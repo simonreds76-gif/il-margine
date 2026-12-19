@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T13:10:45Z",
+  "updated_at": "2026-12-19T13:56:37Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
@@ -15,15 +15,15 @@
       "next_kickoff_utc": ""
     },
     "epl": {
-      "last_successful_run_at": "2026-12-19T12:10:41Z",
+      "last_successful_run_at": "2026-12-19T13:56:21Z",
       "last_price_run_at": "2026-12-19T11:26:30Z",
       "last_detail_run_at": "2026-12-19T09:20:33Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip epl: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "lineup",
+      "last_decision": "ran",
+      "last_message": "Ran epl in lineup tier (cadence 10m, fixtures 3).",
+      "next_kickoff_utc": "2026-12-19T15:00:00Z"
     },
     "la-liga": {
       "last_successful_run_at": "2026-12-19T12:10:49Z",
@@ -37,15 +37,15 @@
       "next_kickoff_utc": ""
     },
     "bundesliga": {
-      "last_successful_run_at": "2026-12-19T11:27:03Z",
+      "last_successful_run_at": "2026-12-19T13:56:37Z",
       "last_price_run_at": "2026-12-19T11:27:03Z",
       "last_detail_run_at": "2026-12-19T09:21:08Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip bundesliga: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "lineup",
+      "last_decision": "ran",
+      "last_message": "Ran bundesliga in lineup tier (cadence 10m, fixtures 4).",
+      "next_kickoff_utc": "2026-12-19T14:30:00Z"
     },
     "ligue-1": {
       "last_successful_run_at": "2026-12-13T19:27:14Z",
