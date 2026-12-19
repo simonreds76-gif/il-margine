@@ -6,9 +6,9 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 3,
-    "priced_lines": 145,
+    "priced_lines": 134,
     "provisional_lines": 0,
-    "signals_added": 1,
+    "signals_added": 0,
     "value_ladder_lines": 10
   },
   "evidence": {
@@ -206,34 +206,33 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "2686c51c5d311272e9e5a331236963245c07aa95b1267d194d6c4d885a41e378",
-      "b4113409a8c985434d180ef5564707b66d46e3d3183da0345772a7f8471ae29f",
-      "88068644a4db09546e96caaf90641688e0b0a29cfdf62aaebed6fd2364118703",
-      "6a39640fcce38d55c95be07124415ae028c7204b4c0a27983678b60ca2dd6c89",
-      "3f8370246d04636879b4a190eb261db8d52657245a266dfcd408072ecba57739",
-      "009edaefc6556532cd3cc706c41f4a16792c6dc56a99641b8276cde2b13bed62",
-      "d901cfa16a2e3dd4a5d4823bfef0bc7bf26453c33345a02311d24a36734f6ce2",
-      "80078faa6f9967d00e819dd5bf426f4caf9af12f0e89f32ac1abb8ea4dbfeb4b",
-      "2cac73bb7abfa2490cafa0c1c950bd43c9675e8ec903b7b7327415d968153520",
-      "1fa5a3ddc309aea080ce909be4ee758121d339e814e4fdd4e675414f4fb3f8da",
-      "2f16338d8dfb95a35a7896c2db5652a9ec64c6455638ff79ea8329dff226b6b1",
-      "6f0c2031d486cc5af8036c87db3e507b5d3ad5fa76933aa4538ca19507feda3d",
-      "73a2e364338a238f55d9fc1c2b5e31f7eccbe64b5a799aedc276a80dfd3ffed1",
-      "b81187192a1ce3fc60b5412858f157ad4c9384136778e3f2cd097afa9b2154ee",
-      "5c32e7d80f8f49e726da482fb2a45d0c48db69a95455a012f671e376993b3dce",
-      "7a92d2cff72ce5bfe39e1ac91b76db93e52838047fa0622af58bff5f21f2686d",
-      "2042f4f2cb0eaa8436922d1971aa112ffdb36c04a2239e7fad85723c1597b1e2"
+      "30a868b1e9a9fa1b121a1a1f2bb9f0e26786230fff979d9df50c2ef3938623b8",
+      "dcace7f7bc60c3ed298d4394f88a6d54119c56636f199cdc38226abd08ff07ec",
+      "91cde3fd4a0f236596174d358287310ee3ef97caafdc24daa463d711f94d54cf",
+      "ee004cbfe1b8886d0771f91c5400bdde6c7a15866c82a33943f2ad580c99da90",
+      "69db1648159ed83e6bbe191c1ba1b92dd4e7a05d3063d08b0d6a73dba0dffa7c",
+      "d34906b72d4673ddebb8fc84d8256505a93b75bbb0c6805da09fa2e5e42ef926",
+      "b98dbec967668fa8e3f26472201620daeb8384dda2ae64604883c1d8f1a87ae6",
+      "e5be706b88694354111053b6589f84ba34cb5ba40a4d44493002b84ae8cbaa35",
+      "43aad87058b4cded3641a56fbc198dd6ba7244fad0908d9d0f57020228faba19",
+      "e2649ee75af03fc2bcb591bb399eaf26e6f87a4aca41093abaade82ffb3f9da9",
+      "61417e927323c79d0ac6859466a2aa0037643089c66fdbf7855494b3a2a2241d",
+      "9d4a97ae8ca07f9ca5b69a0db134814cd344061a0a9440d1e67a5f783a26cf49",
+      "f0cb263055525bdb991bd1ae7296d96d00f9da44876422543a44d2415047ebc5",
+      "d78c6c0e48370733fe4ca0255911dd25925c6c2b2c958c4bd0d9b6d22d955e7f",
+      "b21cd85d5ebb0d1d8e65421f043b472fca50849dcf18100dc06473e25890b63f",
+      "694444c2734cf9ea1033ea4596428d9b34003d684fc96d3d4814a35ec728c337",
+      "f7b08392656b79a58df04d99bcd4b095988551b7948fdca9e9231971ad50b471"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-19T19:54:52.645656+00:00",
+    "checked_at": "2026-12-19T21:54:58.817808+00:00",
     "counts": {
-      "not_fresh_prematch": 10,
-      "offers_saved": 135
+      "offers_saved": 134
     },
     "saved": 17,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-19T19:54:51Z",
+  "generated_at": "2026-12-19T21:54:57Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -271,11 +270,11 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-19T19:54:53.062134+00:00",
+    "generated_at": "2026-12-19T21:54:59.091154+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 135
+      "ineligible_contract_or_input": 134
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -285,12 +284,11 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 135,
-      "not_new_fresh_prematch": 10
+      "exact_identity_unavailable": 134
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-19T19:54:52.872247+00:00",
+    "generated_at": "2026-12-19T21:54:58.899926+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
