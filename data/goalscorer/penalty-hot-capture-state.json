@@ -418,20 +418,12 @@
     "13725756870211730697": "2026-12-19",
     "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-19T20:24:30.846716+00:00",
-  "checked_this_run": 4,
+  "updated_at": "2026-12-19T20:54:43.608455+00:00",
+  "checked_this_run": 1,
   "errors": [
     {
-      "match_id": "9631708822088608395",
-      "reason": "No verified penalty source for Fulham at Leeds United"
-    },
-    {
-      "match_id": "11435783194919431083",
-      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
-    },
-    {
-      "match_id": "2258730758104503824",
-      "reason": "No verified penalty source for FC Cologne at Mainz"
+      "match_id": "8067226036694032749",
+      "reason": "No verified penalty source for Villarreal at Osasuna"
     }
   ],
   "fixtures": {
@@ -18792,12 +18784,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-19T20:54:43.608455+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Villarreal at Osasuna",
-      "next_attempt": "2026-12-19T20:49:15.959405+00:00"
+      "next_attempt": "2026-12-19T21:54:43.608455+00:00"
     },
     "14180509348772657813": {
       "league": "la-liga",
@@ -19876,7 +19868,7 @@
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-19T17:25:26.536760+00:00",
+      "checked_at": "2026-12-19T20:54:43.608455+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19890,7 +19882,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T20:24:30.846716+00:00",
+      "checked_at": "2026-12-19T20:54:43.608455+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19901,7 +19893,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T20:24:30.846716+00:00",
+      "checked_at": "2026-12-19T20:54:43.608455+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
