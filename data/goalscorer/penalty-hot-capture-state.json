@@ -408,14 +408,9 @@
     "13009669540895703830": "2026-12-18",
     "14289981575608485914": "2026-12-19"
   },
-  "updated_at": "2026-12-19T14:55:44.906201+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "5408677616223905205",
-      "reason": "No verified penalty source for Racing Santander at Sevilla"
-    }
-  ],
+  "updated_at": "2026-12-19T15:29:37.399924+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18523,7 +18518,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18549,7 +18544,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18575,7 +18570,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T15:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18659,7 +18654,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T15:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19719,7 +19714,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-19T10:55:15.097551+00:00",
+      "checked_at": "2026-12-19T15:29:37.399924+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19740,7 +19735,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T14:55:44.906201+00:00",
+      "checked_at": "2026-12-19T15:29:37.399924+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19751,7 +19746,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T14:55:44.906201+00:00",
+      "checked_at": "2026-12-19T15:29:37.399924+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
