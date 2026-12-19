@@ -548,29 +548,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Alisson",
-        "Miloš Kerkez",
-        "Jérémy Jacquet",
         "Ronald Araújo",
-        "Joe Gomez",
+        "Trey Nyoni",
+        "Jérémy Jacquet",
+        "Miloš Kerkez",
         "Dominik Szoboszlai",
         "Alexis Mac Allister",
         "Bradley Barcola",
         "Florian Wirtz",
-        "Víctor Muñoz",
+        "Cody Gakpo",
         "Alexander Isak"
       ],
       "away_players": [
         "Antonín Kinský",
-        "Andy Robertson",
+        "Pedro Porro",
         "Jan Paul van Hecke",
         "Micky van de Ven",
-        "Pedro Porro",
-        "Archie Gray",
-        "Rodrigo Bentancur",
-        "Mathys Tel",
+        "Andy Robertson",
+        "Sandro Tonali",
         "James Maddison",
+        "Mateus Fernandes",
         "Mohammed Kudus",
-        "Dominic Solanke"
+        "Dominic Solanke",
+        "Mathys Tel"
       ],
       "home_starters": [
         {
@@ -583,14 +583,24 @@
           "position_id": ""
         },
         {
-          "name": "Miloš Kerkez",
+          "name": "Ronald Araújo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c4d5365b40f8343aeccc992e"
+          "lineup_player_key": "76b1534891f48894e1428e90"
+        },
+        {
+          "name": "Trey Nyoni",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "60daa5888fed9cee6d3de478"
         },
         {
           "name": "Jérémy Jacquet",
@@ -603,24 +613,14 @@
           "lineup_player_key": "377ec5a66399e2ff7b4d4ff0"
         },
         {
-          "name": "Ronald Araújo",
+          "name": "Miloš Kerkez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "76b1534891f48894e1428e90"
-        },
-        {
-          "name": "Joe Gomez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d63a4ceedbe97e0cd68dce92"
+          "lineup_player_key": "c4d5365b40f8343aeccc992e"
         },
         {
           "name": "Dominik Szoboszlai",
@@ -663,14 +663,14 @@
           "lineup_player_key": "e55ae0689329f78778e44105"
         },
         {
-          "name": "Víctor Muñoz",
+          "name": "Cody Gakpo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "837b1bda9fd878551cc5953b"
+          "lineup_player_key": "907ae371b31e5f0c726d994b"
         },
         {
           "name": "Alexander Isak",
@@ -694,14 +694,14 @@
           "position_id": ""
         },
         {
-          "name": "Andy Robertson",
+          "name": "Pedro Porro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
+          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
         },
         {
           "name": "Jan Paul van Hecke",
@@ -724,44 +724,24 @@
           "lineup_player_key": "c90a1387fbae7b448f3b9122"
         },
         {
-          "name": "Pedro Porro",
+          "name": "Andy Robertson",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c916f1cb0fb78379ef7c20ca"
+          "lineup_player_key": "f46adf371179ed2c8e4bcfcc"
         },
         {
-          "name": "Archie Gray",
+          "name": "Sandro Tonali",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1c131bf30763cab2cbbfa74e"
-        },
-        {
-          "name": "Rodrigo Bentancur",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "329b9be985cee4225bed9915"
-        },
-        {
-          "name": "Mathys Tel",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f18ffcb77e7985c1405dbdd7"
+          "lineup_player_key": "8d407434516fcc2fd0c28971"
         },
         {
           "name": "James Maddison",
@@ -772,6 +752,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "a62840201908113f35d3ef40"
+        },
+        {
+          "name": "Mateus Fernandes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5e8264395823cd122d052d25"
         },
         {
           "name": "Mohammed Kudus",
@@ -792,6 +782,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "14ddefe79f91d905bcde8ce0"
+        },
+        {
+          "name": "Mathys Tel",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "f18ffcb77e7985c1405dbdd7"
         }
       ],
       "home_subs": [],
@@ -801,8 +801,8 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "Liverpool",
       "away_team": "Tottenham Hotspur",
-      "observed_at": "2026-12-19T07:12:01.137977+00:00",
-      "changed_at": "2026-12-19T07:12:01.137977+00:00",
+      "observed_at": "2026-12-19T16:55:00.760255+00:00",
+      "changed_at": "2026-12-19T16:55:00.760255+00:00",
       "home_formation": "",
       "away_formation": ""
     },
