@@ -6,16 +6,16 @@
       "away_status": "Expected XI",
       "home_players": [
         "Đorđe Petrović",
+        "Adrien Truffert",
         "James Hill",
         "António Silva",
-        "Harold William",
         "Adam Smith",
         "Tyler Adams",
-        "Rayan",
-        "Evanilson",
         "Ryan Christie",
-        "Daniel Jebbison",
-        "Álvaro Rodriguez"
+        "Marcus Tavernier",
+        "Justin Kluivert",
+        "Rayan",
+        "Evanilson"
       ],
       "away_players": [
         "Carl Rushworth",
@@ -41,6 +41,16 @@
           "position_id": ""
         },
         {
+          "name": "Adrien Truffert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "189ef3e1bd6ddf07598c39b8"
+        },
+        {
           "name": "James Hill",
           "line_index": -1,
           "line_size": 0,
@@ -59,16 +69,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "90576ba2eb421b9a9d9695d9"
-        },
-        {
-          "name": "Harold William",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5a75bebe73b6a871ae738fea"
         },
         {
           "name": "Adam Smith",
@@ -91,6 +91,36 @@
           "lineup_player_key": "8ea3404c5d533cb01dc8cff1"
         },
         {
+          "name": "Ryan Christie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "59d358576aac7c63a74b07ea"
+        },
+        {
+          "name": "Marcus Tavernier",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c6483db483997e4898cd29fb"
+        },
+        {
+          "name": "Justin Kluivert",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b30dd0012b193853f5a08e7a"
+        },
+        {
           "name": "Rayan",
           "line_index": -1,
           "line_size": 0,
@@ -109,36 +139,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e6bb14602c3bed8cf9fe6e3a"
-        },
-        {
-          "name": "Ryan Christie",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "59d358576aac7c63a74b07ea"
-        },
-        {
-          "name": "Daniel Jebbison",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1ecd289e4a0fe5251336ae69"
-        },
-        {
-          "name": "Álvaro Rodriguez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "3cd95d600be5a40833e70e34"
         }
       ],
       "away_starters": [
@@ -259,8 +259,8 @@
       "kickoff_utc": "2026-12-19T15:00:00+00:00",
       "home_team": "Bournemouth",
       "away_team": "Coventry City",
-      "observed_at": "2026-12-17T15:27:39.318431+00:00",
-      "changed_at": "2026-12-17T15:27:39.318431+00:00",
+      "observed_at": "2026-12-19T07:12:01.137977+00:00",
+      "changed_at": "2026-12-19T07:12:01.137977+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -800,14 +800,14 @@
         "Alisson",
         "Miloš Kerkez",
         "Jérémy Jacquet",
-        "Virgil van Dijk",
         "Ronald Araújo",
-        "Florian Wirtz",
+        "Joe Gomez",
         "Dominik Szoboszlai",
-        "Bradley Barcola",
         "Alexis Mac Allister",
-        "Alexander Isak",
-        "Rio Ngumoha"
+        "Bradley Barcola",
+        "Florian Wirtz",
+        "Víctor Muñoz",
+        "Alexander Isak"
       ],
       "away_players": [
         "Antonín Kinský",
@@ -853,16 +853,6 @@
           "lineup_player_key": "377ec5a66399e2ff7b4d4ff0"
         },
         {
-          "name": "Virgil van Dijk",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "60d6c56343b634e4cb746db9"
-        },
-        {
           "name": "Ronald Araújo",
           "line_index": -1,
           "line_size": 0,
@@ -873,14 +863,14 @@
           "lineup_player_key": "76b1534891f48894e1428e90"
         },
         {
-          "name": "Florian Wirtz",
+          "name": "Joe Gomez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e55ae0689329f78778e44105"
+          "lineup_player_key": "d63a4ceedbe97e0cd68dce92"
         },
         {
           "name": "Dominik Szoboszlai",
@@ -893,16 +883,6 @@
           "lineup_player_key": "20992ab6e0ceaa3c0ce31c39"
         },
         {
-          "name": "Bradley Barcola",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "51e2b288a4d1871770029178"
-        },
-        {
           "name": "Alexis Mac Allister",
           "line_index": -1,
           "line_size": 0,
@@ -913,6 +893,36 @@
           "lineup_player_key": "7597e021c0f0bc632554d657"
         },
         {
+          "name": "Bradley Barcola",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "51e2b288a4d1871770029178"
+        },
+        {
+          "name": "Florian Wirtz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e55ae0689329f78778e44105"
+        },
+        {
+          "name": "Víctor Muñoz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "837b1bda9fd878551cc5953b"
+        },
+        {
           "name": "Alexander Isak",
           "line_index": -1,
           "line_size": 0,
@@ -921,16 +931,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "e2dcdf668e55f5cd15c880e9"
-        },
-        {
-          "name": "Rio Ngumoha",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4e8eb21017f8846cbff1f15e"
         }
       ],
       "away_starters": [
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "Liverpool",
       "away_team": "Tottenham Hotspur",
-      "observed_at": "2026-12-18T01:29:53.156992+00:00",
-      "changed_at": "2026-12-18T01:29:53.156992+00:00",
+      "observed_at": "2026-12-19T07:12:01.137977+00:00",
+      "changed_at": "2026-12-19T07:12:01.137977+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1084,7 +1084,7 @@
         "Regan Slater",
         "Lucas Gourna-Douath",
         "Brooke Norton-Cuffy",
-        "Oliver McBurnie"
+        "Robinio Vaz"
       ],
       "home_starters": [
         {
@@ -1298,14 +1298,14 @@
           "lineup_player_key": "f444e2a833a7f4ab8ddec4d6"
         },
         {
-          "name": "Oliver McBurnie",
+          "name": "Robinio Vaz",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "e6087b604fbcedae8c731ae6"
+          "lineup_player_key": "c5087d029b9692c5e14b34f1"
         }
       ],
       "home_subs": [],
@@ -1315,8 +1315,8 @@
       "kickoff_utc": "2026-12-19T15:00:00+00:00",
       "home_team": "Manchester City",
       "away_team": "Hull City",
-      "observed_at": "2026-12-17T15:27:39.318431+00:00",
-      "changed_at": "2026-12-17T15:27:39.318431+00:00",
+      "observed_at": "2026-12-19T07:12:01.137977+00:00",
+      "changed_at": "2026-12-19T07:12:01.137977+00:00",
       "home_formation": "",
       "away_formation": ""
     },
