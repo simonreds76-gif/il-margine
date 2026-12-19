@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T14:15:12Z",
+  "generated_at": "2026-12-19T15:54:23Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -4258,13 +4258,13 @@
       "home": "Liverpool FC",
       "away": "Tottenham Hotspur",
       "kickoff": "2026-12-19T17:30:00Z",
-      "captured_at": "2026-12-19T14:15:12Z",
+      "captured_at": "2026-12-19T15:54:23Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-19T14:04:37.625Z",
+          "updatedAt": "2026-12-19T15:15:15.261Z",
           "odds": [
             {
               "label": "Alexander Isak",
@@ -4279,12 +4279,12 @@
             {
               "label": "Andy Robertson",
               "hdp": 0.5,
-              "over": "31.00"
+              "over": "26.00"
             },
             {
               "label": "Bradley Barcola",
               "hdp": 0.5,
-              "over": "10.00"
+              "over": "9.50"
             },
             {
               "label": "Cody Gakpo",
@@ -4319,7 +4319,7 @@
             {
               "label": "Marcos Senesi",
               "hdp": 0.5,
-              "over": "11.00"
+              "over": "12.00"
             },
             {
               "label": "Mateus Fernandes",
@@ -4329,12 +4329,12 @@
             {
               "label": "Micky van de Ven",
               "hdp": 0.5,
-              "over": "10.00"
+              "over": "9.50"
             },
             {
               "label": "Mohammed Kudus",
               "hdp": 0.5,
-              "over": "21.00"
+              "over": "20.00"
             },
             {
               "label": "Pedro Porro",
@@ -4370,7 +4370,7 @@
       "home": "FC Barcelona",
       "away": "Real Sociedad San Sebastian",
       "kickoff": "2026-12-19T20:00:00Z",
-      "captured_at": "2026-12-19T14:15:12Z",
+      "captured_at": "2026-12-19T15:54:23Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -9401,7 +9401,7 @@
       "home": "Nottingham Forest",
       "away": "Everton FC",
       "kickoff": "2026-12-20T14:00:00Z",
-      "captured_at": "2026-12-19T14:15:12Z",
+      "captured_at": "2026-12-19T15:54:23Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -9503,6 +9503,83 @@
               "label": "Vitaliy Mykolenko",
               "hdp": 0.5,
               "over": "36.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72478790",
+      "home": "RC Celta de Vigo",
+      "away": "Atletico Madrid",
+      "kickoff": "2026-12-20T15:15:00Z",
+      "captured_at": "2026-12-19T15:54:23Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "updatedAt": "2026-12-19T15:21:53.456Z",
+          "odds": [
+            {
+              "label": "Alexander Sorloth",
+              "hdp": 0.5,
+              "over": "1.91"
+            },
+            {
+              "label": "Cristian Romero",
+              "hdp": 0.5,
+              "over": "3.40"
+            },
+            {
+              "label": "Giuliano Simeone",
+              "hdp": 0.5,
+              "over": "12.00"
+            },
+            {
+              "label": "Ilaix Moriba",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Javi Rodriguez",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Johnny Cardoso",
+              "hdp": 0.5,
+              "over": "7.50"
+            },
+            {
+              "label": "Jonathan David",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Julian Alvarez",
+              "hdp": 0.5,
+              "over": "9.50"
+            },
+            {
+              "label": "Kang-in Lee",
+              "hdp": 0.5,
+              "over": "13.00"
+            },
+            {
+              "label": "Marcos Alonso",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Marcos Llorente",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Morten Hjulmand",
+              "hdp": 0.5,
+              "over": "7.00"
             }
           ]
         }
