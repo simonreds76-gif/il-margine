@@ -1,18 +1,18 @@
 {
-  "updated_at": "2026-12-19T15:36:16Z",
+  "updated_at": "2026-12-19T16:11:21Z",
   "reason": "cycle",
   "last_clv_run_at": "2026-10-24T14:00:04Z",
   "leagues": {
     "serie-a": {
-      "last_successful_run_at": "2026-12-19T15:30:18Z",
+      "last_successful_run_at": "2026-12-19T16:11:21Z",
       "last_price_run_at": "2026-12-19T15:30:18Z",
       "last_detail_run_at": "2026-12-19T09:20:11Z",
       "last_failure_at": "",
       "consecutive_failures": 0,
-      "last_tier": "off",
-      "last_decision": "off",
-      "last_message": "Skip serie-a: no upcoming fixtures inside schedule window.",
-      "next_kickoff_utc": ""
+      "last_tier": "lineup",
+      "last_decision": "ran",
+      "last_message": "Ran serie-a in lineup tier (cadence 10m, fixtures 1).",
+      "next_kickoff_utc": "2026-12-19T17:00:00Z"
     },
     "epl": {
       "last_successful_run_at": "2026-12-19T15:30:44Z",
