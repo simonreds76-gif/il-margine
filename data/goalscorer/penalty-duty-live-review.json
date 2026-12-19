@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T21:24:32.820808+00:00",
+  "generated_at": "2026-12-19T21:56:42.817298+00:00",
   "league": "serie-a",
-  "row_count": 4,
+  "row_count": 5,
   "rows": [
     {
       "date": "2026-12-19",
@@ -73,6 +73,74 @@
           "competitive": true,
           "finished": true,
           "match": "Sassuolo vs Parma",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "league": "serie-a",
+      "review_source": "verified_match_report",
+      "match": "AS Roma vs Juventus",
+      "team": "Juventus",
+      "opponent": "AS Roma",
+      "actual_taker": "Nick Woltemade",
+      "actual_role_pre_match": "primary",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "42",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Nick Woltemade",
+      "secondary_pre_match": "Kenan Yıldız",
+      "tertiary_pre_match": "Randal Kolo Muani",
+      "primary_lineup_status": "",
+      "secondary_lineup_status": "unknown",
+      "tertiary_lineup_status": "confirmed_starter",
+      "active_taker_pre_match": "Randal Kolo Muani",
+      "active_slot_pre_match": "tertiary",
+      "team_lineup_status": "unknown",
+      "review_type": "needs_manual_review",
+      "review_priority": "medium",
+      "editorial_note": "Nick Woltemade took 1 penalty attempt and scored for Juventus vs AS Roma. Primary pre-match: Nick Woltemade (unknown). Secondary pre-match: Kenan Yıldız (unknown). Pre-match active slot was tertiary -> Randal Kolo Muani. Needs manual editorial review.",
+      "context_generated_at": "2026-11-22T21:40:28.340Z",
+      "context_source_path": "admin_penalty_state:editorial",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "Yes - started",
+      "secondary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "tertiary_on_pitch_at_penalty": "Yes - started, off 88'",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|serie-a|413182319741196962|17943841642017034030",
+          "source_event_id": "17943841642017034030",
+          "match_id": "413182319741196962",
+          "source_url": "",
+          "observed_at": "2026-12-19T21:56:48+00:00",
+          "event_date": "2026-12-19",
+          "season": "2026/27",
+          "team": "Juventus",
+          "taker": "Nick Woltemade",
+          "primary": "Nick Woltemade",
+          "primary_on_pitch": true,
+          "on_pitch_proof": {
+            "player": "Nick Woltemade",
+            "minute": 42,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "298349",
+            "bucket": "starters",
+            "substitutions": [],
+            "events": [],
+            "reason": "on_pitch"
+          },
+          "minute": 42,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "AS Roma vs Juventus",
           "event_result": "scored",
           "penalty_source": "private_feed"
         }
@@ -329,6 +397,10 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1
+    "matches_checked": 1,
+    "errors": [],
+    "dates_requested": [
+      "20261219"
+    ]
   }
 }
