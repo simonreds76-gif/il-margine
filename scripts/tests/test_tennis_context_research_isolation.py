@@ -120,3 +120,24 @@ function Invoke-LoggedProcess { param($FilePath,$ArgumentList,$Label,$TimeoutSec
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FreshEloResearchScopeTests(unittest.TestCase):
+    """19 Dec: a Fresh Elo timeout (research only) marked the pricing step failed and
+    the morning run skipped strict signals and every later step."""
+    LABEL = 'Fresh Elo ratings (research only, live unchanged)'
+    setUp = ContextIsolationTests.setUp
+    run_main = ContextIsolationTests.run_main
+
+    def test_fresh_elo_is_research_only_by_exact_scope(self):
+        self.assertTrue(research_only({'script': 'tennis_elo_fresh.py', 'label': self.LABEL}))
+        self.assertFalse(research_only({'script': 'tennis_elo_fresh.py', 'label': 'Current price capture'}))
+        self.assertFalse(research_only({'script': 'oncourt-compute-fair-odds.py', 'label': self.LABEL}))
+
+    def test_fresh_elo_timeout_does_not_fail_price_delivery(self):
+        code, calls = self.run_main(fail='tennis_elo_fresh.py')
+        self.assertEqual(code, 0)
+        health = runtime.summary(self.root)
+        self.assertEqual(health['issues'], [])
+        self.assertEqual([r['script'] for r in health['research_issues']], ['tennis_elo_fresh.py'])
+        self.assertEqual(health['research_issues'][0]['issue'], 'TIMED_OUT')

@@ -77,6 +77,10 @@ RESEARCH_STEPS = {
     ('refresh-tennis-matchup-history.py', '0/6 Big-server and matchup histories (research only)'),
     ('tennis_sisal_5050.py', 'Freeze completed tournament evidence before Sisal quotes (paper only)'),
     ('tennis-most-aces-direct-live.py', 'tennis-most-aces-direct-live.py'),
+    # Research ratings for the 2027 rebuild; live prices read player_elo. Its own
+    # freshness row still alerts if the ratings go stale (19 Dec: a timeout here
+    # skipped strict signals and every later morning step).
+    ('tennis_elo_fresh.py', 'Fresh Elo ratings (research only, live unchanged)'),
 }
 RETIRED_UNATTENDED_SOURCES = {
     ('tennis-props-scrape-bet365-direct.py', 'Capture direct Bet365 service-break totals'),
