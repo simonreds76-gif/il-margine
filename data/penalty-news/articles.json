@@ -1,11 +1,72 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T20:49:47.421619+00:00",
+  "generatedAt": "2026-12-19T19:20:07.611508+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-18",
-  "captureStatus": "complete",
-  "matchesChecked": 1,
+  "captureStatus": "partial",
+  "matchesChecked": 11,
   "articles": [
+    {
+      "id": "p-e122ce86ec9bba2a1ba42fb6",
+      "slug": "2026-12-19-sebastiano-esposito-e122ce86ec9bba2a1ba42fb6",
+      "matchId": "m-0a6c1b19c6875a7efc5d4fd4",
+      "eventId": "e122ce86ec9bba2a1ba42fb6",
+      "date": "2026-12-19",
+      "kickoff": "2026-12-19T14:00:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Sebastiano Esposito",
+      "playerId": null,
+      "portrait": null,
+      "club": "Sassuolo",
+      "clubSlug": "sassuolo",
+      "clubUrl": "/penalty-takers/serie-a/sassuolo",
+      "crest": "/team-logos/serie-a/sassuolo.png",
+      "opponent": "Parma",
+      "home": "Sassuolo",
+      "away": "Parma",
+      "homeScore": 4,
+      "awayScore": 1,
+      "minute": "68",
+      "outcome": "scored",
+      "title": "Sebastiano Esposito scores from the spot against Parma",
+      "sentences": [
+        "Sebastiano Esposito scored a penalty for Sassuolo in minute 68 against Parma.",
+        "The match finished Sassuolo 4–1 Parma."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Emanuele Valeri",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "87",
+          "88"
+        ],
+        "type": "foul",
+        "wonBy": "Cristian Volpato",
+        "sentence": "Cristian Volpato won the penalty after a foul by Emanuele Valeri inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Sebastiano Esposito converted a penalty in the 68th minute of Sassuolo’s 4–1 win over Parma.",
+        "Cristian Volpato won the penalty after a foul by Emanuele Valeri inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Domenico Berardi (off the pitch), Sebastiano Esposito (on the pitch), Armand Laurienté (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "32e3a22044300b1a844cb576",
+      "eventHash": "04d0c11b195893647d4fa36e",
+      "publishedAt": "2026-12-19T19:20:07.611508+00:00",
+      "updatedAt": "2026-12-19T19:20:07.611508+00:00"
+    },
     {
       "id": "p-5e85594ff853a69612755b7e",
       "slug": "2026-12-18-antonio-raimondo-5e85594ff853a69612755b7e",
