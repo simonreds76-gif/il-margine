@@ -37,24 +37,27 @@ def timestamps(obj):
 
 
 def price_age(key, events, now):
-    """Age of Pinnacle's newest price for the next match in eight hours, or why there is none."""
-    nxt = upcoming(events, now)
+    """Age of Pinnacle's newest price across the next five matches in eight hours, or why there is none."""
+    nxt = upcoming(events, now)[:5]
     if not nxt:
         return None, "no_match"
     try:
         response = requests.post(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer " + key},
-                                 json={"event_ids": [nxt[0]["id"]], "bookmakers": "pinnacle"},
+                                 json={"event_ids": [e["id"] for e in nxt], "bookmakers": "pinnacle"},
                                  timeout=20, allow_redirects=False)
         if response.status_code != 200:
             return None, f"{response.status_code // 100}xx"
-        quotes = quotes_by_event(response.json()).get(nxt[0]["id"]) or []
+        by_event = quotes_by_event(response.json())
+        quotes = [q for e in nxt for q in by_event.get(e["id"]) or []]
         newest = max(timestamps(quotes), default=None)
     except requests.Timeout:
         return None, "timeout"
     except (requests.RequestException, ValueError, AttributeError, TypeError):
         return None, "invalid_response"
+    if not quotes:
+        return None, "no_quotes"
     if newest is None:
-        return None, "no_prices"
+        return None, "no_as_of"
     return round((now - newest).total_seconds()), None
 
 
