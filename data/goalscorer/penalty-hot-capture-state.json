@@ -360,7 +360,7 @@
     "12245821072814773812": "2026-12-19",
     "13781567369537994063": "2026-12-19",
     "17531288257244859940": "2026-12-19",
-    "784962708022799074": "2026-12-18",
+    "784962708022799074": "2026-12-19",
     "13219736932115386265": "2026-12-18",
     "15415933753426275628": "2026-12-19",
     "6672927758519537419": "2026-12-18",
@@ -408,11 +408,26 @@
     "13009669540895703830": "2026-12-18",
     "4487754617427969589": "2026-12-19",
     "14289981575608485914": "2026-12-19",
-    "5408677616223905205": "2026-12-19"
+    "5408677616223905205": "2026-12-19",
+    "2147759392028379805": "2026-12-19",
+    "13725756870211730697": "2026-12-19"
   },
-  "updated_at": "2026-12-19T16:10:51.316554+00:00",
-  "checked_this_run": 2,
-  "errors": [],
+  "updated_at": "2026-12-19T16:56:28.206473+00:00",
+  "checked_this_run": 6,
+  "errors": [
+    {
+      "match_id": "11435783194919431083",
+      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
+    },
+    {
+      "match_id": "2258730758104503824",
+      "reason": "No verified penalty source for FC Cologne at Mainz"
+    },
+    {
+      "match_id": "4214331235445499752",
+      "reason": "Incomplete match timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16610,12 +16625,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-18T16:55:55.813242+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-18T16:55:55.813242+00:00",
+      "verified_at": "2026-12-19T16:56:28.206473+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -18538,7 +18553,7 @@
         "status": {
           "utcTime": "2026-12-19T15:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18546,7 +18561,12 @@
       "report_key": "4214331235445499752",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "reason": "Incomplete match timeline",
+      "next_attempt": "2026-12-19T17:56:28.206473+00:00"
     },
     "9631708822088608395": {
       "league": "epl",
@@ -18755,7 +18775,7 @@
         "status": {
           "utcTime": "2026-12-19T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18763,7 +18783,21 @@
       "report_key": "11435783194919431083",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "patrik schick",
+          83,
+          0,
+          "scored"
+        ]
+      ],
+      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen",
+      "next_attempt": "2026-12-19T17:56:28.206473+00:00"
     },
     "2147759392028379805": {
       "league": "bundesliga",
@@ -18781,15 +18815,24 @@
         "status": {
           "utcTime": "2026-12-19T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "2147759392028379805",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T16:56:28.206473+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "2258730758104503824": {
       "league": "bundesliga",
@@ -18807,7 +18850,7 @@
         "status": {
           "utcTime": "2026-12-19T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18815,7 +18858,13 @@
       "report_key": "2258730758104503824",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for FC Cologne at Mainz",
+      "next_attempt": "2026-12-19T17:56:28.206473+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -18833,15 +18882,24 @@
         "status": {
           "utcTime": "2026-12-19T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "13725756870211730697",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T16:56:28.206473+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "17326726101789860432": {
       "league": "bundesliga",
@@ -19697,7 +19755,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-19T13:10:39.192526+00:00",
+      "checked_at": "2026-12-19T16:56:28.206473+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19757,7 +19815,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T16:10:51.316554+00:00",
+      "checked_at": "2026-12-19T16:56:28.206473+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19768,7 +19826,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T16:10:51.316554+00:00",
+      "checked_at": "2026-12-19T16:56:28.206473+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -19795,8 +19853,8 @@
   "coverage": {
     "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 409,
-    "pending": 15,
+    "verified": 411,
+    "pending": 13,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
