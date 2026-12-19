@@ -407,14 +407,9 @@
     "477225638365528468": "2026-12-19",
     "13009669540895703830": "2026-12-18"
   },
-  "updated_at": "2026-12-19T12:10:26.882136+00:00",
-  "checked_this_run": 4,
-  "errors": [
-    {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
-    }
-  ],
+  "updated_at": "2026-12-19T13:10:39.192526+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18487,7 +18482,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T12:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18617,7 +18612,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T13:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19664,7 +19659,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-19T05:22:46.794480+00:00",
+      "checked_at": "2026-12-19T13:10:39.192526+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19724,7 +19719,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T12:10:26.882136+00:00",
+      "checked_at": "2026-12-19T13:10:39.192526+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19735,7 +19730,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T12:10:26.882136+00:00",
+      "checked_at": "2026-12-19T13:10:39.192526+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
