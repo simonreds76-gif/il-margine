@@ -404,10 +404,11 @@
     "9382313872924146303": "2026-12-18",
     "12959641929790865016": "2026-12-18",
     "2465797817871651807": "2026-12-18",
+    "477225638365528468": "2026-12-19",
     "13009669540895703830": "2026-12-18"
   },
-  "updated_at": "2026-12-18T22:56:02.610857+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-19T00:28:44.531359+00:00",
+  "checked_this_run": 1,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -18340,15 +18341,18 @@
       },
       "date": "2026-12-18",
       "report_key": "477225638365528468",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-18T00:59:42.417070+00:00",
       "pending_since": "2026-12-18T00:59:42.417070+00:00",
-      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-19T00:28:44.531359+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Internazionale at Lecce",
-      "next_attempt": "2026-12-18T22:57:18.823769+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-19T00:28:44.531359+00:00",
+      "penalty_count": 0
     },
     "13009669540895703830": {
       "league": "bundesliga",
@@ -18384,6 +18388,448 @@
       "verified_at": "2026-12-18T21:57:18.823769+00:00",
       "penalty_count": 0,
       "next_attempt": ""
+    },
+    "4487754617427969589": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "4487754617427969589",
+        "home": {
+          "id": 3997,
+          "name": "Sassuolo"
+        },
+        "away": {
+          "id": 115,
+          "name": "Parma"
+        },
+        "status": {
+          "utcTime": "2026-12-19T14:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "4487754617427969589",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "14727262234535726158": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "14727262234535726158",
+        "home": {
+          "id": 103,
+          "name": "AC Milan"
+        },
+        "away": {
+          "id": 2572,
+          "name": "Como"
+        },
+        "status": {
+          "utcTime": "2026-12-19T17:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "14727262234535726158",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "413182319741196962": {
+      "league": "serie-a",
+      "league_id": 55,
+      "match": {
+        "id": "413182319741196962",
+        "home": {
+          "id": 104,
+          "name": "AS Roma"
+        },
+        "away": {
+          "id": 111,
+          "name": "Juventus"
+        },
+        "status": {
+          "utcTime": "2026-12-19T19:45Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "413182319741196962",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "14289981575608485914": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "14289981575608485914",
+        "home": {
+          "id": 337,
+          "name": "Brentford"
+        },
+        "away": {
+          "id": 361,
+          "name": "Newcastle United"
+        },
+        "status": {
+          "utcTime": "2026-12-19T12:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "14289981575608485914",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "4214331235445499752": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "4214331235445499752",
+        "home": {
+          "id": 349,
+          "name": "AFC Bournemouth"
+        },
+        "away": {
+          "id": 388,
+          "name": "Coventry City"
+        },
+        "status": {
+          "utcTime": "2026-12-19T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "4214331235445499752",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "9631708822088608395": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "9631708822088608395",
+        "home": {
+          "id": 357,
+          "name": "Leeds United"
+        },
+        "away": {
+          "id": 370,
+          "name": "Fulham"
+        },
+        "status": {
+          "utcTime": "2026-12-19T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "9631708822088608395",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "14429828463147863107": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "14429828463147863107",
+        "home": {
+          "id": 382,
+          "name": "Manchester City"
+        },
+        "away": {
+          "id": 306,
+          "name": "Hull City"
+        },
+        "status": {
+          "utcTime": "2026-12-19T15:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "14429828463147863107",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "10840065778846877766": {
+      "league": "epl",
+      "league_id": 47,
+      "match": {
+        "id": "10840065778846877766",
+        "home": {
+          "id": 364,
+          "name": "Liverpool"
+        },
+        "away": {
+          "id": 367,
+          "name": "Tottenham Hotspur"
+        },
+        "status": {
+          "utcTime": "2026-12-19T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "10840065778846877766",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "5408677616223905205": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "5408677616223905205",
+        "home": {
+          "id": 243,
+          "name": "Sevilla"
+        },
+        "away": {
+          "id": 87,
+          "name": "Racing Santander"
+        },
+        "status": {
+          "utcTime": "2026-12-19T13:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "5408677616223905205",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "4013956445420749224": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "4013956445420749224",
+        "home": {
+          "id": 94,
+          "name": "Valencia"
+        },
+        "away": {
+          "id": 88,
+          "name": "Espanyol"
+        },
+        "status": {
+          "utcTime": "2026-12-19T15:15Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "4013956445420749224",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "8067226036694032749": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "8067226036694032749",
+        "home": {
+          "id": 97,
+          "name": "Osasuna"
+        },
+        "away": {
+          "id": 102,
+          "name": "Villarreal"
+        },
+        "status": {
+          "utcTime": "2026-12-19T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "8067226036694032749",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "14180509348772657813": {
+      "league": "la-liga",
+      "league_id": 87,
+      "match": {
+        "id": "14180509348772657813",
+        "home": {
+          "id": 83,
+          "name": "Barcelona"
+        },
+        "away": {
+          "id": 89,
+          "name": "Real Sociedad"
+        },
+        "status": {
+          "utcTime": "2026-12-19T20:00Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "14180509348772657813",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "11435783194919431083": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "11435783194919431083",
+        "home": {
+          "id": 131,
+          "name": "Bayer Leverkusen"
+        },
+        "away": {
+          "id": 125,
+          "name": "Eintracht Frankfurt"
+        },
+        "status": {
+          "utcTime": "2026-12-19T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "11435783194919431083",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "2147759392028379805": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "2147759392028379805",
+        "home": {
+          "id": 3841,
+          "name": "FC Augsburg"
+        },
+        "away": {
+          "id": 3307,
+          "name": "SC Paderborn 07"
+        },
+        "status": {
+          "utcTime": "2026-12-19T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "2147759392028379805",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "2258730758104503824": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "2258730758104503824",
+        "home": {
+          "id": 2950,
+          "name": "Mainz"
+        },
+        "away": {
+          "id": 122,
+          "name": "FC Cologne"
+        },
+        "status": {
+          "utcTime": "2026-12-19T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "2258730758104503824",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "13725756870211730697": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "13725756870211730697",
+        "home": {
+          "id": 10388,
+          "name": "SV Elversberg"
+        },
+        "away": {
+          "id": 127,
+          "name": "Hamburg SV"
+        },
+        "status": {
+          "utcTime": "2026-12-19T14:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "13725756870211730697",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+    },
+    "17326726101789860432": {
+      "league": "bundesliga",
+      "league_id": 54,
+      "match": {
+        "id": "17326726101789860432",
+        "home": {
+          "id": 11420,
+          "name": "RB Leipzig"
+        },
+        "away": {
+          "id": 124,
+          "name": "Borussia Dortmund"
+        },
+        "status": {
+          "utcTime": "2026-12-19T17:30Z",
+          "started": false,
+          "finished": false,
+          "cancelled": false
+        }
+      },
+      "date": "2026-12-19",
+      "report_key": "17326726101789860432",
+      "state": "pending",
+      "first_seen": "2026-12-19T00:28:44.531359+00:00",
+      "pending_since": "2026-12-19T00:28:44.531359+00:00"
     }
   },
   "schema_version": 2,
@@ -19252,7 +19698,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-18T20:13:03.846369+00:00",
+      "checked_at": "2026-12-19T00:28:44.531359+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19273,7 +19719,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-18T22:56:02.610857+00:00",
+      "checked_at": "2026-12-19T00:28:44.531359+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19281,13 +19727,38 @@
         "477225638365528468"
       ],
       "missing_known_ids": []
+    },
+    "20261219": {
+      "ok": true,
+      "checked_at": "2026-12-19T00:28:44.531359+00:00",
+      "expected": 17,
+      "match_ids": [
+        "10840065778846877766",
+        "11435783194919431083",
+        "13725756870211730697",
+        "14180509348772657813",
+        "14289981575608485914",
+        "14429828463147863107",
+        "14727262234535726158",
+        "17326726101789860432",
+        "2147759392028379805",
+        "2258730758104503824",
+        "4013956445420749224",
+        "413182319741196962",
+        "4214331235445499752",
+        "4487754617427969589",
+        "5408677616223905205",
+        "8067226036694032749",
+        "9631708822088608395"
+      ],
+      "missing_known_ids": []
     }
   },
   "coverage": {
-    "expected": 407,
+    "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 405,
-    "pending": 2,
+    "verified": 406,
+    "pending": 18,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
