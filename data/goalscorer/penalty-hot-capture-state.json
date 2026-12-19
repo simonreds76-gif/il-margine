@@ -405,11 +405,17 @@
     "12959641929790865016": "2026-12-19",
     "2465797817871651807": "2026-12-18",
     "477225638365528468": "2026-12-19",
-    "13009669540895703830": "2026-12-18"
+    "13009669540895703830": "2026-12-18",
+    "14289981575608485914": "2026-12-19"
   },
-  "updated_at": "2026-12-19T14:25:54.478360+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-19T14:55:44.906201+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "5408677616223905205",
+      "reason": "No verified penalty source for Racing Santander at Sevilla"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18483,15 +18489,24 @@
         "status": {
           "utcTime": "2026-12-19T12:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "14289981575608485914",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T14:55:44.906201+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T14:55:44.906201+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "4214331235445499752": {
       "league": "epl",
@@ -18613,7 +18628,7 @@
         "status": {
           "utcTime": "2026-12-19T13:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18621,7 +18636,13 @@
       "report_key": "5408677616223905205",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T14:55:44.906201+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Racing Santander at Sevilla",
+      "next_attempt": "2026-12-19T15:55:44.906201+00:00"
     },
     "4013956445420749224": {
       "league": "la-liga",
@@ -18716,7 +18737,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18742,7 +18763,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18768,7 +18789,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18794,7 +18815,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19712,14 +19733,14 @@
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-19T10:24:20.334019+00:00",
+      "checked_at": "2026-12-19T14:55:44.906201+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T14:25:54.478360+00:00",
+      "checked_at": "2026-12-19T14:55:44.906201+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19730,7 +19751,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T14:25:54.478360+00:00",
+      "checked_at": "2026-12-19T14:55:44.906201+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -19757,8 +19778,8 @@
   "coverage": {
     "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 406,
-    "pending": 18,
+    "verified": 407,
+    "pending": 17,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
