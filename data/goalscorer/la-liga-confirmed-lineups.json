@@ -800,9 +800,9 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Stole Dimitrievski",
         "Pablo Maffeo",
@@ -1058,10 +1058,17 @@
       "kickoff_utc": "2026-12-19T15:15:00+00:00",
       "home_team": "Valencia",
       "away_team": "Espanyol",
-      "observed_at": "2026-12-19T14:24:40.819771+00:00",
-      "changed_at": "2026-12-19T14:24:40.819771+00:00",
+      "observed_at": "2026-12-19T14:44:23.295787+00:00",
+      "changed_at": "2026-12-19T14:44:23.295787+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-39023acbb517c7c31fab5d9c",
+        "kickoff_utc": "2026-12-19T15:15:00+00:00",
+        "lineup_fingerprint": "d7b4138fb414f15d4612",
+        "home": "4-4-2",
+        "away": "3-4-3"
+      }
     },
     {
       "lineup_type": "predicted",
