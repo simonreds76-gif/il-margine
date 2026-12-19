@@ -529,9 +529,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Arijanet Murić",
         "Ignace Van der Brempt",
@@ -787,10 +787,17 @@
       "kickoff_utc": "2026-12-19T14:00:00+00:00",
       "home_team": "Sassuolo",
       "away_team": "Parma",
-      "observed_at": "2026-12-19T12:47:51.636665+00:00",
-      "changed_at": "2026-12-19T12:47:51.636665+00:00",
+      "observed_at": "2026-12-19T13:09:21.978206+00:00",
+      "changed_at": "2026-12-19T13:09:21.978206+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-0a6c1b19c6875a7efc5d4fd4",
+        "kickoff_utc": "2026-12-19T14:00:00+00:00",
+        "lineup_fingerprint": "4495b84651a45fe7b773",
+        "home": "4-3-3",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "predicted",
