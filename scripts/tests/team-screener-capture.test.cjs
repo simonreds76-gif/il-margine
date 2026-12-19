@@ -1,0 +1,74 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const test = require('node:test');
+
+const file = process.env.TEAM_SCREENER_TEST_SOURCE || path.join(__dirname, '..', 'team-screener-capture.cjs');
+const base = 'https://www.statshub.com';
+function mock({failPage, filtered}={}) {
+  let waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
+  const emit = (page, minOdds='1.01') => {
+    if (page===failPage) { waiter?.reject(Object.assign(new Error('simulated response timeout'),{name:'TimeoutError'})); return; }
+    if (!waiter) { late=true; return; }
+    const url=base+'/api/props/team-screener?limit=1&offset='+(page-1)+'&minOdds='+minOdds+(filtered?'&minOpponentHitRateL10=5':'');
+    const obj={data:[{id:String(page),eventId:'e',eventTimestamp:'2026-12-20', leagueName:'test',statType:'shots',teamId:'team',oddsType:'over',line:1.5,bookmakers:[{odds:{}}]}],pagination:{currentPage:page,totalCount:2,hasNextPage:page===1}};
+    const response={url:()=>url,ok:()=>true,text:async()=>JSON.stringify(obj)};
+    if (waiter.predicate(response)) waiter.resolve(response);
+    else waiter.reject(Object.assign(new Error('simulated response timeout'),{name:'TimeoutError'}));
+  };
+  const p={
+    goto:async url=>{observedURL=url;if(url.startsWith(base))emit(1,new URL(url).searchParams.get('minOdds')||'1.40');},
+    waitForResponse(predicate){return new Promise((resolve,reject)=>{waiter={predicate,resolve,reject};});},
+    locator(selector){return selector==='input[type=range]'?{evaluateAll:async()=>[['Opponent hit rate min',0],['Hit rate min',0]]}:{first:()=>({waitFor:async()=>{}})};},
+    getByRole(role){return role==='slider'?{press:async()=>{homes++; if(waiter)waiter.reject(Object.assign(new Error('slider value set without a page response'),{name:'TimeoutError'}));},inputValue:async()=>'1.01'}:{click:async()=>{nextClicks++;emit(2);}};}
+  };
+  const mod={exports:{}};
+  function requireMock(name) {
+    if(name==='playwright-core')return {};
+    if(name==='./capture-priority.cjs')return {forContext:()=>null};
+    if(name==='./statshub-tab-guard.cjs')return {withCaptureTab:async(ctx,url,action)=>{
+      openedURL=url;try{await p.goto(url);return await action(p);}finally{closed=true;}
+    }};
+    return require(name);
+  }
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{require:requireMock,module:mod,process:{env:{}},URL,setTimeout,Date});
+  return {run:()=>mod.exports.capture({contexts:()=>[{}]}),responseAt:mod.exports.responseAt,details:()=>({openedURL,observedURL,nextClicks,homes,closed,late})};
+}
+
+test('observes first filtered response before navigation; never presses the odds slider',async()=>{
+  const m=mock();
+  const result=await m.run();
+  assert.equal(result.complete,true);
+  assert.equal(result.row_count,2);
+  assert.equal(result.pages.length,2);
+  assert.equal(m.details().openedURL,'about:blank');
+  const u=new URL(m.details().observedURL);
+  assert.equal(u.searchParams.get('minOdds'),'1.01');
+  assert.equal(u.searchParams.get('minHit'),'0');
+  assert.equal(u.searchParams.get('oppMinHit'),'0');
+  assert.equal(m.details().homes,0);
+  assert.equal(m.details().nextClicks,1);
+  assert.equal(m.details().closed,true);
+  assert.equal(m.details().late,false);
+});
+test('rejects missing or wrong initial minimum rather than accepting a default view',()=>{
+  const {responseAt:f}=mock();
+  function r(query){return {url:()=>base+'/api/props/team-screener?'+query};}
+  assert.equal(f(r('offset=0'),0),false);
+  assert.equal(f(r('offset=0&minOdds=1.40'),0),false);
+  assert.equal(f(r('offset=0&minOdds=1.01'),0),true);
+  assert.equal(f(r('offset=2&minOdds=1.01'),0),false);
+});
+test('distinguishes seed and pagination timeouts, and closes only the managed tab',async()=>{
+  for(const p of [1,2]){
+    const m=mock({failPage:p});
+    await assert.rejects(m.run(),new RegExp('TEAM_PAGE_'+p+'_RESPONSE_TIMEOUT'));
+    assert.equal(m.details().closed,true);
+  }
+});
+test('fails closed if the request actually applies a positive hit-rate minimum',async()=>{
+  const m=mock({filtered:true});
+  await assert.rejects(m.run(),/TEAM_HIT_RATE_REQUEST_FILTERED/);
+});
