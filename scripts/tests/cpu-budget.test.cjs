@@ -66,6 +66,8 @@ test('failed and slow loads cannot leave stale successful entries',async()=>{
 });
 test('scope keys coalesce queries; live responses cache briefly; errors are not cached',async()=>{
  let queries=0,fail=false;
+ const fixtureCrests={home:'/hull.png',away:'/everton.png'};
+ const artwork={getTipArtwork:()=>[{name:'Michael Keane',src:'verified.png',kind:'player'}],getPropFixtureCrests:()=>fixtureCrests};
  const query=new Proxy({}, {get:(_,key)=>key==='then' ? (resolve)=>resolve({data:[{id:1,market:'props',category:'pl',event:'Hull vs Everton',player:'Keane'}],error:fail?{message:'offline'}:null}) : ()=>query});
  const storedIdentity=compile(fs.readFileSync(path.join(root,'src/lib/tip-stored-identity.ts'),'utf8'),{
   'server-only':{},
@@ -76,7 +78,7 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
  const monthlyLoader=compile(fs.readFileSync(path.join(root,'src/lib/public-record.ts'),'utf8'),{
   'server-only':{},
   '@/lib/tip-stored-identity':storedIdentity,
-  '@/lib/tip-artwork':{getTipArtwork:()=>[{name:'Michael Keane',src:'verified.png',kind:'player'}]},
+  '@/lib/tip-artwork':artwork,
   '@/lib/monthly-record':compile(fs.readFileSync(path.join(root,'src/lib/monthly-record.ts'),'utf8')),
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
   '@/lib/supabase-server':{getSupabaseAdmin:()=>({from:()=>{queries++;return query}}),hasSupabaseAdminConfig:()=>true},
@@ -86,7 +88,7 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
   '@/lib/public-record':monthlyLoader,
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
   '@/lib/tip-stored-identity':storedIdentity,
-  '@/lib/tip-artwork':{getTipArtwork:()=>[{name:'Michael Keane',src:'verified.png',kind:'player'}]},
+  '@/lib/tip-artwork':artwork,
   '@/lib/bounded-async-cache':cache,
   '@/lib/supabase-server':{getSupabaseAdmin:()=>({from:()=>{queries++;return query}})},
   '@/lib/bet-category':{getDisplayBetCategory:()=>''},
@@ -95,6 +97,11 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
  const responses=await Promise.all(['home','home&ts=1','home&ts=2'].map(s=>api.GET(new Request('https://example.com/api/public-record?scope='+s))));
  assert.equal(queries,4);
  for(const r of responses){assert.equal(r.status,200);assert.match(r.headers.get('Cache-Control'),/s-maxage=30/);assert.doesNotMatch(r.headers.get('Cache-Control'),/stale-while/);const body=await r.json();assert.equal(body.pending[0].artwork[0].src,'verified.png');assert.equal(body.recent[0].artwork[0].src,'verified.png')}
+ const initial=await monthlyLoader.fetchMarketPayload('props');
+ assert.deepEqual(initial.pending[0].fixtureCrests,fixtureCrests);
+ const props=await api.GET(new Request('https://example.com/api/public-record?scope=props'));
+ assert.equal(props.status,200);
+ assert.deepEqual((await props.json()).pending[0].fixtureCrests,fixtureCrests);
  fail=true;const error=await api.GET(new Request('https://example.com/api/public-record?scope=tennis'));
  assert.equal(error.status,500);assert.equal(error.headers.get('Cache-Control'),'no-store');
  fail=false;assert.equal((await api.GET(new Request('https://example.com/api/public-record?scope=tennis'))).status,200);

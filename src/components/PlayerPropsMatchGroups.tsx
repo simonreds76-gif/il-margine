@@ -118,9 +118,10 @@ function buildGroups(bets: Bet[], mode: Mode): MatchGroup[] {
   return groups;
 }
 
-function Crest({ team, category }: { team: string | null; category: string }) {
+function Crest({ team, category, resolvedSrc }: { team: string | null; category: string; resolvedSrc?: string | null }) {
   const [errored, setErrored] = useState(false);
-  const src = resolveTeamLogoPath(team, category);
+  // Old cached payloads omit the field; an explicit null never triggers a name guess.
+  const src = resolvedSrc === undefined ? resolveTeamLogoPath(team, category) : resolvedSrc;
   const label = initials(team, category);
   const showImage = Boolean(src) && !errored;
   return (
@@ -185,6 +186,7 @@ function RecordChip({ group }: { group: MatchGroup }) {
 }
 
 function MatchCard({ group, mode, open, onToggle }: { group: MatchGroup; mode: Mode; open: boolean; onToggle: () => void }) {
+  const crests = group.bets[0]?.fixtureCrests;
   const netClass = group.netProfit > 0 ? "text-emerald-400" : group.netProfit < 0 ? "text-rose-400" : "text-slate-400";
 
   return (
@@ -196,8 +198,8 @@ function MatchCard({ group, mode, open, onToggle }: { group: MatchGroup; mode: M
         className="flex min-h-14 w-full items-center gap-2 px-3 py-3 text-left transition-colors hover:bg-slate-800/30 focus-visible:outline-2 focus-visible:outline-emerald-300 sm:gap-3 sm:px-4"
       >
         <span className="flex shrink-0 -space-x-2">
-          <Crest team={group.home} category={group.category} />
-          <Crest team={group.away} category={group.category} />
+          <Crest team={group.home} category={group.category} resolvedSrc={crests?.home} />
+          <Crest team={group.away} category={group.category} resolvedSrc={crests?.away} />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-semibold leading-snug text-slate-100 break-words sm:text-base">{group.event}</span>

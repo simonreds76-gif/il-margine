@@ -73,7 +73,7 @@ test('Italy resolves for Nations League tips without World Cup qualification', (
 
 test('Racing de Santander and AZ tip names resolve across competition categories', () => {
   for (const category of ['all', 'props', 'laliga', 'uel', 'football']) {
-    for (const name of ['Racing de Santander', 'Racing Santander', 'Real Racing Club de Santander']) {
+    for (const name of ['Racing de Santander', 'Racing Santander', 'Real Racing Club', 'Real Racing Club de Santander']) {
       assert.equal(checkFile(name, category), '/team-logos/la-liga/racing-santander.png');
     }
     for (const name of ['AZ Alkmaar', 'Az Alkmaar', 'AZ']) {

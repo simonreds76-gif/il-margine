@@ -5,7 +5,7 @@ import { resolveTennisPortrait } from "./tennis-portrait.mjs";
 import { foldNameText } from "./player-name-matching";
 import { localFootballPlayer } from "./local-football-portrait";
 import { resolveTeamLogoPath, resolveVerifiedTeamLogoPath } from "./team-logos";
-import type { TipPortrait } from "./tip-artwork-types";
+import type { PropFixtureCrests, TipPortrait } from "./tip-artwork-types";
 import { imageFor, siteIdentities } from "./identity-images";
 import type { TipIdentityFields } from "./tip-identity-match";
 import { tipIdentityForDisplay } from "./tip-stored-identity";
@@ -63,7 +63,20 @@ export function tipFixtureClubSrc(pick: PickIdentity, side: 0 | 1, name: string,
   const meta = map?.image("clubs",id) ?? null;
   const badge = imageFor({kind:"club",id,size:128},meta);
   if (meta?.blocked) return null;
-  return badge.placeholder ? resolveVerifiedTeamLogoPath(name,pick.category) : badge.src;
+  if (meta?.saved && !badge.placeholder) return badge.src;
+  const canonicalName = map?.displayName("clubs", id);
+  const local = resolveVerifiedTeamLogoPath(canonicalName, pick.category);
+  return local ?? (badge.placeholder ? null : badge.src);
+}
+
+export function getPropFixtureCrests(pick: PickIdentity): PropFixtureCrests | undefined {
+  if (pick.market !== "props") return undefined;
+  const [home, away] = participants(pick.event);
+  if (!home || !away) return { home: null, away: null };
+  return {
+    home: tipFixtureClubSrc(pick, 0, home, resolveVerifiedTeamLogoPath),
+    away: tipFixtureClubSrc(pick, 1, away, resolveVerifiedTeamLogoPath),
+  };
 }
 
 export function getPropFixtureBadges(pick: PickIdentity): TipPortrait[] {

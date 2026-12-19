@@ -4,3 +4,5 @@ export type TipPortrait = {
   kind: "player" | "club" | "country";
   fallbackSrc?: string | null;
 };
+
+export type PropFixtureCrests = { home: string | null; away: string | null };
