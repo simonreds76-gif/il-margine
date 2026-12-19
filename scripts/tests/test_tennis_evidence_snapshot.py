@@ -36,6 +36,28 @@ class TennisEvidenceSnapshotTests(unittest.TestCase):
             self.assertEqual(payload["sections"][section], json.loads(payload["files"][file]["content"]))
         self.assertFalse(any(name.startswith("data/oncourt/") for name in payload["files"]))
 
+    def test_refresh_freshness_is_saved_before_input_freshness_reads_it(self) -> None:
+        """19 Dec: the snapshot read refresh-freshness.json for the input rows, then rewrote it,
+        so a run that stopped early showed yesterday's profile time as STALE."""
+        import tennis_input_freshness
+        import tennis_refresh_freshness
+        order = []
+        real_summary = tennis_refresh_freshness.summary
+        real_local = tennis_input_freshness.write_local
+
+        def summary(*args, **kwargs):
+            order.append("refresh")
+            return real_summary(*args, **kwargs)
+
+        def write_local(root):
+            order.append("input")
+            return real_local(root)
+
+        with patch.object(tennis_refresh_freshness, "summary", side_effect=summary), \
+                patch.object(tennis_input_freshness, "write_local", side_effect=write_local):
+            MODULE.build_snapshot()
+        self.assertEqual(order[:2], ["refresh", "input"])
+
     def test_payload_hash_ignores_generation_time(self) -> None:
         MODULE.build_snapshot()  # a fresh checkout has no local status files yet; the first build writes them
         first = MODULE.build_snapshot()

@@ -439,11 +439,8 @@ def build_snapshot() -> dict[str, Any]:
 
     from tennis_runtime_health import summary as runtime_summary, overlay_feed_health
     runtime = runtime_summary(ROOT)
-    from tennis_input_freshness import VERSION as FRESHNESS_VERSION, write_local as write_input_freshness
-    try:
-        input_freshness = write_input_freshness(ROOT)
-    except Exception as exc:
-        input_freshness = {"version": FRESHNESS_VERSION, "state": "CHECK_FAILED", "error_type": type(exc).__name__}
+    # Save the refresh freshness first: the input rows read refresh-freshness.json (e.g. player
+    # profiles), so building them first showed the previous run's times (19 Dec).
     from tennis_refresh_freshness import summary as freshness_summary
     freshness=freshness_summary(ROOT,include_delivery=False)
     try:
@@ -451,6 +448,11 @@ def build_snapshot() -> dict[str, Any]:
         if read_json(freshness_path)!=freshness:write_json(freshness_path,freshness)
     except OSError:
         freshness={**freshness,'state':'CHECK_REQUIRED','issues':freshness.get('issues',[])+['Local freshness report could not be saved; other Monitor data remains available.']}
+    from tennis_input_freshness import VERSION as FRESHNESS_VERSION, write_local as write_input_freshness
+    try:
+        input_freshness = write_input_freshness(ROOT)
+    except Exception as exc:
+        input_freshness = {"version": FRESHNESS_VERSION, "state": "CHECK_FAILED", "error_type": type(exc).__name__}
     from tennis_opponent_return_reporting import section as opponent_return_section
     from tennis_masters_handicap_reporting import section as masters_section
     sections = {
