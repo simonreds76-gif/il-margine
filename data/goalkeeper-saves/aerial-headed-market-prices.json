@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T15:54:23Z",
+  "generated_at": "2026-12-19T17:54:14Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
     {
@@ -4370,28 +4370,28 @@
       "home": "FC Barcelona",
       "away": "Real Sociedad San Sebastian",
       "kickoff": "2026-12-19T20:00:00Z",
-      "captured_at": "2026-12-19T15:54:23Z",
+      "captured_at": "2026-12-19T17:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target",
-          "updatedAt": "2026-12-19T10:14:12.659Z",
+          "updatedAt": "2026-12-19T17:50:16.619Z",
           "odds": [
             {
               "label": "Carlos Soler",
               "hdp": 0.5,
-              "over": "15.00"
+              "over": "17.00"
             },
             {
               "label": "Eric Garcia",
               "hdp": 0.5,
-              "over": "4.00"
+              "over": "4.20"
             },
             {
               "label": "Fermin Lopez",
               "hdp": 0.5,
-              "over": "9.00"
+              "over": "8.50"
             },
             {
               "label": "Gavi",
@@ -4406,12 +4406,12 @@
             {
               "label": "Jon Aramburu",
               "hdp": 0.5,
-              "over": "11.00"
+              "over": "10.00"
             },
             {
               "label": "Jon Martin",
               "hdp": 0.5,
-              "over": "6.50"
+              "over": "6.00"
             },
             {
               "label": "Jon Pacheco",
@@ -4446,7 +4446,7 @@
             {
               "label": "Rodri",
               "hdp": 0.5,
-              "over": "8.00"
+              "over": "8.50"
             },
             {
               "label": "Takefusa Kubo",
@@ -9401,7 +9401,7 @@
       "home": "Nottingham Forest",
       "away": "Everton FC",
       "kickoff": "2026-12-20T14:00:00Z",
-      "captured_at": "2026-12-19T15:54:23Z",
+      "captured_at": "2026-12-19T17:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
@@ -9513,13 +9513,13 @@
       "home": "RC Celta de Vigo",
       "away": "Atletico Madrid",
       "kickoff": "2026-12-20T15:15:00Z",
-      "captured_at": "2026-12-19T15:54:23Z",
+      "captured_at": "2026-12-19T17:54:14Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target",
-          "updatedAt": "2026-12-19T15:21:53.456Z",
+          "updatedAt": "2026-12-19T17:31:44.308Z",
           "odds": [
             {
               "label": "Alexander Sorloth",
@@ -9534,7 +9534,7 @@
             {
               "label": "Giuliano Simeone",
               "hdp": 0.5,
-              "over": "12.00"
+              "over": "13.00"
             },
             {
               "label": "Ilaix Moriba",
@@ -9544,7 +9544,7 @@
             {
               "label": "Javi Rodriguez",
               "hdp": 0.5,
-              "over": "6.50"
+              "over": "7.00"
             },
             {
               "label": "Johnny Cardoso",
@@ -9564,7 +9564,7 @@
             {
               "label": "Kang-in Lee",
               "hdp": 0.5,
-              "over": "13.00"
+              "over": "12.00"
             },
             {
               "label": "Marcos Alonso",
@@ -9582,6 +9582,2699 @@
               "over": "7.00"
             }
           ]
+        }
+      ]
+    },
+    {
+      "event_id": "71945500",
+      "home": "AS Roma",
+      "away": "Juventus Turin",
+      "kickoff": "2026-12-19T19:45:00Z",
+      "captured_at": "2026-12-19T17:54:14Z",
+      "bookmaker": "Bet365",
+      "source": "moviodds_bet365",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "odds": [
+            {
+              "label": "Alessandro Di Nunzio (1)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785387",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Alessandro Di Nunzio",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Antonio Arena (1)",
+              "hdp": 0.5,
+              "over": 2.75,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785393",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Antonio Arena",
+                "odds_dec": 2.75,
+                "odds_frac": "7/4",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Bryan Cristante (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785396",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Bryan Cristante",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Daniele Ghilardi (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785398",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Daniele Ghilardi",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Donyell Malen (1)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785400",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Donyell Malen",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Emanuele Lulli (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785413",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Emanuele Lulli",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Evan N'Dicka (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785432",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Evan N'Dicka",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Gianluca Mancini (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785451",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Gianluca Mancini",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Konstantinos Koulierakis (1)",
+              "hdp": 0.5,
+              "over": 2.75,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785465",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Konstantinos Koulierakis",
+                "odds_dec": 2.75,
+                "odds_frac": "7/4",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Kouadio Kone (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785488",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Kouadio Kone",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Leonardo Balerdi (1)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785496",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Leonardo Balerdi",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Wesley Lima (1)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785500",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Wesley Lima",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Lorenzo Paratici (1)",
+              "hdp": 0.5,
+              "over": 2.25,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785506",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Lorenzo Paratici",
+                "odds_dec": 2.25,
+                "odds_frac": "5/4",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Mandjou Camara (1)",
+              "hdp": 0.5,
+              "over": 2.2,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785512",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Mandjou Camara",
+                "odds_dec": 2.2,
+                "odds_frac": "6/5",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Mario Hermoso (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785522",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Mario Hermoso",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Marten de Roon (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785528",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Marten de Roon",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Matias Soule (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785533",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Matias Soule",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Nahuel Molina (1)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785539",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Nahuel Molina",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Niccolo Pisilli (1)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785544",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Niccolo Pisilli",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Paulo Dybala (1)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785549",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Paulo Dybala",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Rodrigo Mora (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785555",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Rodrigo Mora",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Santiago Castro (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785561",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Santiago Castro",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Valerio Maccaroni (1)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712785567",
+                "n2": "Roma",
+                "side": "1+",
+                "line": "Valerio Maccaroni",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Andrea Cambiaso (2)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792439",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Andrea Cambiaso",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Antonio Merola (2)",
+              "hdp": 0.5,
+              "over": 7,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792450",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Antonio Merola",
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Arman Durmisi (2)",
+              "hdp": 0.5,
+              "over": 3.4,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792462",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Arman Durmisi",
+                "odds_dec": 3.4,
+                "odds_frac": "12/5",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Augusto Owusu (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792476",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Augusto Owusu",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Daniele Rugani (2)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792488",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Daniele Rugani",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Douglas Luiz (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792501",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Douglas Luiz",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Destiny Elimoghale (2)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792515",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Destiny Elimoghale",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Edon Zhegrova (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792535",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Edon Zhegrova",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Federico Gatti (2)",
+              "hdp": 0.5,
+              "over": 4.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792558",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Federico Gatti",
+                "odds_dec": 4.5,
+                "odds_frac": "7/2",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Francisco Conceicao (2)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792580",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Francisco Conceicao",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Filippo Pagnucco (2)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792592",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Filippo Pagnucco",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Jeff Ekhator (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792605",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Jeff Ekhator",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Jeremie Boga (2)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792609",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Jeremie Boga",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Jhon Lucumi (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792617",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Jhon Lucumi",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Juan Cabal (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792624",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Juan Cabal",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Kerim Alajbegovic (2)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792632",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Kerim Alajbegovic",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Lloyd Kelly (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792644",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Lloyd Kelly",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Bremer (2)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792666",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Bremer",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Nick Woltemade (2)",
+              "hdp": 0.5,
+              "over": 3,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792670",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Nick Woltemade",
+                "odds_dec": 3,
+                "odds_frac": "2/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Pape Sarr (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792679",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Pape Sarr",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Pierre Kalulu Kyatengwa (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792689",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Pierre Kalulu Kyatengwa",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Randal Kolo Muani (2)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792700",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Randal Kolo Muani",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Teun Koopmeiners (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792716",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Teun Koopmeiners",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Weston McKennie (2)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712792738",
+                "n2": "Juventus",
+                "side": "1+",
+                "line": "Weston McKennie",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Weston McKennie (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811523",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Weston McKennie",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Konstantinos Koulierakis (1)",
+              "hdp": 1.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811627",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Konstantinos Koulierakis",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Konstantinos Koulierakis (1)",
+              "hdp": 2.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811660",
+                "n2": "Roma",
+                "side": "3+",
+                "line": "Konstantinos Koulierakis",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Antonio Arena (1)",
+              "hdp": 1.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811685",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Antonio Arena",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Antonio Arena (1)",
+              "hdp": 2.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811717",
+                "n2": "Roma",
+                "side": "3+",
+                "line": "Antonio Arena",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Kerim Alajbegovic (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811748",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Kerim Alajbegovic",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Filippo Pagnucco (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811781",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Filippo Pagnucco",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Jeff Ekhator (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811817",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Jeff Ekhator",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Donyell Malen (1)",
+              "hdp": 1.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811847",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Donyell Malen",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Paulo Dybala (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811882",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Paulo Dybala",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Emanuele Lulli (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811906",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Emanuele Lulli",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Mario Hermoso (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811926",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Mario Hermoso",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Arman Durmisi (2)",
+              "hdp": 1.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811937",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Arman Durmisi",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Arman Durmisi (2)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811966",
+                "n2": "Juventus",
+                "side": "3+",
+                "line": "Arman Durmisi",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Daniele Ghilardi (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712811988",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Daniele Ghilardi",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Bryan Cristante (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812002",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Bryan Cristante",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Destiny Elimoghale (2)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812022",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Destiny Elimoghale",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Augusto Owusu (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812039",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Augusto Owusu",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Randal Kolo Muani (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812054",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Randal Kolo Muani",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Alessandro Di Nunzio (1)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812069",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Alessandro Di Nunzio",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Leonardo Balerdi (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812083",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Leonardo Balerdi",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Lorenzo Paratici (1)",
+              "hdp": 1.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812100",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Lorenzo Paratici",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Lorenzo Paratici (1)",
+              "hdp": 2.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812112",
+                "n2": "Roma",
+                "side": "3+",
+                "line": "Lorenzo Paratici",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Antonio Merola (2)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812130",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Antonio Merola",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Nick Woltemade (2)",
+              "hdp": 1.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812144",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Nick Woltemade",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Nick Woltemade (2)",
+              "hdp": 2.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812154",
+                "n2": "Juventus",
+                "side": "3+",
+                "line": "Nick Woltemade",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Gianluca Mancini (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812169",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Gianluca Mancini",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-19T14:00:21.249590503Z"
+              }
+            },
+            {
+              "label": "Valerio Maccaroni (1)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812182",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Valerio Maccaroni",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Evan N'Dicka (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812193",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Evan N'Dicka",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Santiago Castro (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812206",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Santiago Castro",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Marten de Roon (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812218",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Marten de Roon",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-19T17:49:39.635208057Z"
+              }
+            },
+            {
+              "label": "Federico Gatti (2)",
+              "hdp": 1.5,
+              "over": 26,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812232",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Federico Gatti",
+                "odds_dec": 26,
+                "odds_frac": "25/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Mandjou Camara (1)",
+              "hdp": 1.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812245",
+                "n2": "Roma",
+                "side": "2+",
+                "line": "Mandjou Camara",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Mandjou Camara (1)",
+              "hdp": 2.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812259",
+                "n2": "Roma",
+                "side": "3+",
+                "line": "Mandjou Camara",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Jeremie Boga (2)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812271",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Jeremie Boga",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-19T15:55:04.705025471Z"
+              }
+            },
+            {
+              "label": "Bremer (2)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712812284",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Bremer",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            },
+            {
+              "label": "Edon Zhegrova (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738749",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "712825505",
+                "n2": "Juventus",
+                "side": "2+",
+                "line": "Edon Zhegrova",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T19:46:39.148588488Z"
+              }
+            }
+          ],
+          "source": "moviodds_bet365",
+          "source_event_id": "204738749",
+          "source_group_id": "177727",
+          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
+          "captured_at": "2026-12-19T17:53:59.039789755Z",
+          "updatedAt": "2026-12-19T17:49:39.635208057Z",
+          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
+          "raw_group_status": {
+            "polled_at": "2026-12-19T17:53:59.039789755Z"
+          },
+          "source_site": "com"
+        }
+      ]
+    },
+    {
+      "event_id": "72221496",
+      "home": "Arsenal FC",
+      "away": "Manchester United",
+      "kickoff": "2026-12-20T16:30:00Z",
+      "captured_at": "2026-12-19T17:54:14Z",
+      "bookmaker": "Paddy Power",
+      "source": "odds-api.io/v3/odds/multi",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target incl. Substitute",
+          "updatedAt": "2026-12-19T16:44:39.916Z",
+          "odds": [
+            {
+              "label": "Amad Diallo",
+              "hdp": 0.5,
+              "over": "23.00"
+            },
+            {
+              "label": "Andrey Santos",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Ben White",
+              "hdp": 0.5,
+              "over": "12.00"
+            },
+            {
+              "label": "Bruno Fernandes",
+              "hdp": 0.5,
+              "over": "21.00"
+            },
+            {
+              "label": "Bruno Guimaraes",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Bryan Mbeumo",
+              "hdp": 0.5,
+              "over": "11.00"
+            },
+            {
+              "label": "Declan Rice",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Diogo Dalot",
+              "hdp": 0.5,
+              "over": "34.00"
+            },
+            {
+              "label": "Eberechi Eze",
+              "hdp": 0.5,
+              "over": "6.50"
+            },
+            {
+              "label": "Gabriel Magalhaes",
+              "hdp": 0.5,
+              "over": "3.75"
+            },
+            {
+              "label": "Harry Maguire",
+              "hdp": 0.5,
+              "over": "5.50"
+            },
+            {
+              "label": "Joshua Zirkzee",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Kai Havertz",
+              "hdp": 0.5,
+              "over": "2.50"
+            },
+            {
+              "label": "Lisandro Martinez",
+              "hdp": 0.5,
+              "over": "13.00"
+            },
+            {
+              "label": "Marcus Rashford",
+              "hdp": 0.5,
+              "over": "12.00"
+            },
+            {
+              "label": "Martin Ødegaard",
+              "hdp": 0.5,
+              "over": "8.00"
+            },
+            {
+              "label": "Mason Mount",
+              "hdp": 0.5,
+              "over": "21.00"
+            },
+            {
+              "label": "Matheus Cunha",
+              "hdp": 0.5,
+              "over": "8.50"
+            },
+            {
+              "label": "Matthijs de Ligt",
+              "hdp": 0.5,
+              "over": "7.00"
+            },
+            {
+              "label": "Mikel Merino",
+              "hdp": 0.5,
+              "over": "2.38"
+            },
+            {
+              "label": "Noni Madueke",
+              "hdp": 0.5,
+              "over": "4.33"
+            },
+            {
+              "label": "Patrick Dorgu",
+              "hdp": 0.5,
+              "over": "10.00"
+            },
+            {
+              "label": "Riccardo Calafiori",
+              "hdp": 0.5,
+              "over": "4.50"
+            },
+            {
+              "label": "Viktor Gyokeres",
+              "hdp": 0.5,
+              "over": "4.00"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "event_id": "72478794",
+      "home": "FC Barcelona",
+      "away": "Real Sociedad San Sebastian",
+      "kickoff": "2026-12-19T20:00:00Z",
+      "captured_at": "2026-12-19T17:54:14Z",
+      "bookmaker": "Bet365",
+      "source": "moviodds_bet365",
+      "markets": [
+        {
+          "name": "Player Headed Shots on Target",
+          "odds": [
+            {
+              "label": "Anthony Gordon (1)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381681",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Anthony Gordon",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Joao Cancelo (1)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381748",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Joao Cancelo",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Dani Olmo (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381771",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Dani Olmo",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Eric Garcia (1)",
+              "hdp": 0.5,
+              "over": 5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381787",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Eric Garcia",
+                "odds_dec": 5,
+                "odds_frac": "4/1",
+                "ts": "2026-12-18T21:06:41.827953707Z"
+              }
+            },
+            {
+              "label": "Fermin Lopez (1)",
+              "hdp": 0.5,
+              "over": 3.5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381798",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Fermin Lopez",
+                "odds_dec": 3.5,
+                "odds_frac": "5/2",
+                "ts": "2026-12-18T21:06:41.827953707Z"
+              }
+            },
+            {
+              "label": "Gabriel Jesus (1)",
+              "hdp": 0.5,
+              "over": 3.25,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381811",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Gabriel Jesus",
+                "odds_dec": 3.25,
+                "odds_frac": "9/4",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Frenkie de Jong (1)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381827",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Frenkie de Jong",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Jules Kounde (1)",
+              "hdp": 0.5,
+              "over": 6.5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381846",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Jules Kounde",
+                "odds_dec": 6.5,
+                "odds_frac": "11/2",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Karim Adeyemi (1)",
+              "hdp": 0.5,
+              "over": 4,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381855",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Karim Adeyemi",
+                "odds_dec": 4,
+                "odds_frac": "3/1",
+                "ts": "2026-12-19T05:06:22.649123792Z"
+              }
+            },
+            {
+              "label": "Marc Bernal (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381867",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Marc Bernal",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Martin Gerard (1)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381874",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Martin Gerard",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-18T21:06:41.827953707Z"
+              }
+            },
+            {
+              "label": "Gavi (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381892",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Gavi",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Pau Cubarsi (1)",
+              "hdp": 0.5,
+              "over": 6,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381901",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Pau Cubarsi",
+                "odds_dec": 6,
+                "odds_frac": "5/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Pedri (1)",
+              "hdp": 0.5,
+              "over": 13,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381907",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Pedri",
+                "odds_dec": 13,
+                "odds_frac": "12/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Raphinha (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381916",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Raphinha",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-18T21:06:41.827953707Z"
+              }
+            },
+            {
+              "label": "Rodri (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381919",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Rodri",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Xavi Espart (1)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713381921",
+                "n2": "Barcelona",
+                "side": "1+",
+                "line": "Xavi Espart",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Aihen Munoz (2)",
+              "hdp": 0.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383847",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Aihen Munoz",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Alex Marchal (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383863",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Alex Marchal",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Ander Barrenetxea (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383872",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Ander Barrenetxea",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Arsen Zakharyan (2)",
+              "hdp": 0.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383878",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Arsen Zakharyan",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Barragan Carlos Soler (2)",
+              "hdp": 0.5,
+              "over": 21,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383887",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Barragan Carlos Soler",
+                "odds_dec": 21,
+                "odds_frac": "20/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Benat Turrientes (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383896",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Benat Turrientes",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Hector Fort (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383918",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Hector Fort",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Igor Zubeldia (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383924",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Igor Zubeldia",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-19T10:58:09.476621101Z"
+              }
+            },
+            {
+              "label": "Job Ochieng (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383930",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Job Ochieng",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Jon Aramburu (2)",
+              "hdp": 0.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383940",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Jon Aramburu",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Jon Gorrotxategi (2)",
+              "hdp": 0.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383947",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Jon Gorrotxategi",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Jon Martin (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383955",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Jon Martin",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Luka Sucic (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383975",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Luka Sucic",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Luken Beitia (2)",
+              "hdp": 0.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383985",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Luken Beitia",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Mamadou Sarr (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383992",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Mamadou Sarr",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Goncalo Guedes (2)",
+              "hdp": 0.5,
+              "over": 11,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713383999",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Goncalo Guedes",
+                "odds_dec": 11,
+                "odds_frac": "10/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Mikel Oyarzabal (2)",
+              "hdp": 0.5,
+              "over": 9,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713384006",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Mikel Oyarzabal",
+                "odds_dec": 9,
+                "odds_frac": "8/1",
+                "ts": "2026-12-19T10:58:09.476621101Z"
+              }
+            },
+            {
+              "label": "Orri Steinn Oskarsson (2)",
+              "hdp": 0.5,
+              "over": 4.333333333333334,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713384013",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Orri Steinn Oskarsson",
+                "odds_dec": 4.333333333333334,
+                "odds_frac": "10/3",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Sergio Gomez (2)",
+              "hdp": 0.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713384032",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Sergio Gomez",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Takefusa Kubo (2)",
+              "hdp": 0.5,
+              "over": 17,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713384039",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Takefusa Kubo",
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-19T09:20:06.592385182Z"
+              }
+            },
+            {
+              "label": "Yangel Herrera (2)",
+              "hdp": 0.5,
+              "over": 10,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713384048",
+                "n2": "Real Sociedad",
+                "side": "1+",
+                "line": "Yangel Herrera",
+                "odds_dec": 10,
+                "odds_frac": "9/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Fermin Lopez (1)",
+              "hdp": 1.5,
+              "over": 19,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436121",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Fermin Lopez",
+                "odds_dec": 19,
+                "odds_frac": "18/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Mikel Oyarzabal (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436126",
+                "n2": "Real Sociedad",
+                "side": "2+",
+                "line": "Mikel Oyarzabal",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Job Ochieng (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436129",
+                "n2": "Real Sociedad",
+                "side": "2+",
+                "line": "Job Ochieng",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Marc Bernal (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436131",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Marc Bernal",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Karim Adeyemi (1)",
+              "hdp": 1.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436133",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Karim Adeyemi",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Gabriel Jesus (1)",
+              "hdp": 1.5,
+              "over": 15,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436135",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Gabriel Jesus",
+                "odds_dec": 15,
+                "odds_frac": "14/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Gabriel Jesus (1)",
+              "hdp": 2.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436137",
+                "n2": "Barcelona",
+                "side": "3+",
+                "line": "Gabriel Jesus",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Eric Garcia (1)",
+              "hdp": 1.5,
+              "over": 29,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436139",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Eric Garcia",
+                "odds_dec": 29,
+                "odds_frac": "28/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Martin Gerard (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436141",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Martin Gerard",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Jon Martin (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436143",
+                "n2": "Real Sociedad",
+                "side": "2+",
+                "line": "Jon Martin",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Pau Cubarsi (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436145",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Pau Cubarsi",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-16T20:01:49.742421668Z"
+              }
+            },
+            {
+              "label": "Raphinha (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436147",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Raphinha",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-18T21:06:41.827953707Z"
+              }
+            },
+            {
+              "label": "Jules Kounde (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436149",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Jules Kounde",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Orri Steinn Oskarsson (2)",
+              "hdp": 1.5,
+              "over": 23,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436152",
+                "n2": "Real Sociedad",
+                "side": "2+",
+                "line": "Orri Steinn Oskarsson",
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-19T11:20:43.217219806Z"
+              }
+            },
+            {
+              "label": "Anthony Gordon (1)",
+              "hdp": 1.5,
+              "over": 41,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436155",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Anthony Gordon",
+                "odds_dec": 41,
+                "odds_frac": "40/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Dani Olmo (1)",
+              "hdp": 1.5,
+              "over": 51,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436157",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Dani Olmo",
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            },
+            {
+              "label": "Rodri (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738952",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "713436159",
+                "n2": "Barcelona",
+                "side": "2+",
+                "line": "Rodri",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-19T16:01:05.158415243Z"
+              }
+            }
+          ],
+          "source": "moviodds_bet365",
+          "source_event_id": "204738952",
+          "source_group_id": "177727",
+          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
+          "captured_at": "2026-12-19T17:53:58.974766065Z",
+          "updatedAt": "2026-12-19T16:01:05.158415243Z",
+          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
+          "raw_group_status": {
+            "polled_at": "2026-12-19T17:53:58.974766065Z"
+          },
+          "source_site": "com"
         }
       ]
     }
