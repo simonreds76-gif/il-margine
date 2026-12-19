@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-18T15:22:46Z",
+  "generated_at": "2026-12-19T00:39:40Z",
   "league": "serie-a",
-  "row_count": 2,
+  "row_count": 3,
   "rows": [
     {
       "team": "Fiorentina",
@@ -19,6 +19,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-13"
+    },
+    {
+      "team": "Frosinone",
+      "team_key": "frosinone",
+      "player_name": "Antonio Raimondo",
+      "player_key": "antonio raimondo",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-18"
     },
     {
       "team": "Lazio",
