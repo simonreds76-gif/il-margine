@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Robin Zentner",
         "Danny da Costa",
@@ -259,15 +259,22 @@
       "kickoff_utc": "2026-12-19T14:30:00+00:00",
       "home_team": "1. FSV Mainz 05",
       "away_team": "1. FC Köln",
-      "observed_at": "2026-12-19T13:56:33.909585+00:00",
-      "changed_at": "2026-12-19T13:56:33.909585+00:00",
+      "observed_at": "2026-12-19T14:24:29.779880+00:00",
+      "changed_at": "2026-12-19T14:24:29.779880+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-8ca39eba82b6c86b65c5aa02",
+        "kickoff_utc": "2026-12-19T14:30:00+00:00",
+        "lineup_fingerprint": "e703551b44cc18d47a04",
+        "home": "3-5-2",
+        "away": "3-5-2"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Mark Flekken",
         "Jarell Quansah",
@@ -523,15 +530,22 @@
       "kickoff_utc": "2026-12-19T14:30:00+00:00",
       "home_team": "Bayer 04 Leverkusen",
       "away_team": "Eintracht Frankfurt",
-      "observed_at": "2026-12-19T13:56:33.909585+00:00",
-      "changed_at": "2026-12-19T13:56:33.909585+00:00",
+      "observed_at": "2026-12-19T14:24:29.779880+00:00",
+      "changed_at": "2026-12-19T14:24:29.779880+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-0f6305eda2574860b7b5c381",
+        "kickoff_utc": "2026-12-19T14:30:00+00:00",
+        "lineup_fingerprint": "1c99006430e39282b078",
+        "home": "4-2-3-1",
+        "away": "4-4-2"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Finn Dahmen",
         "Abdulai Juma Bah",
@@ -787,10 +801,17 @@
       "kickoff_utc": "2026-12-19T14:30:00+00:00",
       "home_team": "FC Augsburg",
       "away_team": "SC Paderborn 07",
-      "observed_at": "2026-12-19T13:56:33.909585+00:00",
-      "changed_at": "2026-12-19T13:56:33.909585+00:00",
+      "observed_at": "2026-12-19T14:24:29.779880+00:00",
+      "changed_at": "2026-12-19T14:24:29.779880+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-6b09519b8c2666a99647bb76",
+        "kickoff_utc": "2026-12-19T14:30:00+00:00",
+        "lineup_fingerprint": "af38f05cfacff9a7a239",
+        "home": "3-4-2-1",
+        "away": "3-4-2-1"
+      }
     },
     {
       "lineup_type": "predicted",
@@ -1057,9 +1078,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Nicolas Kristof",
         "Luca Sirch",
@@ -1315,10 +1336,17 @@
       "kickoff_utc": "2026-12-19T14:30:00+00:00",
       "home_team": "SV 07 Elversberg",
       "away_team": "Hamburger SV",
-      "observed_at": "2026-12-19T13:56:33.909585+00:00",
-      "changed_at": "2026-12-19T13:56:33.909585+00:00",
+      "observed_at": "2026-12-19T14:24:29.779880+00:00",
+      "changed_at": "2026-12-19T14:24:29.779880+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-aff67366314d2fd870b2b130",
+        "kickoff_utc": "2026-12-19T14:30:00+00:00",
+        "lineup_fingerprint": "9cdf5338e9ea177ba871",
+        "home": "4-2-3-1",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "predicted",

@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Đorđe Petrović",
         "Adam Smith",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-19T15:00:00+00:00",
       "home_team": "Bournemouth",
       "away_team": "Coventry City",
-      "observed_at": "2026-12-19T13:56:16.880110+00:00",
-      "changed_at": "2026-12-19T13:56:16.880110+00:00",
+      "observed_at": "2026-12-19T14:24:37.879680+00:00",
+      "changed_at": "2026-12-19T14:24:37.879680+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-79af510d5b0d1649e1f020ae",
+        "kickoff_utc": "2026-12-19T15:00:00+00:00",
+        "lineup_fingerprint": "65ebdc6ad117fb479009",
+        "home": "4-2-3-1",
+        "away": "5-3-2"
+      }
     },
     {
       "lineup_type": "standard",
@@ -536,9 +543,9 @@
       }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "James Trafford",
         "James Justin",
@@ -794,10 +801,17 @@
       "kickoff_utc": "2026-12-19T15:00:00+00:00",
       "home_team": "Leeds United",
       "away_team": "Fulham",
-      "observed_at": "2026-12-19T13:56:16.880110+00:00",
-      "changed_at": "2026-12-19T13:56:16.880110+00:00",
+      "observed_at": "2026-12-19T14:24:37.879680+00:00",
+      "changed_at": "2026-12-19T14:24:37.879680+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-c10988349f9aae904e18fd12",
+        "kickoff_utc": "2026-12-19T15:00:00+00:00",
+        "lineup_fingerprint": "bfe6127fc7974e119613",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
@@ -1064,9 +1078,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Gianluigi Donnarumma",
         "Abdukodir Khusanov",
@@ -1322,10 +1336,17 @@
       "kickoff_utc": "2026-12-19T15:00:00+00:00",
       "home_team": "Manchester City",
       "away_team": "Hull City",
-      "observed_at": "2026-12-19T13:56:16.880110+00:00",
-      "changed_at": "2026-12-19T13:56:16.880110+00:00",
+      "observed_at": "2026-12-19T14:24:37.879680+00:00",
+      "changed_at": "2026-12-19T14:24:37.879680+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-db28434a7688640fb1ca8478",
+        "kickoff_utc": "2026-12-19T15:00:00+00:00",
+        "lineup_fingerprint": "1088465360d057b3d6f9",
+        "home": "4-2-3-1",
+        "away": "5-4-1"
+      }
     },
     {
       "lineup_type": "predicted",
