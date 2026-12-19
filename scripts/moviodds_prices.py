@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import gzip
 import json
+import logging
 import math
 import re
 import time
@@ -23,6 +24,7 @@ from moviodds_auth import AccessFailure, check_http_status, request_headers
 from goalkeeper_quote_integrity import (MOVIODDS_GK_HOLD, REASON as GK_HOLD_REASON, MATCH_VERSION,
                                        display_quote, verified_quote)
 
+LOGGER = logging.getLogger(__name__)
 ROOT = Path(__file__).resolve().parents[1]
 URL = 'https://moviodds.com/odds'
 GROUPS = {'soccer': {'177703': ('Goalkeeper Saves', 'Player Saves'),
@@ -43,6 +45,23 @@ MAX_AGE = timedelta(minutes=10)
 QUOTES_URL = 'https://moviodds.com/quotes'
 PER_MATCH_WITHIN = timedelta(minutes=160)
 PER_MATCH_RUN_CAP = 8
+
+
+class BoardResponseError(ValueError):
+    def __init__(self, reason, http_status):
+        super().__init__(reason)
+        self.reason = reason
+        self.http_status = http_status
+
+
+def record_failure(receipt, stage, reason, http_status=None):
+    # Stable codes only: never include exception text, request details or the response body.
+    detail = {'stage': stage, 'reason': reason}
+    if http_status is not None:
+        detail['http_status'] = http_status
+    receipt['failure_detail'] = detail
+    LOGGER.warning('MoviOdds capture failed: stage=%s reason=%s http_status=%s',
+                   stage, reason, http_status if http_status is not None else 'unknown')
 
 
 def utc(value):
@@ -90,17 +109,22 @@ def download_response(url, params, get=None, *, allow_main=False):
         started = time.monotonic()
         for chunk in response.iter_content(65536):
             body.extend(chunk)
-            if len(body) > 8_000_000 or time.monotonic()-started > 25:
-                raise ValueError('MoviOdds response exceeded bounded capture')
-        data = json.loads(body)
+            if len(body) > 8_000_000:
+                raise BoardResponseError('RESPONSE_BYTE_LIMIT', response.status_code)
+            if time.monotonic()-started > 25:
+                raise BoardResponseError('RESPONSE_READ_TIME_LIMIT', response.status_code)
+        try:
+            data = json.loads(body)
+        except (json.JSONDecodeError, UnicodeDecodeError):
+            raise BoardResponseError('INVALID_JSON', response.status_code) from None
         if not isinstance(data, dict):
-            raise ValueError('Invalid MoviOdds response')
+            raise BoardResponseError('UNEXPECTED_JSON_TYPE', response.status_code)
         if data.get('markets') == 'main' and not allow_main:
             raise AccessFailure('MOVIODDS_MAIN_LINES_ONLY', 200)
         # The unqualified endpoint is the Australian board. Never silently
         # accept it when a caller explicitly requests Bet365.com prices.
         if params.get('site') == 'com' and data.get('site') != 'com':
-            raise ValueError('Requested Bet365.com board was not confirmed')
+            raise BoardResponseError('BET365_COM_NOT_CONFIRMED', response.status_code)
         return data
     finally:
         response.close()
@@ -183,7 +207,13 @@ def per_match_board(sport, targets, now, get=None, groups=None):
             report['errors'][error.reason] = report['errors'].get(error.reason, 0)+1
             continue
         except (requests.RequestException, ValueError, TypeError) as error:
-            report['errors'][type(error).__name__] = report['errors'].get(type(error).__name__, 0)+1
+            error_type = 'ValueError' if isinstance(error, BoardResponseError) else type(error).__name__
+            report['errors'][error_type] = report['errors'].get(error_type, 0)+1
+            if isinstance(error, BoardResponseError):
+                reasons = report.setdefault('response_failure_reasons', {})
+                reasons[error.reason] = reasons.get(error.reason, 0)+1
+                LOGGER.warning('MoviOdds match read failed: reason=%s http_status=%s',
+                               error.reason, error.http_status)
             continue
         finally:
             report['requests'] += 1
@@ -487,6 +517,7 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
                'status': 'DISABLED', 'requests': 0, 'market_count': 0, 'errors': []}
     if not force and not enabled(sport):
         return [], receipt
+    stage = 'board_read'
     try:
         receipt['requests'] = 1
         try:
@@ -494,11 +525,13 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
         except AccessFailure as error:
             if error.reason != 'MOVIODDS_MAIN_LINES_ONLY' or sport != 'soccer' or site != 'com' or not targets:
                 raise
+            stage = 'per_match_read'
             data, report = per_match_board(sport, targets, datetime.now(timezone.utc), get)
             receipt.update(route='per_match', per_match=report)
             receipt['requests'] += report['requests']
             if report['errors'] and not data['matches'] and not report['read']:
                 raise AccessFailure(sorted(report['errors'])[0], None)
+        stage = 'verification'
         raw_data=data
         verification=None
         live_responses={}
@@ -511,7 +544,9 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
             receipt['goalkeeper_verification'] = verification
         now = datetime.now(timezone.utc)
         receipt['received_at'] = now.isoformat()
+        stage = 'normalization'
         events, skipped = normalize(data, sport, now, targets=targets, days_ahead=days_ahead)
+        stage = 'coverage'
         receipt['goalkeeper_display_only'] = skipped.pop('goalkeeper_display_only', 0)
         receipt.update(status='OK' if events else 'NO_VERIFIED_MARKETS', excluded=skipped,
                        market_count=sum(len(e['bookmakers']['Bet365']) for e in events),
@@ -543,6 +578,7 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
             receipt['goalkeeper_coverage_status'] = ('NO_TARGETS' if not coverage else
                 'COMPLETE' if all(r['status'] == 'CAPTURED' for r in coverage) else 'INCOMPLETE')
         if raw_path:
+            stage = 'archive_write'
             raw_path = Path(raw_path)
             raw_path.parent.mkdir(parents=True, exist_ok=True)
             temp = raw_path.with_suffix(raw_path.suffix+'.tmp')
@@ -553,9 +589,16 @@ def capture(sport, *, targets=(), days_ahead=3, get=None, raw_path=None, force=F
     except AccessFailure as error:
         receipt.update(status='SOURCE_FAILED', errors=[error.reason], http_status=error.status,
                        received_at=datetime.now(timezone.utc).isoformat())
+        record_failure(receipt, stage, error.reason, error.status)
+        return [], receipt
+    except BoardResponseError as error:
+        receipt.update(status='SOURCE_FAILED', errors=['ValueError'])
+        record_failure(receipt, stage, error.reason, error.http_status)
         return [], receipt
     except (requests.RequestException, OSError, ValueError, TypeError, KeyError, AttributeError) as error:
-        receipt.update(status='SOURCE_FAILED', errors=[type(error).__name__])
+        reason = type(error).__name__
+        receipt.update(status='SOURCE_FAILED', errors=[reason])
+        record_failure(receipt, stage, reason)
         return [], receipt
 
 
