@@ -396,7 +396,7 @@
     "15247219181081366322": "2026-12-19",
     "16144271554136387064": "2026-12-19",
     "5710001422407205121": "2026-12-19",
-    "14459453959062273637": "2026-12-18",
+    "14459453959062273637": "2026-12-19",
     "12582829103403010805": "2026-12-19",
     "17730484870690240864": "2026-12-19",
     "18327561618099583354": "2026-12-19",
@@ -405,7 +405,7 @@
     "12959641929790865016": "2026-12-19",
     "2465797817871651807": "2026-12-19",
     "477225638365528468": "2026-12-19",
-    "13009669540895703830": "2026-12-18",
+    "13009669540895703830": "2026-12-19",
     "4487754617427969589": "2026-12-19",
     "14727262234535726158": "2026-12-19",
     "413182319741196962": "2026-12-19",
@@ -419,12 +419,24 @@
     "13725756870211730697": "2026-12-19",
     "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-19T21:56:42.817298+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-19T22:25:37.113356+00:00",
+  "checked_this_run": 6,
   "errors": [
     {
-      "match_id": "8067226036694032749",
-      "reason": "No verified penalty source for Villarreal at Osasuna"
+      "match_id": "14180509348772657813",
+      "reason": "No verified penalty source for Real Sociedad at Barcelona"
+    },
+    {
+      "match_id": "11435783194919431083",
+      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
+    },
+    {
+      "match_id": "2258730758104503824",
+      "reason": "No verified penalty source for FC Cologne at Mainz"
+    },
+    {
+      "match_id": "9631708822088608395",
+      "reason": "No verified penalty source for Fulham at Leeds United"
     }
   ],
   "fixtures": {
@@ -17993,13 +18005,13 @@
       "state": "verified",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 7,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-18T21:57:18.823769+00:00",
+      "verified_at": "2026-12-19T22:25:37.113356+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18396,13 +18408,13 @@
       "state": "verified",
       "first_seen": "2026-12-18T00:59:42.417070+00:00",
       "pending_since": "2026-12-18T00:59:42.417070+00:00",
-      "last_attempt": "2026-12-18T21:57:18.823769+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-18T21:57:18.823769+00:00",
+      "verified_at": "2026-12-19T22:25:37.113356+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18622,8 +18634,8 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T21:24:32.820808+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18635,7 +18647,7 @@
         ]
       ],
       "reason": "No verified penalty source for Fulham at Leeds United",
-      "next_attempt": "2026-12-19T22:24:32.820808+00:00"
+      "next_attempt": "2026-12-19T23:25:37.113356+00:00"
     },
     "14429828463147863107": {
       "league": "epl",
@@ -18825,7 +18837,7 @@
         "status": {
           "utcTime": "2026-12-19T20:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18833,7 +18845,13 @@
       "report_key": "14180509348772657813",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Real Sociedad at Barcelona",
+      "next_attempt": "2026-12-19T23:25:37.113356+00:00"
     },
     "11435783194919431083": {
       "league": "bundesliga",
@@ -18860,8 +18878,8 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T21:24:32.820808+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18873,7 +18891,7 @@
         ]
       ],
       "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen",
-      "next_attempt": "2026-12-19T22:24:32.820808+00:00"
+      "next_attempt": "2026-12-19T23:25:37.113356+00:00"
     },
     "2147759392028379805": {
       "league": "bundesliga",
@@ -18935,12 +18953,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T21:24:32.820808+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-19T22:25:37.113356+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-19T22:24:32.820808+00:00"
+      "next_attempt": "2026-12-19T23:25:37.113356+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19879,7 +19897,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-19T18:55:31.483658+00:00",
+      "checked_at": "2026-12-19T22:25:37.113356+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -19900,7 +19918,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T21:56:42.817298+00:00",
+      "checked_at": "2026-12-19T22:25:37.113356+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19911,7 +19929,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T21:56:42.817298+00:00",
+      "checked_at": "2026-12-19T22:25:37.113356+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
