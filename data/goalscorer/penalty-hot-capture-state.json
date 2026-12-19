@@ -407,6 +407,7 @@
     "477225638365528468": "2026-12-19",
     "13009669540895703830": "2026-12-18",
     "4487754617427969589": "2026-12-19",
+    "14727262234535726158": "2026-12-19",
     "14289981575608485914": "2026-12-19",
     "4214331235445499752": "2026-12-19",
     "14429828463147863107": "2026-12-19",
@@ -415,12 +416,16 @@
     "2147759392028379805": "2026-12-19",
     "13725756870211730697": "2026-12-19"
   },
-  "updated_at": "2026-12-19T18:55:31.483658+00:00",
-  "checked_this_run": 1,
+  "updated_at": "2026-12-19T19:17:20.696628+00:00",
+  "checked_this_run": 3,
   "errors": [
     {
-      "match_id": "9631708822088608395",
-      "reason": "No verified penalty source for Fulham at Leeds United"
+      "match_id": "11435783194919431083",
+      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
+    },
+    {
+      "match_id": "2258730758104503824",
+      "reason": "No verified penalty source for FC Cologne at Mainz"
     }
   ],
   "fixtures": {
@@ -18461,15 +18466,24 @@
         "status": {
           "utcTime": "2026-12-19T17:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "14727262234535726158",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T19:17:20.696628+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T19:17:20.696628+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "413182319741196962": {
       "league": "serie-a",
@@ -18815,8 +18829,8 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T17:56:30.276234+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-19T19:17:20.696628+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18828,7 +18842,7 @@
         ]
       ],
       "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen",
-      "next_attempt": "2026-12-19T18:56:30.276234+00:00"
+      "next_attempt": "2026-12-19T20:17:20.696628+00:00"
     },
     "2147759392028379805": {
       "league": "bundesliga",
@@ -18890,12 +18904,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T17:56:30.276234+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-19T19:17:20.696628+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-19T18:56:30.276234+00:00"
+      "next_attempt": "2026-12-19T20:17:20.696628+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19813,7 +19827,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-19T15:36:09.366120+00:00",
+      "checked_at": "2026-12-19T19:17:20.696628+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -19846,7 +19860,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T18:55:31.483658+00:00",
+      "checked_at": "2026-12-19T19:17:20.696628+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19857,7 +19871,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T18:55:31.483658+00:00",
+      "checked_at": "2026-12-19T19:17:20.696628+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -19884,8 +19898,8 @@
   "coverage": {
     "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 414,
-    "pending": 10,
+    "verified": 415,
+    "pending": 9,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
