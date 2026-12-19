@@ -52,7 +52,7 @@ class ContextIsolationTests(unittest.TestCase):
         code, calls = self.run_main(fail='refresh-tennis-context-research.py')
         names = [row[0] for row in calls]
         self.assertEqual(code, 0)
-        for required in ('pinnacle-scrape-odds.py', 'oncourt-compute-fair-odds.py', 'compute-handicap-values.py', 'strict-policy-report.py'):
+        for required in ('pinnacle-scrape-odds.py', 'run-fair-odds-refresh.py', 'compute-handicap-values.py', 'strict-policy-report.py'):
             self.assertLess(names.index(required), names.index('refresh-tennis-context-research.py'))
         self.assertIn('refresh-tennis-matchup-history.py', names)
         health = runtime.summary(self.root)
@@ -63,7 +63,7 @@ class ContextIsolationTests(unittest.TestCase):
     def test_scheduled_pricing_defers_both_histories(self):
         _, calls = self.run_main(['--defer-context-research', '--skip-strict-report'])
         self.assertFalse(set(HISTORY) & {c[0] for c in calls})
-        self.assertIn('oncourt-compute-fair-odds.py', [c[0] for c in calls])
+        self.assertIn('run-fair-odds-refresh.py', [c[0] for c in calls])
 
     def test_on_demand_does_not_refresh_histories(self):
         _, calls = self.run_main(['--on-demand'])
