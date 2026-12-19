@@ -372,11 +372,11 @@
     "11548043913785291915": "2026-12-19",
     "13062622318067512067": "2026-12-19",
     "9962990019394509687": "2026-12-19",
-    "15827644045454798082": "2026-12-18",
+    "15827644045454798082": "2026-12-19",
     "11593393073134275250": "2026-12-19",
     "205395637496986911": "2026-12-19",
     "3988051316365915713": "2026-12-18",
-    "18342692518199484463": "2026-12-18",
+    "18342692518199484463": "2026-12-19",
     "2563522709115497631": "2026-12-19",
     "1579755740390538700": "2026-12-19",
     "4236093736475466532": "2026-12-19",
@@ -403,7 +403,7 @@
     "15451965703361188201": "2026-12-19",
     "9382313872924146303": "2026-12-19",
     "12959641929790865016": "2026-12-19",
-    "2465797817871651807": "2026-12-18",
+    "2465797817871651807": "2026-12-19",
     "477225638365528468": "2026-12-19",
     "13009669540895703830": "2026-12-18",
     "4487754617427969589": "2026-12-19",
@@ -411,21 +411,19 @@
     "14289981575608485914": "2026-12-19",
     "4214331235445499752": "2026-12-19",
     "14429828463147863107": "2026-12-19",
+    "10840065778846877766": "2026-12-19",
     "5408677616223905205": "2026-12-19",
     "4013956445420749224": "2026-12-19",
     "2147759392028379805": "2026-12-19",
-    "13725756870211730697": "2026-12-19"
+    "13725756870211730697": "2026-12-19",
+    "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-19T19:17:20.696628+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-12-19T19:49:15.959405+00:00",
+  "checked_this_run": 6,
   "errors": [
     {
-      "match_id": "11435783194919431083",
-      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
-    },
-    {
-      "match_id": "2258730758104503824",
-      "reason": "No verified penalty source for FC Cologne at Mainz"
+      "match_id": "8067226036694032749",
+      "reason": "No verified penalty source for Villarreal at Osasuna"
     }
   ],
   "fixtures": {
@@ -17068,8 +17066,8 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-18T19:26:28.077367+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17082,7 +17080,7 @@
       ],
       "reason": "penalties_verified",
       "next_attempt": "",
-      "verified_at": "2026-12-18T19:26:28.077367+00:00",
+      "verified_at": "2026-12-19T19:49:15.959405+00:00",
       "penalty_count": 1,
       "penalty_source": "private_feed"
     },
@@ -17216,8 +17214,8 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-18T19:26:28.077367+00:00",
-      "attempts": 7,
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 8,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -17229,7 +17227,7 @@
         ]
       ],
       "reason": "penalties_verified",
-      "verified_at": "2026-12-18T19:26:28.077367+00:00",
+      "verified_at": "2026-12-19T19:49:15.959405+00:00",
       "penalty_count": 1,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -18319,8 +18317,8 @@
       "state": "verified",
       "first_seen": "2026-12-18T00:59:42.417070+00:00",
       "pending_since": "2026-12-18T00:59:42.417070+00:00",
-      "last_attempt": "2026-12-18T19:26:28.077367+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18331,9 +18329,9 @@
           "scored"
         ]
       ],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "penalties_verified",
-      "verified_at": "2026-12-18T19:26:28.077367+00:00",
+      "verified_at": "2026-12-19T19:49:15.959405+00:00",
       "penalty_count": 1,
       "next_attempt": ""
     },
@@ -18500,7 +18498,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T19:45Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18672,15 +18670,24 @@
         "status": {
           "utcTime": "2026-12-19T17:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "10840065778846877766",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T19:49:15.959405+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "5408677616223905205": {
       "league": "la-liga",
@@ -18768,7 +18775,7 @@
         "status": {
           "utcTime": "2026-12-19T17:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -18776,7 +18783,13 @@
       "report_key": "8067226036694032749",
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Villarreal at Osasuna",
+      "next_attempt": "2026-12-19T20:49:15.959405+00:00"
     },
     "14180509348772657813": {
       "league": "la-liga",
@@ -18962,15 +18975,24 @@
         "status": {
           "utcTime": "2026-12-19T17:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "17326726101789860432",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T19:49:15.959405+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-19T19:49:15.959405+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     }
   },
   "schema_version": 2,
@@ -19771,7 +19793,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-19T16:10:51.316554+00:00",
+      "checked_at": "2026-12-19T19:49:15.959405+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -19860,7 +19882,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T19:17:20.696628+00:00",
+      "checked_at": "2026-12-19T19:49:15.959405+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19871,7 +19893,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T19:17:20.696628+00:00",
+      "checked_at": "2026-12-19T19:49:15.959405+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -19898,8 +19920,8 @@
   "coverage": {
     "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 415,
-    "pending": 9,
+    "verified": 417,
+    "pending": 7,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
