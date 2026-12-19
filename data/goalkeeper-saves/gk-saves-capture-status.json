@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 87,
+    "history_rows_added": 78,
     "saved_ladders": {
-      "events_with_saved_ladder": 7,
+      "events_with_saved_ladder": 2,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 87
+    "shown_not_counted": 98
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 1,
-      "events_with_save_markets": 8,
-      "named_player_lines": 87,
+      "events_with_observed_save_markets": 7,
+      "events_with_save_markets": 9,
+      "named_player_lines": 98,
       "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 17,
+      "events_with_save_markets": 18,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 121
+      "unnamed_or_team_lines": 130
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 17,
+      "events_with_any_market": 18,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -70,58 +70,65 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 53,
+      "attempted": 57,
       "legacy_fallbacks": 0,
-      "matched": 53
+      "matched": 57
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 262,
+      "current_quotes": 510,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 110,
+      "price_or_status_changes": 102,
       "rules": "unverified"
     },
-    "matched": 17,
+    "matched": 18,
     "missing": [],
-    "requests": 21,
-    "rows": 1538
+    "requests": 22,
+    "rows": 1614
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945498": "2026-12-19T09:58:00Z",
-    "71945500": "2026-12-19T09:58:00Z",
-    "71945502": "2026-12-19T09:58:00Z",
-    "72221498": "2026-12-19T09:58:00Z",
-    "72221500": "2026-12-19T09:58:00Z",
-    "72221506": "2026-12-19T09:58:00Z",
-    "72221508": "2026-12-19T09:58:00Z",
-    "72221510": "2026-12-19T09:58:00Z",
-    "72478794": "2026-12-19T09:58:00Z",
-    "72478798": "2026-12-19T09:58:00Z",
-    "72478802": "2026-12-19T09:58:00Z",
-    "72478804": "2026-12-19T09:58:00Z",
-    "72513384": "2026-12-19T09:58:00Z",
-    "72513386": "2026-12-19T09:58:00Z",
-    "72513390": "2026-12-19T09:58:00Z",
-    "72513392": "2026-12-19T09:58:00Z",
-    "72513398": "2026-12-19T09:58:00Z"
+    "71945490": "2026-12-19T11:54:24Z",
+    "71945498": "2026-12-19T11:54:24Z",
+    "71945500": "2026-12-19T11:54:24Z",
+    "71945502": "2026-12-19T11:54:24Z",
+    "72221498": "2026-12-19T11:54:24Z",
+    "72221500": "2026-12-19T11:54:24Z",
+    "72221506": "2026-12-19T11:54:24Z",
+    "72221508": "2026-12-19T11:54:24Z",
+    "72221510": "2026-12-19T11:54:24Z",
+    "72478794": "2026-12-19T11:54:24Z",
+    "72478798": "2026-12-19T11:54:24Z",
+    "72478802": "2026-12-19T11:54:24Z",
+    "72478804": "2026-12-19T11:54:24Z",
+    "72513384": "2026-12-19T11:54:24Z",
+    "72513386": "2026-12-19T11:54:24Z",
+    "72513390": "2026-12-19T11:54:24Z",
+    "72513392": "2026-12-19T11:54:24Z",
+    "72513398": "2026-12-19T11:54:24Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 17,
-  "events_supported": 17,
-  "events_with_lines": 17,
-  "generated_at": "2026-12-19T09:58:00Z",
+  "events_selected": 18,
+  "events_supported": 18,
+  "events_with_lines": 18,
+  "generated_at": "2026-12-19T11:54:24Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "72221500": "public_card_unavailable"
+      "71945502": "public_card_unavailable",
+      "72221500": "public_card_unavailable",
+      "72478802": "public_card_unavailable",
+      "72513386": "browser_unavailable_after_three_pages",
+      "72513390": "browser_unavailable_after_three_pages",
+      "72513392": "browser_unavailable_after_three_pages",
+      "72513398": "browser_unavailable_after_three_pages"
     },
     "verified_cells": 0,
     "verified_events": 0
@@ -145,11 +152,11 @@
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 4,
+      "with_prices": 4
     }
   },
-  "market_inventory_rows_added": 1261,
+  "market_inventory_rows_added": 1345,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -213,13 +220,13 @@
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
-    "goalkeeper_display_only": 10,
+    "goalkeeper_display_only": 78,
     "goalkeeper_fixture_coverage": [
       {
         "away": "Newcastle United",
         "event_id": "72221500",
         "home": "Brentford FC",
-        "market_polled_at": "2026-12-19T09:58:02.484442477Z",
+        "market_polled_at": "2026-12-19T11:54:30.37378286Z",
         "quote_count": 10,
         "source_event_id": "204738309",
         "source_site": "com",
@@ -229,6 +236,16 @@
         "away": "Racing Santander",
         "event_id": "72478802",
         "home": "Sevilla FC",
+        "market_polled_at": "2026-12-19T11:54:24.095617164Z",
+        "quote_count": 11,
+        "source_event_id": "204738977",
+        "source_site": "com",
+        "status": "CAPTURED"
+      },
+      {
+        "away": "Bologna FC",
+        "event_id": "71945490",
+        "home": "ACF Fiorentina",
         "quote_count": 0,
         "source_site": "com",
         "status": "FIXTURE_NOT_FOUND"
@@ -237,41 +254,51 @@
         "away": "Parma Calcio",
         "event_id": "71945502",
         "home": "Sassuolo Calcio",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-19T11:54:20.909882958Z",
+        "quote_count": 11,
+        "source_event_id": "204738729",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Eintracht Frankfurt",
         "event_id": "72513386",
         "home": "Bayer Leverkusen",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-19T11:54:41.685667386Z",
+        "quote_count": 11,
+        "source_event_id": "204738471",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "SC Paderborn 07",
         "event_id": "72513390",
         "home": "FC Augsburg",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-19T11:54:20.444436253Z",
+        "quote_count": 12,
+        "source_event_id": "204738457",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "1. FC Cologne",
         "event_id": "72513392",
         "home": "FSV Mainz",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-19T11:54:41.746038655Z",
+        "quote_count": 11,
+        "source_event_id": "204738473",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Hamburger SV",
         "event_id": "72513398",
         "home": "SV 07 Elversberg",
-        "quote_count": 0,
+        "market_polled_at": "2026-12-19T11:54:41.653411467Z",
+        "quote_count": 12,
+        "source_event_id": "204738464",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "CAPTURED"
       },
       {
         "away": "Coventry City",
@@ -356,18 +383,18 @@
     ],
     "goalkeeper_match_checks": {},
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 2,
+    "market_count": 14,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 16,
+      "deferred_outside_window": 11,
       "errors": {},
-      "read": 1,
-      "requests": 2,
+      "read": 7,
+      "requests": 8,
       "wrong_fixture": 0
     },
-    "quote_count": 72,
-    "received_at": "2026-12-19T09:58:15.156274+00:00",
-    "requests": 3,
+    "quote_count": 553,
+    "received_at": "2026-12-19T11:54:43.813040+00:00",
+    "requests": 9,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -377,8 +404,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 3,
-  "rows_added": 121,
-  "rows_observed": 121,
+  "rows_added": 130,
+  "rows_observed": 130,
   "selected_events": [
     {
       "away": "Newcastle United",
@@ -393,6 +420,13 @@
       "home": "Sevilla FC",
       "id": 72478802,
       "kickoff_at": "2026-12-19T13:00:00Z"
+    },
+    {
+      "away": "Bologna FC",
+      "competition": "Italy - Serie A",
+      "home": "ACF Fiorentina",
+      "id": 71945490,
+      "kickoff_at": "2026-12-20T11:30:00Z"
     },
     {
       "away": "Parma Calcio",
@@ -501,5 +535,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 17
+  "three_way_events": 18
 }
