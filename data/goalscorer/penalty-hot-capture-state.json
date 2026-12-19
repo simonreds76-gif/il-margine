@@ -406,10 +406,12 @@
     "2465797817871651807": "2026-12-18",
     "477225638365528468": "2026-12-19",
     "13009669540895703830": "2026-12-18",
-    "14289981575608485914": "2026-12-19"
+    "4487754617427969589": "2026-12-19",
+    "14289981575608485914": "2026-12-19",
+    "5408677616223905205": "2026-12-19"
   },
-  "updated_at": "2026-12-19T15:36:09.366120+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-19T16:10:51.316554+00:00",
+  "checked_this_run": 2,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -18406,15 +18408,32 @@
         "status": {
           "utcTime": "2026-12-19T14:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-19",
       "report_key": "4487754617427969589",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
-      "pending_since": "2026-12-19T00:28:44.531359+00:00"
+      "pending_since": "2026-12-19T00:28:44.531359+00:00",
+      "last_attempt": "2026-12-19T16:10:51.316554+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "home",
+          "sebastiano esposito",
+          68,
+          0,
+          "scored"
+        ]
+      ],
+      "penalty_source": "private_feed",
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-19T16:10:51.316554+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "14727262234535726158": {
       "league": "serie-a",
@@ -18629,15 +18648,18 @@
       },
       "date": "2026-12-19",
       "report_key": "5408677616223905205",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T14:55:44.906201+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-19T16:10:51.316554+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Racing Santander at Sevilla",
-      "next_attempt": "2026-12-19T15:55:44.906201+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-19T16:10:51.316554+00:00",
+      "penalty_count": 0
     },
     "4013956445420749224": {
       "league": "la-liga",
@@ -19646,7 +19668,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-19T12:10:26.882136+00:00",
+      "checked_at": "2026-12-19T16:10:51.316554+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -19735,7 +19757,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T15:36:09.366120+00:00",
+      "checked_at": "2026-12-19T16:10:51.316554+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19746,7 +19768,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T15:36:09.366120+00:00",
+      "checked_at": "2026-12-19T16:10:51.316554+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -19773,8 +19795,8 @@
   "coverage": {
     "expected": 424,
     "linked_duplicate_ids": 3,
-    "verified": 407,
-    "pending": 17,
+    "verified": 409,
+    "pending": 15,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
