@@ -141,10 +141,23 @@ class PriceAge(unittest.TestCase):
         row, post = self.run_probe(self.events("2026-12-12T15:00:00Z", "2026-12-12T17:00:00Z",
                                                "2026-12-12T19:00:00Z"), odds)
         post.assert_called_once_with(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer dummy"},
-                                     json={"event_ids": ["ev_1"], "bookmakers": "pinnacle"},
+                                     json={"event_ids": ["ev_1", "ev_2"], "bookmakers": "pinnacle"},
                                      timeout=20, allow_redirects=False)
         self.assertEqual((row["price_age_s"], row["price_error"]), (40, None))
         self.assertEqual(row["response_ms"], 100)          # the event list only
+
+    def test_reads_the_next_five_matches_and_uses_any_pinnacle_price(self):
+        starts = [f"2026-12-12T{h}:00:00Z" for h in (17, 18, 19, 20, 21, 22)]
+        odds = {"data": [{"event_id": "ev_0", "odds": []},
+                         {"event_id": "ev_3", "odds": [{"bookmaker": "pinnacle", "as_of": "2026-12-12T15:59:00Z"}]}]}
+        row, post = self.run_probe(self.events(*starts), odds)
+        self.assertEqual(post.call_args.kwargs["json"]["event_ids"], ["ev_0", "ev_1", "ev_2", "ev_3", "ev_4"])
+        self.assertEqual((row["price_age_s"], row["price_error"]), (60, None))
+
+    def test_quotes_without_a_time_are_told_apart_from_no_quotes(self):
+        odds = {"data": [{"event_id": "ev_0", "odds": [{"bookmaker": "pinnacle", "prices": [1.9]}]}]}
+        row, _ = self.run_probe(self.events("2026-12-12T17:00:00Z"), odds)
+        self.assertEqual((row["price_age_s"], row["price_error"]), (None, "no_as_of"))
 
     def test_no_match_in_the_next_eight_hours_makes_no_price_call(self):
         row, post = self.run_probe(self.events("2026-12-13T02:00:00Z"))
@@ -153,7 +166,7 @@ class PriceAge(unittest.TestCase):
 
     def test_a_price_failure_is_recorded_but_is_not_an_outage(self):
         for status, exc, odds, error in [(503, None, {}, "5xx"), (200, requests.Timeout("PRIVATE"), None, "timeout"),
-                                         (200, None, {"data": []}, "no_prices")]:
+                                         (200, None, {"data": []}, "no_quotes")]:
             with self.subTest(error=error):
                 row, _ = self.run_probe(self.events("2026-12-12T17:00:00Z"), odds, status, exc)
                 self.assertEqual((row["error"], row["price_age_s"], row["price_error"]), (None, None, error))
