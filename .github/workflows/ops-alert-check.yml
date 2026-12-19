@@ -208,7 +208,7 @@ jobs:
               for (const artifact of data.artifacts) {
                 if (artifact.expired || artifact.workflow_run?.head_branch !== "main") continue;
                 const {data: run} = await actions.getWorkflowRun({...repo, run_id: artifact.workflow_run.id});
-                if (run.workflow_id === workflow.data.id && ["schedule", "workflow_dispatch"].includes(run.event)
+                if (run.workflow_id === workflow.data.id && ["schedule", "workflow_dispatch", "workflow_run"].includes(run.event)
                     && run.head_repository?.full_name === run.repository.full_name) {
                   core.setOutput("run_id", String(run.id));
                   return;

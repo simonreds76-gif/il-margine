@@ -308,6 +308,27 @@ new AsyncFunction("github","context","core",process.argv[1])({rest:{actions}},{r
         result=subprocess.run(["node","-e",harness,lookup],capture_output=True,text=True)
         self.assertEqual((result.returncode,result.stdout),(0,"run_id=5"))
 
+    def test_receipt_lookup_finds_receipts_saved_by_workflow_run_triggers(self):
+        import subprocess
+        flow=yaml.safe_load((ROOT/".github/workflows/ops-alert-check.yml").read_text())
+        steps=flow["jobs"]["identity-review"]["steps"]
+        lookup=next(s["with"]["script"] for s in steps if s.get("uses","").startswith("actions/github-script"))
+        harness="""
+const repo = {owner:"owner", repo:"repo"};
+const base = {full_name:"owner/repo"};
+const actions = {
+  getWorkflow: async () => ({data:{id:7}}),
+  listArtifactsForRepo: async () => ({data:{artifacts:[{workflow_run:{id:6,head_branch:"main"}}]}}),
+  getWorkflowRun: async ({run_id}) => ({data:{id:run_id,workflow_id:7,event:"workflow_run",
+                                              head_repository:base,repository:base}})
+};
+const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
+new AsyncFunction("github","context","core",process.argv[1])({rest:{actions}},{repo},
+    {setOutput:(key,value)=>process.stdout.write(key+"="+value)}).catch(()=>process.exit(1));
+"""
+        result=subprocess.run(["node","-e",harness,lookup],capture_output=True,text=True)
+        self.assertEqual((result.returncode,result.stdout),(0,"run_id=6"))
+
     def test_earlier_source_spelling_shows_dated_club_context_without_backdating_membership(self):
         self.row["spellings"][1].update(last_seen="2026-01-01",first_seen="2025-12-03",club=None)
         draw=self.reports()[2]
