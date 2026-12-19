@@ -1592,13 +1592,257 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "pending",
-      "home_status": "Lineup Pending",
-      "away_status": "Lineup Pending",
-      "home_players": [],
-      "away_players": [],
-      "home_starters": [],
-      "away_starters": [],
+      "lineup_type": "predicted",
+      "home_status": "Expected XI",
+      "away_status": "Expected XI",
+      "home_players": [
+        "Unai Simón",
+        "Yuri Berchiche",
+        "Aymeric Laporte",
+        "Aitor Paredes",
+        "Hugo Rincón",
+        "Beñat Gerenabarrena",
+        "Beñat Prados",
+        "Nico Williams",
+        "Peio Canales",
+        "Iñaki Williams",
+        "Txus Vizcay"
+      ],
+      "away_players": [
+        "Álvaro Valles",
+        "Fran García",
+        "Diego Llorente",
+        "Marc Bartra",
+        "Héctor Bellerín",
+        "Nelson Deossa",
+        "Marc Roca",
+        "Abdessamad Ezzalzouli",
+        "Isco",
+        "José Morante",
+        "Troy Parrott"
+      ],
+      "home_starters": [
+        {
+          "name": "Unai Simón",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Yuri Berchiche",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "5d1951c3dd26baffc63eb1cd"
+        },
+        {
+          "name": "Aymeric Laporte",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "0a647177fef39b7ee5712e1a"
+        },
+        {
+          "name": "Aitor Paredes",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1126ff73546d9273ece591a1"
+        },
+        {
+          "name": "Hugo Rincón",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a9a27c7d74bfac8ab7295a6e"
+        },
+        {
+          "name": "Beñat Gerenabarrena",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a14b580a1b41278a0697b8a4"
+        },
+        {
+          "name": "Beñat Prados",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "22c9eb1db26145ef374c501c"
+        },
+        {
+          "name": "Nico Williams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1d385c4de029e266a22563dc"
+        },
+        {
+          "name": "Peio Canales",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c1a0843483f9f227a7452234"
+        },
+        {
+          "name": "Iñaki Williams",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "50e11e3ff9812234a0a6411b"
+        },
+        {
+          "name": "Txus Vizcay",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "35c8202d3383ffaff13f1eff"
+        }
+      ],
+      "away_starters": [
+        {
+          "name": "Álvaro Valles",
+          "line_index": -1,
+          "line_size": 1,
+          "role_score": 0,
+          "role_group": "GK",
+          "formation": "",
+          "position_id": ""
+        },
+        {
+          "name": "Fran García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "edb3c4e9b96db1ee79720de9"
+        },
+        {
+          "name": "Diego Llorente",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac84bfa840484752aa1a90fe"
+        },
+        {
+          "name": "Marc Bartra",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "429a2e52c5171006ba91f4ce"
+        },
+        {
+          "name": "Héctor Bellerín",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b40f31fe637082241839c921"
+        },
+        {
+          "name": "Nelson Deossa",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "82b2a57a051d2789a7f08c31"
+        },
+        {
+          "name": "Marc Roca",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bc5458fe36643940befb0192"
+        },
+        {
+          "name": "Abdessamad Ezzalzouli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa0afc972038df8bfa27fdac"
+        },
+        {
+          "name": "Isco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b22bae5ad103d01a6b121cb"
+        },
+        {
+          "name": "José Morante",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d38a99ebef3d5834a7a255ca"
+        },
+        {
+          "name": "Troy Parrott",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "20bb1c6197cefd1e802ac594"
+        }
+      ],
       "home_subs": [],
       "away_subs": [],
       "fixture_id": "m-eaf2f82852bdad8c65381b08",
@@ -1606,8 +1850,10 @@
       "kickoff_utc": "2026-12-21T20:00:00+00:00",
       "home_team": "Athletic Club",
       "away_team": "Real Betis",
-      "observed_at": "2026-12-18T01:30:13.923568+00:00",
-      "changed_at": "2026-12-18T01:30:13.923568+00:00"
+      "observed_at": "2026-12-19T21:25:45.796969+00:00",
+      "changed_at": "2026-12-19T21:25:45.796969+00:00",
+      "home_formation": "",
+      "away_formation": ""
     }
   ]
 }
