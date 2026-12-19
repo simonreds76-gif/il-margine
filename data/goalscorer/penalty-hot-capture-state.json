@@ -399,7 +399,7 @@
     "14459453959062273637": "2026-12-18",
     "12582829103403010805": "2026-12-19",
     "17730484870690240864": "2026-12-19",
-    "18327561618099583354": "2026-12-18",
+    "18327561618099583354": "2026-12-19",
     "15451965703361188201": "2026-12-19",
     "9382313872924146303": "2026-12-19",
     "12959641929790865016": "2026-12-19",
@@ -418,12 +418,20 @@
     "13725756870211730697": "2026-12-19",
     "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-19T19:49:15.959405+00:00",
-  "checked_this_run": 6,
+  "updated_at": "2026-12-19T20:24:30.846716+00:00",
+  "checked_this_run": 4,
   "errors": [
     {
-      "match_id": "8067226036694032749",
-      "reason": "No verified penalty source for Villarreal at Osasuna"
+      "match_id": "9631708822088608395",
+      "reason": "No verified penalty source for Fulham at Leeds United"
+    },
+    {
+      "match_id": "11435783194919431083",
+      "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen"
+    },
+    {
+      "match_id": "2258730758104503824",
+      "reason": "No verified penalty source for FC Cologne at Mainz"
     }
   ],
   "fixtures": {
@@ -18161,13 +18169,13 @@
       "state": "verified",
       "first_seen": "2026-12-14T00:38:34.217211+00:00",
       "pending_since": "2026-12-14T00:38:34.217211+00:00",
-      "last_attempt": "2026-12-18T20:13:03.846369+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-19T20:24:30.846716+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
       "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-18T20:13:03.846369+00:00",
+      "verified_at": "2026-12-19T20:24:30.846716+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18604,8 +18612,8 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T18:55:31.483658+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-19T20:24:30.846716+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18617,7 +18625,7 @@
         ]
       ],
       "reason": "No verified penalty source for Fulham at Leeds United",
-      "next_attempt": "2026-12-19T19:55:31.483658+00:00"
+      "next_attempt": "2026-12-19T21:24:30.846716+00:00"
     },
     "14429828463147863107": {
       "league": "epl",
@@ -18806,7 +18814,7 @@
         },
         "status": {
           "utcTime": "2026-12-19T20:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -18842,8 +18850,8 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T19:17:20.696628+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-19T20:24:30.846716+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -18855,7 +18863,7 @@
         ]
       ],
       "reason": "No verified penalty source for Eintracht Frankfurt at Bayer Leverkusen",
-      "next_attempt": "2026-12-19T20:17:20.696628+00:00"
+      "next_attempt": "2026-12-19T21:24:30.846716+00:00"
     },
     "2147759392028379805": {
       "league": "bundesliga",
@@ -18917,12 +18925,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T19:17:20.696628+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-19T20:24:30.846716+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-19T20:17:20.696628+00:00"
+      "next_attempt": "2026-12-19T21:24:30.846716+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19822,7 +19830,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-19T16:56:28.206473+00:00",
+      "checked_at": "2026-12-19T20:24:30.846716+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19882,7 +19890,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T19:49:15.959405+00:00",
+      "checked_at": "2026-12-19T20:24:30.846716+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19893,7 +19901,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T19:49:15.959405+00:00",
+      "checked_at": "2026-12-19T20:24:30.846716+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
