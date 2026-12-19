@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Maarten Vandevoordt",
         "Benjamin Henrichs",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-19T17:30:00+00:00",
       "home_team": "RB Leipzig",
       "away_team": "Borussia Dortmund",
-      "observed_at": "2026-12-19T16:54:51.814771+00:00",
-      "changed_at": "2026-12-19T16:54:51.814771+00:00",
+      "observed_at": "2026-12-19T17:24:13.555844+00:00",
+      "changed_at": "2026-12-19T17:24:13.555844+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-145906ce26cb73c43fb602c5",
+        "kickoff_utc": "2026-12-19T17:30:00+00:00",
+        "lineup_fingerprint": "ec14b1415908993eb377",
+        "home": "4-3-3",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "predicted",
