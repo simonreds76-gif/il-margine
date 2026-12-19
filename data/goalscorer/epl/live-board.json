@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T07:12:02Z",
+  "generated_at": "2026-12-19T09:20:31Z",
   "league": "epl",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 32984,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 28,
+    "missing_player_history": 36,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -1300,6 +1300,15 @@
           "flags": []
         },
         {
+          "name": "Maxim De Cuyper",
+          "status": "plausible",
+          "known_team_keys": [
+            "brighton"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
           "name": "Luka Vušković",
           "status": "plausible",
           "known_team_keys": [
@@ -1309,25 +1318,14 @@
           "flags": []
         },
         {
-          "name": "Olivier Boscagli",
-          "status": "plausible",
-          "known_team_keys": [
-            "brighton"
-          ],
+          "name": "Michael Svoboda",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
         {
-          "name": "Pascal Struijk",
-          "status": "plausible",
-          "known_team_keys": [
-            "brighton"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Maxim De Cuyper",
+          "name": "Ferdi Kadıoğlu",
           "status": "plausible",
           "known_team_keys": [
             "brighton"
@@ -1354,11 +1352,9 @@
           "flags": []
         },
         {
-          "name": "Georginio Rutter",
-          "status": "plausible",
-          "known_team_keys": [
-            "brighton"
-          ],
+          "name": "Ibrahim Osman",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -1372,7 +1368,7 @@
           "flags": []
         },
         {
-          "name": "Yankuba Minteh",
+          "name": "Diego Gómez",
           "status": "plausible",
           "known_team_keys": [
             "brighton"
@@ -1614,7 +1610,7 @@
           "flags": []
         },
         {
-          "name": "Jarrad Branthwaite",
+          "name": "James Garner",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1623,7 +1619,7 @@
           "flags": []
         },
         {
-          "name": "James Tarkowski",
+          "name": "Jarrad Branthwaite",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1641,7 +1637,7 @@
           "flags": []
         },
         {
-          "name": "James Garner",
+          "name": "Kiernan Dewsbury-Hall",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1650,7 +1646,7 @@
           "flags": []
         },
         {
-          "name": "Kiernan Dewsbury-Hall",
+          "name": "Harrison Armstrong",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1677,7 +1673,7 @@
           "flags": []
         },
         {
-          "name": "Tyrique George",
+          "name": "Brennan Johnson",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1686,7 +1682,7 @@
           "flags": []
         },
         {
-          "name": "Brennan Johnson",
+          "name": "Tyrique George",
           "status": "plausible",
           "known_team_keys": [
             "everton"
@@ -1716,6 +1712,13 @@
           "flags": []
         },
         {
+          "name": "Reinildo Mandava",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
           "name": "Luke O'Nien",
           "status": "plausible",
           "known_team_keys": [
@@ -1734,16 +1737,7 @@
           "flags": []
         },
         {
-          "name": "Omar Alderete",
-          "status": "plausible",
-          "known_team_keys": [
-            "sunderland"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nordi Mukiele",
+          "name": "Trai Hume",
           "status": "plausible",
           "known_team_keys": [
             "sunderland"
@@ -1768,13 +1762,6 @@
           "flags": []
         },
         {
-          "name": "Timur Tuterov",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Nilson Angulo",
           "status": "plausible",
           "known_team_keys": [
@@ -1784,11 +1771,18 @@
           "flags": []
         },
         {
-          "name": "Brian Brobbey",
+          "name": "Malick Fofana",
           "status": "plausible",
           "known_team_keys": [
             "sunderland"
           ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Timur Tuterov",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -1829,7 +1823,7 @@
           "flags": []
         },
         {
-          "name": "Jaydee Canvot",
+          "name": "Jefferson Lerma",
           "status": "plausible",
           "known_team_keys": [
             "crystal palace"
@@ -1838,7 +1832,14 @@
           "flags": []
         },
         {
-          "name": "Ben Chilwell",
+          "name": "Yéremy Pino",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Dwight McNeil",
           "status": "plausible",
           "known_team_keys": [
             "crystal palace"
@@ -1865,7 +1866,7 @@
           "flags": []
         },
         {
-          "name": "Dwight McNeil",
+          "name": "Tyrick Mitchell",
           "status": "plausible",
           "known_team_keys": [
             "crystal palace"
@@ -1874,27 +1875,16 @@
           "flags": []
         },
         {
-          "name": "Yéremy Pino",
+          "name": "Evann Guessand",
           "status": "untracked",
           "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
         {
-          "name": "Jean-Philippe Mateta",
-          "status": "plausible",
-          "known_team_keys": [
-            "crystal palace"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jørgen Strand Larsen",
-          "status": "plausible",
-          "known_team_keys": [
-            "crystal palace"
-          ],
+          "name": "Darío Osorio",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }

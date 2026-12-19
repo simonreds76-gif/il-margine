@@ -1590,15 +1590,15 @@
       "away_status": "Expected XI",
       "home_players": [
         "Bart Verbruggen",
-        "Luka Vušković",
-        "Olivier Boscagli",
-        "Pascal Struijk",
         "Maxim De Cuyper",
+        "Luka Vušković",
+        "Michael Svoboda",
+        "Ferdi Kadıoğlu",
         "Pascal Groß",
         "Yasin Ayari",
-        "Georginio Rutter",
+        "Ibrahim Osman",
         "Chema Andrés",
-        "Yankuba Minteh",
+        "Diego Gómez",
         "Charalampos Kostoulas"
       ],
       "away_players": [
@@ -1625,6 +1625,16 @@
           "position_id": ""
         },
         {
+          "name": "Maxim De Cuyper",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "a6f036d3502ca141caa19008"
+        },
+        {
           "name": "Luka Vušković",
           "line_index": -1,
           "line_size": 0,
@@ -1635,34 +1645,24 @@
           "lineup_player_key": "4ceeace2a7e56c6576c9e5ff"
         },
         {
-          "name": "Olivier Boscagli",
+          "name": "Michael Svoboda",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "9ffa1296a70fb4dd083dbb75"
+          "lineup_player_key": "cc71d03d3a57de073b183527"
         },
         {
-          "name": "Pascal Struijk",
+          "name": "Ferdi Kadıoğlu",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "45544c351541b202468e28e0"
-        },
-        {
-          "name": "Maxim De Cuyper",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a6f036d3502ca141caa19008"
+          "lineup_player_key": "d835a638c07226ffd73193bc"
         },
         {
           "name": "Pascal Groß",
@@ -1685,14 +1685,14 @@
           "lineup_player_key": "3f18df56f62c756e6eff69b8"
         },
         {
-          "name": "Georginio Rutter",
+          "name": "Ibrahim Osman",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "224ab3726e906befdc3585ac"
+          "lineup_player_key": "b9166e8918d1589978ba3262"
         },
         {
           "name": "Chema Andrés",
@@ -1705,14 +1705,14 @@
           "lineup_player_key": "942f24ad7b6fec05f8418c1a"
         },
         {
-          "name": "Yankuba Minteh",
+          "name": "Diego Gómez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c9dd28fd2a10a80f27e443fe"
+          "lineup_player_key": "0299bac34c5e93516282660f"
         },
         {
           "name": "Charalampos Kostoulas",
@@ -1843,8 +1843,8 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Brighton & Hove Albion",
       "away_team": "Ipswich Town",
-      "observed_at": "2026-12-18T15:25:37.604275+00:00",
-      "changed_at": "2026-12-18T15:25:37.604275+00:00",
+      "observed_at": "2026-12-19T09:20:30.527804+00:00",
+      "changed_at": "2026-12-19T09:20:30.527804+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1868,15 +1868,15 @@
       "away_players": [
         "Jordan Pickford",
         "Vitaliy Mykolenko",
-        "Jarrad Branthwaite",
-        "James Tarkowski",
-        "Jake O'Brien",
         "James Garner",
+        "Jarrad Branthwaite",
+        "Jake O'Brien",
         "Kiernan Dewsbury-Hall",
+        "Harrison Armstrong",
         "Thierno Barry",
         "Merlin Röhl",
-        "Tyrique George",
-        "Brennan Johnson"
+        "Brennan Johnson",
+        "Tyrique George"
       ],
       "home_starters": [
         {
@@ -2010,6 +2010,16 @@
           "lineup_player_key": "e8e18ccccd5ab7e9365e4860"
         },
         {
+          "name": "James Garner",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ac0994b1a29773554337ca06"
+        },
+        {
           "name": "Jarrad Branthwaite",
           "line_index": -1,
           "line_size": 0,
@@ -2018,16 +2028,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "bae62b9b685283ff75f93213"
-        },
-        {
-          "name": "James Tarkowski",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9d0330cfd00dbc8948d63222"
         },
         {
           "name": "Jake O'Brien",
@@ -2040,16 +2040,6 @@
           "lineup_player_key": "7e12edece9923c6cd396df50"
         },
         {
-          "name": "James Garner",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ac0994b1a29773554337ca06"
-        },
-        {
           "name": "Kiernan Dewsbury-Hall",
           "line_index": -1,
           "line_size": 0,
@@ -2058,6 +2048,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "c9c754355b6093c0f3888daf"
+        },
+        {
+          "name": "Harrison Armstrong",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "6bf568a9531deaaa2d7bec92"
         },
         {
           "name": "Thierno Barry",
@@ -2080,16 +2080,6 @@
           "lineup_player_key": "af2951111ead7b7604a5ddd3"
         },
         {
-          "name": "Tyrique George",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "275dff000812a89958bebecb"
-        },
-        {
           "name": "Brennan Johnson",
           "line_index": -1,
           "line_size": 0,
@@ -2098,6 +2088,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0956866f72edb80bca87fec7"
+        },
+        {
+          "name": "Tyrique George",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "275dff000812a89958bebecb"
         }
       ],
       "home_subs": [],
@@ -2107,8 +2107,8 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Nottingham Forest",
       "away_team": "Everton",
-      "observed_at": "2026-12-18T15:25:37.604275+00:00",
-      "changed_at": "2026-12-18T15:25:37.604275+00:00",
+      "observed_at": "2026-12-19T09:20:30.527804+00:00",
+      "changed_at": "2026-12-19T09:20:30.527804+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -2118,29 +2118,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Robin Roefs",
+        "Reinildo Mandava",
         "Luke O'Nien",
         "Kevin Danso",
-        "Omar Alderete",
-        "Nordi Mukiele",
+        "Trai Hume",
         "Jules Ahoka",
         "Chris Rigg",
-        "Timur Tuterov",
         "Nilson Angulo",
-        "Brian Brobbey",
+        "Malick Fofana",
+        "Timur Tuterov",
         "Wilson Isidor"
       ],
       "away_players": [
         "Dean Henderson",
         "Axel Disasi",
         "Chris Richards",
-        "Jaydee Canvot",
-        "Ben Chilwell",
+        "Jefferson Lerma",
+        "Yéremy Pino",
+        "Dwight McNeil",
         "Daichi Kamada",
         "Adam Wharton",
-        "Dwight McNeil",
-        "Yéremy Pino",
-        "Jean-Philippe Mateta",
-        "Jørgen Strand Larsen"
+        "Tyrick Mitchell",
+        "Evann Guessand",
+        "Darío Osorio"
       ],
       "home_starters": [
         {
@@ -2151,6 +2151,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Reinildo Mandava",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "86eedddb74b7b5035bbf2422"
         },
         {
           "name": "Luke O'Nien",
@@ -2173,24 +2183,14 @@
           "lineup_player_key": "ebbd4429f260e9e832d8133d"
         },
         {
-          "name": "Omar Alderete",
+          "name": "Trai Hume",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "dfcbe7f3f4452dd0387c4259"
-        },
-        {
-          "name": "Nordi Mukiele",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9c9c2970e2cddbd89af41804"
+          "lineup_player_key": "18010324cbe146588a24eaa8"
         },
         {
           "name": "Jules Ahoka",
@@ -2213,16 +2213,6 @@
           "lineup_player_key": "4c5edce4b045f59a0440631e"
         },
         {
-          "name": "Timur Tuterov",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "8b2c0d612836e2f618d98d35"
-        },
-        {
           "name": "Nilson Angulo",
           "line_index": -1,
           "line_size": 0,
@@ -2233,14 +2223,24 @@
           "lineup_player_key": "0f51c9bf636e10d1b5b37e04"
         },
         {
-          "name": "Brian Brobbey",
+          "name": "Malick Fofana",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "bf5028cb84f26a5684dee366"
+        },
+        {
+          "name": "Timur Tuterov",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b256227ec9c8e7956d1dbcb2"
+          "lineup_player_key": "8b2c0d612836e2f618d98d35"
         },
         {
           "name": "Wilson Isidor",
@@ -2284,24 +2284,34 @@
           "lineup_player_key": "68364c715308f83f85b706ec"
         },
         {
-          "name": "Jaydee Canvot",
+          "name": "Jefferson Lerma",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d97616cb562b6d0782b10382"
+          "lineup_player_key": "3ce8e767cd07e9d31b9d3f71"
         },
         {
-          "name": "Ben Chilwell",
+          "name": "Yéremy Pino",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b8911436aa2b5dc50630de9d"
+          "lineup_player_key": "a814030e0001144c132a102e"
+        },
+        {
+          "name": "Dwight McNeil",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d51e43aab522e6e7de54cfd1"
         },
         {
           "name": "Daichi Kamada",
@@ -2324,44 +2334,34 @@
           "lineup_player_key": "a1449d1a9b70c90c87661a7d"
         },
         {
-          "name": "Dwight McNeil",
+          "name": "Tyrick Mitchell",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d51e43aab522e6e7de54cfd1"
+          "lineup_player_key": "4abcff39e944f89e5682017f"
         },
         {
-          "name": "Yéremy Pino",
+          "name": "Evann Guessand",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a814030e0001144c132a102e"
+          "lineup_player_key": "c493e59a96671e64de631103"
         },
         {
-          "name": "Jean-Philippe Mateta",
+          "name": "Darío Osorio",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1f2504af79491fbbe6a04b34"
-        },
-        {
-          "name": "Jørgen Strand Larsen",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d530e4b8a5da348772593971"
+          "lineup_player_key": "f1da4df0b90e4d1f7ab24e72"
         }
       ],
       "home_subs": [],
@@ -2371,8 +2371,8 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Sunderland",
       "away_team": "Crystal Palace",
-      "observed_at": "2026-12-18T21:13:29.566719+00:00",
-      "changed_at": "2026-12-18T21:13:29.566719+00:00",
+      "observed_at": "2026-12-19T09:20:30.527804+00:00",
+      "changed_at": "2026-12-19T09:20:30.527804+00:00",
       "home_formation": "",
       "away_formation": ""
     },

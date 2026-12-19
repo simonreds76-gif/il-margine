@@ -1854,16 +1854,16 @@
       "away_status": "Expected XI",
       "home_players": [
         "Mio Backhaus",
+        "Jordy Makengo",
         "Matthias Ginter",
         "Philipp Lienhart",
         "Philipp Treu",
-        "Lukas Kübler",
         "Maximilian Eggestein",
         "Yannick Engelhardt",
-        "Lucas Höler",
+        "Vincenzo Grifo",
         "Yuito Suzuki",
-        "Keisuke Goto",
-        "Vincenzo Grifo"
+        "Cyriaque Irié",
+        "Lucas Höler"
       ],
       "away_players": [
         "Fabian Bredlow",
@@ -1887,6 +1887,16 @@
           "role_group": "GK",
           "formation": "",
           "position_id": ""
+        },
+        {
+          "name": "Jordy Makengo",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "9834bcd22c20a0a4ffb8cf0c"
         },
         {
           "name": "Matthias Ginter",
@@ -1919,16 +1929,6 @@
           "lineup_player_key": "66fa39f916fae399183267fb"
         },
         {
-          "name": "Lukas Kübler",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "9dd2c2a5d97cd877639223af"
-        },
-        {
           "name": "Maximilian Eggestein",
           "line_index": -1,
           "line_size": 0,
@@ -1949,14 +1949,14 @@
           "lineup_player_key": "bfb939566d22c3596e998fd2"
         },
         {
-          "name": "Lucas Höler",
+          "name": "Vincenzo Grifo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "dfadccea09ccefef43428859"
+          "lineup_player_key": "42594ceca7da8dc5a5856006"
         },
         {
           "name": "Yuito Suzuki",
@@ -1969,24 +1969,24 @@
           "lineup_player_key": "9a7b4e423d8b0539ee60b0cc"
         },
         {
-          "name": "Keisuke Goto",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "48867ee54aa31f96063e0212"
-        },
-        {
-          "name": "Vincenzo Grifo",
+          "name": "Cyriaque Irié",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "42594ceca7da8dc5a5856006"
+          "lineup_player_key": "f66bb7006767a0d8715338bc"
+        },
+        {
+          "name": "Lucas Höler",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "dfadccea09ccefef43428859"
         }
       ],
       "away_starters": [
@@ -2107,8 +2107,8 @@
       "kickoff_utc": "2026-12-20T14:30:00+00:00",
       "home_team": "SC Freiburg",
       "away_team": "VfB Stuttgart",
-      "observed_at": "2026-12-18T15:26:23.095951+00:00",
-      "changed_at": "2026-12-18T15:26:23.095951+00:00",
+      "observed_at": "2026-12-19T09:21:06.076261+00:00",
+      "changed_at": "2026-12-19T09:21:06.076261+00:00",
       "home_formation": "",
       "away_formation": ""
     }

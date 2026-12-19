@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T07:11:47Z",
+  "generated_at": "2026-12-19T09:20:09Z",
   "league": "serie-a",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 33711,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 22,
+    "missing_player_history": 20,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -670,6 +670,15 @@
           "flags": []
         },
         {
+          "name": "Sead Kolašinac",
+          "status": "plausible",
+          "known_team_keys": [
+            "atalanta"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
           "name": "Giorgio Scalvini",
           "status": "plausible",
           "known_team_keys": [
@@ -679,7 +688,7 @@
           "flags": []
         },
         {
-          "name": "Sead Kolašinac",
+          "name": "Relja Obrić",
           "status": "plausible",
           "known_team_keys": [
             "atalanta"
@@ -697,22 +706,6 @@
           "flags": []
         },
         {
-          "name": "Thomas Kristensen",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Nicola Zalewski",
-          "status": "plausible",
-          "known_team_keys": [
-            "atalanta"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Mario Pašalić",
           "status": "plausible",
           "known_team_keys": [
@@ -722,7 +715,7 @@
           "flags": []
         },
         {
-          "name": "Nikola Krstović",
+          "name": "Éderson",
           "status": "plausible",
           "known_team_keys": [
             "atalanta"
@@ -731,7 +724,7 @@
           "flags": []
         },
         {
-          "name": "Davide Zappacosta",
+          "name": "Nicola Zalewski",
           "status": "plausible",
           "known_team_keys": [
             "atalanta"
@@ -749,10 +742,19 @@
           "flags": []
         },
         {
-          "name": "Jonathan Rowe",
-          "status": "transfer_unverified",
+          "name": "Eljif Elmas",
+          "status": "plausible",
           "known_team_keys": [
-            "bologna"
+            "atalanta"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Nikola Krstović",
+          "status": "plausible",
+          "known_team_keys": [
+            "atalanta"
           ],
           "score": 0.0,
           "flags": []
@@ -767,6 +769,15 @@
           "flags": []
         },
         {
+          "name": "Mathías Olivera",
+          "status": "plausible",
+          "known_team_keys": [
+            "napoli"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
           "name": "Amir Rrahmani",
           "status": "plausible",
           "known_team_keys": [
@@ -776,7 +787,7 @@
           "flags": []
         },
         {
-          "name": "Mathías Olivera",
+          "name": "Rafa Marín",
           "status": "plausible",
           "known_team_keys": [
             "napoli"
@@ -794,11 +805,9 @@
           "flags": []
         },
         {
-          "name": "Rafa Marín",
-          "status": "plausible",
-          "known_team_keys": [
-            "napoli"
-          ],
+          "name": "Benoît Badiashile",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -821,7 +830,7 @@
           "flags": []
         },
         {
-          "name": "Matteo Politano",
+          "name": "Noa Lang",
           "status": "plausible",
           "known_team_keys": [
             "napoli"
@@ -839,16 +848,7 @@
           "flags": []
         },
         {
-          "name": "Noa Lang",
-          "status": "plausible",
-          "known_team_keys": [
-            "napoli"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Lorenzo Lucca",
+          "name": "Matteo Politano",
           "status": "plausible",
           "known_team_keys": [
             "napoli"
@@ -921,7 +921,7 @@
           "flags": []
         },
         {
-          "name": "Marco Brescianini",
+          "name": "Nicolò Fagioli",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
@@ -930,10 +930,19 @@
           "flags": []
         },
         {
-          "name": "Nicolò Fagioli",
+          "name": "Christ Inao Oulaï",
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Alieu Njie",
+          "status": "transfer_unverified",
+          "known_team_keys": [
+            "torino"
           ],
           "score": 0.0,
           "flags": []
@@ -952,15 +961,6 @@
           "status": "plausible",
           "known_team_keys": [
             "fiorentina"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Alieu Njie",
-          "status": "transfer_unverified",
-          "known_team_keys": [
-            "torino"
           ],
           "score": 0.0,
           "flags": []
