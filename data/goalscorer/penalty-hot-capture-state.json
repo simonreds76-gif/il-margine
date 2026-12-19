@@ -419,9 +419,14 @@
     "13725756870211730697": "2026-12-19",
     "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-19T22:54:48.155012+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-19T23:01:16.338943+00:00",
+  "checked_this_run": 1,
+  "errors": [
+    {
+      "match_id": "8067226036694032749",
+      "reason": "No verified penalty source for Villarreal at Osasuna"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18797,12 +18802,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T21:56:42.817298+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-19T23:01:16.338943+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Villarreal at Osasuna",
-      "next_attempt": "2026-12-19T22:56:42.817298+00:00"
+      "next_attempt": "2026-12-20T00:01:16.338943+00:00"
     },
     "14180509348772657813": {
       "league": "la-liga",
@@ -19841,7 +19846,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-19T20:24:30.846716+00:00",
+      "checked_at": "2026-12-19T23:01:16.338943+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -19901,7 +19906,7 @@
     },
     "20261218": {
       "ok": true,
-      "checked_at": "2026-12-19T22:54:48.155012+00:00",
+      "checked_at": "2026-12-19T23:01:16.338943+00:00",
       "expected": 3,
       "match_ids": [
         "13009669540895703830",
@@ -19912,7 +19917,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-19T22:54:48.155012+00:00",
+      "checked_at": "2026-12-19T23:01:16.338943+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
