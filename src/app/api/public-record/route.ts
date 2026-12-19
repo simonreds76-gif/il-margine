@@ -1,5 +1,5 @@
 import { readRecordPages } from "@/lib/read-record-pages";
-import { getTipArtwork } from "@/lib/tip-artwork";
+import { getPropFixtureCrests, getTipArtwork } from "@/lib/tip-artwork";
 import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
 import type { TipIdentityFields } from "@/lib/tip-identity-match";
 import { fetchHomePayload, fetchMonthlyPayload } from "@/lib/public-record";
@@ -156,8 +156,8 @@ async function fetchMarketPayload(scope: "tennis" | "props") {
   if (error) throw new Error(error.message);
 
   return {
-    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
-    recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick) })),
+    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick), fixtureCrests: getPropFixtureCrests(pick) })),
+    recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick), fixtureCrests: getPropFixtureCrests(pick) })),
     stats: categoryStatsResponse.data ?? [],
     progression: buildProgressionRows((progressionResponse.data ?? []) as ProgressionBetRow[]),
   };

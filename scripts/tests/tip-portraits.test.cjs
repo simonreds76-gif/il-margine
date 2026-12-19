@@ -139,7 +139,7 @@ const bobcekTip = {
   event: 'Udinese vs Frosinone', match_date: '2026-12-11',
 };
 
-function fixtureIdentityHarness(t, players, options = {}) {
+function fixtureIdentityHarness(t, players, { extraClubs = {}, ...options } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tip-identity-map-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const clubs = Object.fromEntries(
@@ -149,7 +149,7 @@ function fixtureIdentityHarness(t, players, options = {}) {
     ]),
   );
   const pack = {
-    version: 1, clubs, players,
+    version: 1, clubs: { ...clubs, ...extraClubs }, players,
     leagues: { 'IML-0001': { name: 'Serie A', country: 'Italy', status: 'confirmed' } },
   };
   fs.mkdirSync(path.join(dir, 'data/identity'), { recursive: true });
@@ -274,6 +274,33 @@ test('stored IDs drive photos and page names without changing the posted card la
   assert.equal(tipPagePlayerName(saved),'Tomáš Bobček');
   assert.equal(getTipArtwork({...gulerTip,player_identity_id:'IMP-000549'})[0].src,playerPlaceholder);
   assert.equal(tipPagePlayerName({...gulerTip,player_identity_id:'IMP-000549'}),'Arda Güler');
+});
+
+test('fixture crests follow stored club IDs without trusting the displayed team names', (t) => {
+  const h = fixtureIdentityHarness(t, {}, { extraClubs: {
+    'IMC-00052': { name: 'Sevilla', status: 'confirmed', image: savedImage },
+    'IMC-00784': { name: 'Real Racing Club', status: 'confirmed' },
+    'IMC-00999': { name: 'Real Racing Club', status: 'confirmed', image: blockedImage },
+  } });
+  const { getPropFixtureCrests } = h.load(path.join(root, 'src/lib/tip-artwork.ts'));
+  const { smallTeamLogo } = h.load(path.join(root, 'src/lib/small-team-logo.ts'));
+  const tip = {
+    market: 'props', category: 'laliga', event: 'Sevilla vs Real Racing Club', player: 'Iker Luque',
+    home_club_identity_id: 'IMC-00052', away_club_identity_id: 'IMC-00784',
+  };
+  const saved = getPropFixtureCrests(tip);
+  assert.deepEqual(saved, {
+    home: '/api/img/club/IMC-00052/128?v=3c716fea8e45',
+    away: '/team-logos/la-liga/racing-santander.png',
+  });
+  assert.equal(smallTeamLogo(saved.away, 64), '/team-logos/thumbs-v1/la-liga/racing-santander-64.webp');
+  assert.equal(getPropFixtureCrests({ ...tip, event: 'Sevilla vs Unrecognised abbreviation' }).away, saved.away);
+  assert.equal(getPropFixtureCrests({ ...tip, event: 'Sevilla vs Barcelona' }).away, saved.away);
+  assert.equal(getPropFixtureCrests({ ...tip, away_club_identity_id: 'IMC-00999' }).away, null);
+  assert.equal(getPropFixtureCrests({ ...tip, away_club_identity_id: null }).away, saved.away);
+  assert.equal(getPropFixtureCrests({ ...tip, away_club_identity_id: 'IMC-00888', event: 'Sevilla vs Barcelona' }).away, null);
+  assert.equal(getPropFixtureCrests({ ...tip, market: 'tennis' }), undefined);
+  assert.equal(h.counts().fetches, 0);
 });
 
 test('the preview uses reviewed IDs only for unchanged evidence and production uses stored data', () => {
