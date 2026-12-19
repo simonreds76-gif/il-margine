@@ -278,28 +278,28 @@
       "home_players": [
         "Mile Svilar",
         "Leonardo Balerdi",
-        "Mario Hermoso",
         "Evan Ndicka",
-        "Emanuele Lulli",
-        "Marten de Roon",
+        "Mario Hermoso",
+        "Daniele Ghilardi",
         "Bryan Cristante",
         "Manu Koné",
+        "Emanuele Lulli",
         "Matías Soulé",
-        "Donyell Malen",
-        "Rodrigo Mora"
+        "Paulo Dybala",
+        "Donyell Malen"
       ],
       "away_players": [
         "Guglielmo Vicario",
-        "Andrea Cambiaso",
-        "Jhon Lucumí",
-        "Gleison Bremer",
         "Pierre Kalulu",
+        "Gleison Bremer",
+        "Jhon Lucumí",
+        "Zeki Çelik",
+        "Weston McKennie",
         "Teun Koopmeiners",
-        "Douglas Luiz",
-        "Pape Matar Sarr",
-        "Kerim Alajbegović",
-        "Randal Kolo Muani",
-        "Francisco Conceição"
+        "Andrea Cambiaso",
+        "Francisco Conceição",
+        "Nick Woltemade",
+        "Randal Kolo Muani"
       ],
       "home_starters": [
         {
@@ -322,16 +322,6 @@
           "lineup_player_key": "2208ba2729cce5aed93d0ea1"
         },
         {
-          "name": "Mario Hermoso",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b166548264a27c5da3ee317e"
-        },
-        {
           "name": "Evan Ndicka",
           "line_index": -1,
           "line_size": 0,
@@ -342,24 +332,24 @@
           "lineup_player_key": "46994cc90367d6a153b602de"
         },
         {
-          "name": "Emanuele Lulli",
+          "name": "Mario Hermoso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b838a085da45d3fc8c1172d6"
+          "lineup_player_key": "b166548264a27c5da3ee317e"
         },
         {
-          "name": "Marten de Roon",
+          "name": "Daniele Ghilardi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cac1dfa1d6ff1bb17c7870bb"
+          "lineup_player_key": "90cd9324f907750c61628bb1"
         },
         {
           "name": "Bryan Cristante",
@@ -382,6 +372,16 @@
           "lineup_player_key": "d8e53776d7594261b4a6d8f2"
         },
         {
+          "name": "Emanuele Lulli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "b838a085da45d3fc8c1172d6"
+        },
+        {
           "name": "Matías Soulé",
           "line_index": -1,
           "line_size": 0,
@@ -392,6 +392,16 @@
           "lineup_player_key": "e1ee3ef56420adf0c705fbd0"
         },
         {
+          "name": "Paulo Dybala",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d5ab25edd9f6bce5e78443c5"
+        },
+        {
           "name": "Donyell Malen",
           "line_index": -1,
           "line_size": 0,
@@ -400,16 +410,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "6553a2dbe4603a3843f71c85"
-        },
-        {
-          "name": "Rodrigo Mora",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "7910e6a126d2ca6daeb542d6"
         }
       ],
       "away_starters": [
@@ -423,24 +423,14 @@
           "position_id": ""
         },
         {
-          "name": "Andrea Cambiaso",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "eba77c0a980ddfd7e9129575"
-        },
-        {
-          "name": "Jhon Lucumí",
+          "name": "Pierre Kalulu",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "42f2b6f34b1c3a55afb7eeb5"
+          "lineup_player_key": "6868eab30e1011ba04296096"
         },
         {
           "name": "Gleison Bremer",
@@ -453,14 +443,34 @@
           "lineup_player_key": "15878bced80a4ceaf7d69576"
         },
         {
-          "name": "Pierre Kalulu",
+          "name": "Jhon Lucumí",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "6868eab30e1011ba04296096"
+          "lineup_player_key": "42f2b6f34b1c3a55afb7eeb5"
+        },
+        {
+          "name": "Zeki Çelik",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1849e891efacdd745322c30f"
+        },
+        {
+          "name": "Weston McKennie",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec0a44ca11c09e2e346f3e56"
         },
         {
           "name": "Teun Koopmeiners",
@@ -473,44 +483,14 @@
           "lineup_player_key": "7bc1d359d90e8399c6624af6"
         },
         {
-          "name": "Douglas Luiz",
+          "name": "Andrea Cambiaso",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "965888ed309f9780f6116db5"
-        },
-        {
-          "name": "Pape Matar Sarr",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d5d221b11e996335a11e1ea0"
-        },
-        {
-          "name": "Kerim Alajbegović",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "4ae2c23e673f91a27b8c8f64"
-        },
-        {
-          "name": "Randal Kolo Muani",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "89b7c03e15661f71b19c5bf9"
+          "lineup_player_key": "eba77c0a980ddfd7e9129575"
         },
         {
           "name": "Francisco Conceição",
@@ -521,6 +501,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9b6dd94db46bbf9c47aec3be"
+        },
+        {
+          "name": "Nick Woltemade",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cc2ce6d00ba9267d5b21b153"
+        },
+        {
+          "name": "Randal Kolo Muani",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "89b7c03e15661f71b19c5bf9"
         }
       ],
       "home_subs": [],
@@ -530,8 +530,8 @@
       "kickoff_utc": "2026-12-19T19:45:00+00:00",
       "home_team": "Roma",
       "away_team": "Juventus",
-      "observed_at": "2026-12-17T20:25:12.765606+00:00",
-      "changed_at": "2026-12-17T20:25:12.765606+00:00",
+      "observed_at": "2026-12-19T18:56:28.140508+00:00",
+      "changed_at": "2026-12-19T18:56:28.140508+00:00",
       "home_formation": "",
       "away_formation": ""
     },
