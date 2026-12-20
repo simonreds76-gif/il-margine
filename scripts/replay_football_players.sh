@@ -8,6 +8,7 @@ git sparse-checkout add --stdin <<'PATHS'
 /identity/bet365-scorer-evidence.json.gz
 /registry/players.json
 /registry/squads/*.json
+/registry/worldcup/*.json
 /match-evidence-v1/fixtures/*/current.json
 /match-evidence-v1/bodies/*/*.json
 /identity/players.json

@@ -1,4 +1,5 @@
 import contextlib
+import copy
 import gzip
 import io
 import json
@@ -15,6 +16,47 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import football_player_map as players
 import football_identity_evidence as evidence
 from hosted_match_store import save_observation
+
+
+class RosterCollision(unittest.TestCase):
+    def setUp(self):
+        self.entry = dict(id=42, player_id=900, team_id=7, name="National Keeper", date_of_birth="1999-01-02")
+        proof = dict(status="confirmed", automatic=True, rule="fixture-name-shirt", fixture="100",
+                     native_name="Club Forward", source_name="Club Forward", native_position="F",
+                     native_shirt=11, source_shirt=11)
+        self.players = {
+            "one": dict(ids={"feed": 42}, name="National Keeper", national_team="N", status="confirmed",
+                        date_of_birth="1999-01-02", clubs=[], position=None, links={"pitchapi": proof}),
+            "two": dict(ids={"feed": 900}, name="National Keeper", status="confirmed",
+                        date_of_birth="1999-01-02", national_team="N", position="G")}
+        self.profiles = {900: dict(name="National Keeper", national_team="N", date_of_birth="1999-01-02")}
+
+    def apply(self):
+        return players.repair_roster_collisions(self.players, self.profiles, [(7, self.entry)], {7: "N"})
+
+    def test_two_people_remain_distinct_and_rerun_is_inert(self):
+        keeper = copy.deepcopy(self.players["two"])
+        self.assertEqual(self.apply(), 1)
+        p = self.players["one"]
+        self.assertEqual((p["name"], p["position"]), ("Club Forward", "F"))
+        self.assertIsNone(p["national_team"])
+        self.assertIsNone(p["date_of_birth"])
+        self.assertEqual(self.players["two"], keeper)
+        self.assertEqual(self.apply(), 0)
+
+    def test_no_repair_without_two_consistent_sources_or_while_master_is_stale(self):
+        original = copy.deepcopy(self.players)
+        for changes in [dict(native_shirt=10), dict(source_name="Someone Else"),
+                        dict(automatic=False), dict(status="probable")]:
+            self.players = copy.deepcopy(original)
+            self.players["one"]["links"]["pitchapi"].update(changes)
+            self.assertEqual(self.apply(), 0)
+        self.players = copy.deepcopy(original)
+        self.profiles[42] = dict(name="National Keeper", national_team="N")
+        self.assertEqual(self.apply(), 0)
+        self.profiles.pop(42)
+        self.entry["date_of_birth"] = "2000-01-01"
+        self.assertEqual(self.apply(), 0)
 
 
 class Archive:

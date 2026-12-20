@@ -41,7 +41,10 @@ class Api:
         if path == "/api/v2/worldcup/squads/":
             return [{"team_id": 900, "team": "Italy"}], self.remaining
         if path == "/api/v2/worldcup/squads/900/":
-            return {"players": [{"id": 101 * 10 + 1, "name": "P101a"}, {"id": 5555, "name": "Keeper"}]}, self.remaining
+            return {"players": [{"id": 777, "player_id": 1011, "name": "P101a"},
+                                {"id": 1012, "player_id": 5555, "name": "Keeper"},
+                                {"id": 888, "player_id": None, "name": "Unassigned"},
+                                {"id": 999, "name": "No player key"}]}, self.remaining
         return None, self.remaining
 
 
@@ -65,6 +68,8 @@ class Crawl(unittest.TestCase):
             self.assertEqual(players["1011"]["team_id"], 101)  # his club, kept when he is also in a World Cup squad
             self.assertEqual(players["1011"]["national_team_id"], 900)
             self.assertEqual(players["5555"]["national_team_id"], 900)
+            self.assertNotIn("national_team_id", players["1012"])
+            self.assertFalse({"777", "888", "999"}.intersection(players))
             self.assertEqual(players["1011"]["position"], "F")
             self.assertEqual(teams["101"]["league_id"], 1)
             first_squads = [p for p, _ in api.calls if p.endswith("/squad/")][:2]

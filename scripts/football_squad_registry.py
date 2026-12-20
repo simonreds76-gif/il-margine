@@ -171,8 +171,11 @@ def build_master(base, state):
         team_id = int(path.stem)
         teams.setdefault(str(team_id), dict(name=None, national=True))
         for p in read(path, []):
-            if type(p.get("id")) is int:
-                entry = players.setdefault(str(p["id"]), {})
+            # The roster entry ID is local to this competition and can collide
+            # with an entirely different player's club ID.
+            player_id = p.get("player_id")
+            if type(player_id) is int and player_id > 0 and p.get("team_id", team_id) == team_id:
+                entry = players.setdefault(str(player_id), {})
                 entry["national_team_id"] = team_id
                 entry.setdefault("name", p.get("name"))
                 entry.setdefault("date_of_birth", p.get("date_of_birth"))
