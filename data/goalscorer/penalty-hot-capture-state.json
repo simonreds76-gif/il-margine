@@ -424,18 +424,9 @@
     "17326726101789860432": "2026-12-19",
     "5660240454149864222": "2026-12-20"
   },
-  "updated_at": "2026-12-20T15:11:32.711411+00:00",
-  "checked_this_run": 3,
-  "errors": [
-    {
-      "match_id": "1364004792784379744",
-      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
-    },
-    {
-      "match_id": "2258730758104503824",
-      "reason": "No verified penalty source for FC Cologne at Mainz"
-    }
-  ],
+  "updated_at": "2026-12-20T15:25:44.677129+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19337,7 +19328,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T15:15Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20303,7 +20294,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-20T10:26:10.515422+00:00",
+      "checked_at": "2026-12-20T15:25:44.677129+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -20403,7 +20394,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T15:11:32.711411+00:00",
+      "checked_at": "2026-12-20T15:25:44.677129+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20428,7 +20419,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T15:11:32.711411+00:00",
+      "checked_at": "2026-12-20T15:25:44.677129+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
