@@ -265,9 +265,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Bart Verbruggen",
         "Ferdi Kadıoğlu",
@@ -523,15 +523,22 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Brighton & Hove Albion",
       "away_team": "Ipswich Town",
-      "observed_at": "2026-12-20T12:53:31.593386+00:00",
-      "changed_at": "2026-12-20T12:53:31.593386+00:00",
+      "observed_at": "2026-12-20T13:24:28.062272+00:00",
+      "changed_at": "2026-12-20T13:24:28.062272+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-2cf78696221332f5517790c0",
+        "kickoff_utc": "2026-12-20T14:00:00+00:00",
+        "lineup_fingerprint": "bf9542ae3fd758722e2d",
+        "home": "4-2-3-1",
+        "away": "3-4-2-1"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Matz Sels",
         "Jair",
@@ -787,15 +794,22 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Nottingham Forest",
       "away_team": "Everton",
-      "observed_at": "2026-12-20T12:53:31.593386+00:00",
-      "changed_at": "2026-12-20T12:53:31.593386+00:00",
+      "observed_at": "2026-12-20T13:24:28.062272+00:00",
+      "changed_at": "2026-12-20T13:24:28.062272+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-a15ae875d838ce93864ad477",
+        "kickoff_utc": "2026-12-20T14:00:00+00:00",
+        "lineup_fingerprint": "d438ff7f60522f511477",
+        "home": "3-4-2-1",
+        "away": "4-2-3-1"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Robin Roefs",
         "Nordi Mukiele",
@@ -1051,10 +1065,17 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Sunderland",
       "away_team": "Crystal Palace",
-      "observed_at": "2026-12-20T12:53:31.593386+00:00",
-      "changed_at": "2026-12-20T12:53:31.593386+00:00",
+      "observed_at": "2026-12-20T13:24:28.062272+00:00",
+      "changed_at": "2026-12-20T13:24:28.062272+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-3f60dadcaf4f1b628f8e5c49",
+        "kickoff_utc": "2026-12-20T14:00:00+00:00",
+        "lineup_fingerprint": "d8ad692cf888105a0395",
+        "home": "4-2-3-1",
+        "away": "3-4-2-1"
+      }
     },
     {
       "lineup_type": "pending",

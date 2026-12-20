@@ -800,9 +800,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Lucas Perri",
         "Nathan Patterson",
@@ -1058,15 +1058,22 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Torino",
       "away_team": "Cagliari",
-      "observed_at": "2026-12-20T12:53:18.585783+00:00",
-      "changed_at": "2026-12-20T12:53:18.585783+00:00",
+      "observed_at": "2026-12-20T13:24:38.469900+00:00",
+      "changed_at": "2026-12-20T13:24:38.469900+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-c4876b131a006f4e241b7b1f",
+        "kickoff_utc": "2026-12-20T14:00:00+00:00",
+        "lineup_fingerprint": "84daccbe61b1de949fe3",
+        "home": "4-4-2",
+        "away": "4-4-2"
+      }
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Filip Stanković",
         "Redouane Halhal",
@@ -1322,10 +1329,17 @@
       "kickoff_utc": "2026-12-20T14:00:00+00:00",
       "home_team": "Venezia",
       "away_team": "Monza",
-      "observed_at": "2026-12-20T12:53:18.585783+00:00",
-      "changed_at": "2026-12-20T12:53:18.585783+00:00",
+      "observed_at": "2026-12-20T13:24:38.469900+00:00",
+      "changed_at": "2026-12-20T13:24:38.469900+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-a4c9443e9ad5bba1c10f48e9",
+        "kickoff_utc": "2026-12-20T14:00:00+00:00",
+        "lineup_fingerprint": "9501feceec53b913966e",
+        "home": "3-5-2",
+        "away": "3-4-2-1"
+      }
     }
   ]
 }
