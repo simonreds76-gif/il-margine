@@ -360,7 +360,7 @@
     "12245821072814773812": "2026-12-19",
     "13781567369537994063": "2026-12-19",
     "17531288257244859940": "2026-12-19",
-    "784962708022799074": "2026-12-19",
+    "784962708022799074": "2026-12-20",
     "13219736932115386265": "2026-12-19",
     "15415933753426275628": "2026-12-20",
     "6672927758519537419": "2026-12-19",
@@ -412,26 +412,37 @@
     "14289981575608485914": "2026-12-20",
     "4214331235445499752": "2026-12-19",
     "9631708822088608395": "2026-12-20",
-    "14429828463147863107": "2026-12-19",
+    "14429828463147863107": "2026-12-20",
     "10840065778846877766": "2026-12-19",
     "5408677616223905205": "2026-12-20",
-    "4013956445420749224": "2026-12-19",
+    "4013956445420749224": "2026-12-20",
     "8067226036694032749": "2026-12-20",
     "14180509348772657813": "2026-12-20",
     "11435783194919431083": "2026-12-20",
-    "2147759392028379805": "2026-12-19",
-    "13725756870211730697": "2026-12-19",
+    "2147759392028379805": "2026-12-20",
+    "2258730758104503824": "2026-12-20",
+    "13725756870211730697": "2026-12-20",
     "17326726101789860432": "2026-12-19",
     "5660240454149864222": "2026-12-20",
     "17949618373677941629": "2026-12-20",
     "12259210378506078884": "2026-12-20",
     "17730480647055720455": "2026-12-20",
     "18411005058706342976": "2026-12-20",
+    "8389111236239976197": "2026-12-20",
     "5389375577539635820": "2026-12-20"
   },
-  "updated_at": "2026-12-20T16:55:57.386010+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-20T17:26:02.001958+00:00",
+  "checked_this_run": 9,
+  "errors": [
+    {
+      "match_id": "11121211307132382366",
+      "reason": "No verified penalty source for Monza at Venezia"
+    },
+    {
+      "match_id": "1364004792784379744",
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16629,12 +16640,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T16:56:28.206473+00:00",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -18670,13 +18681,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T17:25:26.536760+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T17:25:26.536760+00:00",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18775,13 +18786,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T17:25:26.536760+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T17:25:26.536760+00:00",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18923,13 +18934,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T16:56:28.206473+00:00",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18955,15 +18966,18 @@
       },
       "date": "2026-12-19",
       "report_key": "2258730758104503824",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-20T16:24:35.651793+00:00",
-      "attempts": 14,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 15,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-20T17:24:35.651793+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "private_feed",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
+      "penalty_count": 0
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -18990,13 +19004,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T16:56:28.206473+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T16:56:28.206473+00:00",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -19146,12 +19160,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T16:11:01.329132+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Monza at Venezia",
-      "next_attempt": "2026-12-20T17:11:01.329132+00:00"
+      "next_attempt": "2026-12-20T18:26:02.001958+00:00"
     },
     "15383769161111301471": {
       "league": "serie-a",
@@ -19168,7 +19182,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T17:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19361,12 +19375,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T16:24:35.651793+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Málaga at Rayo Vallecano",
-      "next_attempt": "2026-12-20T17:24:35.651793+00:00"
+      "next_attempt": "2026-12-20T18:26:02.001958+00:00"
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -19384,15 +19398,24 @@
         "status": {
           "utcTime": "2026-12-20T15:15Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "8389111236239976197",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-20T17:26:02.001958+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "355599312744688248": {
       "league": "la-liga",
@@ -20387,7 +20410,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-20T15:40:23.575322+00:00",
+      "checked_at": "2026-12-20T17:26:02.001958+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -20458,7 +20481,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T16:55:57.386010+00:00",
+      "checked_at": "2026-12-20T17:26:02.001958+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20483,7 +20506,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T16:55:57.386010+00:00",
+      "checked_at": "2026-12-20T17:26:02.001958+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20510,14 +20533,14 @@
   "coverage": {
     "expected": 441,
     "linked_duplicate_ids": 3,
-    "verified": 428,
-    "pending": 13,
+    "verified": 430,
+    "pending": 11,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 2,
-    "stalled": 2,
+    "overdue": 1,
+    "stalled": 1,
     "evidence_review": 1,
-    "operational_stalled": 1,
+    "operational_stalled": 0,
     "shared_evidence_errors": [],
     "evidence_held_long": [
       "2026-12-13 Lorient vs Lille (unresolved_player_timeline)"
