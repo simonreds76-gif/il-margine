@@ -26,6 +26,41 @@ def native(value):
     return type(value) is int and value > 0
 
 
+def repair_roster_collisions(people, profiles, entries, national):
+    """Undo a roster-row collision only after the registry has separated both players."""
+    by_id = {p["ids"]["feed"]: p for p in people.values() if "feed" in p["ids"]}
+    repaired = 0
+    for team, entry in entries:
+        wrong, actual = entry.get("id"), entry.get("player_id")
+        if not (native(wrong) and native(actual) and wrong != actual and team in national
+                and entry.get("team_id") == team and actual in profiles):
+            continue
+        old, correct = by_id.get(wrong), by_id.get(actual)
+        if not old or not correct or any(p.get("merged_into") or p["status"] != "confirmed"
+                                         for p in (old, correct)):
+            continue
+        name, dob = entry.get("name"), entry.get("date_of_birth")
+        if not name or not dob or any((p.get("name"), p.get("date_of_birth")) != (name, dob)
+                                      for p in (old, correct, profiles[actual])):
+            continue
+        if (profiles[actual].get("national_team") != national[team] or old.get("clubs")
+                or old.get("national_team") != national[team] or old.get("position")):
+            continue
+        proof = old.get("links", {}).get("pitchapi", {})
+        label = proof.get("native_name")
+        if not (proof.get("automatic") and proof.get("status") == "confirmed"
+                and proof.get("rule") == "fixture-name-shirt" and proof.get("fixture")
+                and label and label != name and label == proof.get("source_name")
+                and proof.get("native_shirt") and proof["native_shirt"] == proof.get("source_shirt")):
+            continue
+        current = profiles.get(wrong, {})
+        if current.get("national_team") or current.get("name") not in (None, label):
+            continue
+        old.update(name=label, national_team=None, date_of_birth=None, position=proof.get("native_position"))
+        repaired += 1
+    return repaired
+
+
 def hold(review, key, kind, **fields):
     item = review.setdefault(key, {"kind": kind, "status": "review", **fields})
     if item.get("status") == "resolved" and item.get("resolution") == "source-corrected":
@@ -331,6 +366,10 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
         teams = {r["ids"]["feed"]: k for k, r in clubs.items() if "feed" in r["ids"]}
         games = props.archive_fixtures(archive, saved, teams, cache, review, with_kit=True)
         portraits.verified_registrations(decisions, games, profiles, events, as_of)
+    entries = ((int(path.stem), entry) for path in sorted((archive / "registry/worldcup").glob("*.json"))
+               for entry in read_json(path))
+    national = {c["ids"]["feed"]: k for k, c in clubs.items() if c.get("national") and "feed" in c["ids"]}
+    repaired = repair_roster_collisions(people, profiles, entries, national)
     by_feed, added = extend_map(people, profiles, "IMP", 6)
     sightings, states, changes = daily_evidence(evidence, events, as_of[:7], by_feed, review)
     if sightings.keys() - by_feed.keys() or states.keys() - people.keys():
@@ -339,7 +378,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
         row = people[by_feed[pid]]
         spells, _, _ = fold_spells(row["id"], sightings.get(pid, []), review, states.get(row["id"]))
         row["clubs"] = keep_prior_spells(row["id"], row.get("clubs", []), spells, review)
-    extra = {}
+    extra = {"roster_collisions_repaired": repaired}
     fixtures_seen = {}
     if pitchapi_root is not None:
         listings = read_json(archive / "registry/state.json").get("teams", {})
