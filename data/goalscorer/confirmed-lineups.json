@@ -265,9 +265,9 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Justin Bijlow",
         "Kingsley Ehizibue",
@@ -523,10 +523,17 @@
       "kickoff_utc": "2026-12-20T17:00:00+00:00",
       "home_team": "Genoa",
       "away_team": "Udinese",
-      "observed_at": "2026-12-20T15:52:02.032384+00:00",
-      "changed_at": "2026-12-20T15:52:02.032384+00:00",
+      "observed_at": "2026-12-20T16:23:06.630812+00:00",
+      "changed_at": "2026-12-20T16:23:06.630812+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-e146f9286d9aa452112c8255",
+        "kickoff_utc": "2026-12-20T17:00:00+00:00",
+        "lineup_fingerprint": "b6f06bcd727ca61fc736",
+        "home": "3-5-1-1",
+        "away": "3-5-2"
+      }
     },
     {
       "lineup_type": "standard",
