@@ -11,17 +11,17 @@
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 6,
+      "events_with_observed_save_markets": 3,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "status": "SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 8,
+      "events_with_save_markets": 3,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 60
+      "unnamed_or_team_lines": 23
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 8,
+      "events_with_any_market": 3,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -52,11 +52,9 @@
         "ML HT",
         "Player Fouls",
         "Player Headed Shots on Target",
-        "Player Headed Shots on Target incl. Substitute",
         "Player Shots",
         "Player Shots on Target",
         "Player Shots on Target Outside Box",
-        "Player Shots on Target Outside Box incl. Substitute",
         "Player To Assist",
         "Player To Be Fouled",
         "Player To Score or Assist",
@@ -75,77 +73,66 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 29,
+      "attempted": 11,
       "legacy_fallbacks": 0,
-      "matched": 29
+      "matched": 11
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 110,
+      "current_quotes": 38,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 12,
+      "price_or_status_changes": 22,
       "rules": "unverified"
     },
-    "matched": 8,
+    "matched": 3,
     "missing": [],
-    "requests": 12,
-    "rows": 699
+    "requests": 6,
+    "rows": 253
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945488": "2026-12-20T15:54:47Z",
-    "71945494": "2026-12-20T15:54:47Z",
-    "72221496": "2026-12-20T15:54:47Z",
-    "72478786": "2026-12-20T15:54:47Z",
-    "72478792": "2026-12-20T15:54:47Z",
-    "72478796": "2026-12-20T15:54:47Z",
-    "72513394": "2026-12-20T15:54:47Z",
-    "72513396": "2026-12-20T15:54:47Z"
+    "71945488": "2026-12-20T17:54:09Z",
+    "72478792": "2026-12-20T17:54:09Z",
+    "72513396": "2026-12-20T17:54:09Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 8,
-  "events_supported": 8,
-  "events_with_lines": 8,
-  "generated_at": "2026-12-20T15:54:47Z",
+  "events_selected": 3,
+  "events_supported": 3,
+  "events_with_lines": 3,
+  "generated_at": "2026-12-20T17:54:09Z",
   "keeper_display_coverage": {
-    "fixtures": {
-      "71945494": "public_card_unavailable",
-      "72221496": "public_card_unavailable",
-      "72478786": "browser_unavailable_after_three_pages",
-      "72478796": "browser_unavailable_after_three_pages",
-      "72513394": "public_card_unavailable",
-      "72513396": "browser_unavailable_after_three_pages"
-    },
+    "browser_status": "ReadTimeout",
+    "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
   "last_publication_at": "2026-12-20T09:58:15Z",
   "league_coverage": {
     "bundesliga": {
-      "selected": 2,
-      "with_prices": 2
-    },
-    "epl": {
       "selected": 1,
       "with_prices": 1
     },
+    "epl": {
+      "selected": 0,
+      "with_prices": 0
+    },
     "la-liga": {
-      "selected": 3,
-      "with_prices": 3
+      "selected": 1,
+      "with_prices": 1
     },
     "ligue-1": {
       "selected": 0,
       "with_prices": 0
     },
     "serie-a": {
-      "selected": 2,
-      "with_prices": 2
+      "selected": 1,
+      "with_prices": 1
     }
   },
-  "market_inventory_rows_added": 600,
+  "market_inventory_rows_added": 223,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -176,12 +163,10 @@
     "Odd/Even",
     "Player Fouls",
     "Player Headed Shots on Target",
-    "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
     "Player Shots",
     "Player Shots on Target",
     "Player Shots on Target Outside Box",
-    "Player Shots on Target Outside Box incl. Substitute",
     "Player Tackles",
     "Player To Assist",
     "Player To Be Fouled",
@@ -204,62 +189,12 @@
   "moviodds_source": {
     "errors": [],
     "excluded": {
-      "stale_or_missing_market_poll": 12
+      "stale_or_missing_market_poll": 6
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
-      {
-        "away": "Manchester United",
-        "event_id": "72221496",
-        "home": "Arsenal FC",
-        "market_polled_at": "2026-12-20T14:05:56.924673704Z",
-        "quote_count": 0,
-        "source_event_id": "204738362",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
-      {
-        "away": "TSG Hoffenheim",
-        "event_id": "72513394",
-        "home": "Union Berlin",
-        "market_polled_at": "2026-12-20T14:06:00.334654418Z",
-        "quote_count": 0,
-        "source_event_id": "204738492",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
-      {
-        "away": "Udinese Calcio",
-        "event_id": "71945494",
-        "home": "Genoa CFC",
-        "market_polled_at": "2026-12-20T14:05:57.357864113Z",
-        "quote_count": 0,
-        "source_event_id": "204738767",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
-      {
-        "away": "Elche CF",
-        "event_id": "72478786",
-        "home": "Deportivo Alaves",
-        "market_polled_at": "2026-12-20T14:06:04.200714101Z",
-        "quote_count": 0,
-        "source_event_id": "204738943",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
-      {
-        "away": "Levante UD",
-        "event_id": "72478796",
-        "home": "Getafe CF",
-        "market_polled_at": "2026-12-20T14:06:04.347289429Z",
-        "quote_count": 0,
-        "source_event_id": "204738959",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
       {
         "away": "Borussia Monchengladbach",
         "event_id": "72513396",
@@ -274,35 +209,39 @@
         "away": "SSC Napoli",
         "event_id": "71945488",
         "home": "Atalanta BC",
+        "market_polled_at": "2026-12-20T14:06:04.091909162Z",
         "quote_count": 0,
+        "source_event_id": "204738771",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "STALE_OR_MISSING_GK_POLL"
       },
       {
         "away": "Real Madrid",
         "event_id": "72478792",
         "home": "RC Deportivo de A Coruna",
+        "market_polled_at": "2026-12-20T14:06:03.940146513Z",
         "quote_count": 0,
+        "source_event_id": "204738940",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "STALE_OR_MISSING_GK_POLL"
       }
     ],
     "goalkeeper_match_checks": {
-      "unbound_or_stale_fixture": 64
+      "unbound_or_stale_fixture": 35
     },
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
     "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 2,
+      "deferred_outside_window": 0,
       "errors": {},
-      "read": 6,
-      "requests": 7,
+      "read": 3,
+      "requests": 4,
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-20T15:54:59.029785+00:00",
-    "requests": 8,
+    "received_at": "2026-12-20T17:54:17.892559+00:00",
+    "requests": 5,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -312,44 +251,9 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 60,
-  "rows_observed": 60,
+  "rows_added": 23,
+  "rows_observed": 23,
   "selected_events": [
-    {
-      "away": "Manchester United",
-      "competition": "England - Premier League",
-      "home": "Arsenal FC",
-      "id": 72221496,
-      "kickoff_at": "2026-12-20T16:30:00Z"
-    },
-    {
-      "away": "TSG Hoffenheim",
-      "competition": "Germany - Bundesliga",
-      "home": "Union Berlin",
-      "id": 72513394,
-      "kickoff_at": "2026-12-20T16:30:00Z"
-    },
-    {
-      "away": "Udinese Calcio",
-      "competition": "Italy - Serie A",
-      "home": "Genoa CFC",
-      "id": 71945494,
-      "kickoff_at": "2026-12-20T17:00:00Z"
-    },
-    {
-      "away": "Elche CF",
-      "competition": "Spain - LaLiga",
-      "home": "Deportivo Alaves",
-      "id": 72478786,
-      "kickoff_at": "2026-12-20T17:30:00Z"
-    },
-    {
-      "away": "Levante UD",
-      "competition": "Spain - LaLiga",
-      "home": "Getafe CF",
-      "id": 72478796,
-      "kickoff_at": "2026-12-20T17:30:00Z"
-    },
     {
       "away": "Borussia Monchengladbach",
       "competition": "Germany - Bundesliga",
@@ -373,5 +277,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 8
+  "three_way_events": 3
 }
