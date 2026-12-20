@@ -355,3 +355,62 @@ class TestDesk(unittest.TestCase):
         self.assertEqual(1, snapshot["health"]["priced"])
         self.assertEqual(1, snapshot["health"]["missing"])
         self.assertEqual(0, desk.board(self.db, "basketball", T)["health"]["fixtures"])
+
+    def test_default_window_follows_both_utc_days_and_deduplicates(self):
+        today = desk.iso(T)[:10]
+        tomorrow = desk.iso(T + 86400)[:10]
+        future = dict(EVENT, id="evt_future", scheduled_at=desk.iso(T + 86400))
+        closed = dict(EVENT, id="evt_past", scheduled_at=desk.iso(T - 10))
+        with (
+            patch.object(
+                desk, "pages", side_effect=[[EVENT, closed], [EVENT, future]]
+            ) as scan,
+            patch.object(desk, "captures", return_value=[]),
+        ):
+            found = desk.discover(self.db, "football", T, None)
+        self.assertEqual([e["id"] for e in found], ["evt_a", "evt_future"])
+        self.assertEqual(
+            [c.kwargs["date"] for c in scan.call_args_list], [today, tomorrow]
+        )
+        self.assertTrue(
+            all(
+                c.kwargs["status"] == "scheduled" and "league" not in c.kwargs
+                for c in scan.call_args_list
+            )
+        )
+
+    def test_all_leagues_with_keyless_cutoff_reports_unpolled(self):
+        other = dict(
+            EVENT,
+            id="evt_b",
+            sport="basketball",
+            league={"id": "lg_unmapped", "name": "Youth"},
+        )
+        with (
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY=""),
+            patch.object(
+                desk,
+                "discover",
+                side_effect=[[EVENT, dict(EVENT, id="evt_c")], [other]],
+            ),
+            patch.object(
+                desk,
+                "spot",
+                side_effect=[
+                    entry(T, quote(T - 400))["odds"],
+                    entry(T, quote(T), event="evt_b")["odds"],
+                    desk.Stop("limit"),
+                ],
+            ),
+            patch.object(desk.time, "time", return_value=T),
+            self.assertRaises(desk.Stop),
+        ):
+            desk.sweep(self.db, None)
+        football = desk.board(self.db, "football", T)
+        basketball = desk.board(self.db, "basketball", T)
+        h = football["health"]
+        self.assertEqual(
+            (2, 1, 1, 0), (h["scheduled"], h["unpolled"], h["priced"], h["fresh"])
+        )
+        self.assertEqual("lg_unmapped", basketball["leagues"][0]["league"])
+        self.assertEqual(1, basketball["health"]["fresh"])
