@@ -27,6 +27,7 @@ export type Order = "largest" | "newest" | "soonest";
 export type Step = {
   move: Move;
   lag: number;
+  quoteLag: number;
   role: "First" | "Joint first" | "Confirmed" | "Further drop";
 };
 
@@ -83,6 +84,7 @@ export function sequenceIndex(rows: Move[]) {
   const result = new Map<Move, Step[]>();
   for (const group of series) {
     const first = group[0];
+    const earliest = Math.min(...group.map((m) => m.quoted));
     const joint = group[1]?.poll === first.poll;
     const seen = new Set<string>();
     const entries: Step[] = [];
@@ -96,7 +98,12 @@ export function sequenceIndex(rows: Move[]) {
             : "First"
           : "Confirmed";
       seen.add(move.book);
-      entries.push({ move, role, lag: opening ? 0 : Math.round(move.received - first.received) });
+      entries.push({
+        move,
+        role,
+        quoteLag: Math.round(move.quoted - earliest),
+        lag: opening ? 0 : Math.round(move.received - first.received),
+      });
       result.set(move, entries);
     }
   }

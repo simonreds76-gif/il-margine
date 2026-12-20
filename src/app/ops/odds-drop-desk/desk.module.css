@@ -452,3 +452,38 @@
     line-height: 1.6;
   }
 }
+
+.leagueLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 3px 0;
+  color: #c2d3df;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.flags {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 3px;
+}
+.flags img {
+  width: 20px;
+  height: 14px;
+  object-fit: contain;
+  border-radius: 2px;
+}
+.clocks {
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: 4px 8px;
+}
+.desk td:first-child {
+  min-width: 215px;
+}
+@media (max-width: 600px) {
+  .desk td:first-child {
+    min-width: 0;
+  }
+}

@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import { leagueInfo } from "./leagues";
 import { useRouter } from "next/navigation";
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import s from "./desk.module.css";
@@ -179,17 +181,48 @@ function Quote({ m }: { m: Move }) {
 const lagText = (seconds: number) =>
   seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
 
+function LeagueLabel({ m }: { m: Move }) {
+  const info = leagueInfo(m.sport, m.league, m.competition);
+  return (
+    <span className={s.leagueLabel} title={info.alias + " · " + m.league}>
+      <span className={s.flags} aria-hidden="true">
+        {info.flags.length ? (
+          info.flags.map((code) => (
+            <Image key={code} src={"/flags/" + code + ".png"} alt="" width={20} height={14} unoptimized />
+          ))
+        ) : (
+          <svg
+            viewBox="0 0 20 20"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <circle cx="10" cy="10" r="8" />
+            <ellipse cx="10" cy="10" rx="3.5" ry="8" />
+            <path d="M2 10h16" />
+          </svg>
+        )}
+      </span>
+      {info.label}
+    </span>
+  );
+}
+
+function quoteGap(steps: Step[], seconds: number) {
+  if (seconds > 0) return "+" + lagText(seconds);
+  return steps.filter((step) => step.quoteLag === 0).length > 1 ? "Earliest tie" : "Earliest";
+}
+
 function Evidence({ steps, m }: { steps?: Step[]; m: Move }) {
   if (!steps) return <>—</>;
   const step = steps.find((x) => x.move === m)!;
   const count = new Set(steps.map((x) => x.move.book)).size;
   return (
     <>
-      <strong>
-        {step.role}
-        {step.lag > 0 && " +" + lagText(step.lag)}
-      </strong>
-      <small>{count === 1 ? "Only this book" : count + " books shortened"}</small>
+      <strong>{count === 1 ? "Only this book" : quoteGap(steps, step.quoteLag) + " quote"}</strong>
+      <small>{count === 1 ? step.role : count + " books · " + step.role}</small>
     </>
   );
 }
@@ -204,46 +237,55 @@ function BookOrder({ active, steps }: { active: Move; steps?: Step[] }) {
       </h2>
       <h3>
         {teams(active)}
+        <LeagueLabel m={active} />
         <span className={s.pick}>
           <Selection m={active} />
         </span>
       </h3>
       <ol className={s.sequence} aria-label="Selected move evidence">
-        {(steps ?? [{ move: active, role: active.kind === "shift" ? "Line shift" : "Longer", lag: 0 }]).map(
-          ({ move: m, role, lag }) => (
-            <li key={keyOf(m)} data-selected={m === active}>
-              <div className={s.stepHead}>
-                <b>{books[m.book]}</b>
-                <span>
-                  {role}
-                  {lag > 0 && " +" + lagText(lag)}
-                </span>
-              </div>
-              <div className={s.stepPrice}>
-                <Quote m={m} />
-              </div>
-              <dl className={s.clocks}>
-                <dt>Provider quote</dt>
-                <dd>{time(m.quoted)}</dd>
-                <dt>Spotted</dt>
-                <dd>{time(m.received)}</dd>
-              </dl>
-            </li>
-          ),
-        )}
+        {(steps
+          ? [...steps].sort((a, b) => a.move.quoted - b.move.quoted || a.move.received - b.move.received)
+          : [{ move: active, role: active.kind === "shift" ? "Line shift" : "Longer", lag: 0, quoteLag: 0 }]
+        ).map(({ move: m, role, lag, quoteLag }) => (
+          <li key={keyOf(m)} data-selected={m === active}>
+            <div className={s.stepHead}>
+              <b>{books[m.book]}</b>
+              <span>{steps && count > 1 ? "Quote · " + quoteGap(steps, quoteLag) : role}</span>
+            </div>
+            <div className={s.stepPrice}>
+              <Quote m={m} />
+            </div>
+            <dl className={s.clocks}>
+              <dt>Provider quote</dt>
+              <dd>{time(m.quoted)}</dd>
+              <dt>
+                Spotted
+                {steps && count > 1 && (
+                  <>
+                    {" "}
+                    · {role}
+                    {lag > 0 && " +" + lagText(lag)}
+                  </>
+                )}
+              </dt>
+              <dd>{time(m.received)}</dd>
+            </dl>
+          </li>
+        ))}
       </ol>
       {steps && (
         <details className={s.rules}>
           <summary>How book order works</summary>
           <p>
-            Every shortening on this exact selection counts, including moves below the review threshold. The
-            first scan opens a fixed 10-minute window. Books first seen in that scan tie, even if their
-            quote times differ.
+            Books are ordered by provider quote time. Quote gaps are relative to the earliest timestamp on
+            this selection. The timestamp covers the whole line and cannot prove exactly when one side
+            changed. Every shortening on this exact selection counts, including moves below the review
+            threshold. The first scan opens a fixed 10-minute window. Books first seen in that scan tie,
+            even if their quote times differ.
           </p>
           <p>
             Another book in a later scan confirms. A repeat from the same book is a further drop. The delay
-            measures time between our receipts. Provider times show the source’s update, which may differ
-            from the bookmaker’s actual change.
+            measures time between our receipts.
           </p>
         </details>
       )}
@@ -299,7 +341,8 @@ export default function Board({ data }: { data: Snapshot }) {
   const slate = data.leagues ?? [];
   const available = new Map(slate.map((l) => [l.league, l.competition]));
   for (const m of data.moves) if (m.league) available.set(m.league, m.competition);
-  const options = Array.from(available).sort((a, b) => a[1].localeCompare(b[1]));
+  const labels = new Map(Array.from(available, ([id, raw]) => [id, leagueInfo(data.sport, id, raw)]));
+  const options = Array.from(labels).sort((a, b) => a[1].label.localeCompare(b[1].label, "en"));
   const chosen = slate.find((l) => l.league === league);
   const leagueCounts = new Map(slate.map((l) => [l.league, l]));
   const cutoff = Number(threshold) > 0 ? Number(threshold) : data.threshold;
@@ -309,7 +352,9 @@ export default function Board({ data }: { data: Snapshot }) {
       (!league || league === m.league) &&
       (!book || book === m.book) &&
       (!market || market === m.market) &&
-      (teams(m) + " " + m.competition).toLowerCase().includes(query.trim().toLowerCase()),
+      (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition))
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
   );
   const review = changes.filter((m) => m.kind === "price" && Number(m.drop) >= cutoff);
   const shifts = changes.filter((m) => m.kind === "shift");
@@ -378,7 +423,7 @@ export default function Board({ data }: { data: Snapshot }) {
               const l = leagueCounts.get(id);
               return (
                 <option key={id} value={id}>
-                  {name} · {l ? l.priced + "/" + l.scheduled + " priced" : "earlier moves"}
+                  {name.label} · {l ? l.priced + "/" + l.scheduled + " priced" : "earlier moves"}
                 </option>
               );
             })}
@@ -388,7 +433,7 @@ export default function Board({ data }: { data: Snapshot }) {
           Search
           <input
             type="search"
-            placeholder="Search matches"
+            placeholder="Team, league or country"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -429,7 +474,7 @@ export default function Board({ data }: { data: Snapshot }) {
       </div>
       {league && (
         <p className={s.note} role="status">
-          {available.get(league)} · {league} ·{" "}
+          {labels.get(league)?.label} · {labels.get(league)?.alias} · {league} ·{" "}
           {chosen
             ? chosen.scheduled +
               " scheduled · " +
@@ -503,7 +548,7 @@ export default function Board({ data }: { data: Snapshot }) {
                     <th>Book / selection</th>
                     <th>{view === "shift" ? "Line" : "Price"}</th>
                     <th>Spotted / age</th>
-                    <th>Book order</th>
+                    <th>Quote order</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -535,7 +580,8 @@ export default function Board({ data }: { data: Snapshot }) {
                                 {teams(m)}
                               </button>
                               <small>
-                                {m.competition} · {time(m.kickoff)}
+                                <LeagueLabel m={m} />
+                                {time(m.kickoff)}
                               </small>
                               {m === lead && group.length > 1 && (
                                 <button

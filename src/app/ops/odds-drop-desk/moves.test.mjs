@@ -75,3 +75,39 @@ test("check after save, retry when late and back off for stopped collectors", ()
   assert.equal(checkAt(1000, 200), 1300);
   assert.equal(checkAt(150, null), 210);
 });
+import { leagueInfo } from "./leagues.ts";
+import { existsSync } from "node:fs";
+test("flag labels stay league-specific, sport-specific and searchable", () => {
+  const france = leagueInfo("football", "lg_T2X68DXK", "FraC");
+  assert.equal(france.label, "France · Coupe de France");
+  assert.deepEqual(france.flags, ["fr"]);
+  assert.match(france.search, /FraC/);
+  const nba = leagueInfo("basketball", "lg_CRYP3BPA", "NBA");
+  assert.deepEqual(nba.flags, ["us", "ca"]);
+  assert.ok(nba.flags.every((f) => existsSync("public/flags/" + f + ".png")));
+  assert.equal(leagueInfo("football", "lg_WGY2R6XB", "FraU19").label, "France · U19");
+  assert.equal(leagueInfo("football", "lg_CNBP3BPA", "Champions League").region, "Europe");
+  for (const x of [
+    leagueInfo("football", "lg_CRYP3BPA", "NBA"),
+    leagueInfo("football", "lg_unknown", "NBA"),
+    leagueInfo("football", "lg_T2X68DXK", "Other"),
+  ]) {
+    assert.deepEqual(x.flags, []);
+    assert.equal(x.region, "");
+  }
+});
+test("provider gaps are independent of observed ties and delayed arrivals", () => {
+  const x = { ...c, quoted: 70 };
+  const y = { ...c, book: "macau", quoted: 70 };
+  const steps = sequenceIndex([a, b, x, y]).get(a);
+  assert.deepEqual(
+    steps.map((s) => s.quoteLag),
+    [15, 20, 0, 0],
+  );
+  assert.deepEqual(
+    steps.map((s) => s.lag),
+    [0, 0, 508, 508],
+  );
+  assert.equal(steps[0].role, "Joint first");
+  assert.equal(steps[2].role, "Confirmed");
+});
