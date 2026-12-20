@@ -72,6 +72,8 @@ def aliases(team):
         if team['id']==team_id and label in names: names.add(other)
     # The calendar says "Hamburg SV"; PitchAPI and the private feed say "Hamburger SV".
     if 'hamburg sv' in names: names.add('hamburger sv')
+    # The calendar says "FC Cologne"; PitchAPI says "1. FC Köln".
+    if 'fc cologne' in names or 'cologne' in names: names.add('koln')
     return names
 
 def clock(value):
