@@ -117,11 +117,11 @@ def append_history_rows(rows: list[dict[str, Any]], dry_run: bool) -> None:
                 print(f"Appended {len(rows)} rows to bookmaker_odds_history.")
                 return
 
-            last_error = f"HTTP {resp.status_code}: {resp.text[:300]}"
+            last_error = f"HTTP {resp.status_code}"
             if resp.status_code not in TRANSIENT_REST_STATUS:
                 raise RuntimeError(f"bookmaker_odds_history insert failed: {last_error}")
         except requests.RequestException as exc:
-            last_error = f"{type(exc).__name__}: {exc}"
+            last_error = type(exc).__name__
 
         if captured_at and _history_rows_present(base, headers, captured_at):
             print("bookmaker_odds_history insert returned transient error, but captured_at is already present; treating as success.")
@@ -243,7 +243,7 @@ def save_local_csv(rows: list[dict[str, Any]], captured_at: datetime) -> Path:
     return path
 
 
-def main() -> int:
+def main(run=None) -> int:
     parser = argparse.ArgumentParser(description="Append one Pinnacle scrape run to bookmaker_odds_history.")
     parser.add_argument("--capture-mode", default="close", help="History capture tag, e.g. close, daily, intraday")
     parser.add_argument("--all-leagues", action="store_true", help="Use all=true league listing instead of active-only")
@@ -252,9 +252,20 @@ def main() -> int:
     args = parser.parse_args()
 
     mod = load_pinnacle_module(all_leagues=args.all_leagues, verbose=args.verbose)
-    results = mod.scrape_pinnacle()
+    try:
+        results = mod.scrape_pinnacle()
+    except mod.PinnacleFetchError as exc:
+        # Exit inside run_status so the hosted receipt also records failure.
+        print(f"ERROR: {exc}")
+        if run is not None:
+            run.details.update(outcome="failed", reason=str(exc))
+        raise SystemExit(1) from None
+    if run is not None:
+        run.rows_out = len(results)
     if not results:
-        print("No Pinnacle matches scraped.")
+        if run is not None:
+            run.details["outcome"] = "no_fixtures"
+        print("PINNACLE_HISTORY no_fixtures")
         return 0
     dated_count = sum(1 for row in results if row.get("match_date") and row.get("kickoff_iso"))
     league_counts = Counter(str(row.get("league") or "unknown") for row in results)
@@ -291,11 +302,14 @@ def main() -> int:
             automatic(Path(__file__).resolve().parents[1])
         except Exception as exc:
             print("Opponent-return paper capture unavailable:", type(exc).__name__)
+    if run is not None:
+        run.details.update(outcome="captured", csv_file=local_csv.name)
+    print(f"PINNACLE_HISTORY captured {len(history_rows)} {local_csv.name}")
     return 0
 
 
 if __name__ == "__main__":
     load_env()
     with run_status("pinnacle-capture-history", trigger_kind="schedule") as rs:
-        exit_code = main()
+        exit_code = main(rs)
     raise SystemExit(exit_code)

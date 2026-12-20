@@ -106,17 +106,34 @@ try {
             path = $lockHandle.Path
         }
     }
-    & python scripts\pinnacle-capture-history.py --capture-mode close 2>&1 | ForEach-Object { Log $_ }
-    if ($LASTEXITCODE -ne 0) {
-        Log "ERROR: pinnacle close capture failed (exit $LASTEXITCODE)"
-        Write-Heartbeat -State "failed" -Extra @{
-            python = $pythonCommand
-            exit_code = $LASTEXITCODE
-            lock = [ordered]@{
-                path = $lockHandle.Path
+    # Only accept a receipt emitted by this invocation. Never infer success
+    # from a CSV left by an earlier capture or a later helper's exit code.
+    $outcome = "failed"
+    $rows = 0
+    $csvFile = $null
+    $captureExitCode = 1
+    try {
+        & python scripts\pinnacle-capture-history.py --capture-mode close 2>&1 | ForEach-Object {
+            Log $_
+            if ($_ -eq "PINNACLE_HISTORY no_fixtures") {
+                $outcome = "no_fixtures"
+            } elseif ($_ -match '^PINNACLE_HISTORY captured ([1-9][0-9]*) (pinnacle-history-[0-9]{8}-[0-9]{6}\.csv)$') {
+                $outcome = "captured"
+                $rows = [int]$Matches[1]
+                $csvFile = $Matches[2]
             }
         }
-        exit 1
+        $captureExitCode = $LASTEXITCODE
+    } catch {
+        Log "ERROR: Pinnacle capture process failed ($($_.Exception.GetType().Name))"
+    }
+    if ($captureExitCode -eq 0 -and $outcome -eq "failed") {
+        Log "ERROR: missing Pinnacle history receipt"
+        $captureExitCode = 1
+    }
+    if ($captureExitCode -ne 0) {
+        $outcome = "failed"
+        Log "ERROR: Pinnacle close capture failed (exit $captureExitCode)"
     }
 
     try {
@@ -125,27 +142,37 @@ try {
     } catch { Log "WARNING: Challenger qualifying paper price check unavailable" }
     $asOf = (Get-Date).ToUniversalTime().ToString("yyyy-MM-dd")
     $directScript = Join-Path $root "scripts\tennis-props-scrape-bet365-direct.py"
-    if (Test-Path $directScript) {
-        Log "=== Tracked Bet365 service-break close capture start ==="
-        & python $directScript --date $asOf --tracked-only --max-events 20 --timeout-seconds 8 2>&1 | ForEach-Object { Log $_ }
-        $directExitCode = $LASTEXITCODE
-        if ($directExitCode -ne 0) {
-            # A blocked browser session must not invalidate a successful Pinnacle capture.
-            Log "WARNING: tracked Bet365 service-break close capture failed (exit $directExitCode)"
-        } else {
-            Log "=== Tracked Bet365 service-break close capture done ==="
-            $historyPath = Join-Path $root "data\tennis-props\inbox\bet365-lines-history-$($asOf.Substring(0, 7)).csv"
-            & python scripts\tennis-props-shadow-tracker.py --movement-history $historyPath 2>&1 | ForEach-Object { Log $_ }
-            $movementRefreshExitCode = $LASTEXITCODE
-            if ($movementRefreshExitCode -ne 0) {
-                Log "WARNING: service-break movement refresh failed (exit $movementRefreshExitCode)"
+    try {
+        if (Test-Path $directScript) {
+            Log "=== Tracked Bet365 service-break close capture start ==="
+            & python $directScript --date $asOf --tracked-only --max-events 20 --timeout-seconds 8 2>&1 | ForEach-Object { Log $_ }
+            $directExitCode = $LASTEXITCODE
+            if ($directExitCode -ne 0) {
+                # A blocked browser session must not invalidate a successful Pinnacle capture.
+                Log "WARNING: tracked Bet365 service-break close capture failed (exit $directExitCode)"
+            } else {
+                Log "=== Tracked Bet365 service-break close capture done ==="
+                $historyPath = Join-Path $root "data\tennis-props\inbox\bet365-lines-history-$($asOf.Substring(0, 7)).csv"
+                & python scripts\tennis-props-shadow-tracker.py --movement-history $historyPath 2>&1 | ForEach-Object { Log $_ }
+                $movementRefreshExitCode = $LASTEXITCODE
+                if ($movementRefreshExitCode -ne 0) {
+                    Log "WARNING: service-break movement refresh failed (exit $movementRefreshExitCode)"
+                }
             }
         }
+    } catch {
+        if ($null -eq $directExitCode) { $directExitCode = 1 }
+        else { $movementRefreshExitCode = 1 }
+        Log "WARNING: Bet365 service-break step unavailable ($($_.Exception.GetType().Name))"
     }
-    Log "=== Pinnacle close capture done ==="
-    Write-Heartbeat -State "ok" -Extra @{
+    $state = if ($captureExitCode -eq 0) { "ok" } else { "failed" }
+    Log "=== Pinnacle close capture outcome: $outcome ==="
+    Write-Heartbeat -State $state -Extra @{
         python = $pythonCommand
-        exit_code = 0
+        exit_code = $captureExitCode
+        outcome = $outcome
+        rows = $rows
+        csv_file = $csvFile
         bet365_breaks_exit_code = $directExitCode
         movement_refresh_exit_code = $movementRefreshExitCode
         lock = [ordered]@{
@@ -154,10 +181,10 @@ try {
     }
 }
 catch {
-    Log "ERROR: pinnacle close capture threw exception: $($_.Exception.Message)"
+    Log "ERROR: pinnacle close capture threw exception: $($_.Exception.GetType().Name)"
     Write-Heartbeat -State "failed" -Extra @{
         python = $pythonCommand
-        error = $_.Exception.Message
+        exit_code = 1
         error_type = $_.Exception.GetType().FullName
         lock = if ($lockHandle) {
             [ordered]@{
@@ -167,8 +194,9 @@ catch {
             $null
         }
     }
-    throw
+    exit 1
 }
 finally {
     Exit-TaskLock $lockHandle
 }
+exit $captureExitCode

@@ -157,33 +157,36 @@ def _matchup_kickoff_iso(matchup: dict) -> str | None:
     )
 
 
-def _api_get(path: str, retries: int = 3) -> list | dict | None:
-    """GET from Pinnacle API with retries."""
+class PinnacleFetchError(RuntimeError):
+    """A required feed failed. Only safe diagnostic labels belong here."""
+
+
+def _api_get(path: str, retries: int = 3, *, required: bool = False) -> list | dict | None:
+    """Keep optional lookups best-effort. Never log request or response contents."""
     url = f"{PINNACLE_API_BASE}/{path.lstrip('/')}"
+    reason = "NoResponse"
     for attempt in range(1, retries + 1):
         try:
             resp = requests.get(url, headers=API_HEADERS, timeout=API_TIMEOUT)
-            if resp.ok:
+            if 200 <= resp.status_code < 300:
                 return resp.json()
+            reason = f"HTTP {resp.status_code}"
             if resp.status_code == 403:
-                print(f"  ERROR: 403 Forbidden — API key may have changed.")
-                print(f"  See instructions in the script header to update PINNACLE_API_KEY.")
-                return None
-            if resp.status_code == 429:
+                break
+            if resp.status_code in (429, 503):
                 wait = 2 ** attempt
-                print(f"  Rate limited (429), waiting {wait}s...")
-                _sleep(wait)
+                if attempt < retries:
+                    print(f"  Pinnacle {reason} (attempt {attempt}); retrying in {wait}s.")
+                    _sleep(wait)
                 continue
-            if resp.status_code == 503:
-                wait = 2 ** attempt
-                print(f"  Service unavailable (503), waiting {wait}s...")
-                _sleep(wait)
-                continue
-            print(f"  WARNING: API returned {resp.status_code} for {path} (attempt {attempt})")
-        except requests.exceptions.RequestException as e:
-            print(f"  WARNING: Network error for {path} (attempt {attempt}): {e}")
+        except (requests.RequestException, ValueError) as exc:
+            reason = type(exc).__name__
         if attempt < retries:
+            print(f"  Pinnacle {reason} (attempt {attempt}); retrying in 1s.")
             _sleep(1)
+    if required:
+        raise PinnacleFetchError(f"Failed to fetch tennis leagues from API ({reason})")
+    print(f"  WARNING: Pinnacle lookup failed ({reason}).")
     return None
 
 
@@ -334,9 +337,13 @@ def scrape_pinnacle() -> list[dict]:
     all_param = "false" if PINNACLE_LEAGUES_ACTIVE_ONLY else "true"
     if VERBOSE:
         print(f"  Fetching tennis leagues (all={all_param})...")
-    leagues = _api_get(f"sports/{PINNACLE_SPORT_ID_TENNIS}/leagues?all={all_param}", retries=6)
+    leagues = _api_get(f"sports/{PINNACLE_SPORT_ID_TENNIS}/leagues?all={all_param}", retries=6, required=True)
+    if not isinstance(leagues, list) or any(
+        not isinstance(lg, dict) or lg.get("id") is None or not isinstance(lg.get("name"), str)
+        for lg in leagues
+    ):
+        raise PinnacleFetchError("Failed to fetch tennis leagues from API (InvalidLeagueResponse)")
     if not leagues:
-        print("ERROR: Failed to fetch tennis leagues from API.")
         return []
 
     # Qualifiers may be absent from the active-league index. Check only events
@@ -372,18 +379,25 @@ def scrape_pinnacle() -> list[dict]:
         return []
 
     # ── Step 2: Scrape each league ──
+    incomplete = False
     for league_id, league_name in target_leagues:
         league_tag = _classify_league(league_name)
         if VERBOSE:
             print(f"\n  Scraping: {league_name} ({league_tag})")
 
         matchups = _api_get(f"leagues/{league_id}/matchups")
+        if not isinstance(matchups, list):
+            incomplete = True
+            continue
         if not matchups:
             if VERBOSE:
                 print(f"    No matchups for {league_name}")
             continue
 
         markets = _api_get(f"leagues/{league_id}/markets/straight")
+        if not isinstance(markets, list):
+            incomplete = True
+            continue
         if not markets:
             if VERBOSE:
                 print(f"    No markets for {league_name}")
@@ -574,6 +588,11 @@ def scrape_pinnacle() -> list[dict]:
             ou_c = sum(1 for r in results[-league_count:] if r.get("ou_line"))
             spread_c = sum(1 for r in results[-league_count:] if r.get("spread_line"))
             print(f"    -> {league_count} singles matches ({ou_c} with O/U, {spread_c} with spread)")
+
+    # Keep usable prices from other leagues, but a missing response cannot
+    # establish that there are no fixtures. Optional line lookups stay optional.
+    if incomplete and not results:
+        raise PinnacleFetchError("Failed to fetch tennis matchups or markets (IncompleteLeagueData)")
 
     # ── Dedup by player pair (keep lowest margin) ──
     seen = {}
@@ -998,13 +1017,13 @@ def main():
         print("  Use --dry-run to scrape without DB, or add credentials.")
         sys.exit(1)
 
-    results = scrape_pinnacle()
-
+    try:
+        results = scrape_pinnacle()
+    except PinnacleFetchError as exc:
+        print(f"ERROR: {exc}")
+        sys.exit(1)
     if not results:
-        print("\n  No matches scraped. Possible causes:")
-        print("  1. No tennis scheduled right now on Pinnacle")
-        print("  2. API key may have changed (check PINNACLE_API_KEY)")
-        print("  3. Network/geo-blocking (try VPN)")
+        print("Pinnacle: no_fixtures (no eligible singles prices).")
         sys.exit(0)
 
     ou_count = sum(1 for r in results if r.get("ou_line") is not None)
