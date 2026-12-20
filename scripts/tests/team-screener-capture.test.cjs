@@ -72,3 +72,42 @@ test('fails closed if the request actually applies a positive hit-rate minimum',
   const m=mock({filtered:true});
   await assert.rejects(m.run(),/TEAM_HIT_RATE_REQUEST_FILTERED/);
 });
+
+function runEntryPoint(endpoint) {
+  const proc={env:{STATSHUB_LOCAL_DEBUG:endpoint}};
+  const mod={exports:{}};
+  const calls=[], errors=[];
+  let resolved;
+  const finished=new Promise(resolve=>{resolved=resolve;});
+  const mockRequire=name=>{
+    if(name==='playwright-core')return {chromium:{connectOverCDP:async(url,opts)=>{
+      calls.push([url,opts.timeout]);
+      throw Error('stub ended at connection');
+    }}};
+    if(name==='./statshub-tab-guard.cjs')return {};
+    return require(name);
+  };
+  mockRequire.main=mod;
+  vm.runInNewContext(fs.readFileSync(file,'utf8'),{require:mockRequire,module:mod,
+    process:proc,URL,console:{error:message=>{errors.push(message);resolved();}}});
+  return finished.then(()=>({calls,errors,code:proc.exitCode}));
+}
+
+test('entry point uses the launcher-verified debugger without HTTP discovery',async()=>{
+  for(const host of ['127.0.0.1','[::1]','localhost']){
+    const endpoint='ws://'+host+':9222/devtools/browser/recent-browser-id';
+    assert.deepEqual(await runEntryPoint(endpoint),{
+      calls:[[endpoint,14000]],errors:['stub ended at connection'],code:1,
+    });
+  }
+});
+
+test('entry point rejects unverified debugger addresses without connecting',async()=>{
+  for(const endpoint of [undefined,'http://127.0.0.1:9222','ws://example.net:9222/devtools/browser/id',
+    'ws://127.0.0.1:9223/devtools/browser/id','ws://127.0.0.1:9222/devtools/page/id',
+    'ws://user:pw@127.0.0.1:9222/devtools/browser/id','ws://127.0.0.1:9222/devtools/browser/id?extra=1']){
+    assert.deepEqual(await runEntryPoint(endpoint),{
+      calls:[],errors:['TEAM_DEBUG_ENDPOINT_INVALID'],code:1,
+    });
+  }
+});
