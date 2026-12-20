@@ -1,11 +1,133 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T14:55:31.736221+00:00",
+  "generatedAt": "2026-12-20T20:03:26.329456+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-18",
   "captureStatus": "partial",
-  "matchesChecked": 43,
+  "matchesChecked": 27,
   "articles": [
+    {
+      "id": "p-8b84d03424ad7af9a7dbd48b",
+      "slug": "2026-12-20-bruno-fernandes-8b84d03424ad7af9a7dbd48b",
+      "matchId": "m-aea75bcff7d33a7bf88d5d3b",
+      "eventId": "8b84d03424ad7af9a7dbd48b",
+      "date": "2026-12-20",
+      "kickoff": "2026-12-20T16:30:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "16",
+      "player": "Bruno Fernandes",
+      "playerId": null,
+      "portrait": null,
+      "club": "Manchester United",
+      "clubSlug": "manchester-united",
+      "clubUrl": "/penalty-takers/epl/manchester-united",
+      "crest": "/team-logos/epl/manchester-united.png",
+      "opponent": "Arsenal",
+      "home": "Arsenal",
+      "away": "Manchester United",
+      "homeScore": 3,
+      "awayScore": 2,
+      "minute": "45+4",
+      "outcome": "scored",
+      "title": "Bruno Fernandes scores from the spot against Arsenal",
+      "sentences": [
+        "Bruno Fernandes scored a penalty for Manchester United in minute 45+4 against Arsenal.",
+        "The match finished Arsenal 3–2 Manchester United."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Gabriel Magalhães",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "42",
+          "43"
+        ],
+        "type": "foul",
+        "wonBy": "Harry Maguire",
+        "sentence": "Harry Maguire won the penalty after a foul by Gabriel Magalhães inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Bruno Fernandes converted a penalty in added time (45+4 minutes) of Manchester United’s 2–3 defeat to Arsenal.",
+        "Harry Maguire won the penalty after a foul by Gabriel Magalhães inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Bruno Fernandes (on the pitch), Bryan Mbeumo (on the pitch), Youri Tielemans (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "d17576e7e807e015bd9bfad5",
+      "eventHash": "f7cc2edad4513805111e0658",
+      "publishedAt": "2026-12-20T20:03:26.329456+00:00",
+      "updatedAt": "2026-12-20T20:03:26.329456+00:00"
+    },
+    {
+      "id": "p-000a5af52553c44d711b69a0",
+      "slug": "2026-12-20-rolando-mandragora-000a5af52553c44d711b69a0",
+      "matchId": "m-c4876b131a006f4e241b7b1f",
+      "eventId": "000a5af52553c44d711b69a0",
+      "date": "2026-12-20",
+      "kickoff": "2026-12-20T14:00:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Rolando Mandragora",
+      "playerId": null,
+      "portrait": null,
+      "club": "Torino",
+      "clubSlug": "torino",
+      "clubUrl": "/penalty-takers/serie-a/torino",
+      "crest": "/team-logos/serie-a/torino.png",
+      "opponent": "Cagliari",
+      "home": "Torino",
+      "away": "Cagliari",
+      "homeScore": 1,
+      "awayScore": 0,
+      "minute": "31",
+      "outcome": "scored",
+      "title": "Rolando Mandragora scores from the spot against Cagliari",
+      "sentences": [
+        "Rolando Mandragora scored a penalty for Torino in minute 31 against Cagliari.",
+        "The match finished Torino 1–0 Cagliari."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Yerry Mina",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "28",
+          "29"
+        ],
+        "type": "foul",
+        "wonBy": "Ché Adams",
+        "sentence": "Ché Adams won the penalty after a foul by Yerry Mina inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Rolando Mandragora converted a penalty in the 31st minute of Torino’s 1–0 win over Cagliari.",
+        "Ché Adams won the penalty after a foul by Yerry Mina inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Nikola Vlašić (off the pitch), Duván Zapata (off the pitch), Giovanni Simeone (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "5e7a7c317926dc797d6236f5",
+      "eventHash": "af794f1f56d5ad9a53fa81be",
+      "publishedAt": "2026-12-20T20:03:26.329456+00:00",
+      "updatedAt": "2026-12-20T20:03:26.329456+00:00"
+    },
     {
       "id": "p-b8ccf9158fe8f2c895492101",
       "slug": "2026-12-20-roberto-piccoli-b8ccf9158fe8f2c895492101",
