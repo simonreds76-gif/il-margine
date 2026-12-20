@@ -409,7 +409,7 @@
     "4487754617427969589": "2026-12-19",
     "14727262234535726158": "2026-12-19",
     "413182319741196962": "2026-12-19",
-    "14289981575608485914": "2026-12-19",
+    "14289981575608485914": "2026-12-20",
     "4214331235445499752": "2026-12-19",
     "9631708822088608395": "2026-12-20",
     "14429828463147863107": "2026-12-19",
@@ -424,9 +424,13 @@
     "17326726101789860432": "2026-12-19",
     "5660240454149864222": "2026-12-20"
   },
-  "updated_at": "2026-12-20T14:10:59.657458+00:00",
-  "checked_this_run": 2,
+  "updated_at": "2026-12-20T15:11:32.711411+00:00",
+  "checked_this_run": 3,
   "errors": [
+    {
+      "match_id": "1364004792784379744",
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
+    },
     {
       "match_id": "2258730758104503824",
       "reason": "No verified penalty source for FC Cologne at Mainz"
@@ -18557,13 +18561,13 @@
       "state": "verified",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-19T14:55:44.906201+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T15:11:32.711411+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T14:55:44.906201+00:00",
+      "verified_at": "2026-12-20T15:11:32.711411+00:00",
       "penalty_count": 0,
       "next_attempt": ""
     },
@@ -18958,12 +18962,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-20T14:10:59.657458+00:00",
-      "attempts": 12,
+      "last_attempt": "2026-12-20T15:11:32.711411+00:00",
+      "attempts": 13,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-20T15:10:59.657458+00:00"
+      "next_attempt": "2026-12-20T16:11:32.711411+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19302,7 +19306,7 @@
         "status": {
           "utcTime": "2026-12-20T13:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
@@ -19310,7 +19314,13 @@
       "report_key": "1364004792784379744",
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T15:11:32.711411+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano",
+      "next_attempt": "2026-12-20T16:11:32.711411+00:00"
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -19431,7 +19441,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20349,7 +20359,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-20T07:10:29.056168+00:00",
+      "checked_at": "2026-12-20T15:11:32.711411+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -20393,7 +20403,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T14:10:59.657458+00:00",
+      "checked_at": "2026-12-20T15:11:32.711411+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20418,7 +20428,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T14:10:59.657458+00:00",
+      "checked_at": "2026-12-20T15:11:32.711411+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20449,10 +20459,10 @@
     "pending": 18,
     "reverify": 0,
     "deferred": 0,
-    "overdue": 1,
-    "stalled": 1,
+    "overdue": 2,
+    "stalled": 2,
     "evidence_review": 1,
-    "operational_stalled": 0,
+    "operational_stalled": 1,
     "shared_evidence_errors": [],
     "evidence_held_long": [
       "2026-12-13 Lorient vs Lille (unresolved_player_timeline)"
