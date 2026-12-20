@@ -11,17 +11,17 @@
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 4,
+      "events_with_observed_save_markets": 6,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "status": "SAVE_MARKETS_SEEN_NO_VERIFIED_PRICES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 9,
+      "events_with_save_markets": 8,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 69
+      "unnamed_or_team_lines": 60
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,7 +30,7 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 9,
+      "events_with_any_market": 8,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
       "returned_market_names": [
@@ -75,48 +75,49 @@
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 33,
+      "attempted": 29,
       "legacy_fallbacks": 0,
-      "matched": 33
+      "matched": 29
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 127,
+      "current_quotes": 110,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 8,
+      "price_or_status_changes": 12,
       "rules": "unverified"
     },
-    "matched": 9,
+    "matched": 8,
     "missing": [],
-    "requests": 13,
-    "rows": 810
+    "requests": 12,
+    "rows": 699
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "71945488": "2026-12-20T14:36:22Z",
-    "71945494": "2026-12-20T14:36:22Z",
-    "72221496": "2026-12-20T14:36:22Z",
-    "72478786": "2026-12-20T14:36:22Z",
-    "72478790": "2026-12-20T14:36:22Z",
-    "72478792": "2026-12-20T14:36:22Z",
-    "72478796": "2026-12-20T14:36:22Z",
-    "72513394": "2026-12-20T14:36:22Z",
-    "72513396": "2026-12-20T14:36:22Z"
+    "71945488": "2026-12-20T15:54:47Z",
+    "71945494": "2026-12-20T15:54:47Z",
+    "72221496": "2026-12-20T15:54:47Z",
+    "72478786": "2026-12-20T15:54:47Z",
+    "72478792": "2026-12-20T15:54:47Z",
+    "72478796": "2026-12-20T15:54:47Z",
+    "72513394": "2026-12-20T15:54:47Z",
+    "72513396": "2026-12-20T15:54:47Z"
   },
   "events_deferred_by_budget": 0,
-  "events_selected": 9,
-  "events_supported": 9,
-  "events_with_lines": 9,
-  "generated_at": "2026-12-20T14:36:22Z",
+  "events_selected": 8,
+  "events_supported": 8,
+  "events_with_lines": 8,
+  "generated_at": "2026-12-20T15:54:47Z",
   "keeper_display_coverage": {
     "fixtures": {
-      "71945494": "browser_unavailable_after_three_pages",
+      "71945494": "public_card_unavailable",
       "72221496": "public_card_unavailable",
-      "72478790": "public_card_unavailable",
-      "72513394": "public_card_unavailable"
+      "72478786": "browser_unavailable_after_three_pages",
+      "72478796": "browser_unavailable_after_three_pages",
+      "72513394": "public_card_unavailable",
+      "72513396": "browser_unavailable_after_three_pages"
     },
     "verified_cells": 0,
     "verified_events": 0
@@ -132,8 +133,8 @@
       "with_prices": 1
     },
     "la-liga": {
-      "selected": 4,
-      "with_prices": 4
+      "selected": 3,
+      "with_prices": 3
     },
     "ligue-1": {
       "selected": 0,
@@ -144,7 +145,7 @@
       "with_prices": 2
     }
   },
-  "market_inventory_rows_added": 679,
+  "market_inventory_rows_added": 600,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -203,22 +204,12 @@
   "moviodds_source": {
     "errors": [],
     "excluded": {
-      "stale_or_missing_market_poll": 8
+      "stale_or_missing_market_poll": 12
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "INCOMPLETE",
     "goalkeeper_display_only": 0,
     "goalkeeper_fixture_coverage": [
-      {
-        "away": "Atletico Madrid",
-        "event_id": "72478790",
-        "home": "RC Celta de Vigo",
-        "market_polled_at": "2026-12-20T14:04:03.747949496Z",
-        "quote_count": 0,
-        "source_event_id": "204738955",
-        "source_site": "com",
-        "status": "STALE_OR_MISSING_GK_POLL"
-      },
       {
         "away": "Manchester United",
         "event_id": "72221496",
@@ -253,25 +244,31 @@
         "away": "Elche CF",
         "event_id": "72478786",
         "home": "Deportivo Alaves",
+        "market_polled_at": "2026-12-20T14:06:04.200714101Z",
         "quote_count": 0,
+        "source_event_id": "204738943",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "STALE_OR_MISSING_GK_POLL"
       },
       {
         "away": "Levante UD",
         "event_id": "72478796",
         "home": "Getafe CF",
+        "market_polled_at": "2026-12-20T14:06:04.347289429Z",
         "quote_count": 0,
+        "source_event_id": "204738959",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "STALE_OR_MISSING_GK_POLL"
       },
       {
         "away": "Borussia Monchengladbach",
         "event_id": "72513396",
         "home": "Schalke 04",
+        "market_polled_at": "2026-12-20T14:06:03.542535701Z",
         "quote_count": 0,
+        "source_event_id": "204738499",
         "source_site": "com",
-        "status": "FIXTURE_NOT_FOUND"
+        "status": "STALE_OR_MISSING_GK_POLL"
       },
       {
         "away": "SSC Napoli",
@@ -291,21 +288,21 @@
       }
     ],
     "goalkeeper_match_checks": {
-      "unbound_or_stale_fixture": 43
+      "unbound_or_stale_fixture": 64
     },
     "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
     "market_count": 0,
     "per_match": {
       "deferred_by_cap": 0,
-      "deferred_outside_window": 5,
+      "deferred_outside_window": 2,
       "errors": {},
-      "read": 4,
-      "requests": 5,
+      "read": 6,
+      "requests": 7,
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-20T14:36:31.774117+00:00",
-    "requests": 6,
+    "received_at": "2026-12-20T15:54:59.029785+00:00",
+    "requests": 8,
     "route": "per_match",
     "source": "moviodds_bet365",
     "source_site": "com",
@@ -315,16 +312,9 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 69,
-  "rows_observed": 69,
+  "rows_added": 60,
+  "rows_observed": 60,
   "selected_events": [
-    {
-      "away": "Atletico Madrid",
-      "competition": "Spain - LaLiga",
-      "home": "RC Celta de Vigo",
-      "id": 72478790,
-      "kickoff_at": "2026-12-20T15:15:00Z"
-    },
     {
       "away": "Manchester United",
       "competition": "England - Premier League",
@@ -383,5 +373,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 9
+  "three_way_events": 8
 }
