@@ -501,3 +501,91 @@ class TestDesk(unittest.TestCase):
         self.poll(T + 500, quote(T + 499, 1.88, line=-4.5), event=event)
         rows = desk.board(self.db, "basketball", T + 500)["moves"]
         self.assertEqual([6.0], [m["drop"] for m in rows])
+
+    def test_discovery_failure_breaks_both_sports_across_restart(self):
+        for sport in desk.MARKETS:
+            self.poll(T, quote(T), event=dict(EVENT, sport=sport))
+        with (
+            patch.object(
+                desk, "discover", side_effect=desk.Stop("discovery unavailable")
+            ),
+            patch.object(desk.time, "time", return_value=T + 120),
+            self.assertRaises(desk.Stop),
+        ):
+            desk.sweep(self.db, None)
+        self.db.close()
+        self.db = desk.connect(self.path)
+        for sport in desk.MARKETS:
+            snap = desk.board(self.db, sport, T + 120)
+            self.assertEqual("failed", snap["run"]["state"])
+            self.assertIsNone(snap["health"]["at"])
+            self.poll(T + 240, quote(T + 240, 1.85), event=dict(EVENT, sport=sport))
+            self.assertFalse(desk.board(self.db, sport, T + 240)["moves"])
+
+    def test_paced_continuity_requires_planned_consecutive_receipts(self):
+        self.assertEqual(584, desk.interval_for(27, True))
+        self.assertEqual(90, desk.interval_for(1, True))
+        self.assertGreaterEqual(desk.interval_for(31, True) * 4000, 86400 * 31)
+        self.poll(T, quote(T))
+        with self.db:
+            self.db.execute(
+                "INSERT INTO runs VALUES(?,?,?,?)", (T, "complete", 27, T + 584)
+            )
+        self.poll(T + 584, quote(T + 584, 1.85))
+        self.assertEqual(7.5, self.moves()[0]["drop"])
+        with self.db:
+            self.db.execute(
+                "INSERT INTO runs VALUES(?,?,?,?)", (T + 584, "complete", 27, T + 1168)
+            )
+        self.poll(T + 1250, quote(T + 1250, 1.65))
+        self.assertEqual(1, len(self.moves()))
+
+    def test_schedule_survives_restart_and_includes_discovery(self):
+        def scan(db, sport, poll, day):
+            for _ in range(3):
+                desk.reserve(db, T, True, "events")
+            return [EVENT] if sport == "football" else []
+
+        def batch(db, path, **kw):
+            desk.reserve(db, T, True, path)
+            return {"data": [entry(T, quote(T))]}
+
+        with (
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="unused"),
+            patch.object(desk, "discover", side_effect=scan),
+            patch.object(desk, "request", side_effect=batch),
+            patch.object(desk.time, "time", return_value=T),
+        ):
+            desk.sweep(self.db, None)
+        self.db.close()
+        self.db = desk.connect(self.path)
+        run = desk.board(self.db, "football", T)["run"]
+        self.assertEqual(
+            ("complete", 7, T + 152), (run["state"], run["calls"], run["due"])
+        )
+        with (
+            patch.object(desk.time, "time", return_value=T + 130),
+            self.assertRaises(desk.Stop),
+        ):
+            desk.sweep(self.db, None)
+        self.assertEqual(1, self.db.execute("SELECT count(*) FROM runs").fetchone()[0])
+
+    def test_no_partial_batch_when_budget_insufficient(self):
+        with self.db:
+            self.db.executemany(
+                "INSERT INTO calls VALUES(?,?,?)", [(T - 130, "events", 200)] * 4499
+            )
+        with (
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="unused"),
+            patch.object(
+                desk,
+                "discover",
+                side_effect=[[dict(EVENT, id=f"evt_{i}") for i in range(21)], []],
+            ),
+            patch.object(desk, "request") as send,
+            patch.object(desk.time, "time", return_value=T),
+            self.assertRaises(desk.Stop),
+        ):
+            desk.sweep(self.db, None)
+        send.assert_not_called()
+        self.assertEqual(21, desk.board(self.db, "football", T)["health"]["unpolled"])

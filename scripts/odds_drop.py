@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+from math import ceil
 import os
 import re
 import sqlite3
@@ -26,6 +27,11 @@ MARKETS = {
 }
 MAX_AGE = 300
 MAX_GAP = 300
+DAY = 86400
+KEYED_CAP = 4500
+KEYLESS_CAP = 180
+PACE = 4000
+GRACE = 60
 CONFIRM = 600
 
 
@@ -52,6 +58,7 @@ def connect(path):
         CREATE INDEX IF NOT EXISTS recent_calls ON calls(at);
         CREATE TABLE IF NOT EXISTS gates(name TEXT PRIMARY KEY, until REAL);
         CREATE TABLE IF NOT EXISTS coverage(poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT);
+        CREATE TABLE IF NOT EXISTS runs(poll REAL PRIMARY KEY,state TEXT,calls INTEGER,due REAL);
         CREATE TABLE IF NOT EXISTS sweeps(poll REAL,sport TEXT,PRIMARY KEY(sport,poll));
         CREATE TABLE IF NOT EXISTS slate(poll REAL,sport TEXT,event TEXT,league TEXT,competition TEXT,
             PRIMARY KEY(sport,poll,event));
@@ -122,7 +129,7 @@ def reserve(db, now, keyed, path="test"):
         day, minute = db.execute(
             "SELECT count(*),sum(at>?) FROM calls WHERE at>?", (now - 60, now - 86400)
         ).fetchone()
-        if day >= (4500 if keyed else 180) or (minute or 0) >= 48:
+        if day >= (KEYED_CAP if keyed else KEYLESS_CAP) or (minute or 0) >= 48:
             raise Stop("shared request reserve reached")
         return db.execute("INSERT INTO calls VALUES(?,?,0)", (now, path)).lastrowid
 
@@ -330,6 +337,7 @@ def record(
     snapshot,
     previous_poll,
     current,
+    max_gap,
 ):
     """An unchanged open line renews receipt continuity without creating a price tick."""
     prefix = (*fixture, *key)
@@ -378,7 +386,7 @@ def record(
         and prior
         and prior["poll"] == previous_poll
         and prior["quoted"] == latest
-        and 0 < received - prior["received"] <= MAX_GAP
+        and 0 < received - prior["received"] <= max_gap
         and quoted > latest
     ):
         for side, price in prices.items():
@@ -401,8 +409,8 @@ def record(
             prev
             and prev["line"] != key[-1]
             and prev["poll"] == previous_poll
-            and 0 < quoted - prev["quoted"] <= MAX_GAP
-            and 0 < received - prev["received"] <= MAX_GAP
+            and 0 < quoted - prev["quoted"] <= max_gap
+            and 0 < received - prev["received"] <= max_gap
         ):
             move("shift", "", prev["line"], key[-1])
     if latest != quoted:
@@ -482,6 +490,14 @@ def ingest(db, events, response, received, poll):
                 ).fetchone()
             ):
                 previous_poll = None
+            plan = db.execute(
+                "SELECT due FROM runs WHERE poll=? AND state='complete'",
+                (previous_poll,),
+            ).fetchone()
+            # Only an explicit plan extends continuity, never a failed or skipped scan.
+            max_gap = MAX_GAP
+            if plan and plan["due"] and poll <= plan["due"] + GRACE:
+                max_gap = max(MAX_GAP, plan["due"] - previous_poll + GRACE)
             stale = accepted = retained = count = 0
             excluded = Counter()
             priced = False
@@ -569,6 +585,7 @@ def ingest(db, events, response, received, poll):
                         snapshot,
                         previous_poll,
                         current,
+                        max_gap,
                     ):
                         if current:
                             accepted += 1
@@ -662,8 +679,10 @@ def board(db, sport, now):
         sum(l["scheduled"] for l in leagues) if leagues else last["fixtures"]
     )
     last["unpolled"] = last["scheduled"] - last["fixtures"]
+    run = db.execute("SELECT * FROM runs WHERE poll=?", (latest,)).fetchone()
     return {
         "sport": sport,
+        "run": dict(run) if run else None,
         "health": last,
         "leagues": leagues,
         "moves": [m for m in reversed(moves) if m["received"] >= now - 86400],
@@ -781,22 +800,35 @@ def discover(db, sport, poll, day):
     return sorted(events, key=lambda e: e["scheduled_at"])
 
 
+def interval_for(cost, keyed):
+    return max(90, ceil(DAY * cost / (PACE if keyed else 160)))
+
+
+def next_start(db):
+    return db.execute(
+        "SELECT coalesce(max(until),0) FROM gates WHERE name IN ('retry','poll')"
+    ).fetchone()[0]
+
+
 def sweep(db, day):
     poll = time.time()
-    if db.execute(
-        "SELECT 1 FROM gates WHERE name='poll' AND until>?", (poll,)
-    ).fetchone():
+    if next_start(db) > poll:
         raise Stop("poll cooling down")
+    keyed = bool(os.environ.get("INFERSPORTS_API_KEY", "").strip())
+    before = db.execute("SELECT count(*) FROM calls").fetchone()[0]
+    state = "failed"
     with db:
         gate(db, "poll", poll + 90)
+        # Commit before either discovery request so a timeout or process death
+        # cannot join two observations across a missed poll on either sport.
+        db.execute("INSERT INTO runs VALUES(?,'running',0,NULL)", (poll,))
+        db.executemany("INSERT INTO sweeps VALUES(?,?)", [(poll, s) for s in MARKETS])
     try:
-        keyed = bool(os.environ.get("INFERSPORTS_API_KEY", "").strip())
         size = 20 if keyed else 1
         queues = {}
         for sport in MARKETS:
             events = discover(db, sport, poll, day)
             with db:
-                db.execute("INSERT INTO sweeps VALUES(?,?)", (poll, sport))
                 db.executemany(
                     "INSERT INTO slate VALUES(?,?,?,?,?)",
                     [
@@ -814,6 +846,21 @@ def sweep(db, day):
                 )
             print(iso(poll), sport, len(events), "upcoming", flush=True)
             queues[sport] = [events[i : i + size] for i in range(0, len(events), size)]
+        batches = sum(len(q) for q in queues.values())
+        cap = KEYED_CAP if keyed else KEYLESS_CAP
+        used = db.execute(
+            "SELECT count(*) FROM calls WHERE at>?", (time.time() - DAY,)
+        ).fetchone()[0]
+        if batches + used > cap:
+            if batches <= cap:
+                release = db.execute(
+                    "SELECT at FROM calls WHERE at>? ORDER BY at LIMIT 1 OFFSET ?",
+                    (time.time() - DAY, batches + used - cap - 1),
+                ).fetchone()
+                if release:
+                    with db:
+                        gate(db, "poll", release[0] + DAY + 1)
+            raise Stop("insufficient rolling budget for both sports")
         # Interleave the sports so large slates cannot consume every keyless call first.
         for pair in zip_longest(*queues.values()):
             for sport, batch in zip(queues, pair):
@@ -833,9 +880,25 @@ def sweep(db, day):
                         "data": [{"event_id": eid, "odds": spot(db, eid, sport)}]
                     }
                 ingest(db, batch, response, time.time(), poll)
+        state = "complete"
     finally:
+        cost = db.execute("SELECT count(*) FROM calls").fetchone()[0] - before
+        due = max(poll + interval_for(cost, keyed), time.time() + 90)
         with db:
-            gate(db, "poll", time.time() + 90)
+            gate(db, "poll", due)
+            db.execute(
+                "UPDATE runs SET state=?,calls=?,due=? WHERE poll=?",
+                (state, cost, due, poll),
+            )
+        print(
+            "Sweep",
+            state,
+            "requests",
+            cost,
+            "next eligible",
+            iso(next_start(db)),
+            flush=True,
+        )
 
 
 def main():
@@ -866,7 +929,7 @@ def main():
                 return
             for i in range(args.polls):
                 if i:
-                    time.sleep(91)
+                    time.sleep(max(0, next_start(db) - time.time()) + 0.1)
                 try:
                     sweep(db, args.day)
                 finally:
