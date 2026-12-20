@@ -1,11 +1,72 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T01:27:26.413853+00:00",
+  "generatedAt": "2026-12-20T14:55:31.736221+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-18",
   "captureStatus": "partial",
-  "matchesChecked": 19,
+  "matchesChecked": 43,
   "articles": [
+    {
+      "id": "p-b8ccf9158fe8f2c895492101",
+      "slug": "2026-12-20-roberto-piccoli-b8ccf9158fe8f2c895492101",
+      "matchId": "m-74f4d002f17dc681a56e25fd",
+      "eventId": "b8ccf9158fe8f2c895492101",
+      "date": "2026-12-20",
+      "kickoff": "2026-12-20T11:30:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Roberto Piccoli",
+      "playerId": null,
+      "portrait": null,
+      "club": "Bologna",
+      "clubSlug": "bologna",
+      "clubUrl": "/penalty-takers/serie-a/bologna",
+      "crest": "/team-logos/serie-a/bologna.png",
+      "opponent": "Fiorentina",
+      "home": "Fiorentina",
+      "away": "Bologna",
+      "homeScore": 1,
+      "awayScore": 3,
+      "minute": "66",
+      "outcome": "scored",
+      "title": "Roberto Piccoli scores from the spot against Fiorentina",
+      "sentences": [
+        "Roberto Piccoli scored a penalty for Bologna in minute 66 against Fiorentina.",
+        "The match finished Fiorentina 1–3 Bologna."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Marco Brescianini",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "85",
+          "86"
+        ],
+        "type": "foul",
+        "wonBy": "Nicolò Cambiaghi",
+        "sentence": "Nicolò Cambiaghi won the penalty after a foul by Marco Brescianini inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Roberto Piccoli converted a penalty in the 66th minute of Bologna’s 3–1 win over Fiorentina.",
+        "Nicolò Cambiaghi won the penalty after a foul by Marco Brescianini inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Riccardo Orsolini (off the pitch), Federico Bernardeschi (off the pitch), Artem Dovbyk (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "47ce7c337831f7a352b075b6",
+      "eventHash": "8ed1e0d2a92343d56cc93c14",
+      "publishedAt": "2026-12-20T14:55:31.736221+00:00",
+      "updatedAt": "2026-12-20T14:55:31.736221+00:00"
+    },
     {
       "id": "p-fdba8397b2264095733dfcf4",
       "slug": "2026-12-19-nick-woltemade-fdba8397b2264095733dfcf4",
