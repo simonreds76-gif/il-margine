@@ -44,6 +44,7 @@ export type Snapshot = {
     priced?: number;
     flagged?: number;
     old_quote?: number;
+    retained?: number;
     old_snapshot?: number;
     invalid_clock?: number;
   };
@@ -169,7 +170,7 @@ export default function Board({ data }: { data: Snapshot }) {
           {h.priced ?? "—"} / {h.scheduled ?? h.fixtures} fixtures
         </div>
         <div>
-          <small>Eligible quotes</small>
+          <small>Recent quotes</small>
           {h.fresh || 0} / {h.total || 0}
         </div>
         <div>
@@ -187,7 +188,8 @@ export default function Board({ data }: { data: Snapshot }) {
         {h.flagged != null ? (
           <>
             {" "}
-            Excluded by time checks · {h.flagged} provider flagged · {h.old_snapshot} in snapshots over 5 min
+            {h.retained != null && <strong>{h.retained} older open quotes kept as baselines. </strong>}
+            Age checks · {h.flagged} provider flagged · {h.old_snapshot} in snapshots over 5 min
             · {h.old_quote} individual quotes over 5 min · {h.invalid_clock} invalid clocks.
           </>
         ) : (
@@ -261,7 +263,7 @@ export default function Board({ data }: { data: Snapshot }) {
               chosen.priced +
               " priced · " +
               chosen.eligible +
-              " with eligible quotes"
+              " with recent quotes"
             : "No fixtures in the latest poll"}
         </p>
       )}

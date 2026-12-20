@@ -62,6 +62,7 @@ def connect(path):
         CREATE TABLE IF NOT EXISTS health(poll REAL, sport TEXT, event TEXT, received REAL,
             state TEXT, rows INTEGER, stale INTEGER, accepted INTEGER);
         CREATE INDEX IF NOT EXISTS health_event ON health(sport,poll,event);
+        CREATE INDEX IF NOT EXISTS last_event_poll ON health(sport,event,poll);
         CREATE TABLE IF NOT EXISTS events(sport TEXT, event TEXT, league TEXT, competition TEXT,
             home TEXT, away TEXT, kickoff REAL, local_id TEXT, PRIMARY KEY(sport,event,kickoff));
         CREATE TABLE IF NOT EXISTS closed(sport TEXT,event TEXT,PRIMARY KEY(sport,event));
@@ -71,6 +72,11 @@ def connect(path):
             PRIMARY KEY(sport,event,kickoff,book,market,period,line,side,quoted));
         CREATE INDEX IF NOT EXISTS main_quotes ON observations(sport,event,kickoff,book,market,period,quoted)
             WHERE main=1;
+        CREATE TABLE IF NOT EXISTS open_baselines(sport TEXT,event TEXT,kickoff REAL,book TEXT,
+            market TEXT,period TEXT,line TEXT,quoted REAL,snapshot REAL,received REAL,poll REAL,
+            PRIMARY KEY(sport,event,kickoff,book,market,period,line));
+        CREATE TABLE IF NOT EXISTS baseline_counts(sport TEXT,poll REAL,event TEXT,retained INTEGER,
+            PRIMARY KEY(sport,poll,event));
         CREATE TABLE IF NOT EXISTS moves(poll REAL, sport TEXT, event TEXT, kickoff REAL, book TEXT,
             market TEXT,period TEXT,line TEXT,side TEXT,kind TEXT,old TEXT,new TEXT,drop_pct REAL,
             quoted REAL,received REAL);
@@ -312,7 +318,20 @@ def parse(q, sport):
     return None
 
 
-def record(db, fixture, key, prices, quoted, received, poll, main):
+def record(
+    db,
+    fixture,
+    key,
+    prices,
+    quoted,
+    received,
+    poll,
+    main,
+    snapshot,
+    previous_poll,
+    current,
+):
+    """An unchanged open line renews receipt continuity without creating a price tick."""
     prefix = (*fixture, *key)
 
     def move(kind, side, old, new, drop=None):
@@ -321,46 +340,93 @@ def record(db, fixture, key, prices, quoted, received, poll, main):
             (poll, *prefix, side, kind, str(old), str(new), drop, quoted, received),
         )
 
-    def recent(prev):
-        return (
-            prev
-            and 0 < quoted - prev["quoted"] <= MAX_GAP
-            and 0 <= received - prev["received"] <= MAX_GAP
+    prior = db.execute(
+        """SELECT * FROM open_baselines WHERE sport=? AND event=? AND kickoff=?
+            AND book=? AND market=? AND period=? AND line=?""",
+        prefix,
+    ).fetchone()
+    if prior and (
+        quoted < prior["quoted"]
+        or snapshot < prior["snapshot"]
+        or received < prior["received"]
+    ):
+        return False
+    # The immutable observation records the first receipt of each provider tick.
+    # A repeat can refresh the baseline only if ALL sides still agree.
+    latest = db.execute(
+        """SELECT max(quoted) FROM observations WHERE sport=? AND event=? AND kickoff=?
+            AND book=? AND market=? AND period=? AND line=?""",
+        prefix,
+    ).fetchone()[0]
+    if latest is not None and quoted < latest:
+        return False
+    old = {
+        r["side"]: Decimal(r["price"])
+        for r in db.execute(
+            """SELECT side,price FROM observations WHERE sport=? AND event=? AND kickoff=?
+            AND book=? AND market=? AND period=? AND line=? AND quoted=?""",
+            (*prefix, latest),
         )
+    }
+    if quoted == latest and old != prices:
+        return False
 
-    if main:
+    # Only a timely new tick can trigger a signal. A provider time jump is
+    # harmless when we kept receiving the old price open in consecutive polls.
+    if (
+        current
+        and prior
+        and prior["poll"] == previous_poll
+        and prior["quoted"] == latest
+        and 0 < received - prior["received"] <= MAX_GAP
+        and quoted > latest
+    ):
+        for side, price in prices.items():
+            if side in old and price != old[side]:
+                move(
+                    "price",
+                    side,
+                    old[side],
+                    price,
+                    float(100 * (old[side] - price) / old[side]),
+                )
+
+    if main and current and quoted != latest:
         prev = db.execute(
             """SELECT * FROM observations WHERE sport=? AND event=? AND kickoff=?
             AND book=? AND market=? AND period=? AND main=1 ORDER BY quoted DESC LIMIT 1""",
             prefix[:-1],
         ).fetchone()
-        if prev and prev["quoted"] >= quoted:
-            return
-        latest = db.execute(
-            """SELECT max(quoted) FROM observations WHERE sport=? AND event=? AND kickoff=?
-            AND book=? AND market=? AND period=? AND line=?""",
-            prefix,
-        ).fetchone()[0]
-        if latest and latest >= quoted:
-            return
-        if recent(prev) and prev["line"] != key[-1]:
+        if (
+            prev
+            and prev["line"] != key[-1]
+            and prev["poll"] == previous_poll
+            and 0 < quoted - prev["quoted"] <= MAX_GAP
+            and 0 < received - prev["received"] <= MAX_GAP
+        ):
             move("shift", "", prev["line"], key[-1])
-    for side, price in prices.items():
-        prev = db.execute(
-            """SELECT * FROM observations WHERE sport=? AND event=? AND kickoff=?
-            AND book=? AND market=? AND period=? AND line=? AND side=? ORDER BY quoted DESC LIMIT 1""",
-            (*prefix, side),
-        ).fetchone()
-        if prev and prev["quoted"] >= quoted:
-            continue
-        if recent(prev):
-            old = Decimal(prev["price"])
-            if old != price:
-                move("price", side, old, price, float(100 * (old - price) / old))
-        db.execute(
+    if latest != quoted:
+        db.executemany(
             "INSERT INTO observations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-            (*prefix, side, str(price), "open", quoted, received, poll, main),
+            [
+                (
+                    *prefix,
+                    side,
+                    str(price),
+                    "open",
+                    quoted,
+                    received,
+                    poll,
+                    main and current,
+                )
+                for side, price in prices.items()
+            ],
         )
+    db.execute(
+        "INSERT OR REPLACE INTO open_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        (*prefix, quoted, snapshot, received, poll),
+    )
+    return True
 
 
 def live(item):
@@ -403,7 +469,20 @@ def ingest(db, events, response, received, poll):
                 or not isinstance(rows, list)
             ):
                 status = "missing"
-            stale = accepted = count = 0
+            previous_poll = db.execute(
+                "SELECT max(poll) FROM health WHERE sport=? AND event=?", (sport, eid)
+            ).fetchone()[0]
+            if previous_poll is not None and previous_poll >= poll:
+                continue
+            if (
+                previous_poll is not None
+                and db.execute(
+                    "SELECT 1 FROM sweeps WHERE sport=? AND poll>? AND poll<? LIMIT 1",
+                    (sport, previous_poll, poll),
+                ).fetchone()
+            ):
+                previous_poll = None
+            stale = accepted = retained = count = 0
             excluded = Counter()
             priced = False
             identity = db.execute(
@@ -469,26 +548,36 @@ def ingest(db, events, response, received, poll):
                     if reason:
                         excluded[reason] += 1
                         stale += 1
-                        continue
+                        if reason in ("flagged", "invalid_clock"):
+                            continue
                     if parsed:
                         key, prices = parsed
                         main = q.get("is_main") is True and key[1] != "1x2"
                         keys[key] += 1
                         mains[key[:-1]] += main
-                        valid.append((key, prices, when, main))
-                for key, prices, when, main in valid:
-                    if keys[key] == 1:
-                        accepted += 1
-                        record(
-                            db,
-                            fixture,
-                            key,
-                            prices,
-                            when,
-                            received,
-                            poll,
-                            main and mains[key[:-1]] == 1,
-                        )
+                        valid.append((key, prices, when, main, reason is None))
+                for key, prices, when, main, current in valid:
+                    if keys[key] == 1 and record(
+                        db,
+                        fixture,
+                        key,
+                        prices,
+                        when,
+                        received,
+                        poll,
+                        main and mains[key[:-1]] == 1,
+                        snapshot,
+                        previous_poll,
+                        current,
+                    ):
+                        if current:
+                            accepted += 1
+                        else:
+                            retained += 1
+            db.execute(
+                "INSERT INTO baseline_counts VALUES(?,?,?,?)",
+                (sport, poll, eid, retained),
+            )
             db.execute(
                 "INSERT OR REPLACE INTO freshness VALUES(?,?,?,?,?,?,?,?)",
                 (
@@ -554,8 +643,8 @@ def board(db, sport, now):
             """SELECT max(received) AS at,count(*) AS fixtures,sum(rows) AS total,
         sum(stale) AS stale,sum(accepted) AS fresh,sum(state!='ok') AS missing,
         sum(flagged) AS flagged,sum(old_snapshot) AS old_snapshot,sum(old_quote) AS old_quote,
-        sum(invalid_clock) AS invalid_clock,sum(priced) AS priced
-        FROM health LEFT JOIN freshness USING(sport,poll,event) WHERE sport=? AND poll=?""",
+        sum(invalid_clock) AS invalid_clock,sum(priced) AS priced,sum(retained) AS retained
+        FROM health LEFT JOIN freshness USING(sport,poll,event) LEFT JOIN baseline_counts USING(sport,poll,event) WHERE sport=? AND poll=?""",
             (sport, latest),
         ).fetchone()
     )

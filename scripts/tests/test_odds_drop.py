@@ -138,7 +138,11 @@ class TestDesk(unittest.TestCase):
     def test_tie_and_confirmation(self):
         books = ["sbobet", "hkjc", "macau"]
         self.poll(T, *(quote(T, book=b) for b in books))
-        self.poll(T + 90, *(quote(T + 90, 1.8, book=b) for b in books[:2]))
+        self.poll(
+            T + 90,
+            *(quote(T + 90, 1.8, book=b) for b in books[:2]),
+            quote(T, book=books[2]),
+        )
         self.poll(T + 180, quote(T + 180, 1.8, book=books[2]))
         for m in self.moves():
             self.assertEqual(sorted(m["leaders"]), ["hkjc", "sbobet"])
@@ -414,3 +418,86 @@ class TestDesk(unittest.TestCase):
         )
         self.assertEqual("lg_unmapped", basketball["leagues"][0]["league"])
         self.assertEqual(1, basketball["health"]["fresh"])
+
+    def test_repeated_unchanged_open_quote_survives_old_clock_and_restart(self):
+        for i in range(6):
+            self.poll(T + i * 100, quote(T))
+        self.assertEqual([], self.moves())
+        self.assertEqual(
+            2, self.db.execute("select count(*) from observations").fetchone()[0]
+        )
+        self.db.close()
+        self.db = desk.connect(self.path)
+        self.poll(T + 600, quote(T + 600, 1.85))
+        self.assertEqual([7.5], [m["drop"] for m in self.moves()])
+
+    def test_old_open_baseline_even_when_snapshot_clock_is_old(self):
+        x = entry(T - 1800, quote(T - 2000))
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T, T)
+        self.assertEqual([], self.moves())
+        self.assertEqual(1, desk.board(self.db, "football", T)["health"]["retained"])
+        self.poll(T + 100, quote(T + 99, 1.85))
+        self.assertEqual([7.5], [m["drop"] for m in self.moves()])
+
+    def test_gap_reappearance_is_baseline_even_at_identical_source_time(self):
+        self.poll(T, quote(T))
+        self.poll(T + 700, quote(T))
+        self.poll(T + 800, quote(T + 799, 1.85))
+        self.assertEqual([7.5], [m["drop"] for m in self.moves()])
+
+    def test_age_does_not_turn_a_delayed_change_into_a_signal(self):
+        self.poll(T, quote(T - 1900))
+        self.poll(T + 100, quote(T - 900, 1.8))
+        self.assertEqual([], self.moves())
+
+    def test_stale_or_suspended_interruption_resets_baseline(self):
+        self.poll(T, quote(T))
+        self.poll(T + 90, quote(T + 90, status="suspended"))
+        self.poll(T + 180, quote(T + 180, 1.7))
+        x = entry(T + 270, quote(T + 270, 1.6))
+        x["odds"]["stale"] = True
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T + 270, T + 270)
+        self.poll(T + 360, quote(T + 360, 1.5))
+        self.assertEqual([], self.moves())
+
+    def test_equal_clock_different_price_is_not_a_confirmation(self):
+        self.poll(T, quote(T))
+        self.poll(T + 100, quote(T, 1.8))
+        self.poll(T + 200, quote(T + 199, 1.7))
+        self.assertEqual([], self.moves())
+
+    def test_absent_line_cannot_refresh_an_old_baseline(self):
+        self.poll(T, quote(T - 1200))
+        self.poll(T + 90, quote(T + 90, line=-0.75))
+        self.poll(T + 180, quote(T + 180, 1.6))
+        self.assertEqual([], self.moves())
+
+    def test_unpolled_sweep_breaks_continuity(self):
+        self.poll(T, quote(T - 700))
+        self.db.execute("insert into sweeps values(?,?)", (T + 100, "football"))
+        self.poll(T + 200, quote(T + 190, 1.8))
+        self.assertEqual([], self.moves())
+
+    def test_new_change_after_large_timestamp_jump(self):
+        self.poll(T, quote(T - 290))
+        self.poll(T + 150, quote(T + 148, 1.9))
+        self.assertEqual([5.0], [m["drop"] for m in self.moves()])
+
+    def test_provider_timestamp_regression_cannot_renew(self):
+        self.poll(T, quote(T - 700))
+        self.poll(T + 100, quote(T - 800))
+        self.poll(T + 200, quote(T + 199, 1.6))
+        self.assertEqual([], self.moves())
+
+    def test_receipt_gap_forces_baseline_without_intermediate_refresh(self):
+        self.poll(T, quote(T - 20))
+        self.poll(T + 301, quote(T + 300, 1.75))
+        self.assertEqual([], self.moves())
+
+    def test_unchanged_old_basketball_spread_can_refresh(self):
+        event = dict(EVENT, sport="basketball", league={"id": "lg_nba", "name": "NBA"})
+        for offset in [0, 100, 200, 300, 400]:
+            self.poll(T + offset, quote(T - 900, line=-4.5), event=event)
+        self.poll(T + 500, quote(T + 499, 1.88, line=-4.5), event=event)
+        rows = desk.board(self.db, "basketball", T + 500)["moves"]
+        self.assertEqual([6.0], [m["drop"] for m in rows])
