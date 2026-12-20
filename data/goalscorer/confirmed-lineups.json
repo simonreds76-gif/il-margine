@@ -270,29 +270,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "David De Gea",
-        "Luca Ranieri",
-        "Radu Drăguşin",
-        "Viery",
         "Álex Jiménez",
-        "Nicolò Fagioli",
+        "Radu Drăguşin",
+        "Luca Ranieri",
+        "João Mário",
         "Cher Ndour",
+        "Christ Inao Oulaï",
         "Marco Brescianini",
-        "Alieu Njie",
-        "Mateo Pellegrino",
-        "Franco Mastantuono"
+        "Franco Mastantuono",
+        "Arthur Atta",
+        "Mateo Pellegrino"
       ],
       "away_players": [
         "Łukasz Skorupski",
-        "Rahim Alhassane",
+        "Matteo Darmian",
         "Nicolò Casale",
         "Arthur Theate",
         "Nadir Zortea",
         "Mikel Amondarain",
         "Nikola Moro",
-        "Oussama El Azzouzi",
-        "Nicolò Cambiaghi",
-        "Roberto Piccoli",
-        "Federico Bernardeschi"
+        "Juan Miranda",
+        "Samuel Mbangula",
+        "Jens Odgaard",
+        "Nicolò Cambiaghi"
       ],
       "home_starters": [
         {
@@ -305,14 +305,14 @@
           "position_id": ""
         },
         {
-          "name": "Luca Ranieri",
+          "name": "Álex Jiménez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1c3e32e852acea088e2a0259"
+          "lineup_player_key": "3053663a3ec926b6b9572547"
         },
         {
           "name": "Radu Drăguşin",
@@ -325,34 +325,24 @@
           "lineup_player_key": "c490625157abee12ec34ab96"
         },
         {
-          "name": "Viery",
+          "name": "Luca Ranieri",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "884beeedb50ce3657c2ff729"
+          "lineup_player_key": "1c3e32e852acea088e2a0259"
         },
         {
-          "name": "Álex Jiménez",
+          "name": "João Mário",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3053663a3ec926b6b9572547"
-        },
-        {
-          "name": "Nicolò Fagioli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "ab7e837b43080c869c934133"
+          "lineup_player_key": "2301459a10a517e804026cf4"
         },
         {
           "name": "Cher Ndour",
@@ -365,6 +355,16 @@
           "lineup_player_key": "5a42c669f2153907fc00674e"
         },
         {
+          "name": "Christ Inao Oulaï",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "e0191f955130d2ccea4fc760"
+        },
+        {
           "name": "Marco Brescianini",
           "line_index": -1,
           "line_size": 0,
@@ -375,14 +375,24 @@
           "lineup_player_key": "65838e13ad5ed964e439af32"
         },
         {
-          "name": "Alieu Njie",
+          "name": "Franco Mastantuono",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3bd5a33751ad80641f50d2cf"
+          "lineup_player_key": "5d5fbe73b6c3fa1ad32db0d9"
+        },
+        {
+          "name": "Arthur Atta",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "10d824e2b24145d1a2fe2bba"
         },
         {
           "name": "Mateo Pellegrino",
@@ -393,16 +403,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "7472f91addd2de500501815e"
-        },
-        {
-          "name": "Franco Mastantuono",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5d5fbe73b6c3fa1ad32db0d9"
         }
       ],
       "away_starters": [
@@ -416,14 +416,14 @@
           "position_id": ""
         },
         {
-          "name": "Rahim Alhassane",
+          "name": "Matteo Darmian",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "a1c00f84766790fb24ba6117"
+          "lineup_player_key": "ebbbd5bc365886783ad58b85"
         },
         {
           "name": "Nicolò Casale",
@@ -476,14 +476,34 @@
           "lineup_player_key": "52e015362490877ba1eb0c48"
         },
         {
-          "name": "Oussama El Azzouzi",
+          "name": "Juan Miranda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fecf9b81206da523b1666e12"
+        },
+        {
+          "name": "Samuel Mbangula",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "57dd2578f29aed4f7e501d68"
+        },
+        {
+          "name": "Jens Odgaard",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2afd4802160e33444b37b5c6"
+          "lineup_player_key": "ec96d558476f83310e23482a"
         },
         {
           "name": "Nicolò Cambiaghi",
@@ -494,26 +514,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "75cb812a0940a2a136727695"
-        },
-        {
-          "name": "Roberto Piccoli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "cb8c581c33196c4a28a186fc"
-        },
-        {
-          "name": "Federico Bernardeschi",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "20670838cf9aa3c9df454779"
         }
       ],
       "home_subs": [],
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-20T11:30:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Bologna",
-      "observed_at": "2026-12-20T07:10:47.247418+00:00",
-      "changed_at": "2026-12-20T07:10:47.247418+00:00",
+      "observed_at": "2026-12-20T10:26:31.489614+00:00",
+      "changed_at": "2026-12-20T10:26:31.489614+00:00",
       "home_formation": "",
       "away_formation": ""
     },
