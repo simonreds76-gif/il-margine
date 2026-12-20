@@ -115,7 +115,9 @@ class Index:
         previous = link.get("player")
         if not sheet or len(sheet) != 2 or not all(sheet.values()) or reason not in {"absent-from-sheet", "verified-sheet"}:
             return None, None, reason
-        src = "statshub" if link["source"] == fw.STATSHUB_SOURCE else "bet365"
+        src = link["source"]
+        if src in (fw.MOVIODDS_SOURCE, ODDSDIRECT_SOURCE):
+            src = "bet365"
         sid = str(link["source_id"]) if link.get("source_id") and src == "statshub" else None
         claims = self.hub.get(sid, set())
         day = link["kickoff"][:10]
