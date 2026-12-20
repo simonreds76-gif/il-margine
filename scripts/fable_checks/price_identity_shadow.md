@@ -17,6 +17,21 @@ Use a new output directory each time. The CSV includes private names, IDs and pr
 
 Run the tests with `python -E -s -B -m unittest discover -s fable_checks`. To stop using the shadow, omit the manual command. There is no live switch.
 
+## StatsHub bookmaker breakdown
+
+From `scripts`, run the following against the completed forward comparison directory containing `quotes.csv.gz` and `report.json`. Choose a new output filename outside the repository.
+
+```text
+python -B -m fable_checks.statshub_book_audit REPLAY_DIRECTORY PRIVATE_OUTPUT.json
+```
+
+The audit checks totals against the saved report for StatsHub and each underlying bookmaker. It reads the stored before and after decisions, including held quotes. It runs offline and needs no new map or warehouse reads.
+
+* `shots` covers shots prices only. `roster` includes every market for the books that offered shots anywhere in the replay. `all_books` adds the other StatsHub books listed under `extra_books`. Direct feeds are excluded.
+* `all` includes every eligible quote. `accepted` keeps fixtures with a passing fixture check. A sheet can establish identity on an excluded fixture, where results are withheld. Individual market checks still apply within accepted fixtures.
+* `quote_to_id` divides linked quotes by all quotes in that sample. `id_to_result` divides result-bearing quotes by linked quotes in the same stage. Zero results count and an empty denominator gives null. Compare absolute counts alongside rates when the linked population changes.
+* `result_pairs` counts distinct fixture and map player ID pairs with a verified result across the selected books. An extra price or line for the same player does not add a new pair. Inspect `lost_ids`, `reassigned` and `lost_results` before considering a switch.
+
 ## OddsDirect Bet365 archive
 
 For the separate OddsDirect replay, use `--oddsdirect-only` in place of `--props` and `--value`. Point `--archive` at a frozen private archive containing `prices/oddsdirect-bet365/captures/`. Copy the warehouse and alias inputs first.
