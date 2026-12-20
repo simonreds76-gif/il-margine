@@ -1,11 +1,214 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-19T19:20:07.611508+00:00",
+  "generatedAt": "2026-12-20T01:27:26.413853+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-18",
   "captureStatus": "partial",
-  "matchesChecked": 11,
+  "matchesChecked": 19,
   "articles": [
+    {
+      "id": "p-fdba8397b2264095733dfcf4",
+      "slug": "2026-12-19-nick-woltemade-fdba8397b2264095733dfcf4",
+      "matchId": "m-e67dd6c147db17b3974bc6c2",
+      "eventId": "fdba8397b2264095733dfcf4",
+      "date": "2026-12-19",
+      "kickoff": "2026-12-19T19:45:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Nick Woltemade",
+      "playerId": null,
+      "portrait": null,
+      "club": "Juventus",
+      "clubSlug": "juventus",
+      "clubUrl": "/penalty-takers/serie-a/juventus",
+      "crest": "/team-logos/serie-a/juventus.png",
+      "opponent": "Roma",
+      "home": "Roma",
+      "away": "Juventus",
+      "homeScore": 0,
+      "awayScore": 3,
+      "minute": "42",
+      "outcome": "scored",
+      "title": "Nick Woltemade scores from the spot against Roma",
+      "sentences": [
+        "Nick Woltemade scored a penalty for Juventus in minute 42 against Roma.",
+        "The match finished Roma 0–3 Juventus."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Mile Svilar",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "32",
+          "31"
+        ],
+        "type": "foul",
+        "wonBy": "Andrea Cambiaso",
+        "sentence": "Andrea Cambiaso won the penalty after a foul by Mile Svilar inside the area."
+      },
+      "stats": {
+        "minutes": 90,
+        "goals": 1,
+        "shots": 2,
+        "onTarget": 1,
+        "chances": 4
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          0,
+          1
+        ],
+        "after": [
+          0,
+          2
+        ]
+      },
+      "paragraphs": [
+        "Nick Woltemade converted a penalty in the 42nd minute of Juventus’s 3–0 win over Roma.",
+        "Andrea Cambiaso won the penalty after a foul by Mile Svilar inside the area. The goal extended the lead at 2–0.",
+        "Nick Woltemade finished with 1 goal and 2 shots, including 1 on target, in 90 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Nick Woltemade (on the pitch), Kenan Yıldız (off the pitch), Randal Kolo Muani (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "b2017694124b3e0392299eac",
+      "eventHash": "f017a512ffb3724814ec4436",
+      "publishedAt": "2026-12-20T01:27:26.413853+00:00",
+      "updatedAt": "2026-12-20T01:27:26.413853+00:00"
+    },
+    {
+      "id": "p-c7e172d9976aecc227cae335",
+      "slug": "2026-12-19-dominic-calvert-lewin-c7e172d9976aecc227cae335",
+      "matchId": "m-c10988349f9aae904e18fd12",
+      "eventId": "c7e172d9976aecc227cae335",
+      "date": "2026-12-19",
+      "kickoff": "2026-12-19T15:00:00.000Z",
+      "league": "epl",
+      "leagueLabel": "Premier League",
+      "round": "16",
+      "player": "Dominic Calvert-Lewin",
+      "playerId": null,
+      "portrait": null,
+      "club": "Leeds",
+      "clubSlug": "leeds",
+      "clubUrl": "/penalty-takers/epl/leeds",
+      "crest": "/team-logos/epl/leeds.png",
+      "opponent": "Fulham",
+      "home": "Leeds United",
+      "away": "Fulham",
+      "homeScore": 3,
+      "awayScore": 0,
+      "minute": "78",
+      "outcome": "saved",
+      "title": "Dominic Calvert-Lewin has penalty saved against Fulham",
+      "sentences": [
+        "Dominic Calvert-Lewin had a penalty saved for Leeds in minute 78 against Fulham.",
+        "The match finished Leeds United 3–0 Fulham."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Kenny Tete",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "71"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Kenny Tete."
+      },
+      "stats": {
+        "minutes": 89,
+        "goals": 2,
+        "shots": 5,
+        "onTarget": 4,
+        "chances": 2
+      },
+      "keeper": "Bernd Leno",
+      "moment": null,
+      "paragraphs": [
+        "Dominic Calvert-Lewin had a penalty saved in the 78th minute of Leeds’s 3–0 win over Fulham.",
+        "The penalty was awarded for a handball by Kenny Tete. Bernd Leno kept out the spot kick.",
+        "Dominic Calvert-Lewin finished with 2 goals and 5 shots, including 4 on target, in 89 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Dominic Calvert-Lewin (on the pitch), Lukas Nmecha (off the pitch), Harry Wilson (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "fa6b990e00a7a0c997d2ae0c",
+      "eventHash": "abe4349dc25179d99734e160",
+      "publishedAt": "2026-12-20T01:27:26.413853+00:00",
+      "updatedAt": "2026-12-20T01:27:26.413853+00:00"
+    },
+    {
+      "id": "p-cbfbb2b60c0ef2de81494ad2",
+      "slug": "2026-12-19-patrik-schick-cbfbb2b60c0ef2de81494ad2",
+      "matchId": "m-0f6305eda2574860b7b5c381",
+      "eventId": "cbfbb2b60c0ef2de81494ad2",
+      "date": "2026-12-19",
+      "kickoff": "2026-12-19T14:30:00.000Z",
+      "league": "bundesliga",
+      "leagueLabel": "Bundesliga",
+      "round": "14",
+      "player": "Patrik Schick",
+      "playerId": null,
+      "portrait": null,
+      "club": "Bayer Leverkusen",
+      "clubSlug": "bayer-leverkusen",
+      "clubUrl": "/penalty-takers/bundesliga/bayer-leverkusen",
+      "crest": "/team-logos/bundesliga/bayer-leverkusen.png",
+      "opponent": "Eintracht Frankfurt",
+      "home": "Bayer 04 Leverkusen",
+      "away": "Eintracht Frankfurt",
+      "homeScore": 4,
+      "awayScore": 1,
+      "minute": "83",
+      "outcome": "scored",
+      "title": "Patrik Schick scores from the spot against Eintracht Frankfurt",
+      "sentences": [
+        "Patrik Schick scored a penalty for Bayer Leverkusen in minute 83 against Eintracht Frankfurt.",
+        "The match finished Bayer 04 Leverkusen 4–1 Eintracht Frankfurt."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Lilian Brassier",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "75",
+          "74"
+        ],
+        "type": "foul",
+        "wonBy": "Patrik Schick",
+        "sentence": "Patrik Schick won the penalty after a foul by Lilian Brassier inside the area."
+      },
+      "stats": {
+        "minutes": 84,
+        "goals": 1,
+        "shots": 3,
+        "onTarget": 2,
+        "chances": 1
+      },
+      "keeper": null,
+      "moment": {
+        "before": [
+          1,
+          0
+        ],
+        "after": [
+          2,
+          0
+        ]
+      },
+      "paragraphs": [
+        "Patrik Schick converted a penalty in the 83rd minute of Bayer Leverkusen’s 4–1 win over Eintracht Frankfurt.",
+        "Patrik Schick won the penalty after a foul by Lilian Brassier inside the area. The goal extended the lead at 2–0.",
+        "Patrik Schick finished with 1 goal and 3 shots, including 2 on target, in 84 minutes.",
+        "At the time of the penalty, the pre-match listed takers were Patrik Schick (on the pitch), Aleix García (on the pitch), Ibrahim Maza (on the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "791fbd8887cf033846917dc4",
+      "eventHash": "de2a12f279be581b09011769",
+      "publishedAt": "2026-12-20T01:27:26.413853+00:00",
+      "updatedAt": "2026-12-20T01:27:26.413853+00:00"
+    },
     {
       "id": "p-e122ce86ec9bba2a1ba42fb6",
       "slug": "2026-12-19-sebastiano-esposito-e122ce86ec9bba2a1ba42fb6",
