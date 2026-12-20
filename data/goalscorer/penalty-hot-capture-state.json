@@ -437,9 +437,22 @@
     "11601470216674310130": "2026-12-20",
     "7341764857327068641": "2026-12-20"
   },
-  "updated_at": "2026-12-20T22:55:56.918719+00:00",
-  "checked_this_run": 2,
-  "errors": [],
+  "updated_at": "2026-12-20T23:29:55.094253+00:00",
+  "checked_this_run": 3,
+  "errors": [
+    {
+      "match_id": "1364004792784379744",
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
+    },
+    {
+      "match_id": "11121211307132382366",
+      "reason": "No verified penalty source for Monza at Venezia"
+    },
+    {
+      "match_id": "12260774681106086849",
+      "reason": "No verified penalty source for Real Madrid at Deportivo"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19157,12 +19170,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T22:00:31.055421+00:00",
-      "attempts": 5,
+      "last_attempt": "2026-12-20T23:29:55.094253+00:00",
+      "attempts": 6,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Monza at Venezia",
-      "next_attempt": "2026-12-20T23:00:31.055421+00:00"
+      "next_attempt": "2026-12-21T00:29:55.094253+00:00"
     },
     "15383769161111301471": {
       "league": "serie-a",
@@ -19415,12 +19428,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T22:00:31.055421+00:00",
-      "attempts": 6,
+      "last_attempt": "2026-12-20T23:29:55.094253+00:00",
+      "attempts": 7,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Málaga at Rayo Vallecano",
-      "next_attempt": "2026-12-20T23:00:31.055421+00:00"
+      "next_attempt": "2026-12-21T00:29:55.094253+00:00"
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -19564,8 +19577,8 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T22:00:31.055421+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T23:29:55.094253+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -19577,7 +19590,7 @@
         ]
       ],
       "reason": "No verified penalty source for Real Madrid at Deportivo",
-      "next_attempt": "2026-12-20T23:00:31.055421+00:00"
+      "next_attempt": "2026-12-21T00:29:55.094253+00:00"
     },
     "5389375577539635820": {
       "league": "bundesliga",
@@ -20539,7 +20552,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-20T20:16:46.951137+00:00",
+      "checked_at": "2026-12-20T23:29:55.094253+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -20583,7 +20596,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T22:55:56.918719+00:00",
+      "checked_at": "2026-12-20T23:29:55.094253+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20608,7 +20621,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T22:55:56.918719+00:00",
+      "checked_at": "2026-12-20T23:29:55.094253+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
