@@ -428,12 +428,16 @@
     "17730480647055720455": "2026-12-20",
     "18411005058706342976": "2026-12-20"
   },
-  "updated_at": "2026-12-20T16:11:01.329132+00:00",
-  "checked_this_run": 7,
+  "updated_at": "2026-12-20T16:24:35.651793+00:00",
+  "checked_this_run": 2,
   "errors": [
     {
-      "match_id": "11121211307132382366",
-      "reason": "No verified penalty source for Monza at Venezia"
+      "match_id": "2258730758104503824",
+      "reason": "No verified penalty source for FC Cologne at Mainz"
+    },
+    {
+      "match_id": "1364004792784379744",
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
     }
   ],
   "fixtures": {
@@ -18962,12 +18966,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-20T15:11:32.711411+00:00",
-      "attempts": 13,
+      "last_attempt": "2026-12-20T16:24:35.651793+00:00",
+      "attempts": 14,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-20T16:11:32.711411+00:00"
+      "next_attempt": "2026-12-20T17:24:35.651793+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19365,12 +19369,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T15:11:32.711411+00:00",
-      "attempts": 1,
+      "last_attempt": "2026-12-20T16:24:35.651793+00:00",
+      "attempts": 2,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Málaga at Rayo Vallecano",
-      "next_attempt": "2026-12-20T16:11:32.711411+00:00"
+      "next_attempt": "2026-12-20T17:24:35.651793+00:00"
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -20421,7 +20425,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-20T14:10:59.657458+00:00",
+      "checked_at": "2026-12-20T16:24:35.651793+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20453,7 +20457,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T16:11:01.329132+00:00",
+      "checked_at": "2026-12-20T16:24:35.651793+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20478,7 +20482,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T16:11:01.329132+00:00",
+      "checked_at": "2026-12-20T16:24:35.651793+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
