@@ -363,18 +363,18 @@
     "784962708022799074": "2026-12-20",
     "13219736932115386265": "2026-12-19",
     "15415933753426275628": "2026-12-20",
-    "6672927758519537419": "2026-12-19",
-    "4295337037849974126": "2026-12-19",
-    "12998546996669658495": "2026-12-19",
+    "6672927758519537419": "2026-12-20",
+    "4295337037849974126": "2026-12-20",
+    "12998546996669658495": "2026-12-20",
     "10109430189988934354": "2026-12-19",
     "3771567381442395629": "2026-12-20",
-    "114291696130528290": "2026-12-19",
+    "114291696130528290": "2026-12-20",
     "11548043913785291915": "2026-12-20",
     "13062622318067512067": "2026-12-20",
-    "9962990019394509687": "2026-12-19",
+    "9962990019394509687": "2026-12-20",
     "15827644045454798082": "2026-12-19",
-    "11593393073134275250": "2026-12-19",
-    "205395637496986911": "2026-12-19",
+    "11593393073134275250": "2026-12-20",
+    "205395637496986911": "2026-12-20",
     "3988051316365915713": "2026-12-19",
     "18342692518199484463": "2026-12-19",
     "2563522709115497631": "2026-12-20",
@@ -425,15 +425,27 @@
     "17326726101789860432": "2026-12-19",
     "5660240454149864222": "2026-12-20",
     "17949618373677941629": "2026-12-20",
+    "15383769161111301471": "2026-12-20",
     "12259210378506078884": "2026-12-20",
     "17730480647055720455": "2026-12-20",
     "18411005058706342976": "2026-12-20",
+    "3361667627683746241": "2026-12-20",
     "8389111236239976197": "2026-12-20",
-    "5389375577539635820": "2026-12-20"
+    "5389375577539635820": "2026-12-20",
+    "11601470216674310130": "2026-12-20"
   },
-  "updated_at": "2026-12-20T18:10:14.496780+00:00",
-  "checked_this_run": 1,
-  "errors": [],
+  "updated_at": "2026-12-20T18:55:50.495079+00:00",
+  "checked_this_run": 12,
+  "errors": [
+    {
+      "match_id": "1364004792784379744",
+      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
+    },
+    {
+      "match_id": "11121211307132382366",
+      "reason": "No verified penalty source for Monza at Venezia"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -16736,12 +16748,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -16771,12 +16783,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -16806,12 +16818,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -16926,12 +16938,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -17039,12 +17051,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -17117,12 +17129,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -17152,12 +17164,12 @@
       "state": "verified",
       "first_seen": "2026-12-12T03:19:19.212148+00:00",
       "pending_since": "2026-12-12T03:19:19.212148+00:00",
-      "last_attempt": "2026-12-19T18:25:09.419605+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "verified_no_penalty",
-      "verified_at": "2026-12-19T18:25:09.419605+00:00",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
       "penalty_count": 0,
       "next_attempt": "",
       "penalty_source": "pitchapi"
@@ -19151,12 +19163,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
-      "attempts": 2,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 3,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Monza at Venezia",
-      "next_attempt": "2026-12-20T18:26:02.001958+00:00"
+      "next_attempt": "2026-12-20T19:55:50.495079+00:00"
     },
     "15383769161111301471": {
       "league": "serie-a",
@@ -19174,15 +19186,24 @@
         "status": {
           "utcTime": "2026-12-20T17:00Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "15383769161111301471",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "13888869827920013539": {
       "league": "serie-a",
@@ -19331,15 +19352,32 @@
         "status": {
           "utcTime": "2026-12-20T16:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "3361667627683746241",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "bruno fernandes",
+          45,
+          4,
+          "scored"
+        ]
+      ],
+      "penalty_source": "private_feed",
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "1364004792784379744": {
       "league": "la-liga",
@@ -19366,12 +19404,12 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-20T17:26:02.001958+00:00",
-      "attempts": 3,
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 4,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for Málaga at Rayo Vallecano",
-      "next_attempt": "2026-12-20T18:26:02.001958+00:00"
+      "next_attempt": "2026-12-20T19:55:50.495079+00:00"
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -19537,15 +19575,24 @@
         "status": {
           "utcTime": "2026-12-20T16:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "11601470216674310130",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T18:55:50.495079+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-20T18:55:50.495079+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "7341764857327068641": {
       "league": "bundesliga",
@@ -19562,7 +19609,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T18:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20447,7 +20494,7 @@
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-20T15:49:17.976480+00:00",
+      "checked_at": "2026-12-20T18:55:50.495079+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20472,7 +20519,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T18:10:14.496780+00:00",
+      "checked_at": "2026-12-20T18:55:50.495079+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20497,7 +20544,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T18:10:14.496780+00:00",
+      "checked_at": "2026-12-20T18:55:50.495079+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20524,8 +20571,8 @@
   "coverage": {
     "expected": 441,
     "linked_duplicate_ids": 3,
-    "verified": 430,
-    "pending": 11,
+    "verified": 433,
+    "pending": 8,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
