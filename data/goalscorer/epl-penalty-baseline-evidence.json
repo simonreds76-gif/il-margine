@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T14:43:05Z",
+  "generated_at": "2026-12-20T00:39:32Z",
   "league": "epl",
-  "row_count": 3,
+  "row_count": 4,
   "rows": [
     {
       "team": "Arsenal",
@@ -51,6 +51,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-14"
+    },
+    {
+      "team": "Leeds United",
+      "team_key": "leeds",
+      "player_name": "Dominic Calvert-Lewin",
+      "player_key": "dominic calvert lewin",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-19"
     }
   ]
 }

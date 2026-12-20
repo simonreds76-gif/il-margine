@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-19T14:43:03Z",
+  "generated_at": "2026-12-20T00:39:32Z",
   "league": "serie-a",
-  "row_count": 3,
+  "row_count": 5,
   "rows": [
     {
       "team": "Fiorentina",
@@ -37,6 +37,22 @@
       "last_event_date": "2026-12-18"
     },
     {
+      "team": "Juventus",
+      "team_key": "juventus",
+      "player_name": "Nick Woltemade",
+      "player_key": "nick woltemade",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-19"
+    },
+    {
       "team": "Lazio",
       "team_key": "lazio",
       "player_name": "Mattia Zaccagni",
@@ -51,6 +67,22 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-13"
+    },
+    {
+      "team": "Sassuolo",
+      "team_key": "sassuolo",
+      "player_name": "Sebastiano Esposito",
+      "player_key": "sebastiano esposito",
+      "observed_player_penalties": 1,
+      "observed_team_penalties": 1,
+      "observed_share": 1.0,
+      "observed_sample": 1.0,
+      "evidence_source": "review_events",
+      "review_sources": [
+        "verified_match_report"
+      ],
+      "event_count": 1,
+      "last_event_date": "2026-12-19"
     }
   ]
 }
