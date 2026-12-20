@@ -534,14 +534,14 @@
       "away_status": "Expected XI",
       "home_players": [
         "Leo Román",
-        "Adrià Altimira",
-        "Miguel Loureiro",
         "Giacomo Quagliata",
+        "Miguel Loureiro",
         "Arnau Comas",
+        "Adrià Altimira",
+        "Angeliño",
         "Mario Soriano",
-        "Yayo González",
-        "Rubén López",
         "Lorenzo Amatucci",
+        "Luismi Cruz",
         "Bil Nsongo",
         "Pierre-Emerick Aubameyang"
       ],
@@ -569,14 +569,14 @@
           "position_id": ""
         },
         {
-          "name": "Adrià Altimira",
+          "name": "Giacomo Quagliata",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "37408a1ca78ee814c03263b4"
+          "lineup_player_key": "0be0bbdfe14886a2c8770174"
         },
         {
           "name": "Miguel Loureiro",
@@ -589,16 +589,6 @@
           "lineup_player_key": "994e06a21d6bad82941ca124"
         },
         {
-          "name": "Giacomo Quagliata",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "0be0bbdfe14886a2c8770174"
-        },
-        {
           "name": "Arnau Comas",
           "line_index": -1,
           "line_size": 0,
@@ -607,6 +597,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "fb0ca5b9ee88a3319c57ebfc"
+        },
+        {
+          "name": "Adrià Altimira",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "37408a1ca78ee814c03263b4"
+        },
+        {
+          "name": "Angeliño",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "cd7cea7bdeb2fcd3bc3788c6"
         },
         {
           "name": "Mario Soriano",
@@ -619,26 +629,6 @@
           "lineup_player_key": "8d9db3fdda78282bd36fb842"
         },
         {
-          "name": "Yayo González",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a9f7a64337118e4b52d9e3b0"
-        },
-        {
-          "name": "Rubén López",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b0cd89708734a00e8dbd7a15"
-        },
-        {
           "name": "Lorenzo Amatucci",
           "line_index": -1,
           "line_size": 0,
@@ -647,6 +637,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0cd3fb1f1dea91f2ff8205f7"
+        },
+        {
+          "name": "Luismi Cruz",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "655529e2e7c032ed47cf9ba3"
         },
         {
           "name": "Bil Nsongo",
@@ -787,8 +787,8 @@
       "kickoff_utc": "2026-12-20T20:00:00+00:00",
       "home_team": "Deportivo La Coruña",
       "away_team": "Real Madrid",
-      "observed_at": "2026-12-19T15:30:58.920800+00:00",
-      "changed_at": "2026-12-19T09:20:47.959859+00:00",
+      "observed_at": "2026-12-20T07:11:05.392899+00:00",
+      "changed_at": "2026-12-20T07:11:05.392899+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -798,14 +798,14 @@
       "away_status": "Expected XI",
       "home_players": [
         "David Soria",
-        "Andrés García",
-        "Saba Sazonov",
-        "Djené",
+        "Johan Mojica",
         "Nemanja Gudelj",
+        "Zaid Romero",
+        "Andrés García",
+        "Alberto Risco",
         "Mario Martín",
         "Francho Serrano",
         "Ramón Terrats",
-        "Alberto Risco",
         "Enes Ünal",
         "Martín Satriano"
       ],
@@ -833,34 +833,14 @@
           "position_id": ""
         },
         {
-          "name": "Andrés García",
+          "name": "Johan Mojica",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "62d189d8eeaf53ec6037502a"
-        },
-        {
-          "name": "Saba Sazonov",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "006776317cbaa56000ab7bd2"
-        },
-        {
-          "name": "Djené",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c6c9462d816f00db90078a86"
+          "lineup_player_key": "d4199ec867ee5d611c2c821c"
         },
         {
           "name": "Nemanja Gudelj",
@@ -871,6 +851,36 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "db5ae5c79e7a2306d6c00e6d"
+        },
+        {
+          "name": "Zaid Romero",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "15e42e1d7fc500c24b636708"
+        },
+        {
+          "name": "Andrés García",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "62d189d8eeaf53ec6037502a"
+        },
+        {
+          "name": "Alberto Risco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c1d9c34bb84b2dc4274717c2"
         },
         {
           "name": "Mario Martín",
@@ -901,16 +911,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "cf6878760d10e768074176b9"
-        },
-        {
-          "name": "Alberto Risco",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c1d9c34bb84b2dc4274717c2"
         },
         {
           "name": "Enes Ünal",
@@ -1051,8 +1051,8 @@
       "kickoff_utc": "2026-12-20T17:30:00+00:00",
       "home_team": "Getafe",
       "away_team": "Levante UD",
-      "observed_at": "2026-12-19T15:30:58.920800+00:00",
-      "changed_at": "2026-12-19T15:30:58.920800+00:00",
+      "observed_at": "2026-12-20T07:11:05.392899+00:00",
+      "changed_at": "2026-12-20T07:11:05.392899+00:00",
       "home_formation": "",
       "away_formation": ""
     },
@@ -1064,7 +1064,7 @@
         "Emil Audero",
         "Adrià Pedrosa",
         "Mujaid Sadick",
-        "Pelayo Fernández",
+        "Marash Kumbulla",
         "Andrei Rațiu",
         "Pathé Ismaël Ciss",
         "Unai López",
@@ -1117,14 +1117,14 @@
           "lineup_player_key": "e39ef99557a8e82ed64a4a37"
         },
         {
-          "name": "Pelayo Fernández",
+          "name": "Marash Kumbulla",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c5e1f19e843373f5a1b612e4"
+          "lineup_player_key": "12736745bc3b23b9da47df8a"
         },
         {
           "name": "Andrei Rațiu",
@@ -1315,8 +1315,8 @@
       "kickoff_utc": "2026-12-20T13:00:00+00:00",
       "home_team": "Rayo Vallecano",
       "away_team": "Málaga",
-      "observed_at": "2026-12-18T13:24:54.288492+00:00",
-      "changed_at": "2026-12-18T13:24:54.288492+00:00",
+      "observed_at": "2026-12-20T07:11:05.392899+00:00",
+      "changed_at": "2026-12-20T07:11:05.392899+00:00",
       "home_formation": "",
       "away_formation": ""
     },
