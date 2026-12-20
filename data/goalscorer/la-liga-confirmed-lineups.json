@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Leo Román",
         "Adrià Altimira",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-20T20:00:00+00:00",
       "home_team": "Deportivo La Coruña",
       "away_team": "Real Madrid",
-      "observed_at": "2026-12-20T18:54:36.930854+00:00",
-      "changed_at": "2026-12-20T18:54:36.930854+00:00",
+      "observed_at": "2026-12-20T19:23:36.874188+00:00",
+      "changed_at": "2026-12-20T19:23:36.874188+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-0b97536e5b7ad06b429fe057",
+        "kickoff_utc": "2026-12-20T20:00:00+00:00",
+        "lineup_fingerprint": "3b77d7b76c5f2a697f0b",
+        "home": "4-4-2",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "predicted",
