@@ -421,15 +421,12 @@
     "11435783194919431083": "2026-12-20",
     "2147759392028379805": "2026-12-19",
     "13725756870211730697": "2026-12-19",
-    "17326726101789860432": "2026-12-19"
+    "17326726101789860432": "2026-12-19",
+    "5660240454149864222": "2026-12-20"
   },
-  "updated_at": "2026-12-20T13:10:49.957711+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-12-20T14:10:59.657458+00:00",
+  "checked_this_run": 2,
   "errors": [
-    {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
-    },
     {
       "match_id": "2258730758104503824",
       "reason": "No verified penalty source for FC Cologne at Mainz"
@@ -18961,12 +18958,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-20T13:10:49.957711+00:00",
-      "attempts": 11,
+      "last_attempt": "2026-12-20T14:10:59.657458+00:00",
+      "attempts": 12,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-20T14:10:49.957711+00:00"
+      "next_attempt": "2026-12-20T15:10:59.657458+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -19054,15 +19051,32 @@
         "status": {
           "utcTime": "2026-12-20T11:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "5660240454149864222",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T14:10:59.657458+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [
+        [
+          "away",
+          "roberto piccoli",
+          66,
+          0,
+          "scored"
+        ]
+      ],
+      "penalty_source": "private_feed",
+      "reason": "penalties_verified",
+      "verified_at": "2026-12-20T14:10:59.657458+00:00",
+      "penalty_count": 1,
+      "next_attempt": ""
     },
     "17949618373677941629": {
       "league": "serie-a",
@@ -19079,7 +19093,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19105,7 +19119,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19183,7 +19197,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19209,7 +19223,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19235,7 +19249,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T14:00Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20347,7 +20361,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-20T05:12:37.566569+00:00",
+      "checked_at": "2026-12-20T14:10:59.657458+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20379,7 +20393,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T13:10:49.957711+00:00",
+      "checked_at": "2026-12-20T14:10:59.657458+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20404,7 +20418,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T13:10:49.957711+00:00",
+      "checked_at": "2026-12-20T14:10:59.657458+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20431,8 +20445,8 @@
   "coverage": {
     "expected": 441,
     "linked_duplicate_ids": 3,
-    "verified": 422,
-    "pending": 19,
+    "verified": 423,
+    "pending": 18,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
