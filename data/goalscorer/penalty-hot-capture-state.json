@@ -426,20 +426,12 @@
     "17949618373677941629": "2026-12-20",
     "12259210378506078884": "2026-12-20",
     "17730480647055720455": "2026-12-20",
-    "18411005058706342976": "2026-12-20"
+    "18411005058706342976": "2026-12-20",
+    "5389375577539635820": "2026-12-20"
   },
-  "updated_at": "2026-12-20T16:24:35.651793+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "2258730758104503824",
-      "reason": "No verified penalty source for FC Cologne at Mainz"
-    },
-    {
-      "match_id": "1364004792784379744",
-      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
-    }
-  ],
+  "updated_at": "2026-12-20T16:41:23.754301+00:00",
+  "checked_this_run": 1,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -19333,7 +19325,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T16:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -19496,15 +19488,24 @@
         "status": {
           "utcTime": "2026-12-20T14:30Z",
           "started": true,
-          "finished": false,
+          "finished": true,
           "cancelled": false
         }
       },
       "date": "2026-12-20",
       "report_key": "5389375577539635820",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
-      "pending_since": "2026-12-20T00:39:25.153610+00:00"
+      "pending_since": "2026-12-20T00:39:25.153610+00:00",
+      "last_attempt": "2026-12-20T16:41:23.754301+00:00",
+      "attempts": 1,
+      "proof_version": 4,
+      "observed_penalties": [],
+      "penalty_source": "private_feed",
+      "reason": "verified_no_penalty",
+      "verified_at": "2026-12-20T16:41:23.754301+00:00",
+      "penalty_count": 0,
+      "next_attempt": ""
     },
     "11601470216674310130": {
       "league": "bundesliga",
@@ -19521,7 +19522,7 @@
         },
         "status": {
           "utcTime": "2026-12-20T16:30Z",
-          "started": false,
+          "started": true,
           "finished": false,
           "cancelled": false
         }
@@ -20413,7 +20414,7 @@
     },
     "20261214": {
       "ok": true,
-      "checked_at": "2026-12-20T15:11:32.711411+00:00",
+      "checked_at": "2026-12-20T16:41:23.754301+00:00",
       "expected": 4,
       "match_ids": [
         "12959641929790865016",
@@ -20457,7 +20458,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T16:24:35.651793+00:00",
+      "checked_at": "2026-12-20T16:41:23.754301+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20482,7 +20483,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T16:24:35.651793+00:00",
+      "checked_at": "2026-12-20T16:41:23.754301+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20509,8 +20510,8 @@
   "coverage": {
     "expected": 441,
     "linked_duplicate_ids": 3,
-    "verified": 427,
-    "pending": 14,
+    "verified": 428,
+    "pending": 13,
     "reverify": 0,
     "deferred": 0,
     "overdue": 2,
