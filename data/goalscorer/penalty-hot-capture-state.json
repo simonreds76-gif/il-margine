@@ -423,13 +423,9 @@
     "13725756870211730697": "2026-12-19",
     "17326726101789860432": "2026-12-19"
   },
-  "updated_at": "2026-12-20T07:10:29.056168+00:00",
-  "checked_this_run": 12,
+  "updated_at": "2026-12-20T10:26:10.515422+00:00",
+  "checked_this_run": 1,
   "errors": [
-    {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
-    },
     {
       "match_id": "2258730758104503824",
       "reason": "No verified penalty source for FC Cologne at Mainz"
@@ -18961,12 +18957,12 @@
       "state": "pending",
       "first_seen": "2026-12-19T00:28:44.531359+00:00",
       "pending_since": "2026-12-19T00:28:44.531359+00:00",
-      "last_attempt": "2026-12-20T07:10:29.056168+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-20T10:26:10.515422+00:00",
+      "attempts": 10,
       "proof_version": 4,
       "observed_penalties": [],
       "reason": "No verified penalty source for FC Cologne at Mainz",
-      "next_attempt": "2026-12-20T08:10:29.056168+00:00"
+      "next_attempt": "2026-12-20T11:26:10.515422+00:00"
     },
     "13725756870211730697": {
       "league": "bundesliga",
@@ -20279,7 +20275,7 @@
     },
     "20261212": {
       "ok": true,
-      "checked_at": "2026-12-19T22:54:48.155012+00:00",
+      "checked_at": "2026-12-20T10:26:10.515422+00:00",
       "expected": 21,
       "match_ids": [
         "10109430189988934354",
@@ -20379,7 +20375,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T07:10:29.056168+00:00",
+      "checked_at": "2026-12-20T10:26:10.515422+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20404,7 +20400,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T07:10:29.056168+00:00",
+      "checked_at": "2026-12-20T10:26:10.515422+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
