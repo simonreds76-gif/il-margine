@@ -10,10 +10,14 @@
       "source": "One published Fair Odds Lab snapshot per thumbnail check."
     },
     "sharp_feed": {
-      "label": "Sharp feed event-list checks",
+      "label": "Sharp feed health and private odds desk",
       "requests_per_day": 5000,
-      "source": "scripts/sharp_quotes_logger.py daily allowance on main",
-      "note": "One request per scheduled run is reserved for health checks. The 23:55 UK summary reads the archive only. The manual and event-driven logger shares this allowance."
+      "source": "scripts/odds_drop.py and scripts/sharp_quotes_logger.py on main",
+      "shared_daily_cap": {
+        "requests_per_day": 4500,
+        "workflows": ["odds-drop-day.yml"]
+      },
+      "note": "One request per scheduled run is reserved for health checks. The 23:55 UK summary reads the archive only. The private desk shares 4,500 requests per rolling day across its runs. Health checks and any manual logger traffic must fit the remaining 500."
     },
     "feed_lineups": {
       "label": "Private feed line-up corroboration",
@@ -311,6 +315,18 @@
       "db_writes_max_per_run": 0,
       "schedules": [
         {"cron": "30 11 * * 2", "request_caps": {}}
+      ]
+    },
+    {
+      "file": "odds-drop-day.yml",
+      "models": ["odds_drop_desk"],
+      "pending_activation": true,
+      "season_gate": "UK 09:00 to 23:00 with spare capacity from 07:00. Single writer across all leagues in both sports. Hourly triggers share one rolling ledger.",
+      "database_mode": "private encrypted object snapshots and runner-local SQLite, no database API calls",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "46 6-22 * * *", "timezone": "Europe/London", "request_caps": {"sharp_feed": 4500}}
       ]
     },
     {
