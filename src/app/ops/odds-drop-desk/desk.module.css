@@ -1,0 +1,265 @@
+.desk {
+  --rule: #293943;
+  --mint: #8ce5bd;
+  --dim: #a4b8c6;
+  background: #0c141b;
+  color: #edf5f9;
+  max-width: 1600px;
+  margin: auto;
+  padding: clamp(14px, 3vw, 40px);
+  min-height: 100vh;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color-scheme: dark;
+}
+.header,
+.controls,
+.views,
+.panel h2,
+.header nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.header,
+.panel h2 {
+  justify-content: space-between;
+}
+.kicker,
+.desk th,
+.controls label,
+.stats small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 650;
+}
+.kicker,
+.desk small[data-drop="true"],
+.panel h2 span {
+  color: var(--mint);
+}
+.desk h1 {
+  font-size: clamp(26px, 3vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.note,
+.desk small,
+.desk th,
+.controls label,
+.empty {
+  color: var(--dim);
+}
+.note {
+  margin: 14px 0 20px;
+  font-size: 13px;
+}
+.header a,
+.views button,
+.controls input,
+.controls select {
+  display: block;
+  padding: 9px 14px;
+  background: #101d26;
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  color: #e2ebf2;
+  font-size: 14px;
+  font-weight: 550;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.desk button,
+.header a,
+.desk select {
+  cursor: pointer;
+}
+.header a {
+  text-transform: capitalize;
+  min-width: 120px;
+  text-align: center;
+}
+.header a[aria-current],
+.views button[aria-pressed="true"] {
+  color: #0a2a20;
+  background: var(--mint);
+  border-color: var(--mint);
+}
+.desk button:hover,
+.header a:hover {
+  border-color: var(--mint);
+  text-decoration: underline;
+}
+.stats,
+.panel {
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #111c24;
+  overflow: hidden;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+.stats div {
+  padding: 14px 18px;
+  font-size: 17px;
+  font-weight: 600;
+  border-left: 1px solid var(--rule);
+}
+.stats div:first-child {
+  border-left: none;
+}
+.desk small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.controls {
+  margin: 22px 0 14px;
+}
+.controls label:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+.controls input,
+.controls select {
+  margin-top: 5px;
+  width: 100%;
+  min-height: 42px;
+}
+.controls input[type="number"] {
+  width: 110px;
+}
+.views {
+  margin: 16px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 23%);
+  gap: 16px;
+  align-items: start;
+}
+.panel h2,
+.panel h3 {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 650;
+  font-size: 16px;
+}
+.panel h2 span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.scroll,
+.timeline {
+  max-height: 64vh;
+  overflow: auto;
+}
+.desk table {
+  text-align: left;
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.desk th,
+.desk td {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.desk th {
+  position: sticky;
+  top: 0;
+  background: #172631;
+  white-space: nowrap;
+}
+.desk td {
+  min-width: 126px;
+}
+.desk td:first-child {
+  min-width: 192px;
+}
+.desk td button {
+  font-weight: 650;
+  text-align: left;
+  color: var(--mint);
+}
+.desk tr[data-active="true"] {
+  background: #16312d;
+}
+.timeline {
+  padding: 6px 18px;
+}
+.timeline li {
+  border-left: 1px solid #376557;
+  padding: 10px 0 12px 16px;
+  position: relative;
+}
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 16px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.empty {
+  padding: 30px 18px;
+}
+@media (max-width: 1050px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .stats div {
+    font-size: 14px;
+    padding: 10px;
+  }
+  .header nav,
+  .header a {
+    flex: 1;
+  }
+  .controls label {
+    flex: 1 1 40%;
+  }
+  .controls input[type="number"] {
+    width: 100%;
+  }
+  .views button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .desk thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .desk tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--rule);
+  }
+  .desk td {
+    padding: 8px 12px;
+    border: 0;
+    min-width: 0;
+  }
+  .desk td:first-child {
+    grid-column: span 2;
+  }
+  .desk td:nth-child(4)::before {
+    content: "Spotted ";
+    color: var(--dim);
+  }
+}

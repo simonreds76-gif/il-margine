@@ -1,0 +1,307 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import odds_drop as desk
+
+T = 1800000000
+EVENT = {
+    "sport": "football",
+    "id": "evt_a",
+    "league": {"name": "Premier League", "id": "lg_T9268DXK"},
+    "home_team": {"name": "City"},
+    "away_team": {"name": "United"},
+    "scheduled_at": desk.iso(T + 3600),
+    "status": "scheduled",
+}
+
+
+def quote(t, price=2, line=-0.25, book="crown", **extra):
+    return dict(
+        {
+            "bookmaker": book,
+            "market_type": "asian_handicap",
+            "period": "full_time",
+            "prices": {"home": price, "away": 2},
+            "line": line,
+            "status": "open",
+            "as_of": desk.iso(t),
+            "format": "decimal",
+        },
+        **extra,
+    )
+
+
+def entry(t, *rows, event="evt_a"):
+    return {
+        "event_id": event,
+        "odds": {
+            "event_id": event,
+            "as_of": desk.iso(t),
+            "stale": False,
+            "odds": list(rows),
+        },
+    }
+
+
+class TestDesk(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.path = Path(temp.name) / "desk.db"
+        self.db = desk.connect(self.path)
+        self.db.execute("PRAGMA synchronous=OFF")
+
+    def tearDown(self):
+        self.db.close()
+
+    def poll(self, t, *rows, event=EVENT):
+        desk.ingest(self.db, [event], {"data": [entry(t, *rows)]}, t, t)
+
+    def moves(self):
+        return desk.board(self.db, "football", T + 5000)["moves"]
+
+    def test_same_line_unchanged_and_restart(self):
+        self.poll(T, quote(T))
+        self.poll(T + 90, quote(T + 90))
+        self.assertEqual([], self.moves())
+        self.poll(T + 180, quote(T + 180, 1.85))
+        self.db.close()
+        self.db = desk.connect(self.path)
+        self.db.execute("PRAGMA synchronous=OFF")
+        self.poll(T + 270, quote(T + 180, 1.85))
+        (move,) = self.moves()
+        self.assertEqual((7.5, "-0.25"), (move["drop"], move["line"]))
+        self.poll(T + 360, quote(T + 360, 1.84))
+        self.assertEqual(2, len(self.moves()))
+
+    def test_alternate_line_is_no_shift(self):
+        self.poll(T, quote(T))
+        self.poll(T + 90, quote(T + 90, 1.7, -0.5))
+        self.poll(T + 180, quote(T + 180, 1.6, -0.75))
+        self.assertEqual([], self.moves())
+
+    def test_explicit_main_only(self):
+        self.poll(T, quote(T, is_main=True))
+        self.poll(
+            T + 90, quote(T + 90, 1.8, -0.5, is_main=True), quote(T + 90, is_main=False)
+        )
+        self.assertEqual(["shift"], [m["kind"] for m in self.moves()])
+
+    def test_invalid_quotes_and_gap(self):
+        self.poll(T, quote(T))
+        for q in [
+            quote(T - 1, 1.6),
+            quote(T + 1, 1.6, status="suspended"),
+            quote(T + 2, prices={"home": 1.1}),
+            quote(T - 900, 1.7),
+            quote(T + 3, 1.7, period="half_time"),
+            quote(T + 4, 1.7, format="hong_kong"),
+        ]:
+            self.poll(T + 90, q)
+        self.poll(T + 180)
+        self.poll(T + 700, quote(T + 700, 1.8))
+        self.assertEqual([], self.moves())
+
+    def test_cutoffs(self):
+        self.poll(T + 3500, quote(T + 3500))
+        self.poll(T + 3600, quote(T + 3600, 1.8))
+        self.poll(T + 3550, quote(T + 3550, 1.7), event=dict(EVENT, status="live"))
+        self.assertEqual([], self.moves())
+
+    def test_partial_batch(self):
+        other = [dict(EVENT, id=e) for e in ["evt_b", "evt_c"]]
+        self.poll(T, quote(T))
+        desk.ingest(
+            self.db,
+            [EVENT] + other,
+            {
+                "data": [
+                    {"event_id": "evt_b", "error": {}},
+                    entry(T + 90, quote(T + 90, 1.8)),
+                ]
+            },
+            T + 90,
+            T + 90,
+        )
+        self.assertEqual(1, len(self.moves()))
+        self.assertEqual(
+            2,
+            self.db.execute(
+                "select count(*) from health where state='missing'"
+            ).fetchone()[0],
+        )
+
+    def test_tie_and_confirmation(self):
+        books = ["sbobet", "hkjc", "macau"]
+        self.poll(T, *(quote(T, book=b) for b in books))
+        self.poll(T + 90, *(quote(T + 90, 1.8, book=b) for b in books[:2]))
+        self.poll(T + 180, quote(T + 180, 1.8, book=books[2]))
+        for m in self.moves():
+            self.assertEqual(sorted(m["leaders"]), ["hkjc", "sbobet"])
+            self.assertEqual(m["lag"], 90)
+            self.assertEqual(len(m["books"]), 3)
+
+    def test_fixture_match(self):
+        row = {
+            "home_team": "City",
+            "away_team": "United",
+            "competition": "Premier League",
+            "kickoff_at": desk.iso(T + 3600),
+            "event_id": "1",
+        }
+        self.assertEqual("1", desk.match(EVENT, [row]))
+        for change in [
+            {"home_team": "City Women"},
+            {"away_team": "United U21"},
+            {"competition": "Serie A"},
+            {"kickoff_at": desk.iso(T + 1)},
+        ]:
+            self.assertIsNone(desk.match(EVENT, [dict(row, **change)]))
+        self.assertIsNone(desk.match(EVENT, [row, dict(row, event_id="2")]))
+
+    def test_shared_budget(self):
+        for n in range(180):
+            desk.reserve(self.db, T + n * 3, False)
+        with self.assertRaises(desk.Stop):
+            desk.reserve(self.db, T + 900, False)
+        for n in range(48):
+            desk.reserve(self.db, T + 800 + n, True)
+        with self.assertRaises(desk.Stop):
+            desk.reserve(self.db, T + 848, True)
+        desk.reserve(self.db, T + 901, True)
+
+    def test_pagination(self):
+        with patch.object(
+            desk,
+            "request",
+            side_effect=[
+                {"data": [1], "page": {"next_cursor": "x"}},
+                {"data": [2], "page": {}},
+            ],
+        ) as get:
+            self.assertEqual(
+                [1, 2], list(desk.pages(self.db, "events", sport="football"))
+            )
+            self.assertEqual(get.call_args.args[2]["cursor"], "x")
+
+    def test_batch_filters_and_chunking(self):
+        events = [dict(EVENT, id=f"evt_{i}") for i in range(21)]
+        with (
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="unused"),
+            patch.object(desk, "discover", side_effect=[events, []]),
+            patch.object(desk, "request", return_value={}) as send,
+        ):
+            desk.sweep(self.db, None)
+            self.assertEqual(
+                [20, 1],
+                [len(c.kwargs["body"]["event_ids"]) for c in send.call_args_list],
+            )
+            for call in send.call_args_list:
+                self.assertEqual(call.args[1], "odds/batch")
+                self.assertEqual(call.kwargs["body"]["period"], "full_time")
+                self.assertEqual(
+                    call.kwargs["body"]["bookmakers"], ",".join(desk.BOOKS)
+                )
+            with self.assertRaises(desk.Stop):
+                desk.sweep(self.db, None)
+
+    def test_retry_after_durable_and_no_overlap(self):
+        with (
+            desk.exclusive(self.path),
+            self.assertRaises(desk.Stop),
+            desk.exclusive(self.path),
+        ):
+            self.fail("lock should prevent overlap")
+        with patch.object(desk.requests, "request") as send:
+            send.return_value.headers = {"Retry-After": "120"}
+            send.return_value.status_code = 429
+            with self.assertRaises(desk.Stop):
+                desk.request(self.db, "events")
+        self.db.close()
+        self.db = desk.connect(self.path)
+        with self.assertRaises(desk.Stop):
+            desk.reserve(self.db, desk.time.time() + 91, False)
+        self.assertEqual(1, self.db.execute("select count(*) from calls").fetchone()[0])
+
+    def test_live_flag_sticks_after_regression(self):
+        self.poll(T, quote(T))
+        x = entry(T + 90, quote(T + 90, 1.7))
+        x["odds"]["status"] = "live"
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T + 90, T + 90)
+        self.poll(T + 180, quote(T + 180, 1.6))
+        self.assertEqual([], self.moves())
+
+    def test_uk_only_after_exact_match(self):
+        self.poll(
+            T, quote(T, market_type="totals", line=2.75, prices={"over": 2, "under": 2})
+        )
+        self.poll(
+            T + 90,
+            quote(
+                T + 90,
+                market_type="totals",
+                line=2.75,
+                prices={"over": 1.85, "under": 2},
+            ),
+        )
+        (move,) = self.moves()
+        move["local_id"] = "abc"
+        row = {
+            "event_id": "abc",
+            "market": "MATCH_GOALS",
+            "side": "over",
+            "line": "2.75",
+            "captured_at": desk.iso(T + 120),
+            "kickoff_at": EVENT["scheduled_at"],
+            "bookmaker": "Bet365",
+            "odds_decimal": "1.91",
+            "snapshot_kind": "live_capture",
+        }
+        desk.compare(
+            [move],
+            [
+                dict(row, line="2.5"),
+                dict(row, side="under"),
+                dict(row, captured_at=desk.iso(T)),
+            ],
+        )
+        self.assertIsNone(move["uk"])
+        desk.compare([move], [row])
+        self.assertEqual(move["uk"]["price"], 1.91)
+        move["sport"] = "basketball"
+        desk.compare([move], [row])
+        self.assertIsNone(move["uk"])
+
+    def test_first_seen_context_never_creates_a_move(self):
+        # Synthetic excerpt of the supplied historical comparison, not a current quote.
+        q = quote(
+            T,
+            book="hkjc",
+            market_type="1x2",
+            line=None,
+            prices={"home": 1.2, "draw": 6, "away": 13},
+        )
+        first = dict(q, prices=dict(q["prices"], away=13.5))
+        del first["status"], first["as_of"]
+        with patch.object(
+            desk, "request", return_value={"event_id": "evt_a", "opening": [first]}
+        ) as send:
+            for _ in range(2):
+                data = desk.spot(self.db, "evt_a", "football", opening=True)
+                self.assertEqual(13.5, data["opening"][0]["prices"]["away"])
+            self.assertEqual(send.call_count, 1)
+        self.poll(T, q)
+        self.assertEqual([], self.moves())
+
+    def test_bad_clock_duplicate_and_stale_block(self):
+        self.poll(T, quote(T))
+        self.poll(T + 90, quote(T + 90, 1.6), quote(T + 90, 1.7))
+        self.poll(T + 100, quote(T + 120, 1.5))
+        x = entry(T + 120, quote(T + 120, 1.7))
+        x["odds"]["stale"] = True
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T + 120, T + 120)
+        self.assertEqual([], self.moves())
