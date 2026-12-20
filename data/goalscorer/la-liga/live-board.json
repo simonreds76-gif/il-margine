@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T14:11:21Z",
+  "generated_at": "2026-12-20T15:11:47Z",
   "league": "la-liga",
   "row_count": 0,
   "stats": {
@@ -8,7 +8,7 @@
     "historical_rows": 35048,
     "odds_rows": 0,
     "matched_rows": 0,
-    "missing_player_history": 22,
+    "missing_player_history": 18,
     "missing_team_mapping": 0,
     "fallback_rows": 0,
     "qualified_rows": 0,
@@ -22,9 +22,9 @@
     "penalty_transfer_rows": 0,
     "position_upgrade_rows": 0,
     "role_adjusted_rows": 0,
-    "fixtures_with_confirmed_lineups": 1,
+    "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_lineups": 5,
-    "fixtures_clean": 1,
+    "fixtures_clean": 0,
     "fixtures_degraded": 5,
     "fixtures_quarantined": 0,
     "confirmed_starter_rows": 0,
@@ -56,7 +56,14 @@
           "flags": []
         },
         {
-          "name": "Marcos Alonso",
+          "name": "Javi Rodríguez",
+          "status": "untracked",
+          "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Carl Starfelt",
           "status": "plausible",
           "known_team_keys": [
             "celta vigo"
@@ -74,25 +81,11 @@
           "flags": []
         },
         {
-          "name": "Abdoulaye Faye",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Javi Galán",
+          "name": "Javier Rueda",
           "status": "plausible",
           "known_team_keys": [
             "celta vigo"
           ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Javi Rodríguez",
-          "status": "untracked",
-          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         },
@@ -115,7 +108,16 @@
           "flags": []
         },
         {
-          "name": "Williot Swedberg",
+          "name": "Sergio Carreira",
+          "status": "plausible",
+          "known_team_keys": [
+            "celta vigo"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Hugo Álvarez",
           "status": "plausible",
           "known_team_keys": [
             "celta vigo"
@@ -133,11 +135,9 @@
           "flags": []
         },
         {
-          "name": "Hugo González",
-          "status": "plausible",
-          "known_team_keys": [
-            "celta vigo"
-          ],
+          "name": "Ángel Arcos",
+          "status": "untracked",
+          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }
@@ -151,7 +151,16 @@
           "flags": []
         },
         {
-          "name": "Marc Pubill",
+          "name": "Marcos Llorente",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Cristian Romero",
           "status": "plausible",
           "known_team_keys": [
             "atletico madrid"
@@ -169,27 +178,27 @@
           "flags": []
         },
         {
-          "name": "Robin Le Normand",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Marcos Llorente",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
           "name": "Alejandro Grimaldo",
           "status": "untracked",
           "known_team_keys": [],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Giuliano Simeone",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
+          "score": 0.0,
+          "flags": []
+        },
+        {
+          "name": "Johnny Cardoso",
+          "status": "plausible",
+          "known_team_keys": [
+            "atletico madrid"
+          ],
           "score": 0.0,
           "flags": []
         },
@@ -210,7 +219,7 @@
           "flags": []
         },
         {
-          "name": "Giuliano Simeone",
+          "name": "Arnau Ortiz",
           "status": "plausible",
           "known_team_keys": [
             "atletico madrid"
@@ -219,18 +228,9 @@
           "flags": []
         },
         {
-          "name": "Jonathan David",
+          "name": "Kang-in Lee",
           "status": "untracked",
           "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Julián Alvarez",
-          "status": "plausible",
-          "known_team_keys": [
-            "atletico madrid"
-          ],
           "score": 0.0,
           "flags": []
         }
@@ -841,206 +841,6 @@
           "known_team_keys": [
             "levante"
           ],
-          "score": 0.0,
-          "flags": []
-        }
-      ]
-    },
-    {
-      "match_date": "2026-12-20",
-      "home_team": "Rayo Vallecano",
-      "away_team": "Málaga",
-      "league": "la-liga",
-      "competition": "",
-      "bookmaker": "",
-      "lineup_input": "confirmed_xi",
-      "trust_tier": "T1",
-      "corruption_score": 0.0,
-      "corruption_flags": [],
-      "home_player_checks": [
-        {
-          "name": "Emil Audero",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Andrei Rațiu",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Mujaid Sadick",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pathé Ismaël Ciss",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Adrià Pedrosa",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Gnangoro Bouaré",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Isi Palazón",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Unai López",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Jorge de Frutos",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Sergio Camello",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Álvaro García",
-          "status": "plausible",
-          "known_team_keys": [
-            "rayo vallecano"
-          ],
-          "score": 0.0,
-          "flags": []
-        }
-      ],
-      "away_player_checks": [
-        {
-          "name": "Alfonso Herrero",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Álex Pastor",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Ángel Recio",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Berrocal",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Óscar González",
-          "status": "untracked",
-          "known_team_keys": [],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "David Larrubia",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Rafa Rodríguez",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Pablo Martínez",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Juan Cruz",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Adrián Niño",
-          "status": "plausible",
-          "known_team_keys": [
-            "malaga"
-          ],
-          "score": 0.0,
-          "flags": []
-        },
-        {
-          "name": "Chupete",
-          "status": "untracked",
-          "known_team_keys": [],
           "score": 0.0,
           "flags": []
         }
