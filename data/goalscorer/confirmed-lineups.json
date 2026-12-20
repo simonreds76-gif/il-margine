@@ -265,21 +265,21 @@
       "away_formation": ""
     },
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "David De Gea",
-        "Álex Jiménez",
+        "Dodô",
         "Radu Drăguşin",
-        "Luca Ranieri",
-        "João Mário",
-        "Cher Ndour",
-        "Christ Inao Oulaï",
+        "Viery",
+        "Álex Jiménez",
         "Marco Brescianini",
-        "Franco Mastantuono",
+        "Christ Inao Oulaï",
         "Arthur Atta",
-        "Mateo Pellegrino"
+        "Wilfried Gnonto",
+        "Mateo Pellegrino",
+        "Pedro Gonçalves"
       ],
       "away_players": [
         "Łukasz Skorupski",
@@ -287,12 +287,12 @@
         "Nicolò Casale",
         "Arthur Theate",
         "Nadir Zortea",
-        "Mikel Amondarain",
         "Nikola Moro",
+        "Oussama El Azzouzi",
         "Juan Miranda",
-        "Samuel Mbangula",
+        "Nicolò Cambiaghi",
         "Jens Odgaard",
-        "Nicolò Cambiaghi"
+        "Samuel Mbangula"
       ],
       "home_starters": [
         {
@@ -305,14 +305,14 @@
           "position_id": ""
         },
         {
-          "name": "Álex Jiménez",
+          "name": "Dodô",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3053663a3ec926b6b9572547"
+          "lineup_player_key": "ce04acfbfc02a674cf6bd99e"
         },
         {
           "name": "Radu Drăguşin",
@@ -325,44 +325,24 @@
           "lineup_player_key": "c490625157abee12ec34ab96"
         },
         {
-          "name": "Luca Ranieri",
+          "name": "Viery",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1c3e32e852acea088e2a0259"
+          "lineup_player_key": "884beeedb50ce3657c2ff729"
         },
         {
-          "name": "João Mário",
+          "name": "Álex Jiménez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2301459a10a517e804026cf4"
-        },
-        {
-          "name": "Cher Ndour",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "5a42c669f2153907fc00674e"
-        },
-        {
-          "name": "Christ Inao Oulaï",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "e0191f955130d2ccea4fc760"
+          "lineup_player_key": "3053663a3ec926b6b9572547"
         },
         {
           "name": "Marco Brescianini",
@@ -375,14 +355,14 @@
           "lineup_player_key": "65838e13ad5ed964e439af32"
         },
         {
-          "name": "Franco Mastantuono",
+          "name": "Christ Inao Oulaï",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5d5fbe73b6c3fa1ad32db0d9"
+          "lineup_player_key": "e0191f955130d2ccea4fc760"
         },
         {
           "name": "Arthur Atta",
@@ -395,6 +375,16 @@
           "lineup_player_key": "10d824e2b24145d1a2fe2bba"
         },
         {
+          "name": "Wilfried Gnonto",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "901e769f9543e83353715b27"
+        },
+        {
           "name": "Mateo Pellegrino",
           "line_index": -1,
           "line_size": 0,
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "7472f91addd2de500501815e"
+        },
+        {
+          "name": "Pedro Gonçalves",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "3792d5badeb5bb341a53c0d2"
         }
       ],
       "away_starters": [
@@ -450,20 +450,10 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "f6b4d6358aae3213ec6db4c6"
-        },
-        {
-          "name": "Mikel Amondarain",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b447e3baf3b214aabbc4e880"
+          "lineup_player_key": "f6b4d6358aae3213ec6db4c6"
         },
         {
           "name": "Nikola Moro",
@@ -476,34 +466,24 @@
           "lineup_player_key": "52e015362490877ba1eb0c48"
         },
         {
-          "name": "Juan Miranda",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "fecf9b81206da523b1666e12"
-        },
-        {
-          "name": "Samuel Mbangula",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "57dd2578f29aed4f7e501d68"
-        },
-        {
-          "name": "Jens Odgaard",
+          "name": "Oussama El Azzouzi",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ec96d558476f83310e23482a"
+          "lineup_player_key": "2afd4802160e33444b37b5c6"
+        },
+        {
+          "name": "Juan Miranda",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "fecf9b81206da523b1666e12"
         },
         {
           "name": "Nicolò Cambiaghi",
@@ -514,6 +494,26 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "75cb812a0940a2a136727695"
+        },
+        {
+          "name": "Jens Odgaard",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "ec96d558476f83310e23482a"
+        },
+        {
+          "name": "Samuel Mbangula",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "57dd2578f29aed4f7e501d68"
         }
       ],
       "home_subs": [],
@@ -523,10 +523,17 @@
       "kickoff_utc": "2026-12-20T11:30:00+00:00",
       "home_team": "Fiorentina",
       "away_team": "Bologna",
-      "observed_at": "2026-12-20T10:26:31.489614+00:00",
-      "changed_at": "2026-12-20T10:26:31.489614+00:00",
+      "observed_at": "2026-12-20T10:55:08.238950+00:00",
+      "changed_at": "2026-12-20T10:55:08.238950+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-74f4d002f17dc681a56e25fd",
+        "kickoff_utc": "2026-12-20T11:30:00+00:00",
+        "lineup_fingerprint": "a5ec68bf59bd31e7acd8",
+        "home": "4-3-3",
+        "away": "3-4-3"
+      }
     },
     {
       "lineup_type": "predicted",
