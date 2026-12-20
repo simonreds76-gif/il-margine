@@ -437,26 +437,9 @@
     "11601470216674310130": "2026-12-20",
     "7341764857327068641": "2026-12-20"
   },
-  "updated_at": "2026-12-20T22:00:31.055421+00:00",
-  "checked_this_run": 10,
-  "errors": [
-    {
-      "match_id": "12260774681106086849",
-      "reason": "No verified penalty source for Real Madrid at Deportivo"
-    },
-    {
-      "match_id": "1364004792784379744",
-      "reason": "No verified penalty source for Málaga at Rayo Vallecano"
-    },
-    {
-      "match_id": "11121211307132382366",
-      "reason": "No verified penalty source for Monza at Venezia"
-    },
-    {
-      "match_id": "2036462142731469393",
-      "reason": "unresolved_player_timeline"
-    }
-  ],
+  "updated_at": "2026-12-20T22:09:38.069210+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20575,7 +20558,7 @@
     },
     "20261216": {
       "ok": true,
-      "checked_at": "2026-12-20T18:55:50.495079+00:00",
+      "checked_at": "2026-12-20T22:09:38.069210+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20600,7 +20583,7 @@
     },
     "20261219": {
       "ok": true,
-      "checked_at": "2026-12-20T22:00:31.055421+00:00",
+      "checked_at": "2026-12-20T22:09:38.069210+00:00",
       "expected": 17,
       "match_ids": [
         "10840065778846877766",
@@ -20625,7 +20608,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-20T22:00:31.055421+00:00",
+      "checked_at": "2026-12-20T22:09:38.069210+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
