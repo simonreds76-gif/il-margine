@@ -1,0 +1,55 @@
+name: Private odds drop collector
+on:
+  schedule:
+    - cron: '46 6-22 * * *'
+      timezone: Europe/London
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: private-odds-drop-daytime
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    if: github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 185
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/odds_drop.py
+            /scripts/odds_drop_worker.py
+            /scripts/tests/test_odds_drop*.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet 'requests>=2.32,<3' 'cryptography>=45,<49'
+      - name: Validate guardrails offline
+        run: python -m unittest discover -s scripts/tests -p 'test_odds_drop*.py'
+      - name: Read existing UK captures only
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: golden-with-speed-insights
+          path: uk-captures
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /data/football-form/football-1x2-odds-history.csv
+            /data/football-form/football-goals-odds-history.csv
+      - name: Attach the two local comparison files
+        run: |
+          mkdir -p data/football-form
+          cp uk-captures/data/football-form/football-{1x2,goals}-odds-history.csv data/football-form/
+      - name: Collect all leagues and publish private snapshots
+        env:
+          INFERSPORTS_API_KEY: ${{ secrets.INFERSPORTS_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -u scripts/odds_drop_worker.py
