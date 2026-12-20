@@ -284,3 +284,12 @@
     min-width: 0;
   }
 }
+
+.warning {
+  color: #ffe1a3;
+  background: #302616;
+  border-left: 3px solid #e6a74b;
+  margin: 12px 0;
+  padding: 10px 14px;
+  line-height: 1.55;
+}

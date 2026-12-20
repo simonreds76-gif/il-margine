@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import s from "./desk.module.css";
 
 type Move = {
@@ -27,7 +28,14 @@ type Move = {
   lag: number | null;
   uk: { at: number; book: string; price: number } | null;
 };
+type Run = {
+  state: "running" | "complete" | "failed";
+  poll: number;
+  calls: number;
+  due: number | null;
+};
 export type Snapshot = {
+  run?: Run | null;
   sport: string;
   threshold: number;
   leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
@@ -76,6 +84,48 @@ const markets = (sport: string): Record<string, string> =>
   sport === "football"
     ? { "1x2": "1X2", asian_handicap: "Asian handicap", totals: "Goals" }
     : { asian_handicap: "Spread", totals: "Points" };
+
+export function PollStatus({ run, missing }: { run?: Run | null; missing: boolean }) {
+  const router = useRouter();
+  const [now, setNow] = useState<number | null>(null);
+  const due = run?.due;
+  useEffect(() => {
+    let refreshAfter = 0;
+    const check = () => {
+      const seconds = Date.now() / 1000;
+      setNow(seconds);
+      if (document.visibilityState !== "visible") return;
+      if (seconds >= refreshAfter && (!due || seconds >= due)) {
+        refreshAfter = seconds + 60;
+        router.refresh();
+      }
+    };
+    const timer = window.setInterval(check, 15000);
+    const first = window.setTimeout(() => {
+      refreshAfter = Date.now() / 1000 + 30;
+      check();
+    }, 0);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [router, due]);
+  if (!run) return <p className={s.warning}>No verified poll schedule. Historical data only.</p>;
+  const interval = due ? Math.round(due - run.poll) : 0;
+  const overdue = due && now && now > due + 60;
+  const warning = run.state !== "complete" ? "Scan interrupted. Check the collector."
+    : overdue ? "Snapshot overdue. Showing historical moves."
+    : missing ? "Partial coverage. Check missing and unpolled fixtures." : "";
+  return (
+    <p className={warning ? s.warning : s.note} role="status">
+      {warning && <strong>{warning} </strong>}
+      Scan started {time(run.poll)} UK · {run.calls} requests
+      {due && <> · Minimum interval {Math.floor(interval / 60)}m {interval % 60}s · Next eligible {time(due)} UK</>}
+    </p>
+  );
+}
 
 function Quote({ m }: { m: Move }) {
   if (m.kind === "shift")

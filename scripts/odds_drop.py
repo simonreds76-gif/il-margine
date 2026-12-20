@@ -3,10 +3,10 @@
 import argparse
 import csv
 import json
-from math import ceil
 import os
 import re
 import sqlite3
+import subprocess
 import time
 from collections import Counter, defaultdict
 from contextlib import contextmanager
@@ -14,6 +14,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
 from itertools import chain, zip_longest
+from math import ceil
 from pathlib import Path
 
 import requests
@@ -153,6 +154,14 @@ def request(db, path, params=None, *, body=None):
         retry = r.headers.get("Retry-After")
         with db:
             db.execute("UPDATE calls SET code=? WHERE rowid=?", (r.status_code, call))
+            if r.headers.get("X-RateLimit-Remaining") == "0":
+                # Other applications can use the same key. Preserve the last
+                # successful response, but honour the provider's reset globally.
+                try:
+                    reset = int(r.headers.get("X-RateLimit-Reset", ""))
+                except (TypeError, ValueError):
+                    reset = 0
+                gate(db, "retry", reset if reset > time.time() else time.time() + 90)
             if retry or r.status_code == 429:
                 try:
                     until = time.time() + int(retry or 90)
@@ -848,18 +857,22 @@ def sweep(db, day):
             queues[sport] = [events[i : i + size] for i in range(0, len(events), size)]
         batches = sum(len(q) for q in queues.values())
         cap = KEYED_CAP if keyed else KEYLESS_CAP
-        used = db.execute(
-            "SELECT count(*) FROM calls WHERE at>?", (time.time() - DAY,)
-        ).fetchone()[0]
+        since = time.time() - DAY
+        used = db.execute("SELECT count(*) FROM calls WHERE at>?", (since,)).fetchone()[
+            0
+        ]
         if batches + used > cap:
-            if batches <= cap:
-                release = db.execute(
-                    "SELECT at FROM calls WHERE at>? ORDER BY at LIMIT 1 OFFSET ?",
-                    (time.time() - DAY, batches + used - cap - 1),
-                ).fetchone()
-                if release:
-                    with db:
-                        gate(db, "poll", release[0] + DAY + 1)
+            # A retry also needs a fresh discovery. Include that cost when
+            # deciding which rolling reservations must expire before retrying.
+            discovery = db.execute("SELECT count(*) FROM calls").fetchone()[0] - before
+            required = min(cap, batches + discovery)
+            release = db.execute(
+                "SELECT at FROM calls WHERE at>? ORDER BY at LIMIT 1 OFFSET ?",
+                (since, required + used - cap - 1),
+            ).fetchone()
+            if release:
+                with db:
+                    gate(db, "poll", release[0] + DAY + 1)
             raise Stop("insufficient rolling budget for both sports")
         # Interleave the sports so large slates cannot consume every keyless call first.
         for pair in zip_longest(*queues.values()):
@@ -886,6 +899,8 @@ def sweep(db, day):
         due = max(poll + interval_for(cost, keyed), time.time() + 90)
         with db:
             gate(db, "poll", due)
+            if state == "failed":
+                due = next_start(db)
             db.execute(
                 "UPDATE runs SET state=?,calls=?,due=? WHERE poll=?",
                 (state, cost, due, poll),
@@ -901,6 +916,32 @@ def sweep(db, day):
         )
 
 
+def deliver(directory, init=False):
+    # Run only when requested, under the same lock as collection. No provider
+    # credential is needed by the storage process.
+    command = ["node", str(ROOT / "scripts/publish-odds-drop.mjs"), str(directory)]
+    if init:
+        command.append("--init-private-bucket")
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k.upper()
+        in {
+            "PATH",
+            "SYSTEMROOT",
+            "WINDIR",
+            "TEMP",
+            "TMP",
+            "NEXT_PUBLIC_SUPABASE_URL",
+            "SUPABASE_SERVICE_ROLE_KEY",
+        }
+    }
+    try:
+        subprocess.run(command, check=True, env=env, timeout=100)
+    except (OSError, subprocess.SubprocessError):
+        raise Stop("private delivery failed; local snapshots retained") from None
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", required=True, type=Path)
@@ -908,7 +949,19 @@ def main():
     parser.add_argument("--day", help="Single UTC date, defaults to today and tomorrow")
     parser.add_argument("--threshold", type=float, default=5)
     parser.add_argument("--export-only", action="store_true")
+    parser.add_argument(
+        "--publish",
+        action="store_true",
+        help="Deliver both private snapshots after each export",
+    )
+    parser.add_argument(
+        "--init-private-bucket",
+        action="store_true",
+        help="Create the private bucket if absent",
+    )
     args = parser.parse_args()
+    if args.init_private_bucket and not args.publish:
+        parser.error("--init-private-bucket requires --publish")
     if args.day:
         try:
             datetime.strptime(args.day, "%Y-%m-%d")
@@ -921,11 +974,17 @@ def main():
         )
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = directory / "pilot.sqlite3"
+
+    def refresh(db):
+        export(db, directory, args.threshold)
+        if args.publish:
+            deliver(directory, args.init_private_bucket)
+
     with exclusive(path):
         db = connect(path)
         try:
             if args.export_only:
-                export(db, directory, args.threshold)
+                refresh(db)
                 return
             for i in range(args.polls):
                 if i:
@@ -933,7 +992,7 @@ def main():
                 try:
                     sweep(db, args.day)
                 finally:
-                    export(db, directory, args.threshold)
+                    refresh(db)
         finally:
             db.close()
 

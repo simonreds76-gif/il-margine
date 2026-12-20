@@ -589,3 +589,68 @@ class TestDesk(unittest.TestCase):
             desk.sweep(self.db, None)
         send.assert_not_called()
         self.assertEqual(21, desk.board(self.db, "football", T)["health"]["unpolled"])
+
+    def test_provider_remaining_zero_defers_next_call_even_on_success(self):
+        with (
+            patch.object(desk.requests, "request") as send,
+            patch.object(desk.time, "time", return_value=T),
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="unused"),
+        ):
+            send.return_value.status_code = 200
+            send.return_value.headers = {
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Reset": str(T + 3600),
+            }
+            send.return_value.json.return_value = {"data": []}
+            self.assertEqual({"data": []}, desk.request(self.db, "events"))
+            with self.assertRaises(desk.Stop):
+                desk.reserve(self.db, T + 120, True)
+            self.assertEqual(1, send.call_count)
+
+    def test_planned_interval_does_not_admit_delayed_changed_price(self):
+        self.poll(T, quote(T))
+        with self.db:
+            self.db.execute(
+                "INSERT INTO runs VALUES(?,?,?,?)", (T, "complete", 27, T + 584)
+            )
+        self.poll(T + 584, quote(T + 150, 1.75))
+        self.assertFalse(self.moves())
+
+    def test_failed_scan_between_two_paced_scans_breaks_continuity(self):
+        self.poll(T, quote(T))
+        with self.db:
+            self.db.execute(
+                "INSERT INTO runs VALUES(?,?,?,?)", (T, "complete", 27, T + 584)
+            )
+            self.db.execute("INSERT INTO sweeps VALUES(?,?)", (T + 420, "football"))
+        self.poll(T + 584, quote(T + 580, 1.75))
+        self.assertFalse(self.moves())
+
+    def test_pacing_varies_with_all_league_slate(self):
+        when = T
+        attempts = []
+        while when < T + desk.DAY * 2:
+            cost = (8, 19, 26, 27, 32, 45, 70)[len(attempts) % 7]
+            attempts.append((when, cost))
+            self.assertLessEqual(
+                sum(c for t, c in attempts if t > when - desk.DAY), desk.KEYED_CAP
+            )
+            when += desk.interval_for(cost, True)
+
+    def test_publisher_never_receives_provider_key(self):
+        with (
+            patch.dict(
+                desk.os.environ,
+                INFERSPORTS_API_KEY="unused",
+                SUPABASE_SERVICE_ROLE_KEY="test",
+            ),
+            patch.object(desk.subprocess, "run") as run,
+        ):
+            desk.deliver(self.path.parent)
+            env = run.call_args.kwargs["env"]
+            self.assertNotIn("INFERSPORTS_API_KEY", env)
+            self.assertEqual("test", env["SUPABASE_SERVICE_ROLE_KEY"])
+            self.assertNotIn("--init-private-bucket", run.call_args.args[0])
+            run.side_effect = OSError()
+            with self.assertRaises(desk.Stop):
+                desk.deliver(self.path.parent)

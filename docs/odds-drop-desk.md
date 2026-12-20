@@ -10,22 +10,46 @@ Use Python 3.11+ with requests installed. Set `ODDS_DROP_DIRECTORY` to one persi
 python scripts/odds_drop.py --directory "$env:ODDS_DROP_DIRECTORY" --polls 3
 ```
 
-One sweep is the default. The CLI accepts up to ten, waits 91 seconds after each completed sweep, and defaults to the remaining scheduled events today plus tomorrow in UTC across **all** football and basketball leagues. Use `--day YYYY-MM-DD` to select just one UTC date. Discovery follows every page without a league filter. Reviewed competition IDs only control local fixture mapping and display names. An unknown league remains visible under its provider label. `--threshold 5` sets the starting review percentage. `--export-only` rebuilds the snapshots from the saved database and local capture files with zero provider calls.
+One sweep is the default. The CLI accepts up to ten, paces starts using the actual cost of the last sweep, and defaults to the remaining scheduled events today plus tomorrow in UTC across **all** football and basketball leagues. Use `--day YYYY-MM-DD` to select just one UTC date. Discovery follows every page without a league filter. Reviewed competition IDs only control local fixture mapping and display names. An unknown league remains visible under its provider label. `--threshold 5` sets the starting review percentage. `--export-only` rebuilds the snapshots from the saved database and local capture files with zero provider calls.
 
-- With `INFERSPORTS_API_KEY` set in the process environment the collector uses batches of up to 20. [The batch endpoint requires a key](https://api.infersports.dev/openapi.json). Without one it checks each selected event individually. Both paths interleave the sports. A large slate can exceed the keyless budget. The board reports unpolled fixtures separately. Both paths use the [six Free books](https://infersports.dev/coverage).
+- With `INFERSPORTS_API_KEY` set in the process environment the collector uses batches of up to 20. [The batch endpoint requires a key](https://api.infersports.dev/openapi.json). Without one it checks each selected event individually. Both paths interleave the sports. A large slate can exceed the keyless budget. After discovery the collector checks that the full slate fits before spending on odds. If it cannot fit, it records unpolled fixtures and stops. It never selects favourite leagues to make the budget fit. Both paths use the [six Free books](https://infersports.dev/coverage).
 - The shared SQLite ledger reserves each attempt before sending, including failures, discovery pages and optional spot checks. It caps this collector at 48 per rolling minute and 180 keyless or 4,500 keyed per rolling 24 hours. This leaves headroom under [Free limits](https://infersports.dev/pricing). Separate applications using the same IP or key are outside this ledger. A separate SQLite exclusive lock prevents overlapping invocations. A 429 or Retry-After stops the run and stores the earliest retry time. There are no automatic retries.
-- Keep `pilot.sqlite3`, sidecars, locks and snapshots private. The local Next server reads only the derived football.json or basketball.json from the configured directory. With no directory configured, a hosted server reads the corresponding file from an existing Supabase bucket named `odds-drop-private` through the server admin client, after verifying the bucket is private. Deny anonymous and ordinary authenticated storage access. No bucket creation or upload runs automatically. Only those two derived files belong there, never SQLite or raw responses. Follow the [use policy](https://infersports.dev/aup).
+- Keep `pilot.sqlite3`, sidecars, locks and snapshots private. The local Next server reads only the derived football.json or basketball.json from the configured directory. Follow the [use policy](https://infersports.dev/aup).
+
+### Free polling budget
+
+An authenticated collector targets 4,000 requests per 24 hours. The hard rolling cap is 4,500. Keyless equivalents are 160 and 180. For a complete scan the next start is the later of 90 seconds after finish and the previous start plus `ceil(86400 × requests / target)` seconds. Count all discovery pages and all full or partial batches in both sports, including failed requests. A 27-call sweep takes a slot of 584 seconds (9m 44s), roughly 148 scans per day. A 40-call sweep takes 864 seconds (14m 24s). An individual fixture can change batch position. The interval is a minimum, never a promise to observe every move.
+
+The daily and minute guards, provider resets and Retry-After take precedence. After a stop, respect the reported earliest restart. Silent retries never run. The independent sharp health check can use this same key, so leave headroom and avoid parallel measurement runs. Every desk invocation must reuse the ledger on one persistent volume. A clean ephemeral runner without that ledger cannot enforce the shared rolling cap. There is no scheduler in this PR.
+
+### Private hosted refresh
+
+The collector requires Node 20+ and the site's installed dependencies only for delivery. The collector and site must use matching server settings `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep provider and service credentials in process secrets. Leave `ODDS_DROP_DIRECTORY` unset on the hosted site. Keep anonymous and ordinary user access to the bucket denied. Do not add storage policies granting access.
+
+After approval for the target environment, initialise once from an existing paced scan. Use a private directory containing real poll records. This command performs no odds requests.
+
+```powershell
+python scripts/odds_drop.py --directory "$env:ODDS_DROP_DIRECTORY" --export-only --publish --init-private-bucket
+```
+
+This creates `odds-drop-private` only if missing. Existing public buckets are refused. For a bounded collection with delivery after each scan run
+
+```powershell
+python scripts/odds_drop.py --directory "$env:ODDS_DROP_DIRECTORY" --polls 2 --publish
+```
+
+Each delivery validates that both sports belong to one poll, compresses and encrypts both derived snapshots into a single `desk-v1.bin`, replaces it in one upload and reads it back for comparison. No raw responses, SQLite files or keys are uploaded. The server derives a separate encryption key from the service credential. Republish after rotating that credential. Both writer and reader check bucket privacy. The reader checks the admin session first and sends only the selected sport. An unverified upload exits with an error and leaves the local files available for `--export-only --publish`. Failed discovery publishes an interrupted state. An old upload will show an overdue warning even if delivery fails altogether.
 
 ## Reading the board
 
-The desk shows 24 hours of moves through the last export. Reload after collection. Each tab opens on All leagues. A priced fixture has a complete open market at a supported book. Recent quotes pass the snapshot and individual timestamp checks. An older open quote can still be a baseline. The latest poll's counts describe market lines, each of which can have multiple sides.
+The desk shows 24 hours of moves through the last export. While visible, the page checks for an updated private snapshot around the next eligible scan and once a minute thereafter. This reads saved data only. It flags an overdue scan after a minute of grace. The time shown is the earliest permitted scan, not a scheduled job. Each tab opens on All leagues. A priced fixture has a complete open market at a supported book. Recent quotes pass the snapshot and individual timestamp checks. An older open quote can still be a baseline. The latest poll's counts describe market lines, each of which can have multiple sides.
 
 ### Price continuity
 
 Each open line has two clocks. The provider timestamp records when the source last updated it. The receipt time records when this collector last saw that exact price set open. An unchanged price can renew the receipt time indefinitely across consecutive polls, even if the provider timestamp stays fixed. We keep the original observation intact across restarts.
 
 - A valid open line establishes a baseline even if its source clock is older than five minutes. It creates no move by itself.
-- A change requires the previous poll to have returned the same line open, no more than five minutes between receipts, and an advancing quote timestamp. A jump of hours between provider timestamps is allowed. The incoming change must have both snapshot and quote times within five minutes of receipt. Delayed changes establish a new baseline without generating retrospective alerts.
+- A change requires the previous poll to have returned the same line open and an advancing quote timestamp. The normal receipt gap is five minutes. A longer planned interval is allowed only for consecutive polls following a completed scan. The next start and the receipt gap must both fit the recorded interval plus 60 seconds of tolerance. Both sports record their attempt before either discovery request, so a failure or crash cannot silently skip the missing scan. A jump of hours between provider timestamps is allowed. The incoming change must have both snapshot and quote times within five minutes of receipt. Delayed changes establish a new baseline without generating retrospective alerts.
 - Provider stale flags, invalid or future clocks, clock regressions, contradictory prices at an identical timestamp, suspended or incomplete quotes, missing lines and skipped sweeps break continuity. The next valid appearance starts over. The first poll after upgrading establishes the new continuity records.
 - The desk reports explicit provider warnings separately. The age counters describe incoming rows and can overlap the retained baseline count. A repeated price establishes only what this feed showed. It cannot verify a bookmaker's availability or stake.
 - Detection ends at kickoff or a known live flag. Every sweep re-discovers scheduled events. Source delays can still conceal an early start.
@@ -40,5 +64,6 @@ Only exact, unambiguous football fixture matches, including reviewed whole-name 
 
 ```powershell
 python -m unittest discover -s scripts/tests -p test_odds_drop.py
+node --test scripts/tests/odds-drop-store.test.mjs
 npm run build
 ```

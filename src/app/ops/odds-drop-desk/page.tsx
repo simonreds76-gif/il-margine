@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isAdminSession } from "@/lib/admin-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
-import Board, { type Snapshot } from "./Board";
+import { loadSport } from "@/lib/odds-drop-store.mjs";
+import Board, { PollStatus, type Snapshot } from "./Board";
 import s from "./desk.module.css";
 
 export const dynamic = "force-dynamic";
@@ -22,13 +23,7 @@ async function snapshot(sport: "football" | "basketball"): Promise<Snapshot | nu
       const path = `${directory}/${file}`;
       text = await readFile(/* turbopackIgnore: true */ path, "utf8");
     } else {
-      const storage = getSupabaseAdmin().storage;
-      const bucket = "odds-drop-private";
-      const info = await storage.getBucket(bucket);
-      if (info.error || info.data?.public !== false) return null;
-      const result = await storage.from(bucket).download(file);
-      if (result.error || !result.data) return null;
-      text = await result.data.text();
+      return await loadSport(getSupabaseAdmin().storage, process.env.SUPABASE_SERVICE_ROLE_KEY, sport);
     }
     const data = JSON.parse(text);
     return data.sport === sport &&
@@ -72,6 +67,7 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
           : "Pre-match · Full game · Overtime rules unverified, no UK comparison"}
         {" · UK times · Max bet: unknown"}
       </p>
+      <PollStatus run={data?.run} missing={Boolean(data?.health.missing || data?.health.unpolled)} />
       {data ? (
         <Board key={sport} data={data} />
       ) : (
