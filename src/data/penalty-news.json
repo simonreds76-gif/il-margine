@@ -1,11 +1,131 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T20:03:26.329456+00:00",
+  "generatedAt": "2026-12-20T23:32:02.572162+00:00",
   "coverageStart": "2026-10-17",
   "checkedThrough": "2026-12-18",
   "captureStatus": "partial",
-  "matchesChecked": 27,
+  "matchesChecked": 31,
   "articles": [
+    {
+      "id": "p-9e7a70c7f76f2e711870b206",
+      "slug": "2026-12-20-franck-kessie-9e7a70c7f76f2e711870b206",
+      "matchId": "m-bcfa7bcce3f71ccb0d60acb9",
+      "eventId": "9e7a70c7f76f2e711870b206",
+      "date": "2026-12-20",
+      "kickoff": "2026-12-20T19:45:00.000Z",
+      "league": "serie-a",
+      "leagueLabel": "Serie A",
+      "round": "16",
+      "player": "Franck Kessié",
+      "playerId": null,
+      "portrait": null,
+      "club": "Atalanta",
+      "clubSlug": "atalanta",
+      "clubUrl": "/penalty-takers/serie-a/atalanta",
+      "crest": "/team-logos/serie-a/atalanta.png",
+      "opponent": "Napoli",
+      "home": "Atalanta",
+      "away": "Napoli",
+      "homeScore": 2,
+      "awayScore": 2,
+      "minute": "40",
+      "outcome": "scored",
+      "title": "Franck Kessié scores from the spot against Napoli",
+      "sentences": [
+        "Franck Kessié scored a penalty for Atalanta in minute 40 against Napoli.",
+        "The match finished Atalanta 2–2 Napoli."
+      ],
+      "cause": "foul",
+      "incident": {
+        "concededBy": "Rafa Marín",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "31",
+          "32"
+        ],
+        "type": "foul",
+        "wonBy": "Mario Pasalic",
+        "sentence": "Mario Pasalic won the penalty after a foul by Rafa Marín inside the area."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Franck Kessié converted a penalty in the 40th minute of Atalanta’s 2–2 draw with Napoli.",
+        "Mario Pasalic won the penalty after a foul by Rafa Marín inside the area.",
+        "At the time of the penalty, the pre-match listed takers were Franck Kessié (on the pitch), Éderson (off the pitch), Gianluca Scamacca (off the pitch)."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "067ac32f809710949a4a0c25",
+      "eventHash": "cc705e87de3e5aa8cd9416b8",
+      "publishedAt": "2026-12-20T23:32:02.572162+00:00",
+      "updatedAt": "2026-12-20T23:32:02.572162+00:00"
+    },
+    {
+      "id": "p-070876548aeae4aa04f14d04",
+      "slug": "2026-12-20-enes-unal-070876548aeae4aa04f14d04",
+      "matchId": "m-2cae9cba7e1ad0365084aa20",
+      "eventId": "070876548aeae4aa04f14d04",
+      "date": "2026-12-20",
+      "kickoff": "2026-12-20T17:30:00.000Z",
+      "league": "la-liga",
+      "leagueLabel": "La Liga",
+      "round": "17",
+      "player": "Enes Ünal",
+      "playerId": null,
+      "portrait": null,
+      "club": "Getafe",
+      "clubSlug": "getafe",
+      "clubUrl": "/penalty-takers/la-liga/getafe",
+      "crest": "/team-logos/la-liga/getafe.png",
+      "opponent": "Levante UD",
+      "home": "Getafe",
+      "away": "Levante UD",
+      "homeScore": 1,
+      "awayScore": 0,
+      "minute": "90+1",
+      "outcome": "scored",
+      "title": "Enes Ünal scores from the spot against Levante UD",
+      "sentences": [
+        "Enes Ünal scored a penalty for Getafe in minute 90+1 against Levante UD.",
+        "The match finished Getafe 1–0 Levante UD."
+      ],
+      "cause": "handball",
+      "incident": {
+        "concededBy": "Iván Romero",
+        "method": "match_commentary_crosscheck",
+        "evidenceIds": [
+          "90"
+        ],
+        "type": "handball",
+        "wonBy": null,
+        "sentence": "The penalty was awarded for a handball by Iván Romero."
+      },
+      "stats": {
+        "minutes": null,
+        "goals": null,
+        "shots": null,
+        "onTarget": null,
+        "chances": null
+      },
+      "keeper": null,
+      "moment": null,
+      "paragraphs": [
+        "Enes Ünal converted a penalty in added time (90+1 minutes) of Getafe’s 1–0 win over Levante UD.",
+        "The penalty was awarded for a handball by Iván Romero."
+      ],
+      "sourceUrl": null,
+      "sourceHash": "54afcd693e9a54768e395e5e",
+      "eventHash": "b82854a0b971f903dc515225",
+      "publishedAt": "2026-12-20T23:32:02.572162+00:00",
+      "updatedAt": "2026-12-20T23:32:02.572162+00:00"
+    },
     {
       "id": "p-8b84d03424ad7af9a7dbd48b",
       "slug": "2026-12-20-bruno-fernandes-8b84d03424ad7af9a7dbd48b",
