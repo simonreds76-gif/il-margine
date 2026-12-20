@@ -1,27 +1,27 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Loris Karius",
         "Mertcan Ayhan",
         "Nikola Katić",
         "Hasan Kuruçay",
-        "Vitalie Becker",
+        "Adrian Gantenbein",
         "Soufiane El-Faouzi",
+        "Satoshi Tanaka",
         "Dejan Ljubičić",
-        "Robin Gosens",
-        "Hwang Hee-chan",
         "Kenan Karaman",
+        "Hwang Hee-chan",
         "Moussa Sylla"
       ],
       "away_players": [
         "Daniel Batz",
         "Kevin Diks",
-        "Ko Itakura",
         "Fabio Chiarodia",
+        "Ko Itakura",
         "Joe Scally",
         "Zento Uno",
         "Florian Neuhaus",
@@ -71,14 +71,14 @@
           "lineup_player_key": "de9a77374d70b7bbf72384bb"
         },
         {
-          "name": "Vitalie Becker",
+          "name": "Adrian Gantenbein",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "c28b5b29d73253b19569a97e"
+          "lineup_player_key": "461ace8009a65e388435e11d"
         },
         {
           "name": "Soufiane El-Faouzi",
@@ -91,6 +91,16 @@
           "lineup_player_key": "d738701bf16a8327b8164c6f"
         },
         {
+          "name": "Satoshi Tanaka",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "36faae73a22c8aa571eff188"
+        },
+        {
           "name": "Dejan Ljubičić",
           "line_index": -1,
           "line_size": 0,
@@ -101,14 +111,14 @@
           "lineup_player_key": "f788665a31842dc2da58c441"
         },
         {
-          "name": "Robin Gosens",
+          "name": "Kenan Karaman",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "17f7856fe397e72e3f87f0a3"
+          "lineup_player_key": "b3da562184466199749c2100"
         },
         {
           "name": "Hwang Hee-chan",
@@ -119,16 +129,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "513c5cb37a241c8c8deaac91"
-        },
-        {
-          "name": "Kenan Karaman",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "b3da562184466199749c2100"
         },
         {
           "name": "Moussa Sylla",
@@ -162,16 +162,6 @@
           "lineup_player_key": "5971de843403b48fce060dc5"
         },
         {
-          "name": "Ko Itakura",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "c83b4c0fe4991c4dded97614"
-        },
-        {
           "name": "Fabio Chiarodia",
           "line_index": -1,
           "line_size": 0,
@@ -182,11 +172,21 @@
           "lineup_player_key": "9730b45b60cde660cc391652"
         },
         {
-          "name": "Joe Scally",
+          "name": "Ko Itakura",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "c83b4c0fe4991c4dded97614"
+        },
+        {
+          "name": "Joe Scally",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "749190112f014c8c65e0a3c7"
@@ -226,7 +226,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9fde97273a56cf53fadf8300"
@@ -236,7 +236,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9be080d98a3f7fecff2696f9"
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-20T18:30:00+00:00",
       "home_team": "FC Schalke 04",
       "away_team": "Borussia M'gladbach",
-      "observed_at": "2026-12-20T17:24:44.478109+00:00",
-      "changed_at": "2026-12-20T17:24:44.478109+00:00",
+      "observed_at": "2026-12-20T17:56:10.502797+00:00",
+      "changed_at": "2026-12-20T17:56:10.502797+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-258892d54c08e4851a780fe5",
+        "kickoff_utc": "2026-12-20T18:30:00+00:00",
+        "lineup_fingerprint": "52418cae38a619a3313a",
+        "home": "3-4-2-1",
+        "away": "3-4-2-1"
+      }
     }
   ]
 }
