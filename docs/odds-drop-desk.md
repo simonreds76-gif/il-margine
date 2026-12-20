@@ -42,7 +42,15 @@ Each delivery validates that both sports belong to one poll, compresses and encr
 
 ## Reading the board
 
-The desk shows 24 hours of moves through the last export. While visible, the page checks for an updated private snapshot around the next eligible scan and once a minute thereafter. This reads saved data only. It flags an overdue scan after a minute of grace. The time shown is the earliest permitted scan, not a scheduled job. Each tab opens on All leagues. A priced fixture has a complete open market at a supported book. Recent quotes pass the snapshot and individual timestamp checks. An older open quote can still be a baseline. The latest poll's counts describe market lines, each of which can have multiple sides.
+The desk shows 24 hours of moves through the last export. The page checks for the latest saved scan 30 seconds after its earliest scheduled start. A visible page retries every minute for ten minutes, then every five minutes. It catches up on focus and resume, and shows a late warning one minute after the earliest permitted start. Refresh checks the saved snapshot on demand with a one-minute cooldown. None of these page checks calls InferSports or starts the collector. Each tab opens on All leagues. A priced fixture has a complete open market at a supported book. Recent quotes pass the snapshot and individual timestamp checks. An older open quote can still be a baseline. The latest poll's counts describe market lines, each of which can have multiple sides.
+
+### Reading drops
+
+Review groups drops by fixture, with the first row chosen by the active sort. Expand a match to see every qualifying drop. Largest ranks by percentage shortening on decimal odds. Newest ranks by detection scan, with larger drops first within that scan. Starting soonest shows only fixtures whose scheduled kickoff is still ahead, ordered by kickoff and then by size. Rows leave this view at kickoff. All price changes includes lengthening and keeps every row separate. Main lines offers time-based ordering. The page preserves filters, sort and selected move while refreshing.
+
+Select any row for its bookmaker comparison. The selected move is highlighted. The complete match timeline below it includes other markets, both directions and UK comparison evidence. Provider quote time is the timestamp attached to the odds. Spotted time is our receipt of the response. Both are UK time to the second. Neither verifies the instant a bookmaker changed the price.
+
+The comparison uses all recorded shortenings, including books and amounts filtered out of the list. It requires the same sport, event, kickoff, period, market, exact line and side. A fixed ten-minute window starts with the initial detection scan. Books in that first scan tie even when their provider clocks differ. The first drop by a different book in a later scan confirms. A repeated drop by an existing book is shown separately. Each delay is measured from the first scan’s receipt. An interval over ten minutes begins a new group. The first visible group can include earlier evidence outside the 24-hour view without adding it to the displayed totals.
 
 ### Price continuity
 
@@ -56,14 +64,12 @@ Each open line has two clocks. The provider timestamp records when the source la
 
 Compare decimal prices with the same sport, provider event, kickoff, book, market, period, line and side. A change from 2.00 to 1.85 is 7.5% shorter. The provider handicap is the home line. The away display reverses its sign. A shift needs an explicit, unique main marker. The current schema provides none. The optional cached opening helper is provider first seen context only and cannot trigger detection.
 
-Feed order groups any shortening on the same selection across books within ten minutes of the first poll. Same-poll leaders tie. The lag measures receipt to first later confirmation. Changes remain visible without confirmation. This measures local detection only.
-
 Only exact, unambiguous football fixture matches, including reviewed whole-name aliases, are eligible for local comparison. The earliest subsequent pre-kickoff UK display on the exact market, side and line comes from the saved 1X2 and goals CSVs. Missing or unsupported matches remain unknown. Basketball stays provider-only pending explicit overtime terms. A display cannot establish stake or execution.
 
 ## Checks
 
 ```powershell
 python -m unittest discover -s scripts/tests -p test_odds_drop.py
-node --test scripts/tests/odds-drop-store.test.mjs
+node --test scripts/tests/odds-drop-store.test.mjs src/app/ops/odds-drop-desk/moves.test.mjs
 npm run build
 ```

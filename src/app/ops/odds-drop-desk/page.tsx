@@ -29,6 +29,9 @@ async function snapshot(sport: "football" | "basketball"): Promise<Snapshot | nu
     return data.sport === sport &&
       data.health &&
       Array.isArray(data.moves) &&
+      (data.leadIn == null ||
+        (Array.isArray(data.leadIn) &&
+          data.leadIn.every((m: Snapshot["moves"][number]) => m.sport === sport))) &&
       data.moves.every((m: Snapshot["moves"][number]) => m.sport === sport)
       ? data
       : null;
@@ -67,7 +70,11 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
           : "Pre-match · Full game · Overtime rules unverified, no UK comparison"}
         {" · UK times · Max bet: unknown"}
       </p>
-      <PollStatus run={data?.run} missing={Boolean(data?.health.missing || data?.health.unpolled)} />
+      <PollStatus
+        key={sport + "-status"}
+        run={data?.run}
+        missing={Boolean(data?.health.missing || data?.health.unpolled)}
+      />
       {data ? (
         <Board key={sport} data={data} />
       ) : (

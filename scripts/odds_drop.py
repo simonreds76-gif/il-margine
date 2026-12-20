@@ -694,6 +694,13 @@ def board(db, sport, now):
         "run": dict(run) if run else None,
         "health": last,
         "leagues": leagues,
+        # Include pre-window evidence only when a drop can still belong to
+        # the first ten minutes of the visible board. Never count it in totals.
+        "leadIn": [
+            dict(m, uk=None)
+            for m in moves
+            if m["received"] < now - 86400 and m["kind"] == "price" and m["drop"] > 0
+        ],
         "moves": [m for m in reversed(moves) if m["received"] >= now - 86400],
     }
 

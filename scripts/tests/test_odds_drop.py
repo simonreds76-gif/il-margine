@@ -654,3 +654,14 @@ class TestDesk(unittest.TestCase):
             run.side_effect = OSError()
             with self.assertRaises(desk.Stop):
                 desk.deliver(self.path.parent)
+
+    def test_pre_window_confirmation_context_excluded_from_board_counts(self):
+        self.poll(T, quote(T), quote(T, book="sbobet"))
+        self.poll(T + 90, quote(T + 90, 1.9), quote(T, book="sbobet"))
+        self.poll(T + 180, quote(T + 90, 1.9), quote(T + 180, 1.85, book="sbobet"))
+        board = desk.board(self.db, "football", T + 86400 + 120)
+        self.assertEqual(["crown"], [m["book"] for m in board["leadIn"]])
+        self.assertEqual(["sbobet"], [m["book"] for m in board["moves"]])
+        self.assertEqual(["crown"], board["moves"][0]["leaders"])
+        self.assertEqual(90, board["moves"][0]["lag"])
+        self.assertFalse(desk.board(self.db, "basketball", T + 86400 + 120)["leadIn"])

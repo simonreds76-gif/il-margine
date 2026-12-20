@@ -293,3 +293,162 @@
   padding: 10px 14px;
   line-height: 1.55;
 }
+.refreshBar,
+.refreshActions,
+.toolbar,
+.stepHead,
+.stepPrice,
+.pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.refreshBar,
+.toolbar,
+.stepHead,
+.stepPrice {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.refreshBar {
+  margin: 0 0 16px;
+}
+.refreshBar p {
+  margin: 0;
+  flex: 1 1 480px;
+}
+.refreshActions,
+.views > span {
+  color: var(--dim);
+  font-size: 13px;
+}
+.refreshActions button {
+  background: #13272b;
+  color: var(--mint);
+  border: 1px solid #376557;
+  border-radius: 7px;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.refreshActions button:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.toolbar {
+  margin: 14px 0;
+}
+.toolbar .views {
+  margin: 0;
+}
+.toolbar .views[aria-label="Sort"] button[aria-pressed="true"] {
+  color: var(--mint);
+  background: #17352f;
+  border-color: #57ad95;
+}
+.grid {
+  grid-template-columns: minmax(0, 1fr) minmax(306px, 30%);
+}
+.desk tbody tr {
+  cursor: pointer;
+}
+.desk tbody tr:hover {
+  background: #19302f;
+}
+.desk td .expand {
+  display: block;
+  font-size: 12px;
+  margin-top: 6px;
+  color: var(--dim);
+}
+.grid aside {
+  scroll-margin-top: 88px;
+}
+.pick {
+  color: var(--dim);
+  font-weight: 500;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.pick small {
+  font-size: 13px;
+}
+.sequence {
+  max-height: 52vh;
+  overflow: auto;
+}
+.sequence li {
+  padding: 13px 16px;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--rule);
+}
+.sequence li[data-selected="true"] {
+  background: #16312d;
+  border-left-color: var(--mint);
+}
+.stepHead span {
+  color: var(--mint);
+  background: #0e2124;
+  border: 1px solid #2e524a;
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 12px;
+}
+.stepPrice {
+  margin: 5px 0;
+  gap: 4px;
+  font-size: 16px;
+}
+.stepPrice small {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 650;
+}
+.clocks {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px;
+  font-size: 12px;
+}
+.clocks dt {
+  color: var(--dim);
+}
+.clocks dd {
+  text-align: right;
+}
+.rules {
+  color: var(--dim);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--rule);
+}
+.rules summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.rules p {
+  margin-top: 6px;
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .toolbar .views {
+    width: 100%;
+    gap: 6px;
+  }
+  .toolbar .views button {
+    flex: 1 1 auto;
+    padding: 9px 7px;
+  }
+  .refreshActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .refreshBar p {
+    line-height: 1.6;
+  }
+}

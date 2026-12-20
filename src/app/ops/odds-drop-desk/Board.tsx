@@ -1,33 +1,21 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import s from "./desk.module.css";
 
-type Move = {
-  poll: number;
-  sport: string;
-  event: string;
-  home: string;
-  away: string;
-  kickoff: number;
-  competition: string;
-  league: string;
-  book: string;
-  market: string;
-  side: string;
-  line: string;
-  kind: "price" | "shift";
-  old: string;
-  new: string;
-  drop: number | null;
-  received: number;
-  quoted: number;
-  books: string[];
-  leaders: string[];
-  lag: number | null;
-  uk: { at: number; book: string; price: number } | null;
-};
+import {
+  ordered,
+  groupByFixture,
+  sequenceIndex,
+  keyOf,
+  fixture,
+  checkAt,
+  type Order,
+  type Move,
+  type Step,
+} from "./moves";
+
 type Run = {
   state: "running" | "complete" | "failed";
   poll: number;
@@ -40,6 +28,7 @@ export type Snapshot = {
   threshold: number;
   leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
   moves: Move[];
+  leadIn?: Move[];
   health: {
     at: number | null;
     fixtures: number;
@@ -77,8 +66,6 @@ const clock = new Intl.DateTimeFormat("en-GB", {
 const time = (t: number) => clock.format(t * 1000);
 const price = (v: string) =>
   Number(v).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
-const names = (list: string[]) => list.map((b) => books[b]).join(", ");
-const match = (m: Move) => m.event + "/" + m.kickoff;
 const teams = (m: Move) => m.home + " v " + m.away;
 const markets = (sport: string): Record<string, string> =>
   sport === "football"
@@ -87,43 +74,87 @@ const markets = (sport: string): Record<string, string> =>
 
 export function PollStatus({ run, missing }: { run?: Run | null; missing: boolean }) {
   const router = useRouter();
-  const [now, setNow] = useState<number | null>(null);
+  const [pending, start] = useTransition();
+  const [now, setNow] = useState(0);
+  const [checked, setChecked] = useState<{ at: number; poll?: number } | null>(null);
+  const cooldown = useRef(0);
+  const next = useRef(0);
   const due = run?.due;
+  const poll = run?.poll;
+  const refresh = useCallback(() => {
+    const t = Date.now() / 1000;
+    if (pending || t < cooldown.current) return;
+    cooldown.current = t + 60;
+    next.current = Math.max(t + 60, checkAt(t, due));
+    setChecked({ at: t, poll });
+    setNow(t);
+    start(() => router.refresh());
+  }, [router, pending, poll, due]);
+
   useEffect(() => {
-    let refreshAfter = 0;
-    const check = () => {
-      const seconds = Date.now() / 1000;
-      setNow(seconds);
+    next.current = checkAt(Date.now() / 1000, due);
+  }, [due, poll]);
+
+  useEffect(() => {
+    function tick() {
       if (document.visibilityState !== "visible") return;
-      if (seconds >= refreshAfter && (!due || seconds >= due)) {
-        refreshAfter = seconds + 60;
-        router.refresh();
-      }
-    };
-    const timer = window.setInterval(check, 15000);
-    const first = window.setTimeout(() => {
-      refreshAfter = Date.now() / 1000 + 30;
-      check();
-    }, 0);
-    document.addEventListener("visibilitychange", check);
+      const t = Date.now() / 1000;
+      setNow(t);
+      if (t >= next.current) refresh();
+    }
+    const first = window.setTimeout(tick, 0);
+    const timer = window.setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("focus", tick);
+    window.addEventListener("pageshow", tick);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", check);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("focus", tick);
+      window.removeEventListener("pageshow", tick);
     };
-  }, [router, due]);
-  if (!run) return <p className={s.warning}>No verified poll schedule. Historical data only.</p>;
-  const interval = due ? Math.round(due - run.poll) : 0;
-  const overdue = due && now && now > due + 60;
-  const warning = run.state !== "complete" ? "Scan interrupted. Check the collector."
-    : overdue ? "Snapshot overdue. Showing historical moves."
-    : missing ? "Partial coverage. Check missing and unpolled fixtures." : "";
+  }, [refresh]);
+  const interval = due && run ? Math.round(due - run.poll) : 0;
+  const warning = !run
+    ? "No verified scan. Historical data only."
+    : run.state !== "complete"
+      ? "Scan interrupted. Check the collector."
+      : due && now > due + 60
+        ? "Snapshot overdue. Showing historical moves."
+        : missing
+          ? "Partial coverage. Check missing and unpolled fixtures."
+          : "";
+  const wait = checked ? Math.max(0, Math.ceil(checked.at + 60 - now)) : 0;
   return (
-    <p className={warning ? s.warning : s.note} role="status">
-      {warning && <strong>{warning} </strong>}
-      Scan started {time(run.poll)} UK · {run.calls} requests
-      {due && <> · Minimum interval {Math.floor(interval / 60)}m {interval % 60}s · Next eligible {time(due)} UK</>}
-    </p>
+    <div className={s.refreshBar}>
+      <p className={warning ? s.warning : s.note} role="status">
+        {warning && <strong>{warning} </strong>}
+        {run && (
+          <>
+            Scan started {time(run.poll)} UK · {run.calls} requests
+          </>
+        )}
+        {due && (
+          <>
+            {" "}
+            · Minimum interval {Math.floor(interval / 60)}m {interval % 60}s · Next eligible {time(due)} UK
+          </>
+        )}
+        {checked && !pending && run && <> · {checked.poll === poll ? "No newer scan" : "Updated"}</>}
+      </p>
+      <div className={s.refreshActions}>
+        <span>Auto-refresh on</span>
+        <button
+          type="button"
+          disabled={pending || wait > 0}
+          onClick={refresh}
+          title="Check for a newer saved scan. Available once per minute."
+        >
+          {pending ? "Checking…" : wait ? "Refresh in " + wait + "s" : "↻ Refresh"}
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -145,14 +176,77 @@ function Quote({ m }: { m: Move }) {
   );
 }
 
-function Evidence({ m }: { m: Move }) {
-  if (!m.leaders.length) return <>—</>;
-  const others = m.books.filter((b) => !m.leaders.includes(b));
+const lagText = (seconds: number) =>
+  seconds < 60 ? seconds + "s" : Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
+
+function Evidence({ steps, m }: { steps?: Step[]; m: Move }) {
+  if (!steps) return <>—</>;
+  const step = steps.find((x) => x.move === m)!;
+  const count = new Set(steps.map((x) => x.move.book)).size;
   return (
     <>
-      {m.leaders.length > 1 ? "Tie · " : "First · "}
-      {names(m.leaders)}
-      <small>{others.length ? names(others) + " · first +" + m.lag + "s" : "No later confirmation"}</small>
+      <strong>
+        {step.role}
+        {step.lag > 0 && " +" + lagText(step.lag)}
+      </strong>
+      <small>{count === 1 ? "Only this book" : count + " books shortened"}</small>
+    </>
+  );
+}
+
+function BookOrder({ active, steps }: { active: Move; steps?: Step[] }) {
+  const count = new Set(steps?.map((x) => x.move.book)).size;
+  return (
+    <>
+      <h2>
+        {steps ? "Book by book" : "Selected move"}
+        <span>{steps ? count + (count === 1 ? " book" : " books") : books[active.book]}</span>
+      </h2>
+      <h3>
+        {teams(active)}
+        <span className={s.pick}>
+          <Selection m={active} />
+        </span>
+      </h3>
+      <ol className={s.sequence} aria-label="Selected move evidence">
+        {(steps ?? [{ move: active, role: active.kind === "shift" ? "Line shift" : "Longer", lag: 0 }]).map(
+          ({ move: m, role, lag }) => (
+            <li key={keyOf(m)} data-selected={m === active}>
+              <div className={s.stepHead}>
+                <b>{books[m.book]}</b>
+                <span>
+                  {role}
+                  {lag > 0 && " +" + lagText(lag)}
+                </span>
+              </div>
+              <div className={s.stepPrice}>
+                <Quote m={m} />
+              </div>
+              <dl className={s.clocks}>
+                <dt>Provider quote</dt>
+                <dd>{time(m.quoted)}</dd>
+                <dt>Spotted</dt>
+                <dd>{time(m.received)}</dd>
+              </dl>
+            </li>
+          ),
+        )}
+      </ol>
+      {steps && (
+        <details className={s.rules}>
+          <summary>How book order works</summary>
+          <p>
+            Every shortening on this exact selection counts, including moves below the review threshold. The
+            first scan opens a fixed 10-minute window. Books first seen in that scan tie, even if their
+            quote times differ.
+          </p>
+          <p>
+            Another book in a later scan confirms. A repeat from the same book is a further drop. The delay
+            measures time between our receipts. Provider times show the source’s update, which may differ
+            from the bookmaker’s actual change.
+          </p>
+        </details>
+      )}
     </>
   );
 }
@@ -181,6 +275,26 @@ export default function Board({ data }: { data: Snapshot }) {
   const [view, setView] = useState("review");
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [selected, setSelected] = useState("");
+  const [sort, setSort] = useState<Order>("largest");
+  const [upcomingFrom, setUpcomingFrom] = useState(0);
+  useEffect(() => {
+    if (sort !== "soonest") return;
+    const update = () => setUpcomingFrom(Date.now() / 1000);
+    const next = data.moves.reduce(
+      (soonest, m) => (m.kickoff > upcomingFrom ? Math.min(soonest, m.kickoff) : soonest),
+      Infinity,
+    );
+    const timer = Number.isFinite(next)
+      ? window.setTimeout(update, Math.min(2_147_483_647, Math.max(20, next * 1000 - Date.now() + 10)))
+      : undefined;
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [data, sort, upcomingFrom]);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
   const h = data.health;
   const slate = data.leagues ?? [];
   const available = new Map(slate.map((l) => [l.league, l.competition]));
@@ -191,6 +305,7 @@ export default function Board({ data }: { data: Snapshot }) {
   const cutoff = Number(threshold) > 0 ? Number(threshold) : data.threshold;
   const changes = data.moves.filter(
     (m) =>
+      (sort !== "soonest" || m.kickoff > upcomingFrom) &&
       (!league || league === m.league) &&
       (!book || book === m.book) &&
       (!market || market === m.market) &&
@@ -198,16 +313,24 @@ export default function Board({ data }: { data: Snapshot }) {
   );
   const review = changes.filter((m) => m.kind === "price" && Number(m.drop) >= cutoff);
   const shifts = changes.filter((m) => m.kind === "shift");
-  const visible = (
-    view === "review" ? review : view === "shift" ? shifts : changes.filter((m) => m.kind === "price")
-  ).sort(
-    (a, b) =>
-      b.poll - a.poll ||
-      Object.keys(books).indexOf(a.book) - Object.keys(books).indexOf(b.book) ||
-      b.received - a.received,
+  const order = view === "shift" && sort === "largest" ? "newest" : sort;
+  const visible = ordered(
+    view === "review" ? review : view === "shift" ? shifts : changes.filter((m) => m.kind === "price"),
+    order,
   );
-  const active = visible.find((m) => match(m) === selected) ?? visible[0];
-  const history = active ? data.moves.filter((m) => match(m) === match(active)) : [];
+  const groups = view === "review" ? groupByFixture(visible) : visible.map((m) => [m]);
+  const active = visible.find((m) => keyOf(m) === selected) ?? visible[0];
+  const history = active ? data.moves.filter((m) => fixture(m) === fixture(active)) : [];
+  const choose = (m: Move) => {
+    setSelected(keyOf(m));
+    if (window.matchMedia("(max-width: 1100px)").matches)
+      document.getElementById("match-history")?.scrollIntoView({ block: "start" });
+  };
+  const orders = [
+    ["largest", "Largest"],
+    ["newest", "Newest"],
+    ["soonest", "Starting soonest"],
+  ] as const;
   return (
     <>
       <section className={s.stats} aria-label="Last poll">
@@ -239,8 +362,8 @@ export default function Board({ data }: { data: Snapshot }) {
           <>
             {" "}
             {h.retained != null && <strong>{h.retained} older open quotes kept as baselines. </strong>}
-            Age checks · {h.flagged} provider flagged · {h.old_snapshot} in snapshots over 5 min
-            · {h.old_quote} individual quotes over 5 min · {h.invalid_clock} invalid clocks.
+            Age checks · {h.flagged} provider flagged · {h.old_snapshot} in snapshots over 5 min ·{" "}
+            {h.old_quote} individual quotes over 5 min · {h.invalid_clock} invalid clocks.
           </>
         ) : (
           <> Detailed age checks unavailable for this snapshot.</>
@@ -317,24 +440,62 @@ export default function Board({ data }: { data: Snapshot }) {
             : "No fixtures in the latest poll"}
         </p>
       )}
-      <div className={s.views}>
-        {[
-          ["review", "Review", review.length],
-          ["all", "All price changes", changes.length - shifts.length],
-          ["shift", "Main lines", shifts.length],
-        ].map(([key, label, n]) => (
-          <button key={key} aria-pressed={view === key} onClick={() => setView(String(key))}>
-            {label} · {n}
-          </button>
-        ))}
+      <div className={s.toolbar}>
+        <div className={s.views} role="group" aria-label="Show moves">
+          {[
+            ["review", "Review", review.length],
+            ["all", "All price changes", changes.length - shifts.length],
+            ["shift", "Main lines", shifts.length],
+          ].map(([key, label, n]) => (
+            <button
+              key={key}
+              aria-pressed={view === key}
+              onClick={() => {
+                setView(String(key));
+                setSelected("");
+              }}
+            >
+              {label} · {n}
+            </button>
+          ))}
+        </div>
+        <div className={s.views} role="group" aria-label="Sort">
+          <span>Sort</span>
+          {orders
+            .filter(([k]) => view !== "shift" || k !== "largest")
+            .map(([k, label]) => (
+              <button
+                type="button"
+                key={k}
+                aria-pressed={order === k}
+                onClick={() => {
+                  if (k === "soonest") setUpcomingFrom(Date.now() / 1000);
+                  setSort(k);
+                  setSelected("");
+                }}
+              >
+                {label}
+              </button>
+            ))}
+        </div>
       </div>
       <div className={s.grid}>
         <section className={s.panel}>
           <h2>
-            Moves <span>24h to snapshot · newest poll first</span>
+            {view === "review"
+              ? "Review · " + groups.length + (groups.length === 1 ? " match" : " matches")
+              : "Moves"}
+            <span>
+              24h to snapshot ·{" "}
+              {order === "largest"
+                ? "biggest % drop first"
+                : order === "newest"
+                  ? "newest scan first"
+                  : "upcoming only"}
+            </span>
           </h2>
           {visible.length ? (
-            <div className={s.scroll}>
+            <div className={s.scroll} key={view + order}>
               <table>
                 <thead>
                   <tr>
@@ -342,44 +503,86 @@ export default function Board({ data }: { data: Snapshot }) {
                     <th>Book / selection</th>
                     <th>{view === "shift" ? "Line" : "Price"}</th>
                     <th>Spotted / age</th>
-                    <th>Feed order</th>
+                    <th>Book order</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visible.map((m, i) => (
-                    <tr key={i} data-active={match(m) === match(active)}>
-                      <td>
-                        <button
-                          onClick={() => {
-                            setSelected(match(m));
-                            if (window.matchMedia("(max-width: 1050px)").matches)
-                              document.getElementById("match-history")?.scrollIntoView();
-                          }}
-                          aria-label={"Show timeline for " + teams(m)}
-                        >
-                          {teams(m)}
-                        </button>
-                        <small>
-                          {m.competition} · {time(m.kickoff)}
-                        </small>
-                      </td>
-                      <td>
-                        <strong>{books[m.book]}</strong>
-                        <br />
-                        <Selection m={m} />
-                      </td>
-                      <td>
-                        <Quote m={m} />
-                      </td>
-                      <td>
-                        {time(m.received)}
-                        <small>{Math.floor(m.received - m.quoted)}s old</small>
-                      </td>
-                      <td>
-                        <Evidence m={m} />
-                      </td>
-                    </tr>
-                  ))}
+                  {groups.map((group) => {
+                    const lead = group[0];
+                    const id = fixture(lead);
+                    const open = expanded.has(id);
+                    const biggest = group.reduce((top, row) =>
+                      Number(row.drop) > Number(top.drop) ? row : top,
+                    );
+                    return (
+                      <Fragment key={keyOf(lead)}>
+                        {(open ? group : [lead]).map((m) => (
+                          <tr key={keyOf(m)} data-active={m === active} onClick={() => choose(m)}>
+                            <td>
+                              <button
+                                type="button"
+                                aria-pressed={m === active}
+                                aria-label={[
+                                  "Show timeline for",
+                                  teams(m),
+                                  books[m.book],
+                                  m.market,
+                                  m.side,
+                                  m.line,
+                                  time(m.received),
+                                ].join(" ")}
+                              >
+                                {teams(m)}
+                              </button>
+                              <small>
+                                {m.competition} · {time(m.kickoff)}
+                              </small>
+                              {m === lead && group.length > 1 && (
+                                <button
+                                  type="button"
+                                  className={s.expand}
+                                  aria-expanded={open}
+                                  onClick={(event) => {
+                                    event.stopPropagation();
+                                    const next = new Set(expanded);
+                                    if (open) {
+                                      next.delete(id);
+                                      if (group.includes(active)) setSelected(keyOf(lead));
+                                    } else next.add(id);
+                                    setExpanded(next);
+                                  }}
+                                >
+                                  {open
+                                    ? "Show less"
+                                    : "+ " +
+                                      (group.length - 1) +
+                                      " more" +
+                                      (biggest !== lead
+                                        ? " · largest " + Number(biggest.drop).toFixed(2) + "%"
+                                        : "")}
+                                </button>
+                              )}
+                            </td>
+                            <td>
+                              <strong>{books[m.book]}</strong>
+                              <br />
+                              <Selection m={m} />
+                            </td>
+                            <td>
+                              <Quote m={m} />
+                            </td>
+                            <td>
+                              {time(m.received)}
+                              <small>{Math.floor(m.received - m.quoted)}s old</small>
+                            </td>
+                            <td>
+                              <Evidence m={m} steps={sequences.get(m)} />
+                            </td>
+                          </tr>
+                        ))}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -389,25 +592,28 @@ export default function Board({ data }: { data: Snapshot }) {
                 ? "No verified main-line shifts. Alternate lines do not count."
                 : view === "review" && changes.length
                   ? "No moves meet this threshold. See all price changes."
-                  : "No matching changes. First prices establish a baseline."}
+                  : order === "soonest"
+                    ? "No matching upcoming moves. Choose Newest to include earlier kickoffs."
+                    : "No matching changes. First prices establish a baseline."}
             </p>
           )}
         </section>
         <aside className={s.panel} id="match-history">
-          <h2>
-            Match timeline <span>All books</span>
-          </h2>
           {active ? (
             <>
-              <h3>{teams(active)}</h3>
-              <ol key={match(active)} className={s.timeline}>
+              <BookOrder key={keyOf(active)} active={active} steps={sequences.get(active)} />
+              <h2>
+                Match timeline <span>All books · newest first</span>
+              </h2>
+              <ol key={fixture(active)} className={s.timeline}>
                 {history.map((m, i) => (
                   <li key={i}>
                     <small>
-                      {time(m.received)} · {books[m.book]}
+                      {books[m.book]} · Spotted {time(m.received)}
                     </small>
                     <Selection m={m} />
                     <Quote m={m} />
+                    <small>Provider quote {time(m.quoted)}</small>
                     <small>
                       UK after move ·{" "}
                       {m.uk
@@ -424,8 +630,9 @@ export default function Board({ data }: { data: Snapshot }) {
         </aside>
       </div>
       <p className={s.note}>
-        Quote age at receipt. Feed order groups same-side drops on the same line within 10 minutes. Books
-        first seen in one poll tie. A displayed UK price gives no evidence of stake or execution.
+        Times are UK. Quote age is measured at receipt. Book order compares the same fixture, market,
+        period, line and side within 10 minutes. Books spotted in the same first scan tie. A UK price cannot
+        establish stake or execution.
       </p>
     </>
   );
