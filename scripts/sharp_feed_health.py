@@ -37,13 +37,13 @@ def timestamps(obj):
 
 
 def price_age(key, events, now):
-    """Age of Pinnacle's newest price across the next five matches in eight hours, or why there is none."""
+    """Age of the newest Crown or SBObet price across the next five matches in eight hours, or why there is none."""
     nxt = upcoming(events, now)[:5]
     if not nxt:
         return None, "no_match"
     try:
         response = requests.post(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer " + key},
-                                 json={"event_ids": [e["id"] for e in nxt], "bookmakers": "pinnacle"},
+                                 json={"event_ids": [e["id"] for e in nxt], "bookmakers": "crown,sbobet"},
                                  timeout=20, allow_redirects=False)
         if response.status_code != 200:
             return None, f"{response.status_code // 100}xx"
@@ -164,7 +164,7 @@ def summary(root, day):
     return (f"Sharp feed {day} to 23:55 UK. Uptime {uptime} ({good}/{len(rows)} checks), "
             f"{len(outages)} outages, longest {longest}. Median response {typical('response_ms', 'ms')}, "
             f"median as_of age {typical('newest_as_of_age_s', 's')}, "
-            f"median Pinnacle price age {typical('price_age_s', 's')} "
+            f"median Crown/SBO price age {typical('price_age_s', 's')} "
             f"({sum(r.get('price_age_s') is not None for r in rows)}/{len(rows)} checks).")
 
 

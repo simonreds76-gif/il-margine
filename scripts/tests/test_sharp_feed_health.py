@@ -134,28 +134,28 @@ class PriceAge(unittest.TestCase):
                 patch.object(health.time, "monotonic", side_effect=[1, 1.1]):
             return health.probe("dummy"), post
 
-    def test_next_match_pinnacle_price_age(self):
+    def test_next_match_crown_sbo_price_age(self):
         odds = {"data": [{"event_id": "ev_1", "odds": [
-            {"bookmaker": "pinnacle", "as_of": "2026-12-12T15:58:30Z"},
-            {"bookmaker": "pinnacle", "as_of": "2026-12-12T15:59:20Z"}]}]}
+            {"bookmaker": "crown", "as_of": "2026-12-12T15:58:30Z"},
+            {"bookmaker": "sbobet", "as_of": "2026-12-12T15:59:20Z"}]}]}
         row, post = self.run_probe(self.events("2026-12-12T15:00:00Z", "2026-12-12T17:00:00Z",
                                                "2026-12-12T19:00:00Z"), odds)
         post.assert_called_once_with(BASE + "/v1/odds/batch", headers={"Authorization": "Bearer dummy"},
-                                     json={"event_ids": ["ev_1", "ev_2"], "bookmakers": "pinnacle"},
+                                     json={"event_ids": ["ev_1", "ev_2"], "bookmakers": "crown,sbobet"},
                                      timeout=20, allow_redirects=False)
         self.assertEqual((row["price_age_s"], row["price_error"]), (40, None))
         self.assertEqual(row["response_ms"], 100)          # the event list only
 
-    def test_reads_the_next_five_matches_and_uses_any_pinnacle_price(self):
+    def test_reads_the_next_five_matches_and_uses_any_crown_or_sbo_price(self):
         starts = [f"2026-12-12T{h}:00:00Z" for h in (17, 18, 19, 20, 21, 22)]
         odds = {"data": [{"event_id": "ev_0", "odds": []},
-                         {"event_id": "ev_3", "odds": [{"bookmaker": "pinnacle", "as_of": "2026-12-12T15:59:00Z"}]}]}
+                         {"event_id": "ev_3", "odds": [{"bookmaker": "crown", "as_of": "2026-12-12T15:59:00Z"}]}]}
         row, post = self.run_probe(self.events(*starts), odds)
         self.assertEqual(post.call_args.kwargs["json"]["event_ids"], ["ev_0", "ev_1", "ev_2", "ev_3", "ev_4"])
         self.assertEqual((row["price_age_s"], row["price_error"]), (60, None))
 
     def test_quotes_without_a_time_are_told_apart_from_no_quotes(self):
-        odds = {"data": [{"event_id": "ev_0", "odds": [{"bookmaker": "pinnacle", "prices": [1.9]}]}]}
+        odds = {"data": [{"event_id": "ev_0", "odds": [{"bookmaker": "sbobet", "prices": [1.9]}]}]}
         row, _ = self.run_probe(self.events("2026-12-12T17:00:00Z"), odds)
         self.assertEqual((row["price_age_s"], row["price_error"]), (None, "no_as_of"))
 
@@ -271,7 +271,7 @@ class Monitor(unittest.TestCase):
         self.sample("2026-12-13T00:02:00Z")
         self.sample("2026-12-13T00:03:00Z", summary=True)
         self.assertEqual(len(self.messages()), 1)
-        for part in ("100.0%", "0 outages", "response 4 ms", "as_of age 4 s", "Pinnacle price age n/a (0/2 checks)"):
+        for part in ("100.0%", "0 outages", "response 4 ms", "as_of age 4 s", "Crown/SBO price age n/a (0/2 checks)"):
             self.assertIn(part, self.messages()[0])
 
     def test_summary_reports_price_age_and_how_many_checks_had_one(self):
@@ -279,7 +279,7 @@ class Monitor(unittest.TestCase):
                      newest_as_of_age_s=None, price_age_s=age, price_error=None if age is not None else "no_match")
                 for i, age in enumerate([10, 30, None])]
         (self.root / "2026-12-12.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
-        self.assertIn("Pinnacle price age 20 s (2/3 checks)", health.summary(self.root, health.date(2026, 12, 12)))
+        self.assertIn("Crown/SBO price age 20 s (2/3 checks)", health.summary(self.root, health.date(2026, 12, 12)))
 
     @patch("sharp_feed_health.requests.post")
     def test_delivery_failure_keeps_only_unsent_messages(self, post):
