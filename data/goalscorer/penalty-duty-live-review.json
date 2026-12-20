@@ -1,9 +1,83 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-20T14:10:59.657458+00:00",
+  "generated_at": "2026-12-20T16:11:01.329132+00:00",
   "league": "serie-a",
-  "row_count": 6,
+  "row_count": 7,
   "rows": [
+    {
+      "date": "2026-12-20",
+      "league": "serie-a",
+      "review_source": "verified_match_report",
+      "match": "Torino vs Cagliari",
+      "team": "Torino",
+      "opponent": "Cagliari",
+      "actual_taker": "Rolando Mandragora",
+      "actual_role_pre_match": "none",
+      "penalties_attempted": 1,
+      "penalties_scored": 1,
+      "distinct_takers_in_match": 1,
+      "minute": "31",
+      "event_type": "Goal",
+      "event_result": "scored",
+      "primary_pre_match": "Nikola Vlašić",
+      "secondary_pre_match": "Duván Zapata",
+      "tertiary_pre_match": "Giovanni Simeone",
+      "primary_lineup_status": "unknown",
+      "secondary_lineup_status": "unknown",
+      "tertiary_lineup_status": "confirmed_starter",
+      "active_taker_pre_match": "Giovanni Simeone",
+      "active_slot_pre_match": "tertiary",
+      "team_lineup_status": "unknown",
+      "review_type": "unranked_taker",
+      "review_priority": "high",
+      "editorial_note": "Rolando Mandragora took 1 penalty attempt and scored for Torino vs Cagliari. Primary pre-match: Nikola Vlašić (unknown). Secondary pre-match: Duván Zapata (unknown). Pre-match active slot was tertiary -> Giovanni Simeone. Strong review flag: the taker was not in the tracked top three.",
+      "context_generated_at": "2026-12-20T15:41:31Z",
+      "context_source_path": "data/goalscorer/penalty-duty-context.json",
+      "actual_taker_match_status": "Yes - started",
+      "primary_on_pitch_at_penalty": "No - bench, on 77'",
+      "secondary_on_pitch_at_penalty": "No - absent from matchday squad",
+      "tertiary_on_pitch_at_penalty": "Yes - started",
+      "actual_taker_on_pitch_at_penalty": "Yes - started",
+      "event_evidence": [
+        {
+          "id": "review|serie-a|17949618373677941629|2121303939249557088",
+          "source_event_id": "2121303939249557088",
+          "match_id": "17949618373677941629",
+          "source_url": "",
+          "observed_at": "2026-12-20T16:11:18+00:00",
+          "event_date": "2026-12-20",
+          "season": "2026/27",
+          "team": "Torino",
+          "taker": "Rolando Mandragora",
+          "primary": "Nikola Vlašić",
+          "primary_on_pitch": false,
+          "on_pitch_proof": {
+            "player": "Nikola Vlašić",
+            "minute": 31,
+            "added_time": 0,
+            "method": "completed_lineup_timeline",
+            "player_id": "206378",
+            "bucket": "subs",
+            "substitutions": [
+              {
+                "type": "subin",
+                "time": 77,
+                "added_time": 0
+              }
+            ],
+            "events": [],
+            "reason": "not_on_pitch"
+          },
+          "minute": 31,
+          "penalty_kind": "in_match",
+          "competitive": true,
+          "finished": true,
+          "match": "Torino vs Cagliari",
+          "event_result": "scored",
+          "penalty_source": "private_feed"
+        }
+      ]
+    },
     {
       "date": "2026-12-20",
       "league": "serie-a",
@@ -487,10 +561,6 @@
   },
   "hot_source_health": {
     "complete": true,
-    "matches_checked": 1,
-    "errors": [],
-    "dates_requested": [
-      "20261220"
-    ]
+    "matches_checked": 1
   }
 }
