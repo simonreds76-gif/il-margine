@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "David Raya",
         "Ben White",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-20T16:30:00+00:00",
       "home_team": "Arsenal",
       "away_team": "Manchester United",
-      "observed_at": "2026-12-20T15:24:30.278227+00:00",
-      "changed_at": "2026-12-20T15:24:30.278227+00:00",
+      "observed_at": "2026-12-20T15:51:56.191177+00:00",
+      "changed_at": "2026-12-20T15:51:56.191177+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-aea75bcff7d33a7bf88d5d3b",
+        "kickoff_utc": "2026-12-20T16:30:00+00:00",
+        "lineup_fingerprint": "e0a354d44deaf5529555",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     },
     {
       "lineup_type": "standard",

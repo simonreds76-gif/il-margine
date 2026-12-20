@@ -1,34 +1,34 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Frederik Rønnow",
         "Marvin Friedrich",
         "Leopold Querfeld",
         "Zeno Van Den Bosch",
-        "Janik Haberer",
+        "Christopher Trimmel",
         "Woo-Yeong Jeong",
         "Michel Aebischer",
-        "András Schäfer",
+        "Aljoscha Kemlein",
         "Tom Alexander Rothe",
         "Andrej Ilić",
         "Emmanuel Latte Lath"
       ],
       "away_players": [
         "Oliver Baumann",
-        "Natnael Abraha",
+        "Vladimír Coufal",
         "Robin Hranáč",
         "Koki Machida",
         "Mats Rots",
-        "Adam Daghim",
         "Leon Avdullahu",
-        "Cajetan Lenz",
         "Patrick Wimmer",
-        "Fisnik Asllani",
-        "Adam Hložek"
+        "Bambasé Conté",
+        "Adam Daghim",
+        "Adam Hložek",
+        "Fisnik Asllani"
       ],
       "home_starters": [
         {
@@ -71,21 +71,21 @@
           "lineup_player_key": "534daf244ecf109b7be5ff56"
         },
         {
-          "name": "Janik Haberer",
+          "name": "Christopher Trimmel",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "96b6dce950b256fa1f9225d3"
+          "lineup_player_key": "670111a41a0add5547393ed4"
         },
         {
           "name": "Woo-Yeong Jeong",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "60d6bc0d6c1fa5499332a22a"
@@ -101,21 +101,21 @@
           "lineup_player_key": "c19f3b5ee8644265561ce86a"
         },
         {
-          "name": "András Schäfer",
+          "name": "Aljoscha Kemlein",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "ba214510fabd8bd95faa55c8"
+          "lineup_player_key": "2cb56e520d54cf7943e211c6"
         },
         {
           "name": "Tom Alexander Rothe",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9e9270cb239a8d84b88c238c"
@@ -152,14 +152,14 @@
           "position_id": ""
         },
         {
-          "name": "Natnael Abraha",
+          "name": "Vladimír Coufal",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b02064d3a8efe1a326266c33"
+          "lineup_player_key": "07dfc7c35ced2d5286696abe"
         },
         {
           "name": "Robin Hranáč",
@@ -192,16 +192,6 @@
           "lineup_player_key": "f6130875c3f7b40504550f3c"
         },
         {
-          "name": "Adam Daghim",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "FW",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "d3b4c91016bb48bd950007fc"
-        },
-        {
           "name": "Leon Avdullahu",
           "line_index": -1,
           "line_size": 0,
@@ -210,16 +200,6 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "9f89a8a4e49151136f8c172a"
-        },
-        {
-          "name": "Cajetan Lenz",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a292deb1798e62542e367d93"
         },
         {
           "name": "Patrick Wimmer",
@@ -232,14 +212,24 @@
           "lineup_player_key": "85dfcf944a65cf9cb680f26a"
         },
         {
-          "name": "Fisnik Asllani",
+          "name": "Bambasé Conté",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "82f5e375ee9420e36d1c4c87"
+          "lineup_player_key": "709de74b1e923e4e77f8c788"
+        },
+        {
+          "name": "Adam Daghim",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d3b4c91016bb48bd950007fc"
         },
         {
           "name": "Adam Hložek",
@@ -250,6 +240,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "1eea69c148ec3eda23cf3d48"
+        },
+        {
+          "name": "Fisnik Asllani",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "82f5e375ee9420e36d1c4c87"
         }
       ],
       "home_subs": [],
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-20T16:30:00+00:00",
       "home_team": "1. FC Union Berlin",
       "away_team": "TSG Hoffenheim",
-      "observed_at": "2026-12-20T15:24:24.148624+00:00",
-      "changed_at": "2026-12-20T15:24:24.148624+00:00",
+      "observed_at": "2026-12-20T15:51:49.579986+00:00",
+      "changed_at": "2026-12-20T15:51:49.579986+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-fdb33f14455a18d041a72671",
+        "kickoff_utc": "2026-12-20T16:30:00+00:00",
+        "lineup_fingerprint": "4a3a9ce19503b8e33fb8",
+        "home": "3-5-2",
+        "away": "4-1-3-2"
+      }
     },
     {
       "lineup_type": "predicted",

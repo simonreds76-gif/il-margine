@@ -270,29 +270,29 @@
       "away_status": "Expected XI",
       "home_players": [
         "Justin Bijlow",
-        "Mario Mitaj",
-        "Johan Vásquez",
-        "Alessandro Marcandalli",
         "Kingsley Ehizibue",
-        "Leo Østigård",
+        "Alessandro Marcandalli",
+        "Johan Vásquez",
         "Mikael Ellertsson",
         "Morten Frendrup",
+        "Djibril Sow",
         "Hamed Junior Traoré",
-        "Milutin Osmajić",
-        "Junior Messias"
+        "Mario Mitaj",
+        "Junior Messias",
+        "Milutin Osmajić"
       ],
       "away_players": [
         "Maduka Okoye",
-        "Hassane Kamara",
         "James Abankwah",
+        "David Alaba",
         "Oumar Solet",
         "Mërgim Vojvoda",
-        "Jesper Karlström",
         "Sandi Lovrić",
-        "Oier Zarraga",
-        "Giulio Vinciati",
+        "Jesper Karlström",
+        "Jürgen Ekkelenkamp",
+        "Hassane Kamara",
         "Nicolò Zaniolo",
-        "Jürgen Ekkelenkamp"
+        "Vakoun Issouf Bayo"
       ],
       "home_starters": [
         {
@@ -305,24 +305,14 @@
           "position_id": ""
         },
         {
-          "name": "Mario Mitaj",
+          "name": "Kingsley Ehizibue",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "b130379e75ad5c4195686694"
-        },
-        {
-          "name": "Johan Vásquez",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "DEF",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "a9684d76a066f48a44b8b7a3"
+          "lineup_player_key": "19712e0d4d32369f72b78d0d"
         },
         {
           "name": "Alessandro Marcandalli",
@@ -335,24 +325,14 @@
           "lineup_player_key": "14ef6ff061a8bcd4ad79c9ff"
         },
         {
-          "name": "Kingsley Ehizibue",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "19712e0d4d32369f72b78d0d"
-        },
-        {
-          "name": "Leo Østigård",
+          "name": "Johan Vásquez",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "2359f6ae704937b79a044107"
+          "lineup_player_key": "a9684d76a066f48a44b8b7a3"
         },
         {
           "name": "Mikael Ellertsson",
@@ -375,6 +355,16 @@
           "lineup_player_key": "4b8a14c1283320d295276a72"
         },
         {
+          "name": "Djibril Sow",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "4f4da4420b728630b1cc3178"
+        },
+        {
           "name": "Hamed Junior Traoré",
           "line_index": -1,
           "line_size": 0,
@@ -385,14 +375,14 @@
           "lineup_player_key": "29243e160cc56ba23e952018"
         },
         {
-          "name": "Milutin Osmajić",
+          "name": "Mario Mitaj",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "42ecd08a2622187819f7a8db"
+          "lineup_player_key": "b130379e75ad5c4195686694"
         },
         {
           "name": "Junior Messias",
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b29246ae7788807544ec2113"
+        },
+        {
+          "name": "Milutin Osmajić",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "42ecd08a2622187819f7a8db"
         }
       ],
       "away_starters": [
@@ -416,16 +416,6 @@
           "position_id": ""
         },
         {
-          "name": "Hassane Kamara",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "66d54cdbe0fd77c4f72d00ad"
-        },
-        {
           "name": "James Abankwah",
           "line_index": -1,
           "line_size": 0,
@@ -434,6 +424,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "84fa25d710d4ba42842727cd"
+        },
+        {
+          "name": "David Alaba",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "DEF",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "d52e804f73eed0ff01c97937"
         },
         {
           "name": "Oumar Solet",
@@ -456,16 +456,6 @@
           "lineup_player_key": "159b47e89d4c49697de554c8"
         },
         {
-          "name": "Jesper Karlström",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "618b686e3cff806dcbe323c9"
-        },
-        {
           "name": "Sandi Lovrić",
           "line_index": -1,
           "line_size": 0,
@@ -476,24 +466,34 @@
           "lineup_player_key": "e52c1ac724b987010f816a47"
         },
         {
-          "name": "Oier Zarraga",
+          "name": "Jesper Karlström",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "3dadafbd395927e1533d1783"
+          "lineup_player_key": "618b686e3cff806dcbe323c9"
         },
         {
-          "name": "Giulio Vinciati",
+          "name": "Jürgen Ekkelenkamp",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "FW",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "f716ef7830201c705c340f3b"
+          "lineup_player_key": "cf64e85e58ea093524650c19"
+        },
+        {
+          "name": "Hassane Kamara",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "66d54cdbe0fd77c4f72d00ad"
         },
         {
           "name": "Nicolò Zaniolo",
@@ -506,14 +506,14 @@
           "lineup_player_key": "dae0a9ca6006699f3014c4f2"
         },
         {
-          "name": "Jürgen Ekkelenkamp",
+          "name": "Vakoun Issouf Bayo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "cf64e85e58ea093524650c19"
+          "lineup_player_key": "b55c1d81a8e270deb7a6688b"
         }
       ],
       "home_subs": [],
@@ -523,8 +523,8 @@
       "kickoff_utc": "2026-12-20T17:00:00+00:00",
       "home_team": "Genoa",
       "away_team": "Udinese",
-      "observed_at": "2026-12-18T17:25:30.328587+00:00",
-      "changed_at": "2026-12-18T17:25:30.328587+00:00",
+      "observed_at": "2026-12-20T15:52:02.032384+00:00",
+      "changed_at": "2026-12-20T15:52:02.032384+00:00",
       "home_formation": "",
       "away_formation": ""
     },
