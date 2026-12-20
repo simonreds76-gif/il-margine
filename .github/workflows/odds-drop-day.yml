@@ -4,14 +4,41 @@ on:
     - cron: '46 6-22 * * *'
       timezone: Europe/London
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/odds_drop*.py'
+      - 'scripts/tests/test_odds_drop*.py'
+      - '.github/workflows/odds-drop-day.yml'
 
 permissions:
   contents: read
 concurrency:
-  group: private-odds-drop-daytime
+  group: ${{ github.event_name == 'pull_request' && format('odds-tests-{0}', github.event.pull_request.number) || 'private-odds-drop-daytime' }}
   cancel-in-progress: false
 
 jobs:
+  tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/odds_drop.py
+            /scripts/odds_drop_worker.py
+            /scripts/tests/test_odds_drop*.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet 'requests>=2.32,<3' 'cryptography>=45,<49'
+      - name: Validate guardrails offline
+        run: python -m unittest discover -s scripts/tests -p 'test_odds_drop*.py'
   collect:
     if: github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

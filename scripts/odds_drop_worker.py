@@ -196,6 +196,7 @@ def checkpoint(db, store):
             "open_baselines",
         ):
             db.execute(f"DELETE FROM {table} WHERE poll<?", (cutoff,))
+        db.execute("DELETE FROM chart_runs WHERE end_at<?", (cutoff,))
         db.execute("DELETE FROM calls WHERE at<?", (cutoff,))
         db.execute("DELETE FROM events WHERE kickoff<?", (cutoff,))
         db.execute(
@@ -217,6 +218,115 @@ def restore(store, path):
     return db
 
 
+def chart_history(db, moves, since):
+    """One timeline per exact moving selection. A series belongs to its first move index."""
+    groups = {}
+    for i, m in enumerate(moves):
+        if m["kind"] != "price":
+            continue
+        line = tuple(
+            m[k]
+            for k in ("sport", "event", "kickoff", "book", "market", "period", "line")
+        )
+        groups.setdefault(line, {}).setdefault(m["side"], i)
+    result = {}
+    if not groups:
+        return result
+    # Pre-upgrade prices are immutable ticks. Only draw connections where
+    # there is evidence (a detector move or consecutive valid observations).
+    preceding = {}
+    prev = {}
+    for sport, poll in db.execute("select sport,poll from sweeps order by poll"):
+        preceding[sport, poll] = prev.get(sport)
+        prev[sport] = poll
+    before = {}
+    for m in moves:
+        if m["kind"] == "price":
+            before[
+                m["event"],
+                m["poll"],
+                m["book"],
+                m["market"],
+                m["period"],
+                m["line"],
+                m["side"],
+            ] = m["old"]
+    receipts = {
+        (r[0], r[1], r[2]): r[3]
+        for r in db.execute(
+            "select sport,event,poll,received from health where received>=? and state='ok'",
+            (since,),
+        )
+    }
+
+    def ms(t):
+        return round(t * 1000)
+
+    for line, sides in groups.items():
+        series = json.dumps(
+            (*line[:2], float(line[2]), *line[3:]), separators=(",", ":")
+        )
+        runs = db.execute(
+            "select start,end_at,prices,joined from chart_runs where series=? and end_at>=? order by start",
+            (series, since),
+        ).fetchall()
+        earliest = runs[0][0] if runs else float("inf")
+        history = {side: [] for side in sides}
+        prior = {}
+        sport, event, _, book, market, period, handicap = line
+        for row in db.execute(
+            """SELECT side,received,price,poll FROM observations
+           WHERE sport=? AND event=? AND kickoff=? AND book=? AND market=? AND period=? AND line=?
+           AND received>=? AND received<? ORDER BY received""",
+            (*line, since, earliest),
+        ):
+            side, t, price, poll = row
+            if side not in sides:
+                continue
+            points = history[side]
+            prev_poll = preceding.get((sport, poll))
+            old = before.get((event, poll, book, market, period, handicap, side))
+            pre = receipts.get((sport, event, prev_poll))
+            if old and pre and (not points or ms(pre) > points[-1][2]):
+                points.append([ms(pre), float(old), ms(pre), 0])
+            joined = bool(
+                points
+                and (
+                    (
+                        old
+                        and pre
+                        and points[-1][2] == ms(pre)
+                        and points[-1][1] == float(old)
+                    )
+                    or (
+                        prior.get(side) == prev_poll
+                        and prev_poll
+                        and 0 < t - prev_poll <= 300
+                    )
+                )
+            )
+            points.append([ms(t), float(price), ms(t), int(joined)])
+            prior[side] = poll
+        for start, end, raw, joined in runs:
+            prices = json.loads(raw)
+            for side, points in history.items():
+                if side in prices:
+                    # A run may have started before the rolling window.
+                    if start < since:
+                        start = end
+                    link = bool(
+                        points
+                        and joined
+                        and start > earliest
+                        and ms(start) > points[-1][2]
+                    )
+                    points.append([ms(start), float(prices[side]), ms(end), int(link)])
+        for side, i in sides.items():
+            if history[side]:
+                result[str(i)] = history[side]
+    return result
+
+
 def publish(db, store, directory, verify=False):
     d.export(db, directory, 5)
     pair = {
@@ -225,6 +335,8 @@ def publish(db, store, directory, verify=False):
     }
     if any((item["run"] or {}).get("poll") != latest(db) for item in pair.values()):
         raise RuntimeError("mixed export")
+    for item in pair.values():
+        item["history"] = chart_history(db, item["moves"], time.time() - d.DAY)
     raw = json.dumps(pair, separators=(",", ":"), allow_nan=False).encode()
     if len(raw) > 64 * 1024 * 1024:
         raise RuntimeError("snapshot too large")
