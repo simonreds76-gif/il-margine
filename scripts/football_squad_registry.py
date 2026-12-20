@@ -96,6 +96,73 @@ def write(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, indent=0) + "\n", encoding="utf-8")
 
 
+class InvalidFinals(Exception):
+    """Hold just this tournament. Network and budget stops still halt the entire crawl."""
+
+
+def worldcup_teams(budget):
+    """The 2026 finals are complete. The squads index lists players under multiple team IDs."""
+    events, teams = set(), set()
+    while len(events) < 104:
+        page = budget.get("/api/v2/events/", dict(league_id=27, season_id=188,
+                          date_from="2026-01-01", date_to="2026-12-31", limit=200, offset=len(events)))
+        if not isinstance(page, dict) or page.get("count") != 104 or not rows(page):
+            raise InvalidFinals("incomplete World Cup calendar")
+        for game in rows(page):
+            event = game.get("id")
+            home, away = game.get("home_team_id"), game.get("away_team_id")
+            if (game.get("league_id") != 27 or game.get("season_id") != 188
+                    or game.get("status") != "finished" or game.get("replaced_by")
+                    or any(type(n) is not int or n <= 0 for n in (event, home, away))
+                    or home == away or event in events):
+                raise InvalidFinals("inconsistent World Cup fixture")
+            events.add(event)
+            teams.update((home, away))
+    if len(events) != 104 or len(teams) != 48:
+        raise InvalidFinals("incomplete World Cup field")
+    return sorted(teams)
+
+
+def refresh_worldcup(budget, base, state, now):
+    # Stage all 48 in memory. A stopped/invalid read must not replace any saved roster.
+    pending = {}
+    for team in worldcup_teams(budget):
+        body = budget.get(f"/api/v2/worldcup/squads/{team}/")
+        roster = rows(body)
+        if (not roster or any(p.get("team_id") != team for p in roster)
+                or not any(p.get("status") == "official" for p in roster)
+                or isinstance(body, dict) and (body.get("next") or body.get("count", len(roster)) != len(roster))):
+            raise InvalidFinals("incomplete World Cup squad")
+        pending[team] = roster
+    for team, roster in pending.items():
+        write(base / "worldcup" / f"{team}.json", roster)
+    state["worldcup"] = dict(ids=list(pending), listed_at=now, season_id=188)
+    return len(pending)
+
+
+def national_players(base, state):
+    """Only a unique official player_id can identify a player. A row id belongs to the roster."""
+    claims = {}
+    field = state.get("worldcup", {}).get("ids", [])
+    for team in sorted(set(field)):
+        for p in read(base / "worldcup" / f"{team}.json", []):
+            pid = p.get("player_id")
+            if (type(pid) is not int or pid <= 0 or p.get("team_id") != team
+                    or p.get("status") != "official"):
+                continue
+            claims.setdefault(pid, {})[team] = p
+    selected = {pid: next(iter(by_team.values())) for pid, by_team in claims.items() if len(by_team) == 1}
+    # Before the first complete refresh, the old listing repeats roster aliases.
+    # Preserve an existing, evidenced assignment if the refresh ran out of budget.
+    if len(field) != len(set(field)):
+        previous = read(base / "players.json", {})
+        for pid, by_team in claims.items():
+            prior = previous.get(str(pid), {}).get("national_team_id")
+            if prior in by_team:
+                selected[pid] = by_team[prior]
+    return selected
+
+
 def crawl(api, out, now, max_requests=300, reserve=600):
     base = Path(out) / "registry"
     state = read(base / "state.json", {"leagues": [], "teams": {}, "squads": {}, "worldcup": {}})
@@ -103,11 +170,11 @@ def crawl(api, out, now, max_requests=300, reserve=600):
     budget = Budget(api, max_requests, reserve)
     report = dict(requests=0, leagues=0, clubs_listed=0, squads=0, stopped=None)
 
-    def squad(team_id, folder):
+    def squad(team_id):
         if not due(state["squads"].get(str(team_id)), stamp):
             return
-        body = budget.get(f"/api/v2/teams/{team_id}/squad/" if folder == "squads" else f"/api/v2/worldcup/squads/{team_id}/")
-        write(base / folder / f"{team_id}.json", rows(body))
+        body = budget.get(f"/api/v2/teams/{team_id}/squad/")
+        write(base / "squads" / f"{team_id}.json", rows(body))
         state["squads"][str(team_id)] = now
         report["squads"] += 1
 
@@ -130,12 +197,11 @@ def crawl(api, out, now, max_requests=300, reserve=600):
         for step in [*top, "worldcup", *rest]:
             if step == "worldcup":
                 listed = state["worldcup"]
-                if due(listed.get("listed_at"), stamp):
-                    listed["ids"] = [t.get("team_id") or t.get("id") for t in rows(budget.get("/api/v2/worldcup/squads/"))]
-                    listed["listed_at"] = now
-                for team_id in listed.get("ids") or []:
-                    if type(team_id) is int:
-                        squad(team_id, "worldcup")
+                if listed.get("season_id") != 188 or due(listed.get("listed_at"), stamp):
+                    try:
+                        report["squads"] += refresh_worldcup(budget, base, state, now)
+                    except InvalidFinals as exc:
+                        report["worldcup_held"] = str(exc)
                 continue
             listed = state["teams"].setdefault(str(step["id"]), {})
             if due(listed.get("listed_at"), stamp):
@@ -144,7 +210,7 @@ def crawl(api, out, now, max_requests=300, reserve=600):
                 listed["listed_at"] = now
                 report["clubs_listed"] += 1
             for club in listed.get("clubs") or []:
-                squad(club["id"], "squads")
+                squad(club["id"])
     except Stop as stop:
         report["stopped"] = str(stop)
     report["requests"] = budget.used
@@ -156,29 +222,27 @@ def crawl(api, out, now, max_requests=300, reserve=600):
 
 def build_master(base, state):
     teams, players = {}, {}
+    finalists = set(state.get("worldcup", {}).get("ids", []))
     for league_id, listed in state["teams"].items():
         for club in listed.get("clubs") or []:
             teams[str(club["id"])] = dict(name=club.get("name"), league_id=int(league_id))
     for path in sorted((base / "squads").glob("*.json")):
         team_id = int(path.stem)
+        if team_id in finalists:
+            continue
         for p in read(path, []):
             if type(p.get("id")) is int:
                 entry = players.setdefault(str(p["id"]), {})
                 entry.update(name=p.get("name") or entry.get("name"), team_id=team_id,
                              position=p.get("position") or p.get("specific_position") or entry.get("position"),
                              date_of_birth=p.get("date_of_birth") or entry.get("date_of_birth"))
-    for path in sorted((base / "worldcup").glob("*.json")):
-        team_id = int(path.stem)
+    for team_id in sorted(finalists):
         teams.setdefault(str(team_id), dict(name=None, national=True))
-        for p in read(path, []):
-            # The roster entry ID is local to this competition and can collide
-            # with an entirely different player's club ID.
-            player_id = p.get("player_id")
-            if type(player_id) is int and player_id > 0 and p.get("team_id", team_id) == team_id:
-                entry = players.setdefault(str(player_id), {})
-                entry["national_team_id"] = team_id
-                entry.setdefault("name", p.get("name"))
-                entry.setdefault("date_of_birth", p.get("date_of_birth"))
+    for player_id, p in national_players(base, state).items():
+        entry = players.setdefault(str(player_id), {})
+        entry["national_team_id"] = p["team_id"]
+        entry.setdefault("name", p.get("name"))
+        entry.setdefault("date_of_birth", p.get("date_of_birth"))
     write(base / "teams.json", teams)
     write(base / "players.json", players)
 

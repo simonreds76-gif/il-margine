@@ -138,7 +138,9 @@ def sheets(archive, cache, review, as_of, legacy):
 def collect(archive, clubs, review, as_of, cache, legacy):
     registry = archive / "registry"
     master = read_json(registry / "players.json")
-    stamps = read_json(registry / "state.json")["squads"]
+    state = read_json(registry / "state.json")
+    stamps = state["squads"]
+    finalists = set(state.get("worldcup", {}).get("ids", []))
     by_team = {row["ids"]["feed"]: row for row in clubs.values() if "feed" in row["ids"]}
     profiles, events = {}, set()
     national_seen = {}
@@ -175,6 +177,9 @@ def collect(archive, clubs, review, as_of, cache, legacy):
         raise ValueError("Missing squad evidence")
     for path in sorted(squad_dir.glob("*.json")):
         team = int(path.stem)
+        # A generic squad listing is not evidence of a World Cup call-up.
+        if team in finalists:
+            continue
         day = utc_day(stamps[path.stem])
         if day > as_of:
             continue

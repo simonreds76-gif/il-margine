@@ -16,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-from football_squad_registry import TOP_FIVE, league_country, text
+from football_squad_registry import TOP_FIVE, league_country, national_players, text
 
 ARCHIVE = Path("match-evidence-v1")  # as laid out by match_archive_backup.py
 KINDS = ("league", "team", "player")
@@ -34,20 +34,19 @@ def decoded(path):
 
 def eligible_players(registry, state):
     """Use current league listings and actual squad files, including the listed World Cup teams."""
-    players = {}
+    players = {pid: row.get("name") or "" for pid, row in national_players(registry, state).items()}
     top = [league["id"] for league in state.get("leagues", [])
            if not league.get("is_women") and (league_country(league), text(league.get("name"))) in TOP_FIVE]
     teams = {c["id"] for league in top for c in state.get("teams", {}).get(str(league), {}).get("clubs", [])}
-    for folder, ids in (("squads", teams), ("worldcup", state.get("worldcup", {}).get("ids", []))):
-        for team in ids:
-            if type(team) is not int or team <= 0:
-                continue
-            roster = registry / folder / f"{team}.json"
-            if roster.is_file():
-                for row in json.loads(roster.read_bytes()):
-                    pid = row.get("id")
-                    if type(pid) is int and pid > 0:
-                        players[pid] = row.get("name") or ""
+    for team in teams:
+        if type(team) is not int or team <= 0:
+            continue
+        roster = registry / "squads" / f"{team}.json"
+        if roster.is_file():
+            for row in json.loads(roster.read_bytes()):
+                pid = row.get("id")
+                if type(pid) is int and pid > 0:
+                    players[pid] = row.get("name") or ""
     return players
 
 
