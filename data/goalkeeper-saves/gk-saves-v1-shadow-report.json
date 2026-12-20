@@ -6,7 +6,7 @@
     "blocker_counts": {},
     "candidate_board_preserved": false,
     "eligible_lines": 3,
-    "priced_lines": 127,
+    "priced_lines": 118,
     "provisional_lines": 0,
     "signals_added": 0,
     "value_ladder_lines": 11
@@ -206,32 +206,31 @@
   },
   "forecast_input_capture": {
     "accepted_packets": [
-      "027886b6a67f3a3ce3cecfe2e2241ef6516f8f72a33efda7608808baafe54a88",
-      "618d7f5b1d95116e601844f5bac7db292abed382d703089262a3dcedf036db92",
-      "0e706f8fe906ccbfe668a64bb9b4c7e2763839273abd95ee6aeef4e752b0f841",
-      "daaf28df14ae909a4c84edc54b7461e4581551eb6700fee4c207aa3657aa71d0",
-      "aabb60c51ca992841886d404501c3355d8e650895e7d06fd8d41a96fda70b3a9",
-      "6f1f5c4e2636f4891561e95b1097667498d15e77b975e69e94c785ede8fe9f26",
-      "487995c5b29d93c1af058fdabf0f18b7b8caeca66b8942b1a2728d6dbfee03a6",
-      "8d6034146e498b614848f2a8412628b34ff65e7861de6bcbe7ff7dd334cbebd3",
-      "336b9bc736a98256c9c70b7f8da536cf7b6b4e08fb185bd37cf1d1ca3173d543",
-      "36386f85222fd1ad32bda4e1b10bb8307525f7c49cd4dd34456f2f74f06130bf",
-      "0f94d2da80104398d3a68e9343846f1f039c8df5f2ab366993ffe99e3f976869",
-      "f2719230eae0f15fb4fe05e6d17dc691b9028dd556a61ec5f4cd2d9a9dabc375",
-      "f66d59cb3518fe10b38e08da03c9092ddced44868c00a0ad18a659447fa146d6",
-      "a966accacbbd3ca955a078a3f69fa5c17c7da27333b1318ee6d01e98314f6de1",
-      "3572f24485fe8a869ace15a818ec7d179a6fffb3f9cece293f08786656a0acc0",
-      "0b8df119bef0ed183726c1256ac56d5a95218debe0d03c234e6575c5402d55c1"
+      "37587e3a4e88ae759b6ecce35dde81b4c6092610fe51877451b41bf6bd4a7b81",
+      "a36fdb963aed9940c84c7df7f8928a80e6a5b35495a31bfc0f9e1f096bedcf8a",
+      "1a792a217f42c1794bad2dd9cbf14a3d9ecc0cf3207c03b93cfbdae5de452fe9",
+      "b1f68bc2b1d3abfcf7c470cc187ae4aac1d704394757f6197725b0842b12b0b7",
+      "ab59db8f57e8116a94fa8630e94e7c903658f5895dd1b2c21ce5aee869ab1f0b",
+      "2d0fb61c9fd95581eda40b2f7a76b4b5898879e7bd5b28f4603097b4c711262d",
+      "001c01acbeda0cc48e118b21bf74b865df5d10da0519b6516d0b68f19f2c31f9",
+      "25209d469b7eb963256dee02f4d11fbe8eeb24627dbe71453e8d5c17a09b9cf6",
+      "64aba5d5f860624b1373f973a32310b39aded9dff833de3737d2f7bd7ad8de3f",
+      "8c646c3f4cb36bd60741d48c18ab1b173ef22a3a0d1f1ab771c7f6d8ba2e7714",
+      "9758a1761e36ede421ed1076f5fb5a5b3c6fd7a1c8cd72fe5de2ecdac294d494",
+      "d0fdc9a8fa92749ce6af56bf80304223bb8d4fb85729561689d39a0dec2ef5ea",
+      "96c6847eb0941d926c3820bdcbbf64bbc6ebf21a4eb617699e47d17a2f26b7df",
+      "f8754f177fb323ae08d32fce4be77b968705bee0e68c0de3eef37665611bef65",
+      "c4244b91ba3e12a9093631e90a6af300a31298f8262a9e713728dabe75dc79e8"
     ],
     "actual_stake": 0,
-    "checked_at": "2026-12-20T11:55:00.464408+00:00",
+    "checked_at": "2026-12-20T13:55:33.414587+00:00",
     "counts": {
-      "offers_saved": 127
+      "offers_saved": 118
     },
-    "saved": 16,
+    "saved": 15,
     "status": "CAPTURED"
   },
-  "generated_at": "2026-12-20T11:54:59Z",
+  "generated_at": "2026-12-20T13:55:32Z",
   "half_adjustment": {
     "actual_stake": 0,
     "arms": {
@@ -269,11 +268,12 @@
       }
     },
     "fixtures": 0,
-    "generated_at": "2026-12-20T11:55:00.730078+00:00",
+    "generated_at": "2026-12-20T13:55:33.565084+00:00",
     "holds": {},
     "paired_settled_fixtures": 0,
     "scan_exclusions": {
-      "ineligible_contract_or_input": 127
+      "ineligible_contract_or_input": 116,
+      "superseded_book_board": 2
     },
     "start_at": "2026-11-17T18:55:00+00:00",
     "status": "AWAITING_FIRST_VERIFIED_BOARD"
@@ -283,11 +283,11 @@
     "auto_promote": false,
     "coverage": "Captured Bet365 named-player lines and Grosvenor team-goalkeeper lines from 28 October 2026. Grosvenor results require the registered keeper to play the full 90 minutes with agreeing counts; exceptions stay under review. No historical replay.",
     "exclusions": {
-      "exact_identity_unavailable": 127
+      "exact_identity_unavailable": 118
     },
     "forecast_fixtures": 216,
     "forecast_keepers": 442,
-    "generated_at": "2026-12-20T11:55:00.536717+00:00",
+    "generated_at": "2026-12-20T13:55:33.470118+00:00",
     "last_capture_at": "2026-11-22T16:20:46.809892+00:00",
     "name": "Keeper Watch v1",
     "new_forecasts": 0,
