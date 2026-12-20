@@ -59,6 +59,9 @@ def connect(path):
     db.execute("PRAGMA journal_mode=WAL")
     db.row_factory = sqlite3.Row
     db.executescript("""
+        CREATE TABLE IF NOT EXISTS chart_runs(
+            series TEXT, start REAL, end_at REAL, prices TEXT, joined INTEGER,
+            PRIMARY KEY(series,start)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS calls(at REAL, path TEXT, code INTEGER);
         CREATE INDEX IF NOT EXISTS recent_calls ON calls(at);
         CREATE TABLE IF NOT EXISTS gates(name TEXT PRIMARY KEY, until REAL);
@@ -444,6 +447,55 @@ def record(
                 )
                 for side, price in prices.items()
             ],
+        )
+    # Record actual receipts, not inferred source times. A flat run stores
+    # only its two ends. Never bridge a missing, invalid or suspended line.
+    series = json.dumps(
+        (*prefix[:2], float(prefix[2]), *prefix[3:]), separators=(",", ":")
+    )
+    continuous = bool(
+        prior
+        and prior["poll"] == previous_poll
+        and prior["quoted"] == latest
+        and 0 < received - prior["received"] <= max_gap
+    )
+    updated = False
+    if continuous and old == prices:
+        updated = (
+            db.execute(
+                "UPDATE chart_runs SET end_at=? WHERE series=? AND start=(SELECT max(start) FROM chart_runs WHERE series=?) AND end_at=?",
+                (received, series, series, prior["received"]),
+            ).rowcount
+            == 1
+        )
+    if not updated:
+        if (
+            continuous
+            and not db.execute(
+                "SELECT 1 FROM chart_runs WHERE series=? LIMIT 1", (series,)
+            ).fetchone()
+        ):
+            # A deployment can take over an existing baseline mid-day.
+            db.execute(
+                "INSERT INTO chart_runs VALUES(?,?,?,?,0)",
+                (
+                    series,
+                    prior["received"],
+                    prior["received"],
+                    json.dumps({k: str(v) for k, v in old.items()}),
+                ),
+            )
+        db.execute(
+            "INSERT OR IGNORE INTO chart_runs VALUES(?,?,?,?,?)",
+            (
+                series,
+                received,
+                received,
+                json.dumps(
+                    {k: str(v) for k, v in prices.items()}, separators=(",", ":")
+                ),
+                int(continuous),
+            ),
         )
     db.execute(
         "INSERT OR REPLACE INTO open_baselines VALUES(?,?,?,?,?,?,?,?,?,?,?)",
