@@ -19,6 +19,30 @@ from hosted_match_store import save_observation
 
 
 class RosterCollision(unittest.TestCase):
+    def test_second_roster_requires_equal_national_name_and_same_player_and_birth_date(self):
+        self.profiles[900]["national_team"] = "N2"
+        entries = [(7, self.entry), (8, dict(self.entry, team_id=8, id=55))]
+        def replay(rows, other="Same"):
+            return players.repair_roster_collisions(self.players, self.profiles, rows,
+                {7: "N", 8: "N2"}, {"N": "Same", "N2": other})
+        self.assertEqual(replay(entries[:1]), 0)
+        self.assertEqual(replay(entries, "Other"), 0)
+        self.assertEqual(replay([entries[0], (8, dict(entries[1][1], date_of_birth="1991-02-03"))]), 0)
+        self.assertEqual(replay(entries), 1)
+        self.assertEqual(self.players["one"]["name"], "Club Forward")
+        self.assertEqual(replay(entries), 0)
+
+    def test_purge_only_false_roster_tag_for_established_club_player(self):
+        club = self.players["one"]
+        club.update(name="Other Player", date_of_birth="1995-05-06", position="M", clubs=[{"club":"C"}])
+        self.profiles[42] = dict(name=club["name"], date_of_birth=club["date_of_birth"], national_team="N")
+        self.apply()
+        self.assertEqual(club["national_team"], "N")
+        del self.profiles[42]["national_team"]
+        expected = dict(club, national_team=None)
+        self.apply()
+        self.assertEqual(club, expected)
+
     def setUp(self):
         self.entry = dict(id=42, player_id=900, team_id=7, name="National Keeper", date_of_birth="1999-01-02")
         proof = dict(status="confirmed", automatic=True, rule="fixture-name-shirt", fixture="100",

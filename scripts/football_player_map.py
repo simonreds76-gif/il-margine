@@ -26,9 +26,12 @@ def native(value):
     return type(value) is int and value > 0
 
 
-def repair_roster_collisions(people, profiles, entries, national):
+def repair_roster_collisions(people, profiles, entries, national, national_names=None):
     """Undo a roster-row collision only after the registry has separated both players."""
     by_id = {p["ids"]["feed"]: p for p in people.values() if "feed" in p["ids"]}
+    entries = list(entries)
+    witnesses = {(national[t], e.get("player_id"), e.get("name"), e.get("date_of_birth"))
+                 for t, e in entries if t in national and e.get("team_id") == t and native(e.get("player_id"))}
     repaired = 0
     for team, entry in entries:
         wrong, actual = entry.get("id"), entry.get("player_id")
@@ -41,10 +44,27 @@ def repair_roster_collisions(people, profiles, entries, national):
             continue
         name, dob = entry.get("name"), entry.get("date_of_birth")
         if not name or not dob or any((p.get("name"), p.get("date_of_birth")) != (name, dob)
-                                      for p in (old, correct, profiles[actual])):
+                                      for p in (correct, profiles[actual])):
             continue
-        if (profiles[actual].get("national_team") != national[team] or old.get("clubs")
-                or old.get("national_team") != national[team] or old.get("position")):
+        selected = profiles[actual].get("national_team")
+        if selected != national[team]:
+            # Two roster IDs can represent the same national side. Require
+            # matching entries on both rosters, never a name-only team merge.
+            names = national_names or {}
+            if (not names.get(selected) or names[selected] != names.get(national[team])
+                    or (selected, actual, name, dob) not in witnesses):
+                continue
+        current = profiles.get(wrong, {})
+        if current.get("national_team") or old.get("national_team") != national[team]:
+            continue
+        if old.get("clubs") and current.get("name") and current.get("date_of_birth"):
+            # The old roster key belongs to a different registered club player.
+            if (current["name"] == old.get("name") != name
+                    and current["date_of_birth"] == old.get("date_of_birth") != dob):
+                old["national_team"] = None
+            continue
+        if (old.get("name") != name or old.get("date_of_birth") != dob
+                or old.get("clubs") or old.get("position")):
             continue
         proof = old.get("links", {}).get("pitchapi", {})
         label = proof.get("native_name")
@@ -53,8 +73,7 @@ def repair_roster_collisions(people, profiles, entries, national):
                 and label and label != name and label == proof.get("source_name")
                 and proof.get("native_shirt") and proof["native_shirt"] == proof.get("source_shirt")):
             continue
-        current = profiles.get(wrong, {})
-        if current.get("national_team") or current.get("name") not in (None, label):
+        if current.get("name") not in (None, label):
             continue
         old.update(name=label, national_team=None, date_of_birth=None, position=proof.get("native_position"))
         repaired += 1
@@ -369,7 +388,8 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     entries = ((int(path.stem), entry) for path in sorted((archive / "registry/worldcup").glob("*.json"))
                for entry in read_json(path))
     national = {c["ids"]["feed"]: k for k, c in clubs.items() if c.get("national") and "feed" in c["ids"]}
-    repaired = repair_roster_collisions(people, profiles, entries, national)
+    repaired = repair_roster_collisions(people, profiles, entries, national,
+                                        {key: clubs[key].get("name") for key in national.values()})
     by_feed, added = extend_map(people, profiles, "IMP", 6)
     sightings, states, changes = daily_evidence(evidence, events, as_of[:7], by_feed, review)
     if sightings.keys() - by_feed.keys() or states.keys() - people.keys():
