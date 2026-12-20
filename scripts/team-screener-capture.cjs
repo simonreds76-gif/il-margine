@@ -81,8 +81,19 @@ async function capture(browser){
   throw Error('TEAM_PAGE_LIMIT');
  },{waitUntil:'domcontentloaded',timeout:20000});
 }
+function ownedEndpoint(value){
+ let u;
+ try{u=new URL(value);}catch{throw Error('TEAM_DEBUG_ENDPOINT_INVALID');}
+ if(u.protocol!=='ws:'||!['127.0.0.1','[::1]','localhost'].includes(u.hostname)
+    ||u.port!=='9222'||!/^\/devtools\/browser\/[a-z0-9-]+$/i.test(u.pathname)
+    ||u.username||u.password||u.search||u.hash)throw Error('TEAM_DEBUG_ENDPOINT_INVALID');
+ return u.href;
+}
 async function main(){
- const b=await chromium.connectOverCDP('http://127.0.0.1:9222',{timeout:10000});
+ // The launcher checks that the debugger belongs to the dedicated Opera.
+ // Use that address directly, as the other capture jobs do.
+ const endpoint=ownedEndpoint(process.env.STATSHUB_LOCAL_DEBUG);
+ const b=await chromium.connectOverCDP(endpoint,{timeout:14000});
  try{
   const z=await capture(b);
   const iso=z.captured_at, name=iso.slice(0,10)+'-'+iso.slice(11,16).replace(':','')+'.json';
