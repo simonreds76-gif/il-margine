@@ -9,13 +9,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import requests
 
 
 SCRIPTS = Path(__file__).resolve().parents[1]
-SHELL = shutil.which("powershell.exe") or shutil.which("pwsh")
+SHELL = (shutil.which("powershell.exe") or shutil.which("pwsh")) if os.name == "nt" else None
 SECRET = "private-sentinel"
 
 
@@ -48,6 +48,9 @@ def offline_history():
             if scenario == "object":
                 data = {"error": SECRET}
         elif url.endswith("/matchups"):
+            if scenario == "matchups_down":
+                response.status_code = 503
+                return response
             data = [{"id": 9, "startTime": "2026-12-21T16:00:00Z",
                      "participants": [{"name": "Player One"}, {"name": "Player Two"}]}]
         elif url.endswith("/markets/straight"):
@@ -60,11 +63,12 @@ def offline_history():
         return response
 
     def finalize(run_id, *, status, handle, error=None):
-        Path("run.json").write_text(json.dumps({"status": status, "error": str(error)}))
+        Path("run.json").write_text(json.dumps({"status": status, "error": str(error),
+                                                "details": handle.details, "rows": handle.rows_out}))
 
     with patch.object(run_status, "_insert_running"), patch.object(run_status, "_finalize", finalize), \
             patch("time.sleep"), patch.object(requests, "get", get), \
-            patch.object(requests, "post", return_value=unittest.mock.Mock(ok=True)), \
+            patch.object(requests, "post", return_value=Mock(ok=True)), \
             patch.object(requests.Session, "request", side_effect=AssertionError("network disabled")):
         runpy.run_path("scripts/history.py", run_name="__main__")
 
@@ -108,7 +112,8 @@ class CaptureOutcome(unittest.TestCase):
         receipt = self.root / "run.json"
         self.assertTrue(receipt.exists(), output)
         self.assertNotIn(SECRET, receipt.read_text())
-        self.status = json.loads(receipt.read_text())["status"]
+        self.run_receipt = json.loads(receipt.read_text())
+        self.status = self.run_receipt["status"]
         self.files = [p for p in self.history.glob("*.csv") if p != self.good]
         if wrapper:
             self.assertTrue((self.root / "bet-ran").exists(), output)
@@ -132,6 +137,9 @@ class CaptureOutcome(unittest.TestCase):
     def test_transient_exhausts_league_retries(self):
         self.check_failure("503", 6, "HTTP 503")
 
+    def test_no_prices_after_failed_matchups_is_not_an_empty_slate(self):
+        self.check_failure("matchups_down", 4, "HTTP 503")
+
     def test_timeout_does_not_log_credentials(self):
         self.check_failure("timeout", 6, "Timeout")
 
@@ -146,6 +154,8 @@ class CaptureOutcome(unittest.TestCase):
         self.assertEqual((code, self.status, self.files), (0, "ok", []), output)
         self.assertIn("no_fixtures", output)
         self.assertNotIn("Failed to fetch", output)
+        self.assertEqual(self.run_receipt["details"]["outcome"], "no_fixtures")
+        self.assertEqual(self.run_receipt["rows"], 0)
 
     def check_csv(self):
         self.assertEqual(len(self.files), 1)
@@ -157,6 +167,17 @@ class CaptureOutcome(unittest.TestCase):
         code, output = self.invoke("prices")
         self.assertEqual((code, self.status), (0, "ok"), output)
         self.check_csv()
+        self.assertEqual(self.run_receipt["details"]["csv_file"], self.files[0].name)
+        self.assertEqual(self.run_receipt["rows"], 1)
+
+    @unittest.skipUnless(SHELL, "PowerShell required")
+    def test_wrapper_rejects_silent_zero_exit_with_an_old_csv(self):
+        (self.root / "scripts/history.py").write_text("pass\n")
+        (self.root / "run.json").write_text('{"status": "ok"}')
+        code, output = self.invoke("silent", wrapper=True)
+        self.assertNotEqual(code, 0, output)
+        self.assertEqual(self.heartbeat["state"], "failed")
+        self.assertEqual(self.files, [])
 
     @unittest.skipUnless(SHELL, "PowerShell required")
     def test_wrapper_failure_survives_bet_success(self):
