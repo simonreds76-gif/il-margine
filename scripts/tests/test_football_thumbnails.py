@@ -51,7 +51,7 @@ class Thumbnails(unittest.TestCase):
         put(self.root/"registry/state.json",{"leagues":[{"id":1,"name":"Serie A","country":"italy"}],"teams":{"1":{"clubs":[{"id":10}]}},"worldcup":{"ids":[91]}})
         put(self.root/"registry/teams.json",{"10":{"league_id":99,"name":"Club"}})
         put(self.root/"registry/squads/10.json",[{"id":3},{"id":5}])
-        put(self.root/"registry/worldcup/91.json",[{"id":4}])
+        put(self.root/"registry/worldcup/91.json",[{"id":6,"team_id":91,"player_id":4,"status":"official"}])
         self.index={}
         for kind,prefix,ids in (("league","IML",[1]),("team","IMC",[10]),("player","IMP",[3,4,5,6])):
             rows={}

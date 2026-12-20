@@ -135,6 +135,11 @@ class Registry(unittest.TestCase):
             for folder,team,players in (("squads",30,[(777,"Long Injured")]),("worldcup",901,[(780,"Final squad")]),("worldcup",900,[(779,"Old selection")])):
                 (reg/folder).mkdir(exist_ok=True)
                 (reg/folder/f"{team}.json").write_text(json.dumps([{"id":i,"name":n} for i,n in players]))
+            (reg/"worldcup/901.json").write_text(json.dumps([
+                dict(id=778, player_id=780, team_id=901, status="official", name="Final squad"),
+                dict(id=999, player_id=None, team_id=901, status="official"),
+                dict(id=780, player_id=778, team_id=901, status="preliminary"),
+                dict(id=777, player_id=779, team_id=900, status="official")]))
             found = backup.ids_from_archive(root)
         # Photos for the top five leagues and World Cup squads; every league's badges and logos.
         self.assertEqual(found["player"][777], "Long Injured")
