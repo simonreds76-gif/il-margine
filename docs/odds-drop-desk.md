@@ -2,7 +2,13 @@
 
 `/ops/odds-drop-desk` checks the existing full-board admin session before any read, including React Server Component requests. Anonymous visitors go to `/admin`. There is no public projection, API route, job, alert or wager integration.
 
-## One bounded collection
+## Live collector
+
+The [workflow on main](https://github.com/simonreds76-gif/il-margine/actions/workflows/odds-drop-day.yml) owns the shared ledger. It publishes both sports and their price histories in one encrypted snapshot. Keep the existing private state, keys and schedule. Leave `ODDS_DROP_DIRECTORY` unset on the hosted site. Only the collector needs the provider key. See the [worker instructions](https://github.com/simonreds76-gif/il-margine/blob/main/docs/odds-drop-day.md) for the UK daytime budget and recovery. The worker prioritises 09:00–23:00 and uses spare allowance from 07:00. It rediscovers every scheduled competition from today and tomorrow UTC.
+
+## Isolated manual pilot
+
+The commands in this section are for an isolated test environment. Do not run a second collector or publish a test snapshot to the live buckets. The hosted worker has its own timing and stores price histories. The older standalone pilot sends only changes.
 
 Use Python 3.11+ with requests installed. Set `ODDS_DROP_DIRECTORY` to one persistent, access-restricted absolute directory outside every checkout and web root. Use the same directory for every invocation and both sports. From the site checkout in PowerShell run
 
@@ -16,13 +22,13 @@ One sweep is the default. The CLI accepts up to ten, paces starts using the actu
 - The shared SQLite ledger reserves each attempt before sending, including failures, discovery pages and optional spot checks. It caps this collector at 48 per rolling minute and 180 keyless or 4,500 keyed per rolling 24 hours. This leaves headroom under [Free limits](https://infersports.dev/pricing). Separate applications using the same IP or key are outside this ledger. A separate SQLite exclusive lock prevents overlapping invocations. A 429 or Retry-After stops the run and stores the earliest retry time. There are no automatic retries.
 - Keep `pilot.sqlite3`, sidecars, locks and snapshots private. The local Next server reads only the derived football.json or basketball.json from the configured directory. Follow the [use policy](https://infersports.dev/aup).
 
-### Free polling budget
+### Manual pilot budget
 
 An authenticated collector targets 4,000 requests per 24 hours. The hard rolling cap is 4,500. Keyless equivalents are 160 and 180. For a complete scan the next start is the later of 90 seconds after finish and the previous start plus `ceil(86400 × requests / target)` seconds. Count all discovery pages and all full or partial batches in both sports, including failed requests. A 27-call sweep takes a slot of 584 seconds (9m 44s), roughly 148 scans per day. A 40-call sweep takes 864 seconds (14m 24s). An individual fixture can change batch position. The interval is a minimum, never a promise to observe every move.
 
 The daily and minute guards, provider resets and Retry-After take precedence. After a stop, respect the reported earliest restart. Silent retries never run. The independent sharp health check can use this same key, so leave headroom and avoid parallel measurement runs. Every desk invocation must reuse the ledger on one persistent volume. A clean ephemeral runner without that ledger cannot enforce the shared rolling cap. There is no scheduler in this PR.
 
-### Private hosted refresh
+### Configuring a separate test instance
 
 The collector requires Node 20+ and the site's installed dependencies only for delivery. The collector and site must use matching server settings `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Keep provider and service credentials in process secrets. Leave `ODDS_DROP_DIRECTORY` unset on the hosted site. Keep anonymous and ordinary user access to the bucket denied. Do not add storage policies granting access.
 
@@ -50,7 +56,11 @@ The selector, each fixture and the selected comparison show the competition's co
 
 ### Reading drops
 
-Review groups drops by fixture, with the first row chosen by the active sort. Expand a match to see every qualifying drop. Largest ranks by percentage shortening on decimal odds. Newest ranks by detection scan, with larger drops first within that scan. Starting soonest shows only fixtures whose scheduled kickoff is still ahead, ordered by kickoff and then by size. Rows leave this view at kickoff. All price changes includes lengthening and keeps every row separate. Main lines offers time-based ordering. The page preserves filters, sort and selected move while refreshing.
+Each match has one summary row. The biggest percentage drop among the matching selections leads the match even in Newest, which orders matches by the latest qualifying scan. Starting soonest limits the list to future kickoffs. Review requires at least one matching drop at or above the minimum. Expand it to include smaller drops on all matching markets and books. All drops also includes matches with only small drops. All price changes includes drifts. Main lines stays separate.
+
+Select a move to view its book, market, exact handicap or total, and side. Use the chart selector or match timeline to switch among moving lines. Price history uses the tennis desk's scale functions for decimal odds, implied percentage and the full 0–100% range. Use the all, six-hour and one-hour views, the selected move control or the arrow keys. A shorter price is mint and a drift is amber. Shading separates readings where continuity is unknown.
+
+Chart time is the UK receipt time for the stored price. An unchanged run contributes its first and last receipts. Earlier pilot observations can be isolated points. The first value is the first recorded in the rolling window. No opening price, inter-scan movement, overnight history or final closing value is inferred. The chart ends with the last receipt before kick-off. Data remains limited to the six tracked Free books and the markets supplied for the fixture.
 
 Select any row for its bookmaker comparison. The selected move is highlighted. The complete match timeline below it includes other markets, both directions and UK comparison evidence. Provider quote time is the timestamp attached to the odds. Spotted time is our receipt of the response. Both are UK time to the second. The comparison sorts qualifying moves by provider quote time, showing the gap to the earliest observed quote, including ties. The provider timestamps the whole line, which can change when just one side moves. The spotted row separately describes detection order and the delay from the first receipt. Neither verifies the instant a bookmaker changed the price.
 

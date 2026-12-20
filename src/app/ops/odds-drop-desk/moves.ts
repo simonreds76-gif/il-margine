@@ -68,8 +68,7 @@ export function sequenceIndex(rows: Move[]) {
   const drops = rows
     .filter((m) => m.kind === "price" && Number(m.drop) > 0)
     .sort(
-      (a, b) =>
-        a.poll - b.poll || a.quoted - b.quoted || priority.indexOf(a.book) - priority.indexOf(b.book),
+      (a, b) => a.poll - b.poll || a.quoted - b.quoted || priority.indexOf(a.book) - priority.indexOf(b.book),
     );
   for (const m of drops) {
     const id = selection(m);
@@ -115,4 +114,77 @@ export function checkAt(now: number, due?: number | null) {
   const saved = due + 30;
   if (now < saved) return saved;
   return now + (now - saved < 600 ? 60 : 300);
+}
+
+// The filter admits matches. A qualifying match keeps every smaller drop
+// within the user's book and market scope. Rank matches by the chosen order,
+// then put the biggest shortening at the head of each match.
+export function matchGroups(rows: Move[], view: string, cutoff: number, order: Order) {
+  const pool = rows.filter((m) =>
+    view === "shift"
+      ? m.kind === "shift"
+      : m.kind === "price" && ((view !== "review" && view !== "drops") || Number(m.drop) > 0),
+  );
+  const qualifying = view === "review" ? pool.filter((m) => Number(m.drop) >= cutoff) : pool;
+  const ranked = groupByFixture(ordered(qualifying, order));
+  const index = new Map(groupByFixture(pool).map((g) => [fixture(g[0]), g]));
+  return ranked.map((g) => ordered(index.get(fixture(g[0]))!, view === "shift" ? "newest" : "largest"));
+}
+
+export type RunPoint = [number, number, number, number];
+export type History = Record<string, RunPoint[]>;
+export const seriesOf = (m: Move) => [selection(m), m.book].join("/");
+export function chartIndex(moves: Move[], history: History = {}) {
+  const index = new Map<string, RunPoint[]>();
+  for (const [i, points] of Object.entries(history)) {
+    const m = moves[Number(i)];
+    if (!m || m.kind !== "price" || !Array.isArray(points)) continue;
+    index.set(
+      seriesOf(m),
+      points.filter(
+        ([t, p, end]) =>
+          Number.isFinite(t) &&
+          Number.isFinite(p) &&
+          p > 1 &&
+          Number.isFinite(end) &&
+          end >= t &&
+          end <= m.kickoff * 1000,
+      ),
+    );
+  }
+  return index;
+}
+
+export function chartPoints(active: Move, rows: Move[], history: RunPoint[] | undefined) {
+  type Tick = { t: number; price: number; joined: boolean };
+  const points: Tick[] = [];
+  for (const [t, price, end, joined] of history ?? []) {
+    points.push({ t, price, joined: joined === 1 });
+    if (end > t) points.push({ t: end, price, joined: true });
+  }
+  // The imported pilot may retain a change receipt even where the old
+  // observation ledger kept only a later repeat of that same provider tick.
+  // Include the actual change. Do not bridge either edge of an unknown gap.
+  const recorded = new Set(points.map((p) => p.t));
+  const isolated = new Set<number>();
+  const id = seriesOf(active);
+  for (const m of rows) {
+    if (m.kind !== "price" || seriesOf(m) !== id) continue;
+    const t = Math.round(m.received * 1000);
+    const price = Number(m.new);
+    if (
+      recorded.has(t) ||
+      !Number.isFinite(price) ||
+      price <= 1 ||
+      !Number.isFinite(t) ||
+      m.received >= m.kickoff
+    )
+      continue;
+    points.push({ t, price, joined: false });
+    recorded.add(t);
+    isolated.add(t);
+  }
+  points.sort((a, b) => a.t - b.t);
+  for (let i = 1; i < points.length; i++) if (isolated.has(points[i - 1].t)) points[i].joined = false;
+  return points;
 }

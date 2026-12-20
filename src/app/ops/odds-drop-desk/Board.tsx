@@ -1,5 +1,6 @@
 "use client";
 
+import PriceChart from "./PriceChart";
 import Image from "next/image";
 import { leagueInfo } from "./leagues";
 import { useRouter } from "next/navigation";
@@ -7,8 +8,10 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useTransit
 import s from "./desk.module.css";
 
 import {
-  ordered,
-  groupByFixture,
+  matchGroups,
+  chartIndex,
+  seriesOf,
+  type History,
   sequenceIndex,
   keyOf,
   fixture,
@@ -28,6 +31,7 @@ export type Snapshot = {
   run?: Run | null;
   sport: string;
   threshold: number;
+  history?: History;
   leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
   moves: Move[];
   leadIn?: Move[];
@@ -71,8 +75,8 @@ const price = (v: string) =>
 const teams = (m: Move) => m.home + " v " + m.away;
 const markets = (sport: string): Record<string, string> =>
   sport === "football"
-    ? { "1x2": "1X2", asian_handicap: "Asian handicap", totals: "Goals" }
-    : { asian_handicap: "Spread", totals: "Points" };
+    ? { "1x2": "1X2 · Match odds", asian_handicap: "Asian handicap", totals: "Goals O/U" }
+    : { asian_handicap: "Spread", totals: "Points O/U" };
 
 export function PollStatus({ run, missing }: { run?: Run | null; missing: boolean }) {
   const router = useRouter();
@@ -191,14 +195,7 @@ function LeagueLabel({ m }: { m: Move }) {
             <Image key={code} src={"/flags/" + code + ".png"} alt="" width={20} height={14} unoptimized />
           ))
         ) : (
-          <svg
-            viewBox="0 0 20 20"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5">
             <circle cx="10" cy="10" r="8" />
             <ellipse cx="10" cy="10" rx="3.5" ry="8" />
             <path d="M2 10h16" />
@@ -280,8 +277,8 @@ function BookOrder({ active, steps }: { active: Move; steps?: Step[] }) {
             Books are ordered by provider quote time. Quote gaps are relative to the earliest timestamp on
             this selection. The timestamp covers the whole line and cannot prove exactly when one side
             changed. Every shortening on this exact selection counts, including moves below the review
-            threshold. The first scan opens a fixed 10-minute window. Books first seen in that scan tie,
-            even if their quote times differ.
+            threshold. The first scan opens a fixed 10-minute window. Books first seen in that scan tie, even
+            if their quote times differ.
           </p>
           <p>
             Another book in a later scan confirms. A repeat from the same book is a further drop. The delay
@@ -294,7 +291,8 @@ function BookOrder({ active, steps }: { active: Move; steps?: Step[] }) {
 }
 
 function Selection({ m }: { m: Move }) {
-  const line = m.market === "asian_handicap" && m.side === "away" ? String(-Number(m.line)) : m.line;
+  const value = Number(m.line) * (m.side === "away" ? -1 : 1);
+  const line = m.market === "asian_handicap" ? (value > 0 ? "+" : "") + String(value) : m.line;
   return (
     <>
       {markets(m.sport)[m.market]}
@@ -316,6 +314,7 @@ export default function Board({ data }: { data: Snapshot }) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("review");
   const [threshold, setThreshold] = useState(String(data.threshold));
+  const [outside, setOutside] = useState("");
   const [selected, setSelected] = useState("");
   const [sort, setSort] = useState<Order>("largest");
   const [upcomingFrom, setUpcomingFrom] = useState(0);
@@ -336,6 +335,7 @@ export default function Board({ data }: { data: Snapshot }) {
     };
   }, [data, sort, upcomingFrom]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
   const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
   const h = data.health;
   const slate = data.leagues ?? [];
@@ -359,17 +359,43 @@ export default function Board({ data }: { data: Snapshot }) {
   const review = changes.filter((m) => m.kind === "price" && Number(m.drop) >= cutoff);
   const shifts = changes.filter((m) => m.kind === "shift");
   const order = view === "shift" && sort === "largest" ? "newest" : sort;
-  const visible = ordered(
-    view === "review" ? review : view === "shift" ? shifts : changes.filter((m) => m.kind === "price"),
-    order,
+  const groups = matchGroups(changes, view, cutoff, order);
+  const visible = groups.flat();
+  const filtered = visible.find((m) => keyOf(m) === selected);
+  const external =
+    outside && filtered
+      ? data.moves.find((m) => fixture(m) === fixture(filtered) && keyOf(m) === outside)
+      : undefined;
+  const active = external || filtered || groups[0]?.[0];
+  const history = useMemo(
+    () => (active ? data.moves.filter((m) => fixture(m) === fixture(active)) : []),
+    [data, active],
   );
-  const groups = view === "review" ? groupByFixture(visible) : visible.map((m) => [m]);
-  const active = visible.find((m) => keyOf(m) === selected) ?? visible[0];
-  const history = active ? data.moves.filter((m) => fixture(m) === fixture(active)) : [];
-  const choose = (m: Move) => {
+  const choose = (m: Move, reveal = true) => {
     setSelected(keyOf(m));
-    if (window.matchMedia("(max-width: 1100px)").matches)
+    setOutside("");
+    document.getElementById("match-history")?.scrollTo({ top: 0 });
+    if (reveal && window.matchMedia("(max-width: 1100px)").matches)
       document.getElementById("match-history")?.scrollIntoView({ block: "start" });
+  };
+  const inspect = (m: Move) => {
+    if (visible.includes(m)) choose(m, false);
+    else {
+      const owner = groups.find((g) => fixture(g[0]) === fixture(m));
+      if (owner) {
+        setSelected(keyOf(owner[0]));
+        setOutside(keyOf(m));
+      }
+    }
+    document.getElementById("match-history")?.scrollTo({ top: 0 });
+  };
+  const toggle = (lead: Move, open: boolean) => {
+    const id = fixture(lead);
+    const next = new Set(expanded);
+    if (open) next.delete(id);
+    else next.add(id);
+    setExpanded(next);
+    choose(lead, false);
   };
   const orders = [
     ["largest", "Largest"],
@@ -489,6 +515,7 @@ export default function Board({ data }: { data: Snapshot }) {
         <div className={s.views} role="group" aria-label="Show moves">
           {[
             ["review", "Review", review.length],
+            ["drops", "All drops", changes.filter((m) => m.kind === "price" && Number(m.drop) > 0).length],
             ["all", "All price changes", changes.length - shifts.length],
             ["shift", "Main lines", shifts.length],
           ].map(([key, label, n]) => (
@@ -524,18 +551,25 @@ export default function Board({ data }: { data: Snapshot }) {
             ))}
         </div>
       </div>
+      {view === "review" && (
+        <p className={s.note}>
+          One row per match. Expand to see smaller drops across matching markets and books. The chart includes
+          drifts and recoveries.
+        </p>
+      )}
       <div className={s.grid}>
         <section className={s.panel}>
           <h2>
-            {view === "review"
-              ? "Review · " + groups.length + (groups.length === 1 ? " match" : " matches")
-              : "Moves"}
+            {(view === "review" ? "Review" : "Moves") +
+              " · " +
+              groups.length +
+              (groups.length === 1 ? " match" : " matches")}
             <span>
               24h to snapshot ·{" "}
               {order === "largest"
                 ? "biggest % drop first"
                 : order === "newest"
-                  ? "newest scan first"
+                  ? "newest match first · biggest drop shown"
                   : "upcoming only"}
             </span>
           </h2>
@@ -556,13 +590,24 @@ export default function Board({ data }: { data: Snapshot }) {
                     const lead = group[0];
                     const id = fixture(lead);
                     const open = expanded.has(id);
-                    const biggest = group.reduce((top, row) =>
-                      Number(row.drop) > Number(top.drop) ? row : top,
+                    const latest = group.reduce(
+                      (prev, m) =>
+                        (view !== "review" || Number(m.drop) >= cutoff) && m.poll > prev.poll ? m : prev,
+                      lead,
                     );
                     return (
-                      <Fragment key={keyOf(lead)}>
+                      <Fragment key={id}>
                         {(open ? group : [lead]).map((m) => (
-                          <tr key={keyOf(m)} data-active={m === active} onClick={() => choose(m)}>
+                          <tr
+                            key={keyOf(m)}
+                            data-child={m !== lead}
+                            data-active={m === active || (m === lead && !open && fixture(active) === id)}
+                            onClick={() => {
+                              choose(m);
+                              if (m === lead && group.length > 1 && !open)
+                                setExpanded(new Set(expanded).add(id));
+                            }}
+                          >
                             <td>
                               <button
                                 type="button"
@@ -590,22 +635,19 @@ export default function Board({ data }: { data: Snapshot }) {
                                   aria-expanded={open}
                                   onClick={(event) => {
                                     event.stopPropagation();
-                                    const next = new Set(expanded);
-                                    if (open) {
-                                      next.delete(id);
-                                      if (group.includes(active)) setSelected(keyOf(lead));
-                                    } else next.add(id);
-                                    setExpanded(next);
+                                    toggle(lead, open);
                                   }}
                                 >
                                   {open
-                                    ? "Show less"
-                                    : "+ " +
+                                    ? "▴ Collapse match"
+                                    : "▾ " +
                                       (group.length - 1) +
-                                      " more" +
-                                      (biggest !== lead
-                                        ? " · largest " + Number(biggest.drop).toFixed(2) + "%"
-                                        : "")}
+                                      " more " +
+                                      (view === "review"
+                                        ? group.length === 2
+                                          ? "drop"
+                                          : "drops"
+                                        : "changes")}
                                 </button>
                               )}
                             </td>
@@ -619,6 +661,9 @@ export default function Board({ data }: { data: Snapshot }) {
                             </td>
                             <td>
                               {time(m.received)}
+                              {m === lead && order === "newest" && latest.poll !== lead.poll && (
+                                <small className={s.latest}>Latest {time(latest.received)}</small>
+                              )}
                               <small>{Math.floor(m.received - m.quoted)}s old</small>
                             </td>
                             <td>
@@ -637,7 +682,7 @@ export default function Board({ data }: { data: Snapshot }) {
               {view === "shift"
                 ? "No verified main-line shifts. Alternate lines do not count."
                 : view === "review" && changes.length
-                  ? "No moves meet this threshold. See all price changes."
+                  ? "No moves meet this threshold. Select All drops for smaller moves."
                   : order === "soonest"
                     ? "No matching upcoming moves. Choose Newest to include earlier kickoffs."
                     : "No matching changes. First prices establish a baseline."}
@@ -647,13 +692,30 @@ export default function Board({ data }: { data: Snapshot }) {
         <aside className={s.panel} id="match-history">
           {active ? (
             <>
+              <PriceChart
+                key={seriesOf(active)}
+                active={active}
+                index={charts}
+                history={history}
+                select={inspect}
+              />
               <BookOrder key={keyOf(active)} active={active} steps={sequences.get(active)} />
               <h2>
                 Match timeline <span>All books · newest first</span>
               </h2>
               <ol key={fixture(active)} className={s.timeline}>
                 {history.map((m, i) => (
-                  <li key={i}>
+                  <li key={i} data-current={m === active}>
+                    <button
+                      type="button"
+                      className={s.replay}
+                      onClick={() => {
+                        inspect(m);
+                        document.getElementById("match-history")?.scrollIntoView({ block: "start" });
+                      }}
+                    >
+                      {m === active ? "Selected" : "View " + (m.kind === "price" ? "chart" : "shift")}
+                    </button>
                     <small>
                       {books[m.book]} · Spotted {time(m.received)}
                     </small>
@@ -676,9 +738,9 @@ export default function Board({ data }: { data: Snapshot }) {
         </aside>
       </div>
       <p className={s.note}>
-        Times are UK. Quote age is measured at receipt. Book order compares the same fixture, market,
-        period, line and side within 10 minutes. Books spotted in the same first scan tie. A UK price cannot
-        establish stake or execution.
+        Times are UK. Quote age is measured at receipt. Book order compares the same fixture, market, period,
+        line and side within 10 minutes. Books spotted in the same first scan tie. A UK price cannot establish
+        stake or execution.
       </p>
     </>
   );

@@ -111,3 +111,69 @@ test("provider gaps are independent of observed ties and delayed arrivals", () =
   assert.equal(steps[0].role, "Joint first");
   assert.equal(steps[2].role, "Confirmed");
 });
+
+import { matchGroups, chartIndex, chartPoints, seriesOf } from "./moves.ts";
+test("newest match keeps its biggest drop, smaller markets expand under it", () => {
+  const other = { ...d, poll: 400, drop: 11 };
+  const win = { ...a, market: "1x2", side: "home", line: "", drop: 13 };
+  const spread = { ...b, market: "asian_handicap", line: "-0.25", drop: 1 };
+  const rise = { ...a, drop: -2, poll: 800 };
+  const rows = [other, c, win, spread, rise];
+  assert.deepEqual(matchGroups(rows, "review", 5, "newest"), [[win, c, spread], [other]]);
+  assert.deepEqual(matchGroups(rows, "review", 12, "largest"), [[win, c, spread]]);
+  assert.deepEqual(matchGroups(rows, "all", 5, "newest"), [[win, c, spread, rise], [other]]);
+  assert.deepEqual(
+    matchGroups([a, { ...a, kickoff: 3900 }, { ...a, sport: "basketball" }], "review", 5, "largest").length,
+    3,
+  );
+});
+test("charts preserve flats, drift and recovery, separate books and never bridge a gap", () => {
+  const index = chartIndex([a, b], {
+    0: [
+      [1000, 2, 2000, 0],
+      [3000, 1.8, 3000, 1],
+      [4000, 1.95, 4000, 1],
+      [5000, 1.65, 5000, 1],
+      [7000, 2.1, 7000, 0],
+      [4000000, 1.3, 4000000, 1],
+    ],
+  });
+  const points = chartPoints(a, [], index.get(seriesOf(a)));
+  assert.deepEqual(
+    points.map((p) => p.price),
+    [2, 2, 1.8, 1.95, 1.65, 2.1],
+  );
+  assert.deepEqual(
+    points.map((p) => p.joined),
+    [false, true, true, true, true, false],
+  );
+  for (const other of [b, { ...a, line: "2.5" }, { ...a, side: "under" }, { ...a, period: "half" }])
+    assert.equal(index.has(seriesOf(other)), false);
+  assert.deepEqual(chartPoints(a, [{ ...a, new: "2.05" }, b], undefined), [
+    { t: 110000, price: 2.05, joined: false },
+  ]);
+});
+
+test("missing pilot ticks are reinstated without joining through unknown periods", () => {
+  const m = { ...a, received: 2, new: "1.90" };
+  const points = chartPoints(
+    m,
+    [m, m],
+    [
+      [1000, 2, 1000, 0],
+      [3000, 1.9, 3000, 1],
+    ],
+  );
+  assert.deepEqual(
+    points.map((p) => [p.t, p.price, p.joined]),
+    [
+      [1000, 2, false],
+      [2000, 1.9, false],
+      [3000, 1.9, false],
+    ],
+  );
+});
+
+test("All drops shows even small-only matches and excludes rises", () => {
+  assert.deepEqual(matchGroups([b, d, { ...c, drop: -10 }], "drops", 5, "largest"), [[b], [d]]);
+});
