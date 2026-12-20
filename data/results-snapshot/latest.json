@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-19T09:59:01Z",
+  "fetched_at": "2026-12-20T09:59:10Z",
   "leagues": {
     "bundesliga": {
       "api_football_count": 0,
@@ -2236,7 +2236,7 @@
       },
       "football_data_count": 117,
       "football_data_latest": "2026-12-13",
-      "lag_days": 6,
+      "lag_days": 7,
       "source": "football-data",
       "source_latest": "2026-12-13",
       "target_dates": [
@@ -2245,9 +2245,9 @@
         "2026-11-22",
         "2026-11-28",
         "2026-12-05",
-        "2026-12-18"
+        "2026-12-19"
       ],
-      "target_fixture_count": 14,
+      "target_fixture_count": 16,
       "unresolved_fixture_count": 6
     },
     "epl": {
@@ -5112,7 +5112,7 @@
       },
       "football_data_count": 150,
       "football_data_latest": "2026-12-14",
-      "lag_days": 5,
+      "lag_days": 6,
       "source": "football-data",
       "source_latest": "2026-12-14",
       "target_dates": [
@@ -5122,9 +5122,11 @@
         "2026-11-28",
         "2026-11-29",
         "2026-12-02",
-        "2026-12-05"
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-19"
       ],
-      "target_fixture_count": 9,
+      "target_fixture_count": 15,
       "unresolved_fixture_count": 1
     },
     "la-liga": {
@@ -8217,7 +8219,7 @@
       },
       "football_data_count": 162,
       "football_data_latest": "2026-12-14",
-      "lag_days": 5,
+      "lag_days": 6,
       "source": "football-data",
       "source_latest": "2026-12-14",
       "target_dates": [
@@ -8230,9 +8232,12 @@
         "2026-11-30",
         "2026-12-02",
         "2026-12-04",
-        "2026-12-11"
+        "2026-12-05",
+        "2026-12-06",
+        "2026-12-11",
+        "2026-12-19"
       ],
-      "target_fixture_count": 19,
+      "target_fixture_count": 26,
       "unresolved_fixture_count": 0
     },
     "ligue-1": {
@@ -10641,16 +10646,17 @@
       },
       "football_data_count": 126,
       "football_data_latest": "2026-12-13",
-      "lag_days": 6,
+      "lag_days": 7,
       "source": "football-data",
       "source_latest": "2026-12-13",
       "target_dates": [
         "2026-11-20",
         "2026-11-21",
         "2026-11-22",
-        "2026-11-28"
+        "2026-11-28",
+        "2026-12-05"
       ],
-      "target_fixture_count": 10,
+      "target_fixture_count": 12,
       "unresolved_fixture_count": 8
     },
     "serie-a": {
@@ -13515,7 +13521,7 @@
       },
       "football_data_count": 150,
       "football_data_latest": "2026-12-14",
-      "lag_days": 5,
+      "lag_days": 6,
       "source": "football-data",
       "source_latest": "2026-12-14",
       "target_dates": [
@@ -13528,11 +13534,12 @@
         "2026-11-30",
         "2026-12-04",
         "2026-12-05",
-        "2026-12-18"
+        "2026-12-06",
+        "2026-12-19"
       ],
-      "target_fixture_count": 23,
+      "target_fixture_count": 27,
       "unresolved_fixture_count": 2
     }
   },
-  "snapshot_date": "2026-12-19"
+  "snapshot_date": "2026-12-20"
 }

@@ -1,6 +1,6 @@
 # Team Fouls v1: M2 Definition Agreement
 
-Generated: 2026-12-19T13:31:22Z
+Generated: 2026-12-20T09:58:12Z
 Status: **WAIT OR FAIL**
 
 - API-Football comparable team values: 0 (required 200).
