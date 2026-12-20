@@ -280,6 +280,7 @@
     max-width: 100%;
   }
   .controls label:nth-child(2) {
+    flex: 1 1 100%;
     min-width: 0;
   }
 }

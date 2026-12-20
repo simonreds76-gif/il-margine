@@ -166,7 +166,7 @@ export default function Board({ data }: { data: Snapshot }) {
         </div>
         <div>
           <small>Priced / scheduled</small>
-          {h.priced ?? "�"} / {h.scheduled ?? h.fixtures} fixtures
+          {h.priced ?? "—"} / {h.scheduled ?? h.fixtures} fixtures
         </div>
         <div>
           <small>Eligible quotes</small>
@@ -174,21 +174,21 @@ export default function Board({ data }: { data: Snapshot }) {
         </div>
         <div>
           <small>Provider flagged stale</small>
-          {h.total && h.flagged != null ? ((100 * h.flagged) / h.total).toFixed(1) + "%" : "�"}
+          {h.total && h.flagged != null ? ((100 * h.flagged) / h.total).toFixed(1) + "%" : "—"}
         </div>
       </section>
       <p className={s.note} role="status">
         {slate.length > 0 && (
           <strong>
-            {slate.filter((l) => l.priced > 0).length} of {slate.length} scheduled leagues priced �{" "}
+            {slate.filter((l) => l.priced > 0).length} of {slate.length} scheduled leagues priced ·{" "}
           </strong>
         )}
-        {h.missing || 0} missing � {h.unpolled || 0} unpolled.
+        {h.missing || 0} missing · {h.unpolled || 0} unpolled.
         {h.flagged != null ? (
           <>
             {" "}
-            Excluded by time checks � {h.flagged} provider flagged � {h.old_snapshot} in snapshots over 5 min
-            � {h.old_quote} individual quotes over 5 min � {h.invalid_clock} invalid clocks.
+            Excluded by time checks · {h.flagged} provider flagged · {h.old_snapshot} in snapshots over 5 min
+            · {h.old_quote} individual quotes over 5 min · {h.invalid_clock} invalid clocks.
           </>
         ) : (
           <> Detailed age checks unavailable for this snapshot.</>
@@ -203,7 +203,7 @@ export default function Board({ data }: { data: Snapshot }) {
               const l = leagueCounts.get(id);
               return (
                 <option key={id} value={id}>
-                  {name} � {l ? l.priced + "/" + l.scheduled + " priced" : "earlier moves"}
+                  {name} · {l ? l.priced + "/" + l.scheduled + " priced" : "earlier moves"}
                 </option>
               );
             })}
@@ -254,12 +254,12 @@ export default function Board({ data }: { data: Snapshot }) {
       </div>
       {league && (
         <p className={s.note} role="status">
-          {available.get(league)} � {league} �{" "}
+          {available.get(league)} · {league} ·{" "}
           {chosen
             ? chosen.scheduled +
-              " scheduled � " +
+              " scheduled · " +
               chosen.priced +
-              " priced � " +
+              " priced · " +
               chosen.eligible +
               " with eligible quotes"
             : "No fixtures in the latest poll"}
