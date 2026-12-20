@@ -36,7 +36,7 @@ def bridge_claims(crosswalk):
     return by_pitch, by_log, clean, names
 
 
-def games(root, as_of, *, require_saved=True):
+def games(root, as_of, *, require_saved=True, finished_months=None):
     folder = root / "data/goalscorer/pitchapi"
     files = [path for path in sorted(folder.glob("*/*.json.gz"))
              if re.fullmatch(r"[0-9]{4}-[0-9]{2}\.json\.gz", path.name)
@@ -44,6 +44,8 @@ def games(root, as_of, *, require_saved=True):
     if require_saved and not files:
         raise ValueError("Missing saved PitchAPI sheets")
     for path in files:
+        if finished_months is not None and path.name[:7] not in finished_months:
+            continue
         scope = re.sub(r"-[0-9]{4}-[0-9]{4}$", "", path.parent.name)
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             month = json.load(handle)
@@ -53,6 +55,8 @@ def games(root, as_of, *, require_saved=True):
             day = date.fromisoformat(game["date"]).isoformat()
             if day <= as_of:
                 yield scope, day, day, game, game.get("lineups") or {}
+    if finished_months is not None:
+        return
     for row in read_optional(folder.parent/"pitchapi-upcoming-lineups.json").get("fixtures", []):
         day = date.fromisoformat(row["time_utc"][:10]).isoformat()
         seen = date.fromisoformat(row["fetched_at"][:10]).isoformat()

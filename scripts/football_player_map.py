@@ -17,7 +17,7 @@ import football_portrait_decisions as portraits
 import football_prop_projection as props
 from football_identity_names import ClubNames
 from football_identity_notice import due
-from football_pitchapi_map import enrich
+from football_pitchapi_map import enrich, games as pitch_games
 from football_identity_map import extend_map, read_json
 from football_identity_evidence import ArchivedBodies, SheetError, packed, read_evidence, utc_day, verified_sheet
 
@@ -379,7 +379,16 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     clubs = read_json(identity / "clubs.json")
     profiles, events, fixtures, held = collect(archive, clubs, review, as_of, cache,
                                                bool(people) and not cache_path.exists())
-    decisions, player_links, fixture_spellings = portraits.load(identity / "decisions.jsonl", clubs)
+    decisions, player_links, fixture_decisions = portraits.load(identity / "decisions.jsonl", clubs)
+    fixture_spellings = [r for r in fixture_decisions if r["scope"] == "fixture-spelling"]
+    starters = [r for r in fixture_decisions if r["scope"] == "fixture-starter" and r["date"] <= as_of]
+    if starters and pitchapi_root is not None:
+        months = {r["date"][:7] for r in starters}
+        saved_games = pitch_games(pitchapi_root, as_of, finished_months=months)
+        matches = (game for _, _, _, game, _ in saved_games)
+        observations = portraits.reviewed_starters(starters, people, clubs, matches, as_of)
+        events.update(observations)
+        print(f"Reviewed starter observations: {len(observations)} from {len(starters)} decisions")
     if decisions and (archive / props.PROJECTION).exists():
         saved = props.load_projection(archive)["fixtures"]
         teams = {r["ids"]["feed"]: k for k, r in clubs.items() if "feed" in r["ids"]}

@@ -10,13 +10,28 @@ KEY = re.compile(r"atlas-portrait/[0-9]{4}-[0-9]{2}/[a-z0-9-]+/[a-z0-9-]+")
 
 
 def load(path, clubs):
-    decisions, links, spellings = {}, {}, []
+    decisions, links, fixtures = {}, {}, []
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
+            if row.get("scope") == "fixture-starter":
+                proof = row["evidence"]
+                kickoff = datetime.fromisoformat(proof["kickoff"])
+                if (row["source"] != "pitchapi" or not re.fullmatch(r"p_[A-Za-z0-9]+", row["source_id"])
+                        or not re.fullmatch(r"IMP-[0-9]{6}", row["player_id"])
+                        or not re.fullmatch(r"m_[A-Za-z0-9]+", proof["fixture"])
+                        or kickoff.utcoffset() is None or kickoff.date().isoformat() != row["date"]
+                        or proof["side"] not in ("home", "away") or not proof["reference"]
+                        or not re.fullmatch(r"[1-9][0-9]?", proof["shirt"])
+                        or row["club_id"] == proof["opponent"]
+                        or any(c not in clubs or clubs[c].get("national")
+                               for c in (row["club_id"], proof["opponent"]))):
+                    raise ValueError("Invalid reviewed fixture starter")
+                fixtures.append(row)
+                continue
             if row.get("scope") == "fixture-spelling":
                 check_fixture_spelling(row, clubs)
-                spellings.append(row)
+                fixtures.append(row)
                 continue
             if row.get("scope") == "player-source-link":
                 links[load_player_link(row, clubs)] = row
@@ -31,7 +46,51 @@ def load(path, clubs):
             elif row.get("player_id") or row.get("birth_date"):
                 raise ValueError("Unexpected player on unresolved decision")
             decisions[row["key"]] = row
-    return decisions, links, spellings
+    return decisions, links, fixtures
+
+
+def reviewed_starters(rows, people, clubs, matches, as_of):
+    """One dated observation per explicit decision, never a new source link or a team override."""
+    def linked(record):
+        if (record.get("status") == "confirmed" and not record.get("merged_into")
+                and record.get("links", {}).get("pitchapi", {}).get("status") == "confirmed"):
+            return record.get("ids", {}).get("pitchapi")
+
+    wanted = {r["evidence"]["fixture"] for r in rows}
+    by_id = defaultdict(list)
+    for game in matches:
+        if game.get("id") in wanted:
+            by_id[game["id"]].append(game)
+    events = set()
+    for row in rows:
+        proof, pid, club = row["evidence"], row["source_id"], row["club_id"]
+        person = people.get(row["player_id"], {})
+        native = person.get("ids", {}).get("feed")
+        found = by_id[proof["fixture"]]
+        if (row["date"] > as_of or len(found) != 1 or linked(person) != pid
+                or type(native) is not int or native <= 0):
+            continue
+        game, side = found[0], proof["side"]
+        other = "away" if side == "home" else "home"
+        sheets = game.get("lineups") or {}
+        teams = {side: linked(clubs[club]), other: linked(clubs[proof["opponent"]])}
+        if (game.get("status") != "finished" or game.get("date") != row["date"]
+                or game.get("time_utc") != proof["kickoff"]
+                or teams[side] == teams[other] or any(
+                    not tid or game[s].get("id") != tid or (sheets.get(s) or {}).get("confirmed") is not True
+                    or sheets[s].get("team_id", tid) != tid or not sheets[s].get("starters")
+                    for s, tid in teams.items())):
+            continue
+        starters = sheets[side]["starters"]
+        listed = [p for s in teams for group in ("starters", "subs")
+                  for p in sheets[s].get(group) or [] if p.get("id") == pid]
+        if len(listed) != 1 or listed[0] not in starters:
+            continue
+        name = folded(person.get("name"))
+        if (name and folded(listed[0].get("name")) == name
+                and [p for p in starters if str(p.get("no")) == proof["shirt"]] == listed):
+            events.add((row["date"], native, club, "line-up"))
+    return events
 
 
 def dated_club(person, club, day):

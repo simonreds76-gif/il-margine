@@ -60,6 +60,92 @@ class VerifiedFixtureSpellingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dated club"):
             apply_fixture_spellings([self.row], self.people, self.clubs, "2026-12-15")
 
+    def test_missing_hyphen_only_promotes_the_reviewed_club_spelling(self):
+        target = self.people[self.pid]
+        target["name"] = "Morgan Gibbs-White"
+        row = dict(self.row, source="pitchapi", spelling="morgan gibbs white")
+        apply_fixture_spellings([row], self.people, self.clubs, "2026-12-15")
+        alias, = target["spellings"]
+        self.assertEqual((alias["text"], alias["club"], alias["status"]),
+                         ("morgan gibbs white", self.home, "confirmed"))
+        self.assertEqual(target["name"], "Morgan Gibbs-White")
+
+
+class StarterEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.day = "2026-11-23"
+        self.kickoff = self.day + "T19:45:00Z"
+        self.pid, self.club, self.opp = "IMP-000001", "IMC-00001", "IMC-00002"
+        def linked(key):
+            return dict(status="confirmed", ids=dict(pitchapi=key),
+                        links=dict(pitchapi=dict(status="confirmed")))
+        self.clubs = {self.club: linked("t_a"), self.opp: linked("t_b")}
+        self.people = {self.pid: dict(linked("p_a"), name="Gustavo Varela")}
+        self.people[self.pid]["ids"]["feed"] = 42
+        self.proof = dict(scope="fixture-starter", date=self.day, club_id=self.club,
+                          player_id=self.pid, source="pitchapi", source_id="p_a",
+                          evidence=dict(fixture="m_a", side="home", opponent=self.opp,
+                                        kickoff=self.kickoff, shirt="9", reference="saved sheet"))
+        self.player = dict(id="p_a", name="Gustavo Varela", no="9")
+        self.home = dict(confirmed=True, starters=[self.player])
+        self.away = dict(confirmed=True, starters=[dict(id="p_b", name="Other")])
+        self.match = dict(id="m_a", status="finished", date=self.day, time_utc=self.kickoff,
+                          home=dict(id="t_a"), away=dict(id="t_b"),
+                          lineups=dict(home=self.home, away=self.away))
+
+    def observed(self, day="2026-12-20", copies=1):
+        from football_portrait_decisions import reviewed_starters
+        return reviewed_starters([self.proof], self.people, self.clubs, [self.match]*copies, day)
+
+    def test_reviewed_starter_opens_spell_on_actual_day_only(self):
+        from football_player_map import fold_spells
+        import json
+        with TemporaryDirectory() as scratch:
+            path = Path(scratch)/"decisions.jsonl"
+            path.write_text(json.dumps(self.proof), encoding="utf-8")
+            self.assertEqual(load(path, self.clubs)[2], [self.proof])
+        events = self.observed()
+        self.assertEqual(events, {(self.day, 42, self.club, "line-up")})
+        self.assertFalse(self.observed("2026-11-22"))
+        rows = [(d, club, how) for d, _, club, how in events]
+        spells, _, _ = fold_spells(self.pid, rows + [("2026-11-29", self.club, "line-up")], {})
+        self.assertEqual((spells[0]["from"], spells[0]["status"]), (self.day, "confirmed"))
+        review = {}
+        fold_spells(self.pid, rows + [("2026-11-25", self.opp, "line-up")], review)
+        self.assertTrue(review)
+
+    def test_reject_unverified_or_contradictory_starters(self):
+        self.assertFalse(self.observed(copies=0))
+        self.assertFalse(self.observed(copies=2))
+        for obj, field, value in [
+            (self.home, "confirmed", False), (self.away, "confirmed", False),
+            (self.home, "starters", []), (self.away, "starters", [self.player]),
+            (self.player, "no", "8"), (self.player, "name", "Someone Else"),
+            (self.match, "status", "scheduled"), (self.match, "id", "other"),
+            (self.match, "time_utc", self.day + "T20:00:00Z"), (self.match["away"], "id", "t_c"),
+            (self.people[self.pid]["links"]["pitchapi"], "status", "probable"),
+            (self.clubs[self.club]["links"]["pitchapi"], "status", "review"),
+            (self.proof, "source_id", "p_b")]:
+            with self.subTest(field=field, value=value):
+                original = obj[field]
+                obj[field] = value
+                self.assertFalse(self.observed())
+                obj[field] = original
+
+    def test_sheet_date_and_starter_must_match_the_decision(self):
+        self.match["date"] = "2026-11-24"
+        self.assertFalse(self.observed())
+        self.match["date"] = self.day
+        self.away["subs"] = [self.player]
+        self.assertFalse(self.observed())
+        self.away["subs"] = []
+        self.home["starters"].append(dict(self.player, id="p_other"))
+        self.assertFalse(self.observed())
+
+
+class EncodedSpellingTests(unittest.TestCase):
+    pid = "IMP-000003"
+
     def test_ingest_decodes_encoded_spelling_and_keeps_old_dates(self):
         r = {"id": self.pid, "ids": {}, "spellings": [
              {"text": "Luke O&#039;Nien", "first_seen": "2026-12-10", "last_seen": "2026-12-10",
