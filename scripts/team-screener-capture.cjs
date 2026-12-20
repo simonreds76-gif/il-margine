@@ -44,7 +44,8 @@ async function capture(browser){
  if(priority)await priority();
  return withCaptureTab(ctx,'about:blank',async p=>{
   let r=await pageResponse(p,1,0,()=>p.goto(SEED_URL.href,{waitUntil:'domcontentloaded',timeout:20000}));
-  const min=p.getByRole('slider',{name:'Odds min',exact:true});
+  // Collapsed filters keep the range input mounted outside the accessibility tree.
+  const min=p.getByRole('slider',{name:'Odds min',exact:true,includeHidden:true});
   if(Number(await min.inputValue())!==1.01)throw Error('TEAM_MIN_NOT_SET');
   const ranges=await p.locator('input[type=range]').evaluateAll(ns=>ns.map(n=>[n.getAttribute('aria-label'),Number(n.value)]));
   for(const [k,v] of ranges) if(k?.match(/hit rate.*min/i)&&v!==0) throw Error('TEAM_HIT_RATE_NOT_ZERO');

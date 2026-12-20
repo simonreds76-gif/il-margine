@@ -7,7 +7,7 @@ const test = require('node:test');
 
 const file = process.env.TEAM_SCREENER_TEST_SOURCE || path.join(__dirname, '..', 'team-screener-capture.cjs');
 const base = 'https://www.statshub.com';
-function mock({failPage, filtered}={}) {
+function mock({failPage, filtered, sliders=[{name:'Odds min',value:'1.01'}]}={}) {
   let waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
   const emit = (page, minOdds='1.01') => {
     if (page===failPage) { waiter?.reject(Object.assign(new Error('simulated response timeout'),{name:'TimeoutError'})); return; }
@@ -22,7 +22,18 @@ function mock({failPage, filtered}={}) {
     goto:async url=>{observedURL=url;if(url.startsWith(base))emit(1,new URL(url).searchParams.get('minOdds')||'1.40');},
     waitForResponse(predicate){return new Promise((resolve,reject)=>{waiter={predicate,resolve,reject};});},
     locator(selector){return selector==='input[type=range]'?{evaluateAll:async()=>[['Opponent hit rate min',0],['Hit rate min',0]]}:{first:()=>({waitFor:async()=>{}})};},
-    getByRole(role){return role==='slider'?{press:async()=>{homes++; if(waiter)waiter.reject(Object.assign(new Error('slider value set without a page response'),{name:'TimeoutError'}));},inputValue:async()=>'1.01'}:{click:async()=>{nextClicks++;emit(2);}};}
+    getByRole(role,options){
+      if(role!=='slider')return {click:async()=>{nextClicks++;emit(2);}};
+      return {
+        press:async()=>{homes++; if(waiter)waiter.reject(Object.assign(new Error('slider value set without a page response'),{name:'TimeoutError'}));},
+        inputValue:async()=>{
+          const matches=sliders.filter(s=>s.name===options.name && (!s.hidden || options.includeHidden));
+          if(!matches.length)throw Error('locator.inputValue: Timeout 30000ms exceeded');
+          assert.equal(matches.length,1);
+          return matches[0].value;
+        }
+      };
+    }
   };
   const mod={exports:{}};
   function requireMock(name) {
@@ -52,6 +63,20 @@ test('observes first filtered response before navigation; never presses the odds
   assert.equal(m.details().nextClicks,1);
   assert.equal(m.details().closed,true);
   assert.equal(m.details().late,false);
+});
+test('reads the minimum in collapsed filters and still rejects the wrong value',async()=>{
+  // Sanitised Team Screener range inputs at 1126 x 754. Neither had a layout box.
+  const sliders=[
+    {name:'Odds min',value:'1.01',hidden:true},
+    {name:'Odds max',value:'9.96',hidden:true}
+  ];
+  const m=mock({sliders});
+  assert.equal((await m.run()).complete,true);
+  assert.equal(m.details().homes,0);
+  const wrong=mock({sliders:[{...sliders[0],value:'1.40'},sliders[1]]});
+  await assert.rejects(wrong.run(),/TEAM_MIN_NOT_SET/);
+  assert.equal(wrong.details().nextClicks,0);
+  assert.equal(wrong.details().closed,true);
 });
 test('rejects missing or wrong initial minimum rather than accepting a default view',()=>{
   const {responseAt:f}=mock();
