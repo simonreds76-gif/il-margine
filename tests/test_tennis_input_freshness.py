@@ -105,6 +105,13 @@ class LocalFreshness(unittest.TestCase):
         write(self.root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'skipped_locked', 'utc_time': iso(3)})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pinnacle_close']['state'], 'STALE')
 
+    def test_recent_failed_close_heartbeat_is_not_current(self):
+        write(self.root, 'data/pinnacle-close-capture-heartbeat.json',
+              {'state': 'failed', 'exit_code': 1, 'utc_time': iso(0.01)})
+        report = f.evaluate_local(self.root, NOW)
+        self.assertEqual(rows(report)['pinnacle_close']['state'], 'FAILED')
+        self.assertIn('pinnacle_close', report['stale'])
+
     def test_close_capture_error_is_still_failed(self):
         write(self.root, 'data/pinnacle-close-capture-heartbeat.json', {'state': 'error', 'utc_time': iso(0.3)})
         self.assertEqual(rows(f.evaluate_local(self.root, NOW))['pinnacle_close']['state'], 'FAILED')
