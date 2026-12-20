@@ -9,9 +9,10 @@ import sqlite3
 import time
 from collections import Counter, defaultdict
 from contextlib import contextmanager
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from email.utils import parsedate_to_datetime
+from itertools import chain, zip_longest
 from pathlib import Path
 
 import requests
@@ -51,8 +52,16 @@ def connect(path):
         CREATE INDEX IF NOT EXISTS recent_calls ON calls(at);
         CREATE TABLE IF NOT EXISTS gates(name TEXT PRIMARY KEY, until REAL);
         CREATE TABLE IF NOT EXISTS coverage(poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT);
+        CREATE TABLE IF NOT EXISTS sweeps(poll REAL,sport TEXT,PRIMARY KEY(sport,poll));
+        CREATE TABLE IF NOT EXISTS slate(poll REAL,sport TEXT,event TEXT,league TEXT,competition TEXT,
+            PRIMARY KEY(sport,poll,event));
+        CREATE TABLE IF NOT EXISTS freshness(poll REAL,sport TEXT,event TEXT,flagged INTEGER,
+            old_snapshot INTEGER,old_quote INTEGER,invalid_clock INTEGER,priced INTEGER,
+            PRIMARY KEY(sport,poll,event));
+
         CREATE TABLE IF NOT EXISTS health(poll REAL, sport TEXT, event TEXT, received REAL,
             state TEXT, rows INTEGER, stale INTEGER, accepted INTEGER);
+        CREATE INDEX IF NOT EXISTS health_event ON health(sport,poll,event);
         CREATE TABLE IF NOT EXISTS events(sport TEXT, event TEXT, league TEXT, competition TEXT,
             home TEXT, away TEXT, kickoff REAL, local_id TEXT, PRIMARY KEY(sport,event,kickoff));
         CREATE TABLE IF NOT EXISTS closed(sport TEXT,event TEXT,PRIMARY KEY(sport,event));
@@ -202,7 +211,8 @@ def spot(db, event, sport, opening=False):
     return data
 
 
-LEAGUES = {
+# These are verified local names only. Discovery accepts every competition.
+LOCAL_COMPETITIONS = {
     "lg_T9268DXK": "Premier League",
     "lg_QXCSBRME": "Serie A",
     "lg_PYBWSDEA": "La Liga",
@@ -242,7 +252,7 @@ ALIASES = {
 
 
 def match(event, rows):
-    league = LEAGUES.get(event["league"]["id"])
+    league = LOCAL_COMPETITIONS.get(event["league"]["id"])
     start = stamp(event.get("scheduled_at"))
     if event["sport"] != "football" or not league or not start:
         return None
@@ -394,6 +404,8 @@ def ingest(db, events, response, received, poll):
             ):
                 status = "missing"
             stale = accepted = count = 0
+            excluded = Counter()
+            priced = False
             identity = db.execute(
                 "SELECT league,home,away FROM events WHERE sport=? AND event=? AND kickoff=?",
                 fixture,
@@ -423,7 +435,7 @@ def ingest(db, events, response, received, poll):
                         sport,
                         eid,
                         league["id"],
-                        LEAGUES.get(league["id"], league["name"]),
+                        LOCAL_COMPETITIONS.get(league["id"], league["name"]),
                         e["home_team"]["name"],
                         e["away_team"]["name"],
                         start,
@@ -437,16 +449,27 @@ def ingest(db, events, response, received, poll):
                 for q in rows:
                     count += 1
                     when = stamp(q.get("as_of")) if isinstance(q, dict) else None
-                    if (
+                    parsed = parse(q, sport)
+                    priced |= parsed is not None
+                    # Attribute each exclusion once. Only the first reason is an explicit provider flag.
+                    reason = None
+                    if block.get("stale") is True:
+                        reason = "flagged"
+                    elif (
                         block.get("stale") is not False
                         or not snapshot
                         or not when
-                        or not 0 <= received - snapshot <= MAX_AGE
-                        or not 0 <= received - when <= MAX_AGE
+                        or max(snapshot, when) > received
                     ):
+                        reason = "invalid_clock"
+                    elif received - snapshot > MAX_AGE:
+                        reason = "old_snapshot"
+                    elif received - when > MAX_AGE:
+                        reason = "old_quote"
+                    if reason:
+                        excluded[reason] += 1
                         stale += 1
                         continue
-                    parsed = parse(q, sport)
                     if parsed:
                         key, prices = parsed
                         main = q.get("is_main") is True and key[1] != "1x2"
@@ -467,6 +490,19 @@ def ingest(db, events, response, received, poll):
                             main and mains[key[:-1]] == 1,
                         )
             db.execute(
+                "INSERT OR REPLACE INTO freshness VALUES(?,?,?,?,?,?,?,?)",
+                (
+                    poll,
+                    sport,
+                    eid,
+                    excluded["flagged"],
+                    excluded["old_snapshot"],
+                    excluded["old_quote"],
+                    excluded["invalid_clock"],
+                    priced,
+                ),
+            )
+            db.execute(
                 "INSERT INTO health VALUES(?,?,?,?,?,?,?,?)",
                 (poll, sport, eid, received, status, count, stale, accepted),
             )
@@ -474,7 +510,7 @@ def ingest(db, events, response, received, poll):
 
 def board(db, sport, now):
     rows = db.execute(
-        """SELECT m.*,e.home,e.away,e.competition,e.local_id FROM moves m
+        """SELECT m.*,e.home,e.away,e.competition,e.league,e.local_id FROM moves m
         JOIN events e USING(sport,event,kickoff) WHERE m.sport=? AND received>=?
         ORDER BY poll,received""",
         (sport, now - 86400 - CONFIRM),
@@ -506,15 +542,41 @@ def board(db, sport, now):
             member.update(
                 books=first["books"], leaders=first["leaders"], lag=first["lag"]
             )
-    last = db.execute(
-        """SELECT max(received) AS at,count(*) AS fixtures,sum(rows) AS total,
-        sum(stale) AS stale,sum(accepted) AS fresh,sum(state!='ok') AS missing FROM health
-        WHERE sport=? AND poll=(SELECT max(poll) FROM health WHERE sport=?)""",
+    # Include scheduled events even if the request budget ran out or a batch entry failed.
+    latest = db.execute(
+        """SELECT max(poll) FROM (
+        SELECT max(poll) AS poll FROM sweeps WHERE sport=?
+        UNION ALL SELECT max(poll) FROM health WHERE sport=?)""",
         (sport, sport),
-    ).fetchone()
+    ).fetchone()[0]
+    last = dict(
+        db.execute(
+            """SELECT max(received) AS at,count(*) AS fixtures,sum(rows) AS total,
+        sum(stale) AS stale,sum(accepted) AS fresh,sum(state!='ok') AS missing,
+        sum(flagged) AS flagged,sum(old_snapshot) AS old_snapshot,sum(old_quote) AS old_quote,
+        sum(invalid_clock) AS invalid_clock,sum(priced) AS priced
+        FROM health LEFT JOIN freshness USING(sport,poll,event) WHERE sport=? AND poll=?""",
+            (sport, latest),
+        ).fetchone()
+    )
+    leagues = [
+        dict(r)
+        for r in db.execute(
+            """SELECT league,competition,count(*) AS scheduled,
+        coalesce(sum(priced),0) AS priced,coalesce(sum(accepted>0),0) AS eligible
+        FROM slate LEFT JOIN freshness USING(sport,poll,event) LEFT JOIN health USING(sport,poll,event)
+        WHERE sport=? AND poll=? GROUP BY league,competition ORDER BY competition,league""",
+            (sport, latest),
+        )
+    ]
+    last["scheduled"] = (
+        sum(l["scheduled"] for l in leagues) if leagues else last["fixtures"]
+    )
+    last["unpolled"] = last["scheduled"] - last["fixtures"]
     return {
         "sport": sport,
-        "health": dict(last),
+        "health": last,
+        "leagues": leagues,
         "moves": [m for m in reversed(moves) if m["received"] >= now - 86400],
     }
 
@@ -579,7 +641,13 @@ def export(db, directory, threshold):
 
 def discover(db, sport, poll, day):
     found = {}
-    for e in pages(db, "events", sport=sport, date=day, status="scheduled"):
+    today = datetime.fromtimestamp(poll, UTC).date()
+    dates = [day] if day else [str(today), str(today + timedelta(days=1))]
+    listings = (
+        pages(db, "events", sport=sport, date=date, status="scheduled")
+        for date in dates
+    )
+    for e in chain.from_iterable(listings):
         if not isinstance(e, dict) or e.get("sport") != sport:
             continue
         if not isinstance(e.get("league"), dict) or not e["league"].get("id"):
@@ -588,8 +656,6 @@ def discover(db, sport, poll, day):
             isinstance(e.get(k), dict) and e[k].get("name")
             for k in ("league", "home_team", "away_team")
         ):
-            continue
-        if sport == "football" and e["league"]["id"] not in LEAGUES:
             continue
         eid = e.get("id")
         if not isinstance(eid, str) or not re.fullmatch(r"evt_[A-Za-z0-9]+", eid):
@@ -609,7 +675,7 @@ def discover(db, sport, poll, day):
     if sport == "football" and events:
         fixtures = {}
         for r in captures():
-            if r["kickoff_at"][:10] == day:
+            if r["kickoff_at"][:10] in dates:
                 fixtures[
                     r["event_id"],
                     r["competition"],
@@ -635,27 +701,48 @@ def sweep(db, day):
     with db:
         gate(db, "poll", poll + 90)
     try:
+        keyed = bool(os.environ.get("INFERSPORTS_API_KEY", "").strip())
+        size = 20 if keyed else 1
+        queues = {}
         for sport in MARKETS:
-            events = discover(db, sport, poll, day or iso(poll)[:10])
+            events = discover(db, sport, poll, day)
+            with db:
+                db.execute("INSERT INTO sweeps VALUES(?,?)", (poll, sport))
+                db.executemany(
+                    "INSERT INTO slate VALUES(?,?,?,?,?)",
+                    [
+                        (
+                            poll,
+                            sport,
+                            e["id"],
+                            e["league"]["id"],
+                            LOCAL_COMPETITIONS.get(
+                                e["league"]["id"], e["league"]["name"]
+                            ),
+                        )
+                        for e in events
+                    ],
+                )
             print(iso(poll), sport, len(events), "upcoming", flush=True)
-            if not os.environ.get("INFERSPORTS_API_KEY", "").strip():
-                # The provider allows keyless GET but requires a Free key for POST.
-                for event in events:
-                    with db:
-                        gate(db, "poll", time.time() + 90)
-                    block = spot(db, event["id"], sport)
-                    entry = {"event_id": event["id"], "odds": block}
-                    ingest(db, [event], {"data": [entry]}, time.time(), poll)
-                continue
-            for i in range(0, len(events), 20):
-                batch = events[i : i + 20]
+            queues[sport] = [events[i : i + size] for i in range(0, len(events), size)]
+        # Interleave the sports so large slates cannot consume every keyless call first.
+        for pair in zip_longest(*queues.values()):
+            for sport, batch in zip(queues, pair):
+                if not batch:
+                    continue
                 with db:
                     gate(db, "poll", time.time() + 90)
-                response = request(
-                    db,
-                    "odds/batch",
-                    body=dict(filters(sport), event_ids=[e["id"] for e in batch]),
-                )
+                if keyed:
+                    response = request(
+                        db,
+                        "odds/batch",
+                        body=dict(filters(sport), event_ids=[e["id"] for e in batch]),
+                    )
+                else:
+                    eid = batch[0]["id"]
+                    response = {
+                        "data": [{"event_id": eid, "odds": spot(db, eid, sport)}]
+                    }
                 ingest(db, batch, response, time.time(), poll)
     finally:
         with db:
@@ -666,7 +753,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", required=True, type=Path)
     parser.add_argument("--polls", type=int, choices=range(1, 11), default=1)
-    parser.add_argument("--day", help="UTC date, defaults to today")
+    parser.add_argument("--day", help="Single UTC date, defaults to today and tomorrow")
     parser.add_argument("--threshold", type=float, default=5)
     parser.add_argument("--export-only", action="store_true")
     args = parser.parse_args()

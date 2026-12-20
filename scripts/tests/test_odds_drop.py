@@ -305,3 +305,53 @@ class TestDesk(unittest.TestCase):
         x["odds"]["stale"] = True
         desk.ingest(self.db, [EVENT], {"data": [x]}, T + 120, T + 120)
         self.assertEqual([], self.moves())
+
+    def test_all_leagues_are_discovered_without_local_mapping(self):
+        for sport in ("football", "basketball"):
+            events = [
+                dict(
+                    EVENT,
+                    id=f"evt_z{i}",
+                    sport=sport,
+                    league={"id": f"lg_new{i}", "name": name},
+                )
+                for i, name in enumerate(("Regional", "Women", "U19", "Reserve"))
+            ]
+            with patch.object(desk, "pages", return_value=events):
+                found = desk.discover(self.db, sport, T, desk.iso(T)[:10])
+            self.assertEqual([e["id"] for e in events], [e["id"] for e in found])
+            self.assertTrue(all(not e.get("local_id") for e in found))
+
+    def test_provider_flag_separate_from_old_row_and_snapshot(self):
+        self.poll(T, quote(T - 360), quote(T, book="macau"))
+        h = desk.board(self.db, "football", T)["health"]
+        self.assertEqual(
+            (0, 0, 1, 1), (h["flagged"], h["old_snapshot"], h["old_quote"], h["fresh"])
+        )
+        x = entry(T, quote(T))
+        x["odds"]["stale"] = True
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T + 90, T + 90)
+        self.assertEqual(
+            1, desk.board(self.db, "football", T + 90)["health"]["flagged"]
+        )
+        self.poll(T + 400, quote(T + 400))
+        x = entry(T, quote(T + 500))
+        desk.ingest(self.db, [EVENT], {"data": [x]}, T + 500, T + 500)
+        self.assertEqual(
+            1, desk.board(self.db, "football", T + 500)["health"]["old_snapshot"]
+        )
+
+    def test_slate_includes_unpriced_and_missing_events(self):
+        e2 = dict(EVENT, id="evt_b", league={"id": "lg_other", "name": "Regional"})
+        with (
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="unused"),
+            patch.object(desk, "discover", side_effect=[[EVENT, e2], []]),
+            patch.object(desk, "request", return_value={"data": [entry(T, quote(T))]}),
+            patch.object(desk.time, "time", return_value=T),
+        ):
+            desk.sweep(self.db, desk.iso(T)[:10])
+        snapshot = desk.board(self.db, "football", T)
+        self.assertEqual(2, len(snapshot["leagues"]))
+        self.assertEqual(1, snapshot["health"]["priced"])
+        self.assertEqual(1, snapshot["health"]["missing"])
+        self.assertEqual(0, desk.board(self.db, "basketball", T)["health"]["fixtures"])

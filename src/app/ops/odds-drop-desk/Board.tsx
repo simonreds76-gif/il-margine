@@ -11,6 +11,7 @@ type Move = {
   away: string;
   kickoff: number;
   competition: string;
+  league: string;
   book: string;
   market: string;
   side: string;
@@ -29,6 +30,7 @@ type Move = {
 export type Snapshot = {
   sport: string;
   threshold: number;
+  leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
   moves: Move[];
   health: {
     at: number | null;
@@ -37,6 +39,13 @@ export type Snapshot = {
     stale: number;
     fresh: number;
     missing: number;
+    scheduled?: number;
+    unpolled?: number;
+    priced?: number;
+    flagged?: number;
+    old_quote?: number;
+    old_snapshot?: number;
+    invalid_clock?: number;
   };
 };
 
@@ -114,6 +123,7 @@ function Selection({ m }: { m: Move }) {
 }
 
 export default function Board({ data }: { data: Snapshot }) {
+  const [league, setLeague] = useState("");
   const [book, setBook] = useState("");
   const [market, setMarket] = useState("");
   const [query, setQuery] = useState("");
@@ -121,9 +131,16 @@ export default function Board({ data }: { data: Snapshot }) {
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [selected, setSelected] = useState("");
   const h = data.health;
+  const slate = data.leagues ?? [];
+  const available = new Map(slate.map((l) => [l.league, l.competition]));
+  for (const m of data.moves) if (m.league) available.set(m.league, m.competition);
+  const options = Array.from(available).sort((a, b) => a[1].localeCompare(b[1]));
+  const chosen = slate.find((l) => l.league === league);
+  const leagueCounts = new Map(slate.map((l) => [l.league, l]));
   const cutoff = Number(threshold) > 0 ? Number(threshold) : data.threshold;
   const changes = data.moves.filter(
     (m) =>
+      (!league || league === m.league) &&
       (!book || book === m.book) &&
       (!market || market === m.market) &&
       (teams(m) + " " + m.competition).toLowerCase().includes(query.trim().toLowerCase()),
@@ -148,21 +165,52 @@ export default function Board({ data }: { data: Snapshot }) {
           {h.at ? time(h.at) : "No poll"}
         </div>
         <div>
-          <small>Fixtures</small>
-          {h.fixtures} · {h.missing || 0} missing
+          <small>Priced / scheduled</small>
+          {h.priced ?? "�"} / {h.scheduled ?? h.fixtures} fixtures
         </div>
         <div>
-          <small>Fresh quotes</small>
+          <small>Eligible quotes</small>
           {h.fresh || 0} / {h.total || 0}
         </div>
         <div>
-          <small>Stale quotes</small>
-          {h.total ? ((100 * h.stale) / h.total).toFixed(1) + "%" : "—"}
+          <small>Provider flagged stale</small>
+          {h.total && h.flagged != null ? ((100 * h.flagged) / h.total).toFixed(1) + "%" : "�"}
         </div>
       </section>
+      <p className={s.note} role="status">
+        {slate.length > 0 && (
+          <strong>
+            {slate.filter((l) => l.priced > 0).length} of {slate.length} scheduled leagues priced �{" "}
+          </strong>
+        )}
+        {h.missing || 0} missing � {h.unpolled || 0} unpolled.
+        {h.flagged != null ? (
+          <>
+            {" "}
+            Excluded by time checks � {h.flagged} provider flagged � {h.old_snapshot} in snapshots over 5 min
+            � {h.old_quote} individual quotes over 5 min � {h.invalid_clock} invalid clocks.
+          </>
+        ) : (
+          <> Detailed age checks unavailable for this snapshot.</>
+        )}
+      </p>
       <div className={s.controls}>
         <label>
-          Fixture or league
+          League
+          <select value={league} onChange={(e) => setLeague(e.target.value)}>
+            <option value="">All leagues</option>
+            {options.map(([id, name]) => {
+              const l = leagueCounts.get(id);
+              return (
+                <option key={id} value={id}>
+                  {name} � {l ? l.priced + "/" + l.scheduled + " priced" : "earlier moves"}
+                </option>
+              );
+            })}
+          </select>
+        </label>
+        <label>
+          Search
           <input
             type="search"
             placeholder="Search matches"
@@ -204,6 +252,19 @@ export default function Board({ data }: { data: Snapshot }) {
           />
         </label>
       </div>
+      {league && (
+        <p className={s.note} role="status">
+          {available.get(league)} � {league} �{" "}
+          {chosen
+            ? chosen.scheduled +
+              " scheduled � " +
+              chosen.priced +
+              " priced � " +
+              chosen.eligible +
+              " with eligible quotes"
+            : "No fixtures in the latest poll"}
+        </p>
+      )}
       <div className={s.views}>
         {[
           ["review", "Review", review.length],

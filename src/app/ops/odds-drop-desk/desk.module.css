@@ -120,7 +120,7 @@
 .controls {
   margin: 22px 0 14px;
 }
-.controls label:first-child {
+.controls label:nth-child(2) {
   flex: 1;
   min-width: 180px;
 }
@@ -261,5 +261,25 @@
   .desk td:nth-child(4)::before {
     content: "Spotted ";
     color: var(--dim);
+  }
+}
+
+.controls label:first-child {
+  min-width: 0;
+  max-width: min(100%, 310px);
+}
+.controls label {
+  min-width: 0;
+}
+.controls select {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .controls label:first-child {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .controls label:nth-child(2) {
+    min-width: 0;
   }
 }
