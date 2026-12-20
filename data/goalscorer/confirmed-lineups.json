@@ -276,17 +276,17 @@
         "Mikael Ellertsson",
         "Morten Frendrup",
         "Djibril Sow",
-        "Hamed Junior Traoré",
         "Mario Mitaj",
         "Junior Messias",
-        "Milutin Osmajić"
+        "Milutin Osmajić",
+        "Hamed Junior Traoré"
       ],
       "away_players": [
         "Maduka Okoye",
-        "James Abankwah",
-        "David Alaba",
+        "Matteo Palma",
+        "Christian Kabasele",
         "Oumar Solet",
-        "Mërgim Vojvoda",
+        "James Abankwah",
         "Sandi Lovrić",
         "Jesper Karlström",
         "Jürgen Ekkelenkamp",
@@ -309,7 +309,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "DEF",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "19712e0d4d32369f72b78d0d"
@@ -365,21 +365,11 @@
           "lineup_player_key": "4f4da4420b728630b1cc3178"
         },
         {
-          "name": "Hamed Junior Traoré",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "29243e160cc56ba23e952018"
-        },
-        {
           "name": "Mario Mitaj",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "b130379e75ad5c4195686694"
@@ -403,6 +393,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "42ecd08a2622187819f7a8db"
+        },
+        {
+          "name": "Hamed Junior Traoré",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "29243e160cc56ba23e952018"
         }
       ],
       "away_starters": [
@@ -416,24 +416,24 @@
           "position_id": ""
         },
         {
-          "name": "James Abankwah",
+          "name": "Matteo Palma",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "84fa25d710d4ba42842727cd"
+          "lineup_player_key": "f55f10e95fab2203348a2447"
         },
         {
-          "name": "David Alaba",
+          "name": "Christian Kabasele",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "d52e804f73eed0ff01c97937"
+          "lineup_player_key": "2793589e6572f882f19cf48e"
         },
         {
           "name": "Oumar Solet",
@@ -446,14 +446,14 @@
           "lineup_player_key": "2fd33e3d9ea93a760a59230a"
         },
         {
-          "name": "Mërgim Vojvoda",
+          "name": "James Abankwah",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "159b47e89d4c49697de554c8"
+          "lineup_player_key": "84fa25d710d4ba42842727cd"
         },
         {
           "name": "Sandi Lovrić",
@@ -523,15 +523,15 @@
       "kickoff_utc": "2026-12-20T17:00:00+00:00",
       "home_team": "Genoa",
       "away_team": "Udinese",
-      "observed_at": "2026-12-20T16:23:06.630812+00:00",
-      "changed_at": "2026-12-20T16:23:06.630812+00:00",
+      "observed_at": "2026-12-20T16:54:59.458804+00:00",
+      "changed_at": "2026-12-20T16:54:59.458804+00:00",
       "home_formation": "",
       "away_formation": "",
       "feed_formations": {
         "fixture_id": "m-e146f9286d9aa452112c8255",
         "kickoff_utc": "2026-12-20T17:00:00+00:00",
-        "lineup_fingerprint": "b6f06bcd727ca61fc736",
-        "home": "3-5-1-1",
+        "lineup_fingerprint": "940a0ae141af807c24df",
+        "home": "3-4-2-1",
         "away": "3-5-2"
       }
     },
