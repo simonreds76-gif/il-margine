@@ -192,8 +192,9 @@ export function handicap(line: string, side: string) {
   if (!Number.isFinite(n)) return line;
   return n === 0 ? "0" : (n > 0 ? "+" : "") + n;
 }
-export const marketTag = (sport: string, market: string) =>
-  market === "1x2" ? "1X2" : market === "totals" ? "O/U" : sport === "basketball" ? "Spread" : "AH";
+export const marketTag = (sport: string, market: string, period = "full_time") =>
+  (period === "half_time" ? "HT " : "") +
+  (market === "1x2" ? "1X2" : market === "totals" ? "O/U" : sport === "basketball" ? "Spread" : "AH");
 
 // Who moved first, by the provider's change time. One line per book.
 export function bookOrder(steps: Step[] | undefined) {
