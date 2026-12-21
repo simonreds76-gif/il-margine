@@ -24,6 +24,7 @@ class ScanTests(unittest.TestCase):
         self.seen = []
         self.listings = []
         self.errors = set()
+        self.prices = {}
 
     def scan(self, t):
         def discover(db, sport, poll, day):
@@ -39,7 +40,11 @@ class ScanTests(unittest.TestCase):
                 if eid in self.errors:
                     continue
                 data.append(
-                    entry(t, *([quote(t)] if eid in self.open else []), event=eid)
+                    entry(
+                        t,
+                        *([quote(t, self.prices.get(eid, 2))] if eid in self.open else []),
+                        event=eid,
+                    )
                 )
             return {"data": data}
 
@@ -141,3 +146,58 @@ class ScanTests(unittest.TestCase):
         with patch.object(desk, "discover", return_value=[]) as discover:
             self.assertFalse(desk.upcoming(self.db, "football", T + 901, None))
             discover.assert_called_once()
+
+
+class KickoffPriority(unittest.TestCase):
+    """Matches far from kick-off are checked every five minutes, not every scan."""
+
+    scan = ScanTests.scan
+
+    def setUp(self):
+        ScanTests.setUp(self)
+        far = desk.iso(T + 8 * 3600)
+        self.slate = {
+            "football": [EVENT, dict(EVENT, id="evt_far", scheduled_at=far)],
+            "basketball": [dict(EVENT, id="evt_c", sport="basketball", scheduled_at=far)],
+        }
+        self.open = {"evt_a", "evt_far", "evt_c"}
+
+    def far_moves(self, t):
+        return [m for m in desk.board(self.db, "football", t)["moves"] if m["event"] == "evt_far"]
+
+    def test_near_every_scan_far_every_five_minutes(self):
+        self.scan(T)
+        self.assertCountEqual(["evt_a", "evt_far", "evt_c"], self.seen)
+        for t in (T + 90, T + 180):
+            h = self.scan(t)["health"]
+            self.assertCountEqual(["evt_a"], self.seen)
+            self.assertEqual(0, h["unpolled"])
+        self.scan(T + 300)
+        self.assertCountEqual(["evt_a", "evt_far", "evt_c"], self.seen)
+
+    def test_a_far_drop_across_planned_skips_is_caught(self):
+        self.scan(T)
+        self.scan(T + 90)
+        self.scan(T + 180)
+        self.prices["evt_far"] = 1.8
+        self.scan(T + 300)
+        (move,) = self.far_moves(T + 300)
+        self.assertEqual(("2", "1.8"), (move["old"], move["new"]))
+
+    def test_an_unplanned_gap_still_breaks_continuity(self):
+        self.scan(T)
+        with self.db:
+            # A scan that stopped before it listed this fixture.
+            self.db.execute("INSERT INTO sweeps VALUES(?,?)", (T + 120, "football"))
+        self.prices["evt_far"] = 1.8
+        self.scan(T + 300)
+        self.assertEqual([], self.far_moves(T + 300))
+
+    def test_a_long_stop_still_breaks_continuity(self):
+        self.scan(T)
+        self.prices["evt_far"] = 1.8
+        self.scan(T + 1200)
+        self.assertEqual([], self.far_moves(T + 1200))
+
+    def test_near_matches_can_be_scanned_every_minute(self):
+        self.assertEqual(60, desk.interval_for(1, True))
