@@ -28,6 +28,7 @@ MAX_AGE = 300
 MAX_GAP = 300
 DAY = 86400
 KEYED_CAP = 4500
+PERIODS = ("full_time", "half_time")
 KEYLESS_CAP = 180
 PACE = 4000
 GRACE = 60
@@ -229,8 +230,8 @@ def pages(db, path, **params):
 
 def filters(sport):
     return {
+        # No period filter: one call returns full time and half time.
         "format": "decimal",
-        "period": "full_time",
         "markets": ",".join(MARKETS[sport]),
         "bookmakers": ",".join(BOOKS),
     }
@@ -338,7 +339,7 @@ def parse(q, sport):
     if (
         book not in BOOKS
         or market not in MARKETS[sport]
-        or q.get("period") != "full_time"
+        or q.get("period") not in PERIODS
         or q.get("format", "decimal") != "decimal"
         or q.get("status") != "open"
     ):
@@ -357,7 +358,7 @@ def parse(q, sport):
             return None
         parsed = {k: Decimal(str(v)) for k, v in prices.items()}
         if all(p.is_finite() and 1 < p < 1000000 for p in parsed.values()):
-            return (book, market, "full_time", line), parsed
+            return (book, market, q["period"], line), parsed
     except (InvalidOperation, ValueError, KeyError):
         pass
     return None
@@ -913,7 +914,13 @@ def compare(moves, rows):
     pending = defaultdict(list)
     for m in moves:
         m["uk"] = None
-        if m["sport"] == "football" and m["kind"] == "price" and m["local_id"]:
+        # UK captures are full-time markets only.
+        if (
+            m["sport"] == "football"
+            and m["kind"] == "price"
+            and m["local_id"]
+            and m.get("period") == "full_time"
+        ):
             pending[m["local_id"], m["market"], m["line"], m["side"]].append(m)
     if not pending:
         return
