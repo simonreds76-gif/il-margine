@@ -425,20 +425,23 @@
     "17326726101789860432": "2026-12-20",
     "5660240454149864222": "2026-12-20",
     "17949618373677941629": "2026-12-20",
+    "11121211307132382366": "2026-12-21",
     "15383769161111301471": "2026-12-20",
     "13888869827920013539": "2026-12-20",
     "12259210378506078884": "2026-12-20",
     "17730480647055720455": "2026-12-20",
     "18411005058706342976": "2026-12-20",
     "3361667627683746241": "2026-12-20",
+    "1364004792784379744": "2026-12-21",
     "8389111236239976197": "2026-12-20",
     "355599312744688248": "2026-12-20",
+    "12260774681106086849": "2026-12-21",
     "5389375577539635820": "2026-12-20",
     "11601470216674310130": "2026-12-20",
     "7341764857327068641": "2026-12-20"
   },
-  "updated_at": "2026-12-21T06:39:24.607678+00:00",
-  "checked_this_run": 0,
+  "updated_at": "2026-12-21T07:09:42.689529+00:00",
+  "checked_this_run": 3,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -19154,15 +19157,18 @@
       },
       "date": "2026-12-20",
       "report_key": "11121211307132382366",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-21T05:49:12.406388+00:00",
-      "attempts": 8,
+      "last_attempt": "2026-12-21T07:09:42.689529+00:00",
+      "attempts": 9,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Monza at Venezia",
-      "next_attempt": "2026-12-21T06:49:12.406388+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-21T07:09:42.689529+00:00",
+      "penalty_count": 0
     },
     "15383769161111301471": {
       "league": "serie-a",
@@ -19412,15 +19418,18 @@
       },
       "date": "2026-12-20",
       "report_key": "1364004792784379744",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-21T05:49:12.406388+00:00",
-      "attempts": 9,
+      "last_attempt": "2026-12-21T07:09:42.689529+00:00",
+      "attempts": 10,
       "proof_version": 4,
       "observed_penalties": [],
-      "reason": "No verified penalty source for Málaga at Rayo Vallecano",
-      "next_attempt": "2026-12-21T06:49:12.406388+00:00"
+      "reason": "verified_no_penalty",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-21T07:09:42.689529+00:00",
+      "penalty_count": 0
     },
     "8389111236239976197": {
       "league": "la-liga",
@@ -19561,11 +19570,11 @@
       },
       "date": "2026-12-20",
       "report_key": "12260774681106086849",
-      "state": "pending",
+      "state": "verified",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-21T05:49:12.406388+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-21T07:09:42.689529+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -19576,8 +19585,11 @@
           "scored"
         ]
       ],
-      "reason": "No verified penalty source for Real Madrid at Deportivo",
-      "next_attempt": "2026-12-21T06:49:12.406388+00:00"
+      "reason": "penalties_verified",
+      "next_attempt": "",
+      "penalty_source": "pitchapi",
+      "verified_at": "2026-12-21T07:09:42.689529+00:00",
+      "penalty_count": 1
     },
     "5389375577539635820": {
       "league": "bundesliga",
@@ -20617,7 +20629,7 @@
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-20T22:24:37.070072+00:00",
+      "checked_at": "2026-12-21T07:09:42.689529+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20660,7 +20672,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-21T06:39:24.607678+00:00",
+      "checked_at": "2026-12-21T07:09:42.689529+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20685,7 +20697,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-21T06:39:24.607678+00:00",
+      "checked_at": "2026-12-21T07:09:42.689529+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
@@ -20697,8 +20709,8 @@
   "coverage": {
     "expected": 443,
     "linked_duplicate_ids": 3,
-    "verified": 436,
-    "pending": 7,
+    "verified": 439,
+    "pending": 4,
     "reverify": 0,
     "deferred": 0,
     "overdue": 1,
