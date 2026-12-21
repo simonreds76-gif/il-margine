@@ -357,6 +357,18 @@ class Marks(unittest.TestCase):
         target = modules["fable_dataset"]
         self.assertNotEqual(skip.code_digest(read=lambda path: path.read_bytes()+(b"#" if path == target else b"")), base)
 
+    def test_code_digest_is_the_same_when_the_join_runs_as_a_script(self):
+        # run-fable-forward.ps1 starts fable_forward.py directly, so the join is __main__
+        # and there is no "fable_forward" entry in sys.modules.
+        import sys
+        imported = skip.code_digest()
+        names = sorted(skip.local_modules())
+        with patch.dict(sys.modules):
+            del sys.modules["fable_forward"]
+            sys.modules["__main__"] = ff
+            self.assertEqual(sorted(skip.local_modules()), names)
+            self.assertEqual(skip.code_digest(), imported)
+
 
 class Record(unittest.TestCase):
     def test_what_is_recorded_is_read_back_and_cannot_be_changed(self):

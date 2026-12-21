@@ -86,22 +86,39 @@ class NameMarks:
         return self.names[key][3]
 
 
+def root_module(root=ROOT_MODULE):
+    """The join's own module, whether it was imported or started as a script."""
+    module = sys.modules.get(root)
+    if module is None:
+        main = sys.modules.get("__main__")
+        if main is not None and Path(getattr(main,"__file__","") or "").stem == root:
+            module = main
+    if module is None:
+        raise RuntimeError(f"{root} is not loaded")
+    return module
+
+
 def local_modules(root=ROOT_MODULE):
     """The modules of this folder that the join loads, found by following what each one imports."""
-    folder = Path(sys.modules[root].__file__).resolve().parent
-    found,todo = {},[root]
+    start = root_module(root)
+    folder = Path(start.__file__).resolve().parent
+    loaded = dict(sys.modules)
+    loaded[start.__name__] = start
+    found,seen,todo = {},set(),[start.__name__]
     while todo:
         name = todo.pop()
-        module = sys.modules.get(name)
-        if name in found or module is None:
+        module = loaded.get(name)
+        if name in seen or module is None:
             continue
+        seen.add(name)
         path = getattr(module,"__file__",None)
         if not path or Path(path).resolve().parent != folder:
             continue
-        found[name] = Path(path).resolve()
+        # Keyed by file name: the job runs fable_forward.py as __main__, the tests import it.
+        found[Path(path).stem] = Path(path).resolve()
         for value in vars(module).values():
             owner = value.__name__ if isinstance(value,type(sys)) else getattr(value,"__module__",None)
-            if isinstance(owner,str) and owner not in found:
+            if isinstance(owner,str) and owner not in seen:
                 todo.append(owner)
     return found
 
