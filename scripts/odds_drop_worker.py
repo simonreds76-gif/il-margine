@@ -38,6 +38,11 @@ def window(t):
     )
 
 
+def deadline(now):
+    # Finish the current scan and its checkpoint before handing off.
+    return min(window(now)[2], now + 330 * 60)
+
+
 def allowance(db, t):
     morning, start, stop = window(t)
     if not morning <= t < stop:
@@ -389,7 +394,7 @@ def main():
         print("Outside UK schedule.")
         return
     os.umask(0o077)
-    end = min(stop, now + 165 * 60)
+    end = deadline(now)
     store = Storage()
     with tempfile.TemporaryDirectory() as tmp:
         directory = Path(tmp)
