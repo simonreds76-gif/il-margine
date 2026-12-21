@@ -64,6 +64,9 @@ export type Snapshot = {
     retained?: number;
     old_snapshot?: number;
     invalid_clock?: number;
+    // The collector replays every new move against its chart record.
+    chart_checked_day?: number;
+    chart_failed_day?: number;
   };
 };
 
@@ -875,6 +878,12 @@ export default function Board({ data }: { data: Snapshot }) {
             </strong>{" "}
             · {sortNote} · times are when the odds moved, UK time
           </p>
+          {h.chart_failed_day ? (
+            <p className={s.alarm} role="alert">
+              {h.chart_failed_day} of {h.chart_checked_day} moves in the last 24h do not match their chart
+              record. Treat the charts with care until this is cleared.
+            </p>
+          ) : null}
           {entries.length ? (
             <ol>
               {entries.slice(0, limit).map(row)}
@@ -911,6 +920,13 @@ export default function Board({ data }: { data: Snapshot }) {
               {h.invalid_clock ? <> {h.invalid_clock} odds had an invalid time.</> : null}
             </>
           ) : null}
+          {h.chart_checked_day != null && (
+            <>
+              {" "}
+              Chart check: {h.chart_failed_day || 0} of {h.chart_checked_day} moves in the last 24h failed to match
+              their chart record.
+            </>
+          )}
         </p>
       </details>
     </>

@@ -214,6 +214,12 @@
 .count strong {
   color: var(--text);
 }
+.alarm {
+  padding: 8px 12px;
+  color: var(--amber);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
 .empty {
   padding: 28px 14px;
   color: var(--dim);
