@@ -80,33 +80,31 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 36,
+      "current_quotes": 22,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 0,
+      "price_or_status_changes": 12,
       "rules": "unverified"
     },
     "matched": 2,
     "missing": [],
     "requests": 4,
-    "rows": 190
+    "rows": 157
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221504": "2026-12-21T17:58:21Z",
-    "72478788": "2026-12-21T17:58:21Z"
+    "72221504": "2026-12-21T19:54:45Z",
+    "72478788": "2026-12-21T19:54:45Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 2,
   "events_supported": 2,
   "events_with_lines": 2,
-  "generated_at": "2026-12-21T17:58:21Z",
+  "generated_at": "2026-12-21T19:54:45Z",
   "keeper_display_coverage": {
-    "fixtures": {
-      "72221504": "public_card_unavailable",
-      "72478788": "public_card_unavailable"
-    },
+    "browser_status": "ReadTimeout",
+    "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
@@ -192,8 +190,7 @@
   "moviodds_source": {
     "errors": [],
     "excluded": {
-      "conflicting_quotes": 0,
-      "invalid_or_suspended_quote": 3
+      "conflicting_quotes": 0
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "COMPLETE",
@@ -203,8 +200,8 @@
         "away": "Real Betis Seville",
         "event_id": "72478788",
         "home": "Athletic Bilbao",
-        "market_polled_at": "2026-12-21T17:58:28.056460685Z",
-        "quote_count": 10,
+        "market_polled_at": "2026-12-21T19:54:50.492429186Z",
+        "quote_count": 11,
         "source_event_id": "204738950",
         "source_site": "com",
         "status": "CAPTURED"
@@ -213,8 +210,8 @@
         "away": "Aston Villa",
         "event_id": "72221504",
         "home": "Chelsea FC",
-        "market_polled_at": "2026-12-21T17:58:28.121481808Z",
-        "quote_count": 11,
+        "market_polled_at": "2026-12-21T19:54:34.864187439Z",
+        "quote_count": 10,
         "source_event_id": "204738368",
         "source_site": "com",
         "status": "CAPTURED"
@@ -231,8 +228,8 @@
       "requests": 3,
       "wrong_fixture": 0
     },
-    "quote_count": 157,
-    "received_at": "2026-12-21T17:58:32.545196+00:00",
+    "quote_count": 163,
+    "received_at": "2026-12-21T19:54:54.669073+00:00",
     "requests": 4,
     "route": "per_match",
     "source": "moviodds_bet365",

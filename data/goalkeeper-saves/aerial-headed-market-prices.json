@@ -1,75 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T17:58:21Z",
+  "generated_at": "2026-12-21T19:54:45Z",
   "purpose": "Exact market evidence; Goal Method is not assumed to be a player market",
   "events": [
-    {
-      "event_id": "72478794",
-      "home": "FC Barcelona",
-      "away": "Real Sociedad San Sebastian",
-      "kickoff": "2026-12-19T20:00:00Z",
-      "captured_at": "2026-12-19T19:54:18Z",
-      "bookmaker": "Paddy Power",
-      "source": "odds-api.io/v3/odds/multi",
-      "markets": [
-        {
-          "name": "Player Headed Shots on Target",
-          "updatedAt": "2026-12-19T19:47:10.719Z",
-          "odds": [
-            {
-              "label": "Eric Garcia",
-              "hdp": 0.5,
-              "over": "4.00"
-            },
-            {
-              "label": "Fermin Lopez",
-              "hdp": 0.5,
-              "over": "9.00"
-            },
-            {
-              "label": "Jon Martin",
-              "hdp": 0.5,
-              "over": "6.00"
-            },
-            {
-              "label": "Jules Kounde",
-              "hdp": 0.5,
-              "over": "5.50"
-            },
-            {
-              "label": "Karim Adeyemi",
-              "hdp": 0.5,
-              "over": "3.10"
-            },
-            {
-              "label": "Mikel Oyarzabal",
-              "hdp": 0.5,
-              "over": "10.00"
-            },
-            {
-              "label": "Pau Cubarsi",
-              "hdp": 0.5,
-              "over": "6.00"
-            },
-            {
-              "label": "Raphinha",
-              "hdp": 0.5,
-              "over": "3.50"
-            },
-            {
-              "label": "Rodri",
-              "hdp": 0.5,
-              "over": "8.50"
-            },
-            {
-              "label": "Takefusa Kubo",
-              "hdp": 0.5,
-              "over": "20.00"
-            }
-          ]
-        }
-      ]
-    },
     {
       "event_id": "72221512",
       "home": "Nottingham Forest",
@@ -278,1023 +211,6 @@
               "over": "4.33"
             }
           ]
-        }
-      ]
-    },
-    {
-      "event_id": "72478794",
-      "home": "FC Barcelona",
-      "away": "Real Sociedad San Sebastian",
-      "kickoff": "2026-12-19T20:00:00Z",
-      "captured_at": "2026-12-19T19:54:18Z",
-      "bookmaker": "Bet365",
-      "source": "moviodds_bet365",
-      "markets": [
-        {
-          "name": "Player Headed Shots on Target",
-          "odds": [
-            {
-              "label": "Anthony Gordon (1)",
-              "hdp": 0.5,
-              "over": 6,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381681",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Anthony Gordon",
-                "odds_dec": 6,
-                "odds_frac": "5/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Joao Cancelo (1)",
-              "hdp": 0.5,
-              "over": 11,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381748",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Joao Cancelo",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Dani Olmo (1)",
-              "hdp": 0.5,
-              "over": 6.5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381771",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Dani Olmo",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Eric Garcia (1)",
-              "hdp": 0.5,
-              "over": 5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381787",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Eric Garcia",
-                "odds_dec": 5,
-                "odds_frac": "4/1",
-                "ts": "2026-12-18T21:06:41.827953707Z"
-              }
-            },
-            {
-              "label": "Fermin Lopez (1)",
-              "hdp": 0.5,
-              "over": 3.5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381798",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Fermin Lopez",
-                "odds_dec": 3.5,
-                "odds_frac": "5/2",
-                "ts": "2026-12-18T21:06:41.827953707Z"
-              }
-            },
-            {
-              "label": "Gabriel Jesus (1)",
-              "hdp": 0.5,
-              "over": 3.25,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381811",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Gabriel Jesus",
-                "odds_dec": 3.25,
-                "odds_frac": "9/4",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Frenkie de Jong (1)",
-              "hdp": 0.5,
-              "over": 21,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381827",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Frenkie de Jong",
-                "odds_dec": 21,
-                "odds_frac": "20/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Jules Kounde (1)",
-              "hdp": 0.5,
-              "over": 6.5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381846",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Jules Kounde",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Karim Adeyemi (1)",
-              "hdp": 0.5,
-              "over": 4,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381855",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Karim Adeyemi",
-                "odds_dec": 4,
-                "odds_frac": "3/1",
-                "ts": "2026-12-19T05:06:22.649123792Z"
-              }
-            },
-            {
-              "label": "Marc Bernal (1)",
-              "hdp": 0.5,
-              "over": 9,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381867",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Marc Bernal",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Martin Gerard (1)",
-              "hdp": 0.5,
-              "over": 9,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381874",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Martin Gerard",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-18T21:06:41.827953707Z"
-              }
-            },
-            {
-              "label": "Gavi (1)",
-              "hdp": 0.5,
-              "over": 13,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381892",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Gavi",
-                "odds_dec": 13,
-                "odds_frac": "12/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Pau Cubarsi (1)",
-              "hdp": 0.5,
-              "over": 6,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381901",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Pau Cubarsi",
-                "odds_dec": 6,
-                "odds_frac": "5/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Pedri (1)",
-              "hdp": 0.5,
-              "over": 13,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381907",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Pedri",
-                "odds_dec": 13,
-                "odds_frac": "12/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Raphinha (1)",
-              "hdp": 0.5,
-              "over": 5.5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381916",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Raphinha",
-                "odds_dec": 5.5,
-                "odds_frac": "9/2",
-                "ts": "2026-12-18T21:06:41.827953707Z"
-              }
-            },
-            {
-              "label": "Rodri (1)",
-              "hdp": 0.5,
-              "over": 5.5,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381919",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Rodri",
-                "odds_dec": 5.5,
-                "odds_frac": "9/2",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Xavi Espart (1)",
-              "hdp": 0.5,
-              "over": 19,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713381921",
-                "n2": "Barcelona",
-                "side": "1+",
-                "line": "Xavi Espart",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Aihen Munoz (2)",
-              "hdp": 0.5,
-              "over": 34,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383847",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Aihen Munoz",
-                "odds_dec": 34,
-                "odds_frac": "33/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Alex Marchal (2)",
-              "hdp": 0.5,
-              "over": 19,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383863",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Alex Marchal",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Ander Barrenetxea (2)",
-              "hdp": 0.5,
-              "over": 17,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383872",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Ander Barrenetxea",
-                "odds_dec": 17,
-                "odds_frac": "16/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Arsen Zakharyan (2)",
-              "hdp": 0.5,
-              "over": 15,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383878",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Arsen Zakharyan",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Barragan Carlos Soler (2)",
-              "hdp": 0.5,
-              "over": 21,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383887",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Barragan Carlos Soler",
-                "odds_dec": 21,
-                "odds_frac": "20/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Benat Turrientes (2)",
-              "hdp": 0.5,
-              "over": 17,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383896",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Benat Turrientes",
-                "odds_dec": 17,
-                "odds_frac": "16/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Hector Fort (2)",
-              "hdp": 0.5,
-              "over": 17,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383918",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Hector Fort",
-                "odds_dec": 17,
-                "odds_frac": "16/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Igor Zubeldia (2)",
-              "hdp": 0.5,
-              "over": 19,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383924",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Igor Zubeldia",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Job Ochieng (2)",
-              "hdp": 0.5,
-              "over": 10,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383930",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Job Ochieng",
-                "odds_dec": 10,
-                "odds_frac": "9/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Jon Aramburu (2)",
-              "hdp": 0.5,
-              "over": 19,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383940",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Jon Aramburu",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Jon Gorrotxategi (2)",
-              "hdp": 0.5,
-              "over": 29,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383947",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Jon Gorrotxategi",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Jon Martin (2)",
-              "hdp": 0.5,
-              "over": 9,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383955",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Jon Martin",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-19T19:53:42.000842574Z"
-              }
-            },
-            {
-              "label": "Luka Sucic (2)",
-              "hdp": 0.5,
-              "over": 11,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383975",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Luka Sucic",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-19T09:20:06.592385182Z"
-              }
-            },
-            {
-              "label": "Luken Beitia (2)",
-              "hdp": 0.5,
-              "over": 23,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383985",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Luken Beitia",
-                "odds_dec": 23,
-                "odds_frac": "22/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Mamadou Sarr (2)",
-              "hdp": 0.5,
-              "over": 11,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383992",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Mamadou Sarr",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Goncalo Guedes (2)",
-              "hdp": 0.5,
-              "over": 11,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713383999",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Goncalo Guedes",
-                "odds_dec": 11,
-                "odds_frac": "10/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Mikel Oyarzabal (2)",
-              "hdp": 0.5,
-              "over": 9,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713384006",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Mikel Oyarzabal",
-                "odds_dec": 9,
-                "odds_frac": "8/1",
-                "ts": "2026-12-19T10:58:09.476621101Z"
-              }
-            },
-            {
-              "label": "Orri Steinn Oskarsson (2)",
-              "hdp": 0.5,
-              "over": 4.333333333333334,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713384013",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Orri Steinn Oskarsson",
-                "odds_dec": 4.333333333333334,
-                "odds_frac": "10/3",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Sergio Gomez (2)",
-              "hdp": 0.5,
-              "over": 34,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713384032",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Sergio Gomez",
-                "odds_dec": 34,
-                "odds_frac": "33/1",
-                "ts": "2026-12-19T19:53:42.000842574Z"
-              }
-            },
-            {
-              "label": "Takefusa Kubo (2)",
-              "hdp": 0.5,
-              "over": 15,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713384039",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Takefusa Kubo",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-19T19:53:42.000842574Z"
-              }
-            },
-            {
-              "label": "Yangel Herrera (2)",
-              "hdp": 0.5,
-              "over": 10,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713384048",
-                "n2": "Real Sociedad",
-                "side": "1+",
-                "line": "Yangel Herrera",
-                "odds_dec": 10,
-                "odds_frac": "9/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Fermin Lopez (1)",
-              "hdp": 1.5,
-              "over": 19,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436121",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Fermin Lopez",
-                "odds_dec": 19,
-                "odds_frac": "18/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Mikel Oyarzabal (2)",
-              "hdp": 1.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436126",
-                "n2": "Real Sociedad",
-                "side": "2+",
-                "line": "Mikel Oyarzabal",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Job Ochieng (2)",
-              "hdp": 1.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436129",
-                "n2": "Real Sociedad",
-                "side": "2+",
-                "line": "Job Ochieng",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Marc Bernal (1)",
-              "hdp": 1.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436131",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Marc Bernal",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Karim Adeyemi (1)",
-              "hdp": 1.5,
-              "over": 23,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436133",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Karim Adeyemi",
-                "odds_dec": 23,
-                "odds_frac": "22/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Gabriel Jesus (1)",
-              "hdp": 1.5,
-              "over": 15,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436135",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Gabriel Jesus",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Gabriel Jesus (1)",
-              "hdp": 2.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436137",
-                "n2": "Barcelona",
-                "side": "3+",
-                "line": "Gabriel Jesus",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Eric Garcia (1)",
-              "hdp": 1.5,
-              "over": 29,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436139",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Eric Garcia",
-                "odds_dec": 29,
-                "odds_frac": "28/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Martin Gerard (1)",
-              "hdp": 1.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436141",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Martin Gerard",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Jon Martin (2)",
-              "hdp": 1.5,
-              "over": 67,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436143",
-                "n2": "Real Sociedad",
-                "side": "2+",
-                "line": "Jon Martin",
-                "odds_dec": 67,
-                "odds_frac": "66/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Pau Cubarsi (1)",
-              "hdp": 1.5,
-              "over": 41,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436145",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Pau Cubarsi",
-                "odds_dec": 41,
-                "odds_frac": "40/1",
-                "ts": "2026-12-16T20:01:49.742421668Z"
-              }
-            },
-            {
-              "label": "Raphinha (1)",
-              "hdp": 1.5,
-              "over": 34,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436147",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Raphinha",
-                "odds_dec": 34,
-                "odds_frac": "33/1",
-                "ts": "2026-12-18T21:06:41.827953707Z"
-              }
-            },
-            {
-              "label": "Jules Kounde (1)",
-              "hdp": 1.5,
-              "over": 51,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436149",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Jules Kounde",
-                "odds_dec": 51,
-                "odds_frac": "50/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Orri Steinn Oskarsson (2)",
-              "hdp": 1.5,
-              "over": 23,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436152",
-                "n2": "Real Sociedad",
-                "side": "2+",
-                "line": "Orri Steinn Oskarsson",
-                "odds_dec": 23,
-                "odds_frac": "22/1",
-                "ts": "2026-12-19T19:46:13.15218005Z"
-              }
-            },
-            {
-              "label": "Anthony Gordon (1)",
-              "hdp": 1.5,
-              "over": 41,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436155",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Anthony Gordon",
-                "odds_dec": 41,
-                "odds_frac": "40/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Dani Olmo (1)",
-              "hdp": 1.5,
-              "over": 51,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436157",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Dani Olmo",
-                "odds_dec": 51,
-                "odds_frac": "50/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            },
-            {
-              "label": "Rodri (1)",
-              "hdp": 1.5,
-              "over": 34,
-              "raw_quote": {
-                "fixture_id": "204738952",
-                "group_id": "177727",
-                "group_name": "Headed Shots on Target",
-                "market_id": "177727",
-                "sel_id": "713436159",
-                "n2": "Barcelona",
-                "side": "2+",
-                "line": "Rodri",
-                "odds_dec": 34,
-                "odds_frac": "33/1",
-                "ts": "2026-12-19T16:01:05.158415243Z"
-              }
-            }
-          ],
-          "source": "moviodds_bet365",
-          "source_event_id": "204738952",
-          "source_group_id": "177727",
-          "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-19T19:54:11.704939843Z",
-          "updatedAt": "2026-12-19T19:53:42.000842574Z",
-          "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
-          "raw_group_status": {
-            "polled_at": "2026-12-19T19:54:11.704939843Z"
-          },
-          "source_site": "com"
         }
       ]
     },
@@ -14319,13 +13235,13 @@
       "home": "Chelsea FC",
       "away": "Aston Villa",
       "kickoff": "2026-12-21T20:00:00Z",
-      "captured_at": "2026-12-21T17:58:21Z",
+      "captured_at": "2026-12-21T19:54:45Z",
       "bookmaker": "Paddy Power",
       "source": "odds-api.io/v3/odds/multi",
       "markets": [
         {
           "name": "Player Headed Shots on Target incl. Substitute",
-          "updatedAt": "2026-12-21T17:29:46.561Z",
+          "updatedAt": "2026-12-21T19:52:47.609Z",
           "odds": [
             {
               "label": "Boubacar Kamara",
@@ -14333,19 +13249,9 @@
               "over": "11.00"
             },
             {
-              "label": "Cole Palmer",
-              "hdp": 0.5,
-              "over": "6.00"
-            },
-            {
               "label": "Danny Welbeck",
               "hdp": 0.5,
               "over": "3.00"
-            },
-            {
-              "label": "Emiliano Buendia",
-              "hdp": 0.5,
-              "over": "6.50"
             },
             {
               "label": "Estevao",
@@ -14355,17 +13261,12 @@
             {
               "label": "Ian Maatsen",
               "hdp": 0.5,
-              "over": "26.00"
+              "over": "23.00"
             },
             {
               "label": "Joao Gomes",
               "hdp": 0.5,
               "over": "10.00"
-            },
-            {
-              "label": "Joao Pedro",
-              "hdp": 0.5,
-              "over": "2.88"
             },
             {
               "label": "Johan Manzambi",
@@ -14383,24 +13284,19 @@
               "over": "4.50"
             },
             {
-              "label": "Leon Goretzka",
-              "hdp": 0.5,
-              "over": "8.00"
-            },
-            {
               "label": "Levi Colwill",
               "hdp": 0.5,
               "over": "5.50"
             },
             {
-              "label": "Matty Cash",
+              "label": "Malo Gusto",
               "hdp": 0.5,
-              "over": "23.00"
+              "over": "20.00"
             },
             {
-              "label": "Maxence Lacroix",
+              "label": "Matty Cash",
               "hdp": 0.5,
-              "over": "5.00"
+              "over": "26.00"
             },
             {
               "label": "Moises Caicedo",
@@ -14426,16 +13322,6 @@
               "label": "Pedro Neto",
               "hdp": 0.5,
               "over": "6.50"
-            },
-            {
-              "label": "Tyrone Mings",
-              "hdp": 0.5,
-              "over": "5.50"
-            },
-            {
-              "label": "Wesley Fofana",
-              "hdp": 0.5,
-              "over": "6.50"
             }
           ]
         }
@@ -14446,7 +13332,7 @@
       "home": "Athletic Bilbao",
       "away": "Real Betis Seville",
       "kickoff": "2026-12-21T20:00:00Z",
-      "captured_at": "2026-12-21T17:58:21Z",
+      "captured_at": "2026-12-21T19:54:45Z",
       "bookmaker": "Bet365",
       "source": "moviodds_bet365",
       "markets": [
@@ -14468,7 +13354,7 @@
                 "line": "Aitor Paredes",
                 "odds_dec": 3.5,
                 "odds_frac": "5/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14486,7 +13372,7 @@
                 "line": "Alejandro Rego",
                 "odds_dec": 4.5,
                 "odds_frac": "7/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14504,7 +13390,7 @@
                 "line": "Alex Berenguer",
                 "odds_dec": 7,
                 "odds_frac": "6/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14522,7 +13408,7 @@
                 "line": "Alvarez Yeray",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14540,7 +13426,7 @@
                 "line": "Alvaro Djalo",
                 "odds_dec": 8,
                 "odds_frac": "7/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14576,7 +13462,7 @@
                 "line": "Benat Gerenabarrena",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:44:27.634744687Z"
               }
             },
             {
@@ -14594,7 +13480,7 @@
                 "line": "Benat Prados",
                 "odds_dec": 15,
                 "odds_frac": "14/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14630,7 +13516,7 @@
                 "line": "Christian Imga",
                 "odds_dec": 6.5,
                 "odds_frac": "11/2",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14720,7 +13606,7 @@
                 "line": "Jesus Areso",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14738,7 +13624,7 @@
                 "line": "Johaneko Louisjean",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14756,7 +13642,7 @@
                 "line": "Maroan Sannadi",
                 "odds_dec": 3,
                 "odds_frac": "2/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14774,7 +13660,7 @@
                 "line": "Mikel Jauregizar",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14792,7 +13678,7 @@
                 "line": "Nico Serrano",
                 "odds_dec": 6.5,
                 "odds_frac": "11/2",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14846,7 +13732,7 @@
                 "line": "Peio Canales",
                 "odds_dec": 11,
                 "odds_frac": "10/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14864,7 +13750,7 @@
                 "line": "Robert Navarro",
                 "odds_dec": 4.5,
                 "odds_frac": "7/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:44:27.634744687Z"
               }
             },
             {
@@ -14882,7 +13768,7 @@
                 "line": "Txus Vizcay",
                 "odds_dec": 2.5,
                 "odds_frac": "6/4",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14900,7 +13786,7 @@
                 "line": "Abdessamad Ezzalzouli",
                 "odds_dec": 8,
                 "odds_frac": "7/1",
-                "ts": "2026-12-20T00:03:15.277422113Z"
+                "ts": "2026-12-21T19:03:59.861867078Z"
               }
             },
             {
@@ -14936,7 +13822,7 @@
                 "line": "Alarcon Isco",
                 "odds_dec": 11,
                 "odds_frac": "10/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:44:27.634744687Z"
               }
             },
             {
@@ -14954,7 +13840,7 @@
                 "line": "Alvaro Fidalgo",
                 "odds_dec": 15,
                 "odds_frac": "14/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -14972,13 +13858,13 @@
                 "line": "Angel Ortiz",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
               "label": "Natan Bernardo (2)",
               "hdp": 0.5,
-              "over": 6.5,
+              "over": 7,
               "raw_quote": {
                 "fixture_id": "204738950",
                 "group_id": "177727",
@@ -14988,9 +13874,9 @@
                 "n2": "Real Betis",
                 "side": "1+",
                 "line": "Natan Bernardo",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-21T18:01:12.660951446Z"
               }
             },
             {
@@ -15026,7 +13912,7 @@
                 "line": "Dani Ceballos",
                 "odds_dec": 17,
                 "odds_frac": "16/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15044,7 +13930,7 @@
                 "line": "Diego Llorente",
                 "odds_dec": 8,
                 "odds_frac": "7/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15062,7 +13948,7 @@
                 "line": "Antony",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-21T04:06:06.089444108Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15080,7 +13966,7 @@
                 "line": "Facundo Bernal",
                 "odds_dec": 9,
                 "odds_frac": "8/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15098,7 +13984,7 @@
                 "line": "Francisco Garcia",
                 "odds_dec": 21,
                 "odds_frac": "20/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15116,7 +14002,7 @@
                 "line": "Giovani Lo Celso",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15152,13 +14038,13 @@
                 "line": "Jose Morante",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
               "label": "Marc Bartra (2)",
               "hdp": 0.5,
-              "over": 6.5,
+              "over": 7,
               "raw_quote": {
                 "fixture_id": "204738950",
                 "group_id": "177727",
@@ -15168,15 +14054,15 @@
                 "n2": "Real Betis",
                 "side": "1+",
                 "line": "Marc Bartra",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-21T18:01:12.660951446Z"
               }
             },
             {
               "label": "Marc Roca (2)",
               "hdp": 0.5,
-              "over": 21,
+              "over": 23,
               "raw_quote": {
                 "fixture_id": "204738950",
                 "group_id": "177727",
@@ -15186,15 +14072,15 @@
                 "n2": "Real Betis",
                 "side": "1+",
                 "line": "Marc Roca",
-                "odds_dec": 21,
-                "odds_frac": "20/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "odds_dec": 23,
+                "odds_frac": "22/1",
+                "ts": "2026-12-21T18:01:12.660951446Z"
               }
             },
             {
               "label": "Nelson Deossa (2)",
               "hdp": 0.5,
-              "over": 6.5,
+              "over": 7,
               "raw_quote": {
                 "fixture_id": "204738950",
                 "group_id": "177727",
@@ -15204,9 +14090,9 @@
                 "n2": "Real Betis",
                 "side": "1+",
                 "line": "Nelson Deossa",
-                "odds_dec": 6.5,
-                "odds_frac": "11/2",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "odds_dec": 7,
+                "odds_frac": "6/1",
+                "ts": "2026-12-21T18:01:12.660951446Z"
               }
             },
             {
@@ -15224,7 +14110,7 @@
                 "line": "Pablo Fornals",
                 "odds_dec": 15,
                 "odds_frac": "14/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15242,7 +14128,7 @@
                 "line": "Rodrigo Riquelme",
                 "odds_dec": 11,
                 "odds_frac": "10/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15260,7 +14146,7 @@
                 "line": "Troy Parrott",
                 "odds_dec": 4.333333333333334,
                 "odds_frac": "10/3",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15278,13 +14164,13 @@
                 "line": "Valentin Gomez",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-21T04:06:06.089444108Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
               "label": "Nelson Deossa (2)",
               "hdp": 1.5,
-              "over": 41,
+              "over": 51,
               "raw_quote": {
                 "fixture_id": "204738950",
                 "group_id": "177727",
@@ -15294,9 +14180,9 @@
                 "n2": "Real Betis",
                 "side": "2+",
                 "line": "Nelson Deossa",
-                "odds_dec": 41,
-                "odds_frac": "40/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "odds_dec": 51,
+                "odds_frac": "50/1",
+                "ts": "2026-12-21T18:46:39.60082331Z"
               }
             },
             {
@@ -15314,7 +14200,7 @@
                 "line": "Diego Llorente",
                 "odds_dec": 51,
                 "odds_frac": "50/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15332,7 +14218,7 @@
                 "line": "Alejandro Rego",
                 "odds_dec": 29,
                 "odds_frac": "28/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15350,7 +14236,7 @@
                 "line": "Maroan Sannadi",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15368,7 +14254,7 @@
                 "line": "Maroan Sannadi",
                 "odds_dec": 51,
                 "odds_frac": "50/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15386,7 +14272,7 @@
                 "line": "Aymeric Laporte",
                 "odds_dec": 29,
                 "odds_frac": "28/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:46:39.60082331Z"
               }
             },
             {
@@ -15422,7 +14308,7 @@
                 "line": "Aitor Paredes",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15476,7 +14362,7 @@
                 "line": "Nico Serrano",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15494,7 +14380,7 @@
                 "line": "Robert Navarro",
                 "odds_dec": 26,
                 "odds_frac": "25/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:46:39.60082331Z"
               }
             },
             {
@@ -15530,7 +14416,7 @@
                 "line": "Alex Berenguer",
                 "odds_dec": 51,
                 "odds_frac": "50/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15548,7 +14434,7 @@
                 "line": "Alvaro Djalo",
                 "odds_dec": 67,
                 "odds_frac": "66/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15566,7 +14452,7 @@
                 "line": "Troy Parrott",
                 "odds_dec": 26,
                 "odds_frac": "25/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15602,7 +14488,7 @@
                 "line": "Christian Imga",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15620,7 +14506,7 @@
                 "line": "Txus Vizcay",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15638,7 +14524,7 @@
                 "line": "Txus Vizcay",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15656,7 +14542,7 @@
                 "line": "Oihan Sancet",
                 "odds_dec": 29,
                 "odds_frac": "28/1",
-                "ts": "2026-12-21T17:51:28.487023101Z"
+                "ts": "2026-12-21T18:46:39.60082331Z"
               }
             },
             {
@@ -15692,7 +14578,7 @@
                 "line": "Facundo Bernal",
                 "odds_dec": 67,
                 "odds_frac": "66/1",
-                "ts": "2026-12-18T20:00:48.098790602Z"
+                "ts": "2026-12-21T19:46:00.509751273Z"
               }
             },
             {
@@ -15712,17 +14598,71 @@
                 "odds_frac": "66/1",
                 "ts": "2026-12-20T00:39:11.449927522Z"
               }
+            },
+            {
+              "label": "Valentin Gomez (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738950",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "760294772",
+                "n2": "Real Betis",
+                "side": "2+",
+                "line": "Valentin Gomez",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-21T19:46:00.509751273Z"
+              }
+            },
+            {
+              "label": "Antony (2)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738950",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "760294786",
+                "n2": "Real Betis",
+                "side": "2+",
+                "line": "Antony",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-21T19:46:00.509751273Z"
+              }
+            },
+            {
+              "label": "Alvarez Yeray (1)",
+              "hdp": 1.5,
+              "over": 67,
+              "raw_quote": {
+                "fixture_id": "204738950",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "760754753",
+                "n2": "Athletic Club",
+                "side": "2+",
+                "line": "Alvarez Yeray",
+                "odds_dec": 67,
+                "odds_frac": "66/1",
+                "ts": "2026-12-21T19:46:00.509751273Z"
+              }
             }
           ],
           "source": "moviodds_bet365",
           "source_event_id": "204738950",
           "source_group_id": "177727",
           "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-21T17:57:01.852161165Z",
-          "updatedAt": "2026-12-21T17:51:28.487023101Z",
+          "captured_at": "2026-12-21T19:54:43.275765014Z",
+          "updatedAt": "2026-12-21T19:46:00.509751273Z",
           "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
           "raw_group_status": {
-            "polled_at": "2026-12-21T17:57:01.852161165Z"
+            "polled_at": "2026-12-21T19:54:43.275765014Z"
           },
           "source_site": "com"
         }
@@ -15733,13 +14673,31 @@
       "home": "Chelsea FC",
       "away": "Aston Villa",
       "kickoff": "2026-12-21T20:00:00Z",
-      "captured_at": "2026-12-21T17:58:21Z",
+      "captured_at": "2026-12-21T19:54:45Z",
       "bookmaker": "Bet365",
       "source": "moviodds_bet365",
       "markets": [
         {
           "name": "Player Headed Shots on Target",
           "odds": [
+            {
+              "label": "Cole Palmer (1)",
+              "hdp": 0.5,
+              "over": 5.5,
+              "raw_quote": {
+                "fixture_id": "204738368",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "710721073",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Cole Palmer",
+                "odds_dec": 5.5,
+                "odds_frac": "9/2",
+                "ts": "2026-12-21T19:54:24.853369506Z"
+              }
+            },
             {
               "label": "Danny Welbeck (1)",
               "hdp": 0.5,
@@ -15773,7 +14731,7 @@
                 "line": "Joao Pedro",
                 "odds_dec": 3.5,
                 "odds_frac": "5/2",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15809,7 +14767,7 @@
                 "line": "Geovany Quenda",
                 "odds_dec": 3.5,
                 "odds_frac": "5/2",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15827,7 +14785,7 @@
                 "line": "Jamie Bynoe-Gittens",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15845,7 +14803,7 @@
                 "line": "Jordan Henderson",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15863,7 +14821,7 @@
                 "line": "Jorrel Hato",
                 "odds_dec": 6,
                 "odds_frac": "5/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15903,6 +14861,24 @@
               }
             },
             {
+              "label": "Pedro Neto (1)",
+              "hdp": 0.5,
+              "over": 8,
+              "raw_quote": {
+                "fixture_id": "204738368",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "710721125",
+                "n2": "Chelsea",
+                "side": "1+",
+                "line": "Pedro Neto",
+                "odds_dec": 8,
+                "odds_frac": "7/1",
+                "ts": "2026-12-21T19:33:49.897902629Z"
+              }
+            },
+            {
               "label": "Malo Gusto (1)",
               "hdp": 0.5,
               "over": 19,
@@ -15935,7 +14911,7 @@
                 "line": "Marco Palestra",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -15953,7 +14929,7 @@
                 "line": "Maxence Lacroix",
                 "odds_dec": 5.5,
                 "odds_frac": "9/2",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16043,7 +15019,7 @@
                 "line": "Valentin Barco",
                 "odds_dec": 8,
                 "odds_frac": "7/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16061,7 +15037,7 @@
                 "line": "Wesley Fofana",
                 "odds_dec": 6.5,
                 "odds_frac": "11/2",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16079,7 +15055,7 @@
                 "line": "Aaron Wan-Bissaka",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16097,7 +15073,7 @@
                 "line": "Alejandro Garnacho",
                 "odds_dec": 10,
                 "odds_frac": "9/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16151,7 +15127,7 @@
                 "line": "Brian Madjo",
                 "odds_dec": 3.5,
                 "odds_frac": "5/2",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16187,7 +15163,7 @@
                 "line": "Emiliano Buendia",
                 "odds_dec": 6,
                 "odds_frac": "5/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16205,7 +15181,7 @@
                 "line": "George Hemmings",
                 "odds_dec": 17,
                 "odds_frac": "16/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16241,7 +15217,7 @@
                 "line": "Ibrahim Mbaye",
                 "odds_dec": 5.5,
                 "odds_frac": "9/2",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16277,7 +15253,7 @@
                 "line": "John McGinn",
                 "odds_dec": 15,
                 "odds_frac": "14/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:39:14.883845162Z"
               }
             },
             {
@@ -16295,7 +15271,7 @@
                 "line": "Lamare Bogarde",
                 "odds_dec": 4.333333333333334,
                 "odds_frac": "10/3",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16313,7 +15289,7 @@
                 "line": "Leon Goretzka",
                 "odds_dec": 5.5,
                 "odds_frac": "9/2",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16349,7 +15325,7 @@
                 "line": "Modou Cisse",
                 "odds_dec": 5,
                 "odds_frac": "4/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16385,7 +15361,7 @@
                 "line": "Pau Torres",
                 "odds_dec": 13,
                 "odds_frac": "12/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:39:14.883845162Z"
               }
             },
             {
@@ -16403,7 +15379,7 @@
                 "line": "Ross Barkley",
                 "odds_dec": 11,
                 "odds_frac": "10/1",
-                "ts": "2026-12-20T22:54:05.389656733Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16421,7 +15397,7 @@
                 "line": "Tammy Abraham",
                 "odds_dec": 3.5,
                 "odds_frac": "5/2",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16457,7 +15433,7 @@
                 "line": "Tyrone Mings",
                 "odds_dec": 9,
                 "odds_frac": "8/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16475,7 +15451,7 @@
                 "line": "Victor Lindelof",
                 "odds_dec": 8,
                 "odds_frac": "7/1",
-                "ts": "2026-12-20T22:54:05.389656733Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16493,7 +15469,7 @@
                 "line": "Leon Goretzka",
                 "odds_dec": 34,
                 "odds_frac": "33/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16511,7 +15487,7 @@
                 "line": "Ibrahim Mbaye",
                 "odds_dec": 34,
                 "odds_frac": "33/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16529,7 +15505,7 @@
                 "line": "Maxence Lacroix",
                 "odds_dec": 34,
                 "odds_frac": "33/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16547,7 +15523,7 @@
                 "line": "Jorrel Hato",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16565,7 +15541,7 @@
                 "line": "Emiliano Buendia",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16601,7 +15577,7 @@
                 "line": "Geovany Quenda",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16619,7 +15595,7 @@
                 "line": "Modou Cisse",
                 "odds_dec": 29,
                 "odds_frac": "28/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16673,7 +15649,7 @@
                 "line": "Brian Madjo",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16691,7 +15667,7 @@
                 "line": "Valentin Barco",
                 "odds_dec": 51,
                 "odds_frac": "50/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16733,7 +15709,7 @@
             {
               "label": "Johan Manzambi (2)",
               "hdp": 1.5,
-              "over": 15,
+              "over": 17,
               "raw_quote": {
                 "fixture_id": "204738368",
                 "group_id": "177727",
@@ -16743,9 +15719,9 @@
                 "n2": "Aston Villa",
                 "side": "2+",
                 "line": "Johan Manzambi",
-                "odds_dec": 15,
-                "odds_frac": "14/1",
-                "ts": "2026-12-21T09:02:21.556941487Z"
+                "odds_dec": 17,
+                "odds_frac": "16/1",
+                "ts": "2026-12-21T19:33:49.897902629Z"
               }
             },
             {
@@ -16781,7 +15757,7 @@
                 "line": "Joao Pedro",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16799,7 +15775,7 @@
                 "line": "Victor Lindelof",
                 "odds_dec": 51,
                 "odds_frac": "50/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16821,6 +15797,24 @@
               }
             },
             {
+              "label": "Cole Palmer (1)",
+              "hdp": 1.5,
+              "over": 34,
+              "raw_quote": {
+                "fixture_id": "204738368",
+                "group_id": "177727",
+                "group_name": "Headed Shots on Target",
+                "market_id": "177727",
+                "sel_id": "711727427",
+                "n2": "Chelsea",
+                "side": "2+",
+                "line": "Cole Palmer",
+                "odds_dec": 34,
+                "odds_frac": "33/1",
+                "ts": "2026-12-21T19:54:24.853369506Z"
+              }
+            },
+            {
               "label": "Lamare Bogarde (2)",
               "hdp": 1.5,
               "over": 26,
@@ -16835,7 +15829,7 @@
                 "line": "Lamare Bogarde",
                 "odds_dec": 26,
                 "odds_frac": "25/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16871,7 +15865,7 @@
                 "line": "Tammy Abraham",
                 "odds_dec": 19,
                 "odds_frac": "18/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16889,7 +15883,7 @@
                 "line": "Tyrone Mings",
                 "odds_dec": 67,
                 "odds_frac": "66/1",
-                "ts": "2026-12-18T20:00:43.968625784Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16907,7 +15901,7 @@
                 "line": "Wesley Fofana",
                 "odds_dec": 41,
                 "odds_frac": "40/1",
-                "ts": "2026-12-21T09:01:22.42576114Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             },
             {
@@ -16925,7 +15919,7 @@
                 "line": "Jordan Henderson",
                 "odds_dec": 67,
                 "odds_frac": "66/1",
-                "ts": "2026-12-21T11:03:21.557614293Z"
+                "ts": "2026-12-21T19:54:24.853369506Z"
               }
             }
           ],
@@ -16933,11 +15927,11 @@
           "source_event_id": "204738368",
           "source_group_id": "177727",
           "source_url": "https://moviodds.com/odds?sport=soccer&groups=177727&site=com",
-          "captured_at": "2026-12-21T17:56:31.65810857Z",
-          "updatedAt": "2026-12-21T11:03:21.557614293Z",
+          "captured_at": "2026-12-21T19:54:28.898520482Z",
+          "updatedAt": "2026-12-21T19:54:24.853369506Z",
           "settlement_policy": "bet365_named_nonstarter_void_v1; standard_no_promotional_replacement",
           "raw_group_status": {
-            "polled_at": "2026-12-21T17:56:31.65810857Z"
+            "polled_at": "2026-12-21T19:54:28.898520482Z"
           },
           "source_site": "com"
         }
