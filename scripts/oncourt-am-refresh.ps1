@@ -274,12 +274,30 @@ try {
         exit 1
     }
     $step3Synced = $step3Lines | Select-String -SimpleMatch "Synced daily_fair_odds:"
-    if (-not $step3Synced) {
+    $verifiedEmpty = $env:TENNIS_RUNTIME_RUN_ID -and ($step3Lines -ccontains "TENNIS_DAILY verified_no_fixtures $env:TENNIS_RUNTIME_RUN_ID")
+    if (-not $step3Synced -and -not $verifiedEmpty) {
         Log "ERROR: Pinnacle/fair-odds completed without confirming daily_fair_odds sync"
         Set-RunStatusFailure "DailyOddsSyncMissing" "Pinnacle/fair-odds completed without confirming daily_fair_odds sync"
         exit 1
     }
 
+    if ($verifiedEmpty) {
+        Log "Verified no fixtures. Skipping prices, signal generation and selection messages."
+        $propsOffSeason = $true
+        if ($OnDemand -or $CoreOnly) {
+            & python scripts/tennis_runtime_health.py check --run-id $env:TENNIS_RUNTIME_RUN_ID | ForEach-Object { Log $_ }
+            if ($LASTEXITCODE -ne 0) { throw "Tennis runtime check failed on empty schedule." }
+            if ($OnDemand) {
+                Write-TennisManualProgress $root $manualRequest "completed" "No scheduled singles or eligible prices. No picks generated." @{
+                    state = "completed"; refresh_id = $refreshId; started_at = $refreshStartedAt
+                    completed_at = [datetime]::UtcNow.ToString("o"); outcome = "no_fixtures"
+                    telegram_new_signals = 0; telegram_status = "checked_no_new"
+                }
+            }
+            $runStatusFinal = "ok"
+            exit 0
+        }
+    } else {
     # Generate every ML/spread signal before optional props work. The Telegram
     # digest must not wait behind a slow projection-board rebuild.
     Write-TennisManualProgress $root $manualRequest "signals" "Fresh match prices saved. Checking the existing selection rules." @{ oncourt_database_updated_at = $sourceDatabaseUpdatedAt; oncourt_extracted_at = $oncourtExtractedAt }
@@ -573,6 +591,7 @@ try {
         exit 0
     }
 
+    } # End of priced-slate work. Independent post-steps still run on empty days.
     Exit-TaskLock $lockHandle
     $lockHandle = $null
 

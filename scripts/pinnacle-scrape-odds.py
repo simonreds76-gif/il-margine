@@ -895,6 +895,7 @@ def save_csv(results: list[dict]):
         writer.writeheader()
         writer.writerows(results)
     print(f"  CSV: {csv_path}")
+    return csv_path
 
 
 # ─── JSON dump (debug) ──────────────────────────────────────────────
@@ -1023,6 +1024,9 @@ def main():
         print(f"ERROR: {exc}")
         sys.exit(1)
     if not results:
+        if not DRY_RUN and os.environ.get("TENNIS_DAILY_RECEIPT"):
+            from tennis_daily_slate import record_scrape
+            record_scrape(0)
         print("Pinnacle: no_fixtures (no eligible singles prices).")
         sys.exit(0)
 
@@ -1058,7 +1062,7 @@ def main():
             spread_str = f"Spread {r['spread_line']} ({r['spread_odds1']:.3f}/{r['spread_odds2']:.3f})" if r.get("spread_line") else ""
             print(f"    {r['player1_name']:>25s}  {r['odds1']:.3f}  vs  {r['odds2']:.3f}  {r['player2_name']:<25s}  m={r['pinnacle_margin']:.1f}%  {ou_str}  {spread_str}  [{r['league']}]")
 
-    save_csv(results)
+    snapshot = save_csv(results)
     if not DRY_RUN:
         try:
             print(f"  Forecast price history: {append_forecast_price_history(results)}")
@@ -1083,6 +1087,9 @@ def main():
         if not DRY_RUN:
             upsert_outrights_to_supabase(outrights)
 
+    if not DRY_RUN and os.environ.get("TENNIS_DAILY_RECEIPT"):
+        from tennis_daily_slate import record_scrape
+        record_scrape(len(results), snapshot)
     print(f"\n  Done.")
 
 
