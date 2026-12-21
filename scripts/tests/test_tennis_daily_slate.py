@@ -78,7 +78,7 @@ class SlateTests(unittest.TestCase):
             exports={p.name: {"sha256": sha(p)} for p in self.native.glob("*.csv")})))
 
     def scrape(self, rows=(), error=None):
-        with patch.object(sys, "argv", ["scraper"]), patch.object(scraper, "DRY_RUN", False), \
+        with patch.object(scraper, "VERBOSE", False), patch.object(scraper, "DRY_RUN", False), \
              patch.object(scraper, "SUPABASE_URL", "offline"), patch.object(scraper, "SUPABASE_KEY", "offline"), \
              patch.object(scraper, "scrape_pinnacle", return_value=list(rows), side_effect=error), \
              patch.object(scraper, "append_forecast_price_history"), patch.object(scraper, "upsert_to_supabase"), \
@@ -148,6 +148,29 @@ class SlateTests(unittest.TestCase):
             with self.subTest(case=case):
                 self.assertNotEqual(self.gate(), 0)
 
+    def test_changed_nonempty_snapshot_cannot_cover_scheduled_match(self):
+        self.schedule((1,self.tomorrow,1,2,4,0,"",0))
+        self.scrape([self.price])
+        self.old.write_text(self.old.read_text().replace("2.2,", "2.5,"))
+        self.assertNotEqual(self.gate(), 0)
+
+    def test_only_prestart_two_sided_same_event_prices_cover_challenger(self):
+        self.schedule((2,self.tomorrow,1,2,4,0,"",0))
+        quote = dict(self.price, league="Challenger", league_name="ATP Challenger Bali - R1")
+        self.scrape([quote])
+        self.assertEqual(self.gate(), 0)
+        for change in (dict(odds1="nan"), dict(odds2=""), dict(league_name="ATP Challenger Rome"),
+                       dict(kickoff_iso=(self.now + timedelta(days=8)).isoformat()),
+                       dict(league_name="ATP Challenger Bali - Qualifiers"),
+                       dict(kickoff_iso=self.now.isoformat()), dict(player2_name="Tim Three")):
+            with self.subTest(change=change):
+                self.scrape([{**quote, **change}])
+                self.assertNotEqual(self.gate(), 0)
+
+    def test_scheduled_gap_fails_the_observed_coverage_step(self):
+        self.schedule((2,self.tomorrow,1,2,4,0,"",0))
+        self.exercise_daily("gap")
+
     def test_fresh_matching_prices_continue_but_partial_missing_fails(self):
         self.schedule((1,self.tomorrow,1,2,4,0,"",0))
         self.assertEqual(self.scrape([self.price]), 0)
@@ -181,11 +204,11 @@ class SlateTests(unittest.TestCase):
         del os.environ["TENNIS_DAILY_RECEIPT"]
         with patch.object(daily, "ROOT", self.root), patch.object(daily, "observed_run", side_effect=observed), \
              patch.object(sys, "argv", ["daily", "--skip-strict-report"]), contextlib.redirect_stdout(io.StringIO()) as log:
-            if case == "failure":
+            if case in ("failure", "gap"):
                 with self.assertRaises(SystemExit) as ex:
                     daily.main()
                 self.assertNotEqual(ex.exception.code, 0)
-                self.assertNotIn("supplement-masters-qualifying.py", calls)
+                self.assertEqual("supplement-masters-qualifying.py" in calls, case == "gap")
             else:
                 self.assertEqual(daily.main(), 0)
                 self.assertIn("supplement-masters-qualifying.py", calls)
@@ -222,6 +245,8 @@ class WrapperTests(unittest.TestCase):
                                            "-ExecutionPolicy", "Bypass", "-File", str(path)],
                                           cwd=tmp, capture_output=True, timeout=15)
                     self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+                    if code:
+                        self.assertIn(b"DailyOddsFailed", proc.stdout)
 
 
 if __name__ == "__main__":
