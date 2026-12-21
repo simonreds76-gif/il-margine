@@ -16,9 +16,15 @@ DONE_NOTE = {"atp": " Tennis data is in: Astra can start the Drop Shot Desk repl
              "challenger": " Backfill complete."}
 
 
+def settings(progress):
+    """Labels, done notes and title: the progress file's own "telegram" block when it has one (props backfill)."""
+    t = progress.get("telegram") or {}
+    return t.get("labels") or LABELS, t.get("done_notes") or DONE_NOTE, t.get("title") or "OddsPapi backfill"
+
+
 def line(progress):
     parts = []
-    for b, label in LABELS.items():
+    for b, label in settings(progress)[0].items():
         v = progress["batches"][b]
         text = f"{label} {v['pulled']}/{v['listed']}"
         if v.get("failed"):
@@ -30,18 +36,19 @@ def line(progress):
 def decide(progress, state, now):
     """(messages to send, new state)."""
     state, texts = dict(state), []
+    labels, notes, title = settings(progress)
     done = set(state.get("done", []))
-    for b, label in LABELS.items():
+    for b, label in labels.items():
         v = progress["batches"][b]
         if v["listed"] and v["pending"] == 0 and b not in done:
-            texts.append(f"OddsPapi backfill: {label} done ({v['pulled']} pulled, {v['failed']} failed).{DONE_NOTE[b]}")
+            texts.append(f"{title}: {label} done ({v['pulled']} pulled, {v['failed']} failed).{notes.get(b, '')}")
             done.add(b)
     state["done"] = sorted(done)
-    if done >= set(LABELS):
+    if done >= set(labels):
         return texts, state  # Everything is in: no more hourly progress messages.
     last = state.get("last_progress")
     if last is None or now - datetime.fromisoformat(last) >= timedelta(minutes=60):
-        texts.append(f"OddsPapi backfill {now.strftime('%H:%M')} UK: {line(progress)}")
+        texts.append(f"{title} {now.strftime('%H:%M')} UK: {line(progress)}")
         state["last_progress"] = now.isoformat()
     state["done"] = sorted(done)
     return texts, state

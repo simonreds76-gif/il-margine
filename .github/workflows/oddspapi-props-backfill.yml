@@ -1,0 +1,112 @@
+name: OddsPapi props backfill
+run-name: OddsPapi props backfill (${{ inputs.mode }})
+# Player props price history from OddsPapi (one paid month) into the private archive, prices/oddspapi-props.
+# Start by hand only: "pilot" pulls and checks 5 fixtures and writes pilot/report.md; "full" runs only once that
+# report exists, saves about every 10 minutes and starts itself again until nothing is left.
+# Shares its queue with the history backfill, so the two never call OddsPapi at once. Logs show counts only.
+# Progress goes to the private ops Telegram chat hourly, and once when each batch is finished.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: pilot or full
+        required: true
+        default: pilot
+        type: choice
+        options: [pilot, full]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: oddspapi-backfill
+  cancel-in-progress: false
+jobs:
+  pull:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Club ids for the football join (PitchAPI copy on the data branch)
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          path: data-branch
+          filter: blob:none
+          sparse-checkout: data/goalscorer/pitchapi
+      - name: Open the private archive (props folder, saved lists, identity)
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: |
+            prices/oddspapi-props
+            prices/oddspapi-backfill/lists
+            identity
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests pytest
+      - name: Tests
+        run: cd scripts && python -m pytest -q tests/test_oddspapi_props_backfill.py tests/test_oddspapi_backfill.py tests/test_oddspapi_backfill_notify.py tests/test_oddspapi_backfill_map.py
+      - name: Pull and save
+        id: pull
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          set -u
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          OUT=archive-copy/prices/oddspapi-props
+          save() {
+            git -C archive-copy add -A prices/oddspapi-props
+            if git -C archive-copy diff --cached --quiet; then return 0; fi
+            git -C archive-copy commit --quiet -m "OddsPapi props $MODE $(date -u +%FT%H:%MZ)"
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then return 0; fi
+              sleep $((attempt * 15))
+            done
+            echo "::error::Could not push to the private archive after 4 tries."; return 1
+          }
+          run_step() {
+            python scripts/oddspapi_props_backfill.py --out "$OUT" --mode "$MODE" --minutes 10 \
+              --saved-lists archive-copy/prices/oddspapi-backfill/lists --identity archive-copy/identity \
+              --pitchapi data-branch/data/goalscorer/pitchapi
+          }
+          stopped=no
+          if [ "$MODE" = "pilot" ]; then
+            set +e; run_step; code=$?; set -e
+            python scripts/oddspapi_backfill_notify.py "$OUT" || true
+            save
+            [ "$code" != "0" ] && stopped=yes
+          else
+            end=$((SECONDS + 320 * 60))
+            while [ $SECONDS -lt $end ]; do
+              set +e; run_step; code=$?; set -e
+              python scripts/oddspapi_backfill_notify.py "$OUT" || true
+              save
+              if [ "$code" != "0" ]; then stopped=yes; break; fi
+              left=$(python -c "import json;d=json.load(open('$OUT/progress.json'));print(sum(v['pending'] for v in d['batches'].values()))")
+              if [ "$left" = "0" ]; then break; fi
+            done
+          fi
+          left=$(python -c "import json;d=json.load(open('$OUT/progress.json'));print(sum(v['pending'] for v in d['batches'].values()))" 2>/dev/null || echo 0)
+          echo "remaining=$left" >> "$GITHUB_OUTPUT"
+          echo "stopped=$stopped" >> "$GITHUB_OUTPUT"
+          if [ "$stopped" = "yes" ]; then echo "::error::The props pull stopped; see the step log."; exit 1; fi
+      - name: Start again while fixtures are left (full mode)
+        if: inputs.mode == 'full' && steps.pull.outputs.remaining != '0' && steps.pull.outputs.stopped == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run oddspapi-props-backfill.yml --ref main --repo "$GITHUB_REPOSITORY" -f mode=full
