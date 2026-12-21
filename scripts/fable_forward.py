@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 import gzip
+import io
 import hashlib
 from itertools import chain
 import json
@@ -26,6 +27,7 @@ from fable_fouls import nonnegative
 from fable_forward_store import COLUMNS, History, Ledger, Writer, as_history, history_csv, schema as ledger_schema
 import fable_forward_guard as guard
 import fable_forward_skip as unchanged_fixtures
+import fable_forward_bydate as by_date
 from fable_theo_ladder import append_ladder, read_ladder
 from football_identity_names import ClubNames, folded
 from football_identity_review import disputed_keys
@@ -978,10 +980,13 @@ def deliver(args, rows, report, ladder_rows=(), before_publish=None, unchanged=N
                       stored_theo_full_ladder=db.execute("select count(*) from theo_full_ladder").fetchone()[0],
                       stored_start_histories=db.execute("select count(*) from start_histories").fetchone()[0],
                       stored_contexts=db.execute("select count(*) from contexts").fetchone()[0])
+        checking=time.monotonic()
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
+        if "run" in report:  # part of the export stage: shown on its own, as it grows with the ledger and the export no longer does
+            report["run"]["integrity_check_seconds"]=round(time.monotonic()-checking,1)
         db.execute("begin immediate")
-        return publish_groups(args,contract_batches(db),report,added,collision)
+        return publish_by_date(args,db,report,added,collision)
 
 
 def observation_groups(db):
@@ -1018,14 +1023,16 @@ def fixture_dates(db):
             yield fixture,dates[fixture]
 
 
-def contract_batches(db):
+def contract_batches(db, fixtures=None):
     """Yield the ledger one contract (fixture, player, market, line, side) at a time, in the order with_theo
     would emit a whole fixture: contracts by first appearance, rows in ledger order. Every pairing
     (T-50, Theo, Bet365 agreement) stays inside one contract, so the export is the same, with one
-    contract in memory instead of one fixture (a fixture can hold 150,000 rows)."""
+    contract in memory instead of one fixture (a fixture can hold 150,000 rows).
+
+    fixtures: (fixture, its stored dates) pairs to read; the whole ledger when left out."""
     match=" from observations where date=? and fixture=?"
     ledger=Ledger(db)
-    for fixture,days in fixture_dates(db):
+    for fixture,days in (fixture_dates(db) if fixtures is None else fixtures):
         first,others=Counter(),set()
         position=0
         for day in days:
@@ -1063,49 +1070,148 @@ def publish(args,all_rows,report,added,collision):
     return publish_groups(args,[all_rows],report,added,collision)
 
 
-def publish_groups(args,groups,report,added,collision):
-    """Write quotes.csv.gz and the report from fixture groups, streaming: nothing holds the whole ledger."""
-    stored_prices=stored_theo=superseded_theo=with_history=0
-    first_capture=None
-    by_source,t50_counts=Counter(),Counter()
-    agreement=new_agreement_counts()
-    tmp=args.out/("quotes-"+uuid4().hex+".tmp")
-    try:
-        with gzip.open(tmp,"wt",encoding="utf-8",newline="") as stream:
-            writer=csv.DictWriter(stream,fieldnames=DATASET_FIELDS,extrasaction="ignore")
-            writer.writeheader()
-            for rows in groups:
-                on_time()
-                projected=list(with_theo(rows))
-                assert len(projected)==sum(r["kind"]=="price" for r in rows)
-                check_projected(projected)
-                writer.writerows(dict(r, starts_history=history_csv(r["starts_history"])) for r in projected)
-                stored_prices+=len(projected)
-                stored_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in rows)
-                superseded_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in rows)
-                first=min((r["captured_at"] for r in rows),default=None)
-                if first is not None and (first_capture is None or first<first_capture):
-                    first_capture=first
-                add_agreement_counts(projected,agreement)
-                by_source.update(r["source"] for r in projected)
-                t50_counts.update(r["t50_status"] for r in projected)
-                with_history+=sum(bool(r["starts_history"]) for r in projected)
-        os.replace(tmp,args.out/"quotes.csv.gz")
-    finally:
-        if tmp.exists():
-            tmp.unlink()
-    report.update(rows_appended=added,existing_conflicts=collision,stored_prices=stored_prices,
-                  stored_theo=stored_theo,
-                  superseded_theo=superseded_theo,
-                  first_joined_capture=first_capture,
-                  bet365_source_agreement=agreement_summary(agreement),
-                  stored_prices_by_source=dict(by_source),
-                  t50_status=dict(t50_counts),
-                  covered_prices_with_history=with_history)
+class ExportCounts:
+    """What the report says about the exported rows. Counts of separate fixtures add up, so they can be kept
+    per date and summed."""
+
+    def __init__(self):
+        self.prices=self.theo=self.superseded=self.with_history=0
+        self.first_capture=None
+        self.by_source,self.t50=Counter(),Counter()
+        self.agreement=new_agreement_counts()
+
+    def add(self, rows, projected):
+        self.prices+=len(projected)
+        self.theo+=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in rows)
+        self.superseded+=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in rows)
+        self.earliest(min((r["captured_at"] for r in rows),default=None))
+        add_agreement_counts(projected,self.agreement)
+        self.by_source.update(r["source"] for r in projected)
+        self.t50.update(r["t50_status"] for r in projected)
+        self.with_history+=sum(bool(r["starts_history"]) for r in projected)
+
+    def earliest(self, first):
+        if first is not None and (self.first_capture is None or first<self.first_capture):
+            self.first_capture=first
+
+    def saved(self):
+        total,windows,markets=self.agreement
+        return dict(prices=self.prices,theo=self.theo,superseded=self.superseded,with_history=self.with_history,
+                    first_capture=self.first_capture,by_source=dict(self.by_source),t50=dict(self.t50),
+                    agreement=[dict(total),{k:dict(v) for k,v in windows.items()},{k:dict(v) for k,v in markets.items()}])
+
+    def merge(self, saved):
+        self.prices+=saved["prices"]
+        self.theo+=saved["theo"]
+        self.superseded+=saved["superseded"]
+        self.with_history+=saved["with_history"]
+        self.earliest(saved["first_capture"])
+        self.by_source.update(saved["by_source"])
+        self.t50.update(saved["t50"])
+        total,windows,markets=saved["agreement"]
+        self.agreement[0].update(total)
+        for mine,theirs in ((self.agreement[1],windows),(self.agreement[2],markets)):
+            for key,counts in theirs.items():
+                mine[key].update(counts)
+
+    def into(self, report, added, collision):
+        report.update(rows_appended=added,existing_conflicts=collision,stored_prices=self.prices,
+                      stored_theo=self.theo,
+                      superseded_theo=self.superseded,
+                      first_joined_capture=self.first_capture,
+                      bet365_source_agreement=agreement_summary(self.agreement),
+                      stored_prices_by_source=dict(self.by_source),
+                      t50_status=dict(self.t50),
+                      covered_prices_with_history=self.with_history)
+
+
+def export_rows(stream, groups, counts):
+    """Write the export rows of these contract groups to a CSV text stream, without a header."""
+    writer=csv.DictWriter(stream,fieldnames=DATASET_FIELDS,extrasaction="ignore")
+    for rows in groups:
+        on_time()
+        projected=list(with_theo(rows))
+        assert len(projected)==sum(r["kind"]=="price" for r in rows)
+        check_projected(projected)
+        writer.writerows(dict(r, starts_history=history_csv(r["starts_history"])) for r in projected)
+        counts.add(rows,projected)
+
+
+def export_header():
+    stream=io.StringIO(newline="")
+    csv.DictWriter(stream,fieldnames=DATASET_FIELDS).writeheader()
+    return stream.getvalue()
+
+
+def write_reports(args, report):
     atomic_json(args.out/("report-"+report["as_of"][:10]+".json"),report)
     atomic_json(args.out/"report.json",report)
     publish_readme(args.out,report)
     return report
+
+
+def publish_groups(args,groups,report,added,collision):
+    """Write quotes.csv.gz and the report from fixture groups, streaming: nothing holds the whole ledger."""
+    counts=ExportCounts()
+    tmp=args.out/("quotes-"+uuid4().hex+".tmp")
+    try:
+        with gzip.open(tmp,"wt",encoding="utf-8",newline="") as stream:
+            stream.write(export_header())
+            export_rows(stream,groups,counts)
+        os.replace(tmp,args.out/"quotes.csv.gz")
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+    counts.into(report,added,collision)
+    return write_reports(args,report)
+
+
+def publish_by_date(args, db, report, added, collision):
+    """Write the export one fixture date at a time, only for dates whose ledger rows changed, then put
+    quotes.csv.gz together from the date files (see fable_forward_bydate). Same text and report as publish_groups."""
+    store=by_date.DateFiles(args.out)
+    everything=getattr(args,"full_export",False)
+    saved={} if everything else store.load()
+    code=unchanged_fixtures.code_digest()
+    header=export_header().encode("utf-8")
+    plan=list(by_date.fixture_plan(db))
+    marks={day:by_date.signature(parts,code,DATASET_FIELDS) for day,_,parts in plan}
+    fixtures={day:named for day,named,_ in plan}
+    dates,written={},set()
+
+    def write(day):
+        counts=ExportCounts()
+        entry=store.write(day,header,lambda stream: export_rows(stream,contract_batches(db,fixtures[day]),counts))
+        entry.update(signature=marks[day],counts=counts.saved())
+        dates[day]=entry
+        written.add(day)
+        store.save({**saved,**dates})  # a run stopped later keeps the dates it finished
+
+    for day in marks:
+        on_time()
+        kept=store.current(saved,day,marks[day])
+        if kept is None:
+            write(day)
+        else:
+            dates[day]=kept
+    removed=store.prune(dates)
+    store.save(dates)
+    target=args.out/"quotes.csv.gz"
+    damaged=store.assemble(target,header,dates)
+    if damaged:  # a kept file no longer matches its recorded hash: make those dates again, once
+        for day in damaged:
+            write(day)
+        store.save(dates)
+        if store.assemble(target,header,dates):
+            raise ValueError("Forward export: date files do not match their recorded hashes")
+    totals=ExportCounts()
+    for entry in dates.values():
+        totals.merge(entry["counts"])
+    totals.into(report,added,collision)
+    if "run" in report:
+        report["run"]["export"]=dict(dates_written=len(written),dates_kept=len(dates)-len(written),dates_removed=removed,
+                                     rebuilt_because="asked" if everything else None)
+    return write_reports(args,report)
 
 
 class JoinedTally:
@@ -1222,6 +1328,7 @@ def main():
     p.add_argument("--full",action="store_true",help="rebuild every fixture, also those with nothing changed")
     p.add_argument("--full-every-days",type=float,default=unchanged_fixtures.FULL_EVERY_DAYS,
                    help="rebuild every fixture when the last full run is this old; 0: only with --full")
+    p.add_argument("--full-export",action="store_true",help="write every date file of the export again")
     p.add_argument("--stale-scratch-hours",type=float,default=6,
                    help="at start, remove scratch folders of earlier runs untouched for this long")
     args=p.parse_args()

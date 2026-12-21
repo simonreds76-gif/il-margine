@@ -171,7 +171,11 @@ class Streaming(unittest.TestCase):
         src = (Path(ff.__file__)).read_text(encoding="utf-8")
         deliver = src[src.index("def deliver("):src.index("def observation_groups(")]
         self.assertNotIn("for p in db.execute", deliver)
-        self.assertIn("contract_batches(db)", deliver)
+        # The export is by date now: delivery hands over to it, and it reads one contract at a time, one date at a time.
+        self.assertIn("publish_by_date(args,db", deliver)
+        by_date = src[src.index("def publish_by_date("):src.index("class JoinedTally")]
+        self.assertNotIn("for p in db.execute", by_date)
+        self.assertIn("contract_batches(db,fixtures[day])", by_date)
 
     def fixture_and_contract_exports(self, rows):
         out = self.build(rows)
