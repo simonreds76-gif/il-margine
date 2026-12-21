@@ -1,5 +1,9 @@
 name: Private odds drop collector
 on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: '46 6-22 * * *'
       timezone: Europe/London
@@ -14,7 +18,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('odds-tests-{0}', github.event.pull_request.number) || 'private-odds-drop-daytime' }}
+  group: ${{ github.event_name == 'pull_request' && format('odds-tests-{0}', github.event.pull_request.number) || github.event_name == 'workflow_dispatch' && 'private-odds-drop-daytime' || 'odds-drop-clock' }}
   cancel-in-progress: false
 
 jobs:
@@ -32,6 +36,7 @@ jobs:
           sparse-checkout: |
             /scripts/odds_drop.py
             /scripts/odds_drop_worker.py
+            /scripts/odds_drop_clock.py
             /scripts/tests/test_odds_drop*.py
       - uses: actions/setup-python@v6
         with:
@@ -39,10 +44,20 @@ jobs:
       - run: python -m pip install --quiet 'requests>=2.32,<3' 'cryptography>=45,<49'
       - name: Validate guardrails offline
         run: python -m unittest discover -s scripts/tests -p 'test_odds_drop*.py'
-  collect:
-    if: github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main'
+  clock:
+    if: >-
+      github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' &&
+        github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.display_title, 'Drop Shot Desk clock ')))
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
-    timeout-minutes: 185
+    timeout-minutes: 4
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -53,6 +68,34 @@ jobs:
           sparse-checkout: |
             /scripts/odds_drop.py
             /scripts/odds_drop_worker.py
+            /scripts/odds_drop_clock.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet 'requests>=2.32,<3' 'cryptography>=45,<49'
+      - name: Check the worker queue and recover missed scans
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: python scripts/odds_drop_clock.py
+  collect:
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'simonreds76-gif/il-margine' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/odds_drop.py
+            /scripts/odds_drop_worker.py
+            /scripts/odds_drop_clock.py
             /scripts/tests/test_odds_drop*.py
       - uses: actions/setup-python@v6
         with:
