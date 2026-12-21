@@ -69,3 +69,12 @@ class Sending(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OwnLabels(unittest.TestCase):
+    def test_props_progress_uses_its_own_labels_and_notes(self):
+        p = {"batches": {"pilot": {"listed": 5, "pulled": 5, "failed": 0, "pending": 0}},
+             "telegram": {"title": "OddsPapi props", "labels": {"pilot": "Props pilot"}, "done_notes": {"pilot": " Report ready."}}}
+        texts, state = N.decide(p, {}, NOW)
+        self.assertEqual(texts, ["OddsPapi props: Props pilot done (5 pulled, 0 failed). Report ready."])
+        self.assertEqual(state["done"], ["pilot"])
