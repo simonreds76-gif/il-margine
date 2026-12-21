@@ -397,11 +397,11 @@ def record(
     if quoted == latest and old != prices:
         return False
 
-    # Only a timely new tick can trigger a signal. A provider time jump is
-    # harmless when we kept receiving the old price open in consecutive polls.
+    # as_of dates the change. An old tick can be new to this scan, and
+    # a recent one can predate our last receipt of the old price.
     if (
-        current
-        and prior
+        prior
+        and prior["received"] < quoted <= snapshot
         and prior["poll"] == previous_poll
         and prior["quoted"] == latest
         and 0 < received - prior["received"] <= max_gap

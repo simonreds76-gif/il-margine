@@ -607,14 +607,14 @@ class TestDesk(unittest.TestCase):
                 desk.reserve(self.db, T + 120, True)
             self.assertEqual(1, send.call_count)
 
-    def test_planned_interval_does_not_admit_delayed_changed_price(self):
+    def test_planned_interval_accepts_change_since_last_receipt(self):
         self.poll(T, quote(T))
         with self.db:
             self.db.execute(
                 "INSERT INTO runs VALUES(?,?,?,?)", (T, "complete", 27, T + 584)
             )
         self.poll(T + 584, quote(T + 150, 1.75))
-        self.assertFalse(self.moves())
+        self.assertEqual([12.5], [m["drop"] for m in self.moves()])
 
     def test_failed_scan_between_two_paced_scans_breaks_continuity(self):
         self.poll(T, quote(T))
