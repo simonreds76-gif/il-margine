@@ -334,6 +334,10 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.pick i[data-half] {
+  color: var(--amber);
+  border-color: #6b4a2b;
+}
 .pick i {
   font-style: normal;
   font-size: 10.5px;

@@ -79,6 +79,10 @@ const MARKETS: Record<string, Record<string, string>> = {
   football: { "1x2": "Match odds (1X2)", asian_handicap: "Asian handicap", totals: "Goals over/under" },
   basketball: { asian_handicap: "Spread", totals: "Points over/under" },
 };
+const PERIODS: [string, string][] = [
+  ["full_time", "Full time"],
+  ["half_time", "Half time"],
+];
 const VIEWS: [View, string][] = [
   ["review", "Drops"],
   ["drops", "All drops"],
@@ -242,7 +246,7 @@ function Odds({ m }: { m: Move }) {
 function Pick({ m }: { m: Move }) {
   return (
     <span className={s.pick}>
-      <i>{marketTag(m.sport, m.market)}</i>
+      <i data-half={m.period === "half_time" || undefined}>{marketTag(m.sport, m.market, m.period)}</i>
       {m.kind === "shift" ? "Main line" : selectionLabel(m)}
     </span>
   );
@@ -329,10 +333,12 @@ function Detail({
     .slice()
     .sort((a, b) => b.quoted - a.quoted || b.received - a.received);
   const started = now >= focus.kickoff;
-  const groups = Object.entries(MARKETS[data.sport] ?? {}).map(([market, title]) => ({
+  const groups = PERIODS.flatMap(([period, when]) =>
+    Object.entries(MARKETS[data.sport] ?? {}).map(([market, title]) => ({ period, market, title: when + " · " + title })),
+  ).map(({ period, market, title }) => ({
     title,
     items: [...options.entries()]
-      .filter(([, rows]) => rows[0].market === market)
+      .filter(([, rows]) => rows[0].market === market && rows[0].period === period)
       .sort(
         ([, a], [, b]) =>
           Number(a[0].line) - Number(b[0].line) || a[0].side.localeCompare(b[0].side, "en"),
@@ -532,6 +538,7 @@ export default function Board({ data }: { data: Snapshot }) {
   const [league, setLeague] = useState("");
   const [book, setBook] = useState("");
   const [market, setMarket] = useState("");
+  const [period, setPeriod] = useState("");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("review");
   const [sort, setSort] = useState<Order>("newest");
@@ -560,6 +567,7 @@ export default function Board({ data }: { data: Snapshot }) {
     /* eslint-disable react-hooks/set-state-in-effect */
     const f = saved();
     if (typeof f.book === "string") setBook(f.book);
+    if (f.period === "" || PERIODS.some(([k]) => k === f.period)) setPeriod(f.period as string);
     if (typeof f.query === "string") setQuery(f.query);
     if (typeof f.threshold === "string") setThreshold(f.threshold);
     if (typeof f.minBooks === "number") setMinBooks(f.minBooks);
@@ -576,12 +584,12 @@ export default function Board({ data }: { data: Snapshot }) {
     try {
       window.sessionStorage.setItem(
         SAVED,
-        JSON.stringify({ book, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort }),
+        JSON.stringify({ book, period, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort }),
       );
     } catch {
       // Storage can be unavailable. Filters then reset on a sport change.
     }
-  }, [loaded, book, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort]);
+  }, [loaded, book, period, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort]);
 
   const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
   const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
@@ -602,6 +610,7 @@ export default function Board({ data }: { data: Snapshot }) {
         (!league || league === m.league) &&
         (!book || book === m.book) &&
         (!market || market === m.market) &&
+        (!period || period === m.period) &&
         (!words ||
           (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition)).toLowerCase().includes(words)),
     );
@@ -631,6 +640,7 @@ export default function Board({ data }: { data: Snapshot }) {
     league,
     book,
     market,
+    period,
     words,
     view,
     cutoff,
@@ -756,8 +766,8 @@ export default function Board({ data }: { data: Snapshot }) {
         )}
         {other !== m && (
           <button type="button" className={s.also} onClick={() => choose(other)}>
-            {sort === "newest" ? "Biggest today" : "Latest"}: <Pick m={other} /> <Odds m={other} /> at{" "}
-            {hms(other.quoted)}
+            {sort === "newest" ? "Biggest in 24h" : "Latest"}: <Pick m={other} /> <Odds m={other} /> at{" "}
+            {day(other.quoted) === day(now) ? hms(other.quoted) : kickoffText(other.quoted, now)}
           </button>
         )}
         {isOpen && (
@@ -842,6 +852,14 @@ export default function Board({ data }: { data: Snapshot }) {
             </option>
           ))}
         </select>
+        <select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value)}>
+          <option value="">Full and half time</option>
+          {PERIODS.map(([k, v]) => (
+            <option key={k} value={k}>
+              {v} only
+            </option>
+          ))}
+        </select>
         <label className={s.num}>
           Min drop
           <input
@@ -908,7 +926,7 @@ export default function Board({ data }: { data: Snapshot }) {
       <details className={s.feedInfo}>
         <summary>Feed details</summary>
         <p>
-          Pre-match odds only, {data.sport === "football" ? "full time" : "full game"}. Last odds received{" "}
+          Pre-match odds only, full time and half time. Last odds received{" "}
           {h.at ? hms(h.at) : "never"}. {h.priced ?? "—"} of {h.scheduled ?? h.fixtures} fixtures have odds
           {slate.length > 0 && <>, in {slate.filter((l) => l.priced > 0).length} of {slate.length} leagues</>}.{" "}
           {h.missing || 0} failed and {h.unpolled || 0} were not checked in the last scan.

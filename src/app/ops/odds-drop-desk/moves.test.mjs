@@ -294,3 +294,12 @@ test("a drop is judged against the record: new low, plain drop or pullback", () 
   assert.deepEqual(feed(rows, { view: "review", cutoff: 5, order: "newest", pullback }).map((e) => e.lead.event), ["e1"]);
   assert.equal(feed(rows, { view: "drops", cutoff: 5, order: "newest", pullback }).length, 2);
 });
+
+import { marketTag } from "./moves.ts";
+test("half-time markets carry an HT tag", () => {
+  assert.equal(marketTag("football", "1x2"), "1X2");
+  assert.equal(marketTag("football", "1x2", "half_time"), "HT 1X2");
+  assert.equal(marketTag("football", "asian_handicap", "half_time"), "HT AH");
+  assert.equal(marketTag("basketball", "asian_handicap", "half_time"), "HT Spread");
+  assert.equal(marketTag("basketball", "totals", "full_time"), "O/U");
+});
