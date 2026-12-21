@@ -63,6 +63,7 @@ class TestDay(unittest.TestCase):
         self.assertEqual(worker.cadence(22, False), 285)
         self.assertEqual(worker.cadence(27, False), 349)
         self.assertEqual(worker.cadence(22, True), 495)
+        self.assertEqual(worker.cadence(1, False), 60)
         t = epoch("2026-12-20", "22:59")
         mark = []
         charge = worker.guard(self.db, mark.append, t, 4500, lambda: t)

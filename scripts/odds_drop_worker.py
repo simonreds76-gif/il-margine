@@ -60,7 +60,7 @@ def allowance(db, t):
 
 
 def cadence(cost, early):
-    return max(90, math.ceil(cost * (7200 / EARLY if early else 50400 / CORE)))
+    return max(d.MIN_INTERVAL, math.ceil(cost * (7200 / EARLY if early else 50400 / CORE)))
 
 
 def latest(db):
@@ -196,6 +196,7 @@ def checkpoint(db, store):
             "slate",
             "unpriced",
             "deferred",
+            "skips",
             "baseline_counts",
             "sweeps",
             "runs",

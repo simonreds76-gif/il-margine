@@ -35,6 +35,11 @@ GRACE = 60
 CONFIRM = 600
 DISCOVERY_INTERVAL = 15 * 60
 UNPRICED_INTERVAL = 15 * 60
+# Matches kicking off within NEAR are checked on every scan, the rest every
+# FAR_INTERVAL. Scans are never closer than MIN_INTERVAL.
+NEAR = 6 * 3600
+FAR_INTERVAL = 5 * 60
+MIN_INTERVAL = 60
 
 
 def iso(t):
@@ -77,6 +82,8 @@ def connect(path):
             sport TEXT,event TEXT,kickoff REAL,poll REAL,PRIMARY KEY(sport,event));
         CREATE TABLE IF NOT EXISTS deferred(
             sport TEXT,poll REAL,fixtures INTEGER,PRIMARY KEY(sport,poll));
+        CREATE TABLE IF NOT EXISTS skips(sport TEXT,poll REAL,event TEXT,
+            PRIMARY KEY(sport,poll,event)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS slate(poll REAL,sport TEXT,event TEXT,league TEXT,competition TEXT,
             PRIMARY KEY(sport,poll,event));
         CREATE TABLE IF NOT EXISTS freshness(poll REAL,sport TEXT,event TEXT,flagged INTEGER,
@@ -634,14 +641,19 @@ def ingest(db, events, response, received, poll):
             ).fetchone()[0]
             if previous_poll is not None and previous_poll >= poll:
                 continue
-            if (
-                previous_poll is not None
-                and db.execute(
-                    "SELECT 1 FROM sweeps WHERE sport=? AND poll>? AND poll<? LIMIT 1",
-                    (sport, previous_poll, poll),
+            planned = False
+            if previous_poll is not None:
+                # A scan in between breaks continuity unless it planned to skip
+                # this fixture (far from kick-off).
+                between = db.execute(
+                    """SELECT count(*),sum(EXISTS(SELECT 1 FROM skips k WHERE k.sport=s.sport
+                    AND k.poll=s.poll AND k.event=?)) FROM sweeps s
+                    WHERE s.sport=? AND s.poll>? AND s.poll<?""",
+                    (eid, sport, previous_poll, poll),
                 ).fetchone()
-            ):
-                previous_poll = None
+                if between[0] and between[1] != between[0]:
+                    previous_poll = None
+                planned = bool(between[0])
             plan = db.execute(
                 "SELECT due FROM runs WHERE poll=? AND state='complete'",
                 (previous_poll,),
@@ -650,6 +662,8 @@ def ingest(db, events, response, received, poll):
             max_gap = MAX_GAP
             if plan and plan["due"] and poll <= plan["due"] + GRACE:
                 max_gap = max(MAX_GAP, plan["due"] - previous_poll + GRACE)
+            if planned:
+                max_gap = max(max_gap, FAR_INTERVAL + MAX_GAP)
             stale = accepted = retained = count = 0
             excluded = Counter()
             priced = False
@@ -1074,7 +1088,26 @@ def due_fixtures(db, sport, poll, events):
         if stamp(e["scheduled_at"]) <= poll + UNPRICED_INTERVAL
         or (e["id"], stamp(e["scheduled_at"])) not in waiting
     ]
+    # Far from kick-off, check every FAR_INTERVAL. Each planned skip is
+    # recorded, so the next check still counts as continuous.
+    last = dict(
+        db.execute(
+            "SELECT event,max(poll) FROM health WHERE sport=? AND state='ok' AND poll>? GROUP BY event",
+            (sport, poll - FAR_INTERVAL),
+        ).fetchall()
+    )
+    wait = [
+        e
+        for e in due
+        if stamp(e["scheduled_at"]) > poll + NEAR
+        and e["id"] in last
+        and poll - last[e["id"]] < FAR_INTERVAL - 45
+    ]
+    due = [e for e in due if e not in wait]
     with db:
+        db.executemany(
+            "INSERT OR IGNORE INTO skips VALUES(?,?,?)", [(sport, poll, e["id"]) for e in wait]
+        )
         db.execute(
             "INSERT INTO deferred VALUES(?,?,?)", (sport, poll, len(events) - len(due))
         )
@@ -1082,7 +1115,7 @@ def due_fixtures(db, sport, poll, events):
 
 
 def interval_for(cost, keyed):
-    return max(90, ceil(DAY * cost / (PACE if keyed else 160)))
+    return max(MIN_INTERVAL, ceil(DAY * cost / (PACE if keyed else 160)))
 
 
 def next_start(db):
@@ -1099,7 +1132,7 @@ def sweep(db, day, cadence=interval_for):
     before = db.execute("SELECT count(*) FROM calls").fetchone()[0]
     state = "failed"
     with db:
-        gate(db, "poll", poll + 90)
+        gate(db, "poll", poll + MIN_INTERVAL)
         # Commit before either discovery request so a timeout or process death
         # cannot join two observations across a missed poll on either sport.
         db.execute("INSERT INTO runs VALUES(?,'running',0,NULL)", (poll,))
@@ -1158,7 +1191,7 @@ def sweep(db, day, cadence=interval_for):
                 if not batch:
                     continue
                 with db:
-                    gate(db, "poll", time.time() + 90)
+                    gate(db, "poll", time.time() + MIN_INTERVAL)
                 if keyed:
                     response = request(
                         db,
@@ -1174,7 +1207,7 @@ def sweep(db, day, cadence=interval_for):
         state = "complete"
     finally:
         cost = db.execute("SELECT count(*) FROM calls").fetchone()[0] - before
-        due = max(poll + cadence(cost, keyed), time.time() + 90)
+        due = max(poll + cadence(cost, keyed), time.time() + MIN_INTERVAL)
         with db:
             gate(db, "poll", due)
             if state == "failed":
