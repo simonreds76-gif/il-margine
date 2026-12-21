@@ -2,7 +2,9 @@
 and quotes.csv.gz is put together from those files by copying bytes. Its content and the report do not change."""
 import gzip
 import json
+import random
 import sqlite3
+import zlib
 import tempfile
 import unittest
 from contextlib import closing
@@ -228,12 +230,60 @@ class ByDate(unittest.TestCase):
         self.assertEqual(json.loads((self.out/"report.json").read_text(encoding="utf-8"))["stored_prices"], got["stored_prices"])
 
 
-class Members(unittest.TestCase):
-    def test_gzip_members_join_into_one_readable_file(self):
-        a, b = bydate.member("h1,h2\r\n".encode()), bydate.member("1,2\r\n".encode())
-        self.assertEqual(gzip.decompress(a+b), b"h1,h2\r\n1,2\r\n")
-        self.assertEqual(bydate.member(b"x"), bydate.member(b"x"))                         # no clock time inside
-        self.assertEqual(gzip.decompress(bydate.member(b"")), b"")
+def one_part(data):
+    """The text of a gzip file read by a reader that stops after its first part (Windows PowerShell 5.1 does).
+    Fails if anything follows that part, or if the stored checksum or length is wrong."""
+    reader = zlib.decompressobj(wbits=31)
+    text = reader.decompress(data)
+    assert reader.eof and reader.unused_data == b"", "more than one gzip part"
+    return text
+
+
+class OnePart(unittest.TestCase):
+    def test_combining_two_checksums_gives_the_checksum_of_the_joined_bytes(self):
+        rng = random.Random(4)
+        for size_a, size_b in ((0, 0), (0, 5), (5, 0), (1, 1), (3, 70000), (70000, 3), (4097, 65536), (123456, 654321)):
+            a, b = rng.randbytes(size_a), rng.randbytes(size_b)
+            self.assertEqual(bydate.crc32_combine(zlib.crc32(a), zlib.crc32(b), len(b)), zlib.crc32(a+b), (size_a, size_b))
+
+    def test_date_files_and_the_whole_file_are_each_one_plain_gzip_part(self):
+        # Rows of very different sizes: none, a few bytes, text that packs well, bytes that do not pack at all.
+        rng = random.Random(9)
+        header = "a,b\r\n".encode()
+        bodies = {"2026-12-01": "", "2026-12-02": "1,2\r\n", "2026-12-03": "x,é\r\n"*50000,
+                  "2026-12-04": "".join(chr(rng.randrange(33, 0x2000)) for _ in range(200000))+"\r\n", "2026-12-05": ""}
+        with tempfile.TemporaryDirectory() as tmp:
+            store = bydate.DateFiles(tmp)
+            dates = {day: store.write(day, header, lambda stream, text=text: stream.write(text)) for day, text in bodies.items()}
+            for day, text in bodies.items():
+                data = store.path(day).read_bytes()
+                self.assertEqual(one_part(data), header+text.encode("utf-8"))
+                self.assertEqual(gzip.decompress(data), header+text.encode("utf-8"))
+            again = bydate.DateFiles(Path(tmp)/"again")
+            self.assertEqual(again.write("2026-12-03", header, lambda stream: stream.write(bodies["2026-12-03"])), dates["2026-12-03"])
+            self.assertEqual(again.path("2026-12-03").read_bytes(), store.path("2026-12-03").read_bytes())   # no clock time inside
+            whole = Path(tmp)/"whole.csv.gz"
+            self.assertEqual(store.assemble(whole, header, dates), [])
+            expected = header+"".join(bodies.values()).encode("utf-8")
+            self.assertEqual(one_part(whole.read_bytes()), expected)
+            self.assertEqual(gzip.decompress(whole.read_bytes()), expected)
+            self.assertEqual(store.assemble(whole, header, {}), [])
+            self.assertEqual(one_part(whole.read_bytes()), header)                                     # no dates at all
+            # The whole file is the date files' packed rows copied as they are, not packed again.
+            self.assertEqual(store.assemble(whole, header, dates), [])
+            packed = store.path("2026-12-04").read_bytes()[dates["2026-12-04"]["rows_at"]:][:dates["2026-12-04"]["rows_bytes"]]
+            self.assertIn(packed, whole.read_bytes())
+
+    def test_the_real_export_reads_whole_for_a_reader_that_stops_after_one_part(self):
+        rows = ledger_rows(rescheduled=True)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            with closing(sqlite3.connect(out/"forward.sqlite3")) as db:
+                ff.append(db, rows)
+                ff.publish_by_date(SimpleNamespace(out=out), db, base_report(), 5, 0)
+            self.assertEqual(one_part((out/"quotes.csv.gz").read_bytes()).decode("utf-8"), whole_export(rows)[0])
+            for path in (out/bydate.FOLDER).glob("*.csv.gz"):
+                self.assertTrue(one_part(path.read_bytes()).startswith(b"key,date,fixture"))
 
 
 if __name__ == "__main__":
