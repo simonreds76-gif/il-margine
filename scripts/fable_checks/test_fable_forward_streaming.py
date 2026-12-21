@@ -86,8 +86,7 @@ class Streaming(unittest.TestCase):
         out = self.build(rows)
         args = SimpleNamespace(out=out)
         with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
-            all_rows = [json.loads(p) for (p,) in
-                        db.execute("select payload from observations order by date,fixture,captured_at,key")]
+            all_rows = list(ff.Ledger(db).rows("order by date,fixture,captured_at,key"))
             whole = ff.publish(args, all_rows, base_report(), 5, 0)
             whole_csv = read_csv(out / "quotes.csv.gz")
             streamed = ff.publish_groups(args, ff.observation_groups(db), base_report(), 5, 0)
@@ -123,13 +122,10 @@ class Streaming(unittest.TestCase):
         self.assertIn("COVERING INDEX observation_day", distinct_plan)
 
     def test_memory_stays_flat_as_the_ledger_grows(self):
+        # The export keeps fixed buffers (gzip, CSV writer, file), about 1.5 MB on
+        # Windows, so a ratio to a small whole export says nothing. What must hold
+        # is that streaming does not grow with the ledger while the whole export does.
         import tracemalloc
-        rows = []
-        for n in range(80):
-            day = f"2026-12-{9 + n // 20:02d}"
-            rows += rows_for(str(1000 + n), day, day + "T20:00:00Z", "IMP-000001", n_lines=3)
-        out = self.build(rows)
-        args = SimpleNamespace(out=out)
 
         def peak(fn):
             tracemalloc.start()
@@ -138,11 +134,25 @@ class Streaming(unittest.TestCase):
             tracemalloc.stop()
             return top
 
-        with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
-            whole = peak(lambda: ff.publish(args, [json.loads(p) for (p,) in db.execute(
-                "select payload from observations order by date,fixture,captured_at,key")], base_report(), 0, 0))
-            streamed = peak(lambda: ff.publish_groups(args, ff.observation_groups(db), base_report(), 0, 0))
-        self.assertLess(streamed, whole / 5)
+        def measure(fixtures):
+            rows = []
+            for n in range(fixtures):
+                day = f"2026-12-{9 + n * 4 // fixtures:02d}"
+                rows += rows_for(str(1000 + n), day, day + "T20:00:00Z", "IMP-000001", n_lines=3)
+            out = self.build(rows)
+            args = SimpleNamespace(out=out)
+            with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
+                whole = peak(lambda: ff.publish(args, list(ff.Ledger(db).rows(
+                    "order by date,fixture,captured_at,key")), base_report(), 0, 0))
+                streamed = peak(lambda: ff.publish_groups(args, ff.observation_groups(db), base_report(), 0, 0))
+            return whole, streamed
+
+        small_whole, small_streamed = measure(40)
+        big_whole, big_streamed = measure(320)
+        whole_growth = big_whole - small_whole
+        self.assertGreater(whole_growth, small_whole)  # the whole export really grows
+        self.assertLess(big_streamed - small_streamed, whole_growth / 20)
+        self.assertLess(big_streamed, big_whole / 5)
 
     def test_failed_export_leaves_previous_file_and_no_temp(self):
         out = self.build(ledger_rows())

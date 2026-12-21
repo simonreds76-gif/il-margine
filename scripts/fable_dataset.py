@@ -247,12 +247,17 @@ def compare_totals(sums, rows):
     return "agree" if checked == sums.keys() else "unavailable"
 
 
-def collect_match(db,out,feed,eid,home,away,people):
-    obs=resource(db,feed,eid,"player-stats")
+def collect_match(db,out,feed,eid,home,away,people,pick=None):
+    """Read one finished match into the working tables.
+
+    pick names the downloads to read (keys: fixture, stats, player-stats), for a history as it stood at an
+    earlier moment. Without it the current warehouse pointers are used."""
+    obs=pick["player-stats"] if pick else resource(db,feed,eid,"player-stats")
     if obs is None:
         return "no-match-stats",0,0,"unavailable"
     # The warehouse fixture rows are finished-event extracts. Verify original final status.
-    fixture=db.execute("select source_observation from fixture where provider=? and match_id=?",(feed,eid)).fetchone()
+    fixture=(pick["fixture"],) if pick else \
+        db.execute("select source_observation from fixture where provider=? and match_id=?",(feed,eid)).fetchone()
     route=db.execute("select route from observation where id=?",(fixture[0],)).fetchone()[0]
     doc=observation(db,fixture[0],feed,route)
     games=doc.get("results",[doc]) if isinstance(doc,dict) else doc
@@ -268,7 +273,7 @@ def collect_match(db,out,feed,eid,home,away,people):
     rows=body.get("player_stats",[])
     if body.get("event_id")!=int(eid) or body.get("count",len(rows))!=len(rows):
         return "invalid-stat-body",0,len(rows),"unavailable"
-    stats_obs=resource(db,feed,eid,"stats")
+    stats_obs=pick["stats"] if pick else resource(db,feed,eid,"stats")
     summary=observation(db,stats_obs,feed,f"/api/v2/events/{eid}/stats/") if stats_obs is not None else {}
     write_fouls(out,eid,home,away,rows,summary,people,obs)
     valid=[shot_counts(int(eid),{home,away},r) for r in rows]
@@ -277,9 +282,17 @@ def collect_match(db,out,feed,eid,home,away,people):
     if len({v[0] for v in valid})!=len(valid):
         return "duplicate-player-stats",0,len(rows),"unavailable"
     sums={team:tuple(sum(v[i] for v in valid if v[1]==team) for i in (3,4)) for team in (home,away)}
-    rows=db.execute("select team_id,total_shots,shots_on_target from team_stats_version "
-             "where provider=? and match_id=? and source_observation=(select max(source_observation) "
-             "from team_stats_version where provider=? and match_id=?)",(feed,eid,feed,eid))
+    if pick:
+        # Team totals parsed from the picked stats body: any saved version made from a download with that content.
+        rows=db.execute("select team_id,total_shots,shots_on_target from team_stats_version "
+                 "where provider=? and match_id=? and source_observation=(select min(t.source_observation) "
+                 "from team_stats_version t join observation o on o.id=t.source_observation "
+                 "where t.provider=? and t.match_id=? and o.sha=(select sha from observation where id=?))",
+                 (feed,eid,feed,eid,stats_obs))
+    else:
+        rows=db.execute("select team_id,total_shots,shots_on_target from team_stats_version "
+                 "where provider=? and match_id=? and source_observation=(select max(source_observation) "
+                 "from team_stats_version where provider=? and match_id=?)",(feed,eid,feed,eid))
     rows=list(rows)
     totals=compare_totals(sums,rows)
     out.executemany("insert into team_checks values(?,?,?,?,?,?)",
