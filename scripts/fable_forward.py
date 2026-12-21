@@ -113,6 +113,7 @@ class Scratch:
 
     def __init__(self, folder):
         self.folder=Path(folder)
+        (self.folder/guard.SCRATCH_MARKER).write_text("Forward join scratch: safe to delete when no run is active.\n")
         self.db=sqlite3.connect(self.folder/"joined.sqlite3")
         for name in self.STAGES:
             self.db.execute("attach database ? as "+name,(str(self.folder/(name+".sqlite3")),))

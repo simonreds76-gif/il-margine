@@ -143,18 +143,38 @@ def scratch_root():
     return Path("D:/IlMargine/tmp") if _windows() else None
 
 
+SCRATCH_MARKER = "fable-forward-scratch.marker"
+# Files a scratch folder may hold: the stage databases, the PR 1 single file, and SQLite's own temp files.
+SCRATCH_FILES = {"raw.sqlite3", "chosen.sqlite3", "joined.sqlite3", "forward-scratch.sqlite3", SCRATCH_MARKER}
+
+
+def is_scratch_folder(folder):
+    """Only folders a forward-join run made for scratch: they carry the marker, or (runs before the marker)
+    hold nothing but the scratch database and SQLite temp files. Release, repair or replay folders never qualify."""
+    try:
+        names = {f.name for f in folder.iterdir()}
+        if any(f.is_dir() for f in folder.iterdir()):
+            return False
+    except OSError:
+        return False
+    extra = {n for n in names - SCRATCH_FILES if not n.startswith("etilqs_")}
+    if extra:
+        return False
+    return SCRATCH_MARKER in names or "forward-scratch.sqlite3" in names
+
+
 def remove_stale_scratch(root, prefix, older_than_hours, now=None):
     """Remove scratch folders that an interrupted run left behind (Task Scheduler's time limit, a reboot).
 
-    Only folders named prefix* directly under root, and only when nothing in them changed for older_than_hours,
-    so a run in progress is never touched. Returns the names removed."""
+    Only scratch folders (see is_scratch_folder) named prefix* directly under root, and only when nothing in
+    them changed for older_than_hours, so a run in progress is never touched. Returns the names removed."""
     if root is None or not Path(root).is_dir() or not older_than_hours:
         return []
     import time
     now = time.time() if now is None else now
     removed = []
     for folder in sorted(Path(root).glob(prefix + "*")):
-        if not folder.is_dir() or folder.is_symlink():
+        if not folder.is_dir() or folder.is_symlink() or not is_scratch_folder(folder):
             continue
         try:
             newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.iterdir()])
