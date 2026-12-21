@@ -112,21 +112,7 @@ test("provider gaps are independent of observed ties and delayed arrivals", () =
   assert.equal(steps[2].role, "Confirmed");
 });
 
-import { matchGroups, chartIndex, chartPoints, seriesOf } from "./moves.ts";
-test("newest match keeps its biggest drop, smaller markets expand under it", () => {
-  const other = { ...d, poll: 400, drop: 11 };
-  const win = { ...a, market: "1x2", side: "home", line: "", drop: 13 };
-  const spread = { ...b, market: "asian_handicap", line: "-0.25", drop: 1 };
-  const rise = { ...a, drop: -2, poll: 800 };
-  const rows = [other, c, win, spread, rise];
-  assert.deepEqual(matchGroups(rows, "review", 5, "newest"), [[win, c, spread], [other]]);
-  assert.deepEqual(matchGroups(rows, "review", 12, "largest"), [[win, c, spread]]);
-  assert.deepEqual(matchGroups(rows, "all", 5, "newest"), [[win, c, spread, rise], [other]]);
-  assert.deepEqual(
-    matchGroups([a, { ...a, kickoff: 3900 }, { ...a, sport: "basketball" }], "review", 5, "largest").length,
-    3,
-  );
-});
+import { chartIndex, chartPoints, seriesOf } from "./moves.ts";
 test("charts preserve flats, drift and recovery, separate books and never bridge a gap", () => {
   const index = chartIndex([a, b], {
     0: [
@@ -174,29 +160,106 @@ test("missing pilot ticks are reinstated without joining through unknown periods
   );
 });
 
-test("All drops shows even small-only matches and excludes rises", () => {
-  assert.deepEqual(matchGroups([b, d, { ...c, drop: -10 }], "drops", 5, "largest"), [[b], [d]]);
+import { feed, lateMove, selectionLabel, bookOrder, nowOf, valueAt, coverage, timeScale, timeTicks } from "./moves.ts";
+
+test("Newest leads each match with its latest drop and still knows the biggest", () => {
+  const early = { ...a, market: "1x2", side: "home", line: "", drop: 13, quoted: 90 };
+  const later = { ...a, book: "hkjc", poll: 600, received: 618, quoted: 500, drop: 5 };
+  const wave = { ...later, book: "macau", quoted: 450, drop: 7 };
+  const other = { ...a, event: "e2", kickoff: 2000, quoted: 300, drop: 11 };
+  const rise = { ...a, drop: -2, quoted: 800 };
+  const rows = [early, later, wave, other, rise];
+  const newest = feed(rows, { view: "review", cutoff: 5, order: "newest" });
+  assert.deepEqual(newest.map((e) => e.lead), [wave, other]);
+  assert.equal(newest[0].latest, later);
+  assert.equal(newest[0].biggest, early);
+  assert.deepEqual(newest[0].moves, [later, wave, early]);
+  const largest = feed(rows, { view: "review", cutoff: 5, order: "largest" });
+  assert.deepEqual(largest.map((e) => e.lead), [early, other]);
+  const soonest = feed(rows, { view: "review", cutoff: 5, order: "soonest" });
+  assert.deepEqual(soonest.map((e) => e.lead), [other, early]);
+  assert.deepEqual(feed(rows, { view: "review", cutoff: 12, order: "newest" }).map((e) => e.lead), [early]);
+  assert.equal(feed(rows, { view: "all", cutoff: 5, order: "newest" })[0].lead, rise);
+  assert.deepEqual(feed([b, { ...c, drop: -10 }], { view: "drops", cutoff: 5, order: "largest" })[0].moves, [b]);
 });
 
-test("Review can hide final-minute drops and rank multi-book moves first", async () => {
-  const { matchGroups, lateMove } = await import("./moves.ts");
+test("the feed can skip final-minute drops and ask for two or more books", () => {
   const late = { ...a, event: "late", kickoff: 400, received: 300, drop: 20 };
   const single = { ...a, event: "single", drop: 12 };
-  const pair = [
-    { ...a, event: "pair", drop: 6 },
-    { ...a, event: "pair", book: "sbobet", poll: 400, received: 410, drop: 5 },
-  ];
-  const rows = [late, single, ...pair];
+  const pair = { ...a, event: "pair", drop: 6 };
+  const rows = [late, single, pair];
   assert.equal(lateMove(late), true);
-  assert.equal(lateMove(single), false);
   const books = (m) => (m.event === "pair" ? 2 : 1);
-  const plain = matchGroups(rows, "review", 5, "largest");
-  assert.deepEqual(plain.map((g) => g[0].event), ["late", "single", "pair"]);
-  const tuned = matchGroups(rows, "review", 5, "largest", { hideLate: true, books });
-  assert.deepEqual(tuned.map((g) => g[0].event), ["pair", "single"]);
-  // A hidden final-minute drop never leads a match that qualified earlier.
-  const mixed = [{ ...pair[0], book: "hkjc", poll: 2890, received: 2900, drop: 20 }, ...pair];
-  const lead = matchGroups(mixed, "review", 5, "largest", { hideLate: true, books })[0];
-  assert.equal(lead[0].drop, 6);
-  assert.equal(lead.length, 3);
+  const o = { view: "review", cutoff: 5, order: "largest" };
+  assert.deepEqual(feed(rows, o).map((e) => e.lead.event), ["late", "single", "pair"]);
+  assert.deepEqual(feed(rows, { ...o, hideLate: true }).map((e) => e.lead.event), ["single", "pair"]);
+  assert.deepEqual(feed(rows, { ...o, minBooks: 2, books }).map((e) => e.lead.event), ["pair"]);
+});
+
+test("selections read in betting words", () => {
+  assert.equal(selectionLabel({ market: "1x2", side: "away", line: "" }), "Away win");
+  assert.equal(selectionLabel({ market: "1x2", side: "draw", line: "" }), "Draw");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "-0.25" }), "Home -0.25");
+  assert.equal(selectionLabel({ market: "totals", side: "under", line: "2.75" }), "Under 2.75");
+});
+
+test("book order follows the provider's change time, one entry per book", () => {
+  const again = { ...a, poll: 200, received: 211, quoted: 170, drop: 2 };
+  const steps = sequenceIndex([a, b, again, c]).get(a);
+  assert.deepEqual(
+    bookOrder(steps).map((s) => [s.book, s.after]),
+    [["sbobet", 0], ["crown", 5], ["hkjc", 415]],
+  );
+  assert.deepEqual(bookOrder(undefined), []);
+});
+
+test("latest odds are judged against the move", () => {
+  const m = { ...a, old: "2.00", new: "1.80" };
+  const at = (price) => nowOf(m, [{ t: 1, price: 2, joined: false }, { t: 2, price, joined: true }]).state;
+  assert.deepEqual([at(1.8), at(1.7), at(1.9), at(2), at(2.1)], ["held", "shorter", "drifted", "reversed", "reversed"]);
+  assert.equal(nowOf(m, []), null);
+});
+
+test("a series has a value only where its record is continuous", () => {
+  const points = [
+    { t: 10, price: 2, joined: false },
+    { t: 20, price: 2, joined: true },
+    { t: 20, price: 1.8, joined: true },
+    { t: 50, price: 1.9, joined: false },
+  ];
+  assert.equal(valueAt(points, 15), 2);
+  assert.equal(valueAt(points, 20), 1.8);
+  assert.equal(valueAt(points, 30), null);
+  assert.equal(valueAt(points, 50), 1.9);
+  assert.equal(valueAt(points, 5), null);
+  assert.deepEqual(coverage([points, [{ t: 15, price: 3, joined: false }, { t: 30, price: 3, joined: true }]]), [
+    [10, 30],
+    [50, 50],
+  ]);
+});
+
+test("the time axis folds long gaps and keeps short ones", () => {
+  const hour = 3600000;
+  const cover = [
+    [0, 2 * hour],
+    [2.1 * hour, 3 * hour],
+    [11 * hour, 12 * hour],
+  ];
+  const s = timeScale(cover, 0, 12 * hour);
+  assert.equal(s.gaps.length, 1);
+  assert.deepEqual([s.gaps[0].from, s.gaps[0].to], [3 * hour, 11 * hour]);
+  assert.ok(Math.abs(s.gaps[0].x1 - s.gaps[0].x0 - 0.04) < 1e-9);
+  assert.equal(s.x(0), 0);
+  assert.ok(Math.abs(s.x(12 * hour) - 1) < 1e-9);
+  assert.ok(Math.abs(s.x(2 * hour) - 0.48) < 1e-9);
+  assert.ok(Math.abs(s.t(s.x(11.5 * hour)) - 11.5 * hour) < 1);
+  let last = -1;
+  for (let t = 0; t <= 12 * hour; t += hour / 4) {
+    assert.ok(s.x(t) >= last);
+    last = s.x(t);
+  }
+  const ticks = timeTicks(s, 0, 12 * hour);
+  assert.ok(ticks.length >= 3 && ticks.every((k) => !(k.t > 3 * hour && k.t < 11 * hour)));
+  const none = timeScale([], 0, hour);
+  assert.equal(none.x(hour / 2), 0.5);
 });
