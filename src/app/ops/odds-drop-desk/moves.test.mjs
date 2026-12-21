@@ -343,3 +343,71 @@ test("the feed leaves out moves the caller marks to skip, in Drops only", () => 
   assert.deepEqual(feed([blip, real], { view: "review", cutoff: 5, order: "largest", skip }).map((e) => e.lead.event), ["real"]);
   assert.equal(feed([blip, real], { view: "all", cutoff: 5, order: "largest", skip }).length, 2);
 });
+
+import { steams } from "./moves.ts";
+test("several books shortening together inside 15 minutes is one consensus move", () => {
+  const min = 60;
+  const base = { ...a, market: "1x2", line: "", side: "home", kickoff: 100000 };
+  const step = (book, at, from, to, quoted = at - 5) => ({
+    ...base,
+    book,
+    poll: at,
+    received: at,
+    quoted,
+    old: String(from),
+    new: String(to),
+    drop: (100 * (from - to)) / from,
+  });
+  // Bilbao-like: four books from about 1.94 to 1.84 in five minutes, in small steps.
+  const plan = {
+    macau: [[0, 1.93, 1.88], [2 * min, 1.88, 1.84]],
+    crown: [[1.7 * min, 1.91, 1.87], [3 * min, 1.87, 1.83]],
+    sbobet: [[2.4 * min, 1.94, 1.87], [4.5 * min, 1.87, 1.84]],
+    nova88: [[2.3 * min, 1.94, 1.91], [4 * min, 1.91, 1.85]],
+    hkjc: [],
+  };
+  const t0 = 10000;
+  const moves = [];
+  const series = {};
+  for (const [book, steps] of Object.entries(plan)) {
+    const first = steps[0]?.[1] ?? 1.8;
+    series[book] = [{ t: (t0 - 1800) * 1000, price: first, joined: false }];
+    for (const [at, from, to] of steps) {
+      moves.push(step(book, t0 + at, from, to));
+      series[book].push({ t: (t0 + at) * 1000, price: to, joined: true });
+    }
+    series[book].push({ t: (t0 + 30 * min) * 1000, price: series[book].at(-1).price, joined: true });
+  }
+  const pointsOf = (_m, book) => series[book] ?? [];
+  const found = steams(moves, pointsOf);
+  assert.equal(found.length, 1);
+  const s = found[0];
+  assert.deepEqual(s.books.map((b) => b.book).sort(), ["crown", "macau", "nova88", "sbobet"]);
+  assert.equal(s.first.book, "macau");
+  assert.ok(s.median > 3.5 && s.median < 5.5, String(s.median));
+  assert.equal(s.end, (t0 + 4.5 * min) * 1000);
+
+  // One book alone, however big, is not a consensus move.
+  assert.equal(steams([step("macau", t0, 1.85, 1.65)], (_m, b) => (b === "macau" ? [{ t: (t0 - 1800) * 1000, price: 1.85, joined: false }, { t: t0 * 1000, price: 1.65, joined: true }] : [])).length, 0);
+
+  // Three books each down only 1% is noise.
+  const small = ["macau", "crown", "sbobet"].map((b, i) => step(b, t0 + i * 30, 2.0, 1.98));
+  const flat = () => [{ t: (t0 - 1800) * 1000, price: 2.0, joined: false }, { t: (t0 + 60) * 1000, price: 1.98, joined: true }];
+  assert.equal(steams(small, () => flat()).length, 0);
+});
+
+test("two waves an hour apart are two consensus moves", () => {
+  const base = { ...a, market: "1x2", line: "", side: "home", kickoff: 100000 };
+  const moves = [];
+  const series = {};
+  for (const book of ["macau", "crown", "sbobet"]) series[book] = [{ t: 0, price: 2.2, joined: false }];
+  for (const [t, from, to] of [[1000, 2.2, 2.05], [4600, 2.05, 1.9]])
+    for (const [i, book] of ["macau", "crown", "sbobet"].entries()) {
+      const at = t + i * 40;
+      moves.push({ ...base, book, poll: at, received: at, quoted: at, old: String(from), new: String(to), drop: (100 * (from - to)) / from });
+      series[book].push({ t: at * 1000, price: to, joined: true });
+    }
+  const found = steams(moves, (_m, b) => series[b] ?? []);
+  assert.equal(found.length, 2);
+  assert.ok(found.every((s) => s.books.length === 3));
+});
