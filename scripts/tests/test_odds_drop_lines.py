@@ -82,3 +82,39 @@ class MainLines(unittest.TestCase):
         self.assertFalse(self.scan(T + 90, pair(T - 1, 1.5, 2)))
         self.db.execute("insert into sweeps values(?,?)", (T + 120, "football"))
         self.assertFalse(self.scan(T + 180, pair(T + 180)))
+
+
+class MainLineProviderLag(unittest.TestCase):
+    def shifts(self, change, db=None):
+        # First receipt at T carries a provider snapshot from T - 60.
+        db = db or desk.connect(":memory:")
+        self.addCleanup(db.close)
+        desk.ingest(db, [EVENT], {"data": [entry(T - 60, *pair(T - 600))]}, T, T)
+        new = [quote(T - 600, 1.5, -0.5), quote(change, 1.3)]
+        desk.ingest(db, [EVENT], {"data": [entry(change, *new)]}, T + 90, T + 90)
+        return [m for m in desk.board(db, "football", T + 90)["moves"] if m["kind"] == "shift"]
+
+    def test_shift_after_seen_snapshot_but_before_our_receipt_counts(self):
+        (move,) = self.shifts(T - 30)
+        self.assertEqual(("-0.25", "-0.5", T - 30), (move["old"], move["new"], move["quoted"]))
+
+    def test_change_inside_seen_snapshot_cannot_shift(self):
+        self.assertFalse(self.shifts(T - 60))
+
+    def test_checkpoint_from_first_release_upgrades_in_place(self):
+        import os
+        import sqlite3
+        import tempfile
+
+        path = os.path.join(tempfile.mkdtemp(), "old.sqlite3")
+        old = sqlite3.connect(path)
+        old.execute(
+            """CREATE TABLE line_choices(
+            sport TEXT,event TEXT,kickoff REAL,book TEXT,market TEXT,period TEXT,
+            poll REAL,received REAL,line TEXT,source TEXT,scores TEXT,
+            PRIMARY KEY(sport,event,kickoff,book,market,period)) WITHOUT ROWID"""
+        )
+        old.commit()
+        old.close()
+        (move,) = self.shifts(T - 30, desk.connect(path))
+        self.assertEqual("-0.5", move["new"])

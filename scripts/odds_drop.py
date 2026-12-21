@@ -102,7 +102,7 @@ def connect(path):
             PRIMARY KEY(sport,poll,event));
         CREATE TABLE IF NOT EXISTS line_choices(
             sport TEXT,event TEXT,kickoff REAL,book TEXT,market TEXT,period TEXT,
-            poll REAL,received REAL,line TEXT,source TEXT,scores TEXT,
+            poll REAL,received REAL,line TEXT,source TEXT,scores TEXT,snapshot REAL,
             PRIMARY KEY(sport,event,kickoff,book,market,period)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS inferred_shifts(
             poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT,period TEXT,
@@ -113,6 +113,9 @@ def connect(path):
         CREATE INDEX IF NOT EXISTS moves_day ON moves(sport,received);
         CREATE TABLE IF NOT EXISTS first_seen(event TEXT PRIMARY KEY, payload TEXT);
     """)
+    # Checkpoints saved by the first main-line release lack this column.
+    if "snapshot" not in {r[1] for r in db.execute("PRAGMA table_info(line_choices)")}:
+        db.execute("ALTER TABLE line_choices ADD COLUMN snapshot REAL")
     return db
 
 
@@ -506,7 +509,7 @@ def record(
     return True
 
 
-def track_main(db, group, lines, poll, received, previous_poll, max_gap):
+def track_main(db, group, lines, poll, received, previous_poll, max_gap, snapshot):
     """Compare one complete two-way market at a time, independent of row order."""
     # The normalized gap between the two implied probabilities is
     # abs(a-b)/(a+b) for decimal prices a and b. Avoid float tie-breaking.
@@ -533,7 +536,8 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
     ).fetchone()
     encoded = {line: str(value.normalize()) for line, value in scores.items()}
     db.execute(
-        "INSERT OR REPLACE INTO line_choices VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        """INSERT OR REPLACE INTO line_choices(sport,event,kickoff,book,market,period,
+        poll,received,line,source,scores,snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)""",
         (
             *group,
             poll,
@@ -541,6 +545,7 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
             winner,
             source,
             json.dumps(encoded, separators=(",", ":")),
+            snapshot,
         ),
     )
     if (
@@ -553,6 +558,10 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
         return
     old = prior["line"]
     when = lines[winner][1]
+    # Same rule as price ticks: a change is new to us only if it is later
+    # than the provider snapshot we last received. Rows saved before this
+    # column existed fall back to our receipt time.
+    seen = prior["snapshot"] if prior["snapshot"] is not None else prior["received"]
     if source == "inferred":
         # Require both candidates in both scans. A line merely appearing
         # or disappearing cannot be evidence of a change of main line.
@@ -562,14 +571,14 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
         changed = [
             lines[line][1] for line in (old, winner) if before[line] != encoded[line]
         ]
-        if not changed or min(changed) <= prior["received"]:
+        if not changed or min(changed) <= seen:
             return
         when = max(changed)
         db.execute(
             "INSERT INTO inferred_shifts VALUES(?,?,?,?,?,?)",
             (poll, *group[:2], *group[3:]),
         )
-    elif when <= prior["received"]:
+    elif when <= seen:
         return
     db.execute(
         "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -749,6 +758,7 @@ def ingest(db, events, response, received, poll):
                             received,
                             previous_poll,
                             max_gap,
+                            snapshot,
                         )
             db.execute(
                 "INSERT INTO baseline_counts VALUES(?,?,?,?)",
