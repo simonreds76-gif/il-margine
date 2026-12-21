@@ -32,3 +32,23 @@ class ReceiptTests(unittest.TestCase):
         self.assertFalse(self.compare("football", T + 490, T + 489)["moves"])
         self.assertFalse(self.compare("football", T + 585)["moves"])
         self.assertFalse(self.compare("football", T + 490, stale=True)["moves"])
+
+
+class ProviderLagTests(unittest.TestCase):
+    def run_pair(self, change):
+        # The first receipt at T carries a provider snapshot from T - 60.
+        db = desk.connect(":memory:")
+        self.addCleanup(db.close)
+        desk.ingest(db, [EVENT], {"data": [entry(T - 60, quote(T - 1500))]}, T, T)
+        db.execute("INSERT INTO runs VALUES(?,?,?,?)", (T, "complete", 27, T + 180))
+        desk.ingest(
+            db, [EVENT], {"data": [entry(change, quote(change, 1.75))]}, T + 180, T + 180
+        )
+        return desk.board(db, "football", T + 200)["moves"]
+
+    def test_change_after_seen_snapshot_but_before_our_receipt_counts(self):
+        (move,) = self.run_pair(T - 30)
+        self.assertEqual((12.5, T - 30), (move["drop"], move["quoted"]))
+
+    def test_change_inside_the_snapshot_we_already_saw_cannot_trigger(self):
+        self.assertFalse(self.run_pair(T - 60))

@@ -397,11 +397,12 @@ def record(
     if quoted == latest and old != prices:
         return False
 
-    # as_of dates the change. An old tick can be new to this scan, and
-    # a recent one can predate our last receipt of the old price.
+    # as_of dates the change on the provider's clock. It is new to us only
+    # if it is later than the snapshot we last received, whatever our own
+    # receipt time, so provider lag and clock offsets cannot hide a move.
     if (
         prior
-        and prior["received"] < quoted <= snapshot
+        and prior["snapshot"] < quoted <= snapshot
         and prior["poll"] == previous_poll
         and prior["quoted"] == latest
         and 0 < received - prior["received"] <= max_gap
