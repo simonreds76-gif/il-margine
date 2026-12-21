@@ -112,7 +112,7 @@ function useNow(start: number) {
   useEffect(() => {
     const tick = () => setNow(Date.now() / 1000);
     const first = window.setTimeout(tick, 0);
-    const timer = window.setInterval(tick, 15000);
+    const timer = window.setInterval(tick, 5000);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
@@ -382,6 +382,19 @@ function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback: () => Re
         </>
       )}
     </details>
+  );
+}
+
+// Time since the move is the first thing to read on a row: big, and coloured
+// by how fresh it is.
+function Age({ seconds }: { seconds: number }) {
+  const n = Math.max(0, seconds);
+  const fresh = n < 120 ? "hot" : n < 600 ? "fresh" : n < 3600 ? "recent" : "old";
+  const text = n < 60 ? Math.round(n) + "s" : n < 3600 ? Math.floor(n / 60) + "m" : span(n);
+  return (
+    <b className={s.age} data-fresh={fresh} title="Time since the odds moved">
+      {text} ago
+    </b>
   );
 }
 
@@ -949,9 +962,9 @@ export default function Board({ data }: { data: Snapshot }) {
           </span>
           <span className={s.who}>
             <span className={s.when}>
-              <b title={"We recorded it at " + hms(m.received)}>{hms(m.quoted)}</b>
-              <small>
-                {span(Math.max(0, now - m.quoted))} ago
+              <Age seconds={now - m.quoted} />
+              <small title={"We recorded it at " + hms(m.received)}>
+                at {hms(m.quoted)}
                 {lateMove(m) && <em> · last 5 min</em>}
               </small>
             </span>
@@ -1079,9 +1092,9 @@ export default function Board({ data }: { data: Snapshot }) {
           </span>
           <span className={s.who}>
             <span className={s.when}>
-              <b title={"First book moved at " + hms(m.quoted)}>{hms(m.quoted)}</b>
-              <small>
-                {span(Math.max(0, now - m.quoted))} ago · over {span(took)}
+              <Age seconds={now - m.quoted} />
+              <small title={"First book moved at " + hms(m.quoted)}>
+                at {hms(m.quoted)} · over {span(took)}
               </small>
             </span>
             <span className={s.chain}>
