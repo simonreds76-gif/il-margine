@@ -261,6 +261,18 @@
       ]
     },
     {
+      "file": "nightly-production-deploy.yml",
+      "models": ["operations_health"],
+      "season_gate": "once a night at 21:xx London; no build when ilmargine.bet already serves golden HEAD",
+      "database_mode": "none; Vercel deployment API and the private ops Telegram",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "41 20 * * *", "request_caps": {}},
+        {"cron": "41 21 * * *", "request_caps": {}}
+      ]
+    },
+    {
       "file": "ops-run-alerts.yml",
       "models": ["operations_health"],
       "season_gate": "always",
