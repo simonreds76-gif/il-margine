@@ -914,3 +914,19 @@
     display: none;
   }
 }
+
+.leaders {
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid var(--rule);
+}
+.leaders summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.leaders .books {
+  max-width: 520px;
+}
+.leaders .fine {
+  margin-top: 5px;
+}

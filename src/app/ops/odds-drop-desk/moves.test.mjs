@@ -411,3 +411,19 @@ test("two waves an hour apart are two consensus moves", () => {
   assert.equal(found.length, 2);
   assert.ok(found.every((s) => s.books.length === 3));
 });
+
+import { tallyOf } from "./moves.ts";
+test("the first-mover tally counts leads, follows and the typical delay", () => {
+  const wave = (lead, rest) => ({
+    books: [
+      { book: lead, first: { quoted: 100 } },
+      ...rest.map(([book, after]) => ({ book, first: { quoted: 100 + after } })),
+    ],
+    first: { quoted: 100 },
+  });
+  const t = tallyOf([wave("macau", [["crown", 20], ["m8bet", 60]]), wave("macau", [["crown", 40], ["nova88", 10]]), wave("crown", [["macau", 30], ["m8bet", 90]])]);
+  assert.equal(t.waves, 3);
+  assert.deepEqual(t.books[0], { book: "macau", led: 2, followed: 1, lag: 30 });
+  assert.deepEqual(t.books[1], { book: "crown", led: 1, followed: 2, lag: 30 });
+  assert.deepEqual(t.books.find((b) => b.book === "m8bet"), { book: "m8bet", led: 0, followed: 2, lag: 75 });
+});
