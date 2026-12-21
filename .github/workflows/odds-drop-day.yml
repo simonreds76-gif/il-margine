@@ -70,6 +70,7 @@ jobs:
             /scripts/odds_drop.py
             /scripts/odds_drop_worker.py
             /scripts/odds_drop_clock.py
+            /scripts/odds_drop_steam.py
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
