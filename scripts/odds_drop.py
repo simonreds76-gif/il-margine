@@ -32,6 +32,8 @@ KEYLESS_CAP = 180
 PACE = 4000
 GRACE = 60
 CONFIRM = 600
+DISCOVERY_INTERVAL = 15 * 60
+UNPRICED_INTERVAL = 15 * 60
 
 
 def iso(t):
@@ -68,6 +70,12 @@ def connect(path):
         CREATE TABLE IF NOT EXISTS coverage(poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT);
         CREATE TABLE IF NOT EXISTS runs(poll REAL PRIMARY KEY,state TEXT,calls INTEGER,due REAL);
         CREATE TABLE IF NOT EXISTS sweeps(poll REAL,sport TEXT,PRIMARY KEY(sport,poll));
+        CREATE TABLE IF NOT EXISTS discovery_cache(
+            sport TEXT PRIMARY KEY,poll REAL,payload TEXT);
+        CREATE TABLE IF NOT EXISTS unpriced(
+            sport TEXT,event TEXT,kickoff REAL,poll REAL,PRIMARY KEY(sport,event));
+        CREATE TABLE IF NOT EXISTS deferred(
+            sport TEXT,poll REAL,fixtures INTEGER,PRIMARY KEY(sport,poll));
         CREATE TABLE IF NOT EXISTS slate(poll REAL,sport TEXT,event TEXT,league TEXT,competition TEXT,
             PRIMARY KEY(sport,poll,event));
         CREATE TABLE IF NOT EXISTS freshness(poll REAL,sport TEXT,event TEXT,flagged INTEGER,
@@ -680,6 +688,23 @@ def ingest(db, events, response, received, poll):
                 "INSERT INTO health VALUES(?,?,?,?,?,?,?,?)",
                 (poll, sport, eid, received, status, count, stale, accepted),
             )
+            # Delay only positively empty markets. Retry malformed responses,
+            # missing entries and temporary suspensions of priced fixtures normally.
+            db.execute("DELETE FROM unpriced WHERE sport=? AND event=?", (sport, eid))
+            if (
+                status == "ok"
+                and not priced
+                and (not rows or block.get("stale") is False)
+                and all(
+                    isinstance(q, dict) and q.get("status") in ("suspended", "closed")
+                    for q in rows
+                )
+                and not db.execute(
+                    "SELECT 1 FROM open_baselines WHERE sport=? AND event=? AND kickoff=? LIMIT 1",
+                    fixture,
+                ).fetchone()
+            ):
+                db.execute("INSERT INTO unpriced VALUES(?,?,?,?)", (*fixture, poll))
 
 
 def board(db, sport, now):
@@ -746,7 +771,17 @@ def board(db, sport, now):
     last["scheduled"] = (
         sum(l["scheduled"] for l in leagues) if leagues else last["fixtures"]
     )
-    last["unpolled"] = last["scheduled"] - last["fixtures"]
+    skipped = db.execute(
+        "SELECT fixtures FROM deferred WHERE sport=? AND poll=?", (sport, latest)
+    ).fetchone()
+    last["deferred"] = skipped[0] if skipped else 0
+    last["unpolled"] = last["scheduled"] - last["fixtures"] - last["deferred"]
+    if last["deferred"] and last["deferred"] == last["scheduled"]:
+        # Report the actual last receipt when all fixtures are waiting.
+        last["at"] = db.execute(
+            "SELECT max(received) FROM health WHERE sport=?", (sport,)
+        ).fetchone()[0]
+        last["priced"] = 0
     run = db.execute("SELECT * FROM runs WHERE poll=?", (latest,)).fetchone()
     return {
         "sport": sport,
@@ -875,6 +910,68 @@ def discover(db, sport, poll, day):
     return sorted(events, key=lambda e: e["scheduled_at"])
 
 
+def upcoming(db, sport, poll, day):
+    """Cache only completed discovery, scoped to the current UTC date pair."""
+    if day:
+        return discover(db, sport, poll, day)
+    cached = db.execute(
+        "SELECT poll,payload FROM discovery_cache WHERE sport=?", (sport,)
+    ).fetchone()
+    if (
+        cached
+        and 0 <= poll - cached["poll"] < DISCOVERY_INTERVAL
+        and poll // DAY == cached["poll"] // DAY
+    ):
+        events = json.loads(cached["payload"])
+    else:
+        events = discover(db, sport, poll, day)
+        fields = (
+            "id",
+            "sport",
+            "league",
+            "home_team",
+            "away_team",
+            "scheduled_at",
+            "status",
+            "local_id",
+        )
+        minimal = [{k: e.get(k) for k in fields} for e in events]
+        with db:
+            db.execute(
+                "INSERT OR REPLACE INTO discovery_cache VALUES(?,?,?)",
+                (sport, poll, json.dumps(minimal, separators=(",", ":"))),
+            )
+    closed = {
+        r[0] for r in db.execute("SELECT event FROM closed WHERE sport=?", (sport,))
+    }
+    return [
+        e for e in events if e["id"] not in closed and stamp(e["scheduled_at"]) > poll
+    ]
+
+
+def due_fixtures(db, sport, poll, events):
+    waiting = {
+        tuple(r)
+        for r in db.execute(
+            """SELECT event,kickoff FROM unpriced
+           WHERE sport=? AND poll>? AND poll<=?""",
+            (sport, poll - UNPRICED_INTERVAL, poll),
+        )
+    }
+    # Always sample near kickoff even if an earlier scan had no open lines.
+    due = [
+        e
+        for e in events
+        if stamp(e["scheduled_at"]) <= poll + UNPRICED_INTERVAL
+        or (e["id"], stamp(e["scheduled_at"])) not in waiting
+    ]
+    with db:
+        db.execute(
+            "INSERT INTO deferred VALUES(?,?,?)", (sport, poll, len(events) - len(due))
+        )
+    return due
+
+
 def interval_for(cost, keyed):
     return max(90, ceil(DAY * cost / (PACE if keyed else 160)))
 
@@ -902,7 +999,7 @@ def sweep(db, day, cadence=interval_for):
         size = 20 if keyed else 1
         queues = {}
         for sport in MARKETS:
-            events = discover(db, sport, poll, day)
+            events = upcoming(db, sport, poll, day)
             with db:
                 db.executemany(
                     "INSERT INTO slate VALUES(?,?,?,?,?)",
@@ -920,6 +1017,8 @@ def sweep(db, day, cadence=interval_for):
                     ],
                 )
             print(iso(poll), sport, len(events), "upcoming", flush=True)
+            if not day:
+                events = due_fixtures(db, sport, poll, events)
             queues[sport] = [events[i : i + size] for i in range(0, len(events), size)]
         batches = sum(len(q) for q in queues.values())
         cap = KEYED_CAP if keyed else KEYLESS_CAP

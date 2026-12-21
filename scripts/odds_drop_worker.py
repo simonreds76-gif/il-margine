@@ -194,6 +194,8 @@ def checkpoint(db, store):
             "freshness",
             "coverage",
             "slate",
+            "unpriced",
+            "deferred",
             "baseline_counts",
             "sweeps",
             "runs",

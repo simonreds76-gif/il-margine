@@ -158,6 +158,6 @@ class TestDay(unittest.TestCase):
                         db = worker.restore(store, path / "restore.sqlite3")
                     else:
                         self.assertEqual(
-                            db.execute("select count(*) from calls").fetchone()[0], 8
+                            db.execute("select count(*) from calls").fetchone()[0], 6
                         )
                         db.close()
