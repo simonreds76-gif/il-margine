@@ -83,7 +83,7 @@
       "current_quotes": 36,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 3,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
     "matched": 2,
@@ -94,14 +94,14 @@
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221504": "2026-12-21T17:54:13Z",
-    "72478788": "2026-12-21T17:54:13Z"
+    "72221504": "2026-12-21T17:58:21Z",
+    "72478788": "2026-12-21T17:58:21Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 2,
   "events_supported": 2,
   "events_with_lines": 2,
-  "generated_at": "2026-12-21T17:54:13Z",
+  "generated_at": "2026-12-21T17:58:21Z",
   "keeper_display_coverage": {
     "fixtures": {
       "72221504": "public_card_unavailable",
@@ -192,7 +192,8 @@
   "moviodds_source": {
     "errors": [],
     "excluded": {
-      "conflicting_quotes": 0
+      "conflicting_quotes": 0,
+      "invalid_or_suspended_quote": 3
     },
     "failing_since": null,
     "goalkeeper_coverage_status": "COMPLETE",
@@ -202,7 +203,7 @@
         "away": "Real Betis Seville",
         "event_id": "72478788",
         "home": "Athletic Bilbao",
-        "market_polled_at": "2026-12-21T17:54:13.244339889Z",
+        "market_polled_at": "2026-12-21T17:58:28.056460685Z",
         "quote_count": 10,
         "source_event_id": "204738950",
         "source_site": "com",
@@ -212,7 +213,7 @@
         "away": "Aston Villa",
         "event_id": "72221504",
         "home": "Chelsea FC",
-        "market_polled_at": "2026-12-21T17:53:42.988146177Z",
+        "market_polled_at": "2026-12-21T17:58:28.121481808Z",
         "quote_count": 11,
         "source_event_id": "204738368",
         "source_site": "com",
@@ -230,8 +231,8 @@
       "requests": 3,
       "wrong_fixture": 0
     },
-    "quote_count": 160,
-    "received_at": "2026-12-21T17:54:20.639084+00:00",
+    "quote_count": 157,
+    "received_at": "2026-12-21T17:58:32.545196+00:00",
     "requests": 4,
     "route": "per_match",
     "source": "moviodds_bet365",
