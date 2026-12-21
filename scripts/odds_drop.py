@@ -92,6 +92,13 @@ def connect(path):
             PRIMARY KEY(sport,event,kickoff,book,market,period,line));
         CREATE TABLE IF NOT EXISTS baseline_counts(sport TEXT,poll REAL,event TEXT,retained INTEGER,
             PRIMARY KEY(sport,poll,event));
+        CREATE TABLE IF NOT EXISTS line_choices(
+            sport TEXT,event TEXT,kickoff REAL,book TEXT,market TEXT,period TEXT,
+            poll REAL,received REAL,line TEXT,source TEXT,scores TEXT,
+            PRIMARY KEY(sport,event,kickoff,book,market,period)) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS inferred_shifts(
+            poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT,period TEXT,
+            PRIMARY KEY(poll,sport,event,book,market,period)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS moves(poll REAL, sport TEXT, event TEXT, kickoff REAL, book TEXT,
             market TEXT,period TEXT,line TEXT,side TEXT,kind TEXT,old TEXT,new TEXT,drop_pct REAL,
             quoted REAL,received REAL);
@@ -417,20 +424,6 @@ def record(
                     float(100 * (old[side] - price) / old[side]),
                 )
 
-    if main and current and quoted != latest:
-        prev = db.execute(
-            """SELECT * FROM observations WHERE sport=? AND event=? AND kickoff=?
-            AND book=? AND market=? AND period=? AND main=1 ORDER BY quoted DESC LIMIT 1""",
-            prefix[:-1],
-        ).fetchone()
-        if (
-            prev
-            and prev["line"] != key[-1]
-            and prev["poll"] == previous_poll
-            and 0 < quoted - prev["quoted"] <= max_gap
-            and 0 < received - prev["received"] <= max_gap
-        ):
-            move("shift", "", prev["line"], key[-1])
     if latest != quoted:
         db.executemany(
             "INSERT INTO observations VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -502,6 +495,77 @@ def record(
         (*prefix, quoted, snapshot, received, poll),
     )
     return True
+
+
+def track_main(db, group, lines, poll, received, previous_poll, max_gap):
+    """Compare one complete two-way market at a time, independent of row order."""
+    # The normalized gap between the two implied probabilities is
+    # abs(a-b)/(a+b) for decimal prices a and b. Avoid float tie-breaking.
+    scores = {}
+    for line, (prices, _, _) in lines.items():
+        a, b = prices.values()
+        scores[line] = abs(a - b) / (a + b)
+    if any(flag is not None for _, _, flag in lines.values()):
+        source = "provider"
+        winners = [line for line, (_, _, flag) in lines.items() if flag is True]
+    else:
+        if len(lines) < 2:
+            return
+        source = "inferred"
+        best = min(scores.values())
+        winners = [line for line, score in scores.items() if score == best]
+    if len(winners) != 1:
+        return
+    winner = winners[0]
+    prior = db.execute(
+        """SELECT * FROM line_choices WHERE sport=? AND event=?
+        AND kickoff=? AND book=? AND market=? AND period=?""",
+        group,
+    ).fetchone()
+    encoded = {line: str(value.normalize()) for line, value in scores.items()}
+    db.execute(
+        "INSERT OR REPLACE INTO line_choices VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            *group,
+            poll,
+            received,
+            winner,
+            source,
+            json.dumps(encoded, separators=(",", ":")),
+        ),
+    )
+    if (
+        not prior
+        or prior["poll"] != previous_poll
+        or prior["source"] != source
+        or not 0 < received - prior["received"] <= max_gap
+        or prior["line"] == winner
+    ):
+        return
+    old = prior["line"]
+    when = lines[winner][1]
+    if source == "inferred":
+        # Require both candidates in both scans. A line merely appearing
+        # or disappearing cannot be evidence of a change of main line.
+        before = json.loads(prior["scores"])
+        if old not in lines or winner not in before:
+            return
+        changed = [
+            lines[line][1] for line in (old, winner) if before[line] != encoded[line]
+        ]
+        if not changed or min(changed) <= prior["received"]:
+            return
+        when = max(changed)
+        db.execute(
+            "INSERT INTO inferred_shifts VALUES(?,?,?,?,?,?)",
+            (poll, *group[:2], *group[3:]),
+        )
+    elif when <= prior["received"]:
+        return
+    db.execute(
+        "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (poll, *group, winner, "", "shift", old, winner, None, when, received),
+    )
 
 
 def live(item):
@@ -607,6 +671,8 @@ def ingest(db, events, response, received, poll):
                 snapshot = stamp(block.get("as_of"))
                 valid = []
                 mains = Counter()
+                markets = defaultdict(dict)
+                invalid = set()
                 keys = Counter()
                 for q in rows:
                     count += 1
@@ -638,8 +704,10 @@ def ingest(db, events, response, received, poll):
                         main = q.get("is_main") is True and key[1] != "1x2"
                         keys[key] += 1
                         mains[key[:-1]] += main
-                        valid.append((key, prices, when, main, reason is None))
-                for key, prices, when, main, current in valid:
+                        valid.append(
+                            (key, prices, when, main, reason is None, q.get("is_main"))
+                        )
+                for key, prices, when, main, current, flag in valid:
                     if keys[key] == 1 and record(
                         db,
                         fixture,
@@ -658,6 +726,21 @@ def ingest(db, events, response, received, poll):
                             accepted += 1
                         else:
                             retained += 1
+                        if key[1] != "1x2" and when <= snapshot:
+                            markets[key[:-1]][key[-1]] = (prices, when, flag)
+                    else:
+                        invalid.add(key[:-1])
+                for group, lines in markets.items():
+                    if group not in invalid:
+                        track_main(
+                            db,
+                            (*fixture, *group),
+                            lines,
+                            poll,
+                            received,
+                            previous_poll,
+                            max_gap,
+                        )
             db.execute(
                 "INSERT INTO baseline_counts VALUES(?,?,?,?)",
                 (sport, poll, eid, retained),
@@ -692,6 +775,13 @@ def board(db, sport, now):
     groups = {}
     for r in rows:
         m = dict(r)
+        if m["kind"] == "shift":
+            inferred = db.execute(
+                """SELECT 1 FROM inferred_shifts WHERE poll=? AND sport=?
+                AND event=? AND book=? AND market=? AND period=?""",
+                (m["poll"], sport, m["event"], m["book"], m["market"], m["period"]),
+            ).fetchone()
+            m["main_source"] = "inferred" if inferred else "provider"
         m["drop"] = m.pop("drop_pct")
         m.update(leaders=[], books=[], lag=None)
         moves.append(m)

@@ -194,6 +194,8 @@ def checkpoint(db, store):
             "runs",
             "observations",
             "open_baselines",
+            "line_choices",
+            "inferred_shifts",
         ):
             db.execute(f"DELETE FROM {table} WHERE poll<?", (cutoff,))
         db.execute("DELETE FROM chart_runs WHERE end_at<?", (cutoff,))
