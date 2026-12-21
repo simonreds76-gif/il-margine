@@ -201,6 +201,9 @@ test("selections read in betting words", () => {
   assert.equal(selectionLabel({ market: "1x2", side: "draw", line: "" }), "Draw");
   assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "-0.25" }), "Home -0.25");
   assert.equal(selectionLabel({ market: "totals", side: "under", line: "2.75" }), "Under 2.75");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "0.75" }), "Away +0.75");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "+2.5" }), "Away +2.5");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "0" }), "Home 0");
 });
 
 test("book order follows the provider's change time, one entry per book", () => {

@@ -194,7 +194,7 @@ function LeagueLabel({ m }: { m: Move }) {
   return (
     <span className={s.league} title={info.label}>
       {info.flags.map((code) => (
-        <Image key={code} src={"/flags/" + code + ".png"} alt="" width={16} height={11} unoptimized />
+        <Image key={code} src={"/flags/" + code + ".png"} alt="" width={16} height={11} loading="eager" unoptimized />
       ))}
       {info.label}
     </span>

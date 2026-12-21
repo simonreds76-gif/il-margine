@@ -180,7 +180,9 @@ export function feed(rows: Move[], o: FeedOptions): Entry[] {
 export function selectionLabel(m: Pick<Move, "market" | "side" | "line">) {
   if (m.market === "1x2") return m.side === "home" ? "Home win" : m.side === "away" ? "Away win" : "Draw";
   if (m.market === "totals") return (m.side === "over" ? "Over " : "Under ") + m.line;
-  return (m.side === "home" ? "Home " : "Away ") + m.line;
+  // A handicap always shows its sign, so "+0.75" cannot be read as "-0.75".
+  const line = Number(m.line) > 0 && !m.line.startsWith("+") ? "+" + m.line : m.line;
+  return (m.side === "home" ? "Home " : "Away ") + line;
 }
 export const marketTag = (sport: string, market: string) =>
   market === "1x2" ? "1X2" : market === "totals" ? "O/U" : sport === "basketball" ? "Spread" : "AH";
