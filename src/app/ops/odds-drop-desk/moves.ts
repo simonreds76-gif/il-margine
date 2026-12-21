@@ -511,8 +511,26 @@ export function steams(rows: Move[], pointsOf: (m: Move, book: string) => Tick[]
 
 // Who moved first in consensus moves. The collector keeps this for good;
 // the desk works out the last 24h itself until that tally arrives.
-export type LeaderRow = { book: string; led: number; followed: number; lag: number | null };
-export type LeaderPeriod = { waves: number; books: LeaderRow[] };
+// How a group of consensus moves did: odds kept shortening to kick-off
+// (beat the close), and results settled at the post-move odds.
+export type Judged = {
+  waves: number;
+  closed: number;
+  beat: number;
+  clv: number | null;
+  settled: number;
+  won: number;
+  profit: number;
+  roi: number | null;
+};
+export type LeaderRow = { book: string; led: number; followed: number; lag: number | null; when_led?: Judged };
+export type SplitKey = "market" | "period" | "size" | "timing" | "books";
+export type LeaderPeriod = {
+  waves: number;
+  books: LeaderRow[];
+  overall?: Judged;
+  splits?: Record<SplitKey, (Judged & { key: string })[]>;
+};
 export type Leaders = { since: number | null; periods: { day: LeaderPeriod; week: LeaderPeriod; all: LeaderPeriod } };
 
 export function tallyOf(waves: Pick<Steam, "books" | "first">[]): LeaderPeriod {

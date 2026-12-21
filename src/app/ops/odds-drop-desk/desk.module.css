@@ -925,7 +925,19 @@
   margin-bottom: 6px;
 }
 .leaders .books {
-  max-width: 520px;
+  max-width: 760px;
+}
+.leaders .books small {
+  color: var(--faint);
+  font-size: 10.5px;
+}
+.splitBy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--dim);
+  font-size: 12px;
 }
 .leaders .fine {
   margin-top: 5px;
