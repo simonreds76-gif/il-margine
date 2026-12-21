@@ -201,9 +201,12 @@ test("selections read in betting words", () => {
   assert.equal(selectionLabel({ market: "1x2", side: "draw", line: "" }), "Draw");
   assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "-0.25" }), "Home -0.25");
   assert.equal(selectionLabel({ market: "totals", side: "under", line: "2.75" }), "Under 2.75");
-  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "0.75" }), "Away +0.75");
-  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "+2.5" }), "Away +2.5");
+  // One line per market, from the home side: the away side flips the sign.
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "-0.75" }), "Away +0.75");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "0.75" }), "Away -0.75");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "0.75" }), "Home +0.75");
   assert.equal(selectionLabel({ market: "asian_handicap", side: "home", line: "0" }), "Home 0");
+  assert.equal(selectionLabel({ market: "asian_handicap", side: "away", line: "0" }), "Away 0");
 });
 
 test("book order follows the provider's change time, one entry per book", () => {
@@ -265,4 +268,29 @@ test("the time axis folds long gaps and keeps short ones", () => {
   assert.ok(ticks.length >= 3 && ticks.every((k) => !(k.t > 3 * hour && k.t < 11 * hour)));
   const none = timeScale([], 0, hour);
   assert.equal(none.x(hour / 2), 0.5);
+});
+
+import { context } from "./moves.ts";
+test("a drop is judged against the record: new low, plain drop or pullback", () => {
+  const min = 60000;
+  // 1.93 falls to 1.32, climbs to 2.15, then steps down to 2.04.
+  const points = [
+    { t: 0, price: 1.93, joined: false },
+    { t: 30 * min, price: 1.32, joined: true },
+    { t: 80 * min, price: 2.15, joined: true },
+    { t: 100 * min, price: 2.04, joined: true },
+  ];
+  const move = (at, from, to) => ({ ...a, received: (at * min) / 1000, old: String(from), new: String(to), drop: (100 * (from - to)) / from });
+  assert.equal(context(move(30, 1.93, 1.32), points).kind, "low");
+  const back = context(move(100, 2.15, 2.04), points);
+  assert.deepEqual([back.kind, back.earlier, back.first], ["pullback", 1.32, 1.93]);
+  // Still below the level of an hour before, but not a new low.
+  const mid = [...points.slice(0, 2), { t: 50 * min, price: 1.6, joined: true }, { t: 55 * min, price: 1.5, joined: true }];
+  assert.equal(context(move(55, 1.6, 1.5), mid).kind, "drop");
+  assert.equal(context(move(0, 2, 1.93), points), null);
+  assert.equal(context({ ...move(30, 1.2, 1.32), drop: -10 }, points), null);
+  const rows = [move(30, 1.93, 1.32), { ...move(100, 2.15, 2.04), event: "late-step" }];
+  const pullback = (m) => context(m, points)?.kind === "pullback";
+  assert.deepEqual(feed(rows, { view: "review", cutoff: 5, order: "newest", pullback }).map((e) => e.lead.event), ["e1"]);
+  assert.equal(feed(rows, { view: "drops", cutoff: 5, order: "newest", pullback }).length, 2);
 });

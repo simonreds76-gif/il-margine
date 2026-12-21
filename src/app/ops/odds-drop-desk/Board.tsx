@@ -12,9 +12,11 @@ import {
   chartIndex,
   chartPoints,
   checkAt,
+  context,
   coverage,
   feed,
   fixture,
+  handicap,
   keyOf,
   lateMove,
   marketTag,
@@ -215,7 +217,15 @@ function Odds({ m }: { m: Move }) {
   if (m.kind === "shift")
     return (
       <span className={s.price} title="The main line, worked out from the most balanced odds at this book">
-        Line {m.old} <em>→</em> <b>{m.new}</b>
+        {m.market === "asian_handicap" ? (
+          <>
+            Home {handicap(m.old, "home")} <em>→</em> <b>Home {handicap(m.new, "home")}</b>
+          </>
+        ) : (
+          <>
+            Line {m.old} <em>→</em> <b>{m.new}</b>
+          </>
+        )}
       </span>
     );
   return (
@@ -525,6 +535,7 @@ export default function Board({ data }: { data: Snapshot }) {
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [minBooks, setMinBooks] = useState(1);
   const [hideLate, setHideLate] = useState(true);
+  const [pullbacks, setPullbacks] = useState(false);
   const [upcoming, setUpcoming] = useState(true);
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [closed, setClosed] = useState(false);
@@ -550,6 +561,7 @@ export default function Board({ data }: { data: Snapshot }) {
     if (typeof f.threshold === "string") setThreshold(f.threshold);
     if (typeof f.minBooks === "number") setMinBooks(f.minBooks);
     if (typeof f.hideLate === "boolean") setHideLate(f.hideLate);
+    if (typeof f.pullbacks === "boolean") setPullbacks(f.pullbacks);
     if (typeof f.upcoming === "boolean") setUpcoming(f.upcoming);
     if (VIEWS.some(([k]) => k === f.view)) setView(f.view as View);
     if (SORTS.some(([k]) => k === f.sort)) setSort(f.sort as Order);
@@ -561,12 +573,12 @@ export default function Board({ data }: { data: Snapshot }) {
     try {
       window.sessionStorage.setItem(
         SAVED,
-        JSON.stringify({ book, query, threshold, minBooks, hideLate, upcoming, view, sort }),
+        JSON.stringify({ book, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort }),
       );
     } catch {
       // Storage can be unavailable. Filters then reset on a sport change.
     }
-  }, [loaded, book, query, threshold, minBooks, hideLate, upcoming, view, sort]);
+  }, [loaded, book, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort]);
 
   const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
   const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
@@ -591,8 +603,39 @@ export default function Board({ data }: { data: Snapshot }) {
           (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition)).toLowerCase().includes(words)),
     );
     const books = (m: Move) => new Set((sequences.get(m) ?? [{ move: m }]).map((x) => x.move.book)).size;
-    return feed(rows, { view, cutoff, order: sort, minBooks, hideLate, books });
-  }, [data, labels, sequences, now, upcoming, league, book, market, words, view, cutoff, sort, minBooks, hideLate]);
+    const seen = new Map<string, Tick[]>();
+    const pullback = (m: Move) => {
+      const id = seriesOf(m);
+      if (!seen.has(id)) seen.set(id, chartPoints(m, [], charts.get(id)));
+      return context(m, seen.get(id))?.kind === "pullback";
+    };
+    return feed(rows, {
+      view,
+      cutoff,
+      order: sort,
+      minBooks,
+      hideLate,
+      books,
+      pullback: pullbacks ? undefined : pullback,
+    });
+  }, [
+    data,
+    labels,
+    sequences,
+    charts,
+    now,
+    upcoming,
+    league,
+    book,
+    market,
+    words,
+    view,
+    cutoff,
+    sort,
+    minBooks,
+    hideLate,
+    pullbacks,
+  ]);
   const pickOf = (m: Move): Chosen => ({ fx: fixture(m), sel: selection(m), key: keyOf(m) });
   const choose = (m: Move) => {
     setChosen(pickOf(m));
@@ -621,6 +664,8 @@ export default function Board({ data }: { data: Snapshot }) {
     const others = e.moves.filter((x) => x !== m);
     const points = m.kind === "price" ? chartPoints(m, [], charts.get(seriesOf(m))) : [];
     const state = nowOf(m, points);
+    const kind = context(m, points)?.kind;
+    const day = state && points[0] ? (100 * (state.price - points[0].price)) / points[0].price : null;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
     const order = bookOrder(sequences.get(m));
@@ -646,7 +691,15 @@ export default function Board({ data }: { data: Snapshot }) {
           </span>
           <span className={s.move}>
             <Pick m={m} />
-            <Odds m={m} />
+            <span>
+              <Odds m={m} />
+              {kind === "low" && <i className={s.low}>new low</i>}
+              {kind === "pullback" && (
+                <i className={s.back} title="A step down, but the odds are still above where they stood an hour before">
+                  pullback
+                </i>
+              )}
+            </span>
           </span>
           <span className={s.who}>
             <span className={s.when}>
@@ -672,6 +725,12 @@ export default function Board({ data }: { data: Snapshot }) {
             {state && (
               <small data-state={state.state}>
                 {started ? "Last" : "Now"} <b>{odds(state.price)}</b> {STATE[state.state]}
+                {day != null && (
+                  <span title="Change since the first odds we recorded for this book, up to 24 hours back">
+                    {" "}
+                    · day {(day < 0 ? "−" : "+") + Math.abs(day).toFixed(1)}%
+                  </span>
+                )}
               </small>
             )}
           </span>
@@ -802,6 +861,10 @@ export default function Board({ data }: { data: Snapshot }) {
         <label className={s.check}>
           <input type="checkbox" checked={hideLate} onChange={() => setHideLate(!hideLate)} />
           Skip last 5 min
+        </label>
+        <label className={s.check} title="A pullback is a step down while the odds are still above where they stood an hour before">
+          <input type="checkbox" checked={pullbacks} onChange={() => setPullbacks(!pullbacks)} />
+          Show pullbacks
         </label>
       </div>
       <div className={s.grid}>
