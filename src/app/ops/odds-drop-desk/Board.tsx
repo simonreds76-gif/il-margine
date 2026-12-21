@@ -21,6 +21,8 @@ import {
   lateMove,
   marketTag,
   nowOf,
+  outOfLine,
+  reversedIn,
   selection,
   selectionLabel,
   sequenceIndex,
@@ -546,6 +548,7 @@ export default function Board({ data }: { data: Snapshot }) {
   const [minBooks, setMinBooks] = useState(1);
   const [hideLate, setHideLate] = useState(true);
   const [pullbacks, setPullbacks] = useState(false);
+  const [blips, setBlips] = useState(false);
   const [upcoming, setUpcoming] = useState(true);
   const [chosen, setChosen] = useState<Chosen | null>(null);
   const [closed, setClosed] = useState(false);
@@ -573,6 +576,7 @@ export default function Board({ data }: { data: Snapshot }) {
     if (typeof f.minBooks === "number") setMinBooks(f.minBooks);
     if (typeof f.hideLate === "boolean") setHideLate(f.hideLate);
     if (typeof f.pullbacks === "boolean") setPullbacks(f.pullbacks);
+    if (typeof f.blips === "boolean") setBlips(f.blips);
     if (typeof f.upcoming === "boolean") setUpcoming(f.upcoming);
     if (VIEWS.some(([k]) => k === f.view)) setView(f.view as View);
     if (SORTS.some(([k]) => k === f.sort)) setSort(f.sort as Order);
@@ -584,12 +588,12 @@ export default function Board({ data }: { data: Snapshot }) {
     try {
       window.sessionStorage.setItem(
         SAVED,
-        JSON.stringify({ book, period, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort }),
+        JSON.stringify({ book, period, query, threshold, minBooks, hideLate, pullbacks, blips, upcoming, view, sort }),
       );
     } catch {
       // Storage can be unavailable. Filters then reset on a sport change.
     }
-  }, [loaded, book, period, query, threshold, minBooks, hideLate, pullbacks, upcoming, view, sort]);
+  }, [loaded, book, period, query, threshold, minBooks, hideLate, pullbacks, blips, upcoming, view, sort]);
 
   const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
   const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
@@ -616,10 +620,13 @@ export default function Board({ data }: { data: Snapshot }) {
     );
     const books = (m: Move) => new Set((sequences.get(m) ?? [{ move: m }]).map((x) => x.move.book)).size;
     const seen = new Map<string, Tick[]>();
-    const pullback = (m: Move) => {
+    const skip = (m: Move) => {
       const id = seriesOf(m);
       if (!seen.has(id)) seen.set(id, chartPoints(m, [], charts.get(id)));
-      return context(m, seen.get(id))?.kind === "pullback";
+      const points = seen.get(id);
+      return (
+        (!pullbacks && context(m, points)?.kind === "pullback") || (!blips && reversedIn(m, points) != null)
+      );
     };
     return feed(rows, {
       view,
@@ -628,7 +635,7 @@ export default function Board({ data }: { data: Snapshot }) {
       minBooks,
       hideLate,
       books,
-      pullback: pullbacks ? undefined : pullback,
+      skip: pullbacks && blips ? undefined : skip,
     });
   }, [
     data,
@@ -648,6 +655,7 @@ export default function Board({ data }: { data: Snapshot }) {
     minBooks,
     hideLate,
     pullbacks,
+    blips,
   ]);
   const pickOf = (m: Move): Chosen => ({ fx: fixture(m), sel: selection(m), key: keyOf(m) });
   const choose = (m: Move) => {
@@ -678,6 +686,16 @@ export default function Board({ data }: { data: Snapshot }) {
     const points = m.kind === "price" ? chartPoints(m, [], charts.get(seriesOf(m))) : [];
     const state = nowOf(m, points);
     const kind = context(m, points)?.kind;
+    const undone = m.kind === "price" ? reversedIn(m, points) : null;
+    const apart =
+      m.kind === "price" && Number(m.drop) > 0
+        ? outOfLine(
+            m,
+            Object.keys(BOOKS)
+              .filter((b) => b !== m.book)
+              .map((b) => chartPoints(m, [], charts.get(selection(m) + "/" + b))),
+          )
+        : null;
     const onDay = state && points[0] ? (100 * (state.price - points[0].price)) / points[0].price : null;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
@@ -706,7 +724,18 @@ export default function Board({ data }: { data: Snapshot }) {
             <Pick m={m} />
             <span>
               <Odds m={m} />
-              {kind === "low" && <i className={s.low}>new low</i>}
+              {undone != null ? (
+                <i className={s.blip} title="The same book put the odds back within minutes: an error or an overreaction">
+                  undone in {span(undone)}
+                </i>
+              ) : (
+                kind === "low" && <i className={s.low}>new low</i>
+              )}
+              {apart != null && (
+                <i className={s.back} title="How far below the lowest of the other books the odds were at that moment">
+                  {apart}% below other books
+                </i>
+              )}
               {kind === "pullback" && (
                 <i className={s.back} title="A step down, but the odds are still above where they stood an hour before">
                   pullback
@@ -886,6 +915,10 @@ export default function Board({ data }: { data: Snapshot }) {
         <label className={s.check} title="A pullback is a step down while the odds are still above where they stood an hour before">
           <input type="checkbox" checked={pullbacks} onChange={() => setPullbacks(!pullbacks)} />
           Show pullbacks
+        </label>
+        <label className={s.check} title="A drop the same book undid within ten minutes">
+          <input type="checkbox" checked={blips} onChange={() => setBlips(!blips)} />
+          Show undone drops
         </label>
       </div>
       <div className={s.grid}>

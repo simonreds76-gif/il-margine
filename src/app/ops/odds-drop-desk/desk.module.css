@@ -382,6 +382,17 @@
   border-radius: 4px;
   white-space: nowrap;
 }
+.blip {
+  font-style: normal;
+  font-size: 10.5px;
+  font-weight: 650;
+  margin-left: 7px;
+  padding: 0 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+  color: var(--red);
+  border: 1px solid #6b2f2b;
+}
 .low {
   color: #06281c;
   background: var(--mint);

@@ -131,8 +131,8 @@ export type FeedOptions = {
   hideLate?: boolean;
   // Distinct books that dropped the same selection in one sequence.
   books?: (m: Move) => number;
-  // Drops to leave out of the main list: a step down inside a drift.
-  pullback?: (m: Move) => boolean;
+  // Drops to leave out of the main list: pullbacks, blips.
+  skip?: (m: Move) => boolean;
 };
 // One match in the feed. `lead` is the move the row shows. `latest` and
 // `biggest` let the row name the other one when they differ.
@@ -151,7 +151,7 @@ export function feed(rows: Move[], o: FeedOptions): Entry[] {
     (o.view !== "review" || Number(m.drop) >= o.cutoff) &&
     !(o.hideLate && lateMove(m)) &&
     !(drops && (o.minBooks ?? 1) > 1 && (o.books?.(m) ?? 1) < (o.minBooks ?? 1)) &&
-    !(o.view === "review" && o.pullback?.(m));
+    !(o.view === "review" && o.skip?.(m));
   const size = (m: Move) => Number(m.drop) || 0;
   const entries: Entry[] = [];
   for (const group of groupByFixture(rows.filter(scope))) {
@@ -394,4 +394,29 @@ export function context(m: Move, points: Tick[] | undefined, window = 3600000) {
   const low = Math.min(...before.map((p) => p.price));
   const kind = price < low - 0.0005 ? "low" : price > earlier + 0.0005 ? "pullback" : "drop";
   return { kind, earlier, first: before[0].price } as const;
+}
+
+// Seconds until a drop was undone at the same book: the odds came back at
+// least three quarters of the way within ten minutes. A book correcting an
+// error or an overreaction, not a move to follow. Null when it held.
+export function reversedIn(m: Move, points: Tick[] | undefined, window = 600000, share = 0.75) {
+  const from = Number(m.old);
+  const to = Number(m.new);
+  if (m.kind !== "price" || !(Number(m.drop) > 0) || !(from > to)) return null;
+  const at = Math.round(m.received * 1000);
+  const back = to + share * (from - to) - 0.0005;
+  const hit = (points ?? []).find((p) => p.t > at && p.t <= at + window && p.price >= back);
+  return hit ? Math.round((hit.t - at) / 1000) : null;
+}
+
+// How far below the lowest of the other books the new odds were at that
+// moment, in %. Needs two or more other books with a record then. Null when
+// the move is in line with the market.
+export function outOfLine(m: Move, others: Tick[][], gap = 5) {
+  const at = Math.round(m.received * 1000);
+  const prices = others.map((points) => valueAt(points, at)).filter((p): p is number => p != null);
+  if (m.kind !== "price" || prices.length < 2) return null;
+  const low = Math.min(...prices);
+  const below = (100 * (low - Number(m.new))) / low;
+  return below >= gap ? Math.round(below * 10) / 10 : null;
 }
