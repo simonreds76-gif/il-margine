@@ -13,10 +13,10 @@ function responseAt(response,offset){
  && +(u.searchParams.get('offset')||0)===offset
  && minOdds!==null && Math.abs(Number(minOdds)-1.01)<0.000001;
 }
-async function pageResponse(p,page,offset,trigger){
+async function pageResponse(p,page,offset,trigger,timeout=20000){
  // Attach before the action: the board can send its initial response during navigation.
  // Handle rejection immediately if navigation or the pagination button fails first.
- const pending=p.waitForResponse(r=>responseAt(r,offset),{timeout:20000}).then(
+ const pending=p.waitForResponse(r=>responseAt(r,offset),{timeout}).then(
   response=>({response}),error=>({error})
  );
  try{await trigger();}catch{throw Error('TEAM_PAGE_'+page+'_ACTION_FAILED');}
@@ -43,7 +43,14 @@ async function capture(browser){
  const priority=require('./capture-priority.cjs').forContext(ctx,process.env.STATSHUB_PRIORITY_KIND,'team-screener');
  if(priority)await priority();
  return withCaptureTab(ctx,'about:blank',async p=>{
-  let r=await pageResponse(p,1,0,()=>p.goto(SEED_URL.href,{waitUntil:'domcontentloaded',timeout:20000}));
+  // The first page can be slow when StatsHub is busy (22:00 on 20 and 21 Dec):
+  // allow 45 s and up to three loads before failing.
+  const pause=Number(process.env.TEAM_SEED_RETRY_PAUSE_MS??15000);
+  let r;
+  for(let attempt=1;;attempt++){
+   try{r=await pageResponse(p,1,0,()=>p.goto(SEED_URL.href,{waitUntil:'domcontentloaded',timeout:45000}),45000);break;}
+   catch(e){if(attempt>=3||!/_RESPONSE_TIMEOUT$/.test(e.message))throw e;await new Promise(f=>setTimeout(f,pause));}
+  }
   // Collapsed filters keep the range input mounted outside the accessibility tree.
   const min=p.getByRole('slider',{name:'Odds min',exact:true,includeHidden:true});
   if(Number(await min.inputValue())!==1.01)throw Error('TEAM_MIN_NOT_SET');
