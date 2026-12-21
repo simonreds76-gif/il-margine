@@ -27,24 +27,27 @@ class Github:
 
     def queue(self):
         # Filter out the gate itself and PR tests. A worker may have been
-        # dispatched a full worker lifetime before its actual start.
+        # dispatched a full worker lifetime before its actual start, and
+        # GitHub drops queued runs after 24 hours, so only that day can hold
+        # an active run. This keeps each tick to one or two cheap reads.
+        since = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 86400))
         active = []
-        page = 1
-        while True:
+        for page in (1, 2, 3):
             runs = self.request(
                 "GET",
                 "runs",
                 params={
                     "branch": "main",
                     "event": "workflow_dispatch",
+                    "created": ">=" + since,
                     "per_page": 100,
                     "page": page,
                 },
             )["workflow_runs"]
             active.extend(r["status"] for r in runs if r["status"] != "completed")
             if len(runs) < 100 or len(active) >= 2:
-                return active
-            page += 1
+                break
+        return active
 
     def dispatch(self):
         self.request("POST", "dispatches", json={"ref": "main"})

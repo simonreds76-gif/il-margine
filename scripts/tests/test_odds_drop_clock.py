@@ -89,6 +89,14 @@ class ClockTests(unittest.TestCase):
                 "workflow_dispatch", get.call_args.kwargs["params"]["event"]
             )
             self.assertEqual("main", get.call_args.kwargs["params"]["branch"])
+            self.assertTrue(get.call_args.kwargs["params"]["created"].startswith(">="))
+
+    def test_gate_reads_a_bounded_number_of_pages(self):
+        api = clock.Github()
+        full = {"workflow_runs": [{"status": "completed"}] * 100}
+        with patch.object(api, "request", return_value=full) as get:
+            self.assertEqual([], api.queue())
+            self.assertEqual(3, get.call_count)
 
     def test_worker_deadline(self):
         self.assertEqual(uk(15, 30), w.deadline(uk(10)))
