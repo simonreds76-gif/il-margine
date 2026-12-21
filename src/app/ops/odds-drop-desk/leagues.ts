@@ -148,6 +148,20 @@ const leagues: Record<string, Entry> = {
   lg_YT09BW2M: ["football", "Vietnam", "vn", "Vie U19", "U19"],
   lg_V6PMS270: ["football", "Vietnam", "vn", "VietV", "V.League 1"],
   lg_M0DM7TV6: ["football", "Zambia", "zm", "ZambiaSC", "Super League"],
+  lg_9MQH2EVH: ["football", "Algeria", "dz", "ALGD1", "Ligue 1"],
+  lg_CB1JP3BP: ["football", "Algeria", "dz", "Alg U20", "U20"],
+  lg_80PFM79R: ["football", "England", "gb-eng", "EngPro", "Professional Development League"],
+  lg_RST8NK1F: ["football", "England", "gb-eng", "PLIC", "Premier League International Cup"],
+  lg_HZDR26EK: ["football", "England", "gb-eng", "EILDON", "Isthmian League North"],
+  lg_V9TPS270: ["football", "England", "gb-eng", "EngSouPCen", "Southern League Premier Central"],
+  lg_E8CF3MDQ: ["football", "Israel", "il", "ILL", "Liga Leumit"],
+  lg_N56RGJ4S: ["football", "Northern Ireland", "gb-nir", "NorIreU20", "U20"],
+  lg_GARY6EAN: ["football", "Oman", "", "OmanL", "Professional League"],
+  lg_VF42S270: ["football", "Portugal", "pt", "PorU23", "U23"],
+  lg_G6CZY6EA: ["football", "Saudi Arabia", "sa", "SaudiU21", "U21"],
+  lg_YSKDBW2M: ["football", "Tunisia", "tn", "TUNL2", "Ligue 2"],
+  lg_2DMPAYC5: ["football", "UAE", "ae", "UAE U19", "U19"],
+  lg_CYSP3BPA: ["football", "Wales", "", "WPL", "Cymru Premier"],
 };
 
 export function leagueInfo(sport: string, id: string, raw: string) {

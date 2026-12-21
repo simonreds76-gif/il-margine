@@ -116,19 +116,41 @@ export function checkAt(now: number, due?: number | null) {
   return now + (now - saved < 600 ? 60 : 300);
 }
 
+// Drops spotted this close to kick-off are mostly closing or in-play
+// transitions, so Review can keep them out of the headline rows.
+export const FINAL_SECONDS = 300;
+export const lateMove = (m: Move) => m.kickoff - m.received < FINAL_SECONDS;
+
+export type GroupOptions = {
+  hideLate?: boolean;
+  // Distinct books that dropped the same selection in one sequence.
+  books?: (m: Move) => number;
+};
+
 // The filter admits matches. A qualifying match keeps every smaller drop
 // within the user's book and market scope. Rank matches by the chosen order,
 // then put the biggest shortening at the head of each match.
-export function matchGroups(rows: Move[], view: string, cutoff: number, order: Order) {
+export function matchGroups(rows: Move[], view: string, cutoff: number, order: Order, opts: GroupOptions = {}) {
   const pool = rows.filter((m) =>
     view === "shift"
       ? m.kind === "shift"
       : m.kind === "price" && ((view !== "review" && view !== "drops") || Number(m.drop) > 0),
   );
-  const qualifying = view === "review" ? pool.filter((m) => Number(m.drop) >= cutoff) : pool;
-  const ranked = groupByFixture(ordered(qualifying, order));
+  const review = view === "review";
+  const eligible = (m: Move) => !review || !opts.hideLate || !lateMove(m);
+  const strength = (m: Move) => (review && opts.books ? Math.min(2, opts.books(m)) : 0);
+  const qualifying = review ? pool.filter((m) => Number(m.drop) >= cutoff && eligible(m)) : pool;
+  const sorted = ordered(qualifying, order);
+  // Confirmed moves outrank single-book moves only in the Largest view.
+  if (order === "largest") sorted.sort((x, y) => strength(y) - strength(x));
+  const ranked = groupByFixture(sorted);
   const index = new Map(groupByFixture(pool).map((g) => [fixture(g[0]), g]));
-  return ranked.map((g) => ordered(index.get(fixture(g[0]))!, view === "shift" ? "newest" : "largest"));
+  return ranked.map((g) => {
+    const all = ordered(index.get(fixture(g[0]))!, view === "shift" ? "newest" : "largest");
+    if (!review) return all;
+    const head = [...all].sort((x, y) => strength(y) - strength(x)).find((m) => eligible(m) && Number(m.drop) >= cutoff) ?? all[0];
+    return [head, ...all.filter((m) => m !== head)];
+  });
 }
 
 export type RunPoint = [number, number, number, number];

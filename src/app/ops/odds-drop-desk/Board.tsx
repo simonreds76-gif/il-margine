@@ -9,6 +9,7 @@ import s from "./desk.module.css";
 
 import {
   matchGroups,
+  lateMove,
   chartIndex,
   seriesOf,
   type History,
@@ -307,6 +308,16 @@ function Selection({ m }: { m: Move }) {
   );
 }
 
+// Keep filters when switching sport. Session only, per browser tab.
+const SAVED = "odds-drop-desk-filters";
+function savedFilters(): Record<string, unknown> {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(SAVED) || "{}") ?? {};
+  } catch {
+    return {};
+  }
+}
+
 export default function Board({ data }: { data: Snapshot }) {
   const [league, setLeague] = useState("");
   const [book, setBook] = useState("");
@@ -314,10 +325,39 @@ export default function Board({ data }: { data: Snapshot }) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState("review");
   const [threshold, setThreshold] = useState(String(data.threshold));
+  const [hideLate, setHideLate] = useState(true);
+  const [confirmedFirst, setConfirmedFirst] = useState(true);
+  const [loaded, setLoaded] = useState(false);
   const [outside, setOutside] = useState("");
   const [selected, setSelected] = useState("");
   const [sort, setSort] = useState<Order>("largest");
   const [upcomingFrom, setUpcomingFrom] = useState(0);
+  useEffect(() => {
+    // Read after mount so the server render and hydration always agree.
+    // A one-time restore from browser storage is the intended use here.
+    /* eslint-disable react-hooks/set-state-in-effect */
+    const f = savedFilters();
+    if (typeof f.book === "string") setBook(f.book);
+    if (typeof f.query === "string") setQuery(f.query);
+    if (typeof f.threshold === "string") setThreshold(f.threshold);
+    if (typeof f.hideLate === "boolean") setHideLate(f.hideLate);
+    if (typeof f.confirmedFirst === "boolean") setConfirmedFirst(f.confirmedFirst);
+    if (f.view === "review" || f.view === "drops" || f.view === "all" || f.view === "shift") setView(f.view);
+    if (f.sort === "largest" || f.sort === "newest") setSort(f.sort);
+    setLoaded(true);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
+  useEffect(() => {
+    if (!loaded) return;
+    try {
+      window.sessionStorage.setItem(
+        SAVED,
+        JSON.stringify({ book, query, threshold, hideLate, confirmedFirst, view, sort }),
+      );
+    } catch {
+      // Storage can be unavailable. Filters then reset on sport change.
+    }
+  }, [loaded, book, query, threshold, hideLate, confirmedFirst, view, sort]);
   useEffect(() => {
     if (sort !== "soonest") return;
     const update = () => setUpcomingFrom(Date.now() / 1000);
@@ -356,10 +396,16 @@ export default function Board({ data }: { data: Snapshot }) {
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
-  const review = changes.filter((m) => m.kind === "price" && Number(m.drop) >= cutoff);
+  const review = changes.filter(
+    (m) => m.kind === "price" && Number(m.drop) >= cutoff && !(hideLate && lateMove(m)),
+  );
   const shifts = changes.filter((m) => m.kind === "shift");
   const order = view === "shift" && sort === "largest" ? "newest" : sort;
-  const groups = matchGroups(changes, view, cutoff, order);
+  const bookCount = (m: Move) => new Set((sequences.get(m) ?? [{ move: m }]).map((x) => x.move.book)).size;
+  const groups = matchGroups(changes, view, cutoff, order, {
+    hideLate,
+    books: confirmedFirst ? bookCount : undefined,
+  });
   const visible = groups.flat();
   const filtered = visible.find((m) => keyOf(m) === selected);
   const external =
@@ -552,9 +598,21 @@ export default function Board({ data }: { data: Snapshot }) {
         </div>
       </div>
       {view === "review" && (
+        <div className={s.views} role="group" aria-label="Review options">
+          <button type="button" aria-pressed={confirmedFirst} onClick={() => setConfirmedFirst(!confirmedFirst)}>
+            Multi-book first
+          </button>
+          <button type="button" aria-pressed={hideLate} onClick={() => setHideLate(!hideLate)}>
+            Hide final 5 min
+          </button>
+        </div>
+      )}
+      {view === "review" && (
         <p className={s.note}>
           One row per match. Expand to see smaller drops across matching markets and books. The chart includes
           drifts and recoveries.
+          {confirmedFirst && " Drops seen at two or more books lead under Largest."}
+          {hideLate && " Drops spotted in the last 5 minutes before kick-off stay inside each match."}
         </p>
       )}
       <div className={s.grid}>
@@ -665,6 +723,7 @@ export default function Board({ data }: { data: Snapshot }) {
                                 <small className={s.latest}>Latest {time(latest.received)}</small>
                               )}
                               <small>{Math.floor(m.received - m.quoted)}s old</small>
+                              {m.kind === "price" && lateMove(m) && <small className={s.late}>Final 5 min</small>}
                             </td>
                             <td>
                               <Evidence m={m} steps={sequences.get(m)} />
