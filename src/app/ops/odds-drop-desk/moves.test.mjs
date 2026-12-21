@@ -291,8 +291,8 @@ test("a drop is judged against the record: new low, plain drop or pullback", () 
   assert.equal(context({ ...move(30, 1.2, 1.32), drop: -10 }, points), null);
   const rows = [move(30, 1.93, 1.32), { ...move(100, 2.15, 2.04), event: "late-step" }];
   const pullback = (m) => context(m, points)?.kind === "pullback";
-  assert.deepEqual(feed(rows, { view: "review", cutoff: 5, order: "newest", pullback }).map((e) => e.lead.event), ["e1"]);
-  assert.equal(feed(rows, { view: "drops", cutoff: 5, order: "newest", pullback }).length, 2);
+  assert.deepEqual(feed(rows, { view: "review", cutoff: 5, order: "newest", skip: pullback }).map((e) => e.lead.event), ["e1"]);
+  assert.equal(feed(rows, { view: "drops", cutoff: 5, order: "newest", skip: pullback }).length, 2);
 });
 
 import { marketTag } from "./moves.ts";
@@ -302,4 +302,44 @@ test("half-time markets carry an HT tag", () => {
   assert.equal(marketTag("football", "asian_handicap", "half_time"), "HT AH");
   assert.equal(marketTag("basketball", "asian_handicap", "half_time"), "HT Spread");
   assert.equal(marketTag("basketball", "totals", "full_time"), "O/U");
+});
+
+import { reversedIn, outOfLine } from "./moves.ts";
+test("a drop undone within minutes at the same book is a blip", () => {
+  const s = 1000;
+  // Macau on Bilbao: 1.85, 1.65 at 19:21:04, back to 1.81 58s later.
+  const move = { ...a, book: "macau", received: 100, old: "1.85", new: "1.65", drop: 10.81 };
+  const back = [
+    { t: 0, price: 1.85, joined: false },
+    { t: 100 * s, price: 1.65, joined: true },
+    { t: 158 * s, price: 1.81, joined: true },
+  ];
+  assert.equal(reversedIn(move, back), 58);
+  // Holds, or only gives back a little: not a blip.
+  assert.equal(reversedIn(move, back.slice(0, 2)), null);
+  assert.equal(reversedIn(move, [...back.slice(0, 2), { t: 158 * s, price: 1.7, joined: true }]), null);
+  // Undone only after the window: a real move that later reversed.
+  assert.equal(reversedIn(move, [...back.slice(0, 2), { t: 1000 * s, price: 1.84, joined: true }]), null);
+  // A rise is never a blip.
+  assert.equal(reversedIn({ ...move, drop: -3 }, back), null);
+});
+
+test("a drop far below every other book at that moment is out of line", () => {
+  const s = 1000;
+  const move = { ...a, book: "macau", received: 100, old: "1.85", new: "1.65", drop: 10.81 };
+  const flat = (price) => [{ t: 0, price, joined: false }, { t: 200 * s, price, joined: true }];
+  assert.equal(outOfLine(move, [flat(1.84), flat(1.87), flat(1.83)]), 9.8);
+  assert.equal(outOfLine(move, [flat(1.66), flat(1.87)]), null);
+  // One other book is not enough to call it.
+  assert.equal(outOfLine(move, [flat(1.84)]), null);
+  // Books with no record at that moment do not count.
+  assert.equal(outOfLine(move, [flat(1.84), [{ t: 500 * s, price: 1.9, joined: false }]]), null);
+});
+
+test("the feed leaves out moves the caller marks to skip, in Drops only", () => {
+  const blip = { ...a, event: "blip", drop: 11 };
+  const real = { ...a, event: "real", drop: 6 };
+  const skip = (m) => m.event === "blip";
+  assert.deepEqual(feed([blip, real], { view: "review", cutoff: 5, order: "largest", skip }).map((e) => e.lead.event), ["real"]);
+  assert.equal(feed([blip, real], { view: "all", cutoff: 5, order: "largest", skip }).length, 2);
 });
