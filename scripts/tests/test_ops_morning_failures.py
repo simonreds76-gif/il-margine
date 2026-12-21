@@ -8,6 +8,20 @@ from ops_morning_failures import check_morning_failure
 ENV = {'NEXT_PUBLIC_SUPABASE_URL':'https://db.example', 'SUPABASE_SERVICE_ROLE_KEY':'test-key', 'OPS_ALERT_TELEGRAM_BOT_TOKEN':'test-token', 'OPS_ALERT_TELEGRAM_CHAT_ID':'test-chat'}
 ROW = {'run_id':'test-run', 'status':'failed', 'started_at':'2026-09-19T10:05:00Z', 'error_type':'ReturnAtlasRefreshFailed', 'details':{'existing':'kept'}}
 class MorningFailureTests(unittest.TestCase):
+    def test_daily_odds_failure_notifies_once_and_preserves_the_failed_run(self):
+        row = {**ROW, 'error_type': 'DailyOddsFailed'}
+        transport = Mock(side_effect=[[row], {'ok': True}, None])
+        self.assertTrue(check_morning_failure(ENV, transport))
+        calls = transport.call_args_list
+        self.assertEqual([call.args[0] for call in calls], ['GET', 'POST', 'PATCH'])
+        self.assertIn('Tennis refresh incomplete', calls[1].args[3]['text'])
+        self.assertIn(row['run_id'], calls[1].args[3]['text'])
+        acknowledged = {**row, **calls[2].args[3]}
+        self.assertEqual(acknowledged['status'], 'failed')
+        retry = Mock(return_value=[acknowledged])
+        self.assertTrue(check_morning_failure(ENV, retry))
+        self.assertEqual(retry.call_count, 1)
+
     def test_auth_failure_requests_publication_recovery_without_claiming_pricing_failed(self):
         transport=Mock(side_effect=[[{**ROW,'error_type':'ReturnAtlasAuthRequired'}],{'ok':True},None])
         self.assertTrue(check_morning_failure(ENV,transport))

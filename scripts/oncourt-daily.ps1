@@ -278,12 +278,16 @@ if ($step6Exit -ne 0) {
 }
 
 $step6Synced = $step6Lines | Select-String -SimpleMatch "Synced daily_fair_odds:"
-if (-not $step6Synced) {
+$verifiedEmpty = $env:TENNIS_RUNTIME_RUN_ID -and ($step6Lines -ccontains "TENNIS_DAILY verified_no_fixtures $env:TENNIS_RUNTIME_RUN_ID")
+if (-not $step6Synced -and -not $verifiedEmpty) {
     Log "ERROR: Pinnacle/fair-odds completed without confirming daily_fair_odds sync"
     Set-RunStatusFailure "DailyOddsSyncMissing" "Pinnacle/fair-odds completed without confirming daily_fair_odds sync"
     exit 1
 }
 
+if ($verifiedEmpty) {
+    Log "Verified no fixtures. Skipping prices, signal generation and selection messages."
+} else {
 $propsDate = Get-Date -Format "yyyy-MM-dd"
 $propsSeason = Get-TennisPropsSeason $root $propsDate 3
 $propsOffSeason = Test-TennisPropsOffSeason $propsSeason
@@ -454,6 +458,7 @@ if ($cpiSpeedShadowEnabled) {
     Log "=== Step 8h/10: CPI speed-regime shadow skipped (STRICT_CPI_SPEED_SHADOW_ENABLED=0) ==="
 }
 
+} # End of priced-slate work. Nightly settlement still runs on empty days.
 # Step 9: Settle/report immediately after nightly append so results are ready by the next morning.
 Log "=== Step 9/10: Nightly tennis settlement/performance ==="
 Exit-TaskLock $lockHandle
@@ -464,9 +469,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $lockHandle = Enter-TennisPriorityLock -RootPath $root
-Log "=== Astrissimo: daily paper record and new selections ==="
-$astrissimoExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--astrissimo-only") -Label "Astrissimo paper alerts" -TimeoutSeconds 90
-if ($astrissimoExit -ne 0) { Log "WARNING: Astrissimo paper alerts failed (exit $astrissimoExit)" }
+if (-not $verifiedEmpty) {
+    Log "=== Astrissimo: daily paper record and new selections ==="
+    $astrissimoExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-daily-signal-digest.py", "--astrissimo-only") -Label "Astrissimo paper alerts" -TimeoutSeconds 90
+    if ($astrissimoExit -ne 0) { Log "WARNING: Astrissimo paper alerts failed (exit $astrissimoExit)" }
+}
 
 # All selections have been sent. Research may not hold up an on-demand refresh.
 Exit-TaskLock $lockHandle

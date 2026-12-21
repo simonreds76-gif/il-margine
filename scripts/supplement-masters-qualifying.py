@@ -324,21 +324,45 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    target = date.fromisoformat(args.date)
-    pinnacle_path = Path(args.pinnacle_file) if args.pinnacle_file else latest_pinnacle_file(ROOT / "data", target)
+    now = datetime.now(timezone.utc)
+    daily = os.environ.get("TENNIS_DAILY_RECEIPT")
+    target = now.date() if daily else date.fromisoformat(args.date)
     report: dict[str, Any] = {
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "generated_at": now.isoformat(),
         "target_date": target.isoformat(),
-        "pinnacle_file": str(pinnacle_path) if pinnacle_path else None,
+        "pinnacle_file": None,
         "dry_run": bool(args.dry_run),
     }
+    if daily:
+        from tennis_daily_slate import daily_inputs, missing_prices
+        run_id = os.environ.get("TENNIS_RUNTIME_RUN_ID")
+        report["run_id"] = run_id
+        try:
+            receipt, pinnacle_path, fixtures = daily_inputs(ROOT, Path(daily), now, run_id)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, csv.Error) as exc:
+            report.update(status="unverified_daily_inputs", error_type=type(exc).__name__)
+            write_report(Path(args.report), report)
+            print("ERROR: Cannot verify this run's Pinnacle receipt and OnCourt schedule.")
+            return 1
+        report.update(scrape=receipt, scheduled_singles=len(fixtures))
+        if pinnacle_path is None:
+            report.update(status="missing_scheduled_prices" if fixtures else "verified_no_fixtures",
+                          missing_singles=list(fixtures), missing_scheduled_prices=len(fixtures))
+            write_report(Path(args.report), report)
+            if fixtures:
+                print(f"ERROR: No Pinnacle prices for {len(fixtures)} scheduled ATP/Challenger singles.")
+                return 1
+            print("Verified empty Pinnacle slate and no scheduled ATP/Challenger singles.")
+            return 0
+    else:
+        pinnacle_path = Path(args.pinnacle_file) if args.pinnacle_file else latest_pinnacle_file(ROOT / "data", target)
+    report["pinnacle_file"] = str(pinnacle_path) if pinnacle_path else None
     if pinnacle_path is None or not pinnacle_path.exists():
         report.update({"status": "no_pinnacle_snapshot", "pinnacle_qualifier_matches": 0})
         write_report(Path(args.report), report)
         print("ATP qualifier coverage: no Pinnacle snapshot; cannot verify coverage.")
         return 1
 
-    now = datetime.now(timezone.utc)
     snapshot_age = (now.timestamp() - pinnacle_path.stat().st_mtime) / 3600
     if not 0 <= snapshot_age <= args.max_snapshot_age_hours:
         report.update({"status": "stale_pinnacle_snapshot", "snapshot_age_hours": snapshot_age})
@@ -353,10 +377,29 @@ def main() -> int:
     report["events"] = sorted({str(row.get("league_name") or "") for row in market_rows})
     players = load_players(Path(args.players_file))
     tours = find_current_masters_tours(read_csv(Path(args.tours_file)), target)
+    resolve = build_player_resolver(players)
+    if daily:
+        if len(all_market_rows) != receipt["rows"]:
+            report.update(status="unverified_daily_inputs", error_type="RowCountMismatch")
+            write_report(Path(args.report), report)
+            print("ERROR: Pinnacle snapshot row count does not match this scrape.")
+            return 1
+        gaps = missing_prices(fixtures, all_market_rows, resolve, now)
+        report["missing_singles"] = gaps
+        if gaps:
+            report.update(status="missing_scheduled_prices", missing_scheduled_prices=len(gaps))
+            write_report(Path(args.report), report)
+            print(f"ERROR: Missing Pinnacle prices for {len(gaps)} scheduled ATP/Challenger singles.")
+            return 1
     coverage = schedule_coverage(read_csv(Path(args.schedule_file)), tours, all_market_rows,
-                                 build_player_resolver(players), target, now)
+                                 resolve, target, now)
     report["scheduled_tournament_coverage"] = coverage
     report["missing_scheduled_prices"] = sum(row["missing_prices"] for row in coverage)
+    if daily and report["missing_scheduled_prices"]:
+        report["status"] = "missing_scheduled_prices"
+        write_report(Path(args.report), report)
+        print("ERROR: Scheduled ATP qualifying prices are missing.")
+        return 1
     for row in coverage:
         print(f"ATP qualifying: {row['tournament']}: {row['scheduled_qualifiers']} scheduled, "
               f"{row['with_current_prices']} priced, {row['missing_prices']} awaiting Pinnacle prices.")
@@ -366,7 +409,7 @@ def main() -> int:
         print("ATP qualifier coverage: no upcoming qualifying quotes to supplement. Missing prices are not a no-value verdict.")
         return 0
 
-    resolved, unresolved = resolve_fixture_rows(market_rows, build_player_resolver(players), tours)
+    resolved, unresolved = resolve_fixture_rows(market_rows, resolve, tours)
     report.update(
         {
             "resolved_matches": len(resolved),

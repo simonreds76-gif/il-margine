@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import os
 import subprocess
+import tempfile
 from tennis_runtime_health import observed_run, summary as runtime_summary, PROCESS_RUN, DEFAULT_TIMEOUT
 import sys
 import uuid
@@ -174,19 +175,36 @@ def main() -> int:
     else:
         print("\n=== 1/6 Recent activity skipped (--skip-recent-activity) ===")
 
-    run_cmd(
-        [sys.executable, str(ROOT / "scripts" / "pinnacle-scrape-odds.py"), "--active-leagues-only"],
-        label="2/6 Pinnacle scraper (writes to bookmaker_odds_snapshot)",
-        fatal=True,
-        timeout_seconds=step_timeout,
-    )
-
-    run_cmd(
-        [sys.executable, str(ROOT / "scripts" / "supplement-masters-qualifying.py")],
-        label="2/6 ATP qualifying schedule and price coverage",
-        fatal=True,
-        timeout_seconds=min(step_timeout, 180),
-    )
+    run_id = os.environ.get("TENNIS_RUNTIME_RUN_ID")
+    with tempfile.TemporaryDirectory(prefix="tennis-daily-") as folder:
+        # A private per-invocation receipt cannot be inherited from an earlier retry.
+        path = Path(folder) / "scrape.json"
+        handoff = {"TENNIS_DAILY_RECEIPT": str(path)} if run_id else {}
+        run_cmd(
+            [sys.executable, str(ROOT / "scripts" / "pinnacle-scrape-odds.py"), "--active-leagues-only"],
+            label="2/6 Pinnacle scraper (writes to bookmaker_odds_snapshot)",
+            fatal=True, timeout_seconds=step_timeout, env_overrides=handoff,
+        )
+        run_cmd(
+            [sys.executable, str(ROOT / "scripts" / "supplement-masters-qualifying.py")],
+            label="2/6 ATP qualifying schedule and price coverage",
+            fatal=True, timeout_seconds=min(step_timeout, 180), env_overrides=handoff,
+        )
+        if run_id:
+            from tennis_refresh_freshness import load
+            receipt = load(path)
+            coverage = load(ROOT / "data/backtest/masters-qualifying-coverage.json")
+            if not receipt or coverage.get("run_id") != run_id or coverage.get("scrape") != receipt:
+                print("ERROR: Missing or mismatched daily price coverage receipt.")
+                return 1
+            if receipt.get("outcome") == "no_fixtures":
+                if coverage.get("status") != "verified_no_fixtures" or coverage.get("scheduled_singles") != 0:
+                    print("ERROR: Empty price response without a verified empty schedule.")
+                    return 1
+                if not args.on_demand and not args.defer_context_research:
+                    refresh_context_research()
+                print(f"TENNIS_DAILY verified_no_fixtures {run_id}")
+                return 0
 
     run_cmd(
         [sys.executable, str(ROOT / "scripts" / "tennis_serve_split_check.py")],
