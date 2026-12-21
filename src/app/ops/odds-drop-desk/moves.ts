@@ -131,6 +131,8 @@ export type FeedOptions = {
   hideLate?: boolean;
   // Distinct books that dropped the same selection in one sequence.
   books?: (m: Move) => number;
+  // Drops to leave out of the main list: a step down inside a drift.
+  pullback?: (m: Move) => boolean;
 };
 // One match in the feed. `lead` is the move the row shows. `latest` and
 // `biggest` let the row name the other one when they differ.
@@ -148,7 +150,8 @@ export function feed(rows: Move[], o: FeedOptions): Entry[] {
     scope(m) &&
     (o.view !== "review" || Number(m.drop) >= o.cutoff) &&
     !(o.hideLate && lateMove(m)) &&
-    !(drops && (o.minBooks ?? 1) > 1 && (o.books?.(m) ?? 1) < (o.minBooks ?? 1));
+    !(drops && (o.minBooks ?? 1) > 1 && (o.books?.(m) ?? 1) < (o.minBooks ?? 1)) &&
+    !(o.view === "review" && o.pullback?.(m));
   const size = (m: Move) => Number(m.drop) || 0;
   const entries: Entry[] = [];
   for (const group of groupByFixture(rows.filter(scope))) {
@@ -180,7 +183,14 @@ export function feed(rows: Move[], o: FeedOptions): Entry[] {
 export function selectionLabel(m: Pick<Move, "market" | "side" | "line">) {
   if (m.market === "1x2") return m.side === "home" ? "Home win" : m.side === "away" ? "Away win" : "Draw";
   if (m.market === "totals") return (m.side === "over" ? "Over " : "Under ") + m.line;
-  return (m.side === "home" ? "Home " : "Away ") + m.line;
+  return (m.side === "home" ? "Home " : "Away ") + handicap(m.line, m.side);
+}
+// The feed gives one handicap per market, from the home side. The away
+// side takes the opposite sign: line -0.75 is Home -0.75 and Away +0.75.
+export function handicap(line: string, side: string) {
+  const n = Number(line) * (side === "away" ? -1 : 1);
+  if (!Number.isFinite(n)) return line;
+  return n === 0 ? "0" : (n > 0 ? "+" : "") + n;
 }
 export const marketTag = (sport: string, market: string) =>
   market === "1x2" ? "1X2" : market === "totals" ? "O/U" : sport === "basketball" ? "Spread" : "AH";
@@ -363,4 +373,24 @@ export function timeTicks(scale: ReturnType<typeof timeScale>, from: number, to:
     if (!ticks.length || x - ticks.at(-1)!.x > 0.09) ticks.push({ t, x });
   }
   return ticks;
+}
+
+// What a drop means against the book's own record, not just its last odds.
+// "low": below everything recorded before. "pullback": a step down that
+// still leaves the odds above where they stood an hour earlier, so the
+// selection is drifting overall. "drop": anything in between.
+export function context(m: Move, points: Tick[] | undefined, window = 3600000) {
+  const price = Number(m.new);
+  if (m.kind !== "price" || !(Number(m.drop) > 0) || !Number.isFinite(price)) return null;
+  const at = Math.round(m.received * 1000);
+  const before = (points ?? []).filter((p) => p.t < at - 1000);
+  if (!before.length) return null;
+  let earlier = before[0].price;
+  for (const p of before) {
+    if (p.t > at - window) break;
+    earlier = p.price;
+  }
+  const low = Math.min(...before.map((p) => p.price));
+  const kind = price < low - 0.0005 ? "low" : price > earlier + 0.0005 ? "pullback" : "drop";
+  return { kind, earlier, first: before[0].price } as const;
 }
