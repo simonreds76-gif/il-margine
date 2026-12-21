@@ -33,13 +33,15 @@ export type Step = {
 
 const priority = ["crown", "sbobet", "macau", "m8bet", "nova88", "hkjc"];
 export const fixture = (m: Move) => [m.sport, m.event, m.kickoff].join("/");
-const selection = (m: Move) => [fixture(m), m.market, m.period, m.line, m.side].join("/");
+export const selection = (m: Move) => [fixture(m), m.market, m.period, m.line, m.side].join("/");
 export const keyOf = (m: Move) => [selection(m), m.kind, m.poll, m.book].join("/");
 
+// "Newest" means when the odds moved (the provider's change time), not
+// when our scan happened to pick the move up.
 export function ordered(rows: Move[], order: Order) {
   return [...rows].sort((a, b) => {
     const size = Number(b.drop) - Number(a.drop);
-    const latest = b.poll - a.poll;
+    const latest = b.quoted - a.quoted || b.received - a.received;
     const start = order === "soonest" ? a.kickoff - b.kickoff : 0;
     return (
       start ||
@@ -116,41 +118,85 @@ export function checkAt(now: number, due?: number | null) {
   return now + (now - saved < 600 ? 60 : 300);
 }
 
-// Drops spotted this close to kick-off are mostly closing or in-play
-// transitions, so Review can keep them out of the headline rows.
+// Drops this close to kick-off are mostly closing or in-play transitions.
 export const FINAL_SECONDS = 300;
 export const lateMove = (m: Move) => m.kickoff - m.received < FINAL_SECONDS;
 
-export type GroupOptions = {
+export type View = "review" | "drops" | "all" | "shift";
+export type FeedOptions = {
+  view: View;
+  cutoff: number;
+  order: Order;
+  minBooks?: number;
   hideLate?: boolean;
   // Distinct books that dropped the same selection in one sequence.
   books?: (m: Move) => number;
 };
+// One match in the feed. `lead` is the move the row shows. `latest` and
+// `biggest` let the row name the other one when they differ.
+export type Entry = { id: string; lead: Move; latest: Move; biggest: Move; moves: Move[] };
 
-// The filter admits matches. A qualifying match keeps every smaller drop
-// within the user's book and market scope. Rank matches by the chosen order,
-// then put the biggest shortening at the head of each match.
-export function matchGroups(rows: Move[], view: string, cutoff: number, order: Order, opts: GroupOptions = {}) {
-  const pool = rows.filter((m) =>
-    view === "shift"
-      ? m.kind === "shift"
-      : m.kind === "price" && ((view !== "review" && view !== "drops") || Number(m.drop) > 0),
+// Moves that land within this many seconds of a match's latest move count
+// as the same wave, so "Newest" can show the biggest drop of that wave.
+export const WAVE_SECONDS = 120;
+
+export function feed(rows: Move[], o: FeedOptions): Entry[] {
+  const drops = o.view === "review" || o.view === "drops";
+  const scope = (m: Move) =>
+    o.view === "shift" ? m.kind === "shift" : m.kind === "price" && (!drops || Number(m.drop) > 0);
+  const hit = (m: Move) =>
+    scope(m) &&
+    (o.view !== "review" || Number(m.drop) >= o.cutoff) &&
+    !(o.hideLate && lateMove(m)) &&
+    !(drops && (o.minBooks ?? 1) > 1 && (o.books?.(m) ?? 1) < (o.minBooks ?? 1));
+  const size = (m: Move) => Number(m.drop) || 0;
+  const entries: Entry[] = [];
+  for (const group of groupByFixture(rows.filter(scope))) {
+    const hits = group.filter(hit);
+    if (!hits.length) continue;
+    const byTime = ordered(hits, "newest");
+    const latest = byTime[0];
+    const biggest = ordered(hits, "largest")[0];
+    const wave = byTime.filter((m) => latest.quoted - m.quoted <= WAVE_SECONDS);
+    const lead = o.order === "newest" ? ordered(wave, "largest")[0] : biggest;
+    entries.push({
+      id: fixture(lead),
+      lead,
+      latest,
+      biggest,
+      moves: ordered(group, o.order === "newest" ? "newest" : "largest"),
+    });
+  }
+  return entries.sort(
+    (a, b) =>
+      (o.order === "soonest" ? a.lead.kickoff - b.lead.kickoff : 0) ||
+      (o.order === "newest" ? b.latest.quoted - a.latest.quoted : 0) ||
+      size(b.biggest) - size(a.biggest) ||
+      a.id.localeCompare(b.id, "en"),
   );
-  const review = view === "review";
-  const eligible = (m: Move) => !review || !opts.hideLate || !lateMove(m);
-  const strength = (m: Move) => (review && opts.books ? Math.min(2, opts.books(m)) : 0);
-  const qualifying = review ? pool.filter((m) => Number(m.drop) >= cutoff && eligible(m)) : pool;
-  const sorted = ordered(qualifying, order);
-  // Confirmed moves outrank single-book moves only in the Largest view.
-  if (order === "largest") sorted.sort((x, y) => strength(y) - strength(x));
-  const ranked = groupByFixture(sorted);
-  const index = new Map(groupByFixture(pool).map((g) => [fixture(g[0]), g]));
-  return ranked.map((g) => {
-    const all = ordered(index.get(fixture(g[0]))!, view === "shift" ? "newest" : "largest");
-    if (!review) return all;
-    const head = [...all].sort((x, y) => strength(y) - strength(x)).find((m) => eligible(m) && Number(m.drop) >= cutoff) ?? all[0];
-    return [head, ...all.filter((m) => m !== head)];
-  });
+}
+
+// Plain betting words for a selection.
+export function selectionLabel(m: Pick<Move, "market" | "side" | "line">) {
+  if (m.market === "1x2") return m.side === "home" ? "Home win" : m.side === "away" ? "Away win" : "Draw";
+  if (m.market === "totals") return (m.side === "over" ? "Over " : "Under ") + m.line;
+  return (m.side === "home" ? "Home " : "Away ") + m.line;
+}
+export const marketTag = (sport: string, market: string) =>
+  market === "1x2" ? "1X2" : market === "totals" ? "O/U" : sport === "basketball" ? "Spread" : "AH";
+
+// Who moved first, by the provider's change time. One line per book.
+export function bookOrder(steps: Step[] | undefined) {
+  const first = new Map<string, Step>();
+  for (const s of steps ?? []) {
+    const seen = first.get(s.move.book);
+    if (!seen || s.move.quoted < seen.move.quoted) first.set(s.move.book, s);
+  }
+  const rows = [...first.values()].sort(
+    (a, b) => a.move.quoted - b.move.quoted || priority.indexOf(a.move.book) - priority.indexOf(b.move.book),
+  );
+  const start = rows[0]?.move.quoted ?? 0;
+  return rows.map((s) => ({ book: s.move.book, move: s.move, after: Math.round(s.move.quoted - start) }));
 }
 
 export type RunPoint = [number, number, number, number];
@@ -178,7 +224,6 @@ export function chartIndex(moves: Move[], history: History = {}) {
 }
 
 export function chartPoints(active: Move, rows: Move[], history: RunPoint[] | undefined) {
-  type Tick = { t: number; price: number; joined: boolean };
   const points: Tick[] = [];
   for (const [t, price, end, joined] of history ?? []) {
     points.push({ t, price, joined: joined === 1 });
@@ -209,4 +254,113 @@ export function chartPoints(active: Move, rows: Move[], history: RunPoint[] | un
   points.sort((a, b) => a.t - b.t);
   for (let i = 1; i < points.length; i++) if (isolated.has(points[i - 1].t)) points[i].joined = false;
   return points;
+}
+
+export type Tick = { t: number; price: number; joined: boolean };
+
+// Where the odds are now, against the move's new price.
+export function nowOf(m: Move, points: Tick[] | undefined) {
+  const last = points?.at(-1);
+  const price = Number(m.new);
+  if (!last || m.kind !== "price" || !Number.isFinite(price)) return null;
+  const state =
+    last.price < price - 0.0005
+      ? "shorter"
+      : last.price <= price + 0.0005
+        ? "held"
+        : last.price >= Number(m.old) - 0.0005
+          ? "reversed"
+          : "drifted";
+  return { price: last.price, t: last.t, state } as const;
+}
+
+// The odds of a series at time t, or null where we have no continuous record.
+export function valueAt(points: Tick[], t: number) {
+  let lo = 0;
+  let hi = points.length - 1;
+  if (hi < 0 || t < points[0].t || t > points[hi].t) return null;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (points[mid].t <= t) lo = mid;
+    else hi = mid - 1;
+  }
+  const p = points[lo];
+  if (p.t === t || points[lo + 1]?.joined) return p.price;
+  return null;
+}
+
+// Stretches of time with a continuous record in at least one series.
+export function coverage(series: Tick[][]) {
+  const spans: [number, number][] = [];
+  for (const points of series)
+    for (let i = 0; i < points.length; i++)
+      spans.push(i && points[i].joined ? [points[i - 1].t, points[i].t] : [points[i].t, points[i].t]);
+  spans.sort((a, b) => a[0] - b[0]);
+  const merged: [number, number][] = [];
+  for (const [a, b] of spans) {
+    const last = merged.at(-1);
+    if (last && a <= last[1]) last[1] = Math.max(last[1], b);
+    else merged.push([a, b]);
+  }
+  return merged;
+}
+
+// A time axis that folds long stretches with no record (overnight, a
+// stopped collector) into a narrow band, so the recorded moves keep the room.
+export function timeScale(cover: [number, number][], from: number, to: number, minGap = 20 * 60000, band = 0.04) {
+  type Part = { from: number; to: number; gap: boolean; x0: number; x1: number };
+  const parts: Part[] = [];
+  let at = from;
+  const push = (a: number, b: number, gap: boolean) => {
+    if (b <= a) return;
+    const last = parts.at(-1);
+    if (last && last.gap === gap) last.to = b;
+    else parts.push({ from: a, to: b, gap, x0: 0, x1: 0 });
+  };
+  for (const [a, b] of cover) {
+    if (b < from || a > to) continue;
+    const start = Math.max(a, from);
+    push(at, start, start - at > minGap);
+    push(start, Math.min(b, to), false);
+    at = Math.max(at, Math.min(b, to));
+  }
+  push(at, to, to - at > minGap);
+  const gaps = parts.filter((p) => p.gap);
+  const live = parts.reduce((n, p) => n + (p.gap ? 0 : p.to - p.from), 0);
+  const each = live > 0 ? Math.min(band, 0.3 / Math.max(1, gaps.length)) : 1 / Math.max(1, gaps.length);
+  const room = 1 - each * gaps.length;
+  let x = 0;
+  for (const p of parts) {
+    p.x0 = x;
+    x += p.gap ? each : live > 0 ? (room * (p.to - p.from)) / live : 0;
+    p.x1 = x;
+  }
+  const find = (pick: (p: Part) => boolean) => parts.find(pick) ?? parts.at(-1);
+  return {
+    gaps,
+    live,
+    x(t: number) {
+      const p = find((q) => t <= q.to);
+      if (!p || p.to === p.from) return p ? p.x0 : 0;
+      return p.x0 + ((Math.min(Math.max(t, p.from), p.to) - p.from) / (p.to - p.from)) * (p.x1 - p.x0);
+    },
+    t(x: number) {
+      const p = find((q) => x <= q.x1);
+      if (!p || p.x1 === p.x0) return p ? p.from : from;
+      return p.from + ((Math.min(Math.max(x, p.x0), p.x1) - p.x0) / (p.x1 - p.x0)) * (p.to - p.from);
+    },
+  };
+}
+
+// Round clock times for the axis, never inside a folded gap.
+export function timeTicks(scale: ReturnType<typeof timeScale>, from: number, to: number, most = 6) {
+  const minutes = [1, 2, 5, 10, 15, 30, 60, 120, 180, 360, 720];
+  const step = (minutes.find((m) => scale.live / (m * 60000) <= most) ?? 1440) * 60000;
+  const ticks: { t: number; x: number }[] = [];
+  for (let t = Math.ceil(from / step) * step; t <= to; t += step) {
+    if (scale.gaps.some((g) => t > g.from && t < g.to)) continue;
+    const x = scale.x(t);
+    if (!ticks.length || x - ticks.at(-1)!.x > 0.09) ticks.push({ t, x });
+  }
+  return ticks;
 }

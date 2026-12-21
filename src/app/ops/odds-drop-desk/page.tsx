@@ -46,11 +46,8 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
   const data = await snapshot(sport);
   return (
     <main className={s.desk}>
-      <header className={s.header}>
-        <div>
-          <p className={s.kicker}>Private research · InferSports</p>
-          <h1>Odds Drop Desk</h1>
-        </div>
+      <header className={s.top}>
+        <h1>Odds Drop Desk</h1>
         <nav aria-label="Sport">
           {(["football", "basketball"] as const).map((option) => (
             <Link
@@ -63,23 +60,17 @@ export default async function Desk({ searchParams }: { searchParams: Promise<{ s
             </Link>
           ))}
         </nav>
+        <PollStatus
+          key={sport + "-status"}
+          run={data?.run}
+          missing={Boolean(data?.health.missing || data?.health.unpolled)}
+        />
       </header>
-      <p className={s.note}>
-        {sport === "football"
-          ? "Pre-match · Full time"
-          : "Pre-match · Full game · Overtime rules unverified, no UK comparison"}
-        {" · UK times · Max bet: unknown"}
-      </p>
-      <PollStatus
-        key={sport + "-status"}
-        run={data?.run}
-        missing={Boolean(data?.health.missing || data?.health.unpolled)}
-      />
       {data ? (
         <Board key={sport} data={data} />
       ) : (
         <p className={s.empty} role="status">
-          No private snapshot available. Check the collector and storage.
+          No odds data available. Check the collector and storage.
         </p>
       )}
     </main>
