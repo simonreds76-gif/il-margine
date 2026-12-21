@@ -203,6 +203,7 @@ def checkpoint(db, store):
             "open_baselines",
             "line_choices",
             "inferred_shifts",
+            "chart_checks",
         ):
             db.execute(f"DELETE FROM {table} WHERE poll<?", (cutoff,))
         db.execute("DELETE FROM chart_runs WHERE end_at<?", (cutoff,))
@@ -336,6 +337,78 @@ def chart_history(db, moves, since):
     return result
 
 
+SERIES = ("sport", "event", "kickoff", "book", "market", "period", "line", "side")
+ALERTED = set()
+
+
+def chart_check(moves, history, poll):
+    """Replay this scan's price moves against the chart record.
+
+    A move is right when its series holds a point at the move's receipt with
+    the new odds and, where the record is continuous, the old odds before it.
+    Returns (checked, failed).
+    """
+    first = {}
+    for i, m in enumerate(moves):
+        if m["kind"] == "price":
+            first.setdefault(tuple(m[k] for k in SERIES), i)
+    checked = failed = 0
+    for m in moves:
+        if m["kind"] != "price" or m["poll"] != poll:
+            continue
+        checked += 1
+        points = history.get(str(first[tuple(m[k] for k in SERIES)]), [])
+        at = round(m["received"] * 1000)
+        index = next((n for n, p in enumerate(points) if p[0] == at), None)
+        ok = index is not None and points[index][1] == float(m["new"])
+        if ok and points[index][3]:
+            ok = index > 0 and points[index - 1][1] == float(m["old"])
+        failed += not ok
+    return checked, failed
+
+
+def save_check(db, sport, poll, checked, failed):
+    with db:
+        db.execute(
+            "INSERT OR REPLACE INTO chart_checks VALUES(?,?,?,?)",
+            (poll, sport, checked, failed),
+        )
+
+
+def day_check(db, sport, since):
+    row = db.execute(
+        "SELECT coalesce(sum(checked),0),coalesce(sum(failed),0) FROM chart_checks WHERE sport=? AND poll>=?",
+        (sport, since),
+    ).fetchone()
+    return row[0], row[1]
+
+
+def telegram(text):
+    token = os.environ.get("OPS_ALERT_TELEGRAM_BOT_TOKEN")
+    chat = os.environ.get("OPS_ALERT_TELEGRAM_CHAT_ID")
+    if token and chat:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat, "text": text},
+            timeout=15,
+            allow_redirects=False,
+        )
+
+
+def warn(failed, checked, post=telegram):
+    # One alert per worker. A failed alert must never stop collection.
+    if ALERTED:
+        return
+    ALERTED.add(True)
+    try:
+        post(
+            f"Odds Drop Desk: {failed} of {checked} moves in the last scan do not "
+            "match their chart record. Charts may be wrong. Check the collector."
+        )
+    except Exception:  # noqa: BLE001 - the alert is best effort
+        pass
+
+
 def publish(db, store, directory, verify=False):
     d.export(db, directory, 5)
     pair = {
@@ -344,8 +417,23 @@ def publish(db, store, directory, verify=False):
     }
     if any((item["run"] or {}).get("poll") != latest(db) for item in pair.values()):
         raise RuntimeError("mixed export")
-    for item in pair.values():
+    poll = latest(db)
+    wrong = seen = 0
+    for sport, item in pair.items():
         item["history"] = chart_history(db, item["moves"], time.time() - d.DAY)
+        checked, failed = chart_check(item["moves"], item["history"], poll)
+        save_check(db, sport, poll, checked, failed)
+        day = day_check(db, sport, time.time() - d.DAY)
+        item["health"].update(
+            chart_checked=checked,
+            chart_failed=failed,
+            chart_checked_day=day[0],
+            chart_failed_day=day[1],
+        )
+        wrong += failed
+        seen += checked
+    if wrong:
+        warn(wrong, seen)
     raw = json.dumps(pair, separators=(",", ":"), allow_nan=False).encode()
     if len(raw) > 64 * 1024 * 1024:
         raise RuntimeError("snapshot too large")
