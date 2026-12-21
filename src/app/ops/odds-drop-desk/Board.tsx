@@ -29,6 +29,10 @@ import {
   seriesOf,
   STEAM,
   steams,
+  tallyOf,
+  type Judged,
+  type Leaders,
+  type SplitKey,
   type Steam,
   timeScale,
   type Entry,
@@ -54,6 +58,7 @@ export type Snapshot = {
   leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
   moves: Move[];
   leadIn?: Move[];
+  leaders?: Leaders;
   health: {
     at: number | null;
     fixtures: number;
@@ -213,6 +218,170 @@ function LeagueLabel({ m }: { m: Move }) {
       ))}
       {info.label}
     </span>
+  );
+}
+
+const LEAD_PERIODS = [
+  ["day", "24h"],
+  ["week", "7 days"],
+  ["all", "All"],
+] as const;
+
+const SPLITS: [SplitKey, string][] = [
+  ["market", "Market"],
+  ["period", "Full or half time"],
+  ["size", "Size of move"],
+  ["timing", "Time to kick-off"],
+  ["books", "Books moving"],
+];
+const SPLIT_LABEL: Record<string, string> = {
+  "1x2": "Match odds",
+  asian_handicap: "Asian handicap",
+  totals: "Over/under",
+  full_time: "Full time",
+  half_time: "Half time",
+};
+const pct = (n: number, of: number) => (of ? Math.round((100 * n) / of) + "%" : "—");
+const signed = (v: number | null | undefined, unit = "%") => {
+  if (v == null) return "—";
+  const r = Math.round(v * 10) / 10;
+  return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(1) + unit;
+};
+const tone = (v: number | null | undefined) =>
+  v == null || Math.round(v * 10) === 0 ? undefined : v > 0 ? "down" : "up";
+
+function JudgedCells({ j }: { j?: Judged }) {
+  if (!j)
+    return (
+      <>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </>
+    );
+  return (
+    <>
+      <td title={j.beat + " of " + j.closed + " beat the close"}>
+        {pct(j.beat, j.closed)} <small>{j.closed ? j.closed : ""}</small>
+      </td>
+      <td data-dir={tone(j.clv)}>{signed(j.clv)}</td>
+      <td title={j.won + " of " + j.settled + " settled won"}>
+        {pct(j.won, j.settled)} <small>{j.settled ? j.settled : ""}</small>
+      </td>
+      <td data-dir={tone(j.roi)}>{signed(j.roi)}</td>
+    </>
+  );
+}
+
+const JUDGED_HEAD = (
+  <>
+    <th title="Moves where the odds kept shortening to kick-off, with how many have closed">Beat close</th>
+    <th title="Average closing line value: post-move odds against the last odds before kick-off">CLV</th>
+    <th title="Settled moves that won, with how many have settled. Full time only">Won</th>
+    <th title="Profit per unit staked at the post-move odds. Full time only">ROI</th>
+  </>
+);
+
+function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback: () => ReturnType<typeof tallyOf> }) {
+  const [period, setPeriod] = useState<"day" | "week" | "all">("day");
+  const [split, setSplit] = useState<SplitKey>("market");
+  const shown = leaders ? leaders.periods[period] : period === "day" ? fallback() : null;
+  return (
+    <details className={s.leaders} open>
+      <summary>Who moves first</summary>
+      <div className={s.seg} role="group" aria-label="Period">
+        {LEAD_PERIODS.map(([k, label]) => (
+          <button type="button" key={k} aria-pressed={period === k} onClick={() => setPeriod(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {!shown ? (
+        <p className={s.fine}>The running tally starts once the collector update is live. 24h is worked out here.</p>
+      ) : shown.waves === 0 ? (
+        <p className={s.fine}>No consensus moves in this period yet.</p>
+      ) : (
+        <>
+          <table className={s.books}>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th title="Consensus moves where this book moved first">First</th>
+                <th title="Consensus moves where this book followed another">Followed</th>
+                <th title="Share of the consensus moves it took part in where it was first">First %</th>
+                <th title="Typical time behind the first book when it followed">Typical delay</th>
+                {JUDGED_HEAD}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.books.map((b) => (
+                <tr key={b.book}>
+                  <th>
+                    <BookChip book={b.book} />
+                  </th>
+                  <td>
+                    <b>{b.led}</b>
+                  </td>
+                  <td>{b.followed}</td>
+                  <td>{Math.round((100 * b.led) / Math.max(1, b.led + b.followed))}%</td>
+                  <td>{b.lag == null ? "—" : "+" + span(b.lag)}</td>
+                  <JudgedCells j={b.when_led} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={s.fine}>
+            Beat close, CLV, Won and ROI are for the moves each book led. Small numbers show how many moves each
+            figure rests on: treat anything under about 100 as noise.
+          </p>
+          {shown.splits && (
+            <>
+              <label className={s.splitBy}>
+                Split all consensus moves by{" "}
+                <select value={split} onChange={(e) => setSplit(e.target.value as SplitKey)}>
+                  {SPLITS.map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <table className={s.books}>
+                <thead>
+                  <tr>
+                    <th>{SPLITS.find(([k]) => k === split)?.[1]}</th>
+                    <th>Moves</th>
+                    {JUDGED_HEAD}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.overall && (
+                    <tr data-hot="true">
+                      <th>All</th>
+                      <td>{shown.overall.waves}</td>
+                      <JudgedCells j={shown.overall} />
+                    </tr>
+                  )}
+                  {shown.splits[split].map((r) => (
+                    <tr key={r.key}>
+                      <th>{split === "books" ? r.key + " books" : (SPLIT_LABEL[r.key] ?? r.key)}</th>
+                      <td>{r.waves}</td>
+                      <JudgedCells j={r} />
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
+          )}
+          <p className={s.fine}>
+            {shown.waves} consensus {shown.waves === 1 ? "move" : "moves"}, this sport only
+            {leaders?.since && period === "all" && <>, since {day(leaders.since)}</>}. Books that move in the same
+            second both count as first.
+          </p>
+        </>
+      )}
+    </details>
   );
 }
 
@@ -1076,6 +1245,18 @@ export default function Board({ data }: { data: Snapshot }) {
             {view === "steam" &&
               ` · ${STEAM.minBooks}+ books each ${STEAM.minEach}% shorter or more within ${STEAM.window / 60000} minutes`}
           </p>
+          {view === "steam" && (
+            <WhoLeads
+              leaders={data.leaders}
+              fallback={() =>
+                tallyOf(
+                  steams(data.moves, (m, b) => chartPoints(m, [], charts.get(selection(m) + "/" + b))).filter(
+                    (w) => w.end / 1000 >= now - 86400,
+                  ),
+                )
+              }
+            />
+          )}
           {h.chart_failed_day ? (
             <p className={s.alarm} role="alert">
               {h.chart_failed_day} of {h.chart_checked_day} moves in the last 24h do not match their chart

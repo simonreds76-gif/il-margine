@@ -508,3 +508,50 @@ export function steams(rows: Move[], pointsOf: (m: Move, book: string) => Tick[]
   }
   return out;
 }
+
+// Who moved first in consensus moves. The collector keeps this for good;
+// the desk works out the last 24h itself until that tally arrives.
+// How a group of consensus moves did: odds kept shortening to kick-off
+// (beat the close), and results settled at the post-move odds.
+export type Judged = {
+  waves: number;
+  closed: number;
+  beat: number;
+  clv: number | null;
+  settled: number;
+  won: number;
+  profit: number;
+  roi: number | null;
+};
+export type LeaderRow = { book: string; led: number; followed: number; lag: number | null; when_led?: Judged };
+export type SplitKey = "market" | "period" | "size" | "timing" | "books";
+export type LeaderPeriod = {
+  waves: number;
+  books: LeaderRow[];
+  overall?: Judged;
+  splits?: Record<SplitKey, (Judged & { key: string })[]>;
+};
+export type Leaders = { since: number | null; periods: { day: LeaderPeriod; week: LeaderPeriod; all: LeaderPeriod } };
+
+export function tallyOf(waves: Pick<Steam, "books" | "first">[]): LeaderPeriod {
+  const rows = new Map<string, LeaderRow & { lags: number[] }>();
+  for (const w of waves) {
+    const lead = w.first.quoted;
+    for (const b of w.books) {
+      if (!rows.has(b.book)) rows.set(b.book, { book: b.book, led: 0, followed: 0, lag: null, lags: [] });
+      const row = rows.get(b.book)!;
+      const after = Math.round(b.first.quoted - lead);
+      if (after <= 0) row.led++;
+      else {
+        row.followed++;
+        row.lags.push(after);
+      }
+    }
+  }
+  const books = [...rows.values()].map(({ lags, ...row }) => ({
+    ...row,
+    lag: lags.length ? Math.round(median(lags)) : null,
+  }));
+  books.sort((x, y) => y.led - x.led || x.followed - y.followed || x.book.localeCompare(y.book));
+  return { waves: waves.length, books };
+}
