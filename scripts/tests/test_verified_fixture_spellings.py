@@ -48,6 +48,56 @@ class VerifiedFixtureSpellingTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicts"):
             apply_fixture_spellings([self.row], self.people, self.clubs, "2026-12-15")
 
+    def test_verified_spelling_beats_its_log_copy_only_at_the_approved_club(self):
+        from copy import deepcopy
+        from football_public_export import exported
+
+        person = self.people[self.pid]
+        person.update(id=self.pid, links={"pitchapi": {"status": "probable"}, "logs": {"status": "probable"}})
+        log = dict(source="logs", managed_by="pitchapi", automatic=True, rule="id-bridge",
+                   text="R. Fernández", status="probable")
+        person["spellings"] = [log, dict(log, source="pitchapi", rule="same-match-lineup")]
+        decision = dict(self.row, source="pitchapi")
+        apply_fixture_spellings([decision], self.people, self.clubs, "2026-12-15")
+
+        def project():
+            return exported({"clubs": self.clubs}, "players", self.pid, person)["spellings"]
+
+        prior = deepcopy(person)
+        proof, = project()
+        self.assertEqual((proof["text"], proof["club"], proof["status"]),
+                         (log["text"], self.home, "confirmed"))
+        self.assertEqual(person, prior)
+        person["clubs"].append({"club": self.away, "status": "confirmed", "from": "2026-12-16"})
+        self.assertEqual({(s["club"], s["status"]) for s in project()},
+                         {(self.home, "confirmed"), (self.away, "probable")})
+
+    def test_no_suppression_of_holds_or_unrelated_evidence(self):
+        from football_public_export import exported
+
+        person = self.people[self.pid]
+        person["id"] = self.pid
+        apply_fixture_spellings([dict(self.row, source="pitchapi")], self.people, self.clubs, "2026-12-15")
+        log = dict(source="logs", managed_by="pitchapi", automatic=True, rule="id-bridge",
+                   text="R. Fernández", status="probable")
+        for change in (dict(status="review"), dict(text="R Fernandez"), dict(automatic=False),
+                       dict(managed_by="other"), dict(source="statshub"), dict(club=self.away)):
+            with self.subTest(change=change):
+                person["spellings"][1:] = [dict(log, **change)]
+                rows = exported({"clubs": self.clubs}, "players", self.pid, person)["spellings"]
+                self.assertEqual(len(rows), 2)
+        person["spellings"][1:] = [log]
+        independent = dict(log, source="bet365", club=self.home, rule="name-club-date")
+        person["spellings"].append(independent)
+        rows = exported({"clubs": self.clubs}, "players", self.pid, person)["spellings"]
+        self.assertEqual(len(rows), 3, "Independent evidence must leave the original export intact")
+        person["spellings"].pop()
+        for source in ("logs", "pitchapi"):
+            person["links"] = {source: {"status": "review"}}
+            rows = exported({"clubs": self.clubs}, "players", self.pid, person)["spellings"]
+            self.assertEqual(len(rows), 2)
+            self.assertIn("review", {s["status"] for s in rows})
+
     def test_club_spelling_confirms_only_the_verified_club(self):
         club = {k: v for k, v in self.row.items() if k != "player_id"}
         club.update(source="fixture-club-name", spelling="RC Espanyol")

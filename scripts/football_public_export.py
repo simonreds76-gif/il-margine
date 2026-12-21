@@ -102,6 +102,12 @@ def exported(maps,kind,key,item):
         ids[source]={"value":str(value),"status":status(item.get("links",{}).get(source,{}).get("status"))}
     row["ids"]=ids
     spellings={}
+    def keep(spelling):
+        # Only public fields determine uniqueness and ordering.
+        spellings[tuple(spelling.get(k, "") for k in SPELLING_FIELDS)] = spelling
+
+    reviewed = defaultdict(set)
+    log_copies = []
     for s in item.get("spellings",[]):
         if s.get("source") not in SOURCES or not s.get("text"):
             continue
@@ -123,8 +129,26 @@ def exported(maps,kind,key,item):
         for k in ("first_seen","last_seen"):
             if s.get(k):
                 spelling[k]=checked_date(s[k])
-        # Only public fields determine uniqueness and ordering.
-        spellings[tuple(spelling.get(k, "") for k in SPELLING_FIELDS)] = spelling
+        if kind == "players" and fixture_decision and s["source"] == "pitchapi" and spelling["status"] == "confirmed":
+            reviewed[spelling["text"]].add(spelling["club"])
+        if (kind == "players" and s["source"] == "logs" and s.get("managed_by") == "pitchapi"
+                and s.get("rule") == "id-bridge" and s.get("automatic") is True
+                and not s.get("club") and spelling["status"] == "probable"):
+            log_copies.append(spelling)
+            continue
+        keep(spelling)
+    # A second, unscoped copy would downgrade the reviewed name in confirmed-only lookups.
+    # Retain the original probable evidence for every other club in this player's export.
+    for spelling in log_copies:
+        approved = reviewed.get(spelling["text"])
+        # A separate unresolved source is not part of the reviewed link.
+        if not approved or any(s["text"] == spelling["text"] and s["status"] != "confirmed"
+                               and (not s.get("club") or s["club"] in approved)
+                               for s in spellings.values()):
+            keep(spelling)
+            continue
+        for club in {spell["club"] for spell in item.get("clubs", [])} - approved:
+            keep(dict(spelling, club=club))
     public_spellings = [spellings[k] for k in sorted(spellings)]
     row["spellings"] = club_spellings(public_spellings) if kind == "clubs" else public_spellings
     if kind=="players":
