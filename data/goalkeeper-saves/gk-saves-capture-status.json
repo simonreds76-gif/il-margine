@@ -1,20 +1,20 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 0,
+    "history_rows_added": 22,
     "saved_ladders": {
-      "events_with_saved_ladder": 0,
+      "events_with_saved_ladder": 2,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 0
+    "shown_not_counted": 22
   },
   "bookmaker_coverage": {
     "Bet365": {
       "events_with_observed_save_markets": 0,
-      "events_with_save_markets": 0,
-      "named_player_lines": 0,
-      "status": "NO_SAVE_MARKETS",
+      "events_with_save_markets": 2,
+      "named_player_lines": 22,
+      "status": "NAMED_PLAYER_LINES",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
@@ -68,7 +68,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "close",
+  "capture_mode": "publication",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -83,31 +83,31 @@
       "current_quotes": 15,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 0,
+      "price_or_status_changes": 6,
       "rules": "unverified"
     },
     "matched": 2,
     "missing": [],
     "requests": 4,
-    "rows": 154
+    "rows": 153
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221504": "2026-12-20T21:54:04Z",
-    "72478788": "2026-12-20T21:54:04Z"
+    "72221504": "2026-12-21T10:01:14Z",
+    "72478788": "2026-12-21T10:01:14Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 2,
   "events_supported": 2,
   "events_with_lines": 1,
-  "generated_at": "2026-12-20T21:54:04Z",
+  "generated_at": "2026-12-21T10:01:14Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
   },
-  "last_publication_at": "2026-12-20T09:58:15Z",
+  "last_publication_at": "2026-12-21T10:01:14Z",
   "league_coverage": {
     "bundesliga": {
       "selected": 0,
@@ -130,7 +130,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 147,
+  "market_inventory_rows_added": 154,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -162,6 +162,7 @@
     "Player Fouls",
     "Player Headed Shots on Target incl. Substitute",
     "Player Offsides",
+    "Player Saves",
     "Player Shots",
     "Player Shots on Target",
     "Player Shots on Target Outside Box incl. Substitute",
@@ -220,7 +221,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-20T21:54:12.812846+00:00",
+    "received_at": "2026-12-21T10:01:21.681605+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
