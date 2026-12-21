@@ -1,0 +1,49 @@
+diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
+index ccefc1d..b70d418 100644
+--- a/Run-Capture.ps1
++++ b/Run-Capture.ps1
+@@ -119,6 +119,26 @@ function Write-TabGuardAlert([string]$phase,[string]$reason,$remaining) {
+   [Console]::Error.WriteLine($line)
+ }
+ 
++function Write-OperaRestartAlert([string]$detail) {
++  $alert=[ordered]@{at=[DateTime]::UtcNow.ToString('o');component='statshub-opera';kind=$Kind;code='OPERA_WEDGED_RESTART';detail=$detail}
++  $line=$alert | ConvertTo-Json -Compress
++  Write-Launcher ('OPS_ALERT OPERA_WEDGED_RESTART '+$detail)
++  [IO.File]::AppendAllText((Join-Path $root 'ops-alerts.jsonl'),$line+[Environment]::NewLine)
++  [Console]::Error.WriteLine($line)
++}
++# After Windows sleep the dedicated Opera can answer /json/version yet hang every
++# Playwright attach. Close only the dedicated profile's browser; the next run starts it again.
++function Restart-WedgedOpera {
++  foreach($row in @(Get-Dedicated)){
++    $proc=Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue
++    if($proc -and $proc.MainWindowHandle -ne [IntPtr]::Zero){[void]$proc.CloseMainWindow()}
++  }
++  for($i=0;$i -lt 25 -and @(Get-Dedicated).Count;$i++){Start-Sleep -Milliseconds 400}
++  foreach($row in @(Get-Dedicated)){Stop-Process -Id $row.ProcessId -Force -ErrorAction SilentlyContinue}
++  for($i=0;$i -lt 25 -and @(Get-Dedicated).Count;$i++){Start-Sleep -Milliseconds 400}
++  if(@(Get-Dedicated).Count){Write-Launcher 'OPERA_RESTART_INCOMPLETE'}else{Write-Launcher 'OPERA_CLOSED_FOR_RESTART'}
++}
++
+ function Protect-TeamStderr([string]$line) {
+   $s=$line.Trim()
+   if(!$s){ return '' }
+@@ -243,6 +263,17 @@ public static extern uint SetThreadExecutionState(uint flags);
+   $ws=[uri](($raw|Out-String|ConvertFrom-Json).webSocketDebuggerUrl)
+   if($ws.Scheme -ne 'ws' -or !$ws.IsLoopback -or $ws.Port -ne 9222 -or $ws.AbsolutePath -notmatch '^/devtools/browser/'){throw 'Unexpected local debugging endpoint'}
+   $env:STATSHUB_LOCAL_DEBUG=$ws.AbsoluteUri
++  $probeState=Join-Path $root 'debug-probe-state.json'
++  $probeOut=@(& 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'statshub-debug-probe.cjs') $ws.AbsoluteUri $probeState 2>$null)
++  $probeRc=$LASTEXITCODE
++  $probeLine=if($probeOut.Count){[string]$probeOut[-1]}else{''}
++  if($probeRc -eq 20){
++    Write-OperaRestartAlert $probeLine
++    Restart-WedgedOpera
++    Remove-Item -LiteralPath $probeState -ErrorAction SilentlyContinue
++    throw 'OPERA_WEDGED_RESTARTED'
++  }
++  if($probeRc -ne 0){Write-Launcher ('DEBUG_PROBE_FAILED rc='+$probeRc+' '+$probeLine); throw 'DEBUG_PROBE_FAILED'}
+   $env:NO_PROXY='127.0.0.1,localhost,::1'
+   $env:STATSHUB_CAPTURE_LOCKED='1'
+   $env:STATSHUB_OWNED_OPERA='0'
