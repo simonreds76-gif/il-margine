@@ -16,6 +16,7 @@ import sqlite3
 import sys
 import tempfile
 import time
+import zlib
 from uuid import uuid4
 
 from fable_dataset import collect_match, observation, resource, setup, sheet_id_evidence
@@ -267,11 +268,12 @@ def append(db, rows):
     return added,conflict
 
 
-def native_result(db, working, feed, eid, home, away, native_people):
-    reason, _, _, shots_ok = collect_match(db,working,feed,eid,home,away,native_people)
+def native_result(db, working, feed, eid, home, away, native_people, pick=None):
+    """pick names the downloads to build from (see EvidenceLog); without it the current pointers are used."""
+    reason, _, _, shots_ok = collect_match(db,working,feed,eid,home,away,native_people,pick=pick)
     if reason!="ok" or shots_ok!="agree":
         return None,reason if reason!="ok" else "shot-team-totals-"+shots_ok
-    refs={family:resource(db,feed,eid,family) for family in ("lineups","stats","player-stats")}
+    refs={family:pick[family] if pick else resource(db,feed,eid,family) for family in ("lineups","stats","player-stats")}
     if not all(refs.values()):
         return None,"missing-result-or-lineup"
     bodies={family:observation(db,ref,feed,f"/api/v2/events/{eid}/{family}/") for family,ref in refs.items()}
@@ -401,22 +403,151 @@ def fixture_tables(working):
 HISTORY_FIXTURES_CACHED=4096
 HISTORY_PLAYERS_CACHED=4096
 HISTORY_AS_OF_CACHED=8192
+HISTORY_RULE="evidence-as-of-capture-v2"
+HISTORY_FAMILIES=("lineups","stats","player-stats")
+HISTORY_EVIDENCE_FILE="history-evidence.sqlite3"
+FIXTURE_LIST_ROUTES="/api/v2/events/?%"
+LISTING_INDEX_VERSION="1"
 
 
-def dated_start_history(db,working,feed,native_people):
+class EvidenceLog:
+    """What the warehouse held about a past match at a given moment, read from its download log.
+
+    The warehouse keeps every download (an observation) with its body, but its match tables point at one
+    download only, and those pointers move when a match is downloaded again. Dating evidence by the pointers let a
+    later, identical download hide a match from every earlier capture. The log itself never changes, so:
+      - lineups, stats and player-stats: the body in force at a moment is the latest good download up to then;
+      - fixture list: the latest listing of the match up to then, which must show it finished, not replaced,
+        with the teams and kickoff the fixture has now;
+      - a body counts from the first time that exact content was downloaded.
+    Nothing downloaded after the moment is used, so the answer for a past capture never changes.
+
+    The fixture lists are large, so what each one says about each match is indexed once in a small file beside
+    the ledger and only new lists are read on later runs. The file can be deleted at any time."""
+
+    def __init__(self, db, feed, cache=None):
+        self.db, self.feed = db, feed
+        if cache is not None:
+            Path(cache).parent.mkdir(parents=True,exist_ok=True)
+        self.index=sqlite3.connect(str(cache) if cache is not None else ":memory:")
+        self.ready=False
+        self.lists_read=0
+        self.family=lru_cache(maxsize=HISTORY_FIXTURES_CACHED*len(HISTORY_FAMILIES))(self._family)
+        self.listings=lru_cache(maxsize=HISTORY_FIXTURES_CACHED)(self._listings)
+
+    def close(self):
+        self.index.close()
+
+    def refresh(self):
+        """Index the fixture lists downloaded since the last run. A changed warehouse starts the index again."""
+        ix=self.index
+        ix.executescript("""
+          create table if not exists meta(key text primary key, value text);
+          create table if not exists listing(match_id text not null, obs integer not null, at text not null,
+            finished integer not null, home integer, away integer, kickoff text, primary key(match_id,obs)) without rowid;
+        """)
+        meta=dict(ix.execute("select key,value from meta"))
+        last=int(meta.get("last_obs") or 0)
+        mark=self.db.execute("select started,sha from observation where id=? and provider=?",(last,self.feed)).fetchone()
+        trusted=(meta.get("version")==LISTING_INDEX_VERSION and meta.get("feed")==self.feed and last>0
+                 and mark is not None and json.dumps(list(mark))==meta.get("last_mark"))
+        if not trusted:
+            ix.execute("delete from listing")
+            ix.execute("delete from meta")
+            last=0
+        new=self.db.execute("select id,route,ended from observation where provider=? and status=200 and id>? "
+                            "and route like ? and ended is not null and sha is not null order by id",
+                            (self.feed,last,FIXTURE_LIST_ROUTES)).fetchall()
+        current={m:sig for m,*sig in ix.execute(
+            "select match_id,finished,home,away,kickoff from listing l "
+            "where obs=(select max(obs) from listing where match_id=l.match_id)")} if new else {}
+        for obs,route,ended in new:
+            at=utc(ended)
+            try:
+                doc=observation(self.db,obs,self.feed,route)
+                games=doc.get("results",[doc]) if isinstance(doc,dict) else doc
+                seen=Counter(g.get("id") for g in games)
+            except (ValueError,TypeError,AttributeError,zlib.error):
+                continue  # an unreadable list says nothing; the match waits for the next one
+            if not at:
+                continue
+            self.lists_read+=1
+            for g in games:
+                if g.get("id") is None:
+                    continue
+                ids=[g.get(k) if type(g.get(k)) is int else None for k in ("home_team_id","away_team_id")]
+                final=g.get("status")=="finished" and g.get("replaced_by") is None and seen[g["id"]]==1
+                sig=[int(final),*ids,utc(g.get("event_date"))]
+                if current.get(str(g["id"]))!=sig:
+                    ix.execute("insert or replace into listing values(?,?,?,?,?,?,?)",(str(g["id"]),obs,at,*sig))
+                    current[str(g["id"])]=sig
+        if new:
+            mark=self.db.execute("select started,sha from observation where id=?",(new[-1][0],)).fetchone()
+            ix.executemany("insert or replace into meta values(?,?)",
+                           dict(version=LISTING_INDEX_VERSION,feed=self.feed,last_obs=str(new[-1][0]),
+                                last_mark=json.dumps(list(mark))).items())
+        ix.commit()
+        self.ready=True
+
+    def _listings(self, eid):
+        """Every change in what the fixture lists said about this match, oldest first."""
+        if not self.ready:
+            self.refresh()
+        rows=self.index.execute("select at,obs,finished,home,away,kickoff from listing where match_id=?",(str(eid),))
+        return tuple(sorted((datetime.fromisoformat(at),obs,at,(finished,home,away,kickoff))
+                            for at,obs,finished,home,away,kickoff in rows))
+
+    def _family(self, eid, family):
+        """Every change of body for one resource of this match, oldest first: (from, download to read, first seen)."""
+        rows=self.db.execute("select id,ended,sha from observation where provider=? and route=? and status=200 "
+                             "and ended is not null and sha is not null",
+                             (self.feed,f"/api/v2/events/{eid}/{family}/")).fetchall()
+        downloads=sorted((datetime.fromisoformat(utc(ended)),obs,utc(ended),sha) for obs,ended,sha in rows if utc(ended))
+        first,changes,previous={},[],None
+        for at,obs,text,sha in downloads:
+            origin=first.setdefault(sha,(obs,text))
+            if sha!=previous:
+                changes.append((at,*origin))
+                previous=sha
+        return tuple(changes)
+
+    def timeline(self, eid, home, away, kickoff):
+        """Each moment the usable evidence for this match changed: (from, None) while it is not complete or not
+        consistent, else (from, (downloads to read, when that evidence was first complete))."""
+        families=[self.family(eid,family) for family in HISTORY_FAMILIES]
+        listings=self.listings(eid)
+        wanted=(1,home,away,kickoff)
+        out=[]
+        for moment in sorted({c[0] for changes in families for c in changes}|{l[0] for l in listings}):
+            state=None
+            listed=[l for l in listings if l[0]<=moment]
+            picked=[[c for c in changes if c[0]<=moment] for changes in families]
+            if listed and listed[-1][3]==wanted and all(picked):
+                origin=next(l for l in listings if l[3]==wanted)
+                parts=[(origin[1],origin[2])]+[(p[-1][1],p[-1][2]) for p in picked]
+                state=(tuple(obs for obs,_ in parts),max((at for _,at in parts),key=datetime.fromisoformat))
+            if not out or out[-1][1]!=state:
+                out.append((moment,state))
+        return tuple(out)
+
+
+def dated_start_history(db,working,feed,native_people,evidence=None):
+    """A player's earlier matches as they stood at a capture: see EvidenceLog for what counts as known then."""
     tables=fixture_tables(working)
+    log=evidence or EvidenceLog(db,feed)
+    timeline=lru_cache(maxsize=HISTORY_FIXTURES_CACHED)(log.timeline)
 
     def forget(eid):
         for table in tables:
             working.execute(f'delete from "{table}" where fixture=?',(eid,))
 
     @lru_cache(maxsize=HISTORY_FIXTURES_CACHED)
-    def historical_fixture(eid,home,away):
+    def historical_fixture(eid,home,away,pick):
         # The result is read into Python, then the fixture's working rows are cleared: a fixture that falls out
         # of this cache is rebuilt cleanly instead of failing on a duplicate key, and the table never grows.
         forget(eid)
         try:
-            return native_result(db,working,feed,eid,home,away,native_people)
+            return native_result(db,working,feed,eid,home,away,native_people,pick=dict(zip(("fixture",*HISTORY_FAMILIES),pick)))
         except (AttributeError,TypeError,KeyError,ValueError):
             return None,"invalid-historical-evidence"
         finally:
@@ -424,56 +555,64 @@ def dated_start_history(db,working,feed,native_people):
 
     @lru_cache(maxsize=HISTORY_PLAYERS_CACHED)
     def records(pid):
-        rows=db.execute("""select f.match_id,f.when_utc,f.home_id,f.away_id,p.team_id,
-             ro.ended,po.ended,lo.ended,so.ended,ts.ended,lro.ended
+        # Which matches to look at comes from the current tables. Whether and how each one counts at a capture
+        # comes from the download log.
+        rows=db.execute("""select f.match_id,f.when_utc,f.home_id,f.away_id,p.team_id
            from player_match p join fixture f using(provider,match_id)
            join lineup l on l.provider=p.provider and l.match_id=p.match_id and l.team_id=p.team_id and l.player_id=p.player_id
-           join observation po on po.id=p.source_observation join observation ro on ro.id=f.source_observation
-           join observation lo on lo.id=l.source_observation
-           join resource lr on lr.provider=p.provider and lr.match_id=p.match_id and lr.family='lineups'
-           join observation lro on lro.id=lr.source_observation
-           join resource sr on sr.provider=p.provider and sr.match_id=p.match_id and sr.family='stats'
-           join observation so on so.id=sr.source_observation
-           join team_stats_version t on t.provider=p.provider and t.match_id=p.match_id and t.team_id=p.team_id
-                and t.source_observation=(select max(t2.source_observation) from team_stats_version t2
-                    where t2.provider=p.provider and t2.match_id=p.match_id and t2.team_id=p.team_id)
-           join observation ts on ts.id=t.source_observation
            where p.provider=? and p.player_id=? and l.confirmed=1 and f.home_id is not null and f.away_id is not null
            order by f.when_utc desc,f.match_id""",(feed,str(pid))).fetchall()
         result=[]
-        for eid,when,home,away,team,*receipts in rows:
-            dates=[utc(r) for r in receipts]
-            if not all(dates) or not utc(when) or not team:
+        for eid,when,home,away,team in rows:
+            if not utc(when) or not team:
                 continue
-            result.append(dict(fixture=eid,date=utc(when)[:10],kickoff=utc(when),
-                available_at=max(dates,key=datetime.fromisoformat),home=int(home),away=int(away),team=int(team)))
+            result.append(dict(fixture=eid,date=utc(when)[:10],kickoff=utc(when),home=int(home),away=int(away),team=int(team)))
         return result
 
     @lru_cache(maxsize=HISTORY_PLAYERS_CACHED)
-    def player_facts(pid):
-        # Each past fixture of this player is read once; as-of histories are then cut from this list.
-        out=[]
-        for row in records(pid):
-            native, _ = historical_fixture(row["fixture"],row["home"],row["away"])
-            out.append((row,native[1].get(pid) if native else None))
-        return tuple(out)
+    def player_matches(pid):
+        # The player's past fixtures with their evidence timelines, and a memo of what has been read for him.
+        rows=tuple((row,datetime.fromisoformat(row["kickoff"]),timeline(row["fixture"],row["home"],row["away"],row["kickoff"]))
+                   for row in records(pid))
+        return rows,{},{}
+
+    def usable(pid,row,state,read):
+        """This player's record in one version of a past match, or None. Each version is read once per player."""
+        key=(row["fixture"],state[0])
+        if key not in read:
+            native, _ = historical_fixture(row["fixture"],row["home"],row["away"],state[0])
+            fact=native[1].get(pid) if native else None
+            ok=fact and "started" in fact and fact["native_club"]==row["team"] and (fact.get("minutes") or 0)>0
+            read[key]=fact if ok else None
+        return read[key]
 
     @lru_cache(maxsize=HISTORY_AS_OF_CACHED)
     def as_of(pid,market,capture):
         instant=datetime.fromisoformat(capture)
         limit=instant-timedelta(hours=3)
+        rows,read,known=player_matches(pid)
         results=[]
-        for row,fact in player_facts(pid):
-            if not (datetime.fromisoformat(row["kickoff"])<=limit and datetime.fromisoformat(row["available_at"])<=instant):
-                continue  # the same rule as history_before
-            if not (fact and "started" in fact and fact["native_club"]==row["team"]
-                    and fact.get(market) is not None and (fact.get("minutes") or 0)>0):
+        for row,kickoff,versions in rows:
+            if kickoff>limit:
                 continue
-            results.append({**{k:row[k] for k in ("fixture","date","kickoff","available_at")},
+            state=None
+            for start,version in versions:
+                if start>instant:
+                    break
+                state=version
+            fact=usable(pid,row,state,read) if state else None
+            if not fact or fact.get(market) is None:
+                continue
+            if row["fixture"] not in known:
+                # available_at: when his record for this match was first complete and usable. Later versions of
+                # the evidence can change the values a later capture sees, never that date.
+                known[row["fixture"]]=next(v[1] for _,v in versions if v and usable(pid,row,v,read))
+            results.append({**{k:row[k] for k in ("fixture","date","kickoff")},"available_at":known[row["fixture"]],
                             "stat_value":fact[market],"minutes":fact["minutes"],"started":fact["started"]})
         return results
     as_of.historical_fixture=historical_fixture
     as_of.records=records
+    as_of.evidence=log
     return as_of
 
 
@@ -519,6 +658,7 @@ def resolve(args, captured, cutoff, emit=None):
     native_people={p["ids"]["feed"]:pid for pid,p in people.items() if p["ids"].get("feed")
                    and p.get("status")=="confirmed" and not p.get("merged_into")}
 
+    history_evidence=Path(args.out)/HISTORY_EVIDENCE_FILE if getattr(args,"out",None) else None
     names={}
     requested={}
     outcomes={}
@@ -526,7 +666,8 @@ def resolve(args, captured, cutoff, emit=None):
     known={}
     errors={}
     with closing(sqlite3.connect(args.warehouse.resolve().as_uri()+"?mode=ro",uri=True)) as db, \
-         closing(sqlite3.connect(":memory:")) as working, closing(sqlite3.connect(":memory:")) as history_working:
+         closing(sqlite3.connect(":memory:")) as working, closing(sqlite3.connect(":memory:")) as history_working, \
+         closing(EvidenceLog(db,args.feed,history_evidence)) as evidence:
         db.execute("begin")
         setup(working)
         setup(history_working)
@@ -577,7 +718,7 @@ def resolve(args, captured, cutoff, emit=None):
         decisions=resolve_moviodds_names(people,[n for n in names.values() if n["source"]==MOVIODDS_SOURCE],candidates)
         hub_names=[n for n in names.values() if n["source"]==STATSHUB_SOURCE]
         decisions.update((source_key(r),r) for r in apply_names(people,review,hub_names,candidates,cutoff[:10],squad_observations(root)))
-        historical=dated_start_history(db,history_working,args.feed,native_people)
+        historical=dated_start_history(db,history_working,args.feed,native_people,evidence)
         rows=[]
         emit=emit or rows.append
         reasons=Counter()
@@ -980,6 +1121,7 @@ def run(args):
                  identity_by_source=coverage,moviodds_archive=moviodds,
                  fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
             run_stats=dict(scratch_rows=scratch.raw_rows,joined_rows=scratch.joined_rows,minutes_by_stage=stages,
+                           start_history_rule=HISTORY_RULE,
                            memory_cap_mb=getattr(args,"memory_cap_mb",None),memory_cap_applied=getattr(args,"memory_cap_applied",False),
                            preflight=getattr(args,"preflight",None))
             report["run"]=run_stats

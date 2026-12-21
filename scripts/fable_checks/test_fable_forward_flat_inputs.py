@@ -153,69 +153,20 @@ class HistoryCacheTests(unittest.TestCase):
         working.execute("create table player_match(fixture text, native_player integer, primary key(fixture,native_player))")
         working.execute("create table offers(key text primary key)")
 
-        def fake_native(db, work, feed, eid, home, away, people):
+        def fake_native(db, work, feed, eid, home, away, people, pick=None):
             work.execute("insert into player_match values(?,?)", (eid, 1))
             return ("sheet", {1: dict(started=True)}, {}), "ok"
 
         with patch.object(ff, "HISTORY_FIXTURES_CACHED", 1), patch.object(ff, "native_result", fake_native):
             as_of = ff.dated_start_history(None, working, "bsd", {})
+            self.addCleanup(as_of.evidence.close)
             for eid in ("A", "B", "A", "B", "A"):  # each call evicts the other fixture
-                result, why = as_of.historical_fixture(eid, 1, 2)
+                result, why = as_of.historical_fixture(eid, 1, 2, (1, 2, 3, 4))
                 self.assertEqual(why, "ok")
         self.assertEqual(working.execute("select count(*) from player_match").fetchone()[0], 0)
 
 
-class AsOfHistoryTests(unittest.TestCase):
-    def test_as_of_matches_the_old_rule_for_every_capture_and_market(self):
-        rng = random.Random(11)
-        receipts = lambda day, h: [f"2026-{day}T{h:02d}:00:00Z"] * 6
-        fixtures = {}
-        for n in range(40):
-            day = f"{10 + n // 28:02d}-{1 + n % 28:02d}"
-            fixtures[f"E{n}"] = (f"2026-{day}T15:00:00Z", receipts(day, rng.choice([17, 18, 23])))
-        players = {pid: rng.sample(sorted(fixtures), 25) for pid in (11, 12, 13)}
-
-        class FakeDb:
-            def execute(self, sql, params):
-                pid = int(params[1])
-                rows = [(eid, fixtures[eid][0], 1, 2, rng_team[pid, eid], *fixtures[eid][1]) for eid in players[pid]]
-                return SimpleNamespace(fetchall=lambda: sorted(rows, key=lambda r: (r[1], r[0]), reverse=True))
-
-        rng_team = {(pid, eid): rng.choice([1, 1, 1, 2]) for pid in players for eid in fixtures}
-        facts = {}
-        for eid in fixtures:
-            by = {}
-            for pid in players:
-                if rng.random() < .85:
-                    by[pid] = dict(native_club=rng.choice([1, 1, 2]), started=rng.random() < .7,
-                                   minutes=rng.choice([0, 30, 90]), shots=rng.choice([None, 0, 2]), fouls_committed=1)
-            facts[eid] = None if rng.random() < .1 else ("sheet", by, {})
-
-        def fake_native(db, work, feed, eid, home, away, people):
-            return (facts[eid], "ok") if facts[eid] else (None, "missing")
-
-        working = sqlite3.connect(":memory:")
-        self.addCleanup(working.close)
-        with patch.object(ff, "native_result", fake_native), patch.object(ff, "HISTORY_FIXTURES_CACHED", 3), \
-             patch.object(ff, "HISTORY_PLAYERS_CACHED", 2), patch.object(ff, "HISTORY_AS_OF_CACHED", 4):
-            as_of = ff.dated_start_history(FakeDb(), working, "bsd", {})
-            checked = 0
-            for pid in players:
-                for market in ("shots", "fouls_committed", "tackles"):
-                    for day in range(1, 29, 3):
-                        capture = f"2026-11-{day:02d}T{rng.choice([12, 16, 21])}:30:00Z"
-                        expected = []
-                        for row in ff.history_before(as_of.records(pid), capture):
-                            native, _ = fake_native(None, None, None, row["fixture"], 1, 2, None)
-                            fact = native[1].get(pid) if native else None
-                            if fact and "started" in fact and fact["native_club"] == row["team"] \
-                                    and fact.get(market) is not None and (fact.get("minutes") or 0) > 0:
-                                expected.append({**{k: row[k] for k in ("fixture", "date", "kickoff", "available_at")},
-                                                 "stat_value": fact[market], "minutes": fact["minutes"],
-                                                 "started": fact["started"]})
-                        self.assertEqual(as_of(pid, market, capture), expected)
-                        checked += bool(expected)
-            self.assertGreater(checked, 10)
+# The as-of history is now read from the download log: its tests are in test_fable_forward_history_rule.py.
 
 
 class RunPlumbingTests(unittest.TestCase):
