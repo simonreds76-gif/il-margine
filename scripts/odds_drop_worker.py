@@ -15,6 +15,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import odds_drop as d
+import odds_drop_steam as steam
 import requests
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -433,6 +434,8 @@ def publish(db, store, directory, verify=False):
         )
         wrong += failed
         seen += checked
+        # Which book moves first in consensus moves, kept for good across days.
+        item["leaders"] = steam.update(db, sport, time.time())
     if wrong:
         warn(wrong, seen)
     raw = json.dumps(pair, separators=(",", ":"), allow_nan=False).encode()
@@ -463,6 +466,8 @@ def cycle(db, store, directory, check=False):
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             d.sweep(db, None, lambda cost, keyed: cadence(cost, early))
+            # A few final scores for matches that had a consensus move, inside the same budget guard.
+            steam.fetch_results(db, time.time())
     except d.Stop:
         print("Collector deferred by a guard or unavailable discovery.", flush=True)
     finally:
