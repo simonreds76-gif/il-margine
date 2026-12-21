@@ -122,7 +122,7 @@ export function checkAt(now: number, due?: number | null) {
 export const FINAL_SECONDS = 300;
 export const lateMove = (m: Move) => m.kickoff - m.received < FINAL_SECONDS;
 
-export type View = "review" | "drops" | "all" | "shift";
+export type View = "review" | "steam" | "drops" | "all" | "shift";
 export type FeedOptions = {
   view: View;
   cutoff: number;
@@ -419,4 +419,92 @@ export function outOfLine(m: Move, others: Tick[][], gap = 5) {
   const low = Math.min(...prices);
   const below = (100 * (low - Number(m.new))) / low;
   return below >= gap ? Math.round(below * 10) / 10 : null;
+}
+
+// A consensus move: three or more books shortening the same selection by
+// MIN_EACH % or more within WINDOW. Each book is measured from its own odds
+// WINDOW before the end of the move to its odds at the end, so a run of
+// small steps counts, and one book's blip cannot make it on its own.
+export const STEAM = { window: 15 * 60000, minBooks: 3, minEach: 2 };
+export type SteamBook = { book: string; before: number; after: number; change: number; first: Move };
+export type Steam = {
+  id: string;
+  sel: string;
+  first: Move;
+  moves: Move[];
+  books: SteamBook[];
+  median: number;
+  end: number;
+};
+
+const median = (xs: number[]) => {
+  const v = [...xs].sort((a, b) => a - b);
+  const mid = v.length >> 1;
+  return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+};
+
+// The odds standing at time t, joined or not: the last record at or before t.
+function standing(points: Tick[], t: number) {
+  let found: number | null = null;
+  for (const p of points) {
+    if (p.t > t) break;
+    found = p.price;
+  }
+  return found;
+}
+
+export function steams(rows: Move[], pointsOf: (m: Move, book: string) => Tick[], o = STEAM): Steam[] {
+  const bySel = new Map<string, Move[]>();
+  for (const m of rows) {
+    if (m.kind !== "price" || !(Number(m.drop) > 0)) continue;
+    const id = selection(m);
+    if (!bySel.has(id)) bySel.set(id, []);
+    bySel.get(id)!.push(m);
+  }
+  const out: Steam[] = [];
+  for (const [sel, drops] of bySel) {
+    if (new Set(drops.map((m) => m.book)).size < o.minBooks) continue;
+    drops.sort((x, y) => x.received - y.received);
+    const books = [...new Set(drops.map((m) => m.book))];
+    const series = new Map(books.map((b) => [b, pointsOf(drops[0], b)]));
+    let wave: Steam | null = null;
+    for (const end of drops) {
+      const t = Math.round(end.received * 1000);
+      const inside = drops.filter((m) => m.received * 1000 > t - o.window && m.received * 1000 <= t);
+      const moved: SteamBook[] = [];
+      for (const book of new Set(inside.map((m) => m.book))) {
+        const points = series.get(book) ?? [];
+        const before = standing(points, t - o.window) ?? Number(inside.find((m) => m.book === book)!.old);
+        const after = standing(points, t);
+        if (after == null || !(before > 1)) continue;
+        const change = (100 * (before - after)) / before;
+        if (change >= o.minEach)
+          moved.push({
+            book,
+            before,
+            after,
+            change,
+            first: inside.filter((m) => m.book === book).sort((x, y) => x.quoted - y.quoted)[0],
+          });
+      }
+      if (moved.length < o.minBooks) continue;
+      const found: Steam = {
+        id: sel + "/" + t,
+        sel,
+        first: moved.map((b) => b.first).sort((x, y) => x.quoted - y.quoted)[0],
+        moves: inside,
+        books: moved.sort((x, y) => x.first.quoted - y.first.quoted),
+        median: Math.round(median(moved.map((b) => b.change)) * 10) / 10,
+        end: t,
+      };
+      // Windows that overlap belong to one wave. Keep its strongest reading.
+      if (wave && t - wave.end <= o.window) {
+        if (found.books.length > wave.books.length || (found.books.length === wave.books.length && found.median >= wave.median))
+          out[out.length - 1] = wave = found;
+        continue;
+      }
+      out.push((wave = found));
+    }
+  }
+  return out;
 }

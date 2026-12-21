@@ -27,6 +27,9 @@ import {
   selectionLabel,
   sequenceIndex,
   seriesOf,
+  STEAM,
+  steams,
+  type Steam,
   timeScale,
   type Entry,
   type History,
@@ -87,6 +90,7 @@ const PERIODS: [string, string][] = [
 ];
 const VIEWS: [View, string][] = [
   ["review", "Drops"],
+  ["steam", "Steam"],
   ["drops", "All drops"],
   ["all", "All moves"],
   ["shift", "Line moves"],
@@ -657,6 +661,36 @@ export default function Board({ data }: { data: Snapshot }) {
     pullbacks,
     blips,
   ]);
+  // Consensus moves use every book, whatever the Book filter says.
+  const steamGroups = useMemo(() => {
+    if (view !== "steam") return [];
+    const rows = data.moves.filter(
+      (m) =>
+        (!upcoming || m.kickoff > now) &&
+        (!league || league === m.league) &&
+        (!market || market === m.market) &&
+        (!period || period === m.period) &&
+        (!words ||
+          (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition)).toLowerCase().includes(words)),
+    );
+    const found = steams(rows, (m, b) => chartPoints(m, [], charts.get(selection(m) + "/" + b)));
+    const byMatch = new Map<string, Steam[]>();
+    for (const st of found) {
+      const id = fixture(st.first);
+      if (!byMatch.has(id)) byMatch.set(id, []);
+      byMatch.get(id)!.push(st);
+    }
+    const strength = (x: Steam) => x.books.length * 100 + x.median;
+    const groups = [...byMatch.values()].map((list) =>
+      list.sort((x, y) => (sort === "newest" ? y.end - x.end : 0) || strength(y) - strength(x)),
+    );
+    return groups.sort(
+      (x, y) =>
+        (sort === "soonest" ? x[0].first.kickoff - y[0].first.kickoff : 0) ||
+        (sort === "newest" ? y[0].end - x[0].end : 0) ||
+        strength(y[0]) - strength(x[0]),
+    );
+  }, [data, labels, charts, view, now, upcoming, league, market, period, words, sort]);
   const pickOf = (m: Move): Chosen => ({ fx: fixture(m), sel: selection(m), key: keyOf(m) });
   const choose = (m: Move) => {
     setChosen(pickOf(m));
@@ -664,7 +698,8 @@ export default function Board({ data }: { data: Snapshot }) {
   };
   // On a wide screen the chart always shows something: the top row by default.
   const kept = chosen && data.moves.some((m) => fixture(m) === chosen.fx) ? chosen : null;
-  const open = closed ? null : (kept ?? (!narrow && entries[0] ? pickOf(entries[0].lead) : null));
+  const top = view === "steam" ? steamGroups[0]?.[0].first : entries[0]?.lead;
+  const open = closed ? null : (kept ?? (!narrow && top ? pickOf(top) : null));
   const sortNote = SORTS.find(([k]) => k === sort)?.[2];
   const detail = open && (
     <Detail
@@ -823,6 +858,116 @@ export default function Board({ data }: { data: Snapshot }) {
     );
   };
 
+  const steamRow = (group: Steam[]) => {
+    const st = group[0];
+    const m = st.first;
+    const id = fixture(m);
+    const isOpen = expanded.has(id);
+    const started = now >= m.kickoff;
+    const left = m.kickoff - now;
+    const mid = (xs: number[]) => {
+      const v = [...xs].sort((x, y) => x - y);
+      return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+    };
+    const before = mid(st.books.map((b) => b.before));
+    const after = mid(st.books.map((b) => b.after));
+    const latest = st.books
+      .map((b) => chartPoints(m, [], charts.get(selection(m) + "/" + b.book)).at(-1)?.price)
+      .filter((p): p is number => p != null);
+    const nowPrice = latest.length ? mid(latest) : null;
+    const state =
+      nowPrice == null
+        ? null
+        : nowPrice < after - 0.0005
+          ? "shorter"
+          : nowPrice <= after + 0.005
+            ? "held"
+            : nowPrice >= before - 0.0005
+              ? "reversed"
+              : "drifted";
+    const took = Math.max(0, st.end / 1000 - st.books[0].first.received);
+    const active = open?.fx === id;
+    return (
+      <li key={st.id} className={s.row} data-active={active}>
+        <button type="button" className={s.main} onClick={() => choose(m)} aria-pressed={active}>
+          <span className={s.kickoff}>
+            <b>{kickoffText(m.kickoff, now)}</b>
+            <small data-soon={!started && left < 900}>{started ? "started" : "in " + span(left)}</small>
+          </span>
+          <span className={s.match}>
+            <b>{teams(m)}</b>
+            <LeagueLabel m={m} />
+          </span>
+          <span className={s.move}>
+            <Pick m={m} />
+            <span>
+              <span className={s.price} title="Median of the books that moved">
+                {odds(before)} <em>→</em> <b>{odds(after)}</b>
+                <i data-dir="down">−{st.median.toFixed(1)}%</i>
+              </span>
+              <i className={s.low}>{st.books.length} books</i>
+            </span>
+          </span>
+          <span className={s.who}>
+            <span className={s.when}>
+              <b title={"First book moved at " + hms(m.quoted)}>{hms(m.quoted)}</b>
+              <small>
+                {span(Math.max(0, now - m.quoted))} ago · over {span(took)}
+              </small>
+            </span>
+            <span className={s.chain}>
+              {st.books.slice(0, 3).map((b) => (
+                <BookChip key={b.book} book={b.book} after={Math.round(b.first.quoted - m.quoted)} />
+              ))}
+              {st.books.length > 3 && <small>+{st.books.length - 3} more</small>}
+            </span>
+          </span>
+          <span className={s.state}>
+            {state && nowPrice != null && (
+              <small data-state={state}>
+                {started ? "Last" : "Now"} <b>{odds(nowPrice)}</b> {STATE[state]}
+              </small>
+            )}
+          </span>
+        </button>
+        {group.length > 1 && (
+          <button
+            type="button"
+            className={s.more}
+            aria-expanded={isOpen}
+            title={isOpen ? "Hide the other consensus moves" : "Show the other consensus moves in this match"}
+            onClick={() => {
+              const next = new Set(expanded);
+              if (isOpen) next.delete(id);
+              else next.add(id);
+              setExpanded(next);
+            }}
+          >
+            {isOpen ? "▴ Hide" : "▾ " + (group.length - 1)}
+          </button>
+        )}
+        {isOpen && (
+          <ul className={s.sub}>
+            {group.slice(1).map((x) => (
+              <li key={x.id} data-active={open?.sel === x.sel}>
+                <button type="button" onClick={() => choose(x.first)}>
+                  <time>{hms(x.first.quoted)}</time>
+                  <span className={s.chip}>{x.books.length} books</span>
+                  <Pick m={x.first} />
+                  <span className={s.price}>
+                    <i data-dir="down">−{x.median.toFixed(1)}%</i>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {narrow && active && detail}
+      </li>
+    );
+  };
+  const count = view === "steam" ? steamGroups.length : entries.length;
+
   return (
     <>
       <div className={s.bar}>
@@ -925,9 +1070,11 @@ export default function Board({ data }: { data: Snapshot }) {
         <section className={s.feed} aria-label="Matches">
           <p className={s.count}>
             <strong>
-              {entries.length} {entries.length === 1 ? "match" : "matches"}
+              {count} {count === 1 ? "match" : "matches"}
             </strong>{" "}
             · {sortNote} · times are when the odds moved, UK time
+            {view === "steam" &&
+              ` · ${STEAM.minBooks}+ books each ${STEAM.minEach}% shorter or more within ${STEAM.window / 60000} minutes`}
           </p>
           {h.chart_failed_day ? (
             <p className={s.alarm} role="alert">
@@ -935,20 +1082,21 @@ export default function Board({ data }: { data: Snapshot }) {
               record. Treat the charts with care until this is cleared.
             </p>
           ) : null}
-          {entries.length ? (
+          {count ? (
             <ol>
-              {entries.slice(0, limit).map(row)}
-              {entries.length > limit && (
+              {view === "steam" ? steamGroups.slice(0, limit).map(steamRow) : entries.slice(0, limit).map(row)}
+              {count > limit && (
                 <li>
                   <button type="button" className={s.link} onClick={() => setLimit(limit + 80)}>
-                    Show {Math.min(80, entries.length - limit)} more matches
+                    Show {Math.min(80, count - limit)} more matches
                   </button>
                 </li>
               )}
             </ol>
           ) : (
             <p className={s.empty}>
-              No {view === "shift" ? "line moves" : "moves"} match these filters.
+              No {view === "shift" ? "line moves" : view === "steam" ? "consensus moves" : "moves"} match these
+              filters.
               {upcoming && " Started matches are under All 24h."}
               {view === "review" && " Lower the minimum drop to see smaller moves."}
             </p>
