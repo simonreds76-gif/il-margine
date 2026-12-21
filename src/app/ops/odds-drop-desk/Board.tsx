@@ -678,7 +678,7 @@ export default function Board({ data }: { data: Snapshot }) {
     const points = m.kind === "price" ? chartPoints(m, [], charts.get(seriesOf(m))) : [];
     const state = nowOf(m, points);
     const kind = context(m, points)?.kind;
-    const day = state && points[0] ? (100 * (state.price - points[0].price)) / points[0].price : null;
+    const onDay = state && points[0] ? (100 * (state.price - points[0].price)) / points[0].price : null;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
     const order = bookOrder(sequences.get(m));
@@ -738,10 +738,10 @@ export default function Board({ data }: { data: Snapshot }) {
             {state && (
               <small data-state={state.state}>
                 {started ? "Last" : "Now"} <b>{odds(state.price)}</b> {STATE[state.state]}
-                {day != null && (
+                {onDay != null && (
                   <span title="Change since the first odds we recorded for this book, up to 24 hours back">
                     {" "}
-                    · day {(day < 0 ? "−" : "+") + Math.abs(day).toFixed(1)}%
+                    · day {(onDay < 0 ? "−" : "+") + Math.abs(onDay).toFixed(1)}%
                   </span>
                 )}
               </small>
