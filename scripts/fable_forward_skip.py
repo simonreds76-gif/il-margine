@@ -112,8 +112,8 @@ def local_modules(root=ROOT_MODULE):
             continue
         seen.add(name)
         path = getattr(module,"__file__",None)
-        if not path or Path(path).resolve().parent != folder:
-            continue
+        if not path or Path(path).resolve().parent != folder or not Path(path).is_file():
+            continue  # not one of this folder's files (a name with no file behind it is not code to hash)
         # Keyed by file name: the job runs fable_forward.py as __main__, the tests import it.
         found[Path(path).stem] = Path(path).resolve()
         for value in vars(module).values():

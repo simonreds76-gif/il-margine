@@ -370,6 +370,22 @@ class Marks(unittest.TestCase):
             self.assertEqual(skip.code_digest(), imported)
 
 
+    def test_a_loaded_name_with_no_file_behind_it_is_left_out_of_the_code_hash(self):
+        # A helper patched in from a session read from standard input says its file is "<stdin>" in the current folder.
+        import sys
+        import types
+        base = skip.code_digest()
+        ghost = types.ModuleType("ghost")
+        ghost.__file__ = str(Path(ff.__file__).resolve().parent/"<stdin>")
+
+        def helper():
+            pass
+        helper.__module__ = "ghost"
+        with patch.dict(sys.modules, {"ghost": ghost}), patch.object(ff, "ghost_helper", helper, create=True):
+            self.assertNotIn("<stdin>", skip.local_modules())
+            self.assertEqual(skip.code_digest(), base)
+
+
 class Record(unittest.TestCase):
     def test_what_is_recorded_is_read_back_and_cannot_be_changed(self):
         with tempfile.TemporaryDirectory() as tmp:
