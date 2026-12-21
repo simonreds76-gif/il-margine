@@ -143,6 +143,30 @@ def scratch_root():
     return Path("D:/IlMargine/tmp") if _windows() else None
 
 
+def remove_stale_scratch(root, prefix, older_than_hours, now=None):
+    """Remove scratch folders that an interrupted run left behind (Task Scheduler's time limit, a reboot).
+
+    Only folders named prefix* directly under root, and only when nothing in them changed for older_than_hours,
+    so a run in progress is never touched. Returns the names removed."""
+    if root is None or not Path(root).is_dir() or not older_than_hours:
+        return []
+    import time
+    now = time.time() if now is None else now
+    removed = []
+    for folder in sorted(Path(root).glob(prefix + "*")):
+        if not folder.is_dir() or folder.is_symlink():
+            continue
+        try:
+            newest = max([folder.stat().st_mtime] + [f.stat().st_mtime for f in folder.iterdir()])
+        except OSError:
+            continue
+        if now - newest >= older_than_hours * 3600:
+            shutil.rmtree(folder, ignore_errors=True)
+            if not folder.exists():
+                removed.append(folder.name)
+    return removed
+
+
 def keep_temp_files_in(folder):
     """Send SQLite and Python temp files to the scratch folder (on Windows SQLite reads TMP/TEMP)."""
     for name in ("TMP", "TEMP", "TMPDIR", "SQLITE_TMPDIR"):

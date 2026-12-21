@@ -336,3 +336,61 @@ class GuardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class InterruptedRunTests(unittest.TestCase):
+    """19 Dec 2026: Task Scheduler cut a run off at its 2 h limit; its scratch stayed on D: and the next
+    run refused to start with 8.7 GB free."""
+
+    def test_each_stage_frees_its_scratch_file_when_done(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            scratch = ff.Scratch(tmp)
+            self.addCleanup(scratch.close)
+            for row in mixed_rows():
+                scratch.add_raw(row)
+            ff.choose_staged(scratch)
+            self.assertTrue((Path(tmp) / "raw.sqlite3").exists())
+            scratch.drop("raw")
+            self.assertFalse((Path(tmp) / "raw.sqlite3").exists())
+            self.assertTrue(list(scratch.chosen()), "chosen rows still readable after raw is gone")
+            scratch.drop("chosen")
+            self.assertFalse((Path(tmp) / "chosen.sqlite3").exists())
+            scratch.add_joined({"x": 1})
+            self.assertEqual(list(scratch.joined()), [{"x": 1}])
+
+    def test_old_scratch_is_removed_and_a_live_run_is_left_alone(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            old, live, other = root / "fable-forward-old", root / "fable-forward-live", root / "keep-me"
+            for folder in (old, live, other):
+                folder.mkdir()
+                (folder / "raw.sqlite3").write_bytes(b"x" * 10)
+            now = 1_800_000_000
+            for path in (old, old / "raw.sqlite3", other, other / "raw.sqlite3"):
+                os.utime(path, (now - 7 * 3600, now - 7 * 3600))
+            for path in (live, live / "raw.sqlite3"):
+                os.utime(path, (now - 600, now - 600))
+            removed = guard.remove_stale_scratch(root, "fable-forward-", 6, now=now)
+            self.assertEqual(removed, ["fable-forward-old"])
+            self.assertFalse(old.exists())
+            self.assertTrue(live.exists() and other.exists())
+            self.assertEqual(guard.remove_stale_scratch(None, "fable-forward-", 6), [])
+            self.assertEqual(guard.remove_stale_scratch(root, "fable-forward-", 0, now=now), [])
+
+    def test_deadline_stops_an_append_and_rolls_it_back(self):
+        rows = [dict(key=f"k{i}", date="2026-12-12", fixture="F", kind="price", book="Bet365", market="shots",
+                     side="over", line=0.5, price=2.0, captured_at="2026-12-12T14:00:00Z", player_identity_id="IMP-1",
+                     native_player=1, native_club=2, outcome_value=1, offset_minutes=-50) for i in range(30000)]
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(Path(tmp) / "forward.sqlite3")) as db:
+            self.assertEqual(ff.append(db, rows[:5]), (5, 0))
+            calls = iter([False, False] + [True] * 10)  # set_deadline, on time at row 0, out of time at row 20,000
+            with patch.object(ff.time, "monotonic", side_effect=lambda: 2e9 if next(calls) else 0.0):
+                ff.set_deadline(1)
+                try:
+                    with self.assertRaises(ff.DeadlineReached):
+                        ff.append(db, rows)
+                finally:
+                    ff.set_deadline(0)
+            self.assertEqual(db.execute("select count(*) from observations").fetchone()[0], 5)
+            self.assertIsNone(ff._DEADLINE)
