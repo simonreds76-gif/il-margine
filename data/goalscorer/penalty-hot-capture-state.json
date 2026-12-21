@@ -440,9 +440,18 @@
     "11601470216674310130": "2026-12-20",
     "7341764857327068641": "2026-12-20"
   },
-  "updated_at": "2026-12-21T11:25:08.667563+00:00",
-  "checked_this_run": 0,
-  "errors": [],
+  "updated_at": "2026-12-21T11:57:27.866867+00:00",
+  "checked_this_run": 2,
+  "errors": [
+    {
+      "match_id": "11236345758553118575",
+      "reason": "unresolved_player_timeline"
+    },
+    {
+      "match_id": "2036462142731469393",
+      "reason": "unresolved_player_timeline"
+    }
+  ],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -18044,11 +18053,11 @@
       "state": "pending",
       "first_seen": "2026-12-13T02:00:17.308981+00:00",
       "pending_since": "2026-12-13T02:00:17.308981+00:00",
-      "last_attempt": "2026-12-21T05:49:12.406388+00:00",
-      "attempts": 32,
+      "last_attempt": "2026-12-21T11:57:27.866867+00:00",
+      "attempts": 33,
       "proof_version": 4,
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-21T11:49:12.406388+00:00",
+      "next_attempt": "2026-12-21T17:57:27.866867+00:00",
       "observed_penalties": [
         [
           "home",
@@ -18062,8 +18071,8 @@
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-14T00:38:34.217211+00:00",
-        "attempts": 26,
-        "last_observed": "2026-12-21T05:49:12.406388+00:00",
+        "attempts": 27,
+        "last_observed": "2026-12-21T11:57:27.866867+00:00",
         "escalated_at": "2026-12-16T10:24:55.508486+00:00"
       }
     },
@@ -19526,8 +19535,8 @@
       "state": "pending",
       "first_seen": "2026-12-20T00:39:25.153610+00:00",
       "pending_since": "2026-12-20T00:39:25.153610+00:00",
-      "last_attempt": "2026-12-21T05:49:12.406388+00:00",
-      "attempts": 4,
+      "last_attempt": "2026-12-21T11:57:27.866867+00:00",
+      "attempts": 5,
       "proof_version": 4,
       "observed_penalties": [
         [
@@ -19538,15 +19547,15 @@
           "scored"
         ]
       ],
-      "penalty_source": "private_feed",
+      "penalty_source": "pitchapi",
       "evidence_case": {
         "reason": "unresolved_player_timeline",
         "first_observed": "2026-12-20T20:01:03.070291+00:00",
-        "attempts": 4,
-        "last_observed": "2026-12-21T05:49:12.406388+00:00"
+        "attempts": 5,
+        "last_observed": "2026-12-21T11:57:27.866867+00:00"
       },
       "reason": "unresolved_player_timeline",
-      "next_attempt": "2026-12-21T11:49:12.406388+00:00"
+      "next_attempt": "2026-12-21T17:57:27.866867+00:00"
     },
     "12260774681106086849": {
       "league": "la-liga",
@@ -20576,7 +20585,7 @@
     },
     "20261213": {
       "ok": true,
-      "checked_at": "2026-12-21T00:38:54.581616+00:00",
+      "checked_at": "2026-12-21T11:57:27.866867+00:00",
       "expected": 19,
       "match_ids": [
         "11236345758553118575",
@@ -20672,7 +20681,7 @@
     },
     "20261220": {
       "ok": true,
-      "checked_at": "2026-12-21T11:25:08.667563+00:00",
+      "checked_at": "2026-12-21T11:57:27.866867+00:00",
       "expected": 17,
       "match_ids": [
         "11121211307132382366",
@@ -20697,7 +20706,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-21T11:25:08.667563+00:00",
+      "checked_at": "2026-12-21T11:57:27.866867+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
