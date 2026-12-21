@@ -9,33 +9,105 @@ the ledger only ever gains rows, so:
     its fixtures, read from the index alone, plus the export code;
   - quotes.csv.gz is put together from the date files by copying bytes. Unzipped it is the same text as before.
 
-Each date file is two gzip parts: the header line, then the rows. A gzip file may hold several parts, so every
-date file opens as a normal CSV with its header, and the rows part can be copied on its own into the whole file.
+Every file is one plain gzip part, so any reader opens it (a file of several gzip parts joined end to end is
+read only as far as the first part by some readers, Windows PowerShell 5.1 among them). Inside a date file the
+header line and the rows are packed as two runs that each end on a full flush: a run then stands on its own,
+with no reference into the bytes before it, so the packed rows can be copied as they are into the whole file.
+The whole file's checksum is worked out from the dates' checksums, without reading the rows again.
 The files are written without clock times, so the same rows always give the same bytes.
 
 index.json lists each date's mark, size, hash and saved counts for the report. Everything here can be deleted:
 the next run makes it again from the ledger.
 """
-import gzip
 import hashlib
 import io
 import json
 import os
+import zlib
 from collections import defaultdict
 from pathlib import Path
 from uuid import uuid4
 
 FOLDER = "quotes-by-date"
 INDEX = "index.json"
-FORMAT = 1
+FORMAT = 2  # 1 joined several gzip parts; never merged
 BLOCK = 1 << 20
 # One pass over the observation_day index: no table row is read.
 PLAN_QUERY = "select date,fixture,count(*),max(rowid) from observations group by date,fixture order by date,fixture"
 
 
-def member(data):
-    """One gzip part holding these bytes, with no clock time inside."""
-    return gzip.compress(data,mtime=0)
+GZIP_START = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x02\xff"  # deflate, no name, no clock time, best compression, any system
+LAST_BLOCK = b"\x03\x00"  # an empty final deflate block: closes a stream made of flushed runs
+
+
+def _times(matrix, vector):
+    total,i = 0,0
+    while vector:
+        if vector & 1:
+            total ^= matrix[i]
+        vector >>= 1
+        i += 1
+    return total
+
+
+def _square(matrix):
+    return [_times(matrix,row) for row in matrix]
+
+
+def crc32_combine(first, second, second_length):
+    """The CRC-32 of two byte strings joined, from the CRC of each and the length of the second (as zlib's C
+    function of the same name; Python's zlib does not offer it)."""
+    if second_length <= 0:
+        return first
+    odd = [0xedb88320]+[1<<n for n in range(31)]  # the operator for one zero bit
+    even = _square(odd)                              # two zero bits
+    odd = _square(even)                              # four
+    while True:
+        even = _square(odd)                          # first time round: one zero byte
+        if second_length & 1:
+            first = _times(even,first)
+        second_length >>= 1
+        if not second_length:
+            break
+        odd = _square(even)
+        if second_length & 1:
+            first = _times(odd,first)
+        second_length >>= 1
+        if not second_length:
+            break
+    return first ^ second
+
+
+def packed_run(data):
+    """These bytes packed as a run that stands on its own and can be followed by another."""
+    packer = zlib.compressobj(9,zlib.DEFLATED,-15)
+    return packer.compress(data)+packer.flush(zlib.Z_FULL_FLUSH)
+
+
+def gzip_end(crc, size):
+    return LAST_BLOCK+crc.to_bytes(4,"little")+(size & 0xffffffff).to_bytes(4,"little")
+
+
+class RowsRun(io.RawIOBase):
+    """Packs what is written to it into one run in a file, keeping the checksum and length of what went in."""
+
+    def __init__(self, raw):
+        self.raw = raw
+        self.packer = zlib.compressobj(9,zlib.DEFLATED,-15)
+        self.crc,self.size,self.packed = 0,0,0
+
+    def writable(self):
+        return True
+
+    def write(self, data):
+        data = bytes(data)
+        self.crc = zlib.crc32(data,self.crc)
+        self.size += len(data)
+        self.packed += self.raw.write(self.packer.compress(data))
+        return len(data)
+
+    def finish(self):
+        self.packed += self.raw.write(self.packer.flush(zlib.Z_FULL_FLUSH))
 
 
 def fixture_plan(db):
@@ -101,16 +173,20 @@ class DateFiles:
             return None
 
     def write(self, day, header, write_rows):
-        """Write one date file: the header part, then the rows part from write_rows(text stream)."""
+        """Write one date file: the header line, then the rows from write_rows(text stream)."""
         self.folder.mkdir(parents=True,exist_ok=True)
         tmp = self.folder/(day+"-"+uuid4().hex+".tmp")
         try:
             with open(tmp,"wb") as raw:
-                raw.write(member(header))
+                raw.write(GZIP_START+packed_run(header))
                 rows_at = raw.tell()
-                with gzip.GzipFile(filename="",fileobj=raw,mode="wb",mtime=0) as packed, \
-                     io.TextIOWrapper(packed,encoding="utf-8",newline="") as text:
-                    write_rows(text)
+                run = RowsRun(raw)
+                text = io.TextIOWrapper(io.BufferedWriter(run,BLOCK),encoding="utf-8",newline="")
+                write_rows(text)
+                text.flush()
+                run.finish()
+                text.detach()
+                raw.write(gzip_end(crc32_combine(zlib.crc32(header),run.crc,run.size),len(header)+run.size))
             digest,size = hashlib.sha256(),0
             with open(tmp,"rb") as raw:
                 for block in iter(lambda: raw.read(BLOCK),b""):
@@ -120,7 +196,8 @@ class DateFiles:
         finally:
             if tmp.exists():
                 tmp.unlink()
-        return dict(rows_at=rows_at,bytes=size,sha256=digest.hexdigest())
+        return dict(rows_at=rows_at,rows_bytes=run.packed,rows_crc=run.crc,rows_size=run.size,bytes=size,
+                    sha256=digest.hexdigest())
 
     def prune(self, keep):
         """Remove date files that no fixture belongs to any more, and files left by a stopped run."""
@@ -137,31 +214,33 @@ class DateFiles:
     def assemble(self, target, header, dates):
         """Write the whole export from the date files. dates: {day: entry} in export order.
 
-        Every file is checked against its recorded hash while it is copied. Returns the dates that failed the
-        check; if there are any, the target is left as it was."""
+        Each date's packed rows are copied as they are. Every file is checked against its recorded hash while
+        it is read. Returns the dates that failed the check; if there are any, the target is left as it was."""
         tmp = self.out/("quotes-"+uuid4().hex+".tmp")
         bad = []
+        crc,size = zlib.crc32(header),len(header)
         try:
             with open(tmp,"wb") as whole:
-                whole.write(member(header))
+                whole.write(GZIP_START+packed_run(header))
                 for day,entry in dates.items():
-                    digest,left = hashlib.sha256(),entry["rows_at"]
+                    digest,position = hashlib.sha256(),0
+                    first,last = entry["rows_at"],entry["rows_at"]+entry["rows_bytes"]
                     try:
                         with open(self.path(day),"rb") as part:
-                            while left:
-                                block = part.read(min(left,BLOCK))
-                                if not block:
-                                    break
-                                digest.update(block)
-                                left -= len(block)
                             for block in iter(lambda: part.read(BLOCK),b""):
                                 digest.update(block)
-                                whole.write(block)
+                                wanted = block[max(first-position,0):max(last-position,0)]
+                                if wanted:
+                                    whole.write(wanted)
+                                position += len(block)
                     except OSError:
                         bad.append(day)
                         continue
-                    if left or digest.hexdigest() != entry["sha256"]:
+                    if position != entry["bytes"] or digest.hexdigest() != entry["sha256"]:
                         bad.append(day)
+                    crc = crc32_combine(crc,entry["rows_crc"],entry["rows_size"])
+                    size += entry["rows_size"]
+                whole.write(gzip_end(crc,size))
             if not bad:
                 os.replace(tmp,target)
         finally:
