@@ -172,7 +172,7 @@ class HistoryCacheTests(unittest.TestCase):
 class RunPlumbingTests(unittest.TestCase):
     """run() through the scratch table gives the same ledger, export and report as the list-based run."""
 
-    def fake_resolve(self, args, captured, cutoff, emit=None):
+    def fake_resolve(self, args, captured, cutoff, emit=None, unchanged=None, counted=None):
         rows = []
         emit = emit or rows.append
         reasons, missed = Counter(), defaultdict(set)

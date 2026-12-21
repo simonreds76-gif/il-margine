@@ -25,6 +25,7 @@ from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, mov
 from fable_fouls import nonnegative
 from fable_forward_store import COLUMNS, History, Ledger, Writer, as_history, history_csv, schema as ledger_schema
 import fable_forward_guard as guard
+import fable_forward_skip as unchanged_fixtures
 from fable_theo_ladder import append_ladder, read_ladder
 from football_identity_names import ClubNames, folded
 from football_identity_review import disputed_keys
@@ -626,6 +627,19 @@ def dated_start_history(db,working,feed,native_people,evidence=None):
             results.append({**{k:row[k] for k in ("fixture","date","kickoff")},"available_at":known[row["fixture"]],
                             "stat_value":fact[market],"minutes":fact["minutes"],"started":fact["started"]})
         return History(results)  # its stored text and name are worked out once for all the rows that share it
+    def evidence_state(pid,upto):
+        """Everything this player's start histories can draw on for captures up to a moment: his earlier matches
+        and, for each, which downloads counted from when. Nothing later is in it, and no body is read: a download
+        never changes, so the same state means the same history for every capture up to then. A match with no
+        evidence by then (a season filled in later, say) cannot count for any such capture and is left out."""
+        instant=datetime.fromisoformat(upto)
+        state=[]
+        for row,kickoff,versions in player_matches(pid)[0]:
+            known=[[start.isoformat(),version] for start,version in versions if start<=instant] if kickoff<=instant else []
+            if known:
+                state.append([row["fixture"],row["kickoff"],row["home"],row["away"],row["team"],known])
+        return state
+    as_of.state=evidence_state
     as_of.historical_fixture=historical_fixture
     as_of.records=records
     as_of.evidence=log
@@ -664,8 +678,11 @@ def fixture_club_lookup(club_names, clubs, scheduled):
     return resolve_clubs
 
 
-def resolve(args, captured, cutoff, emit=None):
-    """captured may be a list or any re-iterable (it is read twice). Joined rows go to emit, or are returned."""
+def resolve(args, captured, cutoff, emit=None, unchanged=None, counted=None):
+    """captured may be a list or any re-iterable (it is read twice). Joined rows go to emit, or are returned.
+
+    unchanged (fable_forward_skip.Unchanged): a fixture it says is the same as when its rows were last stored is
+    not rebuilt; each of its rows that would join goes to counted(row, fixture) instead of emit."""
     root=args.archive
     identity=root/"identity"
     people,clubs,leagues,review=[document(identity/(k+".json")) for k in ("players","clubs","leagues","review")]
@@ -710,10 +727,13 @@ def resolve(args, captured, cutoff, emit=None):
                    name=row["name"],club=stated,source_id=row["source_player"])
             return source_key(n),n
 
+        marks=unchanged_fixtures.NameMarks() if unchanged is not None else None
         for row in captured:
             key,n=name_of(row)
             names.setdefault(key,n)
             requested.setdefault((row["kickoff"],n["home"],n["away"]),set()).add(row["scope"])
+            if marks is not None:
+                marks.add(key,row)
         for eid,scope,kickoff,h,a,home,away in fixture_rows:
             if scope not in requested.get((kickoff,home,away),set()):
                 continue
@@ -735,6 +755,20 @@ def resolve(args, captured, cutoff, emit=None):
         hub_names=[n for n in names.values() if n["source"]==STATSHUB_SOURCE]
         decisions.update((source_key(r),r) for r in apply_names(people,review,hub_names,candidates,cutoff[:10],squad_observations(root)))
         historical=dated_start_history(db,history_working,args.feed,native_people,evidence)
+        same=set()
+        if unchanged is not None:
+            # One fingerprint per fixture, from everything its joined rows are made of (see fable_forward_skip).
+            parts=defaultdict(list)
+            for key,c in decisions.items():
+                if key in marks and c.get("fixture") in outcomes and supports_primary(c["status"],c["reason"]):
+                    pid=people[c["player"]]["ids"]["feed"]
+                    parts[c["fixture"]].append([key,*marks.mark(key),c,pid,clubs[c["linked_club"]]["ids"]["feed"],
+                                                native_people.get(pid),historical.state(pid,marks.last_capture(key))])
+            code=unchanged_fixtures.code_digest()
+            for fixture,named in parts.items():
+                on_time()
+                if unchanged.same(fixture,unchanged_fixtures.fingerprint(fixture,outcomes[fixture],named,HISTORY_RULE,code)):
+                    same.add(fixture)
         rows=[]
         emit=emit or rows.append
         reasons=Counter()
@@ -756,6 +790,11 @@ def resolve(args, captured, cutoff, emit=None):
                 facts,checks=outcomes[c["fixture"]]
                 f=facts.get(pid) or {}
                 if f.get("native_club")==tid and "started" in f and (f.get("minutes") or 0)>0 and f.get(row["market"]) is not None and checks[row["market"]]=="agree":
+                    if c["fixture"] in same:
+                        unchanged.rows_not_rebuilt+=1
+                        if counted:
+                            counted(row,c["fixture"])
+                        continue
                     payload={k:row[k] for k in row if k!="decimal_odds"}
                     payload.update(date=row["kickoff"][:10],fixture=c["fixture"],price=row["decimal_odds"],
                          player_identity_id=c["player"],native_player=pid,native_club=tid,outcome_value=f[row["market"]],
@@ -925,11 +964,13 @@ def publish_readme(folder,report):
     os.replace(tmp,folder/"README.md")
 
 
-def deliver(args, rows, report, ladder_rows=(), before_publish=None):
+def deliver(args, rows, report, ladder_rows=(), before_publish=None, unchanged=None):
     args.out.mkdir(parents=True,exist_ok=True)
     # closing(): Windows cannot remove or replace a database file that still has an open handle.
     with closing(sqlite3.connect(args.out/"forward.sqlite3")) as db, db:
         added,collision=append(db,rows)
+        if unchanged is not None:
+            unchanged.record(db,report["as_of"])  # only now: the rows these fingerprints cover are in the ledger
         ladder_added,ladder_conflicts=append_ladder(db,ladder_rows)
         if before_publish:
             before_publish()
@@ -1077,20 +1118,24 @@ class JoinedTally:
         self.price_fixtures,self.any_fixtures,self.movi_fixtures=set(),set(),set()
 
     def __call__(self, row):
+        self.store(row)
+        self.count(row,row["fixture"])
+
+    def count(self, row, fixture):
+        """Count a row that joins to this fixture. A row of an unchanged fixture is counted without being rebuilt."""
         self.seen+=1
         if self.seen%20000==0:
             on_time()
-        self.store(row)
         self.metrics[row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE)]["joined"]+=1
-        self.any_fixtures.add(row["fixture"])
+        self.any_fixtures.add(fixture)
         if row["kind"]!="price":
             self.theo+=1
             return
         self.prices+=1
-        self.price_fixtures.add(row["fixture"])
+        self.price_fixtures.add(fixture)
         if row.get("source")==MOVIODDS_SOURCE:
             self.movi+=1
-            self.movi_fixtures.add(row["fixture"])
+            self.movi_fixtures.add(fixture)
 
 
 def run(args):
@@ -1118,7 +1163,10 @@ def run(args):
             scratch.drop("raw")
             stage("choose")
             tally=JoinedTally(scratch.add_joined)
-            _,coverage,reasons,missed,known,checked,errors=resolve(args,scratch.chosen(),cutoff,emit=tally)
+            settled=unchanged_fixtures.Unchanged.load(args.out/"forward.sqlite3",cutoff,getattr(args,"full",False),
+                                                      getattr(args,"full_every_days",unchanged_fixtures.FULL_EVERY_DAYS))
+            _,coverage,reasons,missed,known,checked,errors=resolve(args,scratch.chosen(),cutoff,emit=tally,
+                                                                    unchanged=settled,counted=tally.count)
             scratch.drop("chosen")
             stage("resolve")
             metrics=tally.metrics
@@ -1140,11 +1188,11 @@ def run(args):
                  identity_by_source=coverage,moviodds_archive=moviodds,
                  fixtures_by_check=dict(Counter(checked.values())),held_body_errors=errors,by_book_and_market=all_books)
             run_stats=dict(scratch_rows=scratch.raw_rows,joined_rows=scratch.joined_rows,minutes_by_stage=stages,
-                           start_history_rule=HISTORY_RULE,
+                           start_history_rule=HISTORY_RULE,unchanged_fixtures=settled.summary(),
                            memory_cap_mb=getattr(args,"memory_cap_mb",None),memory_cap_applied=getattr(args,"memory_cap_applied",False),
                            preflight=getattr(args,"preflight",None))
             report["run"]=run_stats
-            result=deliver(args,scratch.joined(),report,ladder_rows,before_publish=lambda: stage("append"))
+            result=deliver(args,scratch.joined(),report,ladder_rows,before_publish=lambda: stage("append"),unchanged=settled)
             stage("export")
             run_stats["peak_memory_mb"]=guard.peak_memory_mb()
             atomic_json(args.out/("report-"+report["as_of"][:10]+".json"),report)
@@ -1171,6 +1219,9 @@ def main():
     p.add_argument("--min-commit-headroom-gb",type=float,default=4,help="refuse to start with less Windows commit headroom")
     p.add_argument("--deadline-minutes",type=float,default=225,
                    help="stop cleanly after this long (keep it under the scheduled task's limit); 0 turns it off")
+    p.add_argument("--full",action="store_true",help="rebuild every fixture, also those with nothing changed")
+    p.add_argument("--full-every-days",type=float,default=unchanged_fixtures.FULL_EVERY_DAYS,
+                   help="rebuild every fixture when the last full run is this old; 0: only with --full")
     p.add_argument("--stale-scratch-hours",type=float,default=6,
                    help="at start, remove scratch folders of earlier runs untouched for this long")
     args=p.parse_args()
