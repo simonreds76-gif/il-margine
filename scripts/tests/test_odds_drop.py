@@ -35,6 +35,9 @@ def quote(t, price=2, line=-0.25, book="crown", **extra):
     )
 
 
+EVENT_KICKOFF = T + 3600
+
+
 def entry(t, *rows, event="evt_a"):
     return {
         "event_id": event,
@@ -98,7 +101,7 @@ class TestDesk(unittest.TestCase):
             quote(T + 1, 1.6, status="suspended"),
             quote(T + 2, prices={"home": 1.1}),
             quote(T - 900, 1.7),
-            quote(T + 3, 1.7, period="half_time"),
+            quote(T + 3, 1.7, period="second_half"),
             quote(T + 4, 1.7, format="hong_kong"),
         ]:
             self.poll(T + 90, q)
@@ -206,7 +209,8 @@ class TestDesk(unittest.TestCase):
             )
             for call in send.call_args_list:
                 self.assertEqual(call.args[1], "odds/batch")
-                self.assertEqual(call.kwargs["body"]["period"], "full_time")
+                # No period filter: one call returns full time and half time.
+                self.assertNotIn("period", call.kwargs["body"])
                 self.assertEqual(
                     call.kwargs["body"]["bookmakers"], ",".join(desk.BOOKS)
                 )
@@ -647,3 +651,52 @@ class TestDesk(unittest.TestCase):
         self.assertEqual(["crown"], board["moves"][0]["leaders"])
         self.assertEqual(90, board["moves"][0]["lag"])
         self.assertFalse(desk.board(self.db, "basketball", T + 86400 + 120)["leadIn"])
+
+
+class HalfTime(unittest.TestCase):
+    def setUp(self):
+        self.db = desk.connect(":memory:")
+        self.addCleanup(self.db.close)
+
+    def poll(self, t, *rows):
+        desk.ingest(self.db, [EVENT], {"data": [entry(t, *rows)]}, t, t)
+
+    def test_half_time_is_its_own_series_in_both_sports(self):
+        for sport in desk.MARKETS:
+            db = desk.connect(":memory:")
+            self.addCleanup(db.close)
+            e = dict(EVENT, sport=sport)
+            ft = lambda t, p: quote(t, p)
+            ht = lambda t, p: quote(t, p, period="half_time")
+            desk.ingest(db, [e], {"data": [entry(T, ft(T, 2), ht(T, 2.5))]}, T, T)
+            desk.ingest(db, [e], {"data": [entry(T + 90, ft(T, 2), ht(T + 60, 2.2))]}, T + 90, T + 90)
+            (move,) = [m for m in desk.board(db, sport, T + 100)["moves"] if m["kind"] == "price" and m["side"] == "home"]
+            self.assertEqual(("half_time", "2.5", "2.2"), (move["period"], move["old"], move["new"]))
+
+    def test_a_half_time_line_never_moves_the_full_time_baseline(self):
+        self.poll(T, quote(T, 2), quote(T, 1.5, period="half_time"))
+        self.poll(T + 90, quote(T, 2), quote(T + 60, 1.4, period="half_time"))
+        self.poll(T + 180, quote(T + 120, 1.8), quote(T + 60, 1.4, period="half_time"))
+        moves = [m for m in desk.board(self.db, "football", T + 200)["moves"] if m["side"] == "home"]
+        full = [m for m in moves if m["period"] == "full_time"]
+        self.assertEqual([("2", "1.8")], [(m["old"], m["new"]) for m in full])
+
+    def test_uk_comparison_is_full_time_only(self):
+        rows = [
+            {
+                "market": "MATCH_ODDS",
+                "bookmaker": "Bet365",
+                "line": "",
+                "odds_decimal": "1.9",
+                "event_id": "loc",
+                "side": "home",
+                "captured_at": desk.iso(T + 50),
+                "kickoff_at": desk.iso(EVENT_KICKOFF),
+                "snapshot_kind": "live_capture",
+            }
+        ]
+        base = dict(sport="football", kind="price", local_id="loc", market="1x2", line="", side="home", received=T, kickoff=EVENT_KICKOFF)
+        full, half = dict(base, period="full_time"), dict(base, period="half_time")
+        desk.compare([full, half], rows)
+        self.assertEqual(1.9, full["uk"]["price"])
+        self.assertIsNone(half["uk"])
