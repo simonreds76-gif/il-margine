@@ -1,5 +1,6 @@
 """Translate verified calendar rows to the three existing publishing contracts."""
 from collections import defaultdict
+import sys
 from datetime import date, datetime, timedelta, timezone
 
 from soccer_data_feed import Feed, LEAGUES, Pending, dt, norm, opaque, StoppageUnread
@@ -77,7 +78,7 @@ def scheduled(league, start, end, old, feed=None):
 
 def atlas_rows(aliases, clubs, registry, portraits, now, days, feed=None):
     feed = feed or Feed()
-    fixtures, timestamps = [], {}
+    fixtures, timestamps, unmatched = [], {}, set()
     for league in LEAGUES:
         atlas_league = "premier-league" if league == "epl" else league
         rows, timestamps[league] = feed.calendar(league)
@@ -100,6 +101,11 @@ def atlas_rows(aliases, clubs, registry, portraits, now, days, feed=None):
                     m = hits[0]
                     manager = dict(id=m["id"], name=m["name"], checkedAt=timestamps[league],
                                    status="verified", portrait=portraits.get(m["id"], {}).get("file"))
+                elif (atlas_league, name) not in unmatched:
+                    # Log only (stderr), once per club: shows the exact spelling to add as an alias.
+                    unmatched.add((atlas_league, name))
+                    detail = repr(named) + f" ({len(hits)} matches in the identity list)" if named else "no manager name given"
+                    print(f"Matchday manager not matched: {atlas_league} {name}: {detail}", file=sys.stderr)
                 sides.append(dict(name=name, providerId="c-" + opaque(atlas_league, name), manager=manager))
             fixtures.append(dict(id=game_id(league, f), league=atlas_league, round=str(f.get("matchday") or ""),
                                  kickoff=kickoff.isoformat(), home=sides[0], away=sides[1]))
