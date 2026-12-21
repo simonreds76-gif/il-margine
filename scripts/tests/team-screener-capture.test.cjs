@@ -8,9 +8,10 @@ const test = require('node:test');
 const file = process.env.TEAM_SCREENER_TEST_SOURCE || path.join(__dirname, '..', 'team-screener-capture.cjs');
 const base = 'https://www.statshub.com';
 function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1.01'}]}={}) {
-  let failed=0, seeds=0, waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
+  let failed=0, seeds=0, loads={}, waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
   const emit = (page, minOdds='1.01') => {
     if (page===1) seeds++;
+    loads[page]=(loads[page]||0)+1;
     if (page===failPage && (failTimes===undefined || failed++<failTimes)) { waiter?.reject(Object.assign(new Error('simulated response timeout'),{name:'TimeoutError'})); return; }
     if (!waiter) { late=true; return; }
     const url=base+'/api/props/team-screener?limit=1&offset='+(page-1)+'&minOdds='+minOdds+(filtered?'&minOpponentHitRateL10=5':'');
@@ -20,7 +21,7 @@ function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1
     else waiter.reject(Object.assign(new Error('simulated response timeout'),{name:'TimeoutError'}));
   };
   const p={
-    goto:async url=>{observedURL=url;if(url.startsWith(base))emit(1,new URL(url).searchParams.get('minOdds')||'1.40');},
+    goto:async url=>{observedURL=url;if(url.startsWith(base)){const q=new URL(url).searchParams;emit(Number(q.get('page')||1),q.get('minOdds')||'1.40');}},
     waitForResponse(predicate){return new Promise((resolve,reject)=>{waiter={predicate,resolve,reject};});},
     locator(selector){return selector==='input[type=range]'?{evaluateAll:async()=>[['Opponent hit rate min',0],['Hit rate min',0]]}:{first:()=>({waitFor:async()=>{}})};},
     getByRole(role,options){
@@ -46,7 +47,7 @@ function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1
     return require(name);
   }
   vm.runInNewContext(fs.readFileSync(file,'utf8'),{require:requireMock,module:mod,process:{env:{TEAM_SEED_RETRY_PAUSE_MS:'0'}},URL,setTimeout,Date});
-  return {run:()=>mod.exports.capture({contexts:()=>[{}]}),responseAt:mod.exports.responseAt,details:()=>({openedURL,observedURL,nextClicks,homes,closed,late,seeds})};
+  return {run:()=>mod.exports.capture({contexts:()=>[{}]}),responseAt:mod.exports.responseAt,details:()=>({openedURL,observedURL,nextClicks,homes,closed,late,seeds,loads})};
 }
 
 test('observes first filtered response before navigation; never presses the odds slider',async()=>{
@@ -105,6 +106,17 @@ test('retries a slow first page up to three times before giving up',async()=>{
   const always=mock({failPage:1});
   await assert.rejects(always.run(),/TEAM_PAGE_1_RESPONSE_TIMEOUT/);
   assert.equal(always.details().seeds,3);
+});
+test('a slow later page is reloaded by its page number instead of failing the run',async()=>{
+  const m=mock({failPage:2,failTimes:1});
+  const z=await m.run();
+  assert.equal(z.row_count,2);
+  assert.equal(m.details().loads[2],2);
+  assert.match(m.details().observedURL,/[?&]page=2(&|$)/);
+  assert.match(m.details().observedURL,/minOdds=1\.01/);
+  const always=mock({failPage:2});
+  await assert.rejects(always.run(),/TEAM_PAGE_2_RESPONSE_TIMEOUT/);
+  assert.equal(always.details().loads[2],3);
 });
 test('fails closed if the request actually applies a positive hit-rate minimum',async()=>{
   const m=mock({filtered:true});
