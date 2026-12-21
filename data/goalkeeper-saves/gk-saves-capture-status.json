@@ -1,27 +1,27 @@
 {
   "bet365_unconfirmed": {
-    "history_rows_added": 21,
+    "history_rows_added": 0,
     "saved_ladders": {
       "events_with_saved_ladder": 0,
       "ladders_dropped": 0,
       "source": "moviodds_bet365_snapshot",
       "status": "OK"
     },
-    "shown_not_counted": 21
+    "shown_not_counted": 0
   },
   "bookmaker_coverage": {
     "Bet365": {
-      "events_with_observed_save_markets": 2,
-      "events_with_save_markets": 2,
-      "named_player_lines": 21,
-      "status": "NAMED_PLAYER_LINES",
+      "events_with_observed_save_markets": 0,
+      "events_with_save_markets": 0,
+      "named_player_lines": 0,
+      "status": "SOURCE_CHECK_INCOMPLETE",
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 2,
+      "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 18
+      "status": "NO_SAVE_MARKETS",
+      "unnamed_or_team_lines": 0
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -30,80 +30,49 @@
       "unnamed_or_team_lines": 0
     },
     "Paddy Power": {
-      "events_with_any_market": 2,
+      "events_with_any_market": 0,
       "events_with_save_markets": 0,
       "named_player_lines": 0,
-      "returned_market_names": [
-        "Anytime Goalscorer",
-        "Bookings Totals",
-        "Bookings Totals Away",
-        "Bookings Totals Home",
-        "Both Teams To Score",
-        "Corners Totals",
-        "Corners Totals Away",
-        "Corners Totals Home",
-        "Correct Score",
-        "Double Chance",
-        "Draw No Bet",
-        "European Handicap",
-        "First Goalscorer",
-        "Half Time / Full Time",
-        "ML",
-        "ML HT",
-        "Player Fouls",
-        "Player Headed Shots on Target incl. Substitute",
-        "Player Shots",
-        "Player Shots on Target",
-        "Player Shots on Target Outside Box incl. Substitute",
-        "Player To Assist",
-        "Player To Be Fouled",
-        "Player To Score or Assist",
-        "Player to be Booked",
-        "Spread",
-        "Totals",
-        "Totals HT"
-      ],
+      "returned_market_names": [],
       "status": "NO_SAVE_MARKETS",
       "unnamed_or_team_lines": 0
     }
   },
-  "capture_errors": [],
+  "capture_errors": [
+    "MOVIODDS_MAIN_LINES_ONLY"
+  ],
   "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
     "club_names": {
-      "attempted": 6,
+      "attempted": 0,
       "legacy_fallbacks": 0,
-      "matched": 6
+      "matched": 0
     },
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 22,
+      "current_quotes": 0,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 12,
+      "price_or_status_changes": 0,
       "rules": "unverified"
     },
-    "matched": 2,
+    "matched": 0,
     "missing": [],
-    "requests": 4,
-    "rows": 157
+    "requests": 0,
+    "rows": 0
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
-  "event_last_checked": {
-    "72221504": "2026-12-21T19:54:45Z",
-    "72478788": "2026-12-21T19:54:45Z"
-  },
+  "event_last_checked": {},
   "events_deferred_by_budget": 0,
-  "events_selected": 2,
-  "events_supported": 2,
-  "events_with_lines": 2,
-  "generated_at": "2026-12-21T19:54:45Z",
+  "events_selected": 0,
+  "events_supported": 0,
+  "events_with_lines": 0,
+  "generated_at": "2026-12-21T21:54:11Z",
   "keeper_display_coverage": {
-    "browser_status": "ReadTimeout",
     "fixtures": {},
     "verified_cells": 0,
     "verified_events": 0
@@ -115,12 +84,12 @@
       "with_prices": 0
     },
     "epl": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     },
     "la-liga": {
-      "selected": 1,
-      "with_prices": 1
+      "selected": 0,
+      "with_prices": 0
     },
     "ligue-1": {
       "selected": 0,
@@ -131,133 +100,28 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 160,
-  "market_names_observed": [
-    "Anytime Assist",
-    "Anytime Goalscorer",
-    "Bookings Totals",
-    "Bookings Totals Away",
-    "Bookings Totals HT",
-    "Bookings Totals Home",
-    "Both Teams To Score",
-    "Corners Totals",
-    "Corners Totals 2H",
-    "Corners Totals Away",
-    "Corners Totals Away HT",
-    "Corners Totals HT",
-    "Corners Totals Home",
-    "Corners Totals Home HT",
-    "Correct Score",
-    "Double Chance",
-    "Draw No Bet",
-    "European Handicap",
-    "First Goalscorer",
-    "First Team To Score",
-    "Goalkeeper Saves Away",
-    "Goalkeeper Saves Home",
-    "Half Time / Full Time",
-    "ML",
-    "ML 2H",
-    "ML HT",
-    "Odd/Even",
-    "Player Fouls",
-    "Player Headed Shots on Target",
-    "Player Headed Shots on Target incl. Substitute",
-    "Player Offsides",
-    "Player Saves",
-    "Player Shots",
-    "Player Shots on Target",
-    "Player Shots on Target Outside Box incl. Substitute",
-    "Player Tackles",
-    "Player To Assist",
-    "Player To Be Fouled",
-    "Player To Score or Assist",
-    "Player to be Booked",
-    "Spread",
-    "Team Total Away",
-    "Team Total Home",
-    "To Score 2+ Goals",
-    "To Score 3+ Goals",
-    "Total Shots",
-    "Total Shots Away",
-    "Total Shots Home",
-    "Total Shots on Target",
-    "Total Shots on Target Away",
-    "Total Shots on Target Home",
-    "Totals",
-    "Totals HT"
-  ],
+  "market_inventory_rows_added": 0,
+  "market_names_observed": [],
   "moviodds_source": {
-    "errors": [],
-    "excluded": {
-      "conflicting_quotes": 0
-    },
-    "failing_since": null,
-    "goalkeeper_coverage_status": "COMPLETE",
-    "goalkeeper_display_only": 21,
-    "goalkeeper_fixture_coverage": [
-      {
-        "away": "Real Betis Seville",
-        "event_id": "72478788",
-        "home": "Athletic Bilbao",
-        "market_polled_at": "2026-12-21T19:54:50.492429186Z",
-        "quote_count": 11,
-        "source_event_id": "204738950",
-        "source_site": "com",
-        "status": "CAPTURED"
-      },
-      {
-        "away": "Aston Villa",
-        "event_id": "72221504",
-        "home": "Chelsea FC",
-        "market_polled_at": "2026-12-21T19:54:34.864187439Z",
-        "quote_count": 10,
-        "source_event_id": "204738368",
-        "source_site": "com",
-        "status": "CAPTURED"
-      }
+    "errors": [
+      "MOVIODDS_MAIN_LINES_ONLY"
     ],
-    "goalkeeper_match_checks": {},
-    "goalkeeper_source_hold": "moviodds_gk_contract_price_unverified_20261106",
-    "market_count": 4,
-    "per_match": {
-      "deferred_by_cap": 0,
-      "deferred_outside_window": 0,
-      "errors": {},
-      "read": 2,
-      "requests": 3,
-      "wrong_fixture": 0
-    },
-    "quote_count": 163,
-    "received_at": "2026-12-21T19:54:54.669073+00:00",
-    "requests": 4,
-    "route": "per_match",
+    "failing_since": "2026-12-21T21:54:11Z",
+    "http_status": 200,
+    "market_count": 0,
+    "received_at": "2026-12-21T21:54:13.022778+00:00",
+    "requests": 1,
     "source": "moviodds_bet365",
     "source_site": "com",
-    "status": "OK"
+    "status": "SOURCE_FAILED"
   },
   "paddy_keeper_comparison": [],
   "publication_recovery": false,
   "request_budget": 4,
-  "requests_used": 2,
-  "rows_added": 18,
-  "rows_observed": 18,
-  "selected_events": [
-    {
-      "away": "Real Betis Seville",
-      "competition": "Spain - LaLiga",
-      "home": "Athletic Bilbao",
-      "id": 72478788,
-      "kickoff_at": "2026-12-21T20:00:00Z"
-    },
-    {
-      "away": "Aston Villa",
-      "competition": "England - Premier League",
-      "home": "Chelsea FC",
-      "id": 72221504,
-      "kickoff_at": "2026-12-21T20:00:00Z"
-    }
-  ],
-  "status": "CAPTURED",
-  "three_way_events": 2
+  "requests_used": 1,
+  "rows_added": 0,
+  "rows_observed": 0,
+  "selected_events": [],
+  "status": "PARTIAL_CAPTURE_FAILURE",
+  "three_way_events": 0
 }
