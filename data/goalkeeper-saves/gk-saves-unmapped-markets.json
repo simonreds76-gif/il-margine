@@ -1,6 +1,557 @@
 {
-  "captured_at": "2026-12-21T10:01:14Z",
+  "captured_at": "2026-12-21T11:55:36Z",
   "contracts": [
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 1.75
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732833171",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:23Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732833171,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465654225,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1750,
+              "line": 3500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732833171,
+              "changedDate": "2026-12-21T10:27:23Z",
+              "oddsFractional": "3/4",
+              "oddsAmerican": "-134",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 5.5,
+            "over": 3.75
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732833172",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:48:09Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732833172,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465654227,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 3750,
+              "line": 5500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732833172,
+              "changedDate": "2026-12-21T10:48:09Z",
+              "oddsFractional": "11/4",
+              "oddsAmerican": "275",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.73
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732833181",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:48:09Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732833181,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465654245,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1730,
+              "line": 2500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732833181,
+              "changedDate": "2026-12-21T10:48:09Z",
+              "oddsFractional": "8/11",
+              "oddsAmerican": "-137",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "MAIN_LINE",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 3.5,
+            "over": 2.65
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732833182",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:23Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732833182,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465654247,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2650,
+              "line": 3500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732833182,
+              "changedDate": "2026-12-21T10:27:23Z",
+              "oddsFractional": "33/20",
+              "oddsAmerican": "165",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 2.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732841975",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:23Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732841975,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465625292,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 2500,
+              "line": 4500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732841975,
+              "changedDate": "2026-12-21T10:27:23Z",
+              "oddsFractional": "6/4",
+              "oddsAmerican": "150",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 4.5,
+            "over": 4.2
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732841984",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:21:00Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732841984,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465625310,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 4200,
+              "line": 4500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732841984,
+              "changedDate": "2026-12-21T10:21:00Z",
+              "oddsFractional": "16/5",
+              "oddsAmerican": "320",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 2.5,
+            "over": 1.33
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732841987",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:23Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732841987,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465625316,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1330,
+              "line": 2500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732841987,
+              "changedDate": "2026-12-21T10:27:23Z",
+              "oddsFractional": "33/100",
+              "oddsAmerican": "-305",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Home",
+        "odds": [
+          {
+            "hdp": 1.5,
+            "over": 1.26
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732850848",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:23Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732850848,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086018,
+            "label": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Athletic Bilbao (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465616451,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 1260,
+              "line": 1500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732850848,
+              "changedDate": "2026-12-21T10:27:23Z",
+              "oddsFractional": "1/4",
+              "oddsAmerican": "-385",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
+    {
+      "event_id": "72478788",
+      "home": "Athletic Bilbao",
+      "away": "Real Betis Seville",
+      "bookmaker": "Grosvenor",
+      "market": {
+        "name": "Goalkeeper Saves Away",
+        "odds": [
+          {
+            "hdp": 6.5,
+            "over": 5.5
+          }
+        ],
+        "source": "grosvenor_direct",
+        "source_event_id": "1028209156",
+        "source_offer_id": "2732851061",
+        "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1028209156.json",
+        "updatedAt": "2026-12-21T10:27:29Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
+        "raw_offer": {
+          "id": 2732851061,
+          "closed": "2026-12-21T20:00:00Z",
+          "criterion": {
+            "id": 2100086017,
+            "label": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "englishLabel": "Goalkeeper Saves - Real Betis (Settled using Opta data)",
+            "order": [],
+            "lifetime": "FULL_TIME"
+          },
+          "betOfferType": {
+            "id": 6,
+            "name": "Over/Under",
+            "englishName": "Over/Under"
+          },
+          "eventId": 1028209156,
+          "outcomes": [
+            {
+              "id": 4465616922,
+              "label": "Over",
+              "englishLabel": "Over",
+              "odds": 5500,
+              "line": 6500,
+              "startNr": 0,
+              "type": "OT_OVER",
+              "betOfferId": 2732851061,
+              "changedDate": "2026-12-21T10:27:29Z",
+              "oddsFractional": "9/2",
+              "oddsAmerican": "450",
+              "status": "OPEN",
+              "cashOutStatus": "DISABLED",
+              "displayOrder": 0
+            }
+          ],
+          "tags": [
+            "OFFERED_PREMATCH",
+            "BET_BUILDER"
+          ],
+          "cashOutStatus": "ENABLED"
+        }
+      }
+    },
     {
       "event_id": "72221504",
       "home": "Chelsea FC",
@@ -18,8 +569,8 @@
         "source_event_id": "1029562260",
         "source_offer_id": "2729948423",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:29:57Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729948423,
           "closed": "2026-12-21T20:00:00Z",
@@ -43,9 +594,10 @@
               "englishLabel": "Over",
               "odds": 4300,
               "line": 4500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729948423,
-              "changedDate": "2026-12-21T09:52:44Z",
+              "changedDate": "2026-12-21T10:29:57Z",
               "oddsFractional": "33/10",
               "oddsAmerican": "330",
               "status": "OPEN",
@@ -71,15 +623,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.26
+            "over": 1.27
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729948425",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729948425,
           "closed": "2026-12-21T20:00:00Z",
@@ -101,13 +653,14 @@
               "id": 4456563933,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1260,
+              "odds": 1270,
               "line": 1500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729948425,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "1/4",
-              "oddsAmerican": "-385",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "27/100",
+              "oddsAmerican": "-375",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -132,15 +685,15 @@
         "odds": [
           {
             "hdp": 5.5,
-            "over": 4.0
+            "over": 4.4
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729948426",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:45Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:31:17Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729948426,
           "closed": "2026-12-21T20:00:00Z",
@@ -162,13 +715,14 @@
               "id": 4456563935,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 4000,
+              "odds": 4400,
               "line": 5500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729948426,
-              "changedDate": "2026-12-21T09:52:45Z",
-              "oddsFractional": "3/1",
-              "oddsAmerican": "300",
+              "changedDate": "2026-12-21T10:31:17Z",
+              "oddsFractional": "17/5",
+              "oddsAmerican": "340",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -193,15 +747,15 @@
         "odds": [
           {
             "hdp": 4.5,
-            "over": 2.63
+            "over": 2.85
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729951153",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729951153,
           "closed": "2026-12-21T20:00:00Z",
@@ -223,13 +777,14 @@
               "id": 4456616163,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2630,
+              "odds": 2850,
               "line": 4500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729951153,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "13/8",
-              "oddsAmerican": "163",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "37/20",
+              "oddsAmerican": "185",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -253,15 +808,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 2.65
+            "over": 2.7
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729965360",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729965360,
           "closed": "2026-12-21T20:00:00Z",
@@ -283,13 +838,14 @@
               "id": 4456566291,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 2650,
+              "odds": 2700,
               "line": 3500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729965360,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "33/20",
-              "oddsAmerican": "165",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "17/10",
+              "oddsAmerican": "170",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -313,15 +869,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.36
+            "over": 1.41
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729965363",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729965363,
           "closed": "2026-12-21T20:00:00Z",
@@ -343,13 +899,14 @@
               "id": 4456566297,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1360,
+              "odds": 1410,
               "line": 2500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729965363,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "7/20",
-              "oddsAmerican": "-278",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "2/5",
+              "oddsAmerican": "-245",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -373,15 +930,15 @@
         "odds": [
           {
             "hdp": 2.5,
-            "over": 1.74
+            "over": 1.76
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729965369",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729965369,
           "closed": "2026-12-21T20:00:00Z",
@@ -403,13 +960,14 @@
               "id": 4456566309,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1740,
+              "odds": 1760,
               "line": 2500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729965369,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "8/11",
-              "oddsAmerican": "-136",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "3/4",
+              "oddsAmerican": "-132",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -433,15 +991,15 @@
         "odds": [
           {
             "hdp": 3.5,
-            "over": 1.81
+            "over": 1.94
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729965371",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729965371,
           "closed": "2026-12-21T20:00:00Z",
@@ -463,13 +1021,14 @@
               "id": 4456566313,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1810,
+              "odds": 1940,
               "line": 3500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729965371,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "4/5",
-              "oddsAmerican": "-124",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "23/25",
+              "oddsAmerican": "-107",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0
@@ -493,15 +1052,15 @@
         "odds": [
           {
             "hdp": 1.5,
-            "over": 1.11
+            "over": 1.13
           }
         ],
         "source": "grosvenor_direct",
         "source_event_id": "1029562260",
         "source_offer_id": "2729965373",
         "source_url": "https://eu-offering-api.kambicdn.com/offering/v2018/gruk/betoffer/event/1029562260.json",
-        "updatedAt": "2026-12-21T09:52:44Z",
-        "captured_at": "2026-12-21T10:01:14+00:00",
+        "updatedAt": "2026-12-21T10:57:26Z",
+        "captured_at": "2026-12-21T11:55:36+00:00",
         "raw_offer": {
           "id": 2729965373,
           "closed": "2026-12-21T20:00:00Z",
@@ -523,13 +1082,14 @@
               "id": 4456566317,
               "label": "Over",
               "englishLabel": "Over",
-              "odds": 1110,
+              "odds": 1130,
               "line": 1500,
+              "startNr": 0,
               "type": "OT_OVER",
               "betOfferId": 2729965373,
-              "changedDate": "2026-12-21T09:52:44Z",
-              "oddsFractional": "1/10",
-              "oddsAmerican": "-910",
+              "changedDate": "2026-12-21T10:57:26Z",
+              "oddsFractional": "1/8",
+              "oddsAmerican": "-770",
               "status": "OPEN",
               "cashOutStatus": "DISABLED",
               "displayOrder": 0

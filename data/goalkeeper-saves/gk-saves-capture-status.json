@@ -18,10 +18,10 @@
       "unnamed_or_team_lines": 0
     },
     "Grosvenor": {
-      "events_with_save_markets": 1,
+      "events_with_save_markets": 2,
       "named_player_lines": 0,
       "status": "UNNAMED_OR_TEAM_CONTRACTS_ONLY",
-      "unnamed_or_team_lines": 9
+      "unnamed_or_team_lines": 18
     },
     "Ladbrokes": {
       "events_with_save_markets": 0,
@@ -68,7 +68,7 @@
     }
   },
   "capture_errors": [],
-  "capture_mode": "publication",
+  "capture_mode": "close",
   "direct_source": {
     "bookmaker": "Grosvenor",
     "club_matcher": "confirmed-map",
@@ -80,28 +80,28 @@
     "deferred": [],
     "errors": [],
     "headed_goal_research": {
-      "current_quotes": 15,
+      "current_quotes": 178,
       "mapped_quotes": 0,
       "paper_selections": 0,
-      "price_or_status_changes": 6,
+      "price_or_status_changes": 24,
       "rules": "unverified"
     },
     "matched": 2,
     "missing": [],
     "requests": 4,
-    "rows": 153
+    "rows": 191
   },
   "discovery_fallback": null,
   "discovery_retries": 0,
   "event_last_checked": {
-    "72221504": "2026-12-21T10:01:14Z",
-    "72478788": "2026-12-21T10:01:14Z"
+    "72221504": "2026-12-21T11:55:36Z",
+    "72478788": "2026-12-21T11:55:36Z"
   },
   "events_deferred_by_budget": 0,
   "events_selected": 2,
   "events_supported": 2,
-  "events_with_lines": 1,
-  "generated_at": "2026-12-21T10:01:14Z",
+  "events_with_lines": 2,
+  "generated_at": "2026-12-21T11:55:36Z",
   "keeper_display_coverage": {
     "fixtures": {},
     "verified_cells": 0,
@@ -119,7 +119,7 @@
     },
     "la-liga": {
       "selected": 1,
-      "with_prices": 0
+      "with_prices": 1
     },
     "ligue-1": {
       "selected": 0,
@@ -130,7 +130,7 @@
       "with_prices": 0
     }
   },
-  "market_inventory_rows_added": 154,
+  "market_inventory_rows_added": 158,
   "market_names_observed": [
     "Anytime Assist",
     "Anytime Goalscorer",
@@ -221,7 +221,7 @@
       "wrong_fixture": 0
     },
     "quote_count": 0,
-    "received_at": "2026-12-21T10:01:21.681605+00:00",
+    "received_at": "2026-12-21T11:55:43.363274+00:00",
     "requests": 2,
     "route": "per_match",
     "source": "moviodds_bet365",
@@ -232,8 +232,8 @@
   "publication_recovery": false,
   "request_budget": 4,
   "requests_used": 2,
-  "rows_added": 9,
-  "rows_observed": 9,
+  "rows_added": 18,
+  "rows_observed": 18,
   "selected_events": [
     {
       "away": "Real Betis Seville",
@@ -251,5 +251,5 @@
     }
   ],
   "status": "CAPTURED",
-  "three_way_events": 1
+  "three_way_events": 2
 }
