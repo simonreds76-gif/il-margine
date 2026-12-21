@@ -64,6 +64,24 @@ def obs_key(r):
     return digest(key)
 
 
+class DeadlineReached(RuntimeError):
+    """The run stopped itself before the task's time limit; an append in progress is rolled back."""
+
+
+_DEADLINE=None
+
+
+def set_deadline(minutes):
+    global _DEADLINE
+    _DEADLINE=None if not minutes else time.monotonic()+minutes*60
+
+
+def on_time():
+    """Called inside the long loops, so a slow night ends cleanly instead of being cut off by Task Scheduler."""
+    if _DEADLINE is not None and time.monotonic()>_DEADLINE:
+        raise DeadlineReached("the forward join ran out of time and stopped cleanly")
+
+
 def choose_step(staged, conflicts, late, row, position=None):
     """One step of the observation choice. staged maps key -> (position first staged, row)."""
     key = obs_key(row)
@@ -91,19 +109,32 @@ def observation_group(row):
 class Scratch:
     """On-disk working tables for one run, so the 14-day window is never held in memory as dicts."""
 
+    STAGES=("raw","chosen")  # attached files; joined lives in the main file
+
     def __init__(self, folder):
-        self.db=sqlite3.connect(Path(folder)/"forward-scratch.sqlite3")
+        self.folder=Path(folder)
+        (self.folder/guard.SCRATCH_MARKER).write_text("Forward join scratch: safe to delete when no run is active.\n")
+        self.db=sqlite3.connect(self.folder/"joined.sqlite3")
+        for name in self.STAGES:
+            self.db.execute("attach database ? as "+name,(str(self.folder/(name+".sqlite3")),))
         self.db.executescript("""
-          pragma journal_mode=off; pragma synchronous=off; pragma temp_store=file; pragma cache_size=-65536;
-          create table raw(seq integer primary key, grp text not null, body text not null);
-          create table chosen(position integer primary key, body text not null);
+          pragma journal_mode=off; pragma raw.journal_mode=off; pragma chosen.journal_mode=off;
+          pragma synchronous=off; pragma temp_store=file; pragma cache_size=-65536;
+          create table raw.raw(seq integer primary key, grp text not null, body text not null);
+          create table chosen.chosen(position integer primary key, body text not null);
           create table joined(seq integer primary key, body text not null);
         """)
         self.raw_rows=self.joined_rows=0
 
+    def drop(self, name):
+        """Free a finished stage's disk space at once: the 14-day window is several GB per stage."""
+        self.db.commit()
+        self.db.execute("detach database "+name)
+        (self.folder/(name+".sqlite3")).unlink()
+
     def add_raw(self, row):
         self.raw_rows+=1
-        self.db.execute("insert into raw values(?,?,?)",(self.raw_rows,observation_group(row),
+        self.db.execute("insert into raw.raw values(?,?,?)",(self.raw_rows,observation_group(row),
                         json.dumps(row,ensure_ascii=False,separators=(",",":"))))
 
     def add_joined(self, row):
@@ -114,17 +145,17 @@ class Scratch:
     def raw_groups(self):
         """Yield one group at a time as a stream of (seq, row): a group is never held in memory whole."""
         self.db.commit()
-        self.db.execute("create index if not exists raw_group on raw(grp,seq)")
-        for (grp,) in self.db.execute("select distinct grp from raw order by grp").fetchall():
+        self.db.execute("create index if not exists raw.raw_group on raw(grp,seq)")
+        for (grp,) in self.db.execute("select distinct grp from raw.raw order by grp").fetchall():
             yield ((seq,json.loads(body)) for seq,body in
-                   self.db.execute("select seq,body from raw where grp=? order by seq",(grp,)))
+                   self.db.execute("select seq,body from raw.raw where grp=? order by seq",(grp,)))
 
     def raw_row(self, seq):
-        return json.loads(self.db.execute("select body from raw where seq=?",(seq,)).fetchone()[0])
+        return json.loads(self.db.execute("select body from raw.raw where seq=?",(seq,)).fetchone()[0])
 
     def chosen(self):
         """The chosen observations in the same order choose_observations would return them."""
-        return Rows(self.db,"select body from chosen order by position")
+        return Rows(self.db,"select body from chosen.chosen order by position")
 
     def joined(self):
         return Rows(self.db,"select body from joined order by seq")
@@ -163,6 +194,7 @@ def choose_staged(scratch):
     conflicts_n=late_n=prices=0
     first_capture=None
     for rows in scratch.raw_groups():
+        on_time()
         staged, conflicts, late = {}, set(), set()
         for seq,row in rows:
             choose_light_step(staged, conflicts, late, row, seq)
@@ -175,7 +207,7 @@ def choose_staged(scratch):
             if first_capture is None or captured_at<first_capture:
                 first_capture=captured_at
             row=dict(scratch.raw_row(seq),key=key)
-            scratch.db.execute("insert into chosen values(?,?)",
+            scratch.db.execute("insert into chosen.chosen values(?,?)",
                                (position,json.dumps(row,ensure_ascii=False,separators=(",",":"))))
     scratch.db.commit()
     return dict(observed_prices=prices,first_saved_capture=first_capture,quote_conflicts=conflicts_n,
@@ -218,7 +250,9 @@ def append(db, rows):
     added, conflict = 0, 0
     db.execute("begin immediate")
     try:
-        for row in rows:
+        for n,row in enumerate(rows):
+            if n%20000==0:
+                on_time()
             payload=json.dumps(row,sort_keys=True,ensure_ascii=False,separators=(",",":"))
             prior=db.execute("select payload from observations where key=?",(row["key"],)).fetchone()
             if prior:
@@ -295,6 +329,7 @@ def scan_inputs(args, cutoff, keep):
     instant = datetime.fromisoformat(cutoff)
     incoming = chain(files(args.props,args.value), ((p,MOVIODDS_SOURCE) for p in sorted(moviodds.glob("*/*.json.gz"))))
     for p,capture in incoming:
+        on_time()
         try:
             data=document(p)
             if capture == MOVIODDS_SOURCE:
@@ -839,6 +874,7 @@ def publish_groups(args,groups,report,added,collision):
             writer=csv.DictWriter(stream,fieldnames=DATASET_FIELDS,extrasaction="ignore")
             writer.writeheader()
             for rows in groups:
+                on_time()
                 projected=list(with_theo(rows))
                 assert len(projected)==sum(r["kind"]=="price" for r in rows)
                 check_projected(projected)
@@ -877,10 +913,13 @@ class JoinedTally:
     def __init__(self, store):
         self.store=store
         self.metrics=defaultdict(Counter)
-        self.prices=self.theo=self.movi=0
+        self.prices=self.theo=self.movi=self.seen=0
         self.price_fixtures,self.any_fixtures,self.movi_fixtures=set(),set(),set()
 
     def __call__(self, row):
+        self.seen+=1
+        if self.seen%20000==0:
+            on_time()
         self.store(row)
         self.metrics[row["kind"],canonical_book(row["book"]),row["market"],row.get("source",STATSHUB_SOURCE)]["joined"]+=1
         self.any_fixtures.add(row["fixture"])
@@ -916,9 +955,11 @@ def run(args):
             ladder_rows,ladder_errors=read_ladder(args.value,args.first,args.last,cutoff)
             stage("read_inputs")
             chosen=choose_staged(scratch)
+            scratch.drop("raw")
             stage("choose")
             tally=JoinedTally(scratch.add_joined)
             _,coverage,reasons,missed,known,checked,errors=resolve(args,scratch.chosen(),cutoff,emit=tally)
+            scratch.drop("chosen")
             stage("resolve")
             metrics=tally.metrics
             for (kind,book,market,source,reason),n in reasons.items():
@@ -967,19 +1008,31 @@ def main():
     p.add_argument("--memory-cap-mb",type=int,default=2048,help="per-process memory limit on Windows; 0 turns it off")
     p.add_argument("--min-free-gb",type=float,default=10,help="refuse to start with less free space on the output or scratch drive")
     p.add_argument("--min-commit-headroom-gb",type=float,default=4,help="refuse to start with less Windows commit headroom")
+    p.add_argument("--deadline-minutes",type=float,default=225,
+                   help="stop cleanly after this long (keep it under the scheduled task's limit); 0 turns it off")
+    p.add_argument("--stale-scratch-hours",type=float,default=6,
+                   help="at start, remove scratch folders of earlier runs untouched for this long")
     args=p.parse_args()
     if args.first>args.last:
         p.error("--first must be no later than --last")
     args.first,args.last=args.first.isoformat(),args.last.isoformat()
     scratch=guard.scratch_root()
+    removed=guard.remove_stale_scratch(scratch,"fable-forward-",args.stale_scratch_hours)
+    if removed:
+        print("Removed old scratch left by an interrupted run: "+", ".join(removed),file=sys.stderr)
     try:
         args.preflight=guard.preflight([args.out]+([scratch] if scratch else []),args.min_free_gb,args.min_commit_headroom_gb)
     except guard.StartRefused as refused:
         print(str(refused),file=sys.stderr)
         sys.exit(3)
     args.memory_cap_applied=guard.apply_memory_cap(args.memory_cap_mb)
+    set_deadline(args.deadline_minutes)
     try:
         print(json.dumps(run(args),indent=2,ensure_ascii=False))
+    except DeadlineReached:
+        print(f"Stopped: the forward join reached its {args.deadline_minutes:g}-minute limit. Any append in progress was "
+              "rolled back; the previous export was kept.",file=sys.stderr)
+        sys.exit(5)
     except MemoryError:
         print(f"Stopped: the forward join reached its {args.memory_cap_mb} MB memory cap. Any append in progress was rolled back.",file=sys.stderr)
         sys.exit(4)
