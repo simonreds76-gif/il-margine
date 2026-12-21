@@ -112,6 +112,8 @@ def connect(path):
             quoted REAL,received REAL);
         CREATE INDEX IF NOT EXISTS moves_day ON moves(sport,received);
         CREATE TABLE IF NOT EXISTS first_seen(event TEXT PRIMARY KEY, payload TEXT);
+        CREATE TABLE IF NOT EXISTS chart_checks(poll REAL,sport TEXT,checked INTEGER,failed INTEGER,
+            PRIMARY KEY(poll,sport)) WITHOUT ROWID;
     """)
     # Checkpoints saved by the first main-line release lack this column.
     if "snapshot" not in {r[1] for r in db.execute("PRAGMA table_info(line_choices)")}:
