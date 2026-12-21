@@ -212,8 +212,9 @@ class ByDate(unittest.TestCase):
         self.assertEqual([(day, [f for f, _ in fixtures]) for day, fixtures, _ in days],
                          [("2026-12-09", ["102"]), ("2026-12-10", ["201"]), ("2026-12-11", ["101"])])
         self.assertEqual(dict(days[2][1])["101"], ["2026-12-09", "2026-12-11"])
-        self.assertEqual([(f, d) for _, fixtures, _ in days for f, d in fixtures],
-                         [(f, d) for f, d in ff.fixture_dates(sqlite3.connect(self.out/"forward.sqlite3"))])
+        with closing(sqlite3.connect(self.out/"forward.sqlite3")) as db:
+            self.assertEqual([(f, d) for _, fixtures, _ in days for f, d in fixtures],
+                             [(f, d) for f, d in ff.fixture_dates(db)])
 
     def test_delivery_uses_the_by_date_export(self):
         rows = ledger_rows()
