@@ -94,7 +94,7 @@ def connect(path):
             PRIMARY KEY(sport,poll,event));
         CREATE TABLE IF NOT EXISTS line_choices(
             sport TEXT,event TEXT,kickoff REAL,book TEXT,market TEXT,period TEXT,
-            poll REAL,received REAL,line TEXT,source TEXT,scores TEXT,
+            poll REAL,received REAL,snapshot REAL,line TEXT,source TEXT,scores TEXT,
             PRIMARY KEY(sport,event,kickoff,book,market,period)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS inferred_shifts(
             poll REAL,sport TEXT,event TEXT,book TEXT,market TEXT,period TEXT,
@@ -497,7 +497,7 @@ def record(
     return True
 
 
-def track_main(db, group, lines, poll, received, previous_poll, max_gap):
+def track_main(db, group, lines, poll, received, previous_poll, max_gap, snapshot):
     """Compare one complete two-way market at a time, independent of row order."""
     # The normalized gap between the two implied probabilities is
     # abs(a-b)/(a+b) for decimal prices a and b. Avoid float tie-breaking.
@@ -524,11 +524,12 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
     ).fetchone()
     encoded = {line: str(value.normalize()) for line, value in scores.items()}
     db.execute(
-        "INSERT OR REPLACE INTO line_choices VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        "INSERT OR REPLACE INTO line_choices VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             *group,
             poll,
             received,
+            snapshot,
             winner,
             source,
             json.dumps(encoded, separators=(",", ":")),
@@ -553,14 +554,16 @@ def track_main(db, group, lines, poll, received, previous_poll, max_gap):
         changed = [
             lines[line][1] for line in (old, winner) if before[line] != encoded[line]
         ]
-        if not changed or min(changed) <= prior["received"]:
+        # Same rule as price ticks: a change is new to us only if it is
+        # later than the provider snapshot we last received.
+        if not changed or min(changed) <= prior["snapshot"]:
             return
         when = max(changed)
         db.execute(
             "INSERT INTO inferred_shifts VALUES(?,?,?,?,?,?)",
             (poll, *group[:2], *group[3:]),
         )
-    elif when <= prior["received"]:
+    elif when <= prior["snapshot"]:
         return
     db.execute(
         "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -740,6 +743,7 @@ def ingest(db, events, response, received, poll):
                             received,
                             previous_poll,
                             max_gap,
+                            snapshot,
                         )
             db.execute(
                 "INSERT INTO baseline_counts VALUES(?,?,?,?)",
