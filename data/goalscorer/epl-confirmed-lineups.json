@@ -1,9 +1,9 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Emiliano Martínez",
         "Malo Gusto",
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-21T20:00:00+00:00",
       "home_team": "Chelsea",
       "away_team": "Aston Villa",
-      "observed_at": "2026-12-21T18:55:24.321879+00:00",
-      "changed_at": "2026-12-21T18:55:24.321879+00:00",
+      "observed_at": "2026-12-21T19:25:29.851084+00:00",
+      "changed_at": "2026-12-21T19:25:29.851084+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-1254ddda5281ec7ade635f47",
+        "kickoff_utc": "2026-12-21T20:00:00+00:00",
+        "lineup_fingerprint": "1962fba053f52240ba5e",
+        "home": "4-2-3-1",
+        "away": "4-2-3-1"
+      }
     }
   ]
 }

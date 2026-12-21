@@ -1,18 +1,18 @@
 {
   "fixtures": [
     {
-      "lineup_type": "predicted",
-      "home_status": "Expected XI",
-      "away_status": "Expected XI",
+      "lineup_type": "standard",
+      "home_status": "Confirmed Lineup",
+      "away_status": "Confirmed Lineup",
       "home_players": [
         "Unai Simón",
-        "Jesús Areso",
-        "Aitor Paredes",
+        "Hugo Rincón",
+        "Dani Vivian",
         "Aymeric Laporte",
         "Yuri Berchiche",
         "Iñigo Ruiz de Galarreta",
         "Beñat Gerenabarrena",
-        "Álex Berenguer",
+        "Robert Navarro",
         "Oihan Sancet",
         "Nico Williams",
         "Iñaki Williams"
@@ -22,13 +22,13 @@
         "Héctor Bellerín",
         "Marc Bartra",
         "Natan",
-        "Fran García",
+        "Junior Firpo",
         "Nelson Deossa",
+        "Isco",
         "Marc Roca",
         "Aitor Ruibal",
-        "Isco",
-        "Abdessamad Ezzalzouli",
-        "Cucho Hernández"
+        "Cucho Hernández",
+        "Abdessamad Ezzalzouli"
       ],
       "home_starters": [
         {
@@ -41,24 +41,24 @@
           "position_id": ""
         },
         {
-          "name": "Jesús Areso",
+          "name": "Hugo Rincón",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "5213ff00fa7b2b646947b42f"
+          "lineup_player_key": "a9a27c7d74bfac8ab7295a6e"
         },
         {
-          "name": "Aitor Paredes",
+          "name": "Dani Vivian",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "1126ff73546d9273ece591a1"
+          "lineup_player_key": "1bcea43fdd2307161e2158c5"
         },
         {
           "name": "Aymeric Laporte",
@@ -101,14 +101,14 @@
           "lineup_player_key": "a14b580a1b41278a0697b8a4"
         },
         {
-          "name": "Álex Berenguer",
+          "name": "Robert Navarro",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "MID",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "035a8fb9a60eddb4a6296ca8"
+          "lineup_player_key": "06385fd3a214956d6c5b6fcb"
         },
         {
           "name": "Oihan Sancet",
@@ -135,7 +135,7 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "MID",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "50e11e3ff9812234a0a6411b"
@@ -182,14 +182,14 @@
           "lineup_player_key": "1e3e90f3bc1cff3321e95566"
         },
         {
-          "name": "Fran García",
+          "name": "Junior Firpo",
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
           "role_group": "DEF",
           "formation": "",
           "position_id": "",
-          "lineup_player_key": "edb3c4e9b96db1ee79720de9"
+          "lineup_player_key": "1e9127ccc71617c88c25a75f"
         },
         {
           "name": "Nelson Deossa",
@@ -200,6 +200,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "82b2a57a051d2789a7f08c31"
+        },
+        {
+          "name": "Isco",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "MID",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "1b22bae5ad103d01a6b121cb"
         },
         {
           "name": "Marc Roca",
@@ -216,30 +226,10 @@
           "line_index": -1,
           "line_size": 0,
           "role_score": 0,
-          "role_group": "DEF",
+          "role_group": "FW",
           "formation": "",
           "position_id": "",
           "lineup_player_key": "05d9bb27e7bf3a56408ef3c9"
-        },
-        {
-          "name": "Isco",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "1b22bae5ad103d01a6b121cb"
-        },
-        {
-          "name": "Abdessamad Ezzalzouli",
-          "line_index": -1,
-          "line_size": 0,
-          "role_score": 0,
-          "role_group": "MID",
-          "formation": "",
-          "position_id": "",
-          "lineup_player_key": "aa0afc972038df8bfa27fdac"
         },
         {
           "name": "Cucho Hernández",
@@ -250,6 +240,16 @@
           "formation": "",
           "position_id": "",
           "lineup_player_key": "0f2900b77b16d2712d84c2db"
+        },
+        {
+          "name": "Abdessamad Ezzalzouli",
+          "line_index": -1,
+          "line_size": 0,
+          "role_score": 0,
+          "role_group": "FW",
+          "formation": "",
+          "position_id": "",
+          "lineup_player_key": "aa0afc972038df8bfa27fdac"
         }
       ],
       "home_subs": [],
@@ -259,10 +259,17 @@
       "kickoff_utc": "2026-12-21T20:00:00+00:00",
       "home_team": "Athletic Club",
       "away_team": "Real Betis",
-      "observed_at": "2026-12-21T18:55:30.376458+00:00",
-      "changed_at": "2026-12-21T18:55:30.376458+00:00",
+      "observed_at": "2026-12-21T19:25:36.208278+00:00",
+      "changed_at": "2026-12-21T19:25:36.208278+00:00",
       "home_formation": "",
-      "away_formation": ""
+      "away_formation": "",
+      "feed_formations": {
+        "fixture_id": "m-eaf2f82852bdad8c65381b08",
+        "kickoff_utc": "2026-12-21T20:00:00+00:00",
+        "lineup_fingerprint": "6332eba903ed62bb5b3d",
+        "home": "4-2-3-1",
+        "away": "4-3-3"
+      }
     }
   ]
 }
