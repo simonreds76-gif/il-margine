@@ -89,6 +89,76 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class JudgeTests(unittest.TestCase):
+    def setUp(self):
+        self.db = d.connect(":memory:")
+        self.addCleanup(self.db.close)
+        self.t = SteamTests("test_sports_are_kept_apart")
+        self.t.db = self.db
+
+    def test_settlement_handles_quarter_lines_pushes_and_sides(self):
+        st = s.settle
+        self.assertEqual(st("1x2", "", "home", 2, 1, 2.0), 1.0)
+        self.assertEqual(st("1x2", "", "draw", 2, 1, 3.4), -1.0)
+        self.assertEqual(st("asian_handicap", "-0.5", "home", 1, 0, 1.9), 0.9)
+        self.assertEqual(st("asian_handicap", "-0.5", "away", 1, 0, 1.9), -1.0)
+        self.assertEqual(st("asian_handicap", "-1", "home", 1, 0, 1.9), 0.0)
+        self.assertEqual(st("asian_handicap", "-0.75", "home", 1, 0, 2.0), 0.5)  # wins at -0.5, pushes at -1
+        self.assertEqual(st("asian_handicap", "-0.25", "home", 0, 0, 2.0), -0.5)  # half lost, half pushed
+        self.assertEqual(st("asian_handicap", "0.75", "away", 1, 2, 1.9), 0.45)  # the line is home's: away gives 0.75
+        self.assertEqual(st("totals", "2.25", "over", 1, 1, 1.9), -0.5)
+        self.assertEqual(st("totals", "2.75", "over", 2, 1, 2.0), 0.5)
+        self.assertEqual(st("totals", "2.5", "under", 2, 1, 1.8), -1.0)
+
+    def test_close_result_and_splits_by_leader(self):
+        self.t.bilbao(T)  # home win, macau leads, kick-off at T+9000
+        # Odds keep shortening after the wave, before kick-off.
+        self.t.move("macau", T + 3000, 1.84, 1.80)
+        report = s.update(self.db, "football", T + 9100)
+        o = report["periods"]["all"]["overall"]
+        self.assertEqual((o["closed"], o["beat"]), (1, 1))
+        self.assertGreater(o["clv"], 0)
+        self.assertEqual(o["settled"], 0)
+        asked = []
+
+        def ask(db, path):
+            asked.append(path)
+            return {"event_id": "evt_1", "score": {"home": 2, "away": 0}}
+
+        s.fetch_results(self.db, T + 9000 + s.RESULT_AFTER - 1, ask)
+        self.assertEqual(asked, [])
+        s.fetch_results(self.db, T + 9000 + s.RESULT_AFTER + 1, ask)
+        s.fetch_results(self.db, T + 9000 + s.RESULT_AFTER + 5, ask)
+        self.assertEqual(asked, ["results/evt_1"])
+        report = s.tally(self.db, "football", T + 20000)
+        o = report["periods"]["all"]["overall"]
+        self.assertEqual((o["settled"], o["won"]), (1, 1))
+        macau = report["periods"]["all"]["books"][0]
+        self.assertEqual(macau["book"], "macau")
+        self.assertEqual(macau["when_led"]["settled"], 1)
+        self.assertEqual([r["key"] for r in report["periods"]["all"]["splits"]["market"]], ["1x2"])
+        self.assertEqual(report["periods"]["all"]["splits"]["timing"][0]["key"], "1–6h")
+
+    def test_missing_results_are_retried_then_given_up(self):
+        self.t.bilbao(T)
+        s.update(self.db, "football", T + 9100)
+        later = T + 9000 + s.RESULT_AFTER + 1
+        s.fetch_results(self.db, later, lambda db, path: {})
+        self.assertEqual(s.pending_results(self.db, later + 60), [])
+        self.assertEqual(len(s.pending_results(self.db, later + s.RESULT_RETRY + 1)), 1)
+        s.fetch_results(self.db, T + 9000 + s.RESULT_GIVE_UP + 1, lambda db, path: {})
+        self.assertEqual(self.db.execute("SELECT state FROM steam_results").fetchone()[0], "none")
+        self.assertEqual(s.pending_results(self.db, T + 30 * d.DAY), [])
+
+    def test_half_time_waves_are_judged_on_the_close_only(self):
+        self.t.bilbao(T)
+        self.db.execute("UPDATE moves SET period='half_time'")
+        s.update(self.db, "football", T + 9100)
+        s.fetch_results(self.db, T + 9000 + s.RESULT_AFTER + 1, lambda db, p: {"score": {"home": 1, "away": 0}})
+        o = s.tally(self.db, "football", T + 20000)["periods"]["all"]["overall"]
+        self.assertEqual((o["closed"], o["settled"]), (1, 0))
+
+
 class PublishTests(unittest.TestCase):
     def test_the_desk_snapshot_carries_the_tally_for_both_sports(self):
         import json as j
@@ -115,3 +185,15 @@ class PublishTests(unittest.TestCase):
         pair = j.loads(store[w.DESK, w.BOARD])
         for sport in d.MARKETS:
             self.assertEqual(set(pair[sport]["leaders"]["periods"]), {"day", "week", "all"})
+
+
+class WorkerTests(unittest.TestCase):
+    def test_results_are_asked_inside_the_scan_guard(self):
+        import inspect
+
+        import odds_drop_worker as w
+
+        source = inspect.getsource(w.cycle)
+        sweep = source.index("d.sweep(")
+        self.assertLess(sweep, source.index("steam.fetch_results("), source)
+        self.assertLess(source.index("steam.fetch_results("), source.index("finally:"))

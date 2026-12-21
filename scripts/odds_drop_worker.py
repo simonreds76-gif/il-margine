@@ -466,6 +466,8 @@ def cycle(db, store, directory, check=False):
     try:
         with contextlib.redirect_stdout(io.StringIO()):
             d.sweep(db, None, lambda cost, keyed: cadence(cost, early))
+            # A few final scores for matches that had a consensus move, inside the same budget guard.
+            steam.fetch_results(db, time.time())
     except d.Stop:
         print("Collector deferred by a guard or unavailable discovery.", flush=True)
     finally:
