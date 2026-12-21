@@ -86,8 +86,7 @@ class Streaming(unittest.TestCase):
         out = self.build(rows)
         args = SimpleNamespace(out=out)
         with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
-            all_rows = [json.loads(p) for (p,) in
-                        db.execute("select payload from observations order by date,fixture,captured_at,key")]
+            all_rows = list(ff.Ledger(db).rows("order by date,fixture,captured_at,key"))
             whole = ff.publish(args, all_rows, base_report(), 5, 0)
             whole_csv = read_csv(out / "quotes.csv.gz")
             streamed = ff.publish_groups(args, ff.observation_groups(db), base_report(), 5, 0)
@@ -139,8 +138,8 @@ class Streaming(unittest.TestCase):
             return top
 
         with closing(sqlite3.connect(out / "forward.sqlite3")) as db:
-            whole = peak(lambda: ff.publish(args, [json.loads(p) for (p,) in db.execute(
-                "select payload from observations order by date,fixture,captured_at,key")], base_report(), 0, 0))
+            whole = peak(lambda: ff.publish(args, list(ff.Ledger(db).rows(
+                "order by date,fixture,captured_at,key")), base_report(), 0, 0))
             streamed = peak(lambda: ff.publish_groups(args, ff.observation_groups(db), base_report(), 0, 0))
         self.assertLess(streamed, whole / 5)
 

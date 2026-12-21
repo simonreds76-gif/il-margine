@@ -5,6 +5,7 @@ import json
 from datetime import datetime
 
 from fable_forward_inputs import document
+from fable_forward_store import schema as ledger_schema
 from football_prop_names import utc
 from football_shots_extract import decimal, hub_kickoff
 
@@ -68,26 +69,8 @@ def append_ladder(db, rows):
         for operation in ("update","delete"):
             db.execute(f"""create trigger if not exists retain_ladder_{operation} before {operation} on theo_full_ladder
                            begin select raise(abort, 'Full-ladder records are append-only'); end""")
-        if "capture_kind" not in {field[1] for field in db.execute("pragma table_info(research_observations)")}:
-            db.execute("drop view if exists research_observations")
-            db.execute("""
-              create view research_observations as
-                select *, json_extract(payload,'$.capture_kind') as capture_kind,
-                       json_extract(payload,'$.source_event') as source_event,
-                       json_extract(payload,'$.source_player') as source_player,
-                       null as scanner_horizon, null as scanner_fair_odds, null as theo_fair_odds, null as book_prices
-                from observations where kind='price' or (kind='theo' and json_extract(payload,'$.theo_schema')=2)
-              union all
-                select key,json_extract(payload,'$.date'),null,'theo-ladder','Theo',
-                       json_extract(payload,'$.market'),json_extract(payload,'$.side'),json_extract(payload,'$.line'),
-                       null,json_extract(payload,'$.captured_at'),null,null,null,null,
-                       json_extract(payload,'$.offset_minutes'),payload,
-                       json_extract(payload,'$.capture_kind'),json_extract(payload,'$.source_event'),
-                       json_extract(payload,'$.source_player'),json_extract(payload,'$.scannerHorizon'),
-                       json_extract(payload,'$.scannerFairOdds'),json_extract(payload,'$.theoFairOdds'),
-                       json_extract(payload,'$.books')
-                from theo_full_ladder
-              """)
+        # The research view joins this table to the stored quotes; it is rebuilt here only if its text is out of date.
+        ledger_schema(db)
         added = conflicts = 0
         for row in rows:
             payload = json.dumps(row,sort_keys=True,ensure_ascii=False,separators=(",",":"))

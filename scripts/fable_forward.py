@@ -23,6 +23,7 @@ from fable_dataset import collect_match, observation, resource, setup, sheet_id_
 from fable_forward_inputs import (LEAGUES, MOVIODDS_SOURCE, document, files, moviodds_observations,
                                   prop_observations, value_observations)
 from fable_fouls import nonnegative
+from fable_forward_store import COLUMNS, History, Ledger, Writer, as_history, history_csv, schema as ledger_schema
 import fable_forward_guard as guard
 from fable_theo_ladder import append_ladder, read_ladder
 from football_identity_names import ClubNames, folded
@@ -34,8 +35,6 @@ from football_shots_extract import verified_roster
 MARKET_FIELDS = ("shots","shots_on_target","fouls_committed","fouls_won","tackles")
 COMPETITIONS = {"Premier League":"epl", "Serie A":"serie-a", "La Liga":"la-liga",
                 "Bundesliga":"bundesliga", "Ligue 1":"ligue-1", "Champions League":"champions-league"}
-COLUMNS = ("key","date","fixture","kind","book","market","side","line","price","captured_at",
-           "player_identity_id","native_player","native_club","outcome_value","offset_minutes")
 DATASET_FIELDS = (*COLUMNS, "kickoff","capture_label","capture_kind","capture_status","scheduled_offset_minutes",
                   "source_event","source_player","name","scope","home_text","away_text","club_text",
                   "started","position",*MARKET_FIELDS,"minutes","identity_status","identity_rule",
@@ -124,8 +123,10 @@ class Scratch:
           create table raw.raw(seq integer primary key, grp text not null, body text not null);
           create table chosen.chosen(position integer primary key, body text not null);
           create table joined(seq integer primary key, body text not null);
+          create table histories(id text primary key, body text not null) without rowid;
         """)
         self.raw_rows=self.joined_rows=0
+        self.last_history=None
 
     def drop(self, name):
         """Free a finished stage's disk space at once: the 14-day window is several GB per stage."""
@@ -139,7 +140,14 @@ class Scratch:
                         json.dumps(row,ensure_ascii=False,separators=(",",":"))))
 
     def add_joined(self, row):
+        """A start history is the same for every book and line of one player at one capture: it is kept once."""
         self.joined_rows+=1
+        if "starts_history" in row:
+            history=as_history(row["starts_history"])
+            if history.ref!=self.last_history:
+                self.db.execute("insert or ignore into histories values(?,?)",(history.ref,history.body))
+                self.last_history=history.ref
+            row=dict(row,starts_history=history.ref)
         self.db.execute("insert into joined values(?,?)",(self.joined_rows,
                         json.dumps(row,ensure_ascii=False,separators=(",",":"))))
 
@@ -159,7 +167,7 @@ class Scratch:
         return Rows(self.db,"select body from chosen.chosen order by position")
 
     def joined(self):
-        return Rows(self.db,"select body from joined order by seq")
+        return JoinedRows(self.db)
 
     def close(self):
         self.db.close()
@@ -175,6 +183,27 @@ class Rows:
         self.db.commit()
         for (body,) in self.db.execute(self.query):
             yield json.loads(body)
+
+
+class JoinedRows:
+    """The joined rows, each with its start history put back. Rows of one player share the same history object."""
+
+    def __init__(self, db):
+        self.db=db
+
+    def __iter__(self):
+        self.db.commit()
+        histories={}
+        for (body,) in self.db.execute("select body from joined order by seq"):
+            row=json.loads(body)
+            ref=row.get("starts_history")
+            if ref is not None:
+                if ref not in histories:
+                    if len(histories)>=4096:
+                        histories.clear()
+                    histories[ref]=History.stored(self.db.execute("select body from histories where id=?",(ref,)).fetchone()[0])
+                row["starts_history"]=histories[ref]
+            yield row
 
 
 def choose_light_step(staged, conflicts, late, row, seq):
@@ -233,34 +262,21 @@ def reconcile_tackles(event, teams, players, totals):
 
 
 def append(db, rows):
+    """Add rows to the ledger. A key already stored is compared on its whole content and never replaced.
+
+    How rows are laid out on disk is in fable_forward_store: shared histories and contexts are stored once."""
     db.execute("pragma busy_timeout=15000")
-    db.executescript("""
-    create table if not exists observations (
-      key text primary key,date text not null,fixture text not null,kind text not null,book text not null,
-      market text not null,side text not null,line real not null,price real not null,captured_at text not null,
-      player_identity_id text not null,native_player integer not null,native_club integer not null,
-      outcome_value integer not null,offset_minutes real not null,payload text not null);
-    create index if not exists observation_day on observations(date,fixture,player_identity_id,market,line,side);
-    create view if not exists research_observations as select * from observations
-      where kind='price' or (kind='theo' and json_extract(payload,'$.theo_schema')=2);
-    create trigger if not exists retain_forward_updates before update on observations
-      begin select raise(abort, 'Forward records are append-only'); end;
-    create trigger if not exists retain_forward_deletes before delete on observations
-      begin select raise(abort, 'Forward records are append-only'); end;
-    """)
+    ledger_schema(db)
     added, conflict = 0, 0
     db.execute("begin immediate")
     try:
+        writer=Writer(db)
         for n,row in enumerate(rows):
             if n%20000==0:
                 on_time()
-            payload=json.dumps(row,sort_keys=True,ensure_ascii=False,separators=(",",":"))
-            prior=db.execute("select payload from observations where key=?",(row["key"],)).fetchone()
-            if prior:
-                conflict+=prior[0]!=payload
-                continue
-            db.execute("insert into observations values("+",".join(["?"]*16)+")",[*[row[c] for c in COLUMNS],payload])
-            added+=1
+            outcome=writer.add(row)
+            added+=outcome=="added"
+            conflict+=outcome=="conflict"
         db.commit()
     except Exception:
         db.rollback()
@@ -609,7 +625,7 @@ def dated_start_history(db,working,feed,native_people,evidence=None):
                 known[row["fixture"]]=next(v[1] for _,v in versions if v and usable(pid,row,v,read))
             results.append({**{k:row[k] for k in ("fixture","date","kickoff")},"available_at":known[row["fixture"]],
                             "stat_value":fact[market],"minutes":fact["minutes"],"started":fact["started"]})
-        return results
+        return History(results)  # its stored text and name are worked out once for all the rows that share it
     as_of.historical_fixture=historical_fixture
     as_of.records=records
     as_of.evidence=log
@@ -918,7 +934,9 @@ def deliver(args, rows, report, ladder_rows=(), before_publish=None):
         if before_publish:
             before_publish()
         report.update(theo_full_ladder_added=ladder_added,theo_full_ladder_conflicts=ladder_conflicts,
-                      stored_theo_full_ladder=db.execute("select count(*) from theo_full_ladder").fetchone()[0])
+                      stored_theo_full_ladder=db.execute("select count(*) from theo_full_ladder").fetchone()[0],
+                      stored_start_histories=db.execute("select count(*) from start_histories").fetchone()[0],
+                      stored_contexts=db.execute("select count(*) from contexts").fetchone()[0])
         if db.execute("pragma quick_check").fetchone()!=("ok",):
             raise ValueError("Forward SQLite integrity check failed")
         db.execute("begin immediate")
@@ -935,9 +953,9 @@ def observation_groups(db):
     dates=Counter(fixture for _,fixture in keys)
     last={fixture:i for i,(_,fixture) in enumerate(keys)}
     held=defaultdict(list)
+    ledger=Ledger(db)
     for i,(day,fixture) in enumerate(keys):
-        rows=[json.loads(p) for (p,) in db.execute(
-            "select payload from observations where date=? and fixture=? order by captured_at,key",(day,fixture))]
+        rows=list(ledger.rows("where date=? and fixture=? order by captured_at,key",(day,fixture)))
         if dates[fixture]==1:
             yield rows
             continue
@@ -965,6 +983,7 @@ def contract_batches(db):
     (T-50, Theo, Bet365 agreement) stays inside one contract, so the export is the same, with one
     contract in memory instead of one fixture (a fixture can hold 150,000 rows)."""
     match=" from observations where date=? and fixture=?"
+    ledger=Ledger(db)
     for fixture,days in fixture_dates(db):
         first,others=Counter(),set()
         position=0
@@ -982,8 +1001,8 @@ def contract_batches(db):
         for c in order:
             rows=[]
             for day in days:
-                rows.extend(json.loads(p) for (p,) in db.execute(
-                    "select payload"+match+" and player_identity_id=? and market=? and line=? and side=? order by captured_at,key",
+                rows.extend(ledger.rows(
+                    "where date=? and fixture=? and player_identity_id=? and market=? and line=? and side=? order by captured_at,key",
                     (day,fixture,*c)))
             yield rows
 
@@ -1019,7 +1038,7 @@ def publish_groups(args,groups,report,added,collision):
                 projected=list(with_theo(rows))
                 assert len(projected)==sum(r["kind"]=="price" for r in rows)
                 check_projected(projected)
-                writer.writerows(dict(r, starts_history=json.dumps(r["starts_history"],separators=(",",":"))) for r in projected)
+                writer.writerows(dict(r, starts_history=history_csv(r["starts_history"])) for r in projected)
                 stored_prices+=len(projected)
                 stored_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")==2 for r in rows)
                 superseded_theo+=sum(r["kind"]=="theo" and r.get("theo_schema")!=2 for r in rows)
