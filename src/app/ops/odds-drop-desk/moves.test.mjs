@@ -177,3 +177,26 @@ test("missing pilot ticks are reinstated without joining through unknown periods
 test("All drops shows even small-only matches and excludes rises", () => {
   assert.deepEqual(matchGroups([b, d, { ...c, drop: -10 }], "drops", 5, "largest"), [[b], [d]]);
 });
+
+test("Review can hide final-minute drops and rank multi-book moves first", async () => {
+  const { matchGroups, lateMove } = await import("./moves.ts");
+  const late = { ...a, event: "late", kickoff: 400, received: 300, drop: 20 };
+  const single = { ...a, event: "single", drop: 12 };
+  const pair = [
+    { ...a, event: "pair", drop: 6 },
+    { ...a, event: "pair", book: "sbobet", poll: 400, received: 410, drop: 5 },
+  ];
+  const rows = [late, single, ...pair];
+  assert.equal(lateMove(late), true);
+  assert.equal(lateMove(single), false);
+  const books = (m) => (m.event === "pair" ? 2 : 1);
+  const plain = matchGroups(rows, "review", 5, "largest");
+  assert.deepEqual(plain.map((g) => g[0].event), ["late", "single", "pair"]);
+  const tuned = matchGroups(rows, "review", 5, "largest", { hideLate: true, books });
+  assert.deepEqual(tuned.map((g) => g[0].event), ["pair", "single"]);
+  // A hidden final-minute drop never leads a match that qualified earlier.
+  const mixed = [{ ...pair[0], book: "hkjc", poll: 2890, received: 2900, drop: 20 }, ...pair];
+  const lead = matchGroups(mixed, "review", 5, "largest", { hideLate: true, books })[0];
+  assert.equal(lead[0].drop, 6);
+  assert.equal(lead.length, 3);
+});
