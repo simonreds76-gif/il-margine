@@ -121,6 +121,17 @@ class OutsideClock(unittest.TestCase):
             bad = subprocess.run(["bash", "-e", "-c", run], env={**env, "TICK": "no date"}, capture_output=True)
             self.assertNotEqual(bad.returncode, 0)
 
+    def test_props_paper_record_saves_forecasts_first_once_a_day(self):
+        on, jobs = load("props-paper-record.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        condition = jobs["record"]["if"]
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
+        self.assertEqual([f"T{h:02d}:{m}:00Z" for h in range(24) for m in ("00", "15", "30", "45")
+                          if f"'T{h:02d}:{m}:00Z'" in condition], ["T06:30:00Z"])
+        run = jobs["record"]["steps"][-1]["run"]
+        order = [run.index(x) for x in ("run.py forecast", "save forecasts", "run.py settle", "save results")]
+        self.assertEqual(order, sorted(order))
+
 
 if __name__ == "__main__":
     unittest.main()
