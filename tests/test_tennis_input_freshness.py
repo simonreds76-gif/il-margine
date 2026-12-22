@@ -534,3 +534,115 @@ class WaitForMorningRun(unittest.TestCase):
                 patch.object(f, 'evaluate_hosted', side_effect=RuntimeError('ran')):
             with self.assertRaisesRegex(RuntimeError, 'ran'):
                 f.run_hosted(due_after='10:47')
+
+
+class AlertOncePerDay(unittest.TestCase):
+    """22 Dec: while rows waited for the morning run the check ran every 15 minutes, and each
+    recheck sent the same Telegram alert again. A known problem is sent once per UK day."""
+    BAD = {'inputs': [{'id': 'pinnacle_daily', 'label': 'Pinnacle daily odds file', 'state': 'STALE'},
+                      {'id': 'matchup_lab', 'label': 'Matchup Lab', 'state': 'WAITING'}]}
+
+    def test_first_alert_of_the_day_is_sent(self):
+        self.assertTrue(f.alert_is_new(self.BAD, None, NOW))
+        self.assertTrue(f.alert_is_new(self.BAD, {'day': '2026-12-14', 'rows': ['pinnacle_daily:STALE']}, NOW))
+
+    def test_same_problems_later_that_day_are_not_sent_again(self):
+        self.assertFalse(f.alert_is_new(self.BAD, {'day': '2026-12-15', 'rows': ['pinnacle_daily:STALE', 'x:STALE']}, NOW))
+
+    def test_new_or_changed_problem_is_sent(self):
+        old = {'day': '2026-12-15', 'rows': ['pinnacle_daily:STALE']}
+        self.assertTrue(f.alert_is_new({'inputs': [{'id': 'pinnacle_daily', 'state': 'FAILED'}]}, old, NOW))
+        self.assertTrue(f.alert_is_new({'inputs': self.BAD['inputs'] + [{'id': 'b', 'state': 'STALE'}]}, old, NOW))
+
+    def test_day_is_the_uk_day(self):
+        late = datetime(2026, 7, 1, 23, 30, tzinfo=timezone.utc)  # 00:30 on 2 July in London
+        self.assertEqual(f.alerted_record(self.BAD, None, late), {'day': '2026-07-02', 'rows': ['pinnacle_daily:STALE']})
+
+    def run_hosted(self, sent_ok=True, alerted=None, due_after='10:47'):
+        saved, sent = [], []
+
+        class Resp:
+            status_code, ok = 200, sent_ok
+
+            def __init__(self, value=None):
+                self.value = value
+
+            def json(self):
+                return self.value
+
+        def get(table, params):
+            if 'waiting' in params['select']:
+                return Resp([{'updated_at': '2026-12-15T10:48:00+00:00', 'waiting': ['matchup_lab'], 'alerted': alerted}])
+            return Resp([])
+
+        def post(url, **kw):
+            if 'telegram' in url:
+                sent.append(kw['json']['text'])
+                return Resp()
+            saved.append(kw['json'][0]['payload'])
+            return type('S', (), {'status_code': 201})()
+
+        report = {'checked_at': NOW.isoformat(), 'db_newest_rows': {}, 'waiting': ['matchup_lab'],
+                  'inputs': [dict(r) for r in self.BAD['inputs']]}
+        env = {'NEXT_PUBLIC_SUPABASE_URL': 'https://x', 'SUPABASE_SERVICE_ROLE_KEY': 'k', 'GITHUB_REPOSITORY': 'o/r', 'GITHUB_TOKEN': 't',
+               'OPS_ALERT_TELEGRAM_BOT_TOKEN': 'b', 'OPS_ALERT_TELEGRAM_CHAT_ID': 'c'}
+        with patch.dict(os.environ, env), patch.object(f, '_rest', return_value=get), \
+                patch.object(f, '_utcnow', return_value=NOW), patch.object(f, 'last_successes', return_value={}), \
+                patch.object(f, 'db_newest_rows', return_value={}), patch.object(f, 'evaluate_hosted', return_value=report), \
+                patch.object(f, 'hold_for_morning_run', side_effect=lambda r, now: r), patch('requests.post', side_effect=post):
+            code = f.run_hosted(due_after=due_after)
+        return code, sent, saved
+
+    def test_recheck_saves_the_monitor_but_stays_quiet(self):
+        code, sent, saved = self.run_hosted(alerted={'day': '2026-12-15', 'rows': ['pinnacle_daily:STALE']})
+        self.assertEqual((code, sent), (0, []))
+        self.assertEqual(saved[0]['alerted']['rows'], ['pinnacle_daily:STALE'])
+
+    def test_sent_alert_is_remembered(self):
+        code, sent, saved = self.run_hosted()
+        self.assertEqual((code, len(sent)), (0, 1))
+        self.assertEqual(saved[0]['alerted'], {'day': '2026-12-15', 'rows': ['pinnacle_daily:STALE']})
+
+    def test_failed_send_is_not_remembered_so_the_next_check_tries_again(self):
+        code, sent, saved = self.run_hosted(sent_ok=False)
+        self.assertEqual(code, 1)
+        self.assertEqual(saved[0]['alerted']['rows'], [])
+
+    def test_manual_start_always_sends(self):
+        with patch.object(f, 'alert_is_new', return_value=False):
+            _, sent, _ = self.run_hosted(due_after=None)
+        self.assertEqual(len(sent), 1)
+
+
+class VerifiedEmptySlate(unittest.TestCase):
+    """No ATP or Challenger tennis (Christmas): the run writes no odds file and skips pricing. That is not late."""
+
+    def check(self, coverage, sync):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            healthy(root)
+            write(root, 'data/tennis-input-health/forecast-freshness.json', {'state': 'VERIFIED', 'imported_at': iso(48)})
+            old = (NOW - timedelta(hours=48)).timestamp()
+            os.utime(root / 'data/pinnacle-odds-2026-12-15.csv', (old, old))
+            write(root, 'data/backtest/masters-qualifying-coverage.json', coverage)
+            write(root, 'data/oncourt/recent-history-sync-status.json', sync)
+            found = {i.id: i for i in f.INPUTS}
+            return {k: f.check_input(root, found[k], NOW) for k in ('pinnacle_daily', 'oncourt_import')}
+
+    EMPTY = {'status': 'verified_no_fixtures', 'scheduled_singles': 0, 'generated_at': iso(13)}
+    SYNC = {'status': 'VERIFIED_ADDITIONS_WITH_COVERAGE_GAPS', 'checked_at': iso(2)}
+
+    def test_both_rows_are_current(self):
+        out = self.check(self.EMPTY, self.SYNC)
+        self.assertEqual({k: v['state'] for k, v in out.items()}, {'pinnacle_daily': 'CURRENT', 'oncourt_import': 'CURRENT'})
+        self.assertIn('No ATP or Challenger singles', out['pinnacle_daily']['detail'])
+
+    def test_missing_prices_for_scheduled_matches_still_alert(self):
+        out = self.check({**self.EMPTY, 'status': 'missing_scheduled_prices', 'scheduled_singles': 4}, self.SYNC)
+        self.assertEqual([v['state'] for v in out.values()], ['STALE', 'STALE'])
+
+    def test_old_receipt_or_unverified_import_still_alerts(self):
+        out = self.check({**self.EMPTY, 'generated_at': iso(40)}, self.SYNC)
+        self.assertEqual([v['state'] for v in out.values()], ['STALE', 'STALE'])
+        out = self.check(self.EMPTY, {'status': 'EMPTY_EXPORT_FRESHNESS_UNVERIFIED', 'checked_at': iso(2)})
+        self.assertEqual(out['oncourt_import']['state'], 'STALE')
