@@ -47,6 +47,20 @@ class SteamTests(unittest.TestCase):
         self.assertEqual(delays["macau"], 0)
         self.assertEqual(delays["crown"], round(1.7 * MIN))
 
+    def test_a_wave_is_priced_when_it_is_first_seen_not_at_its_deepest(self):
+        # Three books drop 2.00 -> 1.94 together; minutes later they keep going to 1.80.
+        for i, b in enumerate(("macau", "crown", "sbobet")):
+            self.move(b, T + i * 20, 2.00, 1.94)
+        for i, b in enumerate(("macau", "crown", "sbobet")):
+            self.move(b, T + 300 + i * 20, 1.94, 1.80)
+        waves = s.waves(self.db, "football", 0)
+        self.assertEqual(len(waves), 1)
+        w = waves[0]
+        self.assertEqual(w["detected"], T + 40)
+        self.assertEqual(w["price"], 1.94)  # what a bettor could see at the alert
+        self.assertGreater(w["median"], 9)  # the full move is still reported
+        self.assertEqual(w["end"], T + 340)
+
     def test_one_book_or_small_moves_are_not_waves(self):
         self.move("macau", T, 1.85, 1.65)
         for i, b in enumerate(("macau", "crown", "sbobet")):

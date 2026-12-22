@@ -118,9 +118,14 @@ def waves(db, sport, since):
                 "median": round(statistics.median(c for _, _, c in moved), 1),
             }
             found["price"] = round(statistics.median(b["price"] for b in found["books"]), 3)
-            # Overlapping windows are one wave. Keep its strongest reading.
+            found["detected"] = t
+            # Overlapping windows are one wave. Keep its strongest reading for the
+            # move itself, but judge it at the odds when it was first seen: the
+            # deepest point is only known afterwards, so judging there would make
+            # every move look worse against the close than it is.
             if wave and t - wave["end"] <= WINDOW:
                 if (len(found["books"]), found["median"]) >= (len(wave["books"]), wave["median"]):
+                    found["price"], found["detected"] = wave["price"], wave["detected"]
                     out[-1] = wave = found
                 continue
             out.append(found)
