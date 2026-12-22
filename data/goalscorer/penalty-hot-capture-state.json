@@ -442,8 +442,8 @@
     "15858868389461544913": "2026-12-21",
     "4057414204426366454": "2026-12-21"
   },
-  "updated_at": "2026-12-22T20:25:15.282125+00:00",
-  "checked_this_run": 3,
+  "updated_at": "2026-12-22T20:39:39.112590+00:00",
+  "checked_this_run": 0,
   "errors": [],
   "fixtures": {
     "5749700": {
@@ -20636,7 +20636,7 @@
     },
     "20261215": {
       "ok": true,
-      "checked_at": "2026-12-22T17:32:16.931813+00:00",
+      "checked_at": "2026-12-22T20:39:39.112590+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20718,7 +20718,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-22T20:25:15.282125+00:00",
+      "checked_at": "2026-12-22T20:39:39.112590+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
@@ -20728,7 +20728,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-22T20:25:15.282125+00:00",
+      "checked_at": "2026-12-22T20:39:39.112590+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20750,9 +20750,7 @@
       "2026-12-13 Lorient vs Lille (unresolved_player_timeline)",
       "2026-12-20 Getafe vs Levante (unresolved_player_timeline)"
     ],
-    "evidence_held_long_new": [
-      "2026-12-20 Getafe vs Levante (unresolved_player_timeline)"
-    ],
+    "evidence_held_long_new": [],
     "excluded": 0,
     "failed_discovery_days": []
   }
