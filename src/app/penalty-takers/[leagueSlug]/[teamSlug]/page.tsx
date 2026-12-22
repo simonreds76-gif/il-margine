@@ -123,7 +123,7 @@ function MiniClubLogo({
         // eslint-disable-next-line @next/next/no-img-element
         <img src={team.logoPath} alt={`${team.team} crest`} className={imageClass} />
       ) : (
-        <span className="font-mono text-[10px] font-semibold text-slate-300">{team.initials}</span>
+        <span className="font-mono text-[11px] font-semibold text-slate-300">{team.initials}</span>
       )}
     </span>
   );
@@ -312,7 +312,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                 </p>
               ) : conditionSummary ? (
                 <div className={`mt-6 border-l-2 pl-4 ${isUnderReview ? "border-amber-300" : "border-emerald-300"}`}>
-                  <div className={`font-mono text-[10px] font-semibold uppercase tracking-[0.2em] ${isUnderReview ? "text-amber-200" : "text-emerald-300"}`}>
+                  <div className={`font-mono text-[11px] font-semibold uppercase tracking-[0.2em] ${isUnderReview ? "text-amber-200" : "text-emerald-300"}`}>
                     {isUnderReview ? "Order under review" : "Why this order stands"}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-slate-200">{conditionSummary}</p>
@@ -342,7 +342,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
             <aside className={`rounded-2xl border border-slate-700/80 bg-slate-900 p-4 shadow-[0_18px_50px_rgba(0,0,0,0.24)] sm:p-5 lg:sticky lg:top-5`}>
               <div className="flex items-center justify-between gap-3">
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400">Filed order</div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-400">Filed order</div>
                   <h2 className="mt-1 text-xl font-semibold tracking-tight text-white">Penalty hierarchy</h2>
                 </div>
               </div>
@@ -385,7 +385,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
 
         <section className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-400">Evidence file</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">Evidence file</div>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">Evidence behind {team.team}&apos;s penalty order</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">
               Order reviewed <strong className="font-semibold text-emerald-300">{checkedLabel}</strong>. {evidenceFreshness}.
@@ -416,7 +416,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
           </div>
 
           <div className="rounded-2xl border border-slate-800 bg-slate-900/65 p-5 sm:p-6">
-            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-400">Quick reference</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">Quick reference</div>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">{team.team} penalty taker FAQ</h2>
             <div className="mt-5 divide-y divide-slate-800">
               {faqItems.map((item) => (
@@ -437,7 +437,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
             <div className="flex items-start gap-3">
               <MiniLeagueLogo team={team} />
               <div>
-                <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-400">More {team.leagueLabel}</div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">More {team.leagueLabel}</div>
                 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100">Related club penalty takers</h2>
               </div>
             </div>

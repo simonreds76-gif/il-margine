@@ -101,7 +101,7 @@ export default async function WorldCupFreePicksPage() {
             <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-emerald-400/12 blur-3xl" />
             <div className="relative grid gap-8 lg:grid-cols-[1.08fr,0.92fr] lg:items-center">
               <div>
-                <div className="inline-flex rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-emerald-200">
+                <div className="inline-flex rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-200">
                   World Cup 2026 archive
                 </div>
                 <h1 className="mt-5 text-[2.45rem] font-semibold leading-[0.95] tracking-tight text-slate-100 sm:text-6xl sm:leading-[0.98]">
@@ -113,7 +113,7 @@ export default async function WorldCupFreePicksPage() {
                 </p>
 
                 <div className={`mt-6 rounded-2xl border p-4 ${isFinal ? "border-emerald-400/25 bg-emerald-400/8" : "border-amber-400/25 bg-amber-400/8"}`}>
-                  <div className={`text-[10px] font-semibold uppercase tracking-[0.22em] ${isFinal ? "text-emerald-300" : "text-amber-200"}`}>
+                  <div className={`text-[11px] font-semibold uppercase tracking-[0.22em] ${isFinal ? "text-emerald-300" : "text-amber-200"}`}>
                     {isFinal ? "Final record" : "Settlement in progress"}
                   </div>
                   <p className="mt-2 text-sm leading-6 text-slate-200">

@@ -156,7 +156,7 @@ function SignalCard({
 
         <div className="grid grid-cols-3 gap-2 lg:items-stretch">
           <div className="flex min-h-[64px] flex-col justify-center rounded-xl border border-emerald-300/18 bg-emerald-300/[0.055] px-3 py-2">
-            <div className="text-[9px] font-black uppercase tracking-[0.16em] text-emerald-200/80">
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-200/80">
               Il Margine
             </div>
             <div className="mt-1 tabular-nums text-xl font-black text-emerald-100">
@@ -164,7 +164,7 @@ function SignalCard({
             </div>
           </div>
           <div className="flex min-h-[64px] flex-col justify-center rounded-xl border border-slate-700/65 bg-slate-950/55 px-3 py-2">
-            <div className="text-[9px] font-black uppercase tracking-[0.16em] text-slate-500">
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
               Market
             </div>
             <div className="mt-1 tabular-nums text-xl font-black text-slate-100">
@@ -172,7 +172,7 @@ function SignalCard({
             </div>
           </div>
           <div className="flex min-h-[64px] flex-col justify-center rounded-xl border border-amber-300/22 bg-amber-300/[0.075] px-3 py-2">
-            <div className="text-[9px] font-black uppercase tracking-[0.16em] text-amber-100/80">
+            <div className="text-[11px] font-black uppercase tracking-[0.16em] text-amber-100/80">
               Gap
             </div>
             <div className="mt-1 tabular-nums text-xl font-black text-amber-100">
@@ -184,19 +184,19 @@ function SignalCard({
         <div className="grid min-h-[64px] grid-cols-[minmax(0,1fr)_76px] items-center gap-2 xl:grid-cols-[minmax(0,1fr)_84px]">
           <div className="flex min-w-0 flex-wrap items-center justify-start gap-2 lg:justify-end">
             {featured ? (
-              <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-emerald-200">
+              <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-emerald-200">
                 Top gap
               </span>
             ) : null}
-            <span className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-cyan-100">
+            <span className="rounded-full border border-cyan-300/20 bg-cyan-300/[0.07] px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-cyan-100">
               {lineupLabel}
             </span>
             {inPlayWatch ? (
-              <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-amber-100">
+              <span className="rounded-full border border-amber-300/25 bg-amber-300/[0.08] px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-amber-100">
                 In play watch
               </span>
             ) : null}
-            <span className="rounded-full border border-slate-700/70 bg-slate-950/70 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.12em] text-slate-300">
+            <span className="rounded-full border border-slate-700/70 bg-slate-950/70 px-2.5 py-1 text-[11px] font-black uppercase tracking-[0.12em] text-slate-300">
               {signal.penaltyRole}
             </span>
           </div>
@@ -479,7 +479,7 @@ export function FairOddsSignalBrowser({
       )}
 
       {embed ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-4 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-4 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
           <span>Fair odds research module</span>
           <span className="text-emerald-200">Powered by Il Margine &middot; ilmargine.bet</span>
         </div>

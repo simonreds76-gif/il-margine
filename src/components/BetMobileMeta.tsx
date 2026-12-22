@@ -28,7 +28,7 @@ function MetaBox({
 }) {
   return (
     <div className="rounded-xl border border-slate-800/70 bg-slate-950/35 px-3 py-2">
-      <div className="mb-1 text-[10px] font-mono uppercase tracking-[0.16em] text-slate-500">{label}</div>
+      <div className="mb-1 text-[11px] font-mono uppercase tracking-[0.16em] text-slate-500">{label}</div>
       <div className={`min-h-8 flex items-center text-sm font-semibold ${valueClassName}`}>
         {children}
       </div>
@@ -51,9 +51,9 @@ export default function BetMobileMeta({
 
   if (tipsLayout) return <div className="mt-3">
     <div className="bet-strip">
-      <div className="min-w-0 px-2.5"><div className="text-[9px] uppercase tracking-wider text-slate-400">Odds</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatOdds(odds)}</div></div>
-      <div className="min-w-0 px-2.5"><div className="text-[9px] uppercase tracking-wider text-slate-400">Stake</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatStake(stake)}u</div></div>
-      <div className="min-w-0 px-2"><div className="text-[9px] uppercase tracking-wider text-slate-400">Bookmaker</div><div className="mt-1 flex h-8 items-center [&>div]:max-w-full [&>div>div]:max-w-full"><BookmakerLogo bookmaker={bookmaker} size="sm" noLink /></div></div>
+      <div className="min-w-0 px-2.5"><div className="text-[11px] uppercase tracking-wider text-slate-400">Odds</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatOdds(odds)}</div></div>
+      <div className="min-w-0 px-2.5"><div className="text-[11px] uppercase tracking-wider text-slate-400">Stake</div><div className="mt-1 flex h-8 items-center font-mono text-sm font-semibold text-slate-100">{formatStake(stake)}u</div></div>
+      <div className="min-w-0 px-2"><div className="text-[11px] uppercase tracking-wider text-slate-400">Bookmaker</div><div className="mt-1 flex h-8 items-center [&>div]:max-w-full [&>div>div]:max-w-full"><BookmakerLogo bookmaker={bookmaker} size="sm" noLink /></div></div>
     </div>
     {showProfit ? <div className="mt-3 flex items-center justify-between gap-3 text-xs"><span className="text-slate-400">Profit / loss</span><span className={`font-mono text-sm font-semibold ${isVoid || profit === 0 ? "text-slate-300" : profit > 0 ? "text-emerald-300" : "text-rose-300"}`}>{isVoid ? "0.00u" : profitLoss == null ? "—" : `${profit > 0 ? "+" : ""}${profit.toFixed(2)}u`}</span></div> : null}
   </div>;

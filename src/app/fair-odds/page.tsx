@@ -864,20 +864,20 @@ function MatchSignalsStrip({ signals }: { signals: SignalSummary[] }) {
             {clayMeta ? (
               <div className="mt-3 grid gap-2 sm:grid-cols-3">
                 <div className="rounded-md bg-slate-950/35 px-2 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-slate-500">Market</div>
+                  <div className="text-[11px] uppercase tracking-wide text-slate-500">Market</div>
                   <div className="font-mono text-[12px] text-slate-100">
                     {claySideLabel(clayMeta.selectedSide, signal.player1_name, signal.player2_name)} @ {fmtOdds(clayMeta.marketOdds)}
                   </div>
                 </div>
                 <div className="rounded-md bg-slate-950/35 px-2 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-slate-500">Raw Fair</div>
+                  <div className="text-[11px] uppercase tracking-wide text-slate-500">Raw Fair</div>
                   <div className="font-mono text-[12px] text-slate-100">
                     {claySideLabel(clayMeta.selectedSide, signal.player1_name, signal.player2_name)} @ {fmtOdds(clayMeta.rawSameSideOdds)}
                   </div>
                   <div className={`mt-0.5 text-[11px] ${valueColor(clayMeta.rawSameSide)}`}>{fmtPct(clayMeta.rawSameSide)}</div>
                 </div>
                 <div className="rounded-md bg-slate-950/35 px-2 py-1.5">
-                  <div className="text-[10px] uppercase tracking-wide text-slate-500">Adjusted Fair</div>
+                  <div className="text-[11px] uppercase tracking-wide text-slate-500">Adjusted Fair</div>
                   <div className="font-mono text-[12px] text-orange-100">
                     {claySideLabel(clayMeta.selectedSide, signal.player1_name, signal.player2_name)} @ {fmtOdds(clayMeta.adjustedOdds)}
                   </div>
@@ -1198,7 +1198,7 @@ function ChallengerNearmissList({ rows }: { rows: ChallengerNearmiss[] }) {
               </div>
               <div className="shrink-0 text-right">
                 <div className={`font-mono text-[13px] font-semibold ${valueColor(row.value_pct)}`}>{fmtPct(row.value_pct)}</div>
-                <div className="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-amber-200">
+                <div className="mt-1 rounded border border-amber-500/25 bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-amber-200">
                   {challengerSkipReasonLabel(row.skip_reason)}
                 </div>
               </div>
@@ -1256,7 +1256,7 @@ const SURFACE_COLORS: Record<string, string> = {
 function SurfaceBadge({ surface }: { surface: string }) {
   const cls = SURFACE_COLORS[surface] ?? "bg-slate-700/40 text-slate-400 border-slate-600/30";
   return (
-    <span className={`inline-block text-[10px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
+    <span className={`inline-block text-[11px] font-medium uppercase tracking-wider px-1.5 py-0.5 rounded border ${cls}`}>
       {surface || "?"}
     </span>
   );
@@ -1706,19 +1706,19 @@ export default function FairOddsPage() {
                             </div>
                             <div className="grid grid-cols-3 gap-2 text-right text-[12px] md:min-w-[360px]">
                               <div className="rounded-lg border border-slate-800/70 bg-slate-950/45 px-2 py-1.5">
-                                <div className="text-[10px] uppercase tracking-wide text-slate-500">P/L</div>
+                                <div className="text-[11px] uppercase tracking-wide text-slate-500">P/L</div>
                                 <div className={`font-mono font-semibold ${data.cpi_speed_performance.pnl_units >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
                                   {fmtUnits(data.cpi_speed_performance.pnl_units)}
                                 </div>
                               </div>
                               <div className="rounded-lg border border-slate-800/70 bg-slate-950/45 px-2 py-1.5">
-                                <div className="text-[10px] uppercase tracking-wide text-slate-500">ROI</div>
+                                <div className="text-[11px] uppercase tracking-wide text-slate-500">ROI</div>
                                 <div className={`font-mono font-semibold ${data.cpi_speed_performance.roi_pct == null || data.cpi_speed_performance.roi_pct >= 0 ? "text-emerald-300" : "text-rose-300"}`}>
                                   {fmtPct(data.cpi_speed_performance.roi_pct)}
                                 </div>
                               </div>
                               <div className="rounded-lg border border-slate-800/70 bg-slate-950/45 px-2 py-1.5">
-                                <div className="text-[10px] uppercase tracking-wide text-slate-500">Pending</div>
+                                <div className="text-[11px] uppercase tracking-wide text-slate-500">Pending</div>
                                 <div className="font-mono font-semibold text-slate-200">
                                   {data.cpi_speed_performance.pending}
                                 </div>
@@ -1845,7 +1845,7 @@ export default function FairOddsPage() {
         {/* Table: 9 core + optional 2 O/U + 6 stat columns */}
         {!loading && matches.length > 0 && (
           <div className="overflow-x-auto rounded-xl border border-slate-700/60 bg-slate-900/35 shadow-[0_10px_40px_rgba(0,0,0,0.35)] min-w-0 w-full" style={{ scrollbarGutter: "stable" }}>
-            <p className="text-[10px] text-slate-600 px-3 py-1.5 border-b border-slate-800/50 bg-slate-900/30">
+            <p className="text-[11px] text-slate-600 px-3 py-1.5 border-b border-slate-800/50 bg-slate-900/30">
               Scroll horizontally if needed. Pinnacle odds from public API each run.
             </p>
             <table className="w-full text-sm table-fixed" style={{ minWidth: TABLE_MIN_WIDTH }}>
@@ -1887,9 +1887,9 @@ export default function FairOddsPage() {
                   )}
                   {SHOW_OU_COLUMNS && <th className="text-left px-2 py-3 font-semibold">O/U Pin</th>}
                   {showStats && (
-                    <th className="text-center px-2 py-3 font-medium text-[10px]" title="S% R% T (serve, return, total)">
+                    <th className="text-center px-2 py-3 font-medium text-[11px]" title="S% R% T (serve, return, total)">
                       <span className="block">Stats</span>
-                      <span className="block text-[10px] text-slate-500 font-normal">S / R / T</span>
+                      <span className="block text-[11px] text-slate-500 font-normal">S / R / T</span>
                     </th>
                   )}
                 </tr>
@@ -1998,7 +1998,7 @@ function DateSection({
         >
           <div className="flex items-center justify-between gap-3">
             <span>{label}</span>
-            <span className="text-[10px] font-medium tracking-[0.16em] text-cyan-300/60">{subLabel}</span>
+            <span className="text-[11px] font-medium tracking-[0.16em] text-cyan-300/60">{subLabel}</span>
           </div>
         </td>
       </tr>
@@ -2107,21 +2107,21 @@ function MatchRow({
             </span>
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${confidenceMeta(m.confidence).cls}`}
+                className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ${confidenceMeta(m.confidence).cls}`}
                 title={`Confidence: ${m.confidence ?? "n/a"}`}
               >
                 {confidenceMeta(m.confidence).label}
               </span>
               {primaryBadge ? (
                 <span
-                  className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${primaryBadge.className}`}
+                  className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ${primaryBadge.className}`}
                   title={primaryBadge.title}
                 >
                   {primaryBadge.label}
                 </span>
               ) : null}
               {kickoffLabel ? (
-                <span className="text-[10px] uppercase tracking-[0.14em] text-slate-500">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-slate-500">
                   {kickoffLabel}
                 </span>
               ) : null}
@@ -2153,7 +2153,7 @@ function MatchRow({
             </span>
             {hardOverlay ? (
               <span
-                className={`inline-flex rounded-md border border-cyan-500/20 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] ${valueColor(hardOverlay.value)}`}
+                className={`inline-flex rounded-md border border-cyan-500/20 bg-cyan-500/10 px-1.5 py-0.5 text-[11px] ${valueColor(hardOverlay.value)}`}
                 title={`Hard calibration shadow only. Uses ${hardOverlaySourceLabel(m.hard_overlay_source)} as input; does not change live routing.${hardOverlay.delta != null ? ` Delta ${hardOverlay.delta > 0 ? "+" : ""}${hardOverlay.delta.toFixed(2)}pp` : ""}`}
               >
                 H-cal {hardOverlay.side} {fmtPct(hardOverlay.value)}
@@ -2176,7 +2176,7 @@ function MatchRow({
                 <div className="text-slate-500 font-medium">{fmtSignedLine(m.spread_line)}</div>
                 {handicapShape ? (
                   <span
-                    className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold tracking-wide ${handicapShape.cls}`}
+                    className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold tracking-wide ${handicapShape.cls}`}
                     title={`${handicapShape.title}${m.handicap_point_prob_gap != null ? ` | gap ${m.handicap_point_prob_gap > 0 ? "+" : ""}${m.handicap_point_prob_gap.toFixed(3)}` : ""}`}
                   >
                     {handicapShape.label}
@@ -2196,12 +2196,12 @@ function MatchRow({
                 </span>
               </div>
               {handicapShapeHidden ? (
-                <div className="pt-0.5 text-[10px] font-sans text-rose-300/70">
+                <div className="pt-0.5 text-[11px] font-sans text-rose-300/70">
                   {handicapHiddenReason}
                 </div>
               ) : null}
               {handicapMlGuardWarning ? (
-                <div className="pt-0.5 text-[10px] font-sans text-amber-300/75">
+                <div className="pt-0.5 text-[11px] font-sans text-amber-300/75">
                   {handicapMlGuardReason}
                 </div>
               ) : null}
@@ -2223,9 +2223,9 @@ function MatchRow({
         {showStats && (
           <td className="px-2 py-2.5 font-mono text-[11px] tabular-nums text-slate-200">
             <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5">
-              <span className="text-slate-500 text-[10px]">P1</span>
+              <span className="text-slate-500 text-[11px]">P1</span>
               <span>{m.p1_serve != null ? m.p1_serve.toFixed(1) : "--"} / {m.p1_return != null ? m.p1_return.toFixed(1) : "--"} / {m.p1_total != null ? m.p1_total.toFixed(1) : "--"}</span>
-              <span className="text-slate-500 text-[10px]">P2</span>
+              <span className="text-slate-500 text-[11px]">P2</span>
               <span>{m.p2_serve != null ? m.p2_serve.toFixed(1) : "--"} / {m.p2_return != null ? m.p2_return.toFixed(1) : "--"} / {m.p2_total != null ? m.p2_total.toFixed(1) : "--"}</span>
             </div>
           </td>

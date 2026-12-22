@@ -1,7 +1,7 @@
 import { defaults, summary, bands, leagues, priceBasisLabel } from './football-core.mjs';
 import { portraits as reviewedPortraits } from './portraits.mjs';
 import { icon, brandMark } from './identity.mjs';
-import { managerRows, managerHistory, resultRecord, matchMarket, marketContext, clubRecords, observedSpells, strategyReturns, rankingMinimum, isVerifiedActive, activeReviewDue } from './core.mjs';
+import { managerRows, managerHistory, resultRecord, matchMarket, marketContext, clubRecords, observedSpells, strategyReturns, rankingMinimum,rankOrder, isVerifiedActive, activeReviewDue } from './core.mjs';
 
 export function managerBySelection(managers, name, preferredId) {
  const label=name.trim().toLowerCase();
@@ -86,11 +86,11 @@ function render(){
  }
  const activeOnly=$('activity').value==='active',today=new Date().toISOString().slice(0,10);
  const candidates=data.managers.filter(m=>!activeOnly||isVerifiedActive(m.id,activity,today));
- const ranking=candidates.map(m=>({...m,...summary(rows(m.id,f,opponent?.id||'all'))})).filter(m=>m.bets>=rankingMinimum()).sort((a,b)=>b[$('sort').value]-a[$('sort').value]||b.bets-a.bets);
+ const ranking=candidates.map(m=>({...m,...summary(rows(m.id,f,opponent?.id||'all'))})).filter(m=>m.bets>=rankingMinimum()).sort(rankOrder($('sort').value));
  // Cell order follows rankingHead below: Manager, ROI, Profit, Bets, Team W / D / L, Drawdown. Same expressions as before, reordered only.
  $('rankings').innerHTML=ranking.slice(0,rankShown).map((m,i)=>`<tr${m.id===manager?.id?' class="selected-row"':''}><td><button data-manager="${escape(m.id)}"><span class="rank-number">${String(i+1).padStart(2,'0')}</span>${avatar(m,true)}<span>${escape(m.name)}</span>${icon('arrow')}</button></td><td class="${color(m.roi)} roi-cell">${pct(m.roi)}</td><td class="${color(m.profit)}">${units(m.profit)}</td><td>${m.bets}${m.bets<10?'<small class="sample-label">Very small sample</small>':m.bets<30?'<small class="sample-label">Small sample</small>':''}</td><td><span class="result-wins">${m.results.W}</span> / ${m.results.D} / ${m.results.L}<small>Priced matches</small></td><td>${m.drawdown.toFixed(2)}u</td></tr>`).join('');
  $('more-rankings').hidden=rankShown>=ranking.length;
- $('rank-count').textContent=`Showing ${Math.min(rankShown,ranking.length)} of ${ranking.length} qualifying managers. ${opponent?'H2H includes pairings from one recorded meeting. A few meetings cannot establish a reliable edge.':'Includes every manager with at least one matching fixture. Small samples are labelled, not hidden.'} Search any manager above to inspect their record.`;
+ $('rank-count').textContent=`Showing ${Math.min(rankShown,ranking.length)} of ${ranking.length} qualifying managers. ${opponent?'H2H includes pairings from one recorded meeting. A few meetings cannot establish a reliable edge.':'Sorted by ROI, managers with 30 or more bets come first. Smaller samples are labelled and listed below them.'} Search any manager above to inspect their record.`;
  const reviewsDue=candidates.filter(m=>activeReviewDue(m.id,activity,today)).length;
  $('activity-note').textContent=activeOnly?(activity?`Showing ${candidates.length} managers active at their last check.${reviewsDue?' Some roles are due for review; their records remain available.':''} Choose Full historical archive for all managers.`:'Manager status could not load. Choose Full historical archive to see the records.'):'Showing current and past managers.';
 }

@@ -47,7 +47,7 @@ export function MiniDonut({
         />
       </svg>
       {showValue ? (
-        <span className={`absolute font-mono text-[8px] font-black ${textClass}`}>
+        <span className={`absolute font-mono text-[11px] font-black ${textClass}`}>
           {displayValue ?? Math.round(clamped)}
         </span>
       ) : null}

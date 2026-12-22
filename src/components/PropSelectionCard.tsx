@@ -26,7 +26,7 @@ export default function PropSelectionCard({ row, market, href, bookmaker, groupe
         <p className="break-words text-base font-semibold leading-5 text-slate-100">{player}</p>
         <p className="mt-1 break-words text-sm leading-5 text-slate-300">{selection}</p>
       </div>
-      <span className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold ${grouped ? "max-[359px]:col-start-2 max-[359px]:justify-self-start" : ""} ${won ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-300" : settled ? "border-rose-300/20 bg-rose-300/5 text-rose-300" : voided ? "border-slate-600 bg-slate-800 text-slate-300" : "border-amber-300/20 bg-amber-300/5 text-amber-200"}`}>
+      <span className={`flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[11px] font-semibold ${grouped ? "max-[359px]:col-start-2 max-[359px]:justify-self-start" : ""} ${won ? "border-emerald-300/20 bg-emerald-300/5 text-emerald-300" : settled ? "border-rose-300/20 bg-rose-300/5 text-rose-300" : voided ? "border-slate-600 bg-slate-800 text-slate-300" : "border-amber-300/20 bg-amber-300/5 text-amber-200"}`}>
         <svg viewBox="0 0 16 16" className="hidden h-3 w-3 sm:block" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">{voided ? <path d="M4 8h8" /> : settled ? <path d={won ? "m3 8 3 3 7-7" : "m4 4 8 8M12 4l-8 8"} /> : <><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5V8l2 1.5"/></>}</svg>
         {won ? "Won" : settled ? "Lost" : voided ? "Void" : "Pending"}
       </span>
@@ -34,9 +34,9 @@ export default function PropSelectionCard({ row, market, href, bookmaker, groupe
     {!grouped ? <div className="mt-3 border-t border-slate-700/50 pt-3"><p className="break-words text-xs font-medium leading-5 text-slate-300">{row.event}</p><p className="mt-0.5 text-[11px] text-slate-400">{dateLabel(row.date || row.match_date)}</p></div> : null}
     {grouped ? <div><BetMobileMeta tipsLayout odds={row.odds && row.odds > 1 ? row.odds : "N/A"} stake={row.stake} bookmaker={bookmaker} status={row.status} profitLoss={row.profit_loss} showProfit={settled || voided} /></div> : null}
     {!grouped ? <dl className="bet-strip mt-3">
-      <div className="min-w-0 px-2.5"><dt className="text-[9px] font-medium uppercase tracking-wider text-slate-400">Odds</dt><dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-100">{row.odds && row.odds > 1 ? row.odds.toFixed(2) : "N/A"}</dd></div>
-      <div className="min-w-0 px-2.5"><dt className="text-[9px] font-medium uppercase tracking-wider text-slate-400">Stake</dt><dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-100">{row.stake.toFixed(2)}u</dd></div>
-      <div className="min-w-0 px-2.5"><dt className="text-[9px] font-medium uppercase tracking-wider text-slate-400">Profit</dt><dd className={`mt-1 font-mono text-sm font-semibold tabular-nums ${tone(settled ? row.profit_loss ?? null : null)}`}>{settled && row.profit_loss != null ? `${signed(row.profit_loss)}u` : voided ? "0.00u" : "Pending"}</dd></div>
+      <div className="min-w-0 px-2.5"><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Odds</dt><dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-100">{row.odds && row.odds > 1 ? row.odds.toFixed(2) : "N/A"}</dd></div>
+      <div className="min-w-0 px-2.5"><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Stake</dt><dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-slate-100">{row.stake.toFixed(2)}u</dd></div>
+      <div className="min-w-0 px-2.5"><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Profit</dt><dd className={`mt-1 font-mono text-sm font-semibold tabular-nums ${tone(settled ? row.profit_loss ?? null : null)}`}>{settled && row.profit_loss != null ? `${signed(row.profit_loss)}u` : voided ? "0.00u" : "Pending"}</dd></div>
     </dl> : null}
     {href || bookmaker ? <div className="mt-3 flex min-h-8 items-center justify-between gap-3">
       {bookmaker ? !grouped ? <BookmakerLogo bookmaker={bookmaker} size="sm" noLink /> : null : <span />}

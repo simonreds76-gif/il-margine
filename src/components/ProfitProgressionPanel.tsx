@@ -132,7 +132,7 @@ function archiveSummary(stats?: BaselineMarketStats | null): { line: string } | 
 function HeroMetric({ units, positive }: { units: number; positive: boolean }) {
   return (
     <div className={`rounded-2xl border p-4 ${positive ? "border-emerald-500/25 bg-emerald-500/[0.07]" : "border-rose-500/25 bg-rose-500/[0.07]"}`}>
-      <div className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Net profit</div>
+      <div className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">Net profit</div>
       <div className={`mt-1 font-mono text-3xl font-black leading-none tabular-nums ${positive ? "text-emerald-300" : "text-rose-300"}`}>
         {formatUnits(units)}
       </div>
@@ -150,9 +150,9 @@ function ProgressionStat({ label, value, hint, tone = "neutral" }: { label: stri
   const toneClass = tone === "positive" ? "text-emerald-400" : tone === "negative" ? "text-rose-400" : "text-slate-100";
   return (
     <div className="rounded-xl border border-slate-800 bg-slate-950/45 px-3 py-2.5">
-      <div className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</div>
+      <div className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">{label}</div>
       <div className={`mt-1 font-mono text-base font-black tabular-nums ${toneClass}`}>{value}</div>
-      {hint ? <div className="mt-0.5 text-[10px] leading-tight text-slate-600">{hint}</div> : null}
+      {hint ? <div className="mt-0.5 text-[11px] leading-tight text-slate-600">{hint}</div> : null}
     </div>
   );
 }
@@ -220,7 +220,7 @@ export default function ProfitProgressionPanel({
       <div className="grid gap-0 lg:grid-cols-[1.15fr,0.85fr]">
         <div className="border-b border-slate-800/80 p-5 lg:border-b-0 lg:border-r">
           <div className="mb-4">
-            <div className="font-mono text-[10px] font-black uppercase tracking-[0.22em] text-emerald-400/90">Profit curve</div>
+            <div className="font-mono text-[11px] font-black uppercase tracking-[0.22em] text-emerald-400/90">Profit curve</div>
             <h3 className="mt-1 text-lg font-semibold text-slate-100">{activeName} profit curve</h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               Follow cumulative profit in units and explore the recorded bets behind the curve.
@@ -274,14 +274,14 @@ export default function ProfitProgressionPanel({
           </div>
 
           <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/45 p-4">
-            <div className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-slate-500">Selected point</div>
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-slate-500">Selected point</div>
             {activeRawPoint ? (
               <div className="mt-3">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-sm font-semibold text-slate-100">
                     {formatShortDate(activeRawPoint.date, activeRawPoint.isArchiveReconstruction, activeRawPoint.isOriginPoint)}
                   </span>
-                  <span className={`font-mono text-sm font-black tabular-nums ${activeRawPoint.cumulative >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
+                  <span className={`font-mono text-sm font-black tabular-nums ${(activeRawPoint.isArchiveReconstruction || activeRawPoint.isOriginPoint ? activeRawPoint.cumulative : Number(activeRawPoint.profit_loss) || 0) >= 0 ? "text-emerald-400" : "text-rose-400"}`}>
                     {formatUnits(
                       activeRawPoint.isArchiveReconstruction || activeRawPoint.isOriginPoint ? activeRawPoint.cumulative : Number(activeRawPoint.profit_loss) || 0,
                     )}

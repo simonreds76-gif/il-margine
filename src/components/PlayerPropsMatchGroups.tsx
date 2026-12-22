@@ -137,7 +137,7 @@ function Crest({ team, category, resolvedSrc }: { team: string | null; category:
           onError={() => setErrored(true)}
         />
       ) : (
-        <span className="font-mono text-[10px] font-bold text-slate-300">{label}</span>
+        <span className="font-mono text-[11px] font-bold text-slate-300">{label}</span>
       )}
     </span>
   );

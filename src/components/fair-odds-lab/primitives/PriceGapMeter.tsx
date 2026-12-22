@@ -32,7 +32,7 @@ export function PriceGapMeter({ value }: PriceGapMeterProps) {
           style={{ left: `${valuePosition}%` }}
         />
       </div>
-      <div className="mt-1 flex justify-between text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+      <div className="mt-1 flex justify-between text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-500">
         <span>-10pp</span>
         <span>0</span>
         <span>+20pp</span>

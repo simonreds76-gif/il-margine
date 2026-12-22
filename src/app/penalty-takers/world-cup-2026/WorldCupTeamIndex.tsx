@@ -98,7 +98,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
           <button
             type="button"
             onClick={() => setViewMode("confederation")}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
               viewMode === "confederation"
                 ? "border-emerald-400/30 bg-emerald-400/12 text-emerald-200"
                 : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -109,7 +109,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
           <button
             type="button"
             onClick={() => setViewMode("group")}
-            className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+            className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
               viewMode === "group"
                 ? "border-emerald-400/30 bg-emerald-400/12 text-emerald-200"
                 : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -125,7 +125,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
               <button
                 type="button"
                 onClick={() => setActiveFilter(ALL_FILTER)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                   activeFilter === ALL_FILTER
                     ? "border-emerald-400/30 bg-emerald-400/12 text-emerald-200"
                     : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -138,7 +138,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
                   key={confederation.key}
                   type="button"
                   onClick={() => setActiveFilter(confederation.key)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                     activeFilter === confederation.key
                       ? confederation.badgeClassName
                       : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -171,7 +171,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
               <button
                 type="button"
                 onClick={() => setActiveGroup(ALL_GROUPS)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                   activeGroup === ALL_GROUPS
                     ? "border-emerald-400/30 bg-emerald-400/12 text-emerald-200"
                     : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -184,7 +184,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
                   key={group.key}
                   type="button"
                   onClick={() => setActiveGroup(group.key)}
-                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] transition ${
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] transition ${
                     activeGroup === group.key
                       ? "border-emerald-400/30 bg-emerald-400/12 text-emerald-200"
                       : "border-slate-700 bg-slate-950 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -241,11 +241,11 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <div className="truncate text-sm font-semibold text-slate-100">{team.team} penalty taker</div>
-                    <div className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                    <div className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
                       {team.confederation}
                     </div>
                     {team.group ? (
-                      <div className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-slate-500">
+                      <div className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500">
                         Group {team.group}
                       </div>
                     ) : null}
@@ -265,7 +265,7 @@ export default function WorldCupTeamIndex({ teams, confederations, groups }: Pro
                   <h3 className="text-xl font-semibold tracking-tight text-slate-100">Group {group.key}</h3>
                   <div className="mt-1 text-sm text-slate-400">{group.count} slots locked into this part of the draw.</div>
                 </div>
-                <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                   Tournament view
                 </span>
               </div>

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { managerRows, managerHistory, resultRecord, matchMarket, marketContext, clubRecords, observedSpells, strategyReturns, rankingMinimum, isVerifiedActive, activeReviewDue } from '../../research/manager-atlas/core.mjs';
+import { managerRows, managerHistory, resultRecord, matchMarket, marketContext, clubRecords, observedSpells, strategyReturns, rankingMinimum, rankOrder, isVerifiedActive, activeReviewDue } from '../../research/manager-atlas/core.mjs';
 import { defaults, summary, bands, priceBases, priceBasisLabel } from '../../src/components/football-atlas/football-core.ts';
 const fixture=(patch={})=>({id:'1',date:'2024-01-01',league:'premier-league',season:'2023-2024',home:'A',away:'B',homeManager:'x',awayManager:'y',hg:1,ag:1,odds:[2,3,4],basis:'closing',...patch});
 
@@ -104,6 +104,13 @@ test('same-sample strategies settle draw and away wins at actual three-way price
  assert.equal(choices.find(c=>c.side==='opponent').profit,-2);
  assert.ok(choices.every(c=>c.bets===2));
  assert.equal(marketContext([]).excessWins,0);
+});
+
+test('ROI order lists records of 30+ bets first and keeps the small ones below',()=>{
+ const rows=[{id:'lucky',roi:166.4,bets:15},{id:'edge',roi:4,bets:30},{id:'long',roi:9,bets:200},{id:'tiny',roi:20,bets:29}];
+ assert.deepEqual([...rows].sort(rankOrder('roi')).map(r=>r.id),['long','edge','lucky','tiny']);
+ assert.deepEqual([...rows].sort(rankOrder('bets')).map(r=>r.id),['long','edge','tiny','lucky']);
+ for(const folder of ['research/manager-atlas','src/app/manager-atlas/runtime']) assert.match(fs.readFileSync(new URL(`../../${folder}/panel.mjs`,import.meta.url),'utf8'),/sort\(rankOrder\(/);
 });
 
 test('Overall and H2H rankings retain one to four matches',()=>{

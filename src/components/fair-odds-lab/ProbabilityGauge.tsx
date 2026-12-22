@@ -33,7 +33,7 @@ export function ProbabilityGauge({ modelProb, marketProb, gapPp }: ProbabilityGa
 
   return (
     <div className="rounded-[1.75rem] border border-slate-700/55 bg-slate-950/70 p-6 text-center">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-slate-500">
+      <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-500">
         Probability gauge
       </div>
       <svg className="mx-auto mt-3 h-64 w-64" viewBox="0 0 200 200" aria-hidden="true">
@@ -103,7 +103,7 @@ export function ProbabilityGauge({ modelProb, marketProb, gapPp }: ProbabilityGa
       </div>
       <div className="grid grid-cols-2 gap-3 text-sm">
         <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/[0.07] px-3 py-2">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-emerald-300">
+          <div className="text-[11px] uppercase tracking-[0.16em] text-emerald-300">
             Model
           </div>
           <div className="mt-1 font-mono font-bold text-emerald-100">
@@ -111,7 +111,7 @@ export function ProbabilityGauge({ modelProb, marketProb, gapPp }: ProbabilityGa
           </div>
         </div>
         <div className="rounded-xl border border-slate-700/65 bg-slate-900/75 px-3 py-2">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-slate-500">
+          <div className="text-[11px] uppercase tracking-[0.16em] text-slate-500">
             Market
           </div>
           <div className="mt-1 font-mono font-bold text-slate-100">

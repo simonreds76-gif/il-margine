@@ -50,7 +50,7 @@ export default function MarginTable({
           Fixed-odds bookmaker margins for {marketLabel}. Lower margin is better.
         </caption>
         <thead className="sticky top-0 z-10 bg-[#0d141b]">
-          <tr className="border-b border-white/[0.08] text-[10px] uppercase tracking-[0.14em] text-slate-400">
+          <tr className="border-b border-white/[0.08] text-[11px] uppercase tracking-[0.14em] text-slate-400">
             <th scope="col" className="w-14 px-4 py-3 text-center font-semibold">Rank</th>
             {HEADERS.map((header) => (
               <th
@@ -109,7 +109,7 @@ export default function MarginTable({
                     >
                       <BookmakerMark name={operator.name} /><span className="truncate">{operator.name}</span>
                       {cheapest && (
-                        <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.13em] text-emerald-200">
+                        <span className="rounded-full border border-emerald-300/25 bg-emerald-300/10 px-2 py-0.5 text-[11px] uppercase tracking-[0.13em] text-emerald-200">
                           Cheapest
                         </span>
                       )}

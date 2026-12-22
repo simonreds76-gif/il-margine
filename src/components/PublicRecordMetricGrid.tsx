@@ -62,7 +62,7 @@ export default function PublicRecordMetricGrid({
     <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950/35">
       <div className="flex flex-col gap-2 border-b border-slate-800 px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-emerald-400">Competition record</p>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-emerald-400">Competition record</p>
           <h3 className="mt-1 text-lg font-semibold text-slate-100">{activeName}</h3>
         </div>
         <p className="text-xs text-slate-500">Settled stakes only</p>
@@ -74,7 +74,7 @@ export default function PublicRecordMetricGrid({
             key={metric.label}
             className="border-b border-r border-slate-800/80 px-4 py-4 last:border-r-0 sm:px-5 lg:border-b-0"
           >
-            <dt className="text-[10px] uppercase tracking-[0.16em] text-slate-500">{metric.label}</dt>
+            <dt className="text-[11px] uppercase tracking-[0.16em] text-slate-500">{metric.label}</dt>
             <dd className={`mt-2 font-mono text-xl font-semibold tabular-nums ${metric.tone ?? "text-slate-100"}`}>
               {metric.value}
             </dd>

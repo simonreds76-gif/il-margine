@@ -49,6 +49,14 @@ export function rankingMinimum() {
   return 1;
 }
 
+/** Bets needed to be ranked by ROI ahead of smaller records. The Clubs page uses the same 30. */
+export const RANKED_SAMPLE = 30;
+
+/** ROI order puts records of 30+ bets first; smaller ones stay visible below them. Other sorts are unchanged. */
+export function rankOrder(sort) {
+  return (a,b)=>(sort==='roi'?Number(b.bets>=RANKED_SAMPLE)-Number(a.bets>=RANKED_SAMPLE):0)||b[sort]-a[sort]||b.bets-a.bets;
+}
+
 const validDate=value=>typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0,10)===value;
 
 export function activeReviewDue(id, registry, today) {

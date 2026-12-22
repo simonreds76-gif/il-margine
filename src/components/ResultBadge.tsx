@@ -20,7 +20,7 @@ export default function ResultBadge({ status, size = "md", className = "" }: Res
   const label = normalized.toUpperCase();
   const sizeClassName =
     size === "sm"
-      ? "min-w-[3.75rem] px-2 py-1 text-[10px]"
+      ? "min-w-[3.75rem] px-2 py-1 text-[11px]"
       : "min-w-[4rem] px-2.5 py-1.5 text-[11px]";
 
   return (

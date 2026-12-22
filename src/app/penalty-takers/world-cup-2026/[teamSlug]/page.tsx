@@ -286,7 +286,7 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
           </div>
 
           <section className="mb-6 rounded-2xl border border-amber-400/25 bg-amber-400/8 p-4 sm:p-5">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-amber-200">Tournament archive</div>
+            <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-amber-200">Tournament archive</div>
             <p className="mt-2 text-sm leading-6 text-slate-200">
               World Cup 2026 is complete. This page preserves the final hierarchy filed on {lastVerifiedLabel} and the evidence available at that point. Verified tournament penalty outcomes will be added as a separate audit layer rather than rewritten into the original call.
             </p>
@@ -329,21 +329,21 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-2">
-                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-[10px] sm:tracking-[0.18em]">
+                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-[11px] sm:tracking-[0.18em]">
                       World Cup penalty board
                     </span>
-                    <span className={`rounded-full border px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] sm:text-[10px] sm:tracking-[0.18em] ${style.badge}`}>
+                    <span className={`rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] sm:text-[11px] sm:tracking-[0.18em] ${style.badge}`}>
                       {team.confederation}
                     </span>
                     {team.group ? (
-                      <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-xs sm:tracking-[0.18em]">
+                      <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-xs sm:tracking-[0.18em]">
                         Group {team.group}
                       </span>
                     ) : null}
-                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-xs sm:tracking-[0.18em]">
+                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-300 sm:text-xs sm:tracking-[0.18em]">
                       Final filed hierarchy: {lastVerifiedLabel}
                     </span>
-                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[10px] text-slate-400 sm:text-xs">
+                    <span className="rounded-full border border-slate-700 bg-slate-950 px-3 py-1.5 text-[11px] text-slate-400 sm:text-xs">
                       Il Margine file
                     </span>
                   </div>
@@ -359,7 +359,7 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
                           1
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Final filed primary</div>
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Final filed primary</div>
                           <div className={`mt-1.5 text-2xl font-semibold tracking-tight ${team.likely_primary ? style.primary : "text-slate-200"}`}>
                             {team.likely_primary || "Board still building"}
                           </div>
@@ -373,7 +373,7 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
                           2
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Closest challenger</div>
+                          <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Closest challenger</div>
                           <div className={`mt-1.5 text-xl font-semibold tracking-tight ${team.likely_secondary ? style.secondary : "text-slate-400"}`}>
                             {team.likely_secondary || "Not strong enough to name yet"}
                           </div>
@@ -382,7 +382,7 @@ export default async function WorldCupTeamPenaltyPage({ params }: PageProps) {
                     </div>
 
                     <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-4">
-                      <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Latest key evidence</div>
+                      <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Latest key evidence</div>
                       <div className="mt-1.5 text-sm leading-6 text-slate-200">
                         {visibleLastEvidence}
                       </div>

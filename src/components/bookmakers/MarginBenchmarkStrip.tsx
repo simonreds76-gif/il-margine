@@ -43,7 +43,7 @@ export default function MarginBenchmarkStrip({ stats }: { stats: SegmentStats })
     <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.08] lg:grid-cols-4">
       {benchmarks.map((benchmark) => (
         <div key={benchmark.label} className="min-w-0 bg-[#0a1016] px-4 py-4 sm:px-5">
-          <dt className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+          <dt className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-slate-400">
             {benchmark.book ? <BookmakerMark name={benchmark.book} /> : <EditorialIcon name={benchmark.label === "Median" ? "analysis" : "compare"} className="h-7 w-7" />}
             {benchmark.label}
           </dt>

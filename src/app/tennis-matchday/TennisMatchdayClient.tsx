@@ -12,6 +12,7 @@ import H2HRecord from '@/components/H2HRecord';
 import { resolveTennisPortrait, safeTennisPortraitSource } from '@/lib/tennis-portrait.mjs';
 import MatchdayResults from './MatchdayResults';
 import { Flag, TourMark, Surface, TournamentRail, OptionsBar, Icon, surfaceLabel, type Country, type RailItem } from './parts';
+import { inTennisBreak, TENNIS_BREAK } from '@/lib/tennis-break';
 import styles from './matchday.module.css';
 
 const zone = 'Europe/London';
@@ -255,7 +256,7 @@ export default function TennisMatchdayClient({ board, renderedAt, tournamentHist
         ? <span><b>Pinnacle match-winner odds · decimal</b> · Captured <time dateTime={board.capturedAt}>{stamp(board.capturedAt)}</time> · {priced
             ? `${priced} of ${shown.length} priced`
             : <span className={styles.warn}>{captureAge >= 7200000 ? 'prices withheld, capture over two hours old' : 'no fresh paired prices in this view'}</span>}</span>
-        : <span>Schedule unavailable</span>}
+        : inTennisBreak(now.getTime()) ? null : <span>Schedule unavailable</span>}
       <span>UK time · provisional starts · prices may have moved</span>
     </p>
 
@@ -281,8 +282,8 @@ export default function TennisMatchdayClient({ board, renderedAt, tournamentHist
         {group.fixtures.map(f => <FixtureRow fixture={f} now={now} showEvent={order === 'time'} key={f.id} />)}
       </section>)}
     </div>) : visibleTies.length ? null : <div className={styles.empty}>
-      <h3>{stale ? 'Waiting for a fresh schedule' : 'No upcoming matches in this view'}</h3>
-      <p>{stale ? 'The schedule is unavailable or more than 24 hours old. Results and player research remain available.' : `${selectedEvent ? `${selectedEvent.name}: ` : ''}try another date or clear the filters. We show captured fixtures, not a complete tennis calendar.`}</p>
+      <h3>{inTennisBreak(now.getTime()) ? TENNIS_BREAK.title : stale ? 'Fixtures are on their way' : 'No upcoming matches in this view'}</h3>
+      <p>{inTennisBreak(now.getTime()) ? 'Matches return in early January. Results and player research remain available.' : stale ? 'The latest schedule is not in yet. Results and player research remain available.' : `${selectedEvent ? `${selectedEvent.name}: ` : ''}try another date or clear the filters. We show captured fixtures, not a complete tennis calendar.`}</p>
       {!stale && <button type="button" onClick={() => reset(true)}>Show all captured fixtures</button>}
     </div>}
 

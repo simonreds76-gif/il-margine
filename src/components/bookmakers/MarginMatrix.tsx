@@ -24,7 +24,7 @@ export default function MarginMatrix({ segments, sportLabel }: { segments: Margi
     <details className="mt-5 overflow-hidden rounded-2xl border border-white/[0.08] bg-white/[0.02]">
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300/70 sm:px-5">
         <span>Compare books across every {sportLabel.toLowerCase()} market</span>
-        <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-cyan-300">Open matrix</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-cyan-300">Open matrix</span>
       </summary>
       <div className="border-t border-white/[0.07] p-3 sm:p-4">
         <p className="mb-3 text-xs leading-5 text-slate-400">
@@ -33,7 +33,7 @@ export default function MarginMatrix({ segments, sportLabel }: { segments: Margi
         <div className="overflow-x-auto rounded-xl border border-white/[0.07]">
           <table className="min-w-[720px] w-full border-collapse text-xs">
             <caption className="sr-only">Cross-market margin matrix for {sportLabel}</caption>
-            <thead className="bg-[#0d141b] text-[9px] uppercase tracking-[0.13em] text-slate-400">
+            <thead className="bg-[#0d141b] text-[11px] uppercase tracking-[0.13em] text-slate-400">
               <tr>
                 <th scope="col" className="sticky left-0 z-10 bg-[#0d141b] px-3 py-3 text-left font-semibold">Bookmaker</th>
                 {segments.map((segment) => (

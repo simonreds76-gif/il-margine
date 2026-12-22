@@ -27,7 +27,7 @@ export function LogoBadge({
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden border border-slate-700/65 bg-slate-900/80 text-[10px] font-black uppercase text-slate-300 ${
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden border border-slate-700/65 bg-slate-900/80 text-[11px] font-black uppercase text-slate-300 ${
         shape === "circle" ? "rounded-full" : "rounded-xl"
       } ${className}`}
       style={{ width: size, height: size }}

@@ -25,7 +25,7 @@ function Crest({ src, label, fallback, large = false }: { src: string; label: st
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={`${label} logo`} className={`${large ? "h-10 w-10" : "h-6 w-6"} object-contain`} />
       ) : (
-        <span className="font-mono text-[10px] font-bold text-slate-700">{fallback}</span>
+        <span className="font-mono text-[11px] font-bold text-slate-700">{fallback}</span>
       )}
     </div>
   );
@@ -47,11 +47,11 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
           <div className="flex items-center gap-3">
             <Crest src={league.logoPath} label={league.label} fallback={league.short} large />
             <div>
-              <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-slate-400">{season.label} board</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-slate-400">{season.label} board</div>
               <h2 className="mt-1 text-xl font-semibold tracking-tight text-slate-100">{league.label}</h2>
             </div>
           </div>
-          <span className={`rounded-full border px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.16em] ${isLive ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-100" : "border-amber-300/20 bg-amber-400/10 text-amber-100"}`}>
+          <span className={`rounded-full border px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.16em] ${isLive ? "border-emerald-300/25 bg-emerald-400/10 text-emerald-100" : "border-amber-300/20 bg-amber-400/10 text-amber-100"}`}>
             {isLive ? "Live season" : "Preseason"}
           </span>
         </div>
@@ -65,15 +65,15 @@ function LeagueCard({ league, season }: { league: ClubPenaltyLeague; season: Clu
 
         <div className="mt-5 grid grid-cols-3 gap-2">
           <div className="rounded-2xl border border-slate-800 bg-slate-950/65 p-3">
-            <div className="font-mono text-[9px] uppercase tracking-[0.17em] text-slate-500">Clubs</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.17em] text-slate-500">Clubs</div>
             <div className="mt-1 text-lg font-semibold text-slate-100">{league.teams.length}</div>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950/65 p-3">
-            <div className="font-mono text-[9px] uppercase tracking-[0.17em] text-slate-500">New</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.17em] text-slate-500">New</div>
             <div className="mt-1 text-lg font-semibold text-amber-200">{unverified}</div>
           </div>
           <div className="rounded-2xl border border-slate-800 bg-slate-950/65 p-3">
-            <div className="font-mono text-[9px] uppercase tracking-[0.17em] text-slate-500">Archived</div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.17em] text-slate-500">Archived</div>
             <div className="mt-1 text-lg font-semibold text-slate-300">{league.archivedTeams.length}</div>
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function PenaltyTakersClient({ leagues, totalTeams, season, lates
                   <img src="/world-cup-2026-logo.png" alt="FIFA World Cup 2026 logo" className="h-10 w-10 object-contain" />
                 </div>
                 <div>
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-amber-300/80">Tournament archive</div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-300/80">Tournament archive</div>
                   <div className="mt-1 text-sm font-semibold text-slate-100">World Cup 2026 penalty takers</div>
                   <p className="mt-1 text-sm text-slate-400">The final 48-nation hierarchy and dated evidence pages remain available as a permanent archive.</p>
                 </div>

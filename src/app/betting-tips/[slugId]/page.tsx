@@ -299,7 +299,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                     <div className="grid gap-5 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                       <div>
                         <div className="mb-2 flex flex-wrap items-center gap-2">
-                          <span className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${resultClasses(bet.status)}`}>
+                          <span className={`rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${resultClasses(bet.status)}`}>
                             {resultLabel(bet.status)}
                           </span>
                           <span className="text-xs text-slate-500">{copy.competition || bet.category}</span>
@@ -309,11 +309,11 @@ export default async function BettingPreviewPage({ params }: PageProps) {
 
                       <div className="tip-facts sm:min-w-[300px]">
                         <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5">
-                          <span className="block text-[9px] uppercase tracking-[0.16em] text-slate-600">Odds</span>
+                          <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-600">Odds</span>
                           <span className="mt-1 block font-mono text-lg font-bold text-white">{formatOdds(bet.odds)}</span>
                         </div>
                         <div className="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2.5">
-                          <span className="block text-[9px] uppercase tracking-[0.16em] text-slate-600">Stake</span>
+                          <span className="block text-[11px] uppercase tracking-[0.16em] text-slate-600">Stake</span>
                           <span className="mt-1 block font-mono text-lg font-bold text-white">{formatStake(bet.stake)}u</span>
                         </div>
                         <div className="flex min-w-0 items-center justify-center rounded-xl border border-slate-800 bg-slate-950/60 px-2 py-2.5">

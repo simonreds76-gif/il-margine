@@ -25,7 +25,7 @@ function LabNoteCard({ note }: { note: Resource }) {
         <time dateTime={note.datePublished} className="tabular-nums text-xs text-slate-400">
           {formatLabNoteDate(note.datePublished)}
         </time>
-        <span className="rounded-full border border-slate-600/60 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-slate-300">
+        <span className="rounded-full border border-slate-600/60 px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300">
           {note.tag ?? note.category}
         </span>
       </div>

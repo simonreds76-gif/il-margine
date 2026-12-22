@@ -67,20 +67,20 @@ export default function CookieBanner({ measurementId }: Props) {
       role="region"
       aria-labelledby="cookie-consent-title"
     >
-      <div className="pointer-events-auto w-full max-w-[400px] rounded-xl border border-[#30434b] bg-[#111a20] p-4 shadow-xl">
-        <h2 id="cookie-consent-title" className="mb-2 text-base font-semibold text-slate-100">Google Analytics cookies</h2>
-        <p className="mb-3 text-sm leading-snug text-slate-300">
-          We’d like to use them to understand visits and feature use. Vercel’s cookieless traffic and performance measurement runs separately.{" "}
+      <div className="pointer-events-auto flex w-full max-w-[560px] items-center gap-3 rounded-xl border border-[#30434b] bg-[#111a20] px-3 py-2 shadow-xl">
+        <h2 id="cookie-consent-title" className="sr-only">Google Analytics cookies</h2>
+        <p className="min-w-0 flex-1 text-xs leading-snug text-slate-300">
+          Allow Google Analytics cookies to help us understand visits?{" "}
           <a href="/cookies-policy" target="_blank" rel="noopener noreferrer" className="text-emerald-400 underline hover:text-emerald-300">
-            Cookies policy
+            Details
           </a>
         </p>
-        <div className="grid grid-cols-2 gap-2">
+        <div className="flex flex-none gap-2">
           <button
             type="button"
             onClick={accept}
             aria-label="Allow Google Analytics cookies"
-            className="min-h-11 rounded-lg border border-[#3a5560] bg-[#172630] px-4 py-2 text-sm font-medium text-slate-100 hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a20]"
+            className="min-h-11 rounded-lg border border-[#3a5560] bg-[#172630] px-3 py-2 text-sm font-medium text-slate-100 hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a20]"
           >
             Allow
           </button>
@@ -88,7 +88,7 @@ export default function CookieBanner({ measurementId }: Props) {
             type="button"
             onClick={reject}
             aria-label="Decline Google Analytics cookies"
-            className="min-h-11 rounded-lg border border-[#3a5560] bg-[#172630] px-4 py-2 text-sm font-medium text-slate-100 hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a20]"
+            className="min-h-11 rounded-lg border border-[#3a5560] bg-[#172630] px-3 py-2 text-sm font-medium text-slate-100 hover:border-emerald-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#111a20]"
           >
             Decline
           </button>
