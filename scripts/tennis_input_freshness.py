@@ -312,8 +312,31 @@ def tennis_data(path):
     return mtime(path), ranges['all'], ranges['pinnacle']
 
 
+EMPTY_SLATE_RECEIPT = 'data/backtest/masters-qualifying-coverage.json'
+IMPORT_RECEIPT = 'data/oncourt/recent-history-sync-status.json'
+
+
+def empty_slate(root, item, now):
+    """A run that verified there is no ATP or Challenger tennis writes no odds file and skips pricing, which
+    stamps the import. Then judge these two rows by that run's own receipts, not by the last match day."""
+    receipt = read_json(root / EMPTY_SLATE_RECEIPT) or {}
+    seen = parse_time(receipt.get('generated_at'))
+    if receipt.get('status') != 'verified_no_fixtures' or receipt.get('scheduled_singles') != 0 or seen is None:
+        return None
+    note = 'No ATP or Challenger singles scheduled: nothing to price'
+    result = judge(item, seen, now, note)
+    if item.id == 'oncourt_import' and result['state'] == GOOD:
+        sync = read_json(root / IMPORT_RECEIPT) or {}
+        if not str(sync.get('status') or '').startswith(('VERIFIED', 'NO_RECENT_RESULTS_IN_VERIFIED_EXPORT')):
+            return None
+        result = judge(item, parse_time(sync.get('checked_at')), now, note)
+    return result if result['state'] == GOOD else None
+
+
 def check_input(root, item, now):
     result = _check_input(root, item, now)
+    if item.id in ('oncourt_import', 'pinnacle_daily') and result['state'] in ('STALE', 'MISSING'):
+        result = empty_slate(root, item, now) or result
     # A table no job writes, accepted on purpose (live Elo): keep its real newest row date, but no daily alert.
     if item.frozen_since and item.writer is None and result['state'] == 'NO_WRITER':
         result = {**result, 'state': 'FROZEN',
@@ -510,6 +533,27 @@ def alert_text(report):
     return '\n'.join(lines)
 
 
+def alert_rows(report):
+    return sorted(f"{r['id']}:{r['state']}" for r in report['inputs'] if r['state'] in PROBLEMS)
+
+
+def uk_day(now):
+    from zoneinfo import ZoneInfo
+    return now.astimezone(ZoneInfo('Europe/London')).date().isoformat()
+
+
+def alert_is_new(report, alerted, now):
+    """True unless every problem was already sent today. Rechecks (every 15 minutes while rows wait) stay quiet."""
+    alerted = alerted or {}
+    return alerted.get('day') != uk_day(now) or not set(alert_rows(report)) <= set(alerted.get('rows') or [])
+
+
+def alerted_record(report, alerted, now, sent=True):
+    day = uk_day(now)
+    rows = set((alerted or {}).get('rows') or []) if (alerted or {}).get('day') == day else set()
+    return {'day': day, 'rows': sorted(rows | set(alert_rows(report) if sent else ()))}
+
+
 def _rest(base, key):
     import requests
 
@@ -581,10 +625,10 @@ def run_hosted(due_after=None):
     base = os.environ['NEXT_PUBLIC_SUPABASE_URL'].rstrip('/')
     key = os.environ['SUPABASE_SERVICE_ROLE_KEY']
     get = _rest(base, key)
+    prior = get('goalscorer_live_snapshot', {'select': 'updated_at,waiting:payload->waiting,alerted:payload->alerted',
+                                             'snapshot_key': f'eq.{SNAPSHOT_KEY}', 'limit': 1})
+    found = prior.json()[0] if prior.status_code == 200 and prior.json() else {}
     if due_after:
-        prior = get('goalscorer_live_snapshot', {'select': 'updated_at,waiting:payload->waiting',
-                                                 'snapshot_key': f'eq.{SNAPSHOT_KEY}', 'limit': 1})
-        found = prior.json()[0] if prior.status_code == 200 and prior.json() else {}
         if not check_due(_utcnow(), due_after, found.get('updated_at'), found.get('waiting')):
             print(f'Tennis input freshness: already checked after {due_after} UK today, or not yet time. Nothing to do.')
             return 0
@@ -600,6 +644,18 @@ def run_hosted(due_after=None):
                              db_newest_rows(get), releases=releases)
     report = hold_for_morning_run(report, _utcnow())
     import requests
+    text = alert_text(report)
+    alerted = found.get('alerted')
+    repeat = bool(text and due_after and not alert_is_new(report, alerted, _utcnow()))
+    telegram_sent = repeat
+    if text and not repeat:
+        token, chat = os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN', ''), os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID', '')
+        if token and chat:
+            sent = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
+                                 json={'chat_id': chat, 'text': text, 'disable_web_page_preview': True}, timeout=20)
+            telegram_sent = sent.ok
+            print('Telegram ops alert sent' if sent.ok else 'WARNING: Telegram ops alert failed')
+    report['alerted'] = alerted_record(report, alerted, _utcnow(), sent=telegram_sent)
     saved = requests.post(f'{base}/rest/v1/goalscorer_live_snapshot', params={'on_conflict': 'snapshot_key'},
                           json=[{'snapshot_key': SNAPSHOT_KEY, 'updated_at': report['checked_at'], 'payload': report}],
                           timeout=20,
@@ -611,16 +667,8 @@ def run_hosted(due_after=None):
         print(f"{r['state']:<9} {r['label']} | {uk_time(r.get('last_update')) or 'not uploaded yet'} | writer {r.get('writer') or 'none'}")
     for table, newest in report['db_newest_rows'].items():
         print(f'DB newest row  {table}: {uk_time(newest) or "no date"}')
-    text = alert_text(report)
-    telegram_sent = False
     if text:
-        token, chat = os.environ.get('OPS_ALERT_TELEGRAM_BOT_TOKEN', ''), os.environ.get('OPS_ALERT_TELEGRAM_CHAT_ID', '')
-        if token and chat:
-            sent = requests.post(f'https://api.telegram.org/bot{token}/sendMessage',
-                                 json={'chat_id': chat, 'text': text, 'disable_web_page_preview': True}, timeout=20)
-            telegram_sent = sent.ok
-            print('Telegram ops alert sent' if sent.ok else 'WARNING: Telegram ops alert failed')
-        print(text)
+        print('Already sent today, not repeated.' if repeat else '', text, sep='\n')
     elif report['waiting']:
         print(f"Waiting for the PC morning run: {', '.join(report['waiting'])}. Checked again until {MORNING_RUN_DEADLINE} UK.")
     else:
