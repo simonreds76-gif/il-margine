@@ -442,18 +442,9 @@
     "15858868389461544913": "2026-12-21",
     "4057414204426366454": "2026-12-21"
   },
-  "updated_at": "2026-12-22T12:54:56.825409+00:00",
-  "checked_this_run": 2,
-  "errors": [
-    {
-      "match_id": "11236345758553118575",
-      "reason": "unresolved_player_timeline"
-    },
-    {
-      "match_id": "2036462142731469393",
-      "reason": "unresolved_player_timeline"
-    }
-  ],
+  "updated_at": "2026-12-22T13:24:15.149453+00:00",
+  "checked_this_run": 0,
+  "errors": [],
   "fixtures": {
     "5749700": {
       "league": "serie-a",
@@ -20658,7 +20649,7 @@
     },
     "20261217": {
       "ok": true,
-      "checked_at": "2026-12-22T07:10:14.950080+00:00",
+      "checked_at": "2026-12-22T13:24:15.149453+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
@@ -20726,7 +20717,7 @@
     },
     "20261221": {
       "ok": true,
-      "checked_at": "2026-12-22T12:54:56.825409+00:00",
+      "checked_at": "2026-12-22T13:24:15.149453+00:00",
       "expected": 2,
       "match_ids": [
         "15858868389461544913",
@@ -20736,7 +20727,7 @@
     },
     "20261222": {
       "ok": true,
-      "checked_at": "2026-12-22T12:54:56.825409+00:00",
+      "checked_at": "2026-12-22T13:24:15.149453+00:00",
       "expected": 0,
       "match_ids": [],
       "missing_known_ids": []
