@@ -80,6 +80,23 @@ def repair_roster_collisions(people, profiles, entries, national, national_names
     return repaired
 
 
+def retire_reviewed_callups(archive, people, clubs, profiles):
+    from football_squad_registry import worldcup_registrations
+
+    registry = archive / "registry"
+    state = read_json(registry / "state.json")
+    _, decisions = worldcup_registrations(registry, state, people, clubs)
+    for row in decisions:
+        target, old = people[row["player_id"]], people[row["previous_player"]]
+        # Never clear a current sighting, an independent club identity or a different team.
+        if (profiles.get(target["ids"]["feed"], {}).get("national_team") == row["team"]
+                and target.get("national_team") == row["team"]
+                and old.get("national_team") == row["previous_team"]
+                and not profiles.get(old["ids"]["feed"], {}).get("national_team")
+                and not old.get("clubs") and not old.get("position")):
+            old["national_team"] = None
+
+
 def hold(review, key, kind, **fields):
     item = review.setdefault(key, {"kind": kind, "status": "review", **fields})
     if item.get("status") == "resolved" and item.get("resolution") == "source-corrected":
@@ -443,6 +460,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     choices = portraits.apply(decisions, people, by_feed)
     portraits.apply_player_links(player_links, people, review, as_of)
     portraits.apply_fixture_spellings(fixture_spellings, people, clubs, as_of)
+    retire_reviewed_callups(archive, people, clubs, profiles)
     if not dry_run and (pitchapi_root is not None or fixture_spellings):
         changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                             + "\n").encode("utf-8")

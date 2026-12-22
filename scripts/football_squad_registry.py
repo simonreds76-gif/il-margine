@@ -141,6 +141,10 @@ def refresh_worldcup(budget, base, state, now):
 
 
 def national_players(base, state):
+    return worldcup_registrations(base, state)[0]
+
+
+def worldcup_registrations(base, state, people=None, clubs=None):
     """Only a unique official player_id can identify a player. A row id belongs to the roster."""
     claims = {}
     field = state.get("worldcup", {}).get("ids", [])
@@ -160,7 +164,77 @@ def national_players(base, state):
             prior = previous.get(str(pid), {}).get("national_team_id")
             if prior in by_team:
                 selected[pid] = by_team[prior]
-    return selected
+    retired = reviewed_callups(base, state, selected, claims, people, clubs)
+    return selected, retired
+
+
+def reviewed_callups(base, state, selected, claims, people=None, clubs=None):
+    """Apply exact private finals decisions. Return stale assignments safe to retire in the map."""
+    identity = base.parent / "identity"
+    ledger = identity / "decisions.jsonl"
+    field = state.get("worldcup", {})
+    if not ledger.exists() or field.get("season_id") != 188:
+        return []
+    decisions = [r for r in map(json.loads, ledger.read_bytes().splitlines())
+                 if r.get("scope") == "worldcup-registration" and r["season_id"] == 188]
+    if not decisions:
+        return []
+    if people is None:
+        people = read(identity / "players.json", {})
+    if clubs is None:
+        clubs = read(identity / "clubs.json", {})
+
+    def confirmed(records, key):
+        item = records.get(key, {})
+        if item.get("status") != "confirmed" or item.get("merged_into"):
+            return {}
+        return item
+
+    retired = []
+    for d in decisions:
+        proof = d["evidence"]
+        source = proof["player_id"]
+        target = confirmed(people, d["player_id"])
+        old = confirmed(people, d["previous_player"])
+        team = confirmed(clubs, d["team"])
+        prior = confirmed(clubs, d["previous_team"])
+        dest = target.get("ids", {}).get("feed")
+        stale = old.get("ids", {}).get("feed")
+        slot = selected.get(source)
+        if not slot or not target or not old or not team.get("national") or not prior.get("national"):
+            continue
+        roster = read(base / "worldcup" / f"{slot['team_id']}.json", [])
+        if (not proof.get("reference") or team["ids"]["feed"] != slot["team_id"]
+                or sum(1 for r in roster if r.get("status") == "official" and
+                       (r.get("id") == slot.get("id") or r.get("player_id") == source
+                        or r.get("jersey_number") == slot.get("jersey_number"))) != 1
+                or any(not proof.get(k) or proof[k] != slot.get(k)
+                       for k in ("team_id", "id", "player_id", "jersey_number", "name", "date_of_birth", "club"))
+                or any(not d.get(k) or target.get(k) != d[k] for k in ("name", "date_of_birth"))
+                or any(old.get(k) != proof[k] for k in ("name", "date_of_birth"))
+                or any(type(v) is not int or v <= 0 for v in (dest, stale)) or dest == stale
+                or target.get("national_team") not in (None, d["team"])):
+            continue
+        if d["previous_team"] == d["team"]:
+            # Replace a misidentified roster entry, never another active player claim.
+            if source != stale or dest in claims or dest in selected:
+                continue
+        else:
+            # Obsolete team listing used the roster row number as a player ID.
+            previous = prior["ids"]["feed"]
+            if (source != dest or previous in field["ids"] or stale in claims
+                    or prior.get("name") != team.get("name")):
+                continue
+            alias = read(base / "worldcup" / f"{previous}.json", [])
+            if not any(r.get("id") == stale and r.get("team_id") == previous
+                       and all(r.get(k) == slot[k] for k in
+                               ("player_id", "status", "name", "date_of_birth", "jersey_number")) for r in alias):
+                continue
+        if source != dest:
+            del selected[source]
+            selected[dest] = dict(slot, player_id=dest, name=target["name"], date_of_birth=target["date_of_birth"])
+        retired.append(d)
+    return retired
 
 
 def crawl(api, out, now, max_requests=300, reserve=600):
