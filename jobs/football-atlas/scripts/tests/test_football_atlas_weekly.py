@@ -225,6 +225,38 @@ class WeeklyAtlasTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'fixture mismatch'):
                 w.historical_market(api, {**p, 'fixtureId': 'id2'}, NOW, Path(directory), NOW)
 
+    def test_a_plan_without_pinnacle_uses_the_uk_book_alone(self):
+        '''22 Dec 2026: the paid plan has Bet365, Paddy Power and Ladbrokes. Asking for Pinnacle too was refused (403).'''
+        import football_atlas_holds as holds
+        class API:
+            refuse = 'pinnacle'
+            def __init__(self): self.asked, self.calls = [], {}
+            def get(self, endpoint, **kw):
+                self.asked.append(kw['bookmakers'])
+                if self.refuse in kw['bookmakers']: raise RuntimeError('https://api.oddspapi.io/v4/historical-odds returned HTTP 403')
+                return {'fixtureId': kw['fixtureId'], 'bookmakers': {'bet365': {'markets': {'101': {'outcomes': history()}}}}}
+        api = API(); meter = holds.Meter(api, 4000)
+        with tempfile.TemporaryDirectory() as directory:
+            for i in range(5):
+                f = dict(fixtureId=f'id{i}', startTime=NOW.isoformat())
+                selected, _ = w.historical_market(meter.price_gate(), f, NOW, Path(directory), NOW)
+                self.assertEqual((selected['bookmaker'], selected['code']), ('bet365', 3))
+            self.assertEqual(api.asked, ['pinnacle,bet365'] + ['bet365'] * 5)
+            again = holds.Meter(API(), 4000)
+            w.historical_market(again.price_gate(), f, NOW, Path(directory), NOW)
+            self.assertEqual(again.api.asked, [])
+        api.refuse = 'bet365'
+        with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(RuntimeError, 'HTTP 403'):
+            w.historical_market(holds.Meter(api, 4000), dict(fixtureId='id9', startTime=NOW.isoformat()), NOW, Path(directory), NOW)
+
+    def test_other_price_errors_never_drop_pinnacle(self):
+        from unittest.mock import Mock
+        for error in ('returned HTTP 500', 'OddsPapi rate limit persisted after bounded retries', 'OddsPapi monthly request allowance exhausted'):
+            api = Mock(spec=['get']); api.get.side_effect = RuntimeError(error)
+            with tempfile.TemporaryDirectory() as directory, self.assertRaisesRegex(RuntimeError, error):
+                w.historical_market(api, dict(fixtureId='id1', startTime=NOW.isoformat()), NOW, Path(directory), NOW)
+            api.get.assert_called_once()
+
     def test_legacy_cache_is_reused_or_upgraded_only_when_needed(self):
         from unittest.mock import Mock
         p = dict(fixtureId='id1', startTime=NOW.isoformat())

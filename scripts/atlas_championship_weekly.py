@@ -242,12 +242,19 @@ class FreeCapture:
         signature=hashlib.sha256(encoded(identity(f))).hexdigest()[:20]
         target=self.cache/f'history-{signature}.json.gz'
         if target.exists(): return json.loads(gzip.decompress(target.read_bytes()))['raw']
-        attempts=[e for e in self.journal if e['source'].endswith('/historical-odds') and e['params'].get('fixtureId')==f['fixtureId']]
+        attempts=[e for e in self.journal if e['source'].endswith('/historical-odds') and e['params'].get('fixtureId')==f['fixtureId'] and e.get('status')!=403]
         if len(attempts)>=2: raise ValueError('history_unavailable_after_two_attempts')
         if attempts and dt(attempts[-1]['at']) > datetime.now(UTC)-timedelta(days=6): raise ValueError('history_retry_not_due')
         if self.histories>=36: raise ValueError('History request cap reached')
         self.histories+=1
-        raw=self.get('https://api.oddspapi.io/v4/historical-odds',{'fixtureId':f['fixtureId'],'bookmakers':'pinnacle,bet365'},True)
+        url='https://api.oddspapi.io/v4/historical-odds'
+        try:
+            if getattr(self,'uk_book_only',False): raise ValueError('source_http_403')
+            raw=self.get(url,{'fixtureId':f['fixtureId'],'bookmakers':'pinnacle,bet365'},True)
+        except ValueError as exc:
+            # A plan without Pinnacle refuses it: then the UK book alone, for the whole run.
+            if str(exc)!='source_http_403': raise
+            raw=self.get(url,{'fixtureId':f['fixtureId'],'bookmakers':'bet365'},True); self.uk_book_only=True
         payload={'signature':identity(f),'raw':raw}
         temporary=target.with_suffix('.tmp');temporary.write_bytes(gzip.compress(encoded(payload)));temporary.replace(target)
         return raw

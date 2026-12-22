@@ -29,6 +29,7 @@ TOURNAMENTS = {'premier-league': 17, 'serie-a': 23, 'la-liga': 8, 'bundesliga': 
 FORWARD_START = datetime(2026, 9, 21, tzinfo=UTC)
 MANIFEST = Path('src/data/football-atlas-release.json')
 BOOKMAKERS = ('pinnacle', 'bet365')
+UK_BOOK = 'bet365'
 PRICE_BASES = {'pinnacle': ('last-pre-match', 2), 'bet365': ('bet365-last-pre-match', 3)}
 
 
@@ -191,6 +192,19 @@ def select_market(histories, cutoff):
                      'No validated pre-match market: ' + '; '.join(f'{b}: {r}' for b, r in rejected.items()))
 
 
+def request_history(api, fixture_id):
+    """Both books in one request. A plan without Pinnacle refuses it (403): then the UK book alone, for the whole run."""
+    if getattr(api, 'uk_book_only', False) is not True:
+        try:
+            return api.get('historical-odds', fixtureId=fixture_id, bookmakers=','.join(BOOKMAKERS)), BOOKMAKERS
+        except RuntimeError as exc:
+            if 'returned HTTP 403' not in str(exc):
+                raise
+    raw = api.get('historical-odds', fixtureId=fixture_id, bookmakers=UK_BOOK)
+    api.uk_book_only = True
+    return raw, (UK_BOOK,)
+
+
 def historical_market(api, fixture, cutoff, history_dir, now):
     """Reuse validated cache; fetch both books in one request when history is needed."""
     cache = history_dir / (fixture['fixtureId'] + '.json.gz')
@@ -204,13 +218,13 @@ def historical_market(api, fixture, cutoff, history_dir, now):
         except ValueError:
             if saved.get('requestedBookmakers') == list(BOOKMAKERS):
                 raise
-    raw = api.get('historical-odds', fixtureId=fixture['fixtureId'], bookmakers=','.join(BOOKMAKERS))
+    raw, asked = request_history(api, fixture['fixtureId'])
     if raw.get('fixtureId') != fixture['fixtureId']:
         raise holds.Hold('price-history-mismatch', 'Historical odds fixture mismatch')
     histories = {book: raw.get('bookmakers', {}).get(book, {}).get('markets', {}).get('101', {}).get('outcomes', {})
                  for book in BOOKMAKERS}
     saved = {'signature': signature, 'fixtureId': fixture['fixtureId'], 'market': 101,
-             'requestedBookmakers': list(BOOKMAKERS), 'histories': histories, 'downloadedAt': now.isoformat(),
+             'requestedBookmakers': list(asked), 'histories': histories, 'downloadedAt': now.isoformat(),
              'responseSha256': hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()}
     selected = select_market(histories, cutoff)
     # Failed/partial responses are not cached as a successful collection.
