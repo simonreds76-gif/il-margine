@@ -124,6 +124,44 @@ class TestDay(unittest.TestCase):
             i += 1
         self.assertGreater(i, 250)
 
+    def test_night_publish_uses_one_run_and_keeps_football_receipt(self):
+        import json
+        import tempfile
+        from unittest.mock import Mock, patch
+
+        from test_odds_drop import EVENT, entry, quote
+
+        store = Mock()
+        day = epoch("2026-12-22", "22:55")
+        late = epoch("2026-12-22", "23:08")
+        with tempfile.TemporaryDirectory() as tmp:
+            for now in (day, late):
+                def listing(db, sport, poll, date):
+                    return [dict(EVENT, sport=sport, scheduled_at=d.iso(late + 7200))]
+
+                def batch(db, path, **kwargs):
+                    return {"data": [entry(now, quote(now))]}
+
+                with (
+                    patch.dict(d.os.environ, INFERSPORTS_API_KEY="unused"),
+                    patch.object(d.time, "time", return_value=now),
+                    patch.object(d, "discover", side_effect=listing),
+                    patch.object(d, "request", side_effect=batch),
+                    patch.object(d, "captures", return_value=[]),
+                ):
+                    d.sweep(self.db, None, sports=worker.sports(now))
+                    worker.publish(self.db, store, Path(tmp))
+            pair = json.loads(store.put.call_args.args[2])
+            self.assertEqual(pair["football"]["run"]["poll"], late)
+            self.assertEqual(pair["basketball"]["run"]["poll"], late)
+            self.assertEqual(pair["football"]["health"]["at"], day)
+            self.assertEqual(pair["basketball"]["health"]["at"], late)
+            self.assertFalse(pair["football"]["run"]["scanned"])
+            self.assertEqual(
+                [r[0] for r in self.db.execute("SELECT sport FROM sweeps WHERE poll=?", (late,))],
+                ["basketball"],
+            )
+
     def test_two_automatic_sweeps_survive_handoff(self):
         import json
         import tempfile

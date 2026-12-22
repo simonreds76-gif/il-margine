@@ -445,9 +445,13 @@ def publish(db, store, directory, verify=False):
         s: json.loads((directory / (s + ".json")).read_text(encoding="utf8"))
         for s in d.MARKETS
     }
-    if any((item["run"] or {}).get("poll") != latest(db) for item in pair.values()):
-        raise RuntimeError("mixed export")
     poll = latest(db)
+    if night(poll) and pair["basketball"]["run"]:
+        # The desk requires one publication run across both sports. Football
+        # keeps its last real receipt in health.at while only basketball polls.
+        pair["football"]["run"] = dict(pair["basketball"]["run"], scanned=False)
+    if any((item["run"] or {}).get("poll") != poll for item in pair.values()):
+        raise RuntimeError("mixed export")
     wrong = seen = 0
     for sport, item in pair.items():
         item["history"] = chart_history(db, item["moves"], time.time() - d.DAY)
