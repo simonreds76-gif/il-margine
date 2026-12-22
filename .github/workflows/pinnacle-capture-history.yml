@@ -1,6 +1,14 @@
 name: Pinnacle Capture History
 
+# GitHub's own timer drops most runs (5 a day instead of 48 in December), and the PC that also
+# captures is off overnight UK, when Australian and Asian events are played. The 15-minute tennis
+# clock starts this job on its :15 and :45 ticks, the same tick as the soft-book capture slots,
+# so both prices are minutes apart. The cron stays as a spare. A manual start always captures.
 on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
@@ -28,7 +36,16 @@ concurrency:
 
 jobs:
   capture:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+        (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+         github.event.workflow_run.event == 'workflow_dispatch' &&
+         github.event.workflow_run.head_repository.full_name == github.repository &&
+         (endsWith(github.event.workflow_run.display_title, ':15:00Z') ||
+          endsWith(github.event.workflow_run.display_title, ':45:00Z'))))
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null

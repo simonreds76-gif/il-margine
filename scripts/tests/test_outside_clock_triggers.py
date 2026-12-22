@@ -62,8 +62,28 @@ class OutsideClock(unittest.TestCase):
         self.assertNotIn(PROVIDER, (FLOWS.parent.parent / NEW).read_text(encoding="utf-8").lower())
 
 
+    def test_pinnacle_history_runs_twice_an_hour_from_the_clock(self):
+        """22 Dec: the */30 timer started about 5 runs a day, and the PC that also captures is off overnight UK,
+        when Australian and Asian events are played."""
+        on, jobs = load("pinnacle-capture-history.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        condition = jobs["capture"]["if"]
+        self.assertIn("github.ref == 'refs/heads/main'", condition)
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", condition)
+        for minute, runs in (("00", False), ("15", True), ("30", False), ("45", True)):
+            self.assertEqual(f"':{minute}:00Z'" in condition, runs)
+
+    def test_pinnacle_history_shares_a_tick_with_every_soft_book_slot(self):
+        """Soft-book captures at 08:15, 14:15 and 20:15 UK and Pinnacle must be close in time to be compared.
+        The UK is a whole hour from UTC all year, so the :15 tick matches both."""
+        on, jobs = load("tennis-softbook-capture.yml")
+        self.assertIn(CLOCK, on["workflow_run"]["workflows"])
+        self.assertEqual(on["schedule"][0]["cron"].split()[0], "15")
+        self.assertIn("':15:00Z'", load("pinnacle-capture-history.yml")[1]["capture"]["if"])
+
     def test_github_timers_stay_as_a_backup(self):
-        for name in ("live-data-to-golden.yml", "ops-run-alerts.yml"):
+        for name in ("live-data-to-golden.yml", "ops-run-alerts.yml", "pinnacle-capture-history.yml"):
             on, _ = load(name)
             self.assertTrue(on.get("schedule"))
 
