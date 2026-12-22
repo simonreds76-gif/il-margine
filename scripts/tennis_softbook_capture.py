@@ -93,11 +93,14 @@ def normalize_bet365(data, now):
         for q in m.get('quotes') or []:
             if not isinstance(q, dict) or q.get('odds_dec') in (None, ''):
                 continue
+            market = market_of(q.get('group_name'))
+            # The board names match-winner players in 'label'; 'side' is only sent for lines.
+            side = q.get('side') or (q.get('label') if market == 'ML' else '') or ''
             rows.append({'captured_at': now.isoformat(), 'source': 'moviodds', 'bookmaker': 'Bet365',
                          'event_id': str(m.get('id')), 'league': m.get('league', ''), 'tour': tour,
                          'kickoff_utc': m.get('kickoff_utc', ''), 'home': m.get('home', ''), 'away': m.get('away', ''),
-                         'market': market_of(q.get('group_name')), 'group_id': str(q.get('group_id', '')),
-                         'group_name': q.get('group_name', ''), 'side': q.get('side', ''), 'line': q.get('line', ''),
+                         'market': market, 'group_id': str(q.get('group_id', '')),
+                         'group_name': q.get('group_name', ''), 'side': side, 'line': q.get('line', ''),
                          'handicap': q.get('handicap', ''), 'price': q.get('odds_dec'), 'price_time': q.get('ts', ''),
                          'suspended': q.get('suspended', '')})
     return rows, skipped
