@@ -42,6 +42,18 @@ class Scope(unittest.TestCase):
     def test_props_and_team_shots_and_corners_only(self):
         self.assertEqual(pb.props_scope(CAT), {"1", "2", "3", "5", "6", "8"})
 
+    def test_other_names_for_the_same_player_markets_are_kept(self):
+        extra = CAT + [{"marketId": 9, "marketType": "players-foulscommitted", "playerProp": True, "period": "fulltime",
+                        "outcomes": [{"outcomeId": 91, "outcomeName": "Over"}]}]
+        self.assertIn("9", pb.props_scope(extra))
+
+    def test_market_ids_missing_from_the_catalogue_are_kept_and_counted(self):
+        raw = {"bookmakers": {"bet365": {"markets": {"1": {"outcomes": {}}, "777": {"outcomes": {}}, "7": {"outcomes": {}}}}}}
+        scope, unknown = pb.scope_for(raw, pb.props_scope(CAT), {str(r["marketId"]) for r in CAT})
+        self.assertIn("777", scope)
+        self.assertNotIn("7", scope)
+        self.assertEqual(unknown, ["777"])
+
 
 class Order(unittest.TestCase):
     def test_batches_follow_the_agreed_order(self):
@@ -84,8 +96,18 @@ class Checks(unittest.TestCase):
         self.assertEqual(out["ladder"]["checked"], 2)
         self.assertEqual(out["ladder"]["out_of_order"], 1)  # player 999: 1.5 at 0.5 then 1.4 at 1.5
         self.assertEqual(out["books"]["bet365"]["first_price"]["playertotals-shots"], "2026-12-18T10:00:00Z")
-        self.assertAlmostEqual(out["books"]["bet365"]["first_price_hours_before"]["playertotals-shots"], 53.0)
+        self.assertAlmostEqual(out["books"]["bet365"]["first_active_hours_before"]["playertotals-shots"], 53.0)
         self.assertEqual(out["after_kickoff"], 0)
+
+    def test_first_active_price_and_inactive_counts(self):
+        doc = json.loads(json.dumps(self.doc))
+        doc["bookmakers"]["bet365"]["markets"]["1"]["outcomes"]["11"]["players"]["839956"].insert(0, rec("2026-12-17T10:00:00Z", 1.4, active=False))
+        out = pb.check_fixture(doc, self.cat, self.people, {"IMC-1"})
+        b = out["books"]["bet365"]
+        self.assertEqual(b["first_price"]["playertotals-shots"], "2026-12-17T10:00:00Z")
+        self.assertEqual(b["first_active_price"]["playertotals-shots"], "2026-12-18T10:00:00Z")
+        self.assertEqual(b["inactive_records"], 1)
+        self.assertEqual(b["series_starting_inactive"], 1)
 
     def test_quote_after_kickoff_is_flagged(self):
         doc = json.loads(json.dumps(self.doc))
@@ -121,7 +143,7 @@ class Pull(unittest.TestCase):
                 rec("2026-12-18T10:00:00Z", 1.3)]}}}}, "7": {"outcomes": {"71": {"players": {"0": [rec("2026-12-18T10:00:00Z", 2.0)]}}}}}}}})
         bf.GAP_HISTORY = bf.RETRY_WAIT = 0
         with tempfile.TemporaryDirectory() as tmp, mock.patch.object(bf.requests, "get", side_effect=fake):
-            out = pb.pull(bf.Client(KEY), Path(tmp), "top5-2026-27", fx("x", "2026-12-20T15:00:00Z"), pb.props_scope(CAT))
+            out = pb.pull(bf.Client(KEY), Path(tmp), "top5-2026-27", fx("x", "2026-12-20T15:00:00Z"), pb.props_scope(CAT), {str(r["marketId"]) for r in CAT})
             path = Path(tmp) / "raw/top5-2026-27/2026-12/x.json.gz"
             saved = json.loads(gzip.decompress(path.read_bytes()))
             self.assertNotIn(KEY.encode(), path.read_bytes())
