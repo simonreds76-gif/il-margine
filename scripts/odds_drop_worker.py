@@ -10,7 +10,7 @@ import re
 import sys
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -29,6 +29,11 @@ INTENT = "attempt-v1.bin"
 BOARD = "desk-v1.bin"
 EARLY = 320
 CORE = 3900
+# NBA plays late in the UK: a basketball-only window from 23:00 to 03:30,
+# paced so its calls fit the rolling 24h cap with the day plan.
+NIGHT = 230
+NIGHT_HOURS = (23, 4.5)
+NIGHT_SPORTS = ("basketball",)
 
 
 def window(t):
@@ -39,18 +44,39 @@ def window(t):
     )
 
 
+def night(t):
+    """The basketball-only night window holding t, as (begin, end), or None."""
+    here = datetime.fromtimestamp(t, UK)
+    for back in (0, 1):
+        day = (here - timedelta(days=back)).date()
+        begin = datetime(day.year, day.month, day.day, NIGHT_HOURS[0], tzinfo=UK).timestamp()
+        end = begin + NIGHT_HOURS[1] * 3600
+        if begin <= t < end:
+            return begin, end
+    return None
+
+
+def sports(t):
+    return NIGHT_SPORTS if night(t) else tuple(d.MARKETS)
+
+
 def deadline(now):
     # Finish the current scan and its checkpoint before handing off.
-    return min(window(now)[2], now + 330 * 60)
+    late = night(now)
+    return min(late[1] if late else window(now)[2], now + 330 * 60)
 
 
 def allowance(db, t):
     morning, start, stop = window(t)
-    if not morning <= t < stop:
+    late = night(t)
+    if not (morning <= t < stop or late):
         return 0
     used = db.execute("select count(*) from calls where at>?", (t - d.DAY,)).fetchone()[
         0
     ]
+    if late:
+        spent = db.execute("select count(*) from calls where at>=?", (late[0],)).fetchone()[0]
+        return max(0, min(NIGHT - spent, d.KEYED_CAP - used))
     if t < start:
         early = db.execute(
             "select count(*) from calls where at>=?", (morning,)
@@ -60,8 +86,9 @@ def allowance(db, t):
     return max(0, d.KEYED_CAP - used)
 
 
-def cadence(cost, early):
-    return max(d.MIN_INTERVAL, math.ceil(cost * (7200 / EARLY if early else 50400 / CORE)))
+def cadence(cost, early, night=False):
+    pace = NIGHT_HOURS[1] * 3600 / NIGHT if night else 7200 / EARLY if early else 50400 / CORE
+    return max(d.MIN_INTERVAL, math.ceil(cost * pace))
 
 
 def latest(db):
@@ -70,7 +97,8 @@ def latest(db):
 
 def guard(db, save, t, limit, clock=time.time):
     parent = latest(db)
-    stop = window(t)[2]
+    late = night(t)
+    stop = late[1] if late else window(t)[2]
     n = 0
 
     def admit(now):
@@ -417,9 +445,13 @@ def publish(db, store, directory, verify=False):
         s: json.loads((directory / (s + ".json")).read_text(encoding="utf8"))
         for s in d.MARKETS
     }
-    if any((item["run"] or {}).get("poll") != latest(db) for item in pair.values()):
-        raise RuntimeError("mixed export")
     poll = latest(db)
+    if night(poll) and pair["basketball"]["run"]:
+        # The desk requires one publication run across both sports. Football
+        # keeps its last real receipt in health.at while only basketball polls.
+        pair["football"]["run"] = dict(pair["basketball"]["run"], scanned=False)
+    if any((item["run"] or {}).get("poll") != poll for item in pair.values()):
+        raise RuntimeError("mixed export")
     wrong = seen = 0
     for sport, item in pair.items():
         item["history"] = chart_history(db, item["moves"], time.time() - d.DAY)
@@ -449,8 +481,11 @@ def publish(db, store, directory, verify=False):
 def cycle(db, store, directory, check=False):
     now = time.time()
     _, start, stop = window(now)
+    late = night(now)
+    if late:
+        stop = late[1]
     limit = allowance(db, now)
-    early = now < start
+    early = now < start and not late
     previous = db.execute(
         "SELECT calls FROM runs WHERE state='complete' ORDER BY poll DESC LIMIT 1"
     ).fetchone()
@@ -465,7 +500,12 @@ def cycle(db, store, directory, check=False):
     db.before_request = guard(db, store.remember, now, limit)
     try:
         with contextlib.redirect_stdout(io.StringIO()):
-            d.sweep(db, None, lambda cost, keyed: cadence(cost, early))
+            d.sweep(
+                db,
+                None,
+                lambda cost, keyed: cadence(cost, early, bool(late)),
+                sports=sports(now),
+            )
             # A few final scores for matches that had a consensus move, inside the same budget guard.
             steam.fetch_results(db, time.time())
     except d.Stop:
@@ -488,7 +528,10 @@ def main():
         raise RuntimeError("key required")
     now = time.time()
     morning, start, stop = window(now)
-    if now >= stop or now < morning - 1200:
+    late = night(now)
+    if late:
+        morning, start = late[0], late[0]
+    elif now >= stop or now < morning - 1200:
         print("Outside UK schedule.")
         return
     os.umask(0o077)

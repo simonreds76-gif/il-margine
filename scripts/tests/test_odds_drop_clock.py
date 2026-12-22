@@ -58,12 +58,26 @@ class ClockTests(unittest.TestCase):
     def test_uk_boundaries(self):
         for month in (6, 12):
             self.api.reset_mock()
-            for h, m in [(6, 39), (23, 0), (0, 1)]:
+            for h, m in [(6, 39), (3, 30), (4, 0)]:
                 clock.tick(self.api, uk(h, m, month))
             self.api.queue.assert_not_called()
             clock.tick(self.api, uk(6, 46, month))
             self.api.dispatch.assert_called_once_with()
             self.api.alert.assert_not_called()
+
+    def test_night_window_starts_a_basketball_worker_without_a_false_alarm(self):
+        # The day worker stopped at 23:00, so the last scan is a few minutes old.
+        self.api.last_scan.return_value = uk(22, 58)
+        for h, m in [(23, 2), (0, 1)]:
+            self.api.reset_mock()
+            clock.tick(self.api, uk(h, m))
+            self.api.dispatch.assert_called_once_with()
+        self.api.alert.assert_not_called()
+        # Twenty minutes into the night with nothing running is a real gap.
+        self.api.reset_mock()
+        self.api.last_scan.return_value = uk(22, 58)
+        clock.tick(self.api, uk(23, 17))
+        self.api.alert.assert_called_once_with()
 
     def test_storage_failure_cannot_block_recovery(self):
         self.api.last_scan.side_effect = RuntimeError()

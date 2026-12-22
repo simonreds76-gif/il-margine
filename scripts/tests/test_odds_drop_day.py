@@ -30,7 +30,32 @@ class TestDay(unittest.TestCase):
             self.assertEqual(worker.allowance(self.db, base + early * 3600 - 1), 0)
             self.assertEqual(worker.allowance(self.db, base + early * 3600), 320)
             self.assertEqual(worker.allowance(self.db, base + start * 3600), 4500)
-            self.assertEqual(worker.allowance(self.db, base + stop * 3600), 0)
+            # The day stops at 23:00 UK; the basketball night window takes over.
+            self.assertEqual(worker.allowance(self.db, base + stop * 3600), worker.NIGHT)
+            self.assertEqual(worker.allowance(self.db, base + (stop + 4.5) * 3600), 0)
+
+    def test_night_window_is_basketball_only_and_capped(self):
+        for day, hour in [("2026-12-20", 23), ("2026-07-20", 22)]:
+            base = epoch(day, "00:00")
+            begin = base + hour * 3600
+            end = begin + 4.5 * 3600
+            for t in (begin, begin + 3600, end - 1):
+                self.assertEqual(worker.night(t), (begin, end))
+            for t in (begin - 1, end):
+                self.assertIsNone(worker.night(t))
+            self.assertEqual(worker.allowance(self.db, begin + 60), worker.NIGHT)
+            self.assertEqual(worker.deadline(begin + 60), end)
+            self.assertEqual(worker.sports(begin + 60), ("basketball",))
+            self.assertEqual(worker.sports(base + 12 * 3600), tuple(d.MARKETS))
+        t = epoch("2026-12-20", "23:30")
+        with self.db:
+            self.db.executemany("insert into calls values(?,?,?)", [(t - 600, "n", 200)] * 200)
+        self.assertEqual(worker.allowance(self.db, t), worker.NIGHT - 200)
+        with self.db:
+            self.db.executemany("insert into calls values(?,?,?)", [(t - 40000, "d", 200)] * 4290)
+        self.assertEqual(worker.allowance(self.db, t), 10)
+        # A night pace spreads the allowance over four and a half hours.
+        self.assertGreaterEqual(worker.cadence(3, False, night=True), 3 * 16200 // worker.NIGHT)
 
     def test_early_allowance_cannot_cannibalise_core(self):
         t = epoch("2026-12-20", "08:00")
@@ -63,7 +88,7 @@ class TestDay(unittest.TestCase):
         self.assertEqual(worker.cadence(22, False), 285)
         self.assertEqual(worker.cadence(27, False), 349)
         self.assertEqual(worker.cadence(22, True), 495)
-        self.assertEqual(worker.cadence(1, False), 60)
+        self.assertEqual(worker.cadence(1, False), 45)
         t = epoch("2026-12-20", "22:59")
         mark = []
         charge = worker.guard(self.db, mark.append, t, 4500, lambda: t)
@@ -98,6 +123,44 @@ class TestDay(unittest.TestCase):
             t += worker.cadence(n, t < start)
             i += 1
         self.assertGreater(i, 250)
+
+    def test_night_publish_uses_one_run_and_keeps_football_receipt(self):
+        import json
+        import tempfile
+        from unittest.mock import Mock, patch
+
+        from test_odds_drop import EVENT, entry, quote
+
+        store = Mock()
+        day = epoch("2026-12-22", "22:55")
+        late = epoch("2026-12-22", "23:08")
+        with tempfile.TemporaryDirectory() as tmp:
+            for now in (day, late):
+                def listing(db, sport, poll, date):
+                    return [dict(EVENT, sport=sport, scheduled_at=d.iso(late + 7200))]
+
+                def batch(db, path, **kwargs):
+                    return {"data": [entry(now, quote(now))]}
+
+                with (
+                    patch.dict(d.os.environ, INFERSPORTS_API_KEY="unused"),
+                    patch.object(d.time, "time", return_value=now),
+                    patch.object(d, "discover", side_effect=listing),
+                    patch.object(d, "request", side_effect=batch),
+                    patch.object(d, "captures", return_value=[]),
+                ):
+                    d.sweep(self.db, None, sports=worker.sports(now))
+                    worker.publish(self.db, store, Path(tmp))
+            pair = json.loads(store.put.call_args.args[2])
+            self.assertEqual(pair["football"]["run"]["poll"], late)
+            self.assertEqual(pair["basketball"]["run"]["poll"], late)
+            self.assertEqual(pair["football"]["health"]["at"], day)
+            self.assertEqual(pair["basketball"]["health"]["at"], late)
+            self.assertFalse(pair["football"]["run"]["scanned"])
+            self.assertEqual(
+                [r[0] for r in self.db.execute("SELECT sport FROM sweeps WHERE poll=?", (late,))],
+                ["basketball"],
+            )
 
     def test_two_automatic_sweeps_survive_handoff(self):
         import json

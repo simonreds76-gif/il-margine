@@ -528,7 +528,7 @@ class TestDesk(unittest.TestCase):
 
     def test_paced_continuity_requires_planned_consecutive_receipts(self):
         self.assertEqual(584, desk.interval_for(27, True))
-        self.assertEqual(60, desk.interval_for(1, True))
+        self.assertEqual(45, desk.interval_for(1, True))
         self.assertGreaterEqual(desk.interval_for(31, True) * 4000, 86400 * 31)
         self.poll(T, quote(T))
         with self.db:

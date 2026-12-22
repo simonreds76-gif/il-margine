@@ -39,7 +39,7 @@ UNPRICED_INTERVAL = 15 * 60
 # FAR_INTERVAL. Scans are never closer than MIN_INTERVAL.
 NEAR = 6 * 3600
 FAR_INTERVAL = 5 * 60
-MIN_INTERVAL = 60
+MIN_INTERVAL = 45
 
 
 def iso(t):
@@ -1124,7 +1124,8 @@ def next_start(db):
     ).fetchone()[0]
 
 
-def sweep(db, day, cadence=interval_for):
+def sweep(db, day, cadence=interval_for, sports=None):
+    sports = tuple(sports or MARKETS)
     poll = time.time()
     if next_start(db) > poll:
         raise Stop("poll cooling down")
@@ -1136,11 +1137,11 @@ def sweep(db, day, cadence=interval_for):
         # Commit before either discovery request so a timeout or process death
         # cannot join two observations across a missed poll on either sport.
         db.execute("INSERT INTO runs VALUES(?,'running',0,NULL)", (poll,))
-        db.executemany("INSERT INTO sweeps VALUES(?,?)", [(poll, s) for s in MARKETS])
+        db.executemany("INSERT INTO sweeps VALUES(?,?)", [(poll, s) for s in sports])
     try:
         size = 20 if keyed else 1
         queues = {}
-        for sport in MARKETS:
+        for sport in sports:
             events = upcoming(db, sport, poll, day)
             with db:
                 db.executemany(
