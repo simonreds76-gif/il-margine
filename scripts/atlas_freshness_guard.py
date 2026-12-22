@@ -47,9 +47,11 @@ def last_due(cron, now):
     return due
 
 
-def late_start_alerts(event, schedule, created):
+def late_start_alerts(event, schedule, created, clock_runs=None):
     if event != "schedule":
         return []
+    if str(clock_runs or "").isdigit() and int(clock_runs) > 0:
+        return []  # the outside clock already refreshed the data, so a late backup run is harmless
     try:
         due = last_due(schedule, created)
     except ValueError:
@@ -89,7 +91,7 @@ def main(argv=None, env=None):
         except ValueError:
             alerts.append("Scheduled run start time could not be read, so lateness is unknown.")
         else:
-            alerts += late_start_alerts(event, env.get("EVENT_SCHEDULE", ""), created)
+            alerts += late_start_alerts(event, env.get("EVENT_SCHEDULE", ""), created, env.get("CLOCK_RUNS"))
     if not alerts:
         print("Atlas freshness: manager lag and start time within limits.")
         return 0

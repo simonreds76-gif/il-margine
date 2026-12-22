@@ -2,6 +2,7 @@ name: Football Atlas Weekly Pinnacle
 
 on:
   schedule:
+    # Backup only: football-atlas-clock.yml starts this on Monday, Tuesday and Friday from the outside clock.
     # Tuesday after Monday's league fixtures; UTC (09:35 BST / 08:35 GMT).
     - cron: "35 8 * * 2"
   workflow_dispatch:
@@ -192,6 +193,10 @@ jobs:
         run: |
           RUN_CREATED_AT="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .created_at || true)"
           export RUN_CREATED_AT
+          # Refreshes the outside clock already finished in the last 36 hours: then a late backup timer is harmless.
+          SINCE="$(date -u -d '36 hours ago' +%Y-%m-%dT%H:%M:%SZ)"
+          CLOCK_RUNS="$(gh api "repos/${{ github.repository }}/actions/workflows/football-atlas-weekly.yml/runs?event=workflow_dispatch&status=success&created=%3E%3D$SINCE" --jq .total_count || true)"
+          export CLOCK_RUNS
           python "$RUNNER_TEMP/football-feed/scripts/atlas_freshness_guard.py" --checkout "$GITHUB_WORKSPACE" --status-file "$RUNNER_TEMP/football-atlas-state/publish-status.json"
 
       - name: Retain validation report

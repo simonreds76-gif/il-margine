@@ -71,4 +71,22 @@ class ChampionshipCloudTests(unittest.TestCase):
         with patch.object(api,'get',return_value={'subscriptions':[{'is_active':True,'sport_ids':[10],'price':0,'request_limit':250,'request_count':215}]}):
             with self.assertRaisesRegex(ValueError,'reserve'):api.account()
 
+    def account(self,*subs):
+        import tempfile
+        api=object.__new__(p.FreeCapture);api.config=self.config
+        with tempfile.TemporaryDirectory() as d:
+            api.cache=Path(d)
+            with patch.object(api,'get',return_value={'subscriptions':list(subs)}):api.account()
+            return json.loads((Path(d)/'quota.json').read_text())
+    def test_a_paid_plan_covers_football_too(self):
+        '''22 Dec 2026: the plan was upgraded for a month and the job stopped, because it only accepted a free one.'''
+        paid={'is_active':True,'sport_ids':[10,12],'price':77,'request_limit':5000,'request_count':800,'auto_renew':False}
+        free={'is_active':True,'sport_ids':[10],'price':0,'request_limit':250,'request_count':215,'auto_renew':False}
+        self.assertEqual(self.account(paid)['request_limit'],5000)
+        self.assertEqual(self.account(free,paid)['request_limit'],5000)
+        self.assertEqual(self.account({**free,'request_count':10})['request_limit'],250)
+    def test_no_active_football_plan_stops(self):
+        for sub in ({'is_active':False,'sport_ids':[10],'request_limit':250,'request_count':0},{'is_active':True,'sport_ids':[12],'request_limit':250,'request_count':0}):
+            with self.assertRaisesRegex(ValueError,'No active football plan'):self.account(sub)
+
 if __name__=='__main__':unittest.main()

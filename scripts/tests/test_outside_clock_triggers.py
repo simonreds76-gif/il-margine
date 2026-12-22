@@ -87,6 +87,40 @@ class OutsideClock(unittest.TestCase):
             on, _ = load(name)
             self.assertTrue(on.get("schedule"))
 
+    def test_matchday_refresh_runs_after_every_round_from_the_clock(self):
+        """22 Dec: one GitHub timer a week, up to 19 hours late, left Matchday eight days behind. The clock starts it on
+        Monday (weekend), Tuesday (Monday night) and Friday (midweek). It must start the job, not hang the job off the
+        clock: a skipped Atlas run every 15 minutes would copy live data to golden each time."""
+        on, jobs = load("football-atlas-clock.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        condition = jobs["start"]["if"]
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", condition)
+        self.assertEqual([f"T{h:02d}:{m}:00Z" for h in range(24) for m in ("00", "15", "30", "45")
+                          if f"'T{h:02d}:{m}:00Z'" in condition], ["T08:30:00Z"])
+        run = jobs["start"]["steps"][-1]["run"]
+        self.assertIn("gh workflow run football-atlas-weekly.yml --ref main", run)
+        self.assertIn("-f dry_run=false", run)
+        atlas, _ = load("football-atlas-weekly.yml")
+        self.assertNotIn("workflow_run", atlas)
+        import os, subprocess, tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            fake = Path(folder) / "gh"
+            fake.write_text('#!/bin/sh\necho "$@" >> "$0.log"\n')
+            fake.chmod(0o755)
+            started = []
+            for day in range(21, 28):  # Monday 21 to Sunday 27 December 2026
+                log = Path(folder) / "gh.log"
+                log.unlink(missing_ok=True)
+                env = {**os.environ, "PATH": f"{folder}:{os.environ['PATH']}", "GITHUB_REPOSITORY": "a/b",
+                       "TICK": f"Drop Shot Desk clock 2026-12-{day}T08:30:00Z"}
+                subprocess.run(["bash", "-e", "-c", run], env=env, check=True, capture_output=True)
+                if log.exists():
+                    started.append(day)
+            self.assertEqual(started, [21, 22, 25])
+            bad = subprocess.run(["bash", "-e", "-c", run], env={**env, "TICK": "no date"}, capture_output=True)
+            self.assertNotEqual(bad.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

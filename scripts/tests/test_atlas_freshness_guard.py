@@ -35,6 +35,15 @@ class Checkout:
         self.folder.cleanup()
 
 
+class ClockRun(unittest.TestCase):
+    def test_a_late_backup_run_is_quiet_when_the_clock_already_refreshed(self):
+        late = at("2026-12-23T03:53:00")
+        self.assertEqual(len(guard.late_start_alerts("schedule", "35 8 * * 2", late)), 1)
+        self.assertEqual(guard.late_start_alerts("schedule", "35 8 * * 2", late, clock_runs="1"), [])
+        for unknown in ("", "0", None, "error"):
+            self.assertEqual(len(guard.late_start_alerts("schedule", "35 8 * * 2", late, clock_runs=unknown)), 1)
+
+
 class ManagerLag(unittest.TestCase):
     def test_fourteen_days_behind_is_allowed(self):
         with Checkout("2026-12-14", "2026-11-30") as root:

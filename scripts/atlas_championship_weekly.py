@@ -226,8 +226,9 @@ class FreeCapture:
     def account(self):
         data=self.get('https://api.oddspapi.io/v4/account',provider=True)
         subs=[s for s in data.get('subscriptions',[]) if s.get('is_active') and 10 in (s.get('sport_ids') or [])]
-        if len(subs)!=1 or subs[0].get('price') not in (None,0): raise ValueError('Free football entitlement not verified')
-        sub=subs[0]
+        # Any active plan with football counts, free or paid; the one with most requests left is used.
+        if not subs: raise ValueError('No active football plan on the account')
+        sub=max(subs,key=lambda s:s['request_limit']-s['request_count'])
         if sub['request_limit']-sub['request_count'] <= self.config['reserve']: raise ValueError('Protected quota reserve reached')
         atomic(self.cache/'quota.json', {k:sub.get(k) for k in ('request_limit','request_count','price','auto_renew')})
 
