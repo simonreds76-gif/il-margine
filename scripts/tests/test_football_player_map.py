@@ -96,6 +96,114 @@ class Archive:
         path.write_text(json.dumps(value), encoding="utf-8")
 
 
+class ReviewedWorldCup(unittest.TestCase):
+    def setUp(self):
+        import football_squad_registry
+        self.registry = football_squad_registry
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.put = Archive(self.root).put
+        self.state = {"squads": {"41": "2026-12-01T10:00:00Z"}, "teams": {},
+                      "worldcup": {"season_id": 188, "ids": [7]}}
+        self.put("registry/state.json", self.state)
+        self.put("registry/squads/41.json", [dict(id=11, name="Club Player", date_of_birth="1998-03-01")])
+        self.entry = dict(team_id=7, id=98, player_id=12, status="official", jersey_number=4,
+                          name="Wrong Person", club="City", date_of_birth="1998-03-02")
+        self.put("registry/worldcup/7.json", [self.entry])
+        self.club, self.nation = "IMC-00001", "IMC-00002"
+        self.clubs = {key: dict(id=key, national=key != self.club, status="confirmed", name=name, ids={"feed": n})
+                      for n, key, name in [(41, self.club, "City"), (7, self.nation, "Country"),
+                                           (8, "IMC-00003", "Country")]}
+        self.put("identity/clubs.json", self.clubs)
+        self.put("identity/leagues.json", {})
+        self.target, self.stale = "IMP-000001", "IMP-000002"
+        self.people = {
+            self.target: dict(id=self.target, ids={"feed": 11}, status="confirmed", name="Club Player",
+                              date_of_birth="1998-03-01", clubs=[], national_team=None),
+            self.stale: dict(id=self.stale, ids={"feed": 12}, status="confirmed", name="Wrong Person",
+                             date_of_birth="1998-03-02", clubs=[], national_team=self.nation)}
+        self.rule = dict(scope="worldcup-registration", season_id=188, player_id=self.target,
+                         team=self.nation, previous_player=self.stale, previous_team=self.nation,
+                         name="Club Player", date_of_birth="1998-03-01",
+                         evidence=dict(self.entry, reference="Federation squad number and club record"))
+        self.save()
+
+    def save(self):
+        self.put("identity/players.json", self.people)
+        self.put("identity/decisions.jsonl", self.rule)
+
+    def replay(self):
+        self.registry.build_master(self.root / "registry", self.state)
+        players.build(self.root, as_of="2026-12-22")
+        return json.loads((self.root / "identity/players.json").read_bytes())
+
+    def test_scoped_replacement_and_image_eligibility_leave_raw_roster_and_club_dob_intact(self):
+        roster = self.root / "registry/worldcup/7.json"
+        raw = roster.read_bytes()
+        selected = self.registry.national_players(self.root / "registry", self.state)
+        self.assertEqual(list(selected), [11])
+        self.assertEqual(selected[11]["name"], "Club Player")
+        after = self.replay()
+        self.assertEqual(after[self.target]["national_team"], self.nation)
+        self.assertEqual(after[self.target]["date_of_birth"], "1998-03-01")
+        self.assertIsNone(after[self.stale]["national_team"])
+        self.assertEqual(after[self.stale]["ids"], {"feed": 12})
+        self.assertEqual(after, self.replay())
+        self.assertEqual(raw, roster.read_bytes())
+
+    def test_old_duplicate_team_clears_only_the_reviewed_orphan(self):
+        self.entry.update(player_id=11, name="Club Player", date_of_birth="1998-03-01")
+        self.put("registry/worldcup/7.json", [self.entry])
+        self.put("registry/worldcup/8.json", [dict(self.entry, id=99, team_id=8)])
+        self.people[self.stale].update(ids={"feed": 99}, national_team="IMC-00003",
+                                      name="Club Player", date_of_birth="1998-03-01")
+        self.rule.update(previous_team="IMC-00003", evidence=dict(self.entry, reference="Both saved squads"))
+        self.save()
+        after = self.replay()
+        self.assertIsNone(after[self.stale]["national_team"])
+        self.assertEqual(after[self.target]["national_team"], self.nation)
+        self.assertEqual(len(after), 2)
+        self.assertEqual(after, self.replay())
+        self.put("registry/worldcup/8.json", [dict(self.entry, id=99, team_id=8, player_id=55)])
+        self.save()
+        self.assertEqual(self.replay()[self.stale]["national_team"], "IMC-00003")
+
+    def test_changed_evidence_does_not_redirect_or_clear_a_different_person(self):
+        for changes in (dict(name="Changed"), dict(jersey_number=8), dict(date_of_birth="2000-01-02"),
+                        dict(club="Other"), dict(id=99), dict(player_id=77), dict(player_id=None)):
+            with self.subTest(changes=changes):
+                self.put("registry/worldcup/7.json", [dict(self.entry, **changes)])
+                self.save()
+                after = self.replay()
+                self.assertIsNone(after[self.target]["national_team"])
+                self.assertEqual(after[self.stale]["national_team"], self.nation)
+
+    def test_no_override_if_target_already_claimed_or_merged(self):
+        self.put("registry/worldcup/7.json", [self.entry, dict(self.entry, id=101, player_id=11)])
+        self.assertEqual(set(self.registry.national_players(self.root / "registry", self.state)), {11, 12})
+        self.put("registry/worldcup/7.json", [self.entry])
+        self.people[self.target]["merged_into"] = self.stale
+        self.save()
+        self.assertEqual(set(self.registry.national_players(self.root / "registry", self.state)), {12})
+
+    def test_conflicting_roster_and_unrelated_older_team_are_preserved(self):
+        self.put("registry/worldcup/7.json", [dict(self.entry, player_id=77), self.entry])
+        selected = self.registry.national_players(self.root / "registry", self.state)
+        self.assertNotIn(11, selected)
+        self.put("registry/worldcup/7.json", [self.entry])
+        self.people[self.stale]["national_team"] = "IMC-00003"
+        self.save()
+        self.assertEqual(self.replay()[self.stale]["national_team"], "IMC-00003")
+
+    def test_corrected_source_or_another_season_is_not_overridden(self):
+        self.put("registry/worldcup/7.json", [dict(self.entry, player_id=11, name="Club Player")])
+        self.assertEqual(set(self.registry.national_players(self.root / "registry", self.state)), {11})
+        self.state["worldcup"]["season_id"] += 1
+        self.put("registry/worldcup/7.json", [self.entry])
+        self.assertEqual(set(self.registry.national_players(self.root / "registry", self.state)), {12})
+
+
 class PlayerMap(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

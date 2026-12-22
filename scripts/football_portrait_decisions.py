@@ -14,6 +14,9 @@ def load(path, clubs):
     if path.exists():
         for line in path.read_text(encoding="utf-8").splitlines():
             row = json.loads(line)
+            if row.get("scope") == "worldcup-registration":
+                # The registry and map validate these together against the saved rosters.
+                continue
             if row.get("scope") == "fixture-starter":
                 proof = row["evidence"]
                 kickoff = datetime.fromisoformat(proof["kickoff"])
