@@ -1,0 +1,98 @@
+name: OddsPapi extra bookmaker
+run-name: OddsPapi extra bookmaker (${{ inputs.book }}, ${{ inputs.mode }})
+# Player props history of one more bookmaker after Simone swaps it into the paid OddsPapi plan. Started by hand:
+# "check" reads five matches and says what the book has; "full" pulls every match the props backfill listed, saves about
+# every 10 minutes and starts itself again until nothing is left. Private archive, prices/oddspapi-extra/<bookmaker>.
+# Shares its queue with the other OddsPapi pulls, so two never call at once. Logs show counts only.
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: Bookmaker as OddsPapi names it, for example williamhill
+        required: true
+        type: string
+      mode:
+        description: check or full
+        required: true
+        default: check
+        type: choice
+        options: [check, full]
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: oddspapi-backfill
+  cancel-in-progress: false
+jobs:
+  pull:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - name: Open the private archive (match lists and the extra bookmakers folder)
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: |
+            prices/oddspapi-props/fixtures
+            prices/oddspapi-props/lists
+            prices/oddspapi-extra
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet requests
+      - name: Tests
+        run: python -m unittest discover -s scripts/tests -p test_oddspapi_extra_book.py
+      - name: Pull and save
+        id: pull
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+          MODE: ${{ inputs.mode }}
+          BOOK: ${{ inputs.book }}
+        run: |
+          set -u
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          OUT=archive-copy/prices/oddspapi-extra
+          save() {
+            git -C archive-copy add -A prices/oddspapi-extra
+            if git -C archive-copy diff --cached --quiet; then return 0; fi
+            git -C archive-copy commit --quiet -m "OddsPapi extra bookmaker $MODE $(date -u +%FT%H:%MZ)"
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then return 0; fi
+              sleep $((attempt * 15))
+            done
+            echo "::error::Could not push to the private archive after 4 tries."; return 1
+          }
+          left=0; code=0; end=$((SECONDS + 320 * 60))
+          while [ $SECONDS -lt $end ]; do
+            code=0
+            python scripts/oddspapi_extra_book.py --props archive-copy/prices/oddspapi-props --out "$OUT" --book "$BOOK" --mode "$MODE" --minutes 10 || code=$?
+            if [ "$MODE" = "check" ]; then save; break; fi
+            progress="$(ls -t "$OUT"/*/progress.json 2>/dev/null | head -1)"
+            if [ -n "$progress" ]; then
+              python scripts/oddspapi_backfill_notify.py "$(dirname "$progress")" || true
+              left=$(python -c "import json,sys;print(sum(v['pending'] for v in json.load(open(sys.argv[1]))['batches'].values()))" "$progress")
+            fi
+            save
+            if [ "$code" != "0" ] || [ "$left" = "0" ]; then break; fi
+          done
+          echo "remaining=$left" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "0" ]; then echo "::error::The pull stopped; see the step log."; exit 1; fi
+      - name: Start again while matches are left (full mode)
+        if: inputs.mode == 'full' && steps.pull.outputs.remaining != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BOOK: ${{ inputs.book }}
+        run: gh workflow run oddspapi-extra-book.yml --ref main --repo "$GITHUB_REPOSITORY" -f mode=full -f book="$BOOK"
