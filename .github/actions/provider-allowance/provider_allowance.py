@@ -26,13 +26,15 @@ class Budget:
     interval: int
     gk_burst: int
     scorer_burst: int = 0
+    board: int = 0
 
 
 # MoviOdds has a 5,000/month Free allowance, so 160/day fits a 31-day month.
 # For MoviOdds the scorer share is reserved for T-50 and T-10 only. GK stays first.
+# Three tennis board reads a day (08:15, 14:15, 20:15 UK) may use the scorer share; the daily total is unchanged.
 # Odds-API.io Free allows 500 per UTC day and 100 per hour.
 POLICIES = {
-    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12),
+    "moviodds": Budget(daily=160, gk=72, scorer=72, burst=30, interval=60, gk_burst=9, scorer_burst=12, board=3),
     "odds-api-io": Budget(daily=500, gk=40, scorer=195, burst=100, interval=3600, gk_burst=5, scorer_burst=15),
 }
 HOSTS = {"moviodds.com": "moviodds", "api.odds-api.io": "odds-api-io"}
@@ -213,7 +215,8 @@ class Meter:
             if used >= policy.daily and not keeper:
                 raise Denied(provider, "daily cap", hard=True)
             headroom = max(0, policy.gk - tiers.get("gk", 0)) if tier != "gk" else 0
-            if tier == "research":
+            shared = tier == "board" and tiers.get("board", 0) < policy.board
+            if tier in ("research", "board") and not shared:
                 headroom += max(0, policy.scorer - tiers.get("scorer", 0))
             if used + headroom >= policy.daily and not keeper:
                 raise Denied(provider, "daily priority headroom")
@@ -230,7 +233,7 @@ class Meter:
             if len(window) >= policy.burst and not keeper:
                 raise Denied(provider, "rate cap", hard=True)
             reserved = max(0, policy.gk_burst - sum(t == "gk" for _, t in window)) if tier != "gk" else 0
-            if tier == "research":
+            if tier in ("research", "board"):
                 reserved += max(0, policy.scorer_burst - sum(t == "scorer" for _, t in window))
             if len(window) + reserved >= policy.burst and not keeper:
                 raise Denied(provider, "rate headroom")
@@ -275,6 +278,8 @@ def tier_for(script):
     if script.stem in {"moviodds_scorer_prices", "goalscorer-live-hosted",
                        "run-goalscorer-pipeline", "odds-api-scrape-goalscorer"}:
         return "scorer"
+    if script.stem == "tennis_softbook_capture":
+        return "board"
     return "research"
 
 
@@ -367,10 +372,10 @@ def run(script, args):
         if provider not in bypassed:
             try:
                 options = history_options if provider == "odds-api-io" else None
-                priority = tier
+                priority = "research" if tier == "board" else tier
                 claim = None
                 if provider == "moviodds" and tier != "gk":
-                    priority = "research"
+                    priority = "board" if tier == "board" else "research"
                     if movi_kickoff is not None:
                         minutes = (movi_kickoff - utc_now()).total_seconds() / 60
                         if 40 <= minutes <= 60 or 0 < minutes <= 20:
