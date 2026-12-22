@@ -85,6 +85,22 @@ class ChampionshipCloudTests(unittest.TestCase):
         self.assertEqual(self.account(paid)['request_limit'],5000)
         self.assertEqual(self.account(free,paid)['request_limit'],5000)
         self.assertEqual(self.account({**free,'request_count':10})['request_limit'],250)
+    def test_a_plan_without_pinnacle_uses_the_uk_book_alone(self):
+        import tempfile
+        api=object.__new__(p.FreeCapture);api.config=self.config;api.histories=0;asked=[]
+        def get(url,params=None,provider=False):
+            asked.append(params['bookmakers']);refused='pinnacle' in params['bookmakers']
+            api.journal.append({'at':p.datetime.now(p.UTC).isoformat(),'source':url,'params':params,'status':403 if refused else 200})
+            if refused:raise ValueError('source_http_403')
+            return {'fixtureId':params['fixtureId']}
+        with tempfile.TemporaryDirectory() as d,patch.object(api,'get',side_effect=get):
+            api.cache=Path(d)
+            old=[{'at':p.datetime.now(p.UTC).isoformat(),'source':'x/historical-odds','params':{'fixtureId':'id1'},'status':403}]*2
+            api.journal=list(old)
+            for i in ('id1','id2'):
+                f={'fixtureId':i,'startTime':'2026-12-19T15:00:00Z','trueStartTime':None,'updatedAt':'u','participant1Name':'a','participant2Name':'b','participant1Id':1,'participant2Id':2}
+                self.assertEqual(api.history(f)['fixtureId'],i)
+            self.assertEqual(asked,['pinnacle,bet365','bet365','bet365'])
     def test_no_active_football_plan_stops(self):
         for sub in ({'is_active':False,'sport_ids':[10],'request_limit':250,'request_count':0},{'is_active':True,'sport_ids':[12],'request_limit':250,'request_count':0}):
             with self.assertRaisesRegex(ValueError,'No active football plan'):self.account(sub)
