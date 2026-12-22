@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T21:54:28Z",
+  "generated_at": "2026-12-22T09:58:34Z",
   "activated_at": "2026-12-07T21:30:00+00:00",
   "status": "ACTIVE_SHADOW",
   "display_name": "Corners Fable 5.2",
@@ -11,29 +11,29 @@
   "live_routing": false,
   "prospective": {
     "signals": 46,
-    "settled": 45,
+    "settled": 46,
     "void": 0,
-    "pending": 1,
-    "wins": 12,
+    "pending": 0,
+    "wins": 13,
     "losses": 33,
     "pushes": 0,
-    "pnl_units": -14.554999999999996,
-    "roi": -0.32344444444444437,
-    "true_close_count": 42,
-    "mean_clv": 0.05718883333333334,
+    "pnl_units": -13.304999999999996,
+    "roi": -0.2892391304347825,
+    "true_close_count": 43,
+    "mean_clv": 0.05468134883720931,
     "line_roles": {
       "main": {
         "signals": 10,
-        "settled": 9,
+        "settled": 10,
         "void": 0,
-        "pending": 1,
-        "wins": 6,
+        "pending": 0,
+        "wins": 7,
         "losses": 3,
         "pushes": 0,
-        "pnl_units": 5.765000000000001,
-        "roi": 0.6405555555555557,
-        "true_close_count": 9,
-        "mean_clv": 0.03351411111111111
+        "pnl_units": 7.015000000000001,
+        "roi": 0.7015,
+        "true_close_count": 10,
+        "mean_clv": 0.025099400000000004
       },
       "other": {
         "signals": 36,
@@ -50,7 +50,7 @@
       }
     }
   },
-  "history_to": "2026-12-14",
+  "history_to": "2026-12-21",
   "latest_scan": {
     "scored_rows": 0,
     "scored_fixtures": 0,
@@ -60,6 +60,6 @@
       "lookups": 0,
       "legacy_fallbacks": 0
     },
-    "explanation": "0 fresh prices on 0 priced fixtures; 0 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-14 (5 league(s) downloaded). Left out: stale_price=234."
+    "explanation": "0 fresh prices on 0 priced fixtures; 0 sides scored on the bookmakers' main lines; 0 new selection(s). One 1u paper selection per match at 5% expected return or more, at the highest price among Bet365, Grosvenor, Paddy Power, Kambi, Ladbrokes; real stake 0. Corner and shot history to 2026-12-21 (5 league(s) downloaded). Left out: outside_capture_window=162, stale_price=234."
   }
 }

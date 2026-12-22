@@ -1,7 +1,7 @@
 {
   "date_range": {
     "min": "2014-08-08",
-    "max": "2026-12-20"
+    "max": "2026-12-21"
   },
   "fields": {
     "team_match_base": [
@@ -186,7 +186,7 @@
       "ema20_opponent_market_strength_avg"
     ]
   },
-  "generated_at": "2026-12-21T10:00:43.518057+00:00",
+  "generated_at": "2026-12-22T09:57:39.265013+00:00",
   "notes": [
     "Versioned CSVs are date-tagged generated artifacts.",
     "Models should record the version value when training or producing research reports.",
@@ -195,20 +195,20 @@
   "outputs": {
     "report": "data/football-form/team-form-report.md",
     "team_match_base": "data/football-form/team-match-base.csv",
-    "team_match_base_versioned": "data/football-form/team-match-base-2026-12-21.csv",
+    "team_match_base_versioned": "data/football-form/team-match-base-2026-12-22.csv",
     "team_rolling_form": "data/football-form/team-rolling-form.csv",
-    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2026-12-21.csv",
+    "team_rolling_form_versioned": "data/football-form/team-rolling-form-2026-12-22.csv",
     "validation_json": "data/football-form/team-form-validation.json",
     "validation_report": "data/football-form/team-form-validation.md"
   },
   "row_counts": {
-    "team_match_base": 44664,
-    "team_rolling_form": 44664
+    "team_match_base": 44668,
+    "team_rolling_form": 44668
   },
-  "version": "2026-12-21",
+  "version": "2026-12-22",
   "xg_overlay": {
-    "matched": 22294,
-    "rows": 22294,
+    "matched": 22333,
+    "rows": 22333,
     "unmatched": 0,
     "with_xg": 20170
   },
