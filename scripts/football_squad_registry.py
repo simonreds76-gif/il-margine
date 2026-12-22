@@ -147,6 +147,7 @@ def national_players(base, state):
 def worldcup_registrations(base, state, people=None, clubs=None):
     """Only a unique official player_id can identify a player. A row id belongs to the roster."""
     claims = {}
+    conflicts = {}
     field = state.get("worldcup", {}).get("ids", [])
     for team in sorted(set(field)):
         for p in read(base / "worldcup" / f"{team}.json", []):
@@ -154,7 +155,11 @@ def worldcup_registrations(base, state, people=None, clubs=None):
             if (type(pid) is not int or pid <= 0 or p.get("team_id") != team
                     or p.get("status") != "official"):
                 continue
-            claims.setdefault(pid, {})[team] = p
+            prior = claims.setdefault(pid, {}).setdefault(team, p)
+            if prior != p:
+                slots = conflicts.setdefault((pid, team), [prior])
+                if p not in slots:
+                    slots.append(p)
     selected = {pid: next(iter(by_team.values())) for pid, by_team in claims.items() if len(by_team) == 1}
     # Before the first complete refresh, the old listing repeats roster aliases.
     # Preserve an existing, evidenced assignment if the refresh ran out of budget.
@@ -164,11 +169,35 @@ def worldcup_registrations(base, state, people=None, clubs=None):
             prior = previous.get(str(pid), {}).get("national_team_id")
             if prior in by_team:
                 selected[pid] = by_team[prior]
-    retired = reviewed_callups(base, state, selected, claims, people, clubs)
-    return selected, retired
+    retired = reviewed_callups(base, state, selected, claims, conflicts, people, clubs)
+    for pid, team in conflicts:
+        if selected.get(pid, {}).get("team_id") == team:
+            del selected[pid]
+    return selected, retired, conflicts
 
 
-def reviewed_callups(base, state, selected, claims, people=None, clubs=None):
+def reviewed_slot(roster, proof, conflicts):
+    """A repeated source ID needs explicit evidence for the two distinct slots."""
+    fields = ("team_id", "id", "player_id", "jersey_number", "name", "date_of_birth", "club")
+    official = [r for r in roster if r.get("status") == "official"]
+    other = proof.get("other_slot")
+    if conflicts:
+        if not other or len(conflicts) != 2 or other.get("jersey_number") == proof.get("jersey_number"):
+            return None
+        fields += ("position",)
+    elif other:
+        return None
+    def match(evidence):
+        matches = [r for r in official if r.get("id") == evidence.get("id")
+                   or r.get("jersey_number") == evidence.get("jersey_number")]
+        if len(matches) == 1 and all(evidence.get(k) and evidence[k] == matches[0].get(k) for k in fields):
+            return matches[0]
+    if conflicts and match(other) not in conflicts:
+        return None
+    return match(proof)
+
+
+def reviewed_callups(base, state, selected, claims, conflicts, people=None, clubs=None):
     """Apply exact private finals decisions. Return stale assignments safe to retire in the map."""
     identity = base.parent / "identity"
     ledger = identity / "decisions.jsonl"
@@ -204,14 +233,13 @@ def reviewed_callups(base, state, selected, claims, people=None, clubs=None):
         if not slot or not target or not old or not team.get("national") or not prior.get("national"):
             continue
         roster = read(base / "worldcup" / f"{slot['team_id']}.json", [])
+        collision = conflicts.get((source, slot["team_id"]))
+        slot = reviewed_slot(roster, proof, collision)
+        if not slot or (collision and (slot not in collision or d["previous_team"] != d["team"])):
+            continue
         if (not proof.get("reference") or team["ids"]["feed"] != slot["team_id"]
-                or sum(1 for r in roster if r.get("status") == "official" and
-                       (r.get("id") == slot.get("id") or r.get("player_id") == source
-                        or r.get("jersey_number") == slot.get("jersey_number"))) != 1
-                or any(not proof.get(k) or proof[k] != slot.get(k)
-                       for k in ("team_id", "id", "player_id", "jersey_number", "name", "date_of_birth", "club"))
                 or any(not d.get(k) or target.get(k) != d[k] for k in ("name", "date_of_birth"))
-                or any(old.get(k) != proof[k] for k in ("name", "date_of_birth"))
+                or not any(all(old.get(k) == r[k] for k in ("name", "date_of_birth")) for r in collision or [slot])
                 or any(type(v) is not int or v <= 0 for v in (dest, stale)) or dest == stale
                 or target.get("national_team") not in (None, d["team"])):
             continue
