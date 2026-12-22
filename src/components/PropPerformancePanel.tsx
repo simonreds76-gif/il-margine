@@ -51,7 +51,7 @@ export default function PropPerformancePanel({ rows, pending, league, leagues, o
           <svg className={`h-4 w-4 shrink-0 ${active?.key === item.key ? "text-emerald-200" : "text-slate-500 group-hover:text-emerald-200"}`} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={active?.key === item.key ? "m4 10 4 4 8-8" : "M4 10h12m-5-5 5 5-5 5"} /></svg>
         </span>
         <span className="block min-h-10 text-sm font-medium leading-5 text-slate-100 max-[360px]:text-xs">{item.label}</span>
-        <span className={`mt-1 flex flex-wrap items-baseline gap-x-1.5 font-mono text-2xl font-semibold tracking-tight sm:text-3xl ${tone(item.roi)}`}>{item.roi == null ? "N/A" : `${signed(item.roi, 1)}%`}<span className="text-[10px] font-medium tracking-wider text-slate-400">ROI</span></span>
+        <span className={`mt-1 flex flex-wrap items-baseline gap-x-1.5 font-mono text-2xl font-semibold tracking-tight sm:text-3xl ${tone(item.roi)}`}>{item.roi == null ? "N/A" : `${signed(item.roi, 1)}%`}<span className="text-[11px] font-medium tracking-wider text-slate-400">ROI</span></span>
         <span className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-slate-700/50 pt-3 text-xs tabular-nums"><span className={tone(item.profit)}>{signed(item.profit)}u</span><span className="text-slate-400">{item.rows.length} {item.rows.length === 1 ? "bet" : "bets"}</span></span>
         <span className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-4 text-slate-400">{item.rows.length < 50 ? "Small sample" : "Settled selections"}{item.pending.length ? <span className="text-amber-200/90">{item.pending.length} pending</span> : null}</span>
       </button>)}
@@ -67,9 +67,9 @@ export default function PropPerformancePanel({ rows, pending, league, leagues, o
             <button type="button" aria-label="Close prop selections" onClick={() => setSelected(null)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-600/60 text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-300"><svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
           </div>
           <dl className="mt-4 grid grid-cols-3 gap-2 rounded-xl border border-slate-700/50 bg-slate-950/50 p-3 sm:p-4">
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-slate-400">ROI</dt><dd className={`mt-1 font-mono text-lg font-semibold sm:text-2xl ${tone(active.roi)}`}>{active.roi == null ? "N/A" : `${signed(active.roi, 1)}%`}</dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Profit</dt><dd className={`mt-1 font-mono text-lg font-semibold sm:text-2xl ${tone(active.profit)}`}>{signed(active.profit)}<span className="text-xs">u</span></dd></div>
-            <div><dt className="text-[10px] font-medium uppercase tracking-wider text-slate-400">Settled</dt><dd className="mt-1 font-mono text-lg font-semibold text-slate-100 sm:text-2xl">{active.rows.length}</dd></div>
+            <div><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">ROI</dt><dd className={`mt-1 font-mono text-lg font-semibold sm:text-2xl ${tone(active.roi)}`}>{active.roi == null ? "N/A" : `${signed(active.roi, 1)}%`}</dd></div>
+            <div><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Profit</dt><dd className={`mt-1 font-mono text-lg font-semibold sm:text-2xl ${tone(active.profit)}`}>{signed(active.profit)}<span className="text-xs">u</span></dd></div>
+            <div><dt className="text-[11px] font-medium uppercase tracking-wider text-slate-400">Settled</dt><dd className="mt-1 font-mono text-lg font-semibold text-slate-100 sm:text-2xl">{active.rows.length}</dd></div>
           </dl>
           <p className="mt-3 text-xs leading-5 text-slate-400">{active.wins} wins · {active.losses} losses · {active.stake.toFixed(2)}u staked</p>
         </div>

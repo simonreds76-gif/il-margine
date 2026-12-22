@@ -151,7 +151,7 @@ const recentSelections: RecentSelection[] = [
 
 function MarketBadge({ label }: { label: string }) {
   return (
-    <span className="inline-block rounded border border-slate-700/40 bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
+    <span className="inline-block rounded border border-slate-700/40 bg-slate-800/60 px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wider text-slate-400">
       {label}
     </span>
   );

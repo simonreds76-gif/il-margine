@@ -179,7 +179,7 @@ function MetricTable({
   return (
     <div className="rounded-2xl border border-slate-700/45 bg-slate-950/55 p-3 sm:p-4">
       <div className="mb-4">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
           {kicker}
         </div>
         <h3 className="mt-1 text-base font-semibold text-slate-100">{title}</h3>
@@ -229,7 +229,7 @@ function MarketTable({ signal }: { signal: Signal }) {
   return (
     <div className="rounded-2xl border border-slate-700/45 bg-slate-950/55 p-3 sm:p-4">
       <div className="mb-4">
-        <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
           Price panel
         </div>
         <h3 className="mt-1 text-base font-semibold text-slate-100">
@@ -237,7 +237,7 @@ function MarketTable({ signal }: { signal: Signal }) {
         </h3>
       </div>
       <div className="overflow-hidden rounded-xl border border-slate-800/80">
-        <div className="grid grid-cols-[minmax(72px,1fr)_minmax(58px,0.7fr)_minmax(86px,0.95fr)] bg-slate-900/90 text-[8px] font-semibold uppercase tracking-[0.08em] text-slate-500 sm:grid-cols-[minmax(92px,1fr)_minmax(64px,0.6fr)_minmax(118px,0.85fr)] sm:text-[10px] sm:tracking-[0.1em]">
+        <div className="grid grid-cols-[minmax(72px,1fr)_minmax(58px,0.7fr)_minmax(86px,0.95fr)] bg-slate-900/90 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 sm:grid-cols-[minmax(92px,1fr)_minmax(64px,0.6fr)_minmax(118px,0.85fr)] sm:text-[11px] sm:tracking-[0.1em]">
           <div className="px-2 py-2 sm:px-3">Metric</div>
           <div className="px-2 py-2 text-right sm:px-3">Model</div>
           <div className="min-w-0 px-2 py-2 text-right sm:px-3">
@@ -264,7 +264,7 @@ function MarketTable({ signal }: { signal: Signal }) {
               {row.label === "Probability gap" ? (
                 <div className="flex flex-col items-end gap-1">
                   <span>{row.best}</span>
-                  <span className="hidden whitespace-nowrap text-[9px] font-medium normal-case tracking-normal text-slate-500 sm:inline">
+                  <span className="hidden whitespace-nowrap text-[11px] font-medium normal-case tracking-normal text-slate-500 sm:inline">
                     percentage points vs market
                   </span>
                   <div className="hidden sm:block">
@@ -285,7 +285,7 @@ function MarketTable({ signal }: { signal: Signal }) {
 function FeatureStrip({ signal }: { signal: Signal }) {
   const cardClass =
     "flex min-h-[96px] flex-col justify-between rounded-xl border border-slate-700/45 border-t-slate-500/45 bg-slate-900/70 p-3 sm:min-h-[126px] sm:p-4";
-  const labelClass = "text-[9px] uppercase tracking-[0.16em] text-slate-500 sm:text-[10px] sm:tracking-[0.18em]";
+  const labelClass = "text-[11px] uppercase tracking-[0.16em] text-slate-500 sm:text-[11px] sm:tracking-[0.18em]";
   const valueClass = "font-mono text-lg font-black text-slate-100 sm:text-2xl";
 
   return (
@@ -388,7 +388,7 @@ export function FeaturedSignalCard({
       <div className="border-b border-slate-800/90 bg-slate-950/80 px-4 py-3 sm:px-5 sm:py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-emerald-300">
               {eyebrow}
             </div>
             <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-slate-200">
@@ -414,7 +414,7 @@ export function FeaturedSignalCard({
               <span className="truncate text-xs font-semibold text-slate-300">
                 {signal.team}
               </span>
-              <span className="shrink-0 text-[10px] font-black uppercase tracking-[0.14em] text-slate-600">
+              <span className="shrink-0 text-[11px] font-black uppercase tracking-[0.14em] text-slate-600">
                 vs
               </span>
               <LogoBadge
@@ -554,7 +554,7 @@ export function FeaturedSignalCard({
 
         <div className="relative mt-5 sm:mt-6">
           <div className="rounded-2xl border border-slate-700/45 bg-slate-950/55 p-3 sm:p-5">
-            <div className="text-[10px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-emerald-300">
               Matchup edge
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">

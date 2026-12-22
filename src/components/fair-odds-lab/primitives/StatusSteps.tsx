@@ -39,7 +39,7 @@ export function StatusSteps({ status }: StatusStepsProps) {
           </div>
         ))}
       </div>
-      <div className="mt-1 grid grid-cols-3 gap-1 text-center text-[8px] font-semibold uppercase tracking-[0.1em] text-slate-600">
+      <div className="mt-1 grid grid-cols-3 gap-1 text-center text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-600">
         {STEPS.map((step, index) => (
           <span key={step} className={index === active ? "text-emerald-300" : ""}>
             {step}

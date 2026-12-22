@@ -68,6 +68,11 @@
 /* Desktop with no tip or one tip: Today's Edge is short, so the record uses its width instead of its height.
  * ROI and totals on the left, the two sports on the right. With two or three tips it stays stacked, as live. */
 @media (min-width: 1080px) {
+  /* Today's Edge is short here, so the record runs the full width under both instead of leaving a gap beneath it. */
+  .public-site .home-page .home-lead-light { grid-template-rows: auto auto; }
+  .public-site .home-page .home-lead-light > .home-lead-intro { align-self: center; }
+  .public-site .home-page .home-lead-light > .home-lead-picks { grid-row: 1; }
+  .public-site .home-page .home-lead-light > .home-lead-record { grid-column: 1 / -1; grid-row: 2; }
   .home-page .home-lead-light .hpr-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; }
   .home-page .home-lead-light .hpr-card > * { grid-column: 1 / -1; }
   .home-page .home-lead-light .hpr-card > .hpr-readout { grid-column: 1; }

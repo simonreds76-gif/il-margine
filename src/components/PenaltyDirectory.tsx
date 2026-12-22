@@ -44,7 +44,7 @@ export default function PenaltyDirectory({ leagues, initialLeague = "all", board
             <img src={league.logoPath} alt="" width="22" height="22" className="h-5 w-5 object-contain" />
           </span> : <PerformanceFilterIcon name="all" className="h-5 w-5 shrink-0" />}
           <span className="min-w-0 flex-1 text-xs sm:text-sm">{league.label}</span>
-          <span className="rounded bg-black/20 px-1.5 py-0.5 text-[10px] tabular-nums">{league.teams.length}</span>
+          <span className="rounded bg-black/20 px-1.5 py-0.5 text-[11px] tabular-nums">{league.teams.length}</span>
         </button>
       ))}
     </div>

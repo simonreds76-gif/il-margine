@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Bookmaker } from "@/lib/supabase";
 import { resolveBookmakerLogo } from "@/lib/bookmaker-logos";
 
@@ -110,7 +109,7 @@ export default function BookmakerLogo({
         </div>
       ) : (
         <div className={`${sizeClasses[size]} bg-slate-800 rounded flex items-center justify-center flex-shrink-0`}>
-          <span className="text-[10px] text-slate-500 font-medium">
+          <span className="text-[11px] text-slate-500 font-medium">
             {displayName.charAt(0)}
           </span>
         </div>
@@ -127,7 +126,8 @@ export default function BookmakerLogo({
   }
 
   return (
-    <Link
+    // Plain link on purpose: next/link prefetches on scroll and would open the partner link without a click.
+    <a
       href={link}
       target="_blank"
       rel="noopener noreferrer"
@@ -138,6 +138,6 @@ export default function BookmakerLogo({
       onTouchStart={stopPropagationOnClick ? (event) => event.stopPropagation() : undefined}
     >
       {content}
-    </Link>
+    </a>
   );
 }

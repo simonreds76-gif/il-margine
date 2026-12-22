@@ -37,7 +37,7 @@
 .frv .club-form-link { display:flex; gap:.7rem; align-items:center; }
 .frv .club-form-link a { min-height:24px; }
 .frv .club-form-link ol { display:flex; gap:3px; list-style:none; padding:0; }
-.frv .club-form-link li { display:grid; place-items:center; width:19px; height:18px; background:#313944; border:1px solid #4c5561; border-radius:3px; color:#dce3e8; font-size:10px; font-weight:750; }
+.frv .club-form-link li { display:grid; place-items:center; width:19px; height:18px; background:#313944; border:1px solid #4c5561; border-radius:3px; color:#dce3e8; font-size:11px; font-weight:750; }
 .frv .club-form-link li[data-result=W] { color:#9ae9c5; border-color:#327658; background:#213c31; }
 .frv .club-form-link li[data-result=L] { color:#f1b9b3; border-color:#784f4f; background:#382a30; }
 .frv .profile-nav { display:flex; gap:16px; margin:.8rem 0; border-bottom:1px solid var(--line); }
@@ -84,7 +84,7 @@
 .frv .matchday__profile { scroll-margin-top:84px; }
 .frv .sheet-tools { position:sticky; top:0; z-index:1; display:flex; justify-content:space-between; margin-bottom:.5rem; padding:2px 0; background:var(--surface); border-bottom:1px solid var(--line); }
 .frv .sheet-tools button { min-height:44px; color:var(--accent); font-size:.9rem; font-weight:650; }
-.rp-best small { margin-left:3px; font-size:.68rem; }
+.rp-best small { margin-left:3px; font-size:.6875rem; }
 @media(max-width:760px) {
   .frv__main { padding:.65rem .7rem 2rem; }
   .frv .matchday { grid-template-columns:minmax(0,1fr); gap:.7rem; }

@@ -12,7 +12,7 @@ export default function ClubPenaltyLatestUpdates({ items, teams, eyebrow = "Pena
     <section id="latest-penalty-taker-updates" className="rounded-[30px] border border-emerald-400/18 bg-[linear-gradient(145deg,rgba(6,22,20,0.9),rgba(9,15,26,0.96))] p-5 shadow-[0_22px_70px_rgba(0,0,0,0.24)] sm:p-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-400">{eyebrow}</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-400">{eyebrow}</div>
           <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-100 sm:text-3xl">Latest penalties taken</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">Reported penalties from completed league matches. Each club’s taker order is reviewed separately.</p>
         </div>

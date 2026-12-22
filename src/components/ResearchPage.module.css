@@ -25,13 +25,13 @@
 .page .matchdayHeader .identity { min-height: 54px; gap: 14px; }
 .page .matchdayHeader .identity .mark { width: 54px; height: 54px; }
 .page .matchdayHeader .title { font-size: 34px; }
-.page .matchdayHeader .edition { margin-top: 5px; font-size: 10px; }
+.page .matchdayHeader .edition { margin-top: 5px; font-size: 11px; }
 .page .matchdayHeader .description { font-size: 14px; line-height: 1.5; margin: 9px 0; }
 @media (max-width: 639px) {
   .page .matchdayHeader .identity { min-height: 44px; gap: 10px; }
   .page .matchdayHeader .identity .mark { width: 44px; height: 44px; }
   .page .matchdayHeader .title { font-size: 28px; }
-  .page .matchdayHeader .edition { font-size: 10px; letter-spacing: .10em; }
+  .page .matchdayHeader .edition { font-size: 11px; letter-spacing: .10em; }
   .page .matchdayHeader .description { font-size: 13px; margin: 8px 0; }
 }
 @media (max-width: 639px) {
@@ -41,7 +41,7 @@
   .page .identity { gap: 12px; min-height: 56px; }
   .page .identity .mark { width: 52px; height: 52px; }
   .page .header .title { font-size: 34px; }
-  .page .header .edition { font-size: 10px; margin-top: 6px; }
+  .page .header .edition { font-size: 11px; margin-top: 6px; }
   .page .header .description { font-size: 14px; line-height: 1.6; min-height: 0; margin: 12px 0; }
 }
 @media (max-width: 359px) {

@@ -116,7 +116,7 @@ export default function WorldCupFairOddsLabPage() {
                 ["settlement", statusLabel(artifact.settlement, "internal")],
               ].map(([label, value]) => (
                 <div key={label} className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
-                  <div className="text-[10px] font-mono uppercase tracking-[0.22em] text-slate-500">{label}</div>
+                  <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-slate-500">{label}</div>
                   <div className="mt-2 text-sm font-semibold uppercase tracking-[0.12em] text-emerald-200">
                     {value}
                   </div>

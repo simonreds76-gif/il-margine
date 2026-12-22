@@ -335,10 +335,10 @@ export default async function WorldCup2026PenaltyTakersPage() {
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src="/fifa-logo.svg" alt="FIFA logo" className="h-3.5 w-auto object-contain" />
                   </div>
-                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-emerald-200 sm:text-[10px] sm:tracking-[0.22em]">
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-200 sm:text-[11px] sm:tracking-[0.22em]">
                     Il Margine Intelligence
                   </span>
-                  <span className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-300 sm:text-[10px] sm:tracking-[0.22em]">
+                  <span className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300 sm:text-[11px] sm:tracking-[0.22em]">
                     11 Jun to 19 Jul 2026
                   </span>
                 </div>
@@ -360,10 +360,10 @@ export default async function WorldCup2026PenaltyTakersPage() {
               </div>
 
               <div className="mt-6 flex flex-wrap gap-2">
-                <span className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                <span className="rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                   Hosts: Canada, Mexico, USA
                 </span>
-                <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-amber-100">
+                <span className="rounded-full border border-amber-400/25 bg-amber-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-amber-100">
                   Field complete: 48/48
                 </span>
               </div>
@@ -460,10 +460,10 @@ export default async function WorldCup2026PenaltyTakersPage() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-base font-semibold tracking-tight text-slate-100">{update.team.team} penalty taker</span>
-                      <span className="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-300">
+                      <span className="rounded-full border border-slate-700 bg-slate-900/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-300">
                         Group {update.team.group}
                       </span>
-                      <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-200">
+                      <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-200">
                         {update.team.confidence}
                       </span>
                     </div>
@@ -511,7 +511,7 @@ export default async function WorldCup2026PenaltyTakersPage() {
                             fallbackText={entry.initials}
                             wrapperClassName="flex h-9 w-9 shrink-0 items-center justify-center"
                             imageClassName="h-8 w-8 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-                            fallbackClassName="font-mono text-[10px] text-slate-200"
+                            fallbackClassName="font-mono text-[11px] text-slate-200"
                             width={32}
                             height={32}
                             sizes="32px"
@@ -546,7 +546,7 @@ export default async function WorldCup2026PenaltyTakersPage() {
               <section key={group.confederation} id={group.confederation.toLowerCase()} className="scroll-mt-28">
                 <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <div className={`inline-flex rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] ${style.badge}`}>
+                    <div className={`inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] ${style.badge}`}>
                       {group.confederation}
                     </div>
                     <h2 className="mt-3 text-3xl font-semibold tracking-tight text-slate-100">{group.confederation}</h2>
@@ -598,10 +598,10 @@ export default async function WorldCup2026PenaltyTakersPage() {
                                       {team.team} penalty taker
                                     </Link>
                                     <div className="mt-2 flex flex-wrap gap-2">
-                                      <span className={`rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] ${style.badge}`}>
+                                      <span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${style.badge}`}>
                                         {team.confederation}
                                       </span>
-                                      <span className="rounded-full border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-slate-400">
+                                      <span className="rounded-full border border-slate-700 bg-slate-950/80 px-2.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
                                         Il Margine file
                                       </span>
                                     </div>
@@ -611,14 +611,14 @@ export default async function WorldCup2026PenaltyTakersPage() {
 
                               <div className="mt-8 grid gap-3">
                                 <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-4">
-                                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Final filed primary</div>
+                                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Final filed primary</div>
                                   <div className={`mt-2 text-3xl font-semibold tracking-tight ${primary ? confStyle.primary : "text-slate-200"}`}>
                                     {primary || "Board still building"}
                                   </div>
                                 </div>
 
                                 <div className="rounded-2xl border border-white/10 bg-slate-950/35 p-4">
-                                  <div className="text-[10px] uppercase tracking-[0.18em] text-slate-400">Closest challenger</div>
+                                  <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Closest challenger</div>
                                   <div className={`mt-2 text-xl font-semibold tracking-tight ${secondary ? confStyle.secondary : "text-slate-400"}`}>
                                     {secondary || "Not strong enough to name yet"}
                                   </div>
@@ -629,7 +629,7 @@ export default async function WorldCup2026PenaltyTakersPage() {
 
                           <div className="p-6">
                             <div className="rounded-2xl border border-slate-800/80 bg-slate-950/75 p-4">
-                              <div className="text-[10px] uppercase tracking-[0.18em] text-slate-500">Latest key evidence</div>
+                              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Latest key evidence</div>
                               <div className="mt-1.5 text-sm leading-6 text-slate-300">
                                 {publicPenaltyEvidenceText(team.last_evidence, "File still being built from the latest cycle.")}
                               </div>

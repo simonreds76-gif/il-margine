@@ -39,7 +39,7 @@ export default function MarginRowList({
   return (
     <div className="lg:hidden">
       <div className="mb-3 flex items-center justify-between gap-3">
-        <label htmlFor="margin-mobile-sort" className="text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+        <label htmlFor="margin-mobile-sort" className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
           Sort ranking
         </label>
         <select
@@ -75,23 +75,23 @@ export default function MarginRowList({
                     {operator.tied ? "=" : ""}{operator.displayRank}
                   </span>
                   <BookmakerMark name={operator.name} /><span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-100">{operator.name}</span>
-                  {cheapest && <span className="text-[9px] font-semibold uppercase tracking-[0.12em] text-emerald-200">Best</span>}
+                  {cheapest && <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-200">Best</span>}
                   <span className="font-mono text-lg font-semibold tabular-nums text-cyan-100">{formatMargin(operator.normalized_hold_pct)}</span>
                 </span>
                 <span className="mt-2 flex items-center gap-3 pl-9">
                   <span className="min-w-0 flex-1">
                     <MarginScaleBar valuePct={operator.scalePct} medianTickPct={stats.medianTickPct} cheapest={cheapest} />
                   </span>
-                  <span className={`w-[4.75rem] text-right font-mono text-[10px] tabular-nums ${meaningfulGap ? "text-amber-100" : "text-slate-400"}`}>
+                  <span className={`w-[4.75rem] text-right font-mono text-[11px] tabular-nums ${meaningfulGap ? "text-amber-100" : "text-slate-400"}`}>
                     {cheapest ? "best" : formatGap(operator.gapToBest)}
                   </span>
                 </span>
               </button>
               {expanded && (
                 <div className="grid grid-cols-3 gap-2 border-t border-white/[0.05] bg-cyan-300/[0.025] px-4 py-3 text-center">
-                  <div><p className="text-[9px] uppercase tracking-[0.13em] text-slate-500">Raw</p><p className="mt-1 font-mono text-xs text-slate-200">{formatMargin(operator.raw_overround_pct)}</p></div>
-                  <div><p className="text-[9px] uppercase tracking-[0.13em] text-slate-500">vs median</p><p className="mt-1 font-mono text-xs text-slate-200">{formatGap(operator.gapToMedian)}</p></div>
-                  <div><p className="text-[9px] uppercase tracking-[0.13em] text-slate-500">samples</p><p className="mt-1 font-mono text-xs text-slate-200">{operator.samples}</p></div>
+                  <div><p className="text-[11px] uppercase tracking-[0.13em] text-slate-500">Raw</p><p className="mt-1 font-mono text-xs text-slate-200">{formatMargin(operator.raw_overround_pct)}</p></div>
+                  <div><p className="text-[11px] uppercase tracking-[0.13em] text-slate-500">vs median</p><p className="mt-1 font-mono text-xs text-slate-200">{formatGap(operator.gapToMedian)}</p></div>
+                  <div><p className="text-[11px] uppercase tracking-[0.13em] text-slate-500">samples</p><p className="mt-1 font-mono text-xs text-slate-200">{operator.samples}</p></div>
                 </div>
               )}
             </div>

@@ -18,7 +18,7 @@
   .header .identity { gap: 12px; min-height: 56px; padding-top: 0; }
   :global(.public-site) .header .mark { width: 52px; height: 52px; }
   :global(.public-site) .header h1 { font-size: 34px; }
-  :global(.public-site) .header .category { font-size: 10px; margin-top: 6px; }
+  :global(.public-site) .header .category { font-size: 11px; margin-top: 6px; }
   :global(.public-site) .header .intro { font-size: 14px; line-height: 1.6; min-height: 0; margin-top: 12px; }
 }
 @media(max-width:359px) { :global(.public-site) .header h1 { font-size: 30px; } }

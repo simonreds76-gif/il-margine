@@ -31,7 +31,7 @@ export default function SampleSizeBadge({
     <span
       title="Sample size describes the number of settled bets, not proof of a lasting edge."
       className={`inline-flex items-center rounded-full border font-mono font-semibold uppercase ${
-        compact ? "px-2 py-0.5 text-[9px] tracking-[0.08em]" : "px-3 py-1.5 text-[10px] tracking-[0.12em]"
+        compact ? "px-2 py-0.5 text-[11px] tracking-[0.08em]" : "px-3 py-1.5 text-[11px] tracking-[0.12em]"
       } ${tone} ${className}`}
     >
       {sampleSizeLabel(settled, compact)}

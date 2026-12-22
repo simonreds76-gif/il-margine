@@ -36,7 +36,7 @@ function ClubJumpLink({ team, onNavigate }: { team: ClubFinderTeam; onNavigate?:
           // eslint-disable-next-line @next/next/no-img-element
           <img src={team.logoPath} alt="" className="h-6 w-6 object-contain" loading="lazy" />
         ) : (
-          <span className="font-mono text-[9px] font-bold text-slate-700">{team.initials}</span>
+          <span className="font-mono text-[11px] font-bold text-slate-700">{team.initials}</span>
         )}
       </span>
       <span className="min-w-0 flex-1 truncate text-sm font-semibold text-slate-200 transition group-hover:text-emerald-100">
@@ -62,11 +62,11 @@ export default function ClubPenaltyTeamFinder({ leagueLabel, teams }: Props) {
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-emerald-400">Club shortcuts</div>
+          <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-emerald-400">Club shortcuts</div>
           <h2 id="club-finder-title" className="mt-1.5 text-xl font-semibold text-slate-100">Find a {leagueLabel} club</h2>
           <p className="mt-1 text-sm leading-6 text-slate-400">Search or browse the full league, then jump straight to its penalty order.</p>
         </div>
-        <span className="w-fit rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-slate-300">
+        <span className="w-fit rounded-full border border-slate-700 bg-slate-950/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-300">
           {teams.length} clubs
         </span>
       </div>

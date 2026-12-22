@@ -62,7 +62,7 @@ export default function TennisTips({
     initialProgressionRows.length > 0;
   const [loading, setLoading] = useState(!hasInitialPayload);
   const [showAllPending, setShowAllPending] = useState(false);
-  const [showAllRecent, setShowAllRecent] = useState(false);
+  const [recentShown, setRecentShown] = useState(5);
 
   const categoryConfig = [
     { id: "all", name: "All Tennis", color: "emerald", logoPath: "/icons/markets/tennis.svg", logoClassName: naturalLogoFilter },
@@ -255,7 +255,7 @@ export default function TennisTips({
 
   // Display limits: show 5 initially, or all if expanded
   const displayedPending = showAllPending ? filteredPending : filteredPending.slice(0, 5);
-  const displayedRecent = showAllRecent ? filteredRecent : filteredRecent.slice(0, 5);
+  const displayedRecent = filteredRecent.slice(0, recentShown);
 
   const activeName = categoryConfig.find(c => c.id === activeCategory)?.name || "Selected";
   const currentStats = getStatsForCategory(activeCategory);
@@ -440,8 +440,8 @@ export default function TennisTips({
             <span className="tips-eyebrow">Results</span>
             <h2 className="text-3xl sm:text-4xl font-semibold text-slate-100">Recent Selections</h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-slate-500">
-              Recent selections from the latest 50 settled tennis picks, filtered by your chosen competition.
-              Older results remain included in the totals above.
+              Settled tennis picks for your chosen competition, newest first.
+              Earlier results remain included in the totals above.
             </p>
           </div>
 
@@ -484,24 +484,17 @@ export default function TennisTips({
                 ))}
               </div>
 
-              {/* Note when showing max 50 results */}
-              {showAllRecent && filteredRecent.length === 50 && (
-                <div className="border-t border-slate-800 px-4 py-2 text-center">
-                  <p className="text-xs text-slate-500">Showing the 50 most recent settled tennis bets; older settled bets remain in the record cards.</p>
-                </div>
-              )}
-
               {/* Show More/Less Button */}
               {filteredRecent.length > 5 && (
                 <div className="border-t border-slate-800 p-4 text-center">
                   <button
-                    onClick={() => setShowAllRecent(!showAllRecent)}
+                    onClick={() => setRecentShown(recentShown < filteredRecent.length ? recentShown + 50 : 5)}
                     className="text-sm text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
                   >
-                    {showAllRecent ? (
-                      <>Show Less ({filteredRecent.length - 5} hidden)</>
+                    {recentShown < filteredRecent.length ? (
+                      <>Show {Math.min(50, filteredRecent.length - recentShown)} more ({filteredRecent.length - recentShown} left)</>
                     ) : (
-                      <>Show All ({filteredRecent.length - 5} more)</>
+                      <>Show fewer</>
                     )}
                   </button>
                 </div>

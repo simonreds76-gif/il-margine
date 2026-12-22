@@ -12,7 +12,7 @@
 .public-site main.return-atlas > header > div:first-of-type[class] { min-height: 54px; gap: 14px; }
 .public-site main.return-atlas > header > div:first-of-type > img[class] { width: 54px; height: 54px; }
 .public-site main.return-atlas > header h1[class] { font-size: 34px; }
-.public-site main.return-atlas > header h1[class] + p[class] { margin-top: 5px; font-size: 10px; }
+.public-site main.return-atlas > header h1[class] + p[class] { margin-top: 5px; font-size: 11px; }
 .public-site main.return-atlas > header > div:first-of-type + p[class] { font-size: 14px; line-height: 1.5; margin: 9px 0; }
 @media (max-width: 639px) {
   .public-site main.return-atlas > header[class] { margin-bottom: 12px; }

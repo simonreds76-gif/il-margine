@@ -88,7 +88,7 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
     >
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-cyan-300">{segment.sport} snapshot</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-cyan-300">{segment.sport} snapshot</p>
           <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-white">{segment.market_family}</h3>
           <p className="mt-1 text-sm text-slate-400">Normalised margin · lower means less built into the market. Select a row for overround and samples.</p>
         </div>
@@ -118,7 +118,7 @@ function MarginPanel({ segment }: { segment: MarginSegment }) {
                 const row = stats.rows.find(item => item.name === name);
                 return <button key={name} type="button" onClick={() => { setQuery(name); setFamiliarOnly(false); setExpandedName(name); }} className="min-w-0 rounded-xl border border-white/10 bg-white/[0.025] p-3 text-left transition-colors hover:border-emerald-300/40 focus-visible:outline-2 focus-visible:outline-emerald-300" aria-label={`Find ${name} in the ranking`}>
                   <span className="flex items-center gap-2"><BookmakerMark name={name} /><span className="min-w-0 break-words text-xs font-semibold text-slate-200">{name}</span></span>
-                  <span className="mt-3 flex flex-wrap items-end justify-between gap-1"><strong className="text-lg tabular-nums text-white">{row ? `${row.normalized_hold_pct.toFixed(2)}%` : "—"}</strong><span className="text-[10px] text-slate-400">{row ? `${row.tied ? "Joint " : ""}#${row.displayRank} / ${stats.rows.length}` : "Not measured"}</span></span>
+                  <span className="mt-3 flex flex-wrap items-end justify-between gap-1"><strong className="text-lg tabular-nums text-white">{row ? `${row.normalized_hold_pct.toFixed(2)}%` : "—"}</strong><span className="text-[11px] text-slate-400">{row ? `${row.tied ? "Joint " : ""}#${row.displayRank} / ${stats.rows.length}` : "Not measured"}</span></span>
                 </button>;
               })}
             </div>
@@ -251,7 +251,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
   if (measured.length === 0) {
     return (
       <section className="relative mb-12 overflow-hidden rounded-[2rem] border border-amber-300/20 bg-[#090d12] p-6 shadow-[0_30px_90px_rgba(0,0,0,0.35)] sm:p-8">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-300">UK margin index</p>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-300">UK margin index</p>
         <h2 className="mt-2 text-2xl font-semibold text-white sm:text-3xl">Broad comparison pending</h2>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
           Rankings remain hidden until at least 10 target UK bookmakers return complete, like-for-like fixed-odds prices.
@@ -275,7 +275,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
       <div className="relative border-b border-white/[0.07] px-4 py-6 sm:px-7 sm:py-7">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.23em] text-emerald-300">Independent price intelligence</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.23em] text-emerald-300">Independent price intelligence</p>
             <h2 className="mt-2 max-w-3xl text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">What a bet costs, market by market</h2>
             <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base">
               Compare the margin built into complete fixed-odds markets. Rankings belong to the selected market, never to a bookmaker overall.
@@ -283,19 +283,19 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
           </div>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-cyan-300/15 bg-cyan-300/10 lg:min-w-[260px]">
             <div className="bg-[#091016] px-4 py-3">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">Captured</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Captured</p>
               <p className="mt-1 font-mono text-[11px] tabular-nums text-cyan-100">{capturedLabel(generatedAt)}</p>
             </div>
             <div className="bg-[#091016] px-4 py-3">
-              <p className="text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">Coverage</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Coverage</p>
               <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-emerald-100">
                 {activeSegment?.operators.length ?? 0}
               </p>
-              <p className="text-[9px] text-slate-500">books in this comparison</p>
+              <p className="text-[11px] text-slate-500">books in this comparison</p>
             </div>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">
+        <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.13em] text-slate-400">
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{summary?.events ?? "-"} captured events</span>
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{availableSports.length} sports</span>
           <span className="rounded-full border border-white/[0.08] bg-black/20 px-3 py-1.5">{measured.length} measured markets</span>
@@ -338,7 +338,7 @@ export default function MarginExplorer({ generatedAt, segments, notMeasured, cov
           </div>
 
           <div id={`margin-markets-${selectedSport}`} className="min-w-0">
-            <p className="mb-2 text-[9px] font-semibold uppercase tracking-[0.17em] text-slate-500">Choose market</p>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.17em] text-slate-500">Choose market</p>
             <div className="overflow-x-auto pb-1">
               <div role="tablist" aria-label={`${SPORT_LABELS[selectedSport]} measured markets`} className="flex flex-wrap gap-2">
                 {currentSegments.map((segment, index) => {

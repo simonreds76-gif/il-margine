@@ -122,7 +122,7 @@ function TeamCard({ team }: { team: ClubPenaltyTeam }) {
             <div key={rank} className="flex min-w-0 items-center gap-2.5 rounded-xl border border-slate-700/75 bg-slate-950/60 px-3 py-2.5">
               <PenaltyTakerPortrait name={value} src={team.portraitUrls[Number(rank) - 1]} rank={Number(rank)} size="small" />
               <div className="min-w-0">
-                <span className="font-mono text-[8px] uppercase tracking-[0.13em] text-slate-500">{label}</span>
+                <span className="font-mono text-[11px] uppercase tracking-[0.13em] text-slate-500">{label}</span>
                 <strong title={value || "Open position"} className="mt-0.5 block break-words text-sm font-semibold leading-5 text-slate-100">{value || "Open position"}</strong>
               </div>
             </div>
@@ -201,7 +201,7 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
                 <img src={league.logoPath} alt={`${league.label} logo`} className="h-11 w-11 object-contain" />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-emerald-300">{CLUB_PENALTY_SEASON} live hierarchy board</div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.24em] text-emerald-300">{CLUB_PENALTY_SEASON} live hierarchy board</div>
                 <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl">{league.label} penalty takers</h1>
                 <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">First choice, deputies and current evidence status for every club.</p>
               </div>
@@ -222,7 +222,7 @@ export default async function ClubPenaltyLeaguePage({ params }: PageProps) {
             ["Provisional / under review", String(openCallCount)],
           ].map(([label, value]) => (
             <div key={label} className="rounded-2xl border border-slate-800 bg-slate-950/65 px-4 py-3">
-              <div className="font-mono text-[8px] uppercase tracking-[0.16em] text-slate-500">{label}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-500">{label}</div>
               <div className="mt-1 text-xl font-semibold tabular-nums text-slate-100">{value}</div>
             </div>
           ))}

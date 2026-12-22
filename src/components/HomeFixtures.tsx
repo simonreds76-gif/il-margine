@@ -9,6 +9,7 @@ import { FOOTBALL_ARCHIVE_DETAIL } from './FootballArchiveCoverage';
 import FixturePhoto from './FixturePhoto';
 import { homeLeagueLogos, tennisCompetition } from '@/lib/home-competition';
 import { londonDay, upcomingHomeFixtures, type HomeFixture, type HomeHistory, type HomeFixturesData } from '@/lib/home-fixtures';
+import { inTennisBreak, TENNIS_BREAK } from '@/lib/tennis-break';
 import './home-fixtures.css';
 
 function Portrait({ src, person = false }: { src: string | null; person?: boolean }) {
@@ -59,7 +60,7 @@ export default function HomeFixtures() {
       const href = sport === 'football' ? '/football-atlas/fixtures' : '/tennis-matchday';
       return <div className="hf-sport" id={`home-${sport}`} key={sport}><div className="hf-sport-heading"><ToolEmblem name={sport === 'football' ? 'matchday' : 'tennis-matchday'} /><div><h3>{title}</h3><span>{sport === 'football' ? 'Five major domestic leagues' : 'Men’s singles'}</span></div><Link prefetch={false} href={href} aria-label={`All ${sport} fixtures`}>View all ↗</Link></div>
 
-        <div className="hf-cards" aria-busy={loading}>{loading ? <><div className="hf-empty hf-skeleton" role="status">Loading upcoming fixtures…</div><div className="hf-empty hf-skeleton" aria-hidden="true" /></> : fixtures.length ? fixtures.map(f => <Fixture key={f.id} fixture={f} tennis={sport === 'tennis'} now={now!} />) : <div className="hf-empty"><ToolEmblem name={sport} /><h4>{failed || stale || !feed?.checkedAt ? 'The schedule needs a refresh' : 'No upcoming matches in this snapshot'}</h4><p>Previous meetings are still available in Return Atlas.</p><Link prefetch={false} href={sport === 'football' ? '/football-atlas' : '/return-atlas'}>Explore historical returns ↗</Link></div>}</div>
+        <div className="hf-cards" aria-busy={loading}>{loading ? <><div className="hf-empty hf-skeleton" role="status">Loading upcoming fixtures…</div><div className="hf-empty hf-skeleton" aria-hidden="true" /></> : fixtures.length ? fixtures.map(f => <Fixture key={f.id} fixture={f} tennis={sport === 'tennis'} now={now!} />) : <div className="hf-empty"><ToolEmblem name={sport} /><h4>{sport === 'tennis' && inTennisBreak(now) ? TENNIS_BREAK.title : failed || stale || !feed?.checkedAt ? 'Fixtures are on their way' : 'No upcoming matches right now'}</h4><p>{sport === 'tennis' && inTennisBreak(now) ? TENNIS_BREAK.text : 'Previous meetings are still available in Return Atlas.'}</p><Link prefetch={false} href={sport === 'football' ? '/football-atlas' : '/return-atlas'}>Explore historical returns ↗</Link></div>}</div>
         {sport === 'football' && <p className="hf-coverage">League history since 2012/13. {FOOTBALL_ARCHIVE_DETAIL} These are not all-time H2H records.</p>}
         {feed?.checkedAt && <p className="hf-freshness">Updated {new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(feed.checkedAt))} · UK times</p>}
       </div>;

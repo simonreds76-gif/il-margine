@@ -40,6 +40,6 @@ export function LabHitsSection({ highlights, record, publishedAt }: { highlights
     </li>; })}</ol> : <p className="lh-rec">No settled winning call is in the current settlement publication.</p>}
     <p className="lh-rec">{record
       ? <>Settlement record behind this list: {record.positiveEvSettled} settled {record.positiveEvSettled === 1 ? "call" : "calls"} priced above our fair{record.firstDate && record.lastDate ? `, ${date(record.firstDate)} to ${date(record.lastDate)}` : ""}; {record.positiveEvWon} won{record.superSubWins > 0 ? `, ${record.superSubWins} of them through Bet365 Super Sub` : ""} and {record.positiveEvSettled - record.positiveEvWon} lost or were void. {record.settled} calls settled in total{date(record.lastSettledAt) ? `; last settlement ${date(record.lastSettledAt)}` : ""}.</>
-      : <>{latest ? `Most recent winner listed: ${latest}. ` : ""}This settlement publication{date(publishedAt) ? `, issued ${date(publishedAt)},` : ""} does not carry reconciliation counts yet, so the size of the full record is not shown.</>}</p>
+      : <>{latest ? `Most recent winner: ${latest}. ` : ""}This list shows winners only, not every call{date(publishedAt) ? `. Updated ${date(publishedAt)}` : ""}.</>}</p>
   </section>;
 }

@@ -20,7 +20,7 @@ export function MinutesMeter({ minutes = 0 }: MinutesMeterProps) {
         className="absolute top-1 h-5 w-px -translate-x-1/2 bg-slate-300/70"
         style={{ left: `${fullRoleThreshold}%` }}
       />
-      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-[9px] font-medium uppercase tracking-[0.12em] text-slate-600">
+      <div className="absolute bottom-0 left-0 right-0 flex justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-slate-600">
         <span>0</span>
         <span>70 min role</span>
         <span>90</span>

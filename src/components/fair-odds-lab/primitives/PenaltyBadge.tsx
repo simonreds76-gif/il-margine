@@ -45,7 +45,7 @@ export function PenaltyBadge({ role, size = "md" }: PenaltyBadgeProps) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border font-semibold ${
-        mini ? "px-1.5 py-1 text-[10px]" : compact ? "px-2 py-1 text-[10px]" : "px-3 py-1.5 text-xs"
+        mini ? "px-1.5 py-1 text-[11px]" : compact ? "px-2 py-1 text-[11px]" : "px-3 py-1.5 text-xs"
       } ${tone.className}`}
     >
       <span className={`relative inline-flex items-center justify-center ${mini ? "h-3 w-3" : "h-3.5 w-3.5"}`}>

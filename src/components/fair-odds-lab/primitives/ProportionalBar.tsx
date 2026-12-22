@@ -19,7 +19,7 @@ export function ProportionalBar({
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <div className="mt-1 flex justify-between text-[9px] font-medium uppercase tracking-[0.12em] text-slate-600">
+      <div className="mt-1 flex justify-between text-[11px] font-medium uppercase tracking-[0.12em] text-slate-600">
         <span>0</span>
         <span>{label ?? `${maxValue}% cap`}</span>
       </div>

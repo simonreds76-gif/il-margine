@@ -15,7 +15,7 @@ export function SignedBoostMeter({ value, range = 30 }: SignedBoostMeterProps) {
   return (
     <div className="relative h-12 w-full min-w-[130px]" aria-label={`Fixture swing ${value}%`}>
       <div
-        className={`absolute top-0 -translate-x-1/2 rounded-full border px-1.5 py-0.5 text-[8px] font-black uppercase tracking-[0.12em] ${
+        className={`absolute top-0 -translate-x-1/2 rounded-full border px-1.5 py-0.5 text-[11px] font-black uppercase tracking-[0.12em] ${
           positive
             ? "border-sky-300/35 bg-sky-400/10 text-sky-100"
             : "border-rose-300/35 bg-rose-400/10 text-rose-100"
@@ -52,7 +52,7 @@ export function SignedBoostMeter({ value, range = 30 }: SignedBoostMeterProps) {
         style={{ left: `${valuePosition}%` }}
       />
 
-      <div className="absolute bottom-0 left-0 right-0 grid grid-cols-3 text-[9px] font-semibold uppercase tracking-[0.12em]">
+      <div className="absolute bottom-0 left-0 right-0 grid grid-cols-3 text-[11px] font-semibold uppercase tracking-[0.12em]">
         <span className="text-rose-300/45">Drag</span>
         <span className="text-center text-slate-500">Neutral</span>
         <span className="text-right text-sky-300/75">Boost</span>

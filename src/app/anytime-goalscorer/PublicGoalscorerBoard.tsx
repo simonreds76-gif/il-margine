@@ -60,7 +60,7 @@ function BookmakerPill({ bookmaker }: { bookmaker: string }) {
       {logoPath ? (
         <Image src={logoPath} alt={bookmaker} width={16} height={16} className="h-4 w-4 rounded-sm object-contain" loading="lazy" />
       ) : (
-        <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-white/10 text-[10px] uppercase text-neutral-300">
+        <span className="flex h-4 w-4 items-center justify-center rounded-sm bg-white/10 text-[11px] uppercase text-neutral-300">
           {(bookmaker || "m").slice(0, 1)}
         </span>
       )}
@@ -131,7 +131,7 @@ function LivePickCard({ row, todayIso }: { row: PublicRow; todayIso: string }) {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${kickoff.badgeClass}`}>
+            <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${kickoff.badgeClass}`}>
               {kickoff.badge === "Live" ? <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" /> : null}
               {kickoff.badge}
             </span>
@@ -174,19 +174,19 @@ function LivePickCard({ row, todayIso }: { row: PublicRow; todayIso: string }) {
 
         <div className="mt-5 grid gap-3 rounded-2xl border border-white/10 bg-black/20 px-4 py-4 sm:grid-cols-4">
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Model</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">Model</div>
             <div className="mt-1 text-lg font-semibold text-white">{fairProb != null ? `${fairProb.toFixed(0)}%` : "n/a"}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Market</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">Market</div>
             <div className="mt-1 text-lg font-semibold text-white">{marketProb != null ? `${marketProb.toFixed(0)}%` : "n/a"}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Fair to Market</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">Fair to Market</div>
             <div className="mt-1 text-lg font-semibold text-white">{formatOdds(row.fairOdds)} / {formatOdds(row.bestOdds)}</div>
           </div>
           <div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-neutral-500">Price</div>
+            <div className="text-[11px] uppercase tracking-[0.18em] text-neutral-500">Price</div>
             <div className="mt-1 flex items-center justify-start sm:justify-end">
               <BookmakerPill bookmaker={row.bestBookmaker} />
             </div>
@@ -194,26 +194,26 @@ function LivePickCard({ row, todayIso }: { row: PublicRow; todayIso: string }) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${lineupBadge.className}`}>
+          <span className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${lineupBadge.className}`}>
             {lineupBadge.label}
           </span>
           {row.penaltyDependent ? (
-            <span className="inline-flex rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-200">
+            <span className="inline-flex rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-200">
               Set piece component{row.penaltyDependencyShare >= 0.1 ? ` ${Math.round(row.penaltyDependencyShare * 100)}%` : ""}
             </span>
           ) : null}
           {row.penaltyTransfer ? (
-            <span className="inline-flex rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
+            <span className="inline-flex rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
               Penalty reassigned
             </span>
           ) : null}
           {row.positionUpgrade ? (
-            <span className="inline-flex rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
+            <span className="inline-flex rounded-full border border-cyan-500/25 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-cyan-200">
               Role upgrade
             </span>
           ) : null}
           {contextSignals.map((signal) => (
-            <span key={signal.label} className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] ${signal.className}`}>
+            <span key={signal.label} className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${signal.className}`}>
               {signal.label}
             </span>
           ))}
@@ -253,7 +253,7 @@ function RecordTable({ rows }: { rows: PublicRow[] }) {
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     {getLeagueSource(row.leagueKey) ? <LeagueLogo league={getLeagueSource(row.leagueKey)!} variant="row" /> : null}
-                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] ${getLeagueBadgeClass(row.leagueKey)}`}>
+                    <span className={`inline-flex rounded-full border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.14em] ${getLeagueBadgeClass(row.leagueKey)}`}>
                       {row.leagueShort}
                     </span>
                   </div>

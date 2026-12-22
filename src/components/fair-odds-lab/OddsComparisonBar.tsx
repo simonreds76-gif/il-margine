@@ -63,7 +63,7 @@ export function OddsComparisonBar({
         }`}
       >
         <div className={panelClass}>
-          <div className="text-[9px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
             Il Margine
           </div>
           <div className={priceClass}>
@@ -77,7 +77,7 @@ export function OddsComparisonBar({
               : "relative order-last col-span-2 rounded-2xl border border-amber-300/20 bg-amber-300/[0.06] p-3 text-center sm:order-none sm:col-span-1 sm:border-0 sm:bg-transparent sm:p-0"
           }
         >
-          <div className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
+          <div className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">
             {compact ? "gap" : "price gap"}
           </div>
           <div
@@ -90,13 +90,13 @@ export function OddsComparisonBar({
             {formatGap(gapPp)}
           </div>
           {!compact ? (
-            <div className="mt-0.5 text-[10px] font-medium normal-case tracking-normal text-slate-500 sm:whitespace-nowrap sm:text-[9px]">
+            <div className="mt-0.5 text-[11px] font-medium normal-case tracking-normal text-slate-500 sm:whitespace-nowrap sm:text-[11px]">
               percentage points vs market
             </div>
           ) : null}
         </div>
         <div className={compact ? "min-w-0 text-right" : `${panelClass} text-left sm:text-right`}>
-          <div className="truncate text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-500">
+          <div className="truncate text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">
             Reference
             {!compact ? (
               <span className="ml-1 normal-case tracking-normal text-slate-600">{bookName}</span>
@@ -128,7 +128,7 @@ export function OddsComparisonBar({
           <div className="absolute inset-y-1 left-2 right-2 rounded-full border border-white/5" />
         </div>
         {!compact ? (
-          <div className="mt-2 flex justify-between text-[9px] font-semibold uppercase tracking-[0.12em] text-slate-600">
+          <div className="mt-2 flex justify-between text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-600">
             <span>-10pp</span>
             <span>0</span>
             <span>+20pp</span>

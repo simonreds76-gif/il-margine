@@ -18,6 +18,6 @@ export default function PenaltyTakerPortrait({ name, src, rank, size = "large" }
       {valid ? <Image src={src} alt="" width={pixels} height={pixels} unoptimized loading="lazy" className="h-full w-full object-contain object-bottom" onError={() => setFailedSrc(src)} />
         : <span className="text-xs font-semibold tracking-wide text-slate-300">{initials.length > 1 ? initials[0] + initials.at(-1) : initials[0] || "—"}</span>}
     </span>
-    <span className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-900 text-[10px] font-bold tabular-nums ${rank === 1 ? "bg-emerald-300 text-slate-950" : "bg-slate-600 text-white"}`}>{rank}</span>
+    <span className={`absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-slate-900 text-[11px] font-bold tabular-nums ${rank === 1 ? "bg-emerald-300 text-slate-950" : "bg-slate-600 text-white"}`}>{rank}</span>
   </span>;
 }

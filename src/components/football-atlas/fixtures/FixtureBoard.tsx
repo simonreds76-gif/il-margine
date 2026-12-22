@@ -55,7 +55,7 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
     <Photo src={club.crest} />
     <span className="fm-names">
       <strong><span className="sr-only">{side === 'home' ? 'Home: ' : 'Away: '}</span>{clubSlug ? <Link className="fm-club-profile" prefetch={false} href={'/football-atlas/clubs/' + clubSlug} aria-label={'Explore ' + club.name + ' season profile'}>{club.name}<span aria-hidden="true"> ↗</span></Link> : club.name}</strong>
-      <span><span className="sr-only">Manager: </span>{managerId ? <Link href={'/manager-atlas?manager=' + encodeURIComponent(managerId)} prefetch={false} aria-label={'Manager archive for ' + club.manager?.name}>{club.manager?.name}</Link> : (club.manager?.name ?? 'Manager to be confirmed')}{(club.managerReview === 'archive-mismatch' || club.manager?.status === 'unmatched') && <small>Archive identity pending</small>}</span>
+      <span><span className="sr-only">Manager: </span>{managerId ? <Link href={'/manager-atlas?manager=' + encodeURIComponent(managerId)} prefetch={false} aria-label={'Manager archive for ' + club.manager?.name}>{club.manager?.name}</Link> : (club.manager?.name ?? 'Manager to be confirmed')}{(club.managerReview === 'archive-mismatch' || club.manager?.status === 'unmatched') && <small>History being added</small>}</span>
     </span>
     <Photo src={managerPhoto(club.manager?.portrait, club.manager?.id)} manager />
   </span>;
@@ -66,7 +66,7 @@ function Team({ club, side, league }: { club: Club; side: 'home' | 'away'; leagu
    wins) are a separate, labelled figure so they cannot be read as returns. */
 function Brief({ label, record, unavailable, stale, names, manager = false, historyPending = false }: { label: string; record: RecordSummary; unavailable: boolean; stale: boolean; names: string[]; manager?: boolean; historyPending?: boolean }) {
   const meetings = record.meetings ?? record.count, results = record.results;
-  if (unavailable) return <span className="fm-brief fm-brief-none"><small>{historyPending ? 'Manager archive pending' : 'Manager unconfirmed'}</small></span>;
+  if (unavailable) return <span className="fm-brief fm-brief-none"><small>{historyPending ? 'History being added' : 'Manager unconfirmed'}</small></span>;
   if (!meetings) return <span className="fm-brief fm-brief-none"><span className="fm-brief-head"><em>{manager ? 'Manager H2H' : 'Club ROI'}</em></span><small>No meetings</small></span>;
   const priced = record.count > 0, short = priced && record.count < 3;
   const heads = manager ? ['Home mgr', 'Draw', 'Away mgr'] : ['Home', 'Draw', 'Away'];
@@ -317,13 +317,13 @@ export default function FixtureBoard({ board, renderedAt, researchLinks, history
     </div>
 
     <p className="fm-status">
-      <span>{held > 0 ? 'Latest recorded club fixture' : 'Club history through'} <b>{dateText(board.footballThrough)} {board.footballThrough.slice(0, 4)}</b>{held > 0 && <> · <b>{held} club match{held === 1 ? '' : 'es'} under review</b></>}</span>
+      <span>{held > 0 ? 'Latest recorded club fixture' : 'Club history through'} <b>{dateText(board.footballThrough)} {board.footballThrough.slice(0, 4)}</b>{held > 0 && <> · {held} result{held === 1 ? '' : 's'} still being checked</>}</span>
       <span>Latest verified manager fixture <b>{dateText(board.managerThrough)} {board.managerThrough.slice(0, 4)}</b></span>
       <span>Fixtures checked {dateText(board.checkedAt)} at {clockText(board.checkedAt)}</span>
       <span>UK time · home side first</span>
     </p>
     <p className="fm-scope-key"><b>Past ROI</b>: 1u on today’s home side, the draw or the away side in every earlier meeting with odds, at both venues. Manager ROI follows each manager across clubs. Past prices, not current odds.</p>
-    {stale && <p className="fm-warning" role="status"><Icon name="clock" />Schedule snapshot needs refreshing. Kickoffs and appointments may have changed; historical highlights are paused.</p>}
+    {stale && <p className="fm-warning" role="status"><Icon name="clock" />This schedule may be out of date. Kick-off times and managers may have changed, so past-return highlights are paused.</p>}
 
     {!visible.length ? <div className="fm-empty"><Icon name="calendar" /><h2>{upcoming.length ? 'No fixtures in this view' : 'The next fixtures are being prepared'}</h2><p>{upcoming.length ? history === 'both' ? `No fixture has both histories positive ${outcomeFilter === 'all' ? 'on the same outcome' : `on ${outcomeFilter === 'draw' ? 'the draw' : `${outcomeFilter} win`}`} in this view. Try another outcome or date window, or show all fixtures.` : `The next covered fixture is on ${dateText(first)}. Try another date window or clear your filters.` : 'The published schedule has no remaining fixtures. Previous meetings remain available in Return Atlas.'}</p><button type="button" onClick={reset}>Show next fixtures <Icon name="arrow" /></button></div>
       : [...groups].map(([date, fixtures]) => <section className="fm-day" key={date}>
