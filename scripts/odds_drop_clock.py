@@ -76,7 +76,10 @@ class Github:
 
 def tick(api, now):
     morning, _, stop = worker.window(now)
-    if not morning - 1200 <= now < stop:
+    late = worker.night(now)
+    if late:
+        morning, stop = late
+    elif not morning - 1200 <= now < stop:
         return "outside window"
 
     def covered(states):

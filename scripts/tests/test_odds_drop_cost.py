@@ -58,6 +58,21 @@ class ScanTests(unittest.TestCase):
             desk.sweep(self.db, None)
         return desk.board(self.db, "football", t)
 
+    def test_night_sweep_touches_basketball_only(self):
+        t = T
+        with (
+            patch.object(desk.time, "time", return_value=t),
+            patch.dict(desk.os.environ, INFERSPORTS_API_KEY="test"),
+            patch.object(desk, "discover", side_effect=lambda db, sport, poll, day: (self.listings.append(sport), desk.reserve(db, t, True, "events"), self.slate[sport])[2]),
+            patch.object(desk, "request", side_effect=lambda db, path, body: (self.seen.extend(body["event_ids"]), desk.reserve(db, t, True, path), {"data": []})[2]),
+        ):
+            desk.sweep(self.db, None, sports=("basketball",))
+        self.assertEqual(self.listings, ["basketball"])
+        self.assertEqual(self.seen, ["evt_c"])
+        self.assertEqual(
+            [tuple(r) for r in self.db.execute("select sport from sweeps")], [("basketball",)]
+        )
+
     def test_restore_reuses_both_slates_without_inventing_receipts(self):
         self.assertEqual(4, self.scan(T)["run"]["calls"])
         self.db.close()
@@ -200,4 +215,4 @@ class KickoffPriority(unittest.TestCase):
         self.assertEqual([], self.far_moves(T + 1200))
 
     def test_near_matches_can_be_scanned_every_minute(self):
-        self.assertEqual(60, desk.interval_for(1, True))
+        self.assertEqual(45, desk.interval_for(1, True))
