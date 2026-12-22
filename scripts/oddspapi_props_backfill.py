@@ -50,6 +50,15 @@ One paid OddsPapi month. Bet365, Paddy Power and Ladbrokes, one call per fixture
 - pilot/report.json and report.md: the five-fixture check before the full run.
 - fixtures/<batch>.csv, index/<batch>.jsonl, progress.json: what was listed and pulled.
 Nothing here is joined to results. Keep the data private.
+
+## Known faults (do not use these prices)
+- Paddy Power players-foulscommitted 1+ is not the real price: it matched our own Paddy Power captures only 37% of
+  the time (median 1.53 against 1.36 in our captures; found 22 Dec 2026). Its 2+ and 3+ lines matched about 91%.
+  The raw files are kept as received and were not re-pulled; leave the 1+ line out of any test.
+- Bet365 playertotals-shots and playertotals-shotsongoal (over/under) in Aug to Oct 2026 are one snapshot about two
+  minutes before kick-off, with prices out of order. Use the players-* "1+, 2+" ladders for Bet365.
+- Player ids are OddsPapi's own, not Sofascore ids. Never link players by equal numbers. players/oddspapi-players.json
+  is a cross-check list only.
 """
 
 
