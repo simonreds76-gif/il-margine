@@ -212,6 +212,35 @@ class Capture(unittest.TestCase):
         self.assertNotIn('http', text)
 
 
+class Bet365MatchWinnerSide(unittest.TestCase):
+    """Since the first capture the board names match-winner players in 'label', not 'side'. Every saved
+    Bet365 match-winner row had a blank side, so the scorer read it as one side only."""
+
+    def test_side_comes_from_the_label_when_blank(self):
+        b = board()
+        for quote in b['matches'][0]['quotes'][:2]:
+            quote['label'] = quote.pop('side')
+        rows, _ = cap.normalize_bet365(b, NOW)
+        self.assertEqual([r['side'] for r in rows if r['market'] == 'ML'], ['James Kent Trotter', 'Yaroslav Demin'])
+
+    def test_a_label_is_never_used_as_a_side_in_other_markets(self):
+        b = board()
+        quote = b['matches'][0]['quotes'][2]
+        quote['label'] = '-2.5'
+        quote.pop('side')
+        rows, _ = cap.normalize_bet365(b, NOW)
+        self.assertEqual([r['side'] for r in rows if r['market'] == 'spread'], [''])
+
+    def test_scorer_accepts_the_saved_rows(self):
+        import tennis_softbook_score as score
+        b = board()
+        for quote in b['matches'][0]['quotes'][:2]:
+            quote['label'] = quote.pop('side')
+        rows, _ = cap.normalize_bet365(b, NOW)
+        cap.add_oncourt_ids(rows, cap.player_index(PLAYERS))
+        self.assertEqual([x['status'] for x in score.listings(rows)], ['ok'])
+
+
 if __name__ == '__main__':
     unittest.main()
 
