@@ -300,6 +300,14 @@ class FullPipeline(unittest.TestCase):
         for market in ('total_games', 'games_handicap'):
             self.assertEqual(len({(r['p1_id'], r['p2_id']) for r in rows if r['market'] == market}), 6, market)
 
+    def test_an_unlisted_pair_gets_five_total_lines_and_one_handicap(self):
+        """Overnight matches are listed only after they start, so the evening file is their last forecast."""
+        rows = [r for r in self.rows(self.status) if (r['p1_id'], r['p2_id']) == ('1', '3')]
+        self.assertEqual({r['listed'] for r in rows}, {'0'})
+        lines = sorted(float(r['line']) for r in rows if r['market'] == 'total_games')
+        self.assertEqual([b - a for a, b in zip(lines, lines[1:])], [1.0] * 4)
+        self.assertEqual(sum(r['market'] == 'games_handicap' for r in rows), 1)
+
     def test_the_stronger_player_is_favoured(self):
         for r in self.rows(self.status):
             a, b = self.skill[int(r['p1_id']) - 1], self.skill[int(r['p2_id']) - 1]
