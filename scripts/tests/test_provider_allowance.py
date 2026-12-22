@@ -60,6 +60,47 @@ class ProviderBudgetTests(unittest.TestCase):
                          {"scorer":2, "research":6})
 
 
+    def test_tennis_board_reads_have_three_a_day_from_the_scorer_share(self):
+        """16 to 21 Dec: 12 of 18 Bet365 tennis board reads were refused, because research runs only after the whole unused
+        keeper and scorer share. Three reads a day now come out of the scorer share; keeper calls are never touched."""
+        policy = Budget(daily=12, gk=4, scorer=5, burst=50, interval=60, gk_burst=0, board=3)
+        take = lambda tier: self.meter.take("moviodds", tier, tier, policy)
+        for _ in range(3):
+            take("research")
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            take("research")
+        for _ in range(3):
+            take("board")
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            take("board")
+        take("scorer"), take("scorer")
+        with self.assertRaisesRegex(Denied, "priority headroom"):
+            take("scorer")
+        for _ in range(4):
+            take("gk")
+
+    def test_board_share_is_moviodds_only_and_daily_total_is_unchanged(self):
+        self.assertEqual((policy_for("moviodds").board, policy_for("moviodds").daily, policy_for("moviodds").gk), (3, 160, 72))
+        self.assertEqual(policy_for("odds-api-io").board, 0)
+        from provider_allowance import tier_for
+        self.assertEqual(tier_for(Path("scripts/tennis_softbook_capture.py")), "board")
+        self.assertEqual(tier_for(Path("scripts/anything_else.py")), "research")
+
+    def test_tennis_capture_run_uses_the_board_share_for_moviodds_only(self):
+        import requests
+        def script(path, run_name, **_):
+            requests.get("https://moviodds.com/odds")
+            requests.get("https://api.odds-api.io/v3/events")
+        env = {"GITHUB_STEP_SUMMARY": "", "PROVIDER_ALLOWANCE_COUNTS": ""}
+        with patch("provider_allowance.SnapshotStore", return_value=self.store), \
+             patch("provider_allowance.utc_now", return_value=self.clock), \
+             patch("provider_allowance.Meter", return_value=self.meter), \
+             patch("requests.sessions.Session.send", return_value=SimpleNamespace(status_code=200, history=[])), \
+             patch.dict(os.environ, env), patch("runpy.run_path", side_effect=script):
+            self.assertEqual(run(Path("tennis_softbook_capture.py"), []), 0)
+        self.assertEqual(self.store.read("provider-budget-moviodds-2026-12-12")["tiers"], {"board": 1})
+        self.assertEqual(self.store.read("provider-budget-odds-api-io-2026-12-12")["tiers"], {"research": 1})
+
     def test_shared_slot_claim_survives_races(self):
         kwargs = dict(provider="moviodds", tier="scorer", actor="capture", policy=self.policy)
         self.meter.take(**kwargs, window_claim="fixture-a-T50")
