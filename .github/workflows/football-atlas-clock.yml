@@ -1,0 +1,39 @@
+name: Football Atlas clock
+run-name: Football Atlas clock
+# Starts the Club and Manager Atlas refresh, which feeds Football Matchday, after every round: Monday (weekend),
+# Tuesday (Monday night) and Friday (midweek), at the outside clock's 08:30 tick. GitHub's own weekly timer in
+# football-atlas-weekly.yml stays as a backup. It is a separate job because a skipped Atlas run on every tick would
+# copy live data to golden every 15 minutes.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: write
+concurrency:
+  group: football-atlas-clock
+  cancel-in-progress: false
+jobs:
+  start:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+      github.event.workflow_run.event == 'workflow_dispatch' &&
+      endsWith(github.event.workflow_run.display_title, 'T08:30:00Z')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Start the refresh on Monday, Tuesday and Friday
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TICK: ${{ github.event.workflow_run.display_title }}
+        run: |
+          day="$(grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T08:30:00Z$' <<<"$TICK" | cut -c1-10)"
+          [[ -n "$day" ]] || { echo "No date in the clock title"; exit 1; }
+          case "$(date -u -d "$day" +%u)" in
+            1|2|5) gh workflow run football-atlas-weekly.yml --ref main --repo "$GITHUB_REPOSITORY" -f dry_run=false ;;
+            *) echo "No refresh due on $day" ;;
+          esac
