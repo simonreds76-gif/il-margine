@@ -24,8 +24,7 @@ import oddspapi_backfill as bf
 import oddspapi_backfill_map as fm
 
 BOOKS = (("bet365", "paddypower", "ladbrokes"),)
-PLAYER_TYPES = ("playertotals-shots", "playertotals-shotsongoal", "playertotals-tackles", "playertotals-foulscommitted",
-                "playertotals-saves")
+PLAYER_WORDS = ("shot", "tackle", "foul", "save")   # player shots, shots on target, tackles, fouls committed, saves
 TEAM_WORDS = ("shot", "corner")
 TOP5 = ("premier-league", "serie-a", "laliga", "bundesliga", "ligue-1")
 SEASON_START, JAN_MAY_END = "2026-07-01", "2026-06-01"
@@ -57,11 +56,18 @@ def props_scope(catalogue):
         if r.get("marketId") is None:
             continue
         if r.get("playerProp"):
-            if kind in PLAYER_TYPES:
+            if any(w in kind for w in PLAYER_WORDS):
                 out.add(str(r["marketId"]))
         elif any(w in kind for w in TEAM_WORDS):
             out.add(str(r["marketId"]))
     return out
+
+
+def scope_for(raw, scope, known):
+    """Scope for one fixture: the wanted markets plus any market id the catalogue does not list (kept, counted)."""
+    seen = {m for body in ((raw or {}).get("bookmakers") or {}).values() for m in ((body or {}).get("markets") or {})}
+    unknown = sorted(seen - set(known))
+    return set(scope) | set(unknown), unknown
 
 
 def outcome_index(catalogue):
@@ -122,9 +128,26 @@ def allowance(account):
     return int(best["request_limit"]) - int(best["request_count"])
 
 
-def pull(client, root, batch, row, scope):
-    row = dict(row, trueStartTime=row.get("trueStartTime") or row.get("startTime"))
-    return bf.pull(client, root, batch, row, BOOKS, scope)
+def pull(client, root, batch, row, scope, known):
+    """One call, three books. Keeps the wanted markets and any market the catalogue does not list."""
+    path = bf.raw_path(root, batch, row)
+    if path.exists():
+        return {"fixture": row["fixtureId"], "status": "already"}
+    status, body = client.get("/historical-odds", bf.GAP_HISTORY, fixtureId=row["fixtureId"], bookmakers=",".join(BOOKS[0]))
+    if status == 404:
+        body = {"bookmakers": {}}
+    elif status != 200:
+        return {"fixture": row["fixtureId"], "status": "failed", "http": str(status)}
+    cut = row.get("trueStartTime") or row.get("startTime")
+    fixture_scope, unknown = scope_for(body, scope, known)
+    kept, stats = bf.trim({"fixtureId": row["fixtureId"], "bookmakers": (body or {}).get("bookmakers") or {}}, cut, fixture_scope)
+    doc = {"fixtureId": row["fixtureId"], "fetchedAt": bf.utc_now().isoformat(timespec="seconds"), "books_requested": list(BOOKS[0]),
+           "cutoff": cut, "cutoff_source": "trueStartTime" if row.get("trueStartTime") else "startTime",
+           "no_history": status == 404, "unknown_markets": unknown, "counts": stats, "bookmakers": kept["bookmakers"]}
+    bf.write_gz(path, doc)
+    return {"fixture": row["fixtureId"], "status": "pulled", "books": sorted(b for b, v in stats.items() if v["kept"]),
+            "kept": sum(v["kept"] for v in stats.values()), "in_play_dropped": sum(v["in_play_dropped"] for v in stats.values()),
+            "unknown_markets": len(unknown)}
 
 
 def pilot_done(root):
@@ -135,10 +158,11 @@ def check_fixture(doc, cat, people, fixture_imcs):
     """Props present per book, ladder order, player links by id, first price time, quotes at or after kick-off."""
     cutoff = bf.when(doc.get("cutoff")) if doc.get("cutoff") else None
     out = {"fixture": doc.get("fixtureId"), "cutoff": doc.get("cutoff"), "counts": doc.get("counts", {}), "books": {},
-           "after_kickoff": 0}
+           "after_kickoff": 0, "unknown_markets": len(doc.get("unknown_markets") or [])}
     players, ladders = set(), defaultdict(dict)
     for book, body in (doc.get("bookmakers") or {}).items():
-        markets, first = Counter(), {}
+        markets, first, first_active = Counter(), {}, {}
+        inactive = starts_inactive = 0
         for market in (body.get("markets") or {}).values():
             for oid, outcome in (market.get("outcomes") or {}).items():
                 c = cat.get(oid)
@@ -151,6 +175,12 @@ def check_fixture(doc, cat, people, fixture_imcs):
                     if cutoff is not None:
                         out["after_kickoff"] += sum(1 for s in stamps if bf.when(s) >= cutoff)
                     first[c["type"]] = min(first.get(c["type"], stamps[0]), stamps[0])
+                    ordered = sorted(entries, key=lambda e: e.get("createdAt") or "")
+                    inactive += sum(1 for e in ordered if not e.get("active"))
+                    starts_inactive += not ordered[0].get("active")
+                    live = [e["createdAt"] for e in ordered if e.get("active") and e.get("price") and e["price"] > 1.0]
+                    if live:
+                        first_active[c["type"]] = min(first_active.get(c["type"], live[0]), live[0])
                     if c["player"]:
                         players.add(pid)
                         if c["side"] == "over":
@@ -160,8 +190,10 @@ def check_fixture(doc, cat, people, fixture_imcs):
                                 ladders[(book, c["type"], c["period"], pid)][c["line"]] = standing[-1]["price"]
                 if c["player"]:
                     markets[c["type"]] += 1
-        hours = {k: round((cutoff - bf.when(v)).total_seconds() / 3600, 1) for k, v in first.items()} if cutoff else {}
-        out["books"][book] = {"player_markets": dict(markets), "first_price": first, "first_price_hours_before": hours}
+        hours = {k: round((cutoff - bf.when(v)).total_seconds() / 3600, 1) for k, v in first_active.items()} if cutoff else {}
+        out["books"][book] = {"player_markets": dict(markets), "first_price": first, "first_active_price": first_active,
+                              "first_active_hours_before": hours, "inactive_records": inactive,
+                              "series_starting_inactive": starts_inactive}
     linked = [p for p in players if p in people]
     out["players"] = {"seen": len(players), "linked_by_id": len(linked),
                       "linked_and_in_this_match": sum(1 for p in linked if people[p]["clubs"] & set(fixture_imcs))}
@@ -229,12 +261,14 @@ def summarise(fixtures):
             "player_ids_seen": seen, "linked_by_id_share": round(linked / seen, 3) if seen else None,
             "linked_in_this_match": sum(f["players"]["linked_and_in_this_match"] for f in ok),
             "ladders_checked": sum(f["ladder"]["checked"] for f in ok), "ladders_out_of_order": sum(f["ladder"]["out_of_order"] for f in ok),
-            "records_after_kickoff": sum(f["after_kickoff"] for f in ok)}
+            "records_after_kickoff": sum(f["after_kickoff"] for f in ok),
+            "inactive_records": sum(b.get("inactive_records", 0) for f in ok for b in f["books"].values()),
+            "unknown_markets": sum(f.get("unknown_markets", 0) for f in ok)}
 
 
 def write_md(report, path):
     lines = [f"# Props pilot, {report['at']} UK", "", f"Fixtures: {len(report['fixtures'])}. Nothing scored.", "",
-             f"Summary: {report.get('summary')}", ""]
+             f"Summary: {report.get('summary')}", f"Catalogue: {report.get('catalogue')}. Requests left at start: {report.get('allowance_left_at_start')}.", ""]
     for f in report["fixtures"]:
         lines.append(f"## {f['fixture']} ({f['league']}, kick-off {f['kickoff']})")
         if f.get("error"):
@@ -243,8 +277,8 @@ def write_md(report, path):
         if not any(b["player_markets"] or b["first_price"] for b in f["books"].values()):
             lines.append("- no bookmaker returned any record in scope")
         for book, b in f["books"].items():
-            lines.append(f"- {book}: player markets {b['player_markets'] or 'none'}; first price, hours before kick-off: {b['first_price_hours_before'] or 'none'}")
-        lines.append(f"- players: {f['players']}; ladders: {f['ladder']}; records after kick-off kept: {f['after_kickoff']}; file size {f['bytes']} bytes")
+            lines.append(f"- {book}: player lines {b['player_markets'] or 'none'}; first ACTIVE price, hours before kick-off: {b['first_active_hours_before'] or 'none'}; inactive records {b['inactive_records']}, series starting inactive {b['series_starting_inactive']}")
+        lines.append(f"- players: {f['players']}; ladders: {f['ladder']}; records after kick-off kept: {f['after_kickoff']}; market ids not in the catalogue (kept) {f['unknown_markets']}; file size {f['bytes']} bytes")
         lines.append("")
     lines.append(f"Estimated size of the full run: {report['estimate_mb']} MB for {report['listed']} fixtures.")
     Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -278,8 +312,10 @@ def main():
         frozen.parent.mkdir(parents=True, exist_ok=True)
         frozen.write_text(str(today))
     rows, held = load_fixtures(args.saved_lists, lists, today)
-    catalogue = bf.as_rows(bf.read_gz(Path(args.saved_lists) / "markets-10.json.gz")["body"])
+    fresh = lists.fetch("markets-10.json.gz", "/markets", sportId=bf.FOOTBALL_SPORT)   # read on the paid plan
+    catalogue = bf.as_rows((fresh or bf.read_gz(Path(args.saved_lists) / "markets-10.json.gz"))["body"])
     scope, cat = props_scope(catalogue), outcome_index(catalogue)
+    known = {str(r["marketId"]) for r in catalogue if r.get("marketId") is not None}
     q = queue(rows)
     listed = sum(len(v) for v in q.values())
     stopped = None
@@ -290,8 +326,9 @@ def main():
         sizes = []
         for row in pilot_pick(rows):
             batch = next(b for b, v in q.items() if row in v)
+            bf.raw_path(root, batch, row).unlink(missing_ok=True)   # the pilot always reads its five fixtures afresh
             try:
-                rec = pull(client, root, batch, row, scope)
+                rec = pull(client, root, batch, row, scope, known)
             except bf.Stop as e:
                 stopped = str(e)
                 break
@@ -306,6 +343,8 @@ def main():
             report["fixtures"].append(entry)
         report["estimate_mb"] = round(sum(sizes) / len(sizes) * listed / 1e6) if sizes else None
         report["summary"] = summarise(report["fixtures"])
+        report["catalogue"] = "read on the paid plan" if fresh else "saved 16 Dec copy (paid read failed)"
+        report["allowance_left_at_start"] = left
         report["stopped"] = stopped
         (root / "pilot").mkdir(exist_ok=True)
         (root / "pilot" / "report.json").write_text(json.dumps(report, indent=1, default=sorted), encoding="utf-8")
@@ -323,7 +362,7 @@ def main():
                     prior = index.get(row["fixtureId"]) or {}
                     if bf.raw_path(root, batch, row).exists() or not bf.retry_allowed(prior):
                         continue
-                    rec = pull(client, root, batch, row, scope)
+                    rec = pull(client, root, batch, row, scope, known)
                     if rec["status"] == "failed":
                         rec["attempts"] = prior.get("attempts", 0) + 1
                     rec["at"] = bf.utc_now().isoformat(timespec="seconds")
