@@ -1,0 +1,81 @@
+name: Props paper record
+run-name: Props paper record
+# Private paper record of the player props model at Bet365 opening prices: no stakes, nothing on the website. Code, data
+# and results live in the private archive (models/props5-paper, analysis/props5-paper). Daily after the outside clock's
+# 06:30 tick. Forecasts are pushed before anything else: their save time is what makes them count.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: props-paper-record
+  cancel-in-progress: false
+jobs:
+  record:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+        github.event.workflow_run.event == 'workflow_dispatch' &&
+        endsWith(github.event.workflow_run.display_title, 'T06:30:00Z')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Coming league fixtures (public Matchday list)
+        uses: actions/checkout@v5
+        with:
+          ref: golden-with-speed-insights
+          persist-credentials: false
+          path: site
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /src/data/atlas-fixtures.json
+      - name: Open the private archive
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: |
+            models/props5-paper
+            analysis/props5-paper
+            match-evidence-v1
+            registry
+            prices/oddspapi-props/lists
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Install the exact versions the model was scored with
+        run: python -m pip install --quiet pandas==3.0.5 numpy==2.5.3 scikit-learn==1.9.1 scipy==1.18.1 requests
+      - name: Tests
+        run: cd archive-copy/models/props5-paper && python -m unittest -q test_paper
+      - name: Save the forecasts, then settle
+        env:
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          save() {
+            git -C archive-copy add -A analysis/props5-paper
+            if git -C archive-copy diff --cached --quiet; then return 0; fi
+            git -C archive-copy commit --quiet -m "Props paper record: $1 $(date -u +%FT%H:%MZ)"
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then return 0; fi
+              sleep $((attempt * 15))
+            done
+            echo "::error::Could not push to the private archive after 4 tries."; return 1
+          }
+          python archive-copy/models/props5-paper/run.py forecast site/src/data/atlas-fixtures.json
+          save forecasts
+          python archive-copy/models/props5-paper/run.py settle
+          save results
