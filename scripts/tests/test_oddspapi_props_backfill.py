@@ -230,3 +230,9 @@ class PlayerList(unittest.TestCase):
         self.assertNotIn(KEY, saved)
         self.assertIn('"name": "P 7"', saved)
         self.assertNotIn("apiKey", json.dumps([c[1] for c in calls]))
+
+
+class ReadmeWarnings(unittest.TestCase):
+    def test_paddy_power_fouls_one_plus_warning_is_in_the_readme(self):
+        self.assertIn("Paddy Power players-foulscommitted 1+", pb.README)
+        self.assertIn("not the real price", pb.README)
