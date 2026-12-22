@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T18:16:27Z",
+  "generated_at": "2026-12-22T06:49:19Z",
   "league": "la-liga",
-  "row_count": 3,
+  "row_count": 2,
   "rows": [
     {
       "team": "Espanyol",
@@ -25,22 +25,6 @@
       "team_key": "real madrid",
       "player_name": "Kylian Mbappé",
       "player_key": "kylian mbapp",
-      "observed_player_penalties": 2,
-      "observed_team_penalties": 2,
-      "observed_share": 1.0,
-      "observed_sample": 2.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 2,
-      "last_event_date": "2026-12-20"
-    },
-    {
-      "team": "Real Sociedad",
-      "team_key": "real sociedad",
-      "player_name": "Mikel Oyarzabal",
-      "player_key": "mikel oyarzabal",
       "observed_player_penalties": 1,
       "observed_team_penalties": 1,
       "observed_share": 1.0,
@@ -50,7 +34,7 @@
         "verified_match_report"
       ],
       "event_count": 1,
-      "last_event_date": "2026-12-13"
+      "last_event_date": "2026-12-20"
     }
   ]
 }

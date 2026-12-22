@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-21T18:16:23Z",
+  "generated_at": "2026-12-22T06:49:18Z",
   "league": "serie-a",
-  "row_count": 8,
+  "row_count": 6,
   "rows": [
     {
       "team": "Atalanta",
@@ -37,22 +37,6 @@
       "last_event_date": "2026-12-20"
     },
     {
-      "team": "Fiorentina",
-      "team_key": "fiorentina",
-      "player_name": "Franco Mastantuono",
-      "player_key": "franco mastantuono",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-13"
-    },
-    {
       "team": "Frosinone",
       "team_key": "frosinone",
       "player_name": "Antonio Raimondo",
@@ -83,22 +67,6 @@
       ],
       "event_count": 1,
       "last_event_date": "2026-12-19"
-    },
-    {
-      "team": "Lazio",
-      "team_key": "lazio",
-      "player_name": "Mattia Zaccagni",
-      "player_key": "mattia zaccagni",
-      "observed_player_penalties": 1,
-      "observed_team_penalties": 1,
-      "observed_share": 1.0,
-      "observed_sample": 1.0,
-      "evidence_source": "review_events",
-      "review_sources": [
-        "verified_match_report"
-      ],
-      "event_count": 1,
-      "last_event_date": "2026-12-13"
     },
     {
       "team": "Sassuolo",
