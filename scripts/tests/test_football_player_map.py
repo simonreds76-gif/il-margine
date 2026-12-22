@@ -138,6 +138,56 @@ class ReviewedWorldCup(unittest.TestCase):
         players.build(self.root, as_of="2026-12-22")
         return json.loads((self.root / "identity/players.json").read_bytes())
 
+    def collision(self):
+        self.entry.update(position="DF")
+        other = dict(self.entry, id=99, jersey_number=26, position="GK", club="Town", date_of_birth="1999-01-01")
+        self.people[self.stale]["date_of_birth"] = other["date_of_birth"]
+        self.rule["evidence"].update(position="DF", other_slot=other)
+        self.save()
+        return other
+
+    def test_one_id_on_two_slots_is_held_in_either_order_without_a_decision(self):
+        other = self.collision()
+        (self.root / "identity/decisions.jsonl").unlink()
+        for rows in ([self.entry, other], [other, self.entry]):
+            self.put("registry/worldcup/7.json", rows)
+            self.assertEqual(self.registry.national_players(self.root / "registry", self.state), {})
+            self.assertIsNone(self.replay()[self.stale]["national_team"])
+            item, = json.loads((self.root / "identity/review.json").read_bytes()).values()
+            self.assertEqual(item["kind"], "worldcup-slot-conflict")
+            self.assertEqual([s["jersey_number"] for s in item["slots"]], [4, 26])
+
+    def test_reviewed_slot_maps_to_existing_player_only_and_keeper_stays_in_review(self):
+        other = self.collision()
+        for rows in ([self.entry, other], [other, self.entry]):
+            self.put("registry/worldcup/7.json", rows)
+            selected = self.registry.national_players(self.root / "registry", self.state)
+            self.assertEqual(list(selected), [11])
+            self.assertEqual(selected[11]["jersey_number"], 4)
+            after = self.replay()
+            self.assertEqual(after[self.target]["national_team"], self.nation)
+            self.assertIsNone(after[self.stale]["national_team"])
+            item, = json.loads((self.root / "identity/review.json").read_bytes()).values()
+            self.assertEqual([s["jersey_number"] for s in item["slots"]], [26])
+            self.assertEqual(item["status"], "review")
+        self.put("registry/worldcup/7.json", [dict(self.entry, player_id=11), dict(other, player_id=15)])
+        self.replay()
+        item, = json.loads((self.root / "identity/review.json").read_bytes()).values()
+        self.assertEqual(item["status"], "resolved")
+
+    def test_no_transfer_on_drift_in_either_slot_or_an_extra_claim(self):
+        other = self.collision()
+        for rows in ([dict(self.entry, position="GK"), other], [self.entry, dict(other, club="City")],
+                     [self.entry, other, dict(other, id=100, jersey_number=9)],
+                     [self.entry, dict(other, jersey_number=4)]):
+            self.put("registry/worldcup/7.json", rows)
+            self.assertEqual(self.registry.national_players(self.root / "registry", self.state), {})
+
+    def test_identical_capture_or_preliminary_entry_does_not_block_a_single_claim(self):
+        (self.root / "identity/decisions.jsonl").unlink()
+        self.put("registry/worldcup/7.json", [self.entry, self.entry, dict(self.entry, status="preliminary", id=99)])
+        self.assertEqual(self.registry.national_players(self.root / "registry", self.state), {12: self.entry})
+
     def test_scoped_replacement_and_image_eligibility_leave_raw_roster_and_club_dob_intact(self):
         roster = self.root / "registry/worldcup/7.json"
         raw = roster.read_bytes()

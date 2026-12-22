@@ -80,12 +80,35 @@ def repair_roster_collisions(people, profiles, entries, national, national_names
     return repaired
 
 
-def retire_reviewed_callups(archive, people, clubs, profiles):
+def retire_reviewed_callups(archive, people, clubs, profiles, review, as_of):
     from football_squad_registry import worldcup_registrations
 
     registry = archive / "registry"
     state = read_json(registry / "state.json")
-    _, decisions = worldcup_registrations(registry, state, people, clubs)
+    _, decisions, conflicts = worldcup_registrations(registry, state, people, clubs)
+    active = set()
+    if conflicts:
+        by_feed = {p["ids"]["feed"]: p for p in people.values() if "feed" in p["ids"]}
+        for (pid, team), slots in conflicts.items():
+            key = f"worldcup-slot-conflict/{team}/{pid}"
+            active.add(key)
+            approved = {d["evidence"]["id"] for d in decisions if d["evidence"]["player_id"] == pid
+                        and d["evidence"]["team_id"] == team}
+            pending = [{k: s.get(k) for k in ("id", "jersey_number", "position", "club", "date_of_birth")}
+                       for s in slots if s.get("id") not in approved]
+            hold(review, key, "worldcup-slot-conflict", team_id=team, player_id=pid)
+            review[key]["slots"] = sorted(pending, key=lambda s: str(s["id"]))
+            # Discard only a leftover roster-only assignment, never independent team evidence.
+            old = by_feed.get(pid)
+            if (old and not old.get("clubs") and not old.get("position") and not old.get("merged_into")
+                    and not profiles.get(pid, {}).get("national_team")
+                    and clubs.get(old.get("national_team"), {}).get("ids", {}).get("feed") == team
+                    and any(old.get("name") == s.get("name") and old.get("date_of_birth") == s.get("date_of_birth")
+                            for s in slots)):
+                old["national_team"] = None
+    for key, item in review.items():
+        if item.get("kind") == "worldcup-slot-conflict" and key not in active:
+            resolve(item, as_of)
     for row in decisions:
         target, old = people[row["player_id"]], people[row["previous_player"]]
         # Never clear a current sighting, an independent club identity or a different team.
@@ -460,7 +483,7 @@ def build(archive, as_of, dry_run=False, pitchapi_root=None, *, bet365=False, re
     choices = portraits.apply(decisions, people, by_feed)
     portraits.apply_player_links(player_links, people, review, as_of)
     portraits.apply_fixture_spellings(fixture_spellings, people, clubs, as_of)
-    retire_reviewed_callups(archive, people, clubs, profiles)
+    retire_reviewed_callups(archive, people, clubs, profiles, review, as_of)
     if not dry_run and (pitchapi_root is not None or fixture_spellings):
         changes[identity / "clubs.json"] = (json.dumps(clubs, ensure_ascii=False, sort_keys=True, indent=2)
                                             + "\n").encode("utf-8")
