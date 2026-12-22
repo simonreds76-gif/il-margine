@@ -283,6 +283,39 @@ const JUDGED_HEAD = (
   </>
 );
 
+// One line on every view: who led the consensus moves in the last 24h and
+// how those moves did. The full table lives in the Steam view.
+function LeadStrip({ leaders, open }: { leaders?: Leaders; open: () => void }) {
+  const day = leaders?.periods.day;
+  if (!day || !day.waves) return null;
+  const top = day.books[0];
+  const all = day.overall;
+  const share = top ? Math.round((100 * top.led) / Math.max(1, top.led + top.followed)) : 0;
+  return (
+    <button type="button" className={s.leadStrip} onClick={open} title="Open the full Who moves first table">
+      <span>Last 24h · {day.waves} consensus moves</span>
+      {top && (
+        <span>
+          <BookChip book={top.book} /> first {top.led}× ({share}%)
+          {top.when_led?.settled ? (
+            <>
+              {" "}· ROI when leading <b data-dir={tone(top.when_led.roi)}>{signed(top.when_led.roi)}</b>{" "}
+              <small>{top.when_led.settled}</small>
+            </>
+          ) : null}
+        </span>
+      )}
+      {all && (
+        <span>
+          All: beat close <b>{pct(all.beat, all.closed)}</b> · ROI <b data-dir={tone(all.roi)}>{signed(all.roi)}</b>{" "}
+          <small>{all.settled}</small>
+        </span>
+      )}
+      <em>Full table →</em>
+    </button>
+  );
+}
+
 function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback: () => ReturnType<typeof tallyOf> }) {
   const [period, setPeriod] = useState<"day" | "week" | "all">("day");
   const [split, setSplit] = useState<SplitKey>("market");
@@ -1250,6 +1283,7 @@ export default function Board({ data }: { data: Snapshot }) {
       </div>
       <div className={s.grid}>
         <section className={s.feed} aria-label="Matches">
+          {view !== "steam" && <LeadStrip leaders={data.leaders} open={() => setView("steam")} />}
           <p className={s.count}>
             <strong>
               {count} {count === 1 ? "match" : "matches"}
