@@ -48,6 +48,7 @@ jobs:
             analysis/props5-paper
             match-evidence-v1
             registry
+            identity
             prices/oddspapi-props/lists
       - uses: actions/setup-python@v6
         with:
@@ -79,3 +80,22 @@ jobs:
           save forecasts
           python archive-copy/models/props5-paper/run.py settle
           save results
+      - name: Second book, from the odds file the football jobs already save
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
+          OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          python archive-copy/models/props5-paper/run.py second
+          git -C archive-copy add -A analysis/props5-paper
+          if ! git -C archive-copy diff --cached --quiet; then
+            git -C archive-copy commit --quiet -m "Props paper record: second book $(date -u +%FT%H:%MZ)"
+            saved=no
+            for attempt in 1 2 3 4; do
+              if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then saved=yes; break; fi
+              sleep $((attempt * 15))
+            done
+            if [ "$saved" != yes ]; then echo "::error::Could not push the second book after 4 tries."; exit 1; fi
+          fi
+          python archive-copy/models/props5-paper/run.py weekly

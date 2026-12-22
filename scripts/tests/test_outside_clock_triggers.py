@@ -128,8 +128,11 @@ class OutsideClock(unittest.TestCase):
         self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
         self.assertEqual([f"T{h:02d}:{m}:00Z" for h in range(24) for m in ("00", "15", "30", "45")
                           if f"'T{h:02d}:{m}:00Z'" in condition], ["T06:30:00Z"])
-        run = jobs["record"]["steps"][-1]["run"]
-        order = [run.index(x) for x in ("run.py forecast", "save forecasts", "run.py settle", "save results")]
+        first, second = [step["run"] for step in jobs["record"]["steps"][-2:]]
+        order = [first.index(x) for x in ("run.py forecast", "save forecasts", "run.py settle", "save results")]
+        self.assertEqual(order, sorted(order))
+        # The second book comes after the first is saved, and saves its own results before the weekly summary.
+        order = [second.index(x) for x in ("run.py second", "git -C archive-copy push", "run.py weekly")]
         self.assertEqual(order, sorted(order))
 
 
