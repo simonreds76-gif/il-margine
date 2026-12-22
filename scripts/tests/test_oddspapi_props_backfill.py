@@ -176,3 +176,57 @@ class Summary(unittest.TestCase):
         self.assertEqual(out["with_player_props"], {"bet365": 2, "paddypower": 0, "ladbrokes": 0})
         self.assertEqual(out["linked_by_id_share"], 0.8)
         self.assertEqual(out["ladders_out_of_order"], 2)
+
+
+class Bet365Presence(unittest.TestCase):
+    def test_markets_counted_only_with_an_active_price_before_kickoff(self):
+        cat = pb.outcome_index(CAT + [
+            {"marketId": 20, "marketType": "players-tackles", "playerProp": True, "period": "result", "outcomes": [{"outcomeId": 201, "outcomeName": "1+"}]},
+            {"marketId": 21, "marketType": "players-foulscommitted", "playerProp": True, "period": "result", "outcomes": [{"outcomeId": 211, "outcomeName": "1+"}]}])
+        doc = {"bookmakers": {"bet365": {"markets": {
+            "1": {"outcomes": {"11": {"players": {"5": [rec("2026-12-18T10:00:00Z", 1.3)]}}}},
+            "20": {"outcomes": {"201": {"players": {"6": [rec("2026-12-18T10:00:00Z", 1.5, active=False)]}}}},
+            "21": {"outcomes": {"211": {"players": {"7": [rec("2026-12-18T10:00:00Z", 1.8)]}}}}}},
+            "ladbrokes": {"markets": {"20": {"outcomes": {"201": {"players": {"8": [rec("2026-12-18T10:00:00Z", 1.5)]}}}}}}}}
+        self.assertEqual(pb.bet365_markets(doc, cat), ["foulscommitted", "shots"])
+        self.assertEqual(pb.player_ids(doc), ["5", "6", "7", "8"])
+
+
+class TopFiveSummary(unittest.TestCase):
+    def test_counts_pulled_missing_markets_and_failures(self):
+        rows = [fx("a", "2026-09-01T15:00:00Z"), fx("b", "2026-09-02T15:00:00Z"), fx("c", "2026-09-03T15:00:00Z")]
+        index = {"a": {"status": "pulled", "bet365": ["foulscommitted", "shots", "shotsongoal", "tackles"]},
+                 "b": {"status": "pulled", "bet365": ["shots"]},
+                 "c": {"status": "failed", "http": "500", "attempts": 3}}
+        with tempfile.TemporaryDirectory() as tmp:
+            for fid in ("a", "b"):
+                p = bf.raw_path(Path(tmp), "top5-2026-27", fx(fid, "2026-09-01T15:00:00Z"))
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_bytes(b"x")
+            out = pb.batch_summary(Path(tmp), "top5-2026-27", rows, index, {})
+        self.assertEqual(out["pulled"], 2)
+        self.assertEqual(out["failed"], [{"fixture": "c", "http": "500"}])
+        self.assertEqual(out["no_bet365"], {"shots": 0, "shotsongoal": 1, "tackles": 1, "foulscommitted": 1})
+        self.assertIn("2 pulled", pb.summary_line(out))
+
+
+class PlayerList(unittest.TestCase):
+    def test_lookup_in_chunks_saves_names_and_never_the_key(self):
+        calls = []
+
+        def fake(url, params=None, headers=None, **kw):
+            calls.append((url, params, headers))
+            ids = params["playerIds"].split(",")
+            return FakeResponse(200, [{"playerId": int(i), "playerName": f"P {i}", "playerSlug": f"p-{i}"} for i in ids])
+        pb.GAP_PLAYERS = 0
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(pb.requests, "get", side_effect=fake):
+            n = pb.save_players(KEY, Path(tmp), [str(i) for i in range(1, 121)], budget=100, chunk=50)
+            saved = (Path(tmp) / "players" / "oddspapi-players.json").read_text()
+            again = pb.save_players(KEY, Path(tmp), [str(i) for i in range(1, 121)], budget=100, chunk=50)
+        self.assertEqual(n, 120)
+        self.assertEqual(again, 0)
+        self.assertEqual(len(calls), 3)
+        self.assertTrue(calls[0][0].startswith("https://v5.oddspapi.io/en/players"))
+        self.assertNotIn(KEY, saved)
+        self.assertIn('"name": "P 7"', saved)
+        self.assertNotIn("apiKey", json.dumps([c[1] for c in calls]))

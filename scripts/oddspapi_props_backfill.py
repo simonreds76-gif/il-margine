@@ -20,6 +20,8 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
+import requests
+
 import oddspapi_backfill as bf
 import oddspapi_backfill_map as fm
 
@@ -32,6 +34,9 @@ SAVED_LISTS_END = date(2026, 12, 16)          # the football backfill's saved li
 BLIND_END = "2026-12-14"                       # blind forecasts run to 13 Dec; late pilot picks come after it
 PILOT_WINDOWS = (("2026-08-20", "2026-09-15"), ("2026-09-15", "2026-10-20"), ("2026-10-20", "2026-11-20"))
 BATCHES = ("top5-2026-27", "ucl-2026-27", "jan-may-2026")
+KINDS = ("shots", "shotsongoal", "tackles", "foulscommitted")   # the four Bet365 player markets reported per match
+V5 = "https://v5.oddspapi.io/en"
+GAP_PLAYERS = 1.2   # seconds between player-name lookups (cross-check list only, never the link)
 LABELS = {"pilot": "Props pilot", "top5-2026-27": "Top five 2026/27", "ucl-2026-27": "Champions League 2026/27",
           "jan-may-2026": "January to May 2026"}
 
@@ -128,7 +133,88 @@ def allowance(account):
     return int(best["request_limit"]) - int(best["request_count"])
 
 
-def pull(client, root, batch, row, scope, known):
+def bet365_markets(doc, cat):
+    """Which of the four player markets Bet365 priced (an active price before kick-off) in this file."""
+    found = set()
+    for market in (((doc.get("bookmakers") or {}).get("bet365") or {}).get("markets") or {}).values():
+        for oid, outcome in (market.get("outcomes") or {}).items():
+            c = cat.get(oid)
+            if not c or not c["player"]:
+                continue
+            kind = c["type"].split("-", 1)[-1]
+            if kind in KINDS and any(e.get("active") and (e.get("price") or 0) > 1.0
+                                     for entries in (outcome.get("players") or {}).values() for e in entries):
+                found.add(kind)
+    return sorted(found)
+
+
+def player_ids(doc):
+    ids = {pid for body in (doc.get("bookmakers") or {}).values() for market in (body.get("markets") or {}).values()
+           for outcome in (market.get("outcomes") or {}).values() for pid in (outcome.get("players") or {}) if pid != "0"}
+    return sorted(ids, key=lambda x: int(x) if x.isdigit() else 0)
+
+
+def batch_summary(root, batch, rows, index, cat):
+    """Matches pulled, matches with no Bet365 price for each of the four player markets, failed pulls."""
+    pulled, missing, failed = 0, {k: 0 for k in KINDS}, []
+    for r in rows:
+        rec = index.get(r["fixtureId"]) or {}
+        path = bf.raw_path(root, batch, r)
+        if path.exists():
+            pulled += 1
+            have = rec.get("bet365")
+            if have is None:
+                have = bet365_markets(bf.read_gz(path), cat)
+            for k in KINDS:
+                missing[k] += k not in have
+        elif not bf.retry_allowed(rec):
+            failed.append({"fixture": r["fixtureId"], "http": rec.get("http")})
+    return {"listed": len(rows), "pulled": pulled, "no_bet365": missing, "failed": failed}
+
+
+def summary_line(out):
+    m = out["no_bet365"]
+    return (f"{out['pulled']} pulled, {len(out['failed'])} failed. No Bet365 player shots {m['shots']}, "
+            f"shots on target {m['shotsongoal']}, tackles {m['tackles']}, fouls {m['foulscommitted']}.")
+
+
+def save_players(key, root, ids, budget, chunk=50):
+    """Provider player names for ids not yet saved (cross-check only, never used to link). Returns names added."""
+    file = Path(root) / "players" / "oddspapi-players.json"
+    data = json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"players": {}, "not_found": []}
+    have = set(data["players"]) | set(data["not_found"])
+    todo = [i for i in ids if i not in have]
+    added = calls = 0
+    for start in range(0, len(todo), chunk):
+        if calls >= budget:
+            break
+        part = todo[start:start + chunk]
+        time.sleep(GAP_PLAYERS)
+        try:
+            r = requests.get(V5 + "/players", params={"playerIds": ",".join(part)}, headers={"X-API-Key": key}, timeout=60)
+            status = r.status_code
+        except requests.RequestException:
+            status = "no_status"
+        calls += 1
+        if status != 200:
+            break
+        try:
+            body = r.json()
+        except ValueError:
+            break
+        got = {str(p.get("playerId")): {"name": p.get("playerName"), "slug": p.get("playerSlug")} for p in bf.as_rows(body) if p.get("playerId")}
+        data["players"].update(got)
+        data["not_found"] += [i for i in part if i not in got]
+        added += len(got)
+    if calls:
+        data["updatedAt"] = bf.utc_now().isoformat(timespec="seconds")
+        data["note"] = "OddsPapi's own player list. Cross-check only: never link players by these ids or names."
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(json.dumps(data, indent=1, ensure_ascii=False), encoding="utf-8")
+    return added
+
+
+def pull(client, root, batch, row, scope, known, cat=None):
     """One call, three books. Keeps the wanted markets and any market the catalogue does not list."""
     path = bf.raw_path(root, batch, row)
     if path.exists():
@@ -147,7 +233,8 @@ def pull(client, root, batch, row, scope, known):
     bf.write_gz(path, doc)
     return {"fixture": row["fixtureId"], "status": "pulled", "books": sorted(b for b, v in stats.items() if v["kept"]),
             "kept": sum(v["kept"] for v in stats.values()), "in_play_dropped": sum(v["in_play_dropped"] for v in stats.values()),
-            "unknown_markets": len(unknown)}
+            "unknown_markets": len(unknown),
+            **({"bet365": bet365_markets(kept, cat), "players": player_ids(kept)} if cat is not None else {})}
 
 
 def pilot_done(root):
@@ -352,6 +439,7 @@ def main():
         progress = {"batches": {"pilot": {"listed": len(report["fixtures"]), "pulled": len(sizes),
                                           "failed": len(report["fixtures"]) - len(sizes), "pending": 0}}}
     else:
+        done_notes = {}
         deadline = time.monotonic() + args.minutes * 60
         try:
             for batch in BATCHES:
@@ -362,19 +450,41 @@ def main():
                     prior = index.get(row["fixtureId"]) or {}
                     if bf.raw_path(root, batch, row).exists() or not bf.retry_allowed(prior):
                         continue
-                    rec = pull(client, root, batch, row, scope, known)
+                    rec = pull(client, root, batch, row, scope, known, cat)
                     if rec["status"] == "failed":
                         rec["attempts"] = prior.get("attempts", 0) + 1
                     rec["at"] = bf.utc_now().isoformat(timespec="seconds")
                     bf.append_index(root, batch, rec)
         except bf.Stop as e:
             stopped = str(e)
-        progress = {"batches": {}}
+        seen, filled = set(), 0
+        for batch in BATCHES:
+            index = bf.load_index(root, batch)
+            for row in q[batch]:
+                path, rec = bf.raw_path(root, batch, row), index.get(row["fixtureId"]) or {}
+                if not path.exists():
+                    continue
+                if "players" not in rec and filled < 300:
+                    doc = bf.read_gz(path)
+                    rec = {"fixture": row["fixtureId"], "status": "pulled", "bet365": bet365_markets(doc, cat),
+                           "players": player_ids(doc), "at": bf.utc_now().isoformat(timespec="seconds"), "filled_later": True}
+                    bf.append_index(root, batch, rec)
+                    filled += 1
+                seen |= set(rec.get("players") or [])
+        if not stopped and left is not None:
+            room = max(0, left - lists.spent - bf.KEEP - 50)
+            save_players(key, root, sorted(seen, key=lambda x: int(x) if x.isdigit() else 0), budget=min(room, 200))
+        progress, done_notes = {"batches": {}}, {}
         for batch in BATCHES:
             index = bf.load_index(root, batch)
             pulled = sum(1 for r in q[batch] if bf.raw_path(root, batch, r).exists())
             failed = sum(1 for r in q[batch] if not bf.raw_path(root, batch, r).exists() and not bf.retry_allowed(index.get(r["fixtureId"]) or {}))
             progress["batches"][batch] = {"listed": len(q[batch]), "pulled": pulled, "failed": failed, "pending": len(q[batch]) - pulled - failed}
+            if progress["batches"][batch]["pending"] == 0 and q[batch]:
+                summary = batch_summary(root, batch, q[batch], index, cat)
+                (root / "summaries").mkdir(exist_ok=True)
+                (root / "summaries" / f"{batch}.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
+                done_notes[batch] = " " + summary_line(summary)
             (root / "fixtures").mkdir(exist_ok=True)
             with (root / "fixtures" / f"{batch}.csv").open("w", newline="", encoding="utf-8") as fh:
                 w = csv.writer(fh)
@@ -386,7 +496,7 @@ def main():
                     allowance_left_at_start=left, lists_held=held, stopped=stopped,
                     telegram={"title": "OddsPapi props", "labels": {b: LABELS[b] for b in progress["batches"]},
                               "done_notes": {"pilot": " Report in prices/oddspapi-props/pilot/report.md; full run waits for Simone's go.",
-                                             "jan-may-2026": " Props backfill complete."}})
+                                             **(done_notes if args.mode == "full" else {})}})
     (root / "progress.json").write_text(json.dumps(progress, indent=1), encoding="utf-8")
     print(json.dumps({"mode": args.mode, "batches": progress["batches"], "metered": lists.spent, "stopped": stopped}))
     if stopped:
