@@ -87,20 +87,33 @@ def fair(prices, method=MAIN):
     return [x / scale for x in out]
 
 
-def standing(runs, t, grace=GRACE):
-    """A book's odds on a line at time t, or None if it was not quoting then."""
+def last_scan(scans, t):
+    """The match's latest known receipt at or before t, from any book on any line."""
+    if not scans:
+        return None
+    i = bisect.bisect_right(scans, t)
+    return scans[i - 1] if i else None
+
+
+def standing(runs, t, grace=GRACE, last_scan=None):
+    """A book's odds on a line at time t, or None if it was not quoting then.
+    Rule v2 passes last_scan: a book that was not on this line at the match's latest scan has left it,
+    however recent its last receipt. Rule v1 counted it for the whole grace period."""
     i = bisect.bisect_right(runs, t, key=lambda r: r[0])
     if not i:
         return None
     _, end, prices = runs[i - 1]
+    if last_scan is not None and end < last_scan - 1:
+        return None
     return prices if t <= end + grace else None
 
 
-def market_at(books, market, side, t, grace=GRACE):
+def market_at(books, market, side, t, grace=GRACE, scans=None):
     """Each book's odds on the side at t, with its margin and fair chance by method."""
     out = []
+    seen = last_scan(scans, t)
     for book, runs in sorted(books.items()):
-        prices = standing(runs, t, grace)
+        prices = standing(runs, t, grace, seen)
         if not prices or len(prices) != SIDES.get(market) or side not in prices:
             continue
         names = sorted(prices)
@@ -163,13 +176,18 @@ def verdict(opp, period, to_kickoff, moved):
     )
 
 
-def timeline(chart_rows, wanted):
-    """Book by book runs of odds for each wanted (event, kickoff, market, period, line)."""
+def timeline(chart_rows, wanted, scans=None):
+    """Book by book runs of odds for each wanted (event, kickoff, market, period, line).
+    With scans, also fills {event: every known receipt time of that match, any book, any line}."""
     out = {}
+    matches = {key[0] for key in wanted}
+    times = {}
     for series, start, end, prices in chart_rows:
         try:
             key = json.loads(series)
             _, event, kickoff, book, market, period, line = key
+            if scans is not None and event in matches:
+                times.setdefault(event, set()).update((float(start), float(end)))
             found = {s: float(v) for s, v in json.loads(prices).items()}
         except (ValueError, TypeError):
             continue
@@ -179,6 +197,8 @@ def timeline(chart_rows, wanted):
     for books in out.values():
         for runs in books.values():
             runs.sort(key=lambda r: r[0])
+    if scans is not None:
+        scans.update({event: sorted(found) for event, found in times.items()})
     return out
 
 
@@ -213,16 +233,18 @@ def confirmations(waves):
     return seen
 
 
-def close_of(books, market, side, kickoff, now):
+def close_of(books, market, side, kickoff, now, scans=None):
     """Margin-free closing chance of the six books on this line, or None."""
-    closing = market_at(books, market, side, kickoff, CLOSE_WITHIN) if kickoff <= now else []
+    closing = market_at(books, market, side, kickoff, CLOSE_WITHIN, scans) if kickoff <= now else []
     if len(closing) < 2:
         return None
     return {m: statistics.median(q["fair"][m] for q in closing) for m in METHODS}
 
 
-def score(waves, lines, results, events, now):
-    """One row per wave and entry delay. Counts what could not be scored."""
+def score(waves, lines, results, events, now, scans=None, strict=False):
+    """One row per wave and entry delay. Counts what could not be scored.
+    strict is rule v2: only books on the line at the match's latest scan count, for the bet, the fair odds and the close.
+    Without it (rule v1) each row still says whether its best book had already left the line."""
     rows, missed = [], {"no chart": 0, "under three books": 0, "no close on that line": 0}
     confirmed = confirmations(waves)
     for number, x in enumerate(waves):
@@ -232,7 +254,9 @@ def score(waves, lines, results, events, now):
             missed["no chart"] += 1
             continue
         t0 = x["detected"]
-        close = close_of(books, market, side, kickoff, now)
+        seen = (scans or {}).get(event)
+        use = seen if strict else None
+        close = close_of(books, market, side, kickoff, now, use)
         result = results.get(event)
         after = sorted(b["after"] for b in x["books"])
         other = [
@@ -259,10 +283,11 @@ def score(waves, lines, results, events, now):
         scored = False
         for delay in DELAYS:
             t = t0 + delay
-            opp = opportunity(market_at(books, market, side, t)) if t < kickoff else None
+            opp = opportunity(market_at(books, market, side, t, scans=use)) if t < kickoff else None
             if not opp:
                 continue
             scored = True
+            gone = bool(seen) and not strict and opp["book"] not in {q["book"] for q in market_at(books, market, side, t, scans=seen)}
             call = verdict(opp, period, kickoff - t, len(x["books"]))
             profit = None
             if result and period == "full_time":
@@ -279,6 +304,7 @@ def score(waves, lines, results, events, now):
                     profit=profit,
                     verdict=call["verdict"],
                     grade=call["grade"],
+                    gone=gone,
                 )
             )
         if not scored:
@@ -386,7 +412,7 @@ def main_line(lines, t, kickoff, flagged=False):
     return best[1] if best else None
 
 
-def score_soft(waves, lines, soft, linked, results, now, flagged=False):
+def score_soft(waves, lines, soft, linked, results, now, flagged=False, scans=None):
     """Each other book's odds after a full-time move against the six books' fair odds at that moment."""
     offers = {}
     for (number, book, market, line), sides in soft.items():
@@ -398,11 +424,12 @@ def score_soft(waves, lines, soft, linked, results, now, flagged=False):
         if period != "full_time" or event not in linked or not books:
             continue
         joined.add(event)
-        close = close_of(books, market, side, kickoff, now)
+        seen = (scans or {}).get(event)
+        close = close_of(books, market, side, kickoff, now, seen)
         result = results.get(event)
         for lag in SOFT_LAGS:
             t = x["detected"] + lag
-            asian = market_at(books, market, side, t) if t < kickoff else []
+            asian = market_at(books, market, side, t, scans=seen) if t < kickoff else []
             if len(asian) < 3:
                 continue
             p = statistics.median(q["fair"][MAIN] for q in asian)
@@ -947,7 +974,10 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
     for sport in d.MARKETS:
         found = waves_of(moves, sport)
         wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
-        rows, missed = score(found, timeline(runs, wanted), results, events, now)
+        scans = {}
+        lines = timeline(runs, wanted, scans)
+        old_rows, _ = score(found, lines, results, events, now, scans, False)
+        rows, missed = score(found, lines, results, events, now, scans, True)
         counts[sport] = (len(found), len(rows))
         out += ["", f"# {sport.title()}", "", f"{len(found)} consensus moves rebuilt. Not scored: " + ", ".join(f"{k} {v}" for k, v in missed.items()) + "."]
         if sport == "football":
@@ -958,15 +988,20 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
                 and not any(y["sel"][0] == x["sel"][0] and y["sel"][3] == "full_time" and abs(y["detected"] - x["detected"]) <= 1800 for y in found)
             )
             out += [f"Half-time moves with no full-time move within 30 minutes: {flags}."]
-        out += section("Test matches (not seen when the rules were fixed)", [r for r in rows if r["test"]], False)
-        out += section("Earlier matches (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
+        for label, part in (("test", [r for r in old_rows if r["test"]]), ("earlier", [r for r in old_rows if not r["test"]])):
+            bets = [r for r in part if r["delay"] == 60 and r["verdict"] == "Bet"]
+            out += [f"One minute after the move, rule v1 called {len(bets)} Bets on {label} matches; the best book had already left the line in {sum(r['gone'] for r in bets)} of them."]
+        out += section("Test matches, rule v2 (the registered test: only books still on the line count)", [r for r in rows if r["test"]], False)
+        out += section("Test matches, rule v1 (kept for comparison)", [r for r in old_rows if r["test"]], False)
+        out += section("Earlier matches, rule v2 (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
+        out += section("Earlier matches, rule v1 (already seen, exploratory only)", [r for r in old_rows if not r["test"]], False)
         played = {x["sel"][0] for x in found if x["sel"][3] == "full_time"}
         if sport == "football" and history:
             ours = {e: events[e] for e in played if e in events}
             history = history(ours) if callable(history) else history
         if sport == "football" and history:
             linked = link(ours, history[1])
-            soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(history[0]), linked, results, now, flagged=True)
+            soft_rows, joined, left = score_soft(found, lines, soft_lines(history[0]), linked, results, now, flagged=True, scans=scans)
             held = "; ".join(f"{book} {have:,} of {total:,}" for book, (have, total) in sorted(limits(history[0]).items()))
             out += soft_section(
                 soft_rows, joined, len(played), left,
@@ -976,7 +1011,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
             counts["timed history"] = (joined, len(soft_rows))
         if sport == "football" and books:
             linked = link({e: events[e] for e in played if e in events}, books[1])
-            soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
+            soft_rows, joined, left = score_soft(found, lines, soft_lines(books[0]), linked, results, now, scans=scans)
             out += soft_section(soft_rows, joined, len(played), left)
             counts["other books"] = (joined, len(soft_rows))
             # Private file only: which of our matches was joined to which of theirs, to audit the join by eye.

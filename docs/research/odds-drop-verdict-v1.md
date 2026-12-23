@@ -89,3 +89,22 @@ Written before any of it was scored. The first book feed failed its control and 
 - The only metered reads are one fixture list per finished day, kept for good and never asked twice. No live odds calls.
 - The books are whichever of the plan's books answer. Same controls: SBO against SBO on the desk when it answers, and the sharp books as the control row.
 - Some records carry a stake limit. The report counts them per book, to see if Pinnacle's limit can be tested as a sign of real volume. Nothing is built on it yet.
+
+## Rule v2, registered 23 Dec 2026 21:58 UK
+
+Written before any test match kicked off (the first is from 24 Dec 2026 05:00 UK).
+
+**Why.** v1 let a book's odds stand for 420 seconds after their last receipt. A book that had already left a line, most often a handicap line it had just moved off, kept counting as the best odds. A replay on the live desk of the last 24 hours of seen matches found 18 v1 Bets, and in 6 the best book was no longer on that line at the judged moment. All 6 were full-time Asian handicap. So v1 can call Bet on odds nobody can take. The flaw was found on seen matches and fixed on the ground of what can be taken, not on returns.
+
+**The one change.** A book counts on a line only if it was received on that line at the match's latest known scan at or before the judged moment. The latest known scan is the latest receipt of any book on any line of that match. This applies to the best book, to the other books that make the fair odds, and to the books that make the close. The 420 seconds stay as an outer limit.
+
+**Everything else is v1.** Taken 60 seconds after the move is first seen, power method, three or more books, the same Bet, Watch and Skip limits, the same grades, the same measure, ranges and decision points.
+
+**Which rule decides.** v2 is the registered test from 24 Dec 05:00 UK. v1 keeps running beside it for comparison only and decides nothing. Every report shows both, and counts the v1 Bets whose best book had already left the line.
+
+**Limit.** The lab knows a scan only where some line of the match started or ended a run of odds, so "latest known scan" can be slightly older than the true one. The desk sees every scan and may drop a book a little sooner than the lab. The lab stays the judge.
+
+## Tried so far (updated)
+
+- v1: 23 Dec 18:13 UK. Kept for comparison.
+- v2: this section. The registered test.

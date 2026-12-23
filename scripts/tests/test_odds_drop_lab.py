@@ -91,8 +91,9 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(lab.verdict(self.opp(2.05, 0.5), "full_time", 60, 4)["verdict"], "Skip")
 
 
-def board():
-    """Three books cut the home side from 2.10 to 2.00. A fourth is still at 2.12."""
+def board(left_line=False):
+    """Three books cut the home side from 2.10 to 2.00. A fourth is still at 2.12.
+    With left_line, that fourth book was last seen on the line 5 seconds before the move was complete."""
     db = d.connect(":memory:")
     steam.connect(db)
     key = ("football", EVENT, KICKOFF)
@@ -113,8 +114,9 @@ def board():
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, at, T0 + 3000, json.dumps(new)))
             db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 3040, KICKOFF - 60, json.dumps(last)))
         series = json.dumps([*key, "hkjc", "1x2", "full_time", ""])
-        db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, T0 + 200, json.dumps(slow)))
-        db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 240, KICKOFF - 60, json.dumps(last)))
+        db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, T0 + 15 if left_line else T0 + 200, json.dumps(slow)))
+        if not left_line:
+            db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 240, KICKOFF - 60, json.dumps(last)))
         db.execute("INSERT INTO steam_results VALUES('football',?,'final',2,0,?)", (EVENT, KICKOFF + 9000))
     return db
 
@@ -338,6 +340,69 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(counts["timed history"][0], 1)
         for private in (EVENT, "Home FC", "id9"):
             self.assertNotIn(private, text)
+
+
+class OnTheLineTests(unittest.TestCase):
+    """v2 (23 Dec 2026): a book counts only if it was on that line at the match's latest scan."""
+
+    def test_a_book_that_left_the_line_stops_counting_at_the_next_scan(self):
+        runs = [(100, 200, {"home": 2.0})]
+        self.assertEqual(lab.standing(runs, 260)["home"], 2.0)             # v1: still inside the 420 seconds
+        self.assertEqual(lab.standing(runs, 260, last_scan=200)["home"], 2.0)  # no scan since its last receipt
+        self.assertIsNone(lab.standing(runs, 260, last_scan=247))          # a later scan did not have it
+
+    def test_the_latest_scan_is_the_last_receipt_of_any_line_of_the_match(self):
+        self.assertEqual(lab.last_scan([100, 147, 194, 241], 200), 194)
+        self.assertEqual(lab.last_scan([100, 147], 147), 147)
+        self.assertIsNone(lab.last_scan([100], 50))
+        self.assertIsNone(lab.last_scan(None, 50))
+
+    def test_only_books_on_the_line_now_make_the_market(self):
+        full = {"home": 2.0, "draw": 3.4, "away": 3.9}
+        books = {"crown": [(0, 300, full)], "sbobet": [(0, 300, full)], "hkjc": [(0, 200, dict(full, home=2.3))]}
+        scans = [0, 47, 100, 153, 200, 253, 300]
+        self.assertEqual(len(lab.market_at(books, "1x2", "home", 260)), 3)
+        self.assertEqual([q["book"] for q in lab.market_at(books, "1x2", "home", 260, scans=scans)], ["crown", "sbobet"])
+        self.assertEqual(len(lab.market_at(books, "1x2", "home", 210, scans=scans)), 3)
+
+    def test_every_receipt_of_the_match_is_a_scan(self):
+        key = ("football", EVENT, KICKOFF)
+        rows = [
+            (json.dumps([*key, "crown", "1x2", "full_time", ""]), 100.0, 200.0, '{"home":"2.0"}'),
+            (json.dumps([*key, "crown", "totals", "half_time", "1"]), 247.0, 247.0, '{"over":"2.0"}'),
+            (json.dumps(["football", "other", KICKOFF, "crown", "1x2", "full_time", ""]), 900.0, 900.0, '{"home":"2.0"}'),
+        ]
+        scans = {}
+        lab.timeline(rows, {(EVENT, round(KICKOFF), "1x2", "full_time", "")}, scans)
+        self.assertEqual(scans, {EVENT: [100.0, 200.0, 247.0]})
+
+    def scored(self, strict):
+        db = board(left_line=True)
+        self.addCleanup(db.close)
+        moves, runs, events = lab.gather(db, [])
+        found = lab.waves_of(moves, "football")
+        wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
+        scans = {}
+        lines = lab.timeline(runs, wanted, scans)
+        rows, _ = lab.score(found, lines, {EVENT: (2, 0)}, events, KICKOFF + 20000, scans, strict)
+        return {r["delay"]: r for r in rows}
+
+    def test_v1_calls_bet_on_odds_that_are_gone_and_says_so(self):
+        at = self.scored(strict=False)
+        self.assertEqual((at[0]["odds"], at[0]["verdict"], at[0]["gone"]), (2.12, "Bet", True))
+
+    def test_v2_does_not(self):
+        at = self.scored(strict=True)
+        self.assertEqual((at[0]["odds"], at[0]["gone"]), (2.0, False))
+        self.assertNotEqual(at[0]["verdict"], "Bet")
+
+    def test_the_report_shows_both_rules_and_the_count_of_gone_odds(self):
+        db = board(left_line=True)
+        self.addCleanup(db.close)
+        text, _ = lab.report(db, [], [], KICKOFF + 20000)
+        self.assertIn("rule v2", text)
+        self.assertIn("rule v1", text)
+        self.assertIn("the best book had already left the line in 1", text)
 
 
 class RangeTests(unittest.TestCase):
