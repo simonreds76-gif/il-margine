@@ -25,7 +25,17 @@ import {
   type Tick,
 } from "./moves";
 import { packRuns, toColumns, type Columns } from "./pack";
-import { GRACE, marketAt, opportunity, standing, verdict, waves, type LineRun, type Verdict, type Wave } from "./verdict";
+import {
+  GRACE,
+  marketAt,
+  opportunity,
+  standing,
+  verdict,
+  waves,
+  type LineRun,
+  type Verdict,
+  type Wave,
+} from "./verdict";
 
 export type Run = {
   state: "running" | "complete" | "failed";
@@ -80,23 +90,24 @@ export type Call = Partial<Verdict> & {
 // Everything a row on the list shows. buildRow is the only place that fills
 // it: a new field (a verdict, fair odds, a grade) is added here, set there,
 // and drawn in Board.tsx.
-export type DeskRow = Base & Call & {
-  // Against this book's own record: below everything before it, or a step
-  // down inside a drift.
-  tag?: "low" | "pullback";
-  // Seconds until the same book put the odds back.
-  undone?: number;
-  // % below the lowest of the other books at that moment.
-  below?: number;
-  // The odds at this book now, against the move.
-  now?: { price: number; state: State };
-  // Change since the first odds of the day at this book, ready to print.
-  day?: string;
-  // Books in the order they moved: [book, seconds after the first].
-  order?: [string, number][];
-  // Which small graph belongs to the row: an index into DeskList.sparks.
-  spark?: number;
-};
+export type DeskRow = Base &
+  Call & {
+    // Against this book's own record: below everything before it, or a step
+    // down inside a drift.
+    tag?: "low" | "pullback";
+    // Seconds until the same book put the odds back.
+    undone?: number;
+    // % below the lowest of the other books at that moment.
+    below?: number;
+    // The odds at this book now, against the move.
+    now?: { price: number; state: State };
+    // Change since the first odds of the day at this book, ready to print.
+    day?: string;
+    // Books in the order they moved: [book, seconds after the first].
+    order?: [string, number][];
+    // Which small graph belongs to the row: an index into DeskList.sparks.
+    spark?: number;
+  };
 // One consensus move, with the odds as the median of its books.
 export type SteamRow = Call & {
   id: string;
@@ -118,6 +129,9 @@ export type BetRow = Base &
     // Seconds until that book went under the minimum or stopped offering the
     // odds. Absent while they are still there, or if they lasted to kick-off.
     gone?: number;
+    // That book had already left the line when the Bet was judged. The rule
+    // lets odds stand for 420 seconds, so it still counted them.
+    off?: true;
     // That book's latest odds: now, or the last before kick-off.
     last?: number;
     // The verdict on the odds now, while the match has not started.
@@ -206,14 +220,13 @@ export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => tr
   return {
     charts,
     calls: new Map(),
-    wave: (m) => (m.kind === "price" ? wavesOf(selection(m)).findLast((w) => inWave(m, w, w.detected - WAVE)) : undefined),
+    wave: (m) =>
+      m.kind === "price" ? wavesOf(selection(m)).findLast((w) => inWave(m, w, w.detected - WAVE)) : undefined,
     waves: () =>
       [...bySelection].flatMap(([id, moves]) =>
         wavesOf(id).map((wave) => ({
           wave,
-          first: moves
-            .filter((m) => inWave(m, wave, wave.end - WAVE))
-            .reduce((a, b) => (b.quoted < a.quoted ? b : a)),
+          first: moves.filter((m) => inWave(m, wave, wave.end - WAVE)).reduce((a, b) => (b.quoted < a.quoted ? b : a)),
         })),
       ),
     board(m) {
@@ -378,33 +391,50 @@ export function goneAfter(runs: LineRun[], side: string, taken: number, minimum:
   }
 }
 
+// Whether a book was missing from a line at `taken`: another book was received
+// on that line after this one was last seen. Books in one reply share a time.
+export function wasOff(board: Record<string, LineRun[]>, book: string, taken: number) {
+  const seen = board[book].findLast(([start]) => start <= taken)?.[1] ?? 0;
+  return Object.values(board).some((runs) =>
+    runs.some(([start, end]) => [start, end].some((t) => t > seen + 1 && t <= taken)),
+  );
+}
+
 // Every Bet of the last 24 hours, started matches included. A Bet needs a
 // full-time line where three books shortened, so nothing else is looked at.
 function buildBets(data: Snapshot, now: number): BetRow[] {
-  const lineOf = (m: Move) => [fixture(m), m.market, m.period, m.line].join("/");
-  const books = new Map<string, Set<string>>();
+  const lines = new Map<string, { moves: Move[]; sides: Map<string, Set<string>> }>();
   for (const m of [...(data.leadIn ?? []), ...data.moves]) {
-    if (m.kind !== "price" || m.period !== "full_time" || !(Number(m.drop) > 0)) continue;
-    const id = selection(m);
-    if (!books.has(id)) books.set(id, new Set());
-    books.get(id)!.add(m.book);
+    if (m.kind !== "price" || m.period !== "full_time") continue;
+    const id = [m.event, m.kickoff, m.market, m.line].join("/");
+    let line = lines.get(id);
+    if (!line) lines.set(id, (line = { moves: [], sides: new Map() }));
+    line.moves.push(m);
+    if (!(Number(m.drop) > 0)) continue;
+    if (!line.sides.has(m.side)) line.sides.set(m.side, new Set());
+    line.sides.get(m.side)!.add(m.book);
   }
-  const lines = new Set<string>();
+  const kept = new Set<Move>();
+  for (const { moves, sides } of lines.values())
+    if ([...sides.values()].some((books) => books.size >= 3)) for (const m of moves) kept.add(m);
+  const index = indexMoves(data, (m) => kept.has(m));
   const known = new Set(data.moves);
-  for (const m of data.moves) if ((books.get(selection(m))?.size ?? 0) >= 3) lines.add(lineOf(m));
-  const index = indexMoves(data, (m) => m.period === "full_time" && lines.has(lineOf(m)));
   return index.waves().flatMap(({ wave, first }): BetRow[] => {
     const taken = wave.detected + 60;
     if (taken > now || !known.has(first)) return [];
     const call = callOf(first, index, taken);
     if (call.verdict !== "Bet") return [];
-    const runs = index.board(first)[call.bestBook!];
+    const board = index.board(first);
+    const runs = board[call.bestBook!];
     const until = Math.min(now, first.kickoff);
     const gone = goneAfter(runs, first.side, taken, call.minimum!, until);
     const last =
-      now < first.kickoff ? standing(runs, now)?.[first.side] : runs.findLast(([start]) => start <= until)?.[2][first.side];
+      now < first.kickoff
+        ? standing(runs, now)?.[first.side]
+        : runs.findLast(([start]) => start <= until)?.[2][first.side];
     const stands = now < first.kickoff ? callOf(first, index, now) : {};
-    const { sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind } = first;
+    const { sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind } =
+      first;
     return [
       {
         ...{ sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind },
@@ -412,6 +442,7 @@ function buildBets(data: Snapshot, now: number): BetRow[] {
         ...call,
         taken,
         ...(gone != null && { gone: Math.round(gone) }),
+        ...(wasOff(board, call.bestBook!, taken) && { off: true as const }),
         ...(last != null && { last }),
         ...(gone == null && stands.verdict && { stands: stands.verdict + " " + stands.grade }),
       },

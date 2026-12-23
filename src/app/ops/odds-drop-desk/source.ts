@@ -54,14 +54,17 @@ const opened = createOpener<Pair>({
 // Built once per scan and dropped with it.
 const built = new WeakMap<Snapshot, Partial<Record<Scope, Buffer>>>();
 
-// The list as compressed JSON, with the scan it belongs to.
+// The list as compressed JSON, with the scan it belongs to and what it took,
+// in ms: opening the file (0 when it was open) and building the list.
 export async function packedList(sport: Sport, scope: Scope) {
+  const start = performance.now();
   const data = (await opened())?.[sport];
+  const open = performance.now() - start;
   if (!data) return null;
   if (!built.has(data)) built.set(data, {});
   const lists = built.get(data)!;
   const body = (lists[scope] ??= gzipSync(JSON.stringify(buildList(data, scope, Date.now() / 1000)), { level: 5 }));
-  return { scan: scanOf(data), body };
+  return { scan: scanOf(data), body, took: { open, build: performance.now() - start - open } };
 }
 
 // One match as compressed JSON, or null when it is not in the scan.
