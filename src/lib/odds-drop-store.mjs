@@ -41,6 +41,18 @@ async function readPair(storage, secret) {
   return pair;
 }
 
+// Both sports from one read of the file.
+export const loadPair = readPair;
+
+// A label of the stored file that changes with every upload, without
+// downloading it. Null when storage does not say.
+export async function fileMark(storage) {
+  const { data, error } = await storage.from(bucket).info(object);
+  if (error || !data) return null;
+  const parts = [data.version, data.etag, data.lastModified ?? data.updatedAt].filter(Boolean);
+  return parts.length ? parts.join("|") : null;
+}
+
 export async function loadSport(storage, secret, sport) {
   if (!sports.includes(sport)) throw Error("Invalid sport");
   const pair = await readPair(storage, secret);

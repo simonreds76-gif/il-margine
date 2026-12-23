@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import BookChart, { type ChartSeries } from "./BookChart";
 import { BOOKS, bookColor, bookName, day, hm, hms, kickoffText, odds, span } from "./books";
 import s from "./desk.module.css";
@@ -12,76 +12,35 @@ import {
   chartIndex,
   chartPoints,
   checkAt,
-  context,
   coverage,
-  feed,
   fixture,
   handicap,
   keyOf,
   lateMove,
   marketTag,
-  nowOf,
-  outOfLine,
-  reversedIn,
   selection,
   selectionLabel,
   sequenceIndex,
   seriesOf,
   STEAM,
-  steams,
-  tallyOf,
+  type Base,
   type Judged,
   type Leaders,
+  type LeaderPeriod,
   type SplitKey,
-  type Steam,
   timeScale,
   type Entry,
-  type History,
   type Move,
   type Order,
-  type Step,
-  type Tick,
   type View,
 } from "./moves";
+import { unpackRuns } from "./pack";
+import { API, listQuery } from "./query";
+import type { DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
+import { entriesOf, steamsOf, unpack, type Desk as DeskData, type SteamItem } from "./view";
 
-type Run = {
-  state: "running" | "complete" | "failed";
-  poll: number;
-  calls: number;
-  due: number | null;
-};
-export type Snapshot = {
-  run?: Run | null;
-  sport: string;
-  threshold: number;
-  history?: History;
-  leagues?: { league: string; competition: string; scheduled: number; priced: number; eligible: number }[];
-  moves: Move[];
-  leadIn?: Move[];
-  leaders?: Leaders;
-  health: {
-    at: number | null;
-    fixtures: number;
-    total: number;
-    stale: number;
-    fresh: number;
-    missing: number;
-    scheduled?: number;
-    unpolled?: number;
-    priced?: number;
-    flagged?: number;
-    old_quote?: number;
-    retained?: number;
-    old_snapshot?: number;
-    invalid_clock?: number;
-    // The collector replays every new move against its chart record.
-    chart_checked_day?: number;
-    chart_failed_day?: number;
-  };
-};
-
-const teams = (m: Move) => m.home + " v " + m.away;
-const percent = (m: Move) => {
+const teams = (m: { home: string; away: string }) => m.home + " v " + m.away;
+const percent = (m: Base) => {
   const n = Number(m.drop);
   return (n > 0 ? "−" : "+") + Math.abs(n).toFixed(1) + "%";
 };
@@ -134,11 +93,22 @@ function useNarrow() {
   );
 }
 
-export function PollStatus({ run, missing }: { run?: Run | null; missing: boolean }) {
-  const router = useRouter();
-  const [pending, start] = useTransition();
+function PollStatus({
+  run,
+  missing,
+  refresh: ask,
+  problem,
+  loading,
+}: {
+  run?: Run | null;
+  missing: boolean;
+  refresh: () => Promise<void>;
+  problem: string;
+  loading: boolean;
+}) {
+  const [pending, setPending] = useState(false);
   const [now, setNow] = useState(0);
-  const [checked, setChecked] = useState<{ at: number; poll?: number } | null>(null);
+  const [checked, setChecked] = useState<{ at: number } | null>(null);
   const cooldown = useRef(0);
   const next = useRef(0);
   const due = run?.due;
@@ -148,10 +118,11 @@ export function PollStatus({ run, missing }: { run?: Run | null; missing: boolea
     if (pending || t < cooldown.current) return;
     cooldown.current = t + 60;
     next.current = Math.max(t + 60, checkAt(t, due));
-    setChecked({ at: t, poll });
+    setChecked({ at: t });
     setNow(t);
-    start(() => router.refresh());
-  }, [router, pending, poll, due]);
+    setPending(true);
+    void ask().finally(() => setPending(false));
+  }, [ask, pending, due]);
 
   useEffect(() => {
     next.current = checkAt(Date.now() / 1000, due);
@@ -178,7 +149,9 @@ export function PollStatus({ run, missing }: { run?: Run | null; missing: boolea
     };
   }, [refresh]);
   const late = Boolean(run && due && now > due + 60);
-  const warning = !run
+  const warning = problem
+    ? problem
+    : !run
     ? "No scan yet"
     : run.state !== "complete"
       ? "Last scan was interrupted"
@@ -189,17 +162,17 @@ export function PollStatus({ run, missing }: { run?: Run | null; missing: boolea
           : "";
   const wait = checked ? Math.max(0, Math.ceil(checked.at + 60 - now)) : 0;
   return (
-    <div className={s.status} data-state={warning ? "warn" : "ok"}>
+    <div className={s.status} data-state={warning && !loading ? "warn" : "ok"}>
       <span className={s.dot} aria-hidden="true" />
       <span role="status">
-        <strong>{warning || "Live"}</strong>
+        <strong>{loading ? "Loading" : warning || "Live"}</strong>
         {run && <> · last scan {hms(run.poll)}</>}
         {run && late && now > 0 && <> ({span(now - run.poll)} ago)</>}
         {due && !late && <> · next about {hm(due)}</>}
       </span>
       <button
         type="button"
-        disabled={pending || wait > 0}
+        disabled={pending || loading || wait > 0}
         onClick={refresh}
         title="Check for a newer scan now. The desk also checks by itself."
       >
@@ -209,7 +182,7 @@ export function PollStatus({ run, missing }: { run?: Run | null; missing: boolea
   );
 }
 
-function LeagueLabel({ m }: { m: Move }) {
+function LeagueLabel({ m }: { m: { sport: string; league: string; competition: string } }) {
   const info = leagueInfo(m.sport, m.league, m.competition);
   return (
     <span className={s.league} title={info.label}>
@@ -316,10 +289,10 @@ function LeadStrip({ leaders, open }: { leaders?: Leaders; open: () => void }) {
   );
 }
 
-function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback: () => ReturnType<typeof tallyOf> }) {
+function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback?: LeaderPeriod }) {
   const [period, setPeriod] = useState<"day" | "week" | "all">("day");
   const [split, setSplit] = useState<SplitKey>("market");
-  const shown = leaders ? leaders.periods[period] : period === "day" ? fallback() : null;
+  const shown = leaders ? leaders.periods[period] : period === "day" ? fallback : null;
   return (
     <details className={s.leaders} open>
       <summary>Who moves first</summary>
@@ -441,7 +414,7 @@ function BookChip({ book, after, solo }: { book: string; after?: number; solo?: 
   );
 }
 
-function Odds({ m }: { m: Move }) {
+function Odds({ m }: { m: Base }) {
   if (m.kind === "shift")
     return (
       <span className={s.price} title="The main line, worked out from the most balanced odds at this book">
@@ -464,7 +437,7 @@ function Odds({ m }: { m: Move }) {
   );
 }
 
-function Pick({ m }: { m: Move }) {
+function Pick({ m }: { m: Base }) {
   return (
     <span className={s.pick}>
       <i data-half={m.period === "half_time" || undefined}>{marketTag(m.sport, m.market, m.period)}</i>
@@ -474,7 +447,9 @@ function Pick({ m }: { m: Move }) {
 }
 
 // A small picture of where this book's odds went around the move.
-function Spark({ points, at }: { points: Tick[]; at: number }) {
+function Spark({ runs, at }: { runs: number[] | undefined; at: number }) {
+  if (!runs) return null;
+  const points = chartPoints({} as Move, [], unpackRuns(runs));
   const from = Math.max(points[0]?.t ?? 0, at * 1000 - 2 * 3600000);
   const shown = points.filter((p) => p.t >= from);
   if (shown.length < 2) return null;
@@ -496,30 +471,28 @@ function Spark({ points, at }: { points: Tick[]; at: number }) {
   );
 }
 
-type Chosen = { fx: string; sel: string; key: string };
+type Chosen = { fx: string; sel: string; key: string; name: string };
 
 function Detail({
   data,
-  charts,
-  sequences,
   chosen,
   now,
   choose,
   close,
 }: {
-  data: Snapshot;
-  charts: Map<string, [number, number, number, number][]>;
-  sequences: Map<Move, Step[]>;
+  data: MatchData;
   chosen: Chosen;
   now: number;
-  choose: (m: Move) => void;
+  choose: (m: Base) => void;
   close?: () => void;
 }) {
+  const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
+  const sequences = useMemo(() => sequenceIndex([...data.leadIn, ...data.moves]), [data]);
   const [hot, setHot] = useState("");
   const [off, setOff] = useState<Set<string>>(new Set());
   const [whole, setWhole] = useState(false);
   const [all, setAll] = useState(false);
-  const match = data.moves.filter((m) => fixture(m) === chosen.fx);
+  const match = data.moves;
   const priced = match.filter((m) => m.kind === "price");
   const focus = match.find((m) => keyOf(m) === chosen.key) ?? priced.find((m) => selection(m) === chosen.sel);
   if (!focus) return null;
@@ -755,7 +728,116 @@ function saved(): Record<string, unknown> {
   }
 }
 
-export default function Board({ data }: { data: Snapshot }) {
+// Null means there is nothing new, or the match is no longer on file.
+async function ask<T>(query: string): Promise<T | null> {
+  let answer: Response;
+  try {
+    // The route marks every answer as not to be stored.
+    answer = await fetch(API + query);
+  } catch {
+    throw Error("No connection");
+  }
+  if (answer.status === 204 || answer.status === 410) return null;
+  if (answer.status === 404) throw Error("Log in again to see new odds");
+  if (!answer.ok) throw Error("Could not load new odds");
+  return answer.json();
+}
+
+// The page: header, status and board. The list is asked for on opening and
+// after each scan. Graphs are asked for one match at a time.
+export default function Desk({ sport }: { sport: string }) {
+  const [list, setList] = useState<DeskList | null>(null);
+  const [problem, setProblem] = useState("");
+  const held = useRef<DeskList | null>(null);
+  const wanted = useRef<Scope>("upcoming");
+  const load = useCallback(async () => {
+    const scope = wanted.current;
+    const old = held.current;
+    try {
+      const have = old?.scope === scope ? "&have=" + old.scan : "";
+      const next = await ask<DeskList>(listQuery(sport, scope) + have);
+      // The short list must not replace the full one after a switch to All 24h.
+      if (next && (scope === "all" || wanted.current === scope)) {
+        held.current = next;
+        setList(next);
+      }
+      setProblem("");
+    } catch (error) {
+      setProblem((error as Error).message);
+    }
+  }, [sport]);
+  const want = useCallback(
+    (scope: Scope) => {
+      wanted.current = scope;
+      if (scope === "all" && held.current?.scope !== "all") void load();
+    },
+    [load],
+  );
+  useEffect(() => void load(), [load]);
+  const data = useMemo(() => list && unpack(list), [list]);
+  const loading = !list && !problem;
+  return (
+    <main className={s.desk}>
+      <header className={s.top}>
+        <h1>Odds Drop Desk</h1>
+        <nav aria-label="Sport">
+          {["football", "basketball"].map((option) => (
+            <Link
+              key={option}
+              prefetch={false}
+              aria-current={sport === option ? "page" : undefined}
+              href={"/ops/odds-drop-desk?sport=" + option}
+            >
+              {option}
+            </Link>
+          ))}
+        </nav>
+        <PollStatus
+          run={list?.run}
+          missing={Boolean(list?.health.missing || list?.health.unpolled)}
+          refresh={load}
+          problem={problem}
+          loading={loading}
+        />
+      </header>
+      {data ? (
+        <Board data={data} want={want} problem={problem} />
+      ) : (
+        <p className={s.empty} role="status">
+          {loading ? "Loading the odds…" : "No odds data available. " + problem + "."}
+        </p>
+      )}
+    </main>
+  );
+}
+
+// The graph and moves of one match, asked for when it is opened and again
+// after each new scan while it stays open.
+function useMatch(sport: string, fx: string | undefined, scan: number) {
+  const [held, setHeld] = useState<Record<string, MatchData>>({});
+  const [failed, setFailed] = useState<{ fx: string; scan: number; text: string } | null>(null);
+  const data = fx ? held[fx] : undefined;
+  const have = data?.scan ?? -1;
+  const failure = failed && failed.fx === fx && failed.scan === scan ? failed.text : "";
+  useEffect(() => {
+    if (!fx || have >= scan || failure) return;
+    let live = true;
+    ask<MatchData>("?sport=" + sport + "&fx=" + encodeURIComponent(fx) + "&scan=" + scan).then(
+      (next) => {
+        if (!live) return;
+        if (next) setHeld((old) => Object.fromEntries([...Object.entries(old).filter(([k]) => k !== fx).slice(-9), [fx, next]]));
+        else setFailed({ fx, scan, text: "This match has no moves left in the last 24 hours." });
+      },
+      (error: Error) => live && setFailed({ fx, scan, text: error.message }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [sport, fx, scan, have, failure]);
+  return { data, failure, retry: () => setFailed(null) };
+}
+
+function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) => void; problem: string }) {
   const [league, setLeague] = useState("");
   const [book, setBook] = useState("");
   const [market, setMarket] = useState("");
@@ -770,7 +852,6 @@ export default function Board({ data }: { data: Snapshot }) {
   const [blips, setBlips] = useState(false);
   const [upcoming, setUpcoming] = useState(true);
   const [chosen, setChosen] = useState<Chosen | null>(null);
-  const [closed, setClosed] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [limit, setLimit] = useState(80);
   const [loaded, setLoaded] = useState(false);
@@ -814,142 +895,61 @@ export default function Board({ data }: { data: Snapshot }) {
     }
   }, [loaded, book, period, query, threshold, minBooks, hideLate, pullbacks, blips, upcoming, view, sort]);
 
-  const charts = useMemo(() => chartIndex(data.moves, data.history), [data]);
-  const sequences = useMemo(() => sequenceIndex([...(data.leadIn ?? []), ...data.moves]), [data]);
+  useEffect(() => want(upcoming ? "upcoming" : "all"), [want, upcoming]);
+
   const h = data.health;
-  const slate = data.leagues ?? [];
-  const labels = useMemo(() => {
-    const names = new Map((data.leagues ?? []).map((l) => [l.league, l.competition]));
-    for (const m of data.moves) if (m.league) names.set(m.league, m.competition);
-    return new Map(Array.from(names, ([id, raw]) => [id, leagueInfo(data.sport, id, raw)]));
-  }, [data]);
+  const { labels } = data;
   const leagues = Array.from(labels).sort((a, b) => a[1].label.localeCompare(b[1].label, "en"));
   const cutoff = Number(threshold) > 0 ? Number(threshold) : data.threshold;
-  const words = query.trim().toLowerCase();
-  const entries = useMemo(() => {
-    const rows = data.moves.filter(
-      (m) =>
-        (!upcoming || m.kickoff > now) &&
-        (!league || league === m.league) &&
-        (!book || book === m.book) &&
-        (!market || market === m.market) &&
-        (!period || period === m.period) &&
-        (!words ||
-          (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition)).toLowerCase().includes(words)),
-    );
-    const books = (m: Move) => new Set((sequences.get(m) ?? [{ move: m }]).map((x) => x.move.book)).size;
-    const seen = new Map<string, Tick[]>();
-    const skip = (m: Move) => {
-      const id = seriesOf(m);
-      if (!seen.has(id)) seen.set(id, chartPoints(m, [], charts.get(id)));
-      const points = seen.get(id);
-      return (
-        (!pullbacks && context(m, points)?.kind === "pullback") || (!blips && reversedIn(m, points) != null)
-      );
-    };
-    return feed(rows, {
-      view,
-      cutoff,
-      order: sort,
-      minBooks,
-      hideLate,
-      books,
-      skip: pullbacks && blips ? undefined : skip,
-    });
-  }, [
-    data,
-    labels,
-    sequences,
-    charts,
-    now,
-    upcoming,
-    league,
-    book,
-    market,
-    period,
-    words,
-    view,
-    cutoff,
-    sort,
-    minBooks,
-    hideLate,
-    pullbacks,
-    blips,
-  ]);
-  // Consensus moves use every book, whatever the Book filter says.
-  const steamGroups = useMemo(() => {
-    if (view !== "steam") return [];
-    const rows = data.moves.filter(
-      (m) =>
-        (!upcoming || m.kickoff > now) &&
-        (!league || league === m.league) &&
-        (!market || market === m.market) &&
-        (!period || period === m.period) &&
-        (!words ||
-          (teams(m) + " " + (labels.get(m.league)?.search ?? m.competition)).toLowerCase().includes(words)),
-    );
-    const found = steams(rows, (m, b) => chartPoints(m, [], charts.get(selection(m) + "/" + b)));
-    const byMatch = new Map<string, Steam[]>();
-    for (const st of found) {
-      const id = fixture(st.first);
-      if (!byMatch.has(id)) byMatch.set(id, []);
-      byMatch.get(id)!.push(st);
-    }
-    const strength = (x: Steam) => x.books.length * 100 + x.median;
-    const groups = [...byMatch.values()].map((list) =>
-      list.sort((x, y) => (sort === "newest" ? y.end - x.end : 0) || strength(y) - strength(x)),
-    );
-    return groups.sort(
-      (x, y) =>
-        (sort === "soonest" ? x[0].first.kickoff - y[0].first.kickoff : 0) ||
-        (sort === "newest" ? y[0].end - x[0].end : 0) ||
-        strength(y[0]) - strength(x[0]),
-    );
-  }, [data, labels, charts, view, now, upcoming, league, market, period, words, sort]);
-  const pickOf = (m: Move): Chosen => ({ fx: fixture(m), sel: selection(m), key: keyOf(m) });
-  const choose = (m: Move) => {
-    setChosen(pickOf(m));
-    setClosed(false);
-  };
-  // On a wide screen the chart always shows something: the top row by default.
-  const kept = chosen && data.moves.some((m) => fixture(m) === chosen.fx) ? chosen : null;
-  const top = view === "steam" ? steamGroups[0]?.[0].first : entries[0]?.lead;
-  const open = closed ? null : (kept ?? (!narrow && top ? pickOf(top) : null));
-  const sortNote = SORTS.find(([k]) => k === sort)?.[2];
-  const detail = open && (
-    <Detail
-      key={open.fx}
-      data={data}
-      charts={charts}
-      sequences={sequences}
-      chosen={open}
-      now={now}
-      choose={choose}
-      close={narrow ? () => setClosed(true) : undefined}
-    />
+  // The last kick-off that has passed. The list only changes when this does.
+  const passed = useMemo(() => [...new Set(data.rows.map((m) => m.kickoff))], [data])
+    .filter((t) => t <= now)
+    .reduce((a, b) => Math.max(a, b), 0);
+  const filters = useMemo(
+    () => ({ view, sort, league, book, market, period, query, cutoff, minBooks, hideLate, pullbacks, blips, upcoming }),
+    [view, sort, league, book, market, period, query, cutoff, minBooks, hideLate, pullbacks, blips, upcoming],
   );
+  const entries = useMemo(() => (view === "steam" ? [] : entriesOf(data, filters, passed)), [data, filters, passed, view]);
+  const steamGroups = useMemo(() => (view === "steam" ? steamsOf(data, filters, passed) : []), [data, filters, passed, view]);
+  const choose = (m: Base) => setChosen({ fx: fixture(m), sel: selection(m), key: keyOf(m), name: teams(m) });
+  // Nothing opens by itself: a graph is loaded for the match that is clicked.
+  const open = chosen;
+  const match = useMatch(data.sport, open?.fx, data.scan);
+  const waiting = !upcoming && data.scope !== "all";
+  const sortNote = SORTS.find(([k]) => k === sort)?.[2];
+  const close = narrow ? () => setChosen(null) : undefined;
+  const detail =
+    open &&
+    (match.data ? (
+      <Detail key={open.fx} data={match.data} chosen={open} now={now} choose={choose} close={close} />
+    ) : (
+      <section className={s.detail} aria-label="Match detail">
+        <header>
+          <h2>{open.name}</h2>
+          {close && (
+            <button type="button" className={s.link} onClick={close}>
+              Close
+            </button>
+          )}
+        </header>
+        <p className={s.loading} role="status">
+          {match.failure || "Loading the graph…"}
+          {match.failure && (
+            <button type="button" className={s.link} onClick={match.retry}>
+              Try again
+            </button>
+          )}
+        </p>
+      </section>
+    ));
 
-  const row = (e: Entry) => {
+  const row = (e: Entry<DeskRow>) => {
     const m = e.lead;
     const isOpen = expanded.has(e.id);
     const others = e.moves.filter((x) => x !== m);
-    const points = m.kind === "price" ? chartPoints(m, [], charts.get(seriesOf(m))) : [];
-    const state = nowOf(m, points);
-    const kind = context(m, points)?.kind;
-    const undone = m.kind === "price" ? reversedIn(m, points) : null;
-    const apart =
-      m.kind === "price" && Number(m.drop) > 0
-        ? outOfLine(
-            m,
-            Object.keys(BOOKS)
-              .filter((b) => b !== m.book)
-              .map((b) => chartPoints(m, [], charts.get(selection(m) + "/" + b))),
-          )
-        : null;
-    const onDay = state && points[0] ? (100 * (state.price - points[0].price)) / points[0].price : null;
+    const { now: state, tag: kind, undone, below: apart, day: onDay, order = [] } = m;
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
-    const order = bookOrder(sequences.get(m));
     // Name the other headline only when it says something the row does not.
     const other =
       sort !== "newest" ? e.latest : Number(e.biggest.drop) >= Number(m.drop) + 2 ? e.biggest : m;
@@ -1005,7 +1005,7 @@ export default function Board({ data }: { data: Snapshot }) {
               {order.length ? (
                 order
                   .slice(0, 3)
-                  .map((x) => <BookChip key={x.book} book={x.book} after={x.after} solo={order.length === 1} />)
+                  .map(([b, after]) => <BookChip key={b} book={b} after={after} solo={order.length === 1} />)
               ) : (
                 <BookChip book={m.book} />
               )}
@@ -1013,14 +1013,14 @@ export default function Board({ data }: { data: Snapshot }) {
             </span>
           </span>
           <span className={s.state}>
-            {points.length > 1 && <Spark points={points} at={m.received} />}
+            {m.spark != null && <Spark runs={data.sparks[m.spark]} at={m.received} />}
             {state && (
               <small data-state={state.state}>
                 {started ? "Last" : "Now"} <b>{odds(state.price)}</b> {STATE[state.state]}
                 {onDay != null && (
                   <span title="Change since the first odds we recorded for this book, up to 24 hours back">
                     {" "}
-                    · day {(onDay < 0 ? "−" : "+") + Math.abs(onDay).toFixed(1)}%
+                    · day {onDay}
                   </span>
                 )}
               </small>
@@ -1073,34 +1073,14 @@ export default function Board({ data }: { data: Snapshot }) {
     );
   };
 
-  const steamRow = (group: Steam[]) => {
+  const steamRow = (group: SteamItem[]) => {
     const st = group[0];
     const m = st.first;
     const id = fixture(m);
     const isOpen = expanded.has(id);
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
-    const mid = (xs: number[]) => {
-      const v = [...xs].sort((x, y) => x - y);
-      return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
-    };
-    const before = mid(st.books.map((b) => b.before));
-    const after = mid(st.books.map((b) => b.after));
-    const latest = st.books
-      .map((b) => chartPoints(m, [], charts.get(selection(m) + "/" + b.book)).at(-1)?.price)
-      .filter((p): p is number => p != null);
-    const nowPrice = latest.length ? mid(latest) : null;
-    const state =
-      nowPrice == null
-        ? null
-        : nowPrice < after - 0.0005
-          ? "shorter"
-          : nowPrice <= after + 0.005
-            ? "held"
-            : nowPrice >= before - 0.0005
-              ? "reversed"
-              : "drifted";
-    const took = Math.max(0, st.end / 1000 - st.books[0].first.received);
+    const { before, after, now: state, took } = st;
     const active = open?.fx === id;
     return (
       <li key={st.id} className={s.row} data-active={active}>
@@ -1120,7 +1100,7 @@ export default function Board({ data }: { data: Snapshot }) {
                 {odds(before)} <em>→</em> <b>{odds(after)}</b>
                 <i data-dir="down">−{st.median.toFixed(1)}%</i>
               </span>
-              <i className={s.low}>{st.books.length} books</i>
+              <i className={s.low}>{st.order.length} books</i>
             </span>
           </span>
           <span className={s.who}>
@@ -1131,16 +1111,16 @@ export default function Board({ data }: { data: Snapshot }) {
               </small>
             </span>
             <span className={s.chain}>
-              {st.books.slice(0, 3).map((b) => (
-                <BookChip key={b.book} book={b.book} after={Math.round(b.first.quoted - m.quoted)} />
+              {st.order.slice(0, 3).map(([b, later]) => (
+                <BookChip key={b} book={b} after={later} />
               ))}
-              {st.books.length > 3 && <small>+{st.books.length - 3} more</small>}
+              {st.order.length > 3 && <small>+{st.order.length - 3} more</small>}
             </span>
           </span>
           <span className={s.state}>
-            {state && nowPrice != null && (
-              <small data-state={state}>
-                {started ? "Last" : "Now"} <b>{odds(nowPrice)}</b> {STATE[state]}
+            {state && (
+              <small data-state={state.state}>
+                {started ? "Last" : "Now"} <b>{odds(state.price)}</b> {STATE[state.state]}
               </small>
             )}
           </span>
@@ -1164,10 +1144,10 @@ export default function Board({ data }: { data: Snapshot }) {
         {isOpen && (
           <ul className={s.sub}>
             {group.slice(1).map((x) => (
-              <li key={x.id} data-active={open?.sel === x.sel}>
+              <li key={x.id} data-active={open?.sel === selection(x.first)}>
                 <button type="button" onClick={() => choose(x.first)}>
                   <time>{hms(x.first.quoted)}</time>
-                  <span className={s.chip}>{x.books.length} books</span>
+                  <span className={s.chip}>{x.order.length} books</span>
                   <Pick m={x.first} />
                   <span className={s.price}>
                     <i data-dir="down">−{x.median.toFixed(1)}%</i>
@@ -1295,13 +1275,7 @@ export default function Board({ data }: { data: Snapshot }) {
           {view === "steam" && (
             <WhoLeads
               leaders={data.leaders}
-              fallback={() =>
-                tallyOf(
-                  steams(data.moves, (m, b) => chartPoints(m, [], charts.get(selection(m) + "/" + b))).filter(
-                    (w) => w.end / 1000 >= now - 86400,
-                  ),
-                )
-              }
+              fallback={data.tally}
             />
           )}
           {h.chart_failed_day ? (
@@ -1310,6 +1284,11 @@ export default function Board({ data }: { data: Snapshot }) {
               record. Treat the charts with care until this is cleared.
             </p>
           ) : null}
+          {waiting && (
+            <p className={s.loading} role="status">
+              {problem || "Loading the matches that have started…"}
+            </p>
+          )}
           {count ? (
             <ol>
               {view === "steam" ? steamGroups.slice(0, limit).map(steamRow) : entries.slice(0, limit).map(row)}
@@ -1330,14 +1309,14 @@ export default function Board({ data }: { data: Snapshot }) {
             </p>
           )}
         </section>
-        {!narrow && <aside className={s.side}>{detail || <p className={s.empty}>Pick a match to see its chart.</p>}</aside>}
+        {!narrow && <aside className={s.side}>{detail || <p className={s.empty}>Click a match to see its graph.</p>}</aside>}
       </div>
       <details className={s.feedInfo}>
         <summary>Feed details</summary>
         <p>
           Pre-match odds only, full time and half time. Last odds received{" "}
           {h.at ? hms(h.at) : "never"}. {h.priced ?? "—"} of {h.scheduled ?? h.fixtures} fixtures have odds
-          {slate.length > 0 && <>, in {slate.filter((l) => l.priced > 0).length} of {slate.length} leagues</>}.{" "}
+          {data.slate.total > 0 && <>, in {data.slate.priced} of {data.slate.total} leagues</>}.{" "}
           {h.missing || 0} failed and {h.unpolled || 0} were not checked in the last scan.
           {h.total && h.flagged != null ? (
             <>

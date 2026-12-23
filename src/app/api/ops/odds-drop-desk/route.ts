@@ -1,0 +1,41 @@
+import { isAdminSession } from "@/lib/admin-auth";
+import { oneMatch, packedList, SPORTS } from "@/app/ops/odds-drop-desk/source";
+
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
+const headers = { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" };
+const empty = (status: number) => new Response(null, { status, headers });
+
+/**
+ * Private: everything the odds drop desk loads. One route on purpose, so the
+ * list and the graphs run in the same function and share one opened file.
+ *   ?sport=football[&scope=all][&have=scan]  the list, 204 when `have` is the newest scan
+ *   ?sport=football&fx=match[&scan=scan]     one match with its full graph, 410 when it has left the 24 hours
+ */
+export async function GET(request: Request) {
+  if (!(await isAdminSession())) return empty(404);
+  const query = new URL(request.url).searchParams;
+  const sport = SPORTS.find((s) => s === query.get("sport"));
+  const fx = query.get("fx");
+  if (!sport || (fx != null && (!fx || fx.length > 300))) return empty(400);
+  try {
+    let body: Buffer;
+    if (fx) {
+      const match = await oneMatch(sport, fx, Number(query.get("scan")) || undefined);
+      if (!match) return empty(410);
+      body = match;
+    } else {
+      const list = await packedList(sport, query.get("scope") === "all" ? "all" : "upcoming");
+      if (!list) return empty(503);
+      if (query.get("have") === String(list.scan)) return empty(204);
+      body = list.body;
+    }
+    // Sent as a stream: a busy day's full list can pass the size limit of a single response.
+    return new Response(new Blob([new Uint8Array(body)]).stream(), {
+      headers: { ...headers, "Content-Type": "application/json", "Content-Encoding": "gzip" },
+    });
+  } catch {
+    return empty(503);
+  }
+}

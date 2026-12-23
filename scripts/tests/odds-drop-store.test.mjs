@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { publish, loadSport } from "../../src/lib/odds-drop-store.mjs";
+import { publish, loadSport, loadPair, fileMark } from "../../src/lib/odds-drop-store.mjs";
 
 const football = { sport: "football", run: { poll: 17 }, health: {}, moves: [{ sport: "football", home: "hidden team" }] };
 const basketball = { sport: "basketball", run: { poll: 17 }, health: {}, moves: [] };
@@ -46,4 +46,18 @@ test("refuse missing, unknown or public bucket and mixed snapshots", async () =>
   await assert.rejects(publish(store, "test", { football, basketball: { ...basketball, run: { poll: 16 } } }));
   await assert.rejects(publish(store, "test", { football, basketball: football }));
   assert.equal(store.writes, 0);
+});
+test("one read gives both sports, and the label is read without the file", async () => {
+  const store = mockStorage();
+  await publish(store, "test", data);
+  assert.deepEqual(await loadPair(store, "test"), data);
+  store.download = async () => assert.fail("the label must not download the file");
+  store.info = async (name) => ({ data: { name, version: "v1", etag: "e", lastModified: "t" } });
+  const first = await fileMark(store);
+  store.info = async (name) => ({ data: { name, version: "v2", etag: "e2", lastModified: "t" } });
+  assert.ok(first && first !== await fileMark(store));
+  store.info = async () => ({ error: {} });
+  assert.equal(await fileMark(store), null);
+  store.info = async (name) => ({ data: { name } });
+  assert.equal(await fileMark(store), null);
 });

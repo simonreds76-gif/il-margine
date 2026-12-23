@@ -23,6 +23,9 @@ export type Move = {
   lag: number | null;
   uk: { at: number; book: string; price: number } | null;
 };
+// What a list row and the sorting need. The full move adds the extras that
+// only the open match shows.
+export type Base = Omit<Move, "books" | "leaders" | "lag" | "uk">;
 export type Order = "largest" | "newest" | "soonest";
 export type Step = {
   move: Move;
@@ -32,13 +35,13 @@ export type Step = {
 };
 
 const priority = ["crown", "sbobet", "macau", "m8bet", "nova88", "hkjc"];
-export const fixture = (m: Move) => [m.sport, m.event, m.kickoff].join("/");
-export const selection = (m: Move) => [fixture(m), m.market, m.period, m.line, m.side].join("/");
-export const keyOf = (m: Move) => [selection(m), m.kind, m.poll, m.book].join("/");
+export const fixture = (m: Pick<Move, "sport" | "event" | "kickoff">) => [m.sport, m.event, m.kickoff].join("/");
+export const selection = (m: Base) => [fixture(m), m.market, m.period, m.line, m.side].join("/");
+export const keyOf = (m: Base) => [selection(m), m.kind, m.poll, m.book].join("/");
 
 // "Newest" means when the odds moved (the provider's change time), not
 // when our scan happened to pick the move up.
-export function ordered(rows: Move[], order: Order) {
+export function ordered<T extends Base>(rows: T[], order: Order) {
   return [...rows].sort((a, b) => {
     const size = Number(b.drop) - Number(a.drop);
     const latest = b.quoted - a.quoted || b.received - a.received;
@@ -52,8 +55,8 @@ export function ordered(rows: Move[], order: Order) {
   });
 }
 
-export function groupByFixture(rows: Move[]) {
-  const groups = new Map<string, Move[]>();
+export function groupByFixture<T extends Base>(rows: T[]) {
+  const groups = new Map<string, T[]>();
   for (const m of rows) {
     const id = fixture(m);
     if (!groups.has(id)) groups.set(id, []);
@@ -120,40 +123,40 @@ export function checkAt(now: number, due?: number | null) {
 
 // Drops this close to kick-off are mostly closing or in-play transitions.
 export const FINAL_SECONDS = 300;
-export const lateMove = (m: Move) => m.kickoff - m.received < FINAL_SECONDS;
+export const lateMove = (m: Base) => m.kickoff - m.received < FINAL_SECONDS;
 
 export type View = "review" | "steam" | "drops" | "all" | "shift";
-export type FeedOptions = {
+export type FeedOptions<T extends Base = Move> = {
   view: View;
   cutoff: number;
   order: Order;
   minBooks?: number;
   hideLate?: boolean;
   // Distinct books that dropped the same selection in one sequence.
-  books?: (m: Move) => number;
+  books?: (m: T) => number;
   // Drops to leave out of the main list: pullbacks, blips.
-  skip?: (m: Move) => boolean;
+  skip?: (m: T) => boolean;
 };
 // One match in the feed. `lead` is the move the row shows. `latest` and
 // `biggest` let the row name the other one when they differ.
-export type Entry = { id: string; lead: Move; latest: Move; biggest: Move; moves: Move[] };
+export type Entry<T extends Base = Move> = { id: string; lead: T; latest: T; biggest: T; moves: T[] };
 
 // Moves that land within this many seconds of a match's latest move count
 // as the same wave, so "Newest" can show the biggest drop of that wave.
 export const WAVE_SECONDS = 120;
 
-export function feed(rows: Move[], o: FeedOptions): Entry[] {
+export function feed<T extends Base>(rows: T[], o: FeedOptions<T>): Entry<T>[] {
   const drops = o.view === "review" || o.view === "drops";
-  const scope = (m: Move) =>
+  const scope = (m: T) =>
     o.view === "shift" ? m.kind === "shift" : m.kind === "price" && (!drops || Number(m.drop) > 0);
-  const hit = (m: Move) =>
+  const hit = (m: T) =>
     scope(m) &&
     (o.view !== "review" || Number(m.drop) >= o.cutoff) &&
     !(o.hideLate && lateMove(m)) &&
     !(drops && (o.minBooks ?? 1) > 1 && (o.books?.(m) ?? 1) < (o.minBooks ?? 1)) &&
     !(o.view === "review" && o.skip?.(m));
-  const size = (m: Move) => Number(m.drop) || 0;
-  const entries: Entry[] = [];
+  const size = (m: T) => Number(m.drop) || 0;
+  const entries: Entry<T>[] = [];
   for (const group of groupByFixture(rows.filter(scope))) {
     const hits = group.filter(hit);
     if (!hits.length) continue;
@@ -212,7 +215,7 @@ export function bookOrder(steps: Step[] | undefined) {
 
 export type RunPoint = [number, number, number, number];
 export type History = Record<string, RunPoint[]>;
-export const seriesOf = (m: Move) => [selection(m), m.book].join("/");
+export const seriesOf = (m: Base) => [selection(m), m.book].join("/");
 export function chartIndex(moves: Move[], history: History = {}) {
   const index = new Map<string, RunPoint[]>();
   for (const [i, points] of Object.entries(history)) {
