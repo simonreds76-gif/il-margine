@@ -7,8 +7,8 @@ const test = require('node:test');
 
 const file = process.env.TEAM_SCREENER_TEST_SOURCE || path.join(__dirname, '..', 'team-screener-capture.cjs');
 const base = 'https://www.statshub.com';
-function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1.01'}]}={}) {
-  let failed=0, seeds=0, loads={}, waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
+function mock({clickFails=0, failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1.01'}]}={}) {
+  let clickTimeout, failed=0, seeds=0, loads={}, waiter, openedURL, observedURL, nextClicks=0, homes=0, closed=false, late=false;
   const emit = (page, minOdds='1.01') => {
     if (page===1) seeds++;
     loads[page]=(loads[page]||0)+1;
@@ -25,7 +25,7 @@ function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1
     waitForResponse(predicate){return new Promise((resolve,reject)=>{waiter={predicate,resolve,reject};});},
     locator(selector){return selector==='input[type=range]'?{evaluateAll:async()=>[['Opponent hit rate min',0],['Hit rate min',0]]}:{first:()=>({waitFor:async()=>{}})};},
     getByRole(role,options){
-      if(role!=='slider')return {click:async()=>{nextClicks++;emit(2);}};
+      if(role!=='slider')return {click:async options=>{nextClicks++;clickTimeout=options?.timeout;if(clickFails-->0)throw new Error('locator.click: Timeout exceeded');emit(2);}};
       return {
         press:async()=>{homes++; if(waiter)waiter.reject(Object.assign(new Error('slider value set without a page response'),{name:'TimeoutError'}));},
         inputValue:async()=>{
@@ -47,7 +47,7 @@ function mock({failPage, failTimes, filtered, sliders=[{name:'Odds min',value:'1
     return require(name);
   }
   vm.runInNewContext(fs.readFileSync(file,'utf8'),{require:requireMock,module:mod,process:{env:{TEAM_SEED_RETRY_PAUSE_MS:'0'}},URL,setTimeout,Date});
-  return {run:()=>mod.exports.capture({contexts:()=>[{}]}),responseAt:mod.exports.responseAt,details:()=>({openedURL,observedURL,nextClicks,homes,closed,late,seeds,loads})};
+  return {run:()=>mod.exports.capture({contexts:()=>[{}]}),responseAt:mod.exports.responseAt,details:()=>({openedURL,observedURL,nextClicks,homes,closed,late,seeds,loads,clickTimeout})};
 }
 
 test('observes first filtered response before navigation; never presses the odds slider',async()=>{
@@ -117,6 +117,15 @@ test('a slow later page is reloaded by its page number instead of failing the ru
   const always=mock({failPage:2});
   await assert.rejects(always.run(),/TEAM_PAGE_2_RESPONSE_TIMEOUT/);
   assert.equal(always.details().loads[2],3);
+});
+test('a Next button that cannot be clicked falls back to opening the page directly',async()=>{
+  const m=mock({clickFails:1});
+  const z=await m.run();
+  assert.equal(z.row_count,2);
+  assert.equal(z.complete,true);
+  assert.equal(m.details().nextClicks,1);
+  assert.match(m.details().observedURL,/[?&]page=2(&|$)/);
+  assert.equal(m.details().clickTimeout,10000);
 });
 test('fails closed if the request actually applies a positive hit-rate minimum',async()=>{
   const m=mock({filtered:true});

@@ -45,12 +45,13 @@ async function capture(browser){
  return withCaptureTab(ctx,'about:blank',async p=>{
   // StatsHub can be slow around 22:00 (20 and 21 Dec). Each page gets 45 s and up to
   // three loads, 15 s apart; retries open that page directly by its number.
+  // A stuck Next button (22:01 on 22 Dec) gets the same fallback.
   const pause=Number(process.env.TEAM_SEED_RETRY_PAUSE_MS??15000);
   async function load(page,offset,first){
    const direct=()=>{const u=new URL(SEED_URL);u.searchParams.set('page',String(page));return p.goto(u.href,{waitUntil:'domcontentloaded',timeout:45000});};
    for(let attempt=1;;attempt++){
     try{return await pageResponse(p,page,offset,attempt===1?first:direct,45000);}
-    catch(e){if(attempt>=3||!/_RESPONSE_TIMEOUT$/.test(e.message))throw e;await new Promise(f=>setTimeout(f,pause));}
+    catch(e){if(attempt>=3||!/_(?:RESPONSE_TIMEOUT|ACTION_FAILED)$/.test(e.message))throw e;await new Promise(f=>setTimeout(f,pause));}
    }
   }
   let r=await load(1,0,()=>p.goto(SEED_URL.href,{waitUntil:'domcontentloaded',timeout:45000}));
@@ -86,7 +87,7 @@ async function capture(browser){
    if(priority)await priority();
    if(!z.pagination.hasNextPage){return {schema_version:1,price_timestamp_note:'Capture time only. The source responses do not provide a per-price timestamp or price age.',kind:'statshub-team-screener',source:URL_BOARD,captured_at:start,completed_at:new Date().toISOString(),minimum_odds:1.01,minimum_hit_rate:0,advertised_count:advertised,advertised_counts:totals,duplicates,row_count:rows.length,complete:duplicates===0&&totals.every(n=>n===rows.length),market_type_counts:Object.fromEntries([...new Set(rows.map(v=>v.statDisplay||v.statType))].sort().map(k=>[k,rows.filter(v=>(v.statDisplay||v.statType)===k).length])),league_market_counts:counts,seen_fields:[...fields].sort(),book_odds_shape:Object.fromEntries(Object.entries(rows[0].bookmakers[0].odds||{}).map(([k,x])=>[k,x&&typeof x==='object'?Object.keys(x):typeof x])),pages};}
    offset+=limit;
-   r=await load(page+1,offset,()=>p.getByRole('button',{name:'Next page',exact:true}).click());
+   r=await load(page+1,offset,()=>p.getByRole('button',{name:'Next page',exact:true}).click({timeout:10000}));
    await new Promise(resolve=>setTimeout(resolve,1200));
   }
   throw Error('TEAM_PAGE_LIMIT');
