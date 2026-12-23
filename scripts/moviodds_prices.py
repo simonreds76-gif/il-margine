@@ -563,6 +563,10 @@ def merge_football(payload, targets, *, days_ahead=7, **kwargs):
     # Pin the GK route as well as the shared default. The Australian board can
     # omit markets already priced on Bet365.com; never mix regions or relax
     # the market-specific freshness guard.
+    if not targets and (kwargs.get('force') or enabled('soccer')):
+        # Nothing to price. The board alone only answers MAIN_LINES_ONLY, which would read as an outage.
+        return copy.deepcopy(payload), {'source': 'moviodds_bet365', 'source_site': 'com', 'status': 'NO_TARGETS',
+                                        'requests': 0, 'market_count': 0, 'errors': []}
     events, receipt = capture('soccer', targets=targets, days_ahead=days_ahead, site='com', verify_goalkeepers=True, **kwargs)
     # Retain existing books. If another route supplies Bet365 for the same event,
     # retain that whole book instead of mixing timestamps/contracts or duplicating.
