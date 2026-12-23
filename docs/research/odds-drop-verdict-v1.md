@@ -80,3 +80,12 @@ Changed before reading any result as evidence:
 - A book's odds count only if the line is provably on offer: the book changed it in the half hour before, or changes it again before kick-off. The second part looks ahead, so this is a measure of the past, not yet a live rule.
 - For handicap and totals, only the book's main line counts (both sides live and nearest to each other).
 - Two checks are printed with every report: SBO's odds in this feed against SBO's odds on the desk, and the sharp books as the control row. If the control shows a gain, no row is trusted.
+
+### Second source for the addendum, 23 Dec 2026 18:51 UK
+
+Written before any of it was scored. The first book feed failed its control and covers few matches, so the same measure is also run on the paid feed's timed odds history (approved by Simone 23 Dec 18:46 UK).
+
+- That history is free to read, stamps every change to the second and marks suspended odds itself, so its standing odds are taken as they are, with no look-ahead. Only the book's main handicap and totals line counts, as before.
+- The only metered reads are one fixture list per finished day, kept for good and never asked twice. No live odds calls.
+- The books are whichever of the plan's books answer. Same controls: SBO against SBO on the desk when it answers, and the sharp books as the control row.
+- Some records carry a stake limit. The report counts them per book, to see if Pinnacle's limit can be tested as a sign of real volume. Nothing is built on it yet.
