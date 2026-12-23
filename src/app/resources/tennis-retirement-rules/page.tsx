@@ -12,7 +12,7 @@ import "./retirement.css";
 export const dynamic = "force-static";
 const path = "/resources/tennis-retirement-rules";
 const title = `Tennis Retirement Rules: ${TENNIS_RETIREMENT_RULES.length} UK Bookmakers Compared`;
-const description = "Most UK bookmakers refund tennis match bets if a player retires. Ladbrokes and Coral pay out after one set, and Unibet pays the player who advances.";
+const description = "Most UK bookmakers refund tennis match bets if a player retires. Ladbrokes, Coral and Betfair Exchange settle after one set; Unibet pays who advances.";
 export const metadata: Metadata = {
   title: { absolute: `${title} | Il Margine` }, description,
   alternates: { canonical: `${BASE_URL}${path}` }, robots: { index: true, follow: true },
@@ -31,11 +31,10 @@ const faq = [
   { q: "Does bet365 pay if my opponent retires?", a: "Not in cash under its standard rule, which refunds the bet. A separate promotion can award Bet Credits on singles placed before play on ATP, WTA and Grand Slam matches. If your own player retires, the bet is refunded." },
   { q: "Do these rules apply to bets placed during the match?", a: "Often, but check. bet365, BetVictor, 10bet and QuinnBet say so in their rules. The bet365 promotion only covers bets placed before play." },
   { q: "Is a disqualification the same as a retirement?", a: "Not everywhere. bet365, Betfred, Betway and BetVictor refund a retirement but pay the player awarded the match after a disqualification. William Hill refunds both." },
-  { q: "What are the 888sport and Betfair Exchange rules?", a: "We have not listed them because we could not confirm either from a current official UK page. The Betfair Sportsbook rule in our table does not apply to the Exchange. Check the rules shown with your market before you bet." },
 ];
 
 export default function TennisRetirementRulesPage() {
-  return <ResourceArticlePage eyebrow="Tennis betting rules · UK" title="Tennis retirement rules by bookmaker" description="A player retires mid-match. Is your bet paid, lost or refunded? It depends on the bookmaker, so here is each one’s rule in a single table." canonicalPath={path} datePublished={RETIREMENT_PUBLISHED_DATE} dateModified={RETIREMENT_REVIEW_DATE} takeaway={`${refunds} of these ${TENNIS_RETIREMENT_RULES.length} UK bookmakers refund your match bet if either player retires. Ladbrokes and Coral settle it once the first set is finished. Sky Bet, Paddy Power and Betfair Sportsbook do the same, but refund you if your own player retires. Unibet pays whoever advances.`} toc={[{ id: "bookmaker-rules", label: "The table" }, { id: "each-bookmaker", label: "Each bookmaker" }, { id: "example", label: "A £20 example" }, { id: "other-bets", label: "Sets, games, handicaps" }, { id: "questions", label: "Common questions" }]}>
+  return <ResourceArticlePage eyebrow="Tennis betting rules · UK" title="Tennis retirement rules by bookmaker" description="A player retires mid-match. Is your bet paid, lost or refunded? It depends on the bookmaker, so here is each one’s rule in a single table." canonicalPath={path} datePublished={RETIREMENT_PUBLISHED_DATE} dateModified={RETIREMENT_REVIEW_DATE} takeaway={`${refunds} of these ${TENNIS_RETIREMENT_RULES.length} UK bookmakers refund your match bet if either player retires. Ladbrokes, Coral and Betfair Exchange settle it once the first set is finished. Sky Bet, Paddy Power and Betfair Sportsbook do the same, but refund you if your own player retires. Unibet pays whoever advances.`} toc={[{ id: "bookmaker-rules", label: "The table" }, { id: "each-bookmaker", label: "Each bookmaker" }, { id: "example", label: "A £20 example" }, { id: "other-bets", label: "Sets, games, handicaps" }, { id: "questions", label: "Common questions" }]}>
     <section className="guide-section" id="bookmaker-rules"><div className="guide-section-heading"><EditorialIcon name="compare" /><h2>What happens to your bet if a player retires</h2></div>
       <p>This is for normal match winner bets on ATP, WTA and Grand Slam matches. “Refund” means you get your stake back. Tap a bookmaker for its exceptions.</p>
       <div className="guide-table-wrap retirement-table"><table>

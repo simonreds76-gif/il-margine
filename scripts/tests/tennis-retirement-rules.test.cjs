@@ -27,13 +27,14 @@ test('each rule type gives one set of results',()=>{
   assert.deepEqual(results,{match:'Refund,Refund,Refund,Refund',set:'Refund,Refund,Loses,Paid',protection:'Refund,Refund,Refund,Paid',advance:'Loses,Paid,Loses,Paid'});
 });
 test('rules match what each bookmaker publishes',()=>{
-  assert.deepEqual(rules.filter(r=>r.family==='set').map(r=>r.name).sort().join(),'Coral,Ladbrokes');
+  assert.deepEqual(rules.filter(r=>r.family==='set').map(r=>r.name).sort().join(),'Betfair Exchange,Coral,Ladbrokes');
   assert.deepEqual(rules.filter(r=>r.family==='protection').map(r=>r.name).sort().join(),'Betfair Sportsbook,Paddy Power,Sky Bet');
   assert.equal(rules.filter(r=>r.family==='advance').map(r=>r.name).join(),'Unibet');
   for(const name of ['bet365','William Hill','Betfred','Betway','BetVictor','BetMGM UK','BoyleSports']) assert.equal(by(name).family,'match',name);
   // Unibet ties "first point" to the game market, not to the match winner.
   assert.doesNotMatch(JSON.stringify(by('Unibet'))+retirementAnswer(by('Unibet')),/first point must|after the first point/i);
   assert.match(by('BetMGM UK').note,/ITF/);
+  assert.doesNotMatch(page+JSON.stringify(rules),/888/);
   for(const name of ['Sky Bet','Paddy Power','Betfair Sportsbook']) assert.match(by(name).note,/ITF, UTR and exhibition/);
 });
 test('the answer names the bookmaker first and is plain text a search engine can read',()=>{
