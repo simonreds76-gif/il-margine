@@ -1,0 +1,76 @@
+name: Private odds drop lab
+# Paper research only. Reads the private odds archive and writes one private report.
+# No provider calls, no alerts, no bets, nothing public. The log holds counts only.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/odds_drop_lab.py'
+      - 'scripts/tests/test_odds_drop_lab.py'
+      - '.github/workflows/odds-drop-lab.yml'
+
+permissions:
+  contents: read
+concurrency:
+  group: private-odds-drop-lab
+  cancel-in-progress: false
+
+jobs:
+  lab:
+    # Pull requests from other copies of the repository get no secrets and do not run.
+    if: >-
+      github.repository == 'simonreds76-gif/il-margine' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/odds_drop.py
+            /scripts/odds_drop_worker.py
+            /scripts/odds_drop_clock.py
+            /scripts/odds_drop_steam.py
+            /scripts/odds_drop_lab.py
+            /scripts/tests/test_odds_drop*.py
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet 'requests>=2.32,<3' 'cryptography>=45,<49'
+      - name: Validate offline
+        run: python -m unittest discover -s scripts/tests -p 'test_odds_drop*.py'
+      - name: Open the private copy
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: .lab-archive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /research/odds-drop/
+      - name: Read the archive and score the moves
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python -u scripts/odds_drop_lab.py .lab-archive/research/odds-drop
+      - name: Save the report to the private copy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd .lab-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add --sparse research/odds-drop
+          if git diff --cached --quiet; then echo "Nothing new to save."; exit 0; fi
+          git commit --quiet -m "Odds drop lab report $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3; do
+            if git pull --quiet --rebase && git push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::The lab report could not be pushed to the private copy this run."
+          exit 1
