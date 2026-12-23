@@ -52,12 +52,21 @@ test("one read gives both sports, and the label is read without the file", async
   await publish(store, "test", data);
   assert.deepEqual(await loadPair(store, "test"), data);
   store.download = async () => assert.fail("the label must not download the file");
-  store.info = async (name) => ({ data: { name, version: "v1", etag: "e", lastModified: "t" } });
+  // The single file call says "not found" on the live storage. It must not be used.
+  store.info = async () => assert.fail("info is not reliable");
+  const listed = (at, eTag, name = "desk-v1.bin") => async (folder, options) => {
+    assert.equal(folder, "");
+    assert.equal(options.search, "desk-v1.bin");
+    return { data: [{ name: "desk-v1.bin.old", updated_at: "x" }, { name, updated_at: at, metadata: { eTag, lastModified: at } }] };
+  };
+  store.list = listed("t1", "e1");
   const first = await fileMark(store);
-  store.info = async (name) => ({ data: { name, version: "v2", etag: "e2", lastModified: "t" } });
-  assert.ok(first && first !== await fileMark(store));
-  store.info = async () => ({ error: {} });
+  assert.ok(first);
+  assert.equal(await fileMark(store), first);
+  store.list = listed("t2", "e2");
+  assert.notEqual(await fileMark(store), first);
+  store.list = listed("t1", "e1", "other.bin");
   assert.equal(await fileMark(store), null);
-  store.info = async (name) => ({ data: { name } });
+  store.list = async () => ({ error: {} });
   assert.equal(await fileMark(store), null);
 });
