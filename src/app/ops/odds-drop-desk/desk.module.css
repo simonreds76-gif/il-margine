@@ -1041,8 +1041,13 @@
   white-space: nowrap;
 }
 .title .label,
-.card .label {
+.card .label,
+.move > .label {
   margin-left: 0;
+}
+/* The tag sits on the selection's line. The odds and the books tag keep the line below to themselves. */
+.move > .label + span {
+  flex-basis: 100%;
 }
 .sub .label {
   min-width: 0;
