@@ -1,0 +1,51 @@
+diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
+index 5cd9df7..5be8d11 100644
+--- a/Run-Capture.ps1
++++ b/Run-Capture.ps1
+@@ -200,7 +200,7 @@ function Invoke-IdleOperaClose {
+ }
+ 
+ 
+-function Invoke-TabGuard([string]$phase) {
++function Invoke-TabGuard([string]$phase,[switch]$Quiet) {
+   # Keep tabs from the other lane if it is already active. Hold its lock during
+   # cleanup when it is idle so a new run cannot create a tab in the middle.
+   $fixtureLane=$Kind -eq 'fixtureprops'
+@@ -242,19 +242,26 @@ function Invoke-TabGuard([string]$phase) {
+       }
+     } catch { }
+     if($guardCode -notin @(0,20) -or $null -eq $remaining){
+-      Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $remaining
++      if(!$Quiet){Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $remaining}
+       return $false
+     }
+     if($summary.overLimit){Write-TabGuardAlert $phase 'TAB_GUARD_OVER_LIMIT' $remaining}
+     return ($guardCode -eq 0)
+   } catch {
+-    Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $null
++    if(!$Quiet){Write-TabGuardAlert $phase 'TAB_GUARD_FAILED' $null}
+     return $false
+   } finally {
+     if($guardProcess){$guardProcess.Dispose()}
+     if($otherLock){$otherLock.Dispose()}
+   }
+ }
++# The capture has already ended here. A busy PC gets one more try before the run is marked failed.
++function Complete-TabGuard {
++  if(Invoke-TabGuard 'finish' -Quiet){return $true}
++  Write-Launcher 'TAB_GUARD_RETRY phase=finish'
++  Start-Sleep -Seconds 15
++  return (Invoke-TabGuard 'finish')
++}
+ function Write-TabGuardAlert([string]$phase,[string]$reason,$remaining) {
+   $alert=[ordered]@{at=[DateTime]::UtcNow.ToString('o');component='statshub-tab-guard';kind=$Kind;phase=$phase;code=$reason;remaining=$remaining}
+   $line=$alert | ConvertTo-Json -Compress
+@@ -440,7 +447,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+     & 'C:\Program Files\nodejs\node.exe' (Join-Path $root 'capture.js') $Kind
+   }
+   $rc=if($Kind -eq 'teamscreener'){0}else{$LASTEXITCODE}
+-  if(!(Invoke-TabGuard 'finish') -and $rc -eq 0){$rc=1}
++  if(!(Complete-TabGuard) -and $rc -eq 0){$rc=1}
+   Write-Launcher ('END_VISIBLE code='+$rc)
+   if ($Kind -in @('props','teamscreener') -and !$Smoke -and $rc -eq 0) {
+     $teamExit=1

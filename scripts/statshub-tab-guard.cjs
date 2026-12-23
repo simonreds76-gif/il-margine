@@ -44,18 +44,15 @@ async function sweepTabs(browser,preserve=''){
 }
 async function withCaptureTab(ctx,url,action,{waitUntil='commit',timeout=20000}={}){
  const page=await ctx.newPage();
- let failed=false;
  try{
   await page.goto(url,{waitUntil,timeout});
   return await action(page);
- }catch(e){failed=true;throw e}
- finally{
+ }finally{
   let timer;
   try{
    await Promise.race([page.close(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('TAB_GUARD_CLOSE_FAILED')),5000)})]);
   }catch{
-   // Do not hide the original capture error. The launcher also checks cleanup after exit.
-   if(!failed)throw Error('TAB_GUARD_CLOSE_FAILED');
+   // A slow tab must not fail a finished capture. The launcher's finish guard closes and recounts leftovers.
   }finally{clearTimeout(timer)}
  }
 }
