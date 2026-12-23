@@ -15,6 +15,7 @@ import requests
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import match_archive_backup as backup
 import match_archive_size as size
+import soccer_data_feed as feed
 
 ROOT = "football-evidence-v1/match-evidence-v1/"
 NOW = datetime(2026, 12, 5, 18, 0, tzinfo=timezone.utc)
@@ -114,7 +115,7 @@ class BusyStorage(unittest.TestCase):
     def call(self, kind, answers):
         send = mock.Mock(side_effect=answers)
         store = SimpleNamespace(base="https://storage.example", http=SimpleNamespace(get=send, post=send))
-        with mock.patch.object(size.time, "sleep") as sleep:
+        with mock.patch.object(feed.time, "sleep") as sleep:
             try:
                 if kind == "fetch":
                     result = backup.storage_fetch(store)("a.json")

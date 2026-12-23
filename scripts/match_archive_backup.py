@@ -14,8 +14,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from hosted_match_store import PREFIX as ARCHIVE
-from match_archive_size import patiently, rows, storage_listing
-from soccer_data_feed import BUCKET, PREFIX, PrivateStore
+from match_archive_size import rows, storage_listing
+from soccer_data_feed import BUCKET, PREFIX, PrivateStore, steady
 
 ROOT = PREFIX + ARCHIVE
 SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,150}")
@@ -102,7 +102,9 @@ def backup(listing, fetch, out, now, page=1000, settle_days=14):
 def storage_fetch(store):
     def fetch(path):
         url = store.base + "/object/authenticated/" + BUCKET + "/" + path
-        return patiently(lambda: store.http.get(url, timeout=30, allow_redirects=False)).content
+        reply = steady(lambda: store.http.get(url, timeout=30, allow_redirects=False))
+        reply.raise_for_status()
+        return reply.content
     return fetch
 
 
