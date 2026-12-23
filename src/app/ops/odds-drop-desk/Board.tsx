@@ -7,6 +7,7 @@ import BookChart, { type ChartSeries } from "./BookChart";
 import { BOOKS, bookColor, bookName, day, hm, hms, kickoffText, odds, span } from "./books";
 import s from "./desk.module.css";
 import { leagueInfo } from "./leagues";
+import PaperRecord from "./PaperRecord";
 import {
   bookOrder,
   chartIndex,
@@ -966,6 +967,8 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   const [view, setView] = useState<View>("review");
   // Set by a click on the verdict counts: only those rows, one per move.
   const [only, setOnly] = useState<CallName | "bets" | null>(null);
+  // The lab's settled record of every paper Bet. Loaded only when opened.
+  const [record, setRecord] = useState(false);
   const [sort, setSort] = useState<Order>("newest");
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [minBooks, setMinBooks] = useState(1);
@@ -1527,6 +1530,15 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             >
               <b>{bets.length}</b> {bets.length === 1 ? "Bet" : "Bets"} in 24h
             </button>
+            <button
+              type="button"
+              data-list="record"
+              aria-pressed={record}
+              title={record ? "Hide the paper record" : "Every paper Bet with its close, result and profit"}
+              onClick={() => setRecord(!record)}
+            >
+              Paper record
+            </button>
             {calls.none > 0 && (
               <small>
                 {calls.none} without a verdict ({calls.old ? "odds over 7 minutes old" : "fewer than 3 books"})
@@ -1534,6 +1546,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             )}
             <i className={s.paper}>Paper, not proven</i>
           </div>
+          {record && <PaperRecord />}
           {view !== "steam" && !only && <LeadStrip leaders={data.leaders} open={() => show("steam")} />}
           <p className={s.count}>
             <strong>

@@ -6,7 +6,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 // The private route with a stand-in for the login and the odds, so the test can see
 // whether the odds were touched at all.
 const calls = [];
-const state = { admin: false, scan: 100, fail: false };
+const state = { admin: false, scan: 100, fail: false, record: true };
 globalThis.deskTest = {
   isAdminSession: async () => state.admin,
   SPORTS: ["football", "basketball"],
@@ -20,6 +20,11 @@ globalThis.deskTest = {
     if (state.fail) throw Error("secret detail");
     return args[1] === "gone" ? null : gzipSync(JSON.stringify({ fx: args[1] }));
   },
+  paperRecord: async () => {
+    calls.push(["record"]);
+    if (state.fail) throw Error("secret detail");
+    return state.record ? gzipSync(JSON.stringify({ rule: "v2", bets: [] })) : null;
+  },
 };
 const stand = (names) =>
   "data:text/javascript," + encodeURIComponent(names.map((n) => `export const ${n} = globalThis.deskTest.${n};`).join(""));
@@ -27,7 +32,7 @@ registerHooks({
   resolve(name, context, next) {
     if (name === "@/lib/admin-auth") return { url: stand(["isAdminSession"]), shortCircuit: true };
     if (name === "@/app/ops/odds-drop-desk/source")
-      return { url: stand(["SPORTS", "packedList", "oneMatch"]), shortCircuit: true };
+      return { url: stand(["SPORTS", "packedList", "oneMatch", "paperRecord"]), shortCircuit: true };
     return next(name, context);
   },
 });
@@ -36,12 +41,12 @@ const get = (query) => GET(new Request("https://desk.test/x?" + query));
 const read = async (r) => JSON.parse(gunzipSync(Buffer.from(await r.arrayBuffer())).toString());
 const reset = (next) => {
   calls.length = 0;
-  Object.assign(state, { admin: true, scan: 100, fail: false }, next);
+  Object.assign(state, { admin: true, scan: 100, fail: false, record: true }, next);
 };
 
 test("without the admin login nothing is read and nothing is sent", async () => {
   reset({ admin: false });
-  for (const query of ["sport=football", "sport=basketball&scope=all", "", "sport=football&fx=football/ev1/5"]) {
+  for (const query of ["sport=football", "sport=basketball&scope=all", "", "sport=football&fx=football/ev1/5", "record=1"]) {
     const r = await get(query);
     assert.equal(r.status, 404);
     assert.equal(await r.text(), "");
@@ -86,4 +91,17 @@ test("a failure says nothing about its cause", async () => {
     assert.equal(r.status, 503);
     assert.equal(await r.text(), "");
   }
+});
+test("the paper record: sent when there is one, an empty answer when there is none yet", async () => {
+  reset();
+  const r = await get("record=1");
+  assert.deepEqual(await read(r), { rule: "v2", bets: [] });
+  assert.equal(r.headers.get("cache-control"), "private, no-store");
+  assert.deepEqual(calls, [["record"]]);
+  reset({ record: false });
+  assert.equal((await get("record=1")).status, 204);
+  reset({ fail: true });
+  const failed = await get("record=1");
+  assert.equal(failed.status, 503);
+  assert.equal(await failed.text(), "");
 });

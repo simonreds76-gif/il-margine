@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { publish, loadSport, loadPair, fileMark } from "../../src/lib/odds-drop-store.mjs";
+import { createCipheriv, hkdfSync, randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { publish, loadSport, loadPair, fileMark, loadRecord } from "../../src/lib/odds-drop-store.mjs";
 
 const football = { sport: "football", run: { poll: 17 }, health: {}, moves: [{ sport: "football", home: "hidden team" }] };
 const basketball = { sport: "basketball", run: { poll: 17 }, health: {}, moves: [] };
@@ -69,4 +71,35 @@ test("one read gives both sports, and the label is read without the file", async
   assert.equal(await fileMark(store), null);
   store.list = async () => ({ error: {} });
   assert.equal(await fileMark(store), null);
+});
+
+// Sealed the way the lab seals it: its own name in the key, IV, tag, then the text.
+function sealedRecord(record, secret = "test", name = "paper-record-v1.bin") {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", hkdfSync("sha256", secret, "odds-drop-private", name, 32), iv);
+  const text = Buffer.concat([cipher.update(gzipSync(JSON.stringify(record))), cipher.final()]);
+  return Buffer.concat([iv, cipher.getAuthTag(), text]);
+}
+const recordStore = (file, isPublic = false) => ({
+  asked: [],
+  getBucket: async () => ({ data: { public: isPublic } }),
+  from() { return this; },
+  async download(name) { this.asked.push(name); return file ? { data: new Blob([file]) } : { error: {} }; },
+});
+const record = { rule: "v2", bets: [{ home: "hidden team", odds: 2.1 }], totals: { test: [], earlier: [] } };
+
+test("the paper record is read from its own sealed file", async () => {
+  const store = recordStore(sealedRecord(record));
+  assert.deepEqual(await loadRecord(store, "test"), record);
+  assert.deepEqual(store.asked, ["paper-record-v1.bin"]);
+});
+test("no paper record yet is an empty answer, not a failure", async () => {
+  assert.equal(await loadRecord(recordStore(null), "test"), null);
+});
+test("a paper record with the wrong key, the wrong shape or in a public bucket is refused", async () => {
+  await assert.rejects(loadRecord(recordStore(sealedRecord(record)), "wrong"));
+  await assert.rejects(loadRecord(recordStore(sealedRecord(record, "test", "desk-v1.bin")), "test"));
+  await assert.rejects(loadRecord(recordStore(sealedRecord({ bets: "x" })), "test"));
+  await assert.rejects(loadRecord(recordStore(sealedRecord(record), true), "test"));
+  await assert.rejects(loadRecord(recordStore(sealedRecord(record)), ""));
 });

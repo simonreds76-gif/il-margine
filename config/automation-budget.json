@@ -342,6 +342,17 @@
       ]
     },
     {
+      "file": "odds-drop-lab.yml",
+      "models": ["odds_drop_lab"],
+      "season_gate": "always; once a day after the finished betting day has had its last archive save. Paper research only.",
+      "database_mode": "private encrypted object snapshots read, one small private record object written, no database API calls",
+      "db_reads_max_per_run": 0,
+      "db_writes_max_per_run": 0,
+      "schedules": [
+        {"cron": "38 7 * * *", "timezone": "Europe/London", "request_caps": {"oddspapi": 3, "feed_lineups": 5}}
+      ]
+    },
+    {
       "file": "sharp-feed-health.yml",
       "models": ["sharp_feed_health"],
       "season_gate": "always, every 10 minutes with a 23:55 UK summary",
