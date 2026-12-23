@@ -21,6 +21,7 @@ Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The r
 - Steam lists consensus moves by the same collector rule, so each one has its verdict.
 - The label on the row is green for Bet, amber for Watch and grey for Skip. Best, fair and minimum odds, the edge and the reason sit under it.
 - The counts at the top are one per selection, its latest consensus move, on the odds of the last scan and with the league, market, period and search filters. A click shows exactly those moves, whatever view is open. A second click goes back.
+- "Bets in 24h" lists every consensus move that was a Bet 60 seconds after it was first seen, the moment the lab judges, started matches included. Each row says how long that book kept the odds at or above the minimum, and its odds now or before kick-off. Times are as the scans saw them. It holds no results: the record is the lab's.
 
 ## Live collector
 

@@ -36,8 +36,9 @@ import {
 } from "./moves";
 import { unpackRuns } from "./pack";
 import { API, listQuery } from "./query";
-import type { Call, DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
+import type { BetRow, Call, DeskList, DeskRow, MatchData, Run, Scope } from "./rows";
 import {
+  betsOf,
   callFor,
   callsOf,
   entriesOf,
@@ -162,14 +163,14 @@ function PollStatus({
   const warning = problem
     ? problem
     : !run
-    ? "No scan yet"
-    : run.state !== "complete"
-      ? "Last scan was interrupted"
-      : late
-        ? "Collector is late"
-        : missing
-          ? "Some fixtures were not checked"
-          : "";
+      ? "No scan yet"
+      : run.state !== "complete"
+        ? "Last scan was interrupted"
+        : late
+          ? "Collector is late"
+          : missing
+            ? "Some fixtures were not checked"
+            : "";
   const wait = checked ? Math.max(0, Math.ceil(checked.at + 60 - now)) : 0;
   return (
     <div className={s.status} data-state={warning && !loading ? "warn" : "ok"}>
@@ -282,7 +283,8 @@ function LeadStrip({ leaders, open }: { leaders?: Leaders; open: () => void }) {
           <BookChip book={top.book} /> first {top.led}× ({share}%)
           {top.when_led?.settled ? (
             <>
-              {" "}· ROI when leading <b data-dir={tone(top.when_led.roi)}>{signed(top.when_led.roi)}</b>{" "}
+              {" "}
+              · ROI when leading <b data-dir={tone(top.when_led.roi)}>{signed(top.when_led.roi)}</b>{" "}
               <small>{top.when_led.settled}</small>
             </>
           ) : null}
@@ -348,8 +350,8 @@ function WhoLeads({ leaders, fallback }: { leaders?: Leaders; fallback?: LeaderP
             </tbody>
           </table>
           <p className={s.fine}>
-            Beat close, CLV, Won and ROI are for the moves each book led. Small numbers show how many moves each
-            figure rests on: treat anything under about 100 as noise.
+            Beat close, CLV, Won and ROI are for the moves each book led. Small numbers show how many moves each figure
+            rests on: treat anything under about 100 as noise.
           </p>
           {shown.splits && (
             <>
@@ -636,15 +638,16 @@ function Detail({
     .sort((a, b) => b.quoted - a.quoted || b.received - a.received);
   const started = now >= focus.kickoff;
   const groups = PERIODS.flatMap(([period, when]) =>
-    Object.entries(MARKETS[data.sport] ?? {}).map(([market, title]) => ({ period, market, title: when + " · " + title })),
+    Object.entries(MARKETS[data.sport] ?? {}).map(([market, title]) => ({
+      period,
+      market,
+      title: when + " · " + title,
+    })),
   ).map(({ period, market, title }) => ({
     title,
     items: [...options.entries()]
       .filter(([, rows]) => rows[0].market === market && rows[0].period === period)
-      .sort(
-        ([, a], [, b]) =>
-          Number(a[0].line) - Number(b[0].line) || a[0].side.localeCompare(b[0].side, "en"),
-      ),
+      .sort(([, a], [, b]) => Number(a[0].line) - Number(b[0].line) || a[0].side.localeCompare(b[0].side, "en")),
   }));
   return (
     <section className={s.detail} aria-label="Match detail">
@@ -934,7 +937,15 @@ function useMatch(sport: string, fx: string | undefined, scan: number) {
     ask<MatchData>("?sport=" + sport + "&fx=" + encodeURIComponent(fx) + "&scan=" + scan).then(
       (next) => {
         if (!live) return;
-        if (next) setHeld((old) => Object.fromEntries([...Object.entries(old).filter(([k]) => k !== fx).slice(-9), [fx, next]]));
+        if (next)
+          setHeld((old) =>
+            Object.fromEntries([
+              ...Object.entries(old)
+                .filter(([k]) => k !== fx)
+                .slice(-9),
+              [fx, next],
+            ]),
+          );
         else setFailed({ fx, scan, text: "This match has no moves left in the last 24 hours." });
       },
       (error: Error) => live && setFailed({ fx, scan, text: error.message }),
@@ -954,7 +965,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("review");
   // Set by a click on the verdict counts: only those rows, one per move.
-  const [only, setOnly] = useState<CallName | null>(null);
+  const [only, setOnly] = useState<CallName | "bets" | null>(null);
   const [sort, setSort] = useState<Order>("newest");
   const [threshold, setThreshold] = useState(String(data.threshold));
   const [minBooks, setMinBooks] = useState(1);
@@ -1020,8 +1031,14 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     () => ({ view, sort, league, book, market, period, query, cutoff, minBooks, hideLate, pullbacks, blips, upcoming }),
     [view, sort, league, book, market, period, query, cutoff, minBooks, hideLate, pullbacks, blips, upcoming],
   );
-  const entries = useMemo(() => (view === "steam" ? [] : entriesOf(data, filters, passed)), [data, filters, passed, view]);
-  const steamGroups = useMemo(() => (view === "steam" ? steamsOf(data, filters, passed) : []), [data, filters, passed, view]);
+  const entries = useMemo(
+    () => (view === "steam" ? [] : entriesOf(data, filters, passed)),
+    [data, filters, passed, view],
+  );
+  const steamGroups = useMemo(
+    () => (view === "steam" ? steamsOf(data, filters, passed) : []),
+    [data, filters, passed, view],
+  );
   const choose = (m: Base) => setChosen({ fx: fixture(m), sel: selection(m), key: keyOf(m), name: teams(m) });
   // Nothing opens by itself: a graph is loaded for the match that is clicked.
   const open = chosen;
@@ -1029,13 +1046,22 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
   const called = useMemo(() => (open ? callFor(data, open.sel, open.key) : undefined), [data, open]);
   const seenAt = data.health.at ?? data.scan;
   const calls = callsOf(data, filters, passed, now, seenAt);
+  const bets = useMemo(() => betsOf(data, filters, passed), [data, filters, passed]);
   const waiting = !upcoming && data.scope !== "all";
   const sortNote = SORTS.find(([k]) => k === sort)?.[2];
   const close = narrow ? () => setChosen(null) : undefined;
   const detail =
     open &&
     (match.data ? (
-      <Detail key={open.fx} data={match.data} chosen={open} now={now} choose={choose} close={close} call={called ? shownCall(called, called.kickoff, now, seenAt) : null} />
+      <Detail
+        key={open.fx}
+        data={match.data}
+        chosen={open}
+        now={now}
+        choose={choose}
+        close={close}
+        call={called ? shownCall(called, called.kickoff, now, seenAt) : null}
+      />
     ) : (
       <section className={s.detail} aria-label="Match detail">
         <header>
@@ -1066,8 +1092,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
     const started = now >= m.kickoff;
     const left = m.kickoff - now;
     // Name the other headline only when it says something the row does not.
-    const other =
-      sort !== "newest" ? e.latest : Number(e.biggest.drop) >= Number(m.drop) + 2 ? e.biggest : m;
+    const other = sort !== "newest" ? e.latest : Number(e.biggest.drop) >= Number(m.drop) + 2 ? e.biggest : m;
     const active = open?.fx === e.id;
     return (
       <li
@@ -1093,7 +1118,10 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             <span>
               <Odds m={m} />
               {undone != null ? (
-                <i className={s.blip} title="The same book put the odds back within minutes: an error or an overreaction">
+                <i
+                  className={s.blip}
+                  title="The same book put the odds back within minutes: an error or an overreaction"
+                >
                   undone in {span(undone)}
                 </i>
               ) : (
@@ -1287,7 +1315,77 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
       </li>
     );
   };
-  const count = only ? calls[only].length : view === "steam" ? steamGroups.length : entries.length;
+  // One Bet of the last 24 hours: what was on offer, and what became of it.
+  const betRow = (b: BetRow) => {
+    const started = now >= b.kickoff;
+    const active = open?.fx === fixture(b) && open.sel === selection(b);
+    return (
+      <li key={keyOf(b) + b.taken} className={s.row} data-active={active}>
+        <button type="button" className={s.main} onClick={() => choose(b)} aria-pressed={active}>
+          <span className={s.kickoff}>
+            <b>{kickoffText(b.kickoff, now)}</b>
+            <small>{started ? "started" : "in " + span(b.kickoff - now)}</small>
+          </span>
+          <span className={s.match}>
+            <span className={s.title}>
+              <CallLabel call={b} />
+              <b>{teams(b)}</b>
+            </span>
+            <LeagueLabel m={b} />
+          </span>
+          <span className={s.move}>
+            <Pick m={b} />
+            <span className={s.price}>
+              <b>{odds(b.bestOdds!)}</b> {bookName(b.bestBook!)}
+            </span>
+          </span>
+          <span className={s.who}>
+            <span className={s.when}>
+              <Age seconds={now - b.taken} />
+              <small>at {day(b.taken) === day(now) ? hms(b.taken) : kickoffText(b.taken, now)}</small>
+            </span>
+          </span>
+          <span className={s.state}>
+            <small data-state={b.gone == null ? "shorter" : undefined}>
+              {b.gone != null ? (
+                <>
+                  Gone after <b>{span(b.gone)}</b>
+                </>
+              ) : started ? (
+                "There until kick-off"
+              ) : (
+                <>Still there{b.stands && ", now " + b.stands}</>
+              )}
+            </small>
+          </span>
+        </button>
+        <button type="button" className={s.call} onClick={() => choose(b)}>
+          <span className={s.numbers}>
+            <span>
+              Then <b>{odds(b.bestOdds!)}</b>
+            </span>
+            <span>
+              {started ? "Last" : "Now"} {b.last != null ? <b>{odds(b.last)}</b> : "not offered"}
+            </span>
+            <span>
+              Fair <b>{odds(b.fair!)}</b>
+            </span>
+            <span>
+              Minimum <b>{odds(b.minimum!)}</b>
+            </span>
+            <span>
+              Edge <b data-edge="Bet">{edgeText(b.edge)}</b>
+            </span>
+            <i className={s.paper}>Paper, not proven</i>
+          </span>
+        </button>
+        {narrow && active && detail}
+      </li>
+    );
+  };
+  const quick = bets.filter((b) => b.gone != null && b.gone < 300).length;
+  const count =
+    only === "bets" ? bets.length : only ? calls[only].length : view === "steam" ? steamGroups.length : entries.length;
   const show = (next: View) => {
     setView(next);
     setOnly(null);
@@ -1382,7 +1480,10 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           <input type="checkbox" checked={hideLate} onChange={() => setHideLate(!hideLate)} />
           Skip last 5 min
         </label>
-        <label className={s.check} title="A pullback is a step down while the odds are still above where they stood an hour before">
+        <label
+          className={s.check}
+          title="A pullback is a step down while the odds are still above where they stood an hour before"
+        >
           <input type="checkbox" checked={pullbacks} onChange={() => setPullbacks(!pullbacks)} />
           Show pullbacks
         </label>
@@ -1408,6 +1509,16 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                 <b>{calls[k].length}</b> {k}
               </button>
             ))}
+            <button
+              type="button"
+              data-list="bets"
+              aria-pressed={only === "bets"}
+              disabled={!bets.length && only !== "bets"}
+              title={only === "bets" ? "Show the full list again" : "Show every Bet of the last 24 hours"}
+              onClick={() => setOnly(only === "bets" ? null : "bets")}
+            >
+              <b>{bets.length}</b> {bets.length === 1 ? "Bet" : "Bets"} in 24h
+            </button>
             {calls.none > 0 && (
               <small>
                 {calls.none} without a verdict ({calls.old ? "odds over 7 minutes old" : "fewer than 3 books"})
@@ -1418,25 +1529,25 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           {view !== "steam" && !only && <LeadStrip leaders={data.leaders} open={() => show("steam")} />}
           <p className={s.count}>
             <strong>
-              {only
-                ? count + " consensus " + (count === 1 ? "move" : "moves") + " marked " + only
-                : count + (count === 1 ? " match" : " matches")}
+              {only === "bets"
+                ? count + (count === 1 ? " Bet" : " Bets") + " in the last 24 hours"
+                : only
+                  ? count + " consensus " + (count === 1 ? "move" : "moves") + " marked " + only
+                  : count + (count === 1 ? " match" : " matches")}
             </strong>{" "}
-            · {sortNote} · times are when the odds moved, UK time
+            ·{" "}
+            {only === "bets"
+              ? `judged one minute after each move, UK time · ${quick} gone within 5 minutes · fair, minimum and edge are from that minute`
+              : `${sortNote} · times are when the odds moved, UK time`}
             {view === "steam" &&
               !only &&
               ` · ${STEAM.minBooks}+ books each ${STEAM.minEach}% shorter or more within ${STEAM.window / 60000} minutes`}
           </p>
-          {view === "steam" && !only && (
-            <WhoLeads
-              leaders={data.leaders}
-              fallback={data.tally}
-            />
-          )}
+          {view === "steam" && !only && <WhoLeads leaders={data.leaders} fallback={data.tally} />}
           {h.chart_failed_day ? (
             <p className={s.alarm} role="alert">
-              {h.chart_failed_day} of {h.chart_checked_day} moves in the last 24h do not match their chart
-              record. Treat the charts with care until this is cleared.
+              {h.chart_failed_day} of {h.chart_checked_day} moves in the last 24h do not match their chart record. Treat
+              the charts with care until this is cleared.
             </p>
           ) : null}
           {waiting && (
@@ -1446,11 +1557,13 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           )}
           {count ? (
             <ol>
-              {only
-                ? calls[only].slice(0, limit).map((st) => steamRow([st], true))
-                : view === "steam"
-                  ? steamGroups.slice(0, limit).map((group) => steamRow(group))
-                  : entries.slice(0, limit).map(row)}
+              {only === "bets"
+                ? bets.slice(0, limit).map(betRow)
+                : only
+                  ? calls[only].slice(0, limit).map((st) => steamRow([st], true))
+                  : view === "steam"
+                    ? steamGroups.slice(0, limit).map((group) => steamRow(group))
+                    : entries.slice(0, limit).map(row)}
               {count > limit && (
                 <li>
                   <button type="button" className={s.link} onClick={() => setLimit(limit + 80)}>
@@ -1461,29 +1574,34 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </ol>
           ) : only ? (
             <p className={s.empty}>
-              No {only} right now.{" "}
+              {only === "bets" ? "No Bets in the last 24 hours match these filters." : "No " + only + " right now."}{" "}
               <button type="button" className={s.link} onClick={() => setOnly(null)}>
                 Show the full list
               </button>
             </p>
           ) : (
             <p className={s.empty}>
-              No {view === "shift" ? "line moves" : view === "steam" ? "consensus moves" : "moves"} match these
-              filters.
+              No {view === "shift" ? "line moves" : view === "steam" ? "consensus moves" : "moves"} match these filters.
               {upcoming && " Started matches are under All 24h."}
               {view === "review" && " Lower the minimum drop to see smaller moves."}
             </p>
           )}
         </section>
-        {!narrow && <aside className={s.side}>{detail || <p className={s.empty}>Click a match to see its graph.</p>}</aside>}
+        {!narrow && (
+          <aside className={s.side}>{detail || <p className={s.empty}>Click a match to see its graph.</p>}</aside>
+        )}
       </div>
       <details className={s.feedInfo}>
         <summary>Feed details</summary>
         <p>
-          Pre-match odds only, full time and half time. Last odds received{" "}
-          {h.at ? hms(h.at) : "never"}. {h.priced ?? "—"} of {h.scheduled ?? h.fixtures} fixtures have odds
-          {data.slate.total > 0 && <>, in {data.slate.priced} of {data.slate.total} leagues</>}.{" "}
-          {h.missing || 0} failed and {h.unpolled || 0} were not checked in the last scan.
+          Pre-match odds only, full time and half time. Last odds received {h.at ? hms(h.at) : "never"}.{" "}
+          {h.priced ?? "—"} of {h.scheduled ?? h.fixtures} fixtures have odds
+          {data.slate.total > 0 && (
+            <>
+              , in {data.slate.priced} of {data.slate.total} leagues
+            </>
+          )}
+          . {h.missing || 0} failed and {h.unpolled || 0} were not checked in the last scan.
           {h.total && h.flagged != null ? (
             <>
               {" "}

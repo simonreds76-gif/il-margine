@@ -17,8 +17,8 @@ registerHooks({
 });
 const M = await import("./moves.ts");
 const { leagueInfo } = await import("./leagues.ts");
-const { buildList, buildRow, indexMoves, matchOf } = await import("./rows.ts");
-const { callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
+const { buildList, buildRow, callOf, goneAfter, indexMoves, matchOf } = await import("./rows.ts");
+const { betsOf, callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
 const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
 const { createOpener } = await import("./opener.ts");
 const { packRuns, toColumns, unpackRuns } = await import("./pack.ts");
@@ -293,6 +293,64 @@ test("between scans the page only applies the two clock rules", () => {
   assert.equal(shownCall(call, 9000, 4410, 3990).verdict, "Bet");
   assert.equal(shownCall({}, 9000, 4000, 3990), null);
   assert.deepEqual(shownCall({ moved: 3 }, 9000, 4000, 3990), { moved: 3 });
+});
+for (const [sport, data] of Object.entries(days))
+  test(sport + ": the Bet list is every consensus move that was a Bet one minute after it was seen", () => {
+    const index = indexMoves(data);
+    const want = index.waves()
+      .filter((x) => data.moves.includes(x.first) && x.wave.detected + 60 <= NOW)
+      .map((x) => ({ ...x, call: callOf(x.first, index, x.wave.detected + 60) }))
+      .filter((x) => x.call.verdict === "Bet");
+    assert.ok(want.length > 3);
+    assert.ok(want.some((x) => x.first.kickoff < NOW), "started matches are in it too");
+    for (const scope of ["upcoming", "all"]) {
+      const { bets } = wire(buildList(data, scope, NOW));
+      assert.equal(bets.length, want.length);
+      for (const x of want) {
+        const b = bets.find((b) => M.keyOf(b) === M.keyOf(x.first) && b.taken === x.wave.detected + 60);
+        assert.ok(b);
+        for (const k of ["verdict", "grade", "fair", "minimum", "edge", "bestBook", "bestOdds", "reason", "moved"]) assert.equal(b[k], x.call[k], k);
+        for (const k of ["home", "away", "kickoff", "market", "period", "line", "side", "league"]) assert.equal(b[k], x.first[k], k);
+      }
+    }
+  });
+test("a Bet says how long that book kept the odds, and what it shows now", () => {
+  const base = lab.board[2].in;
+  const [, , , , kickoff] = base;
+  const T0 = kickoff - 7200;
+  const at = (now) => wire(buildList(example({ kickoff, at: now }), "upcoming", now)).bets;
+  // Not yet a minute old: not on the list.
+  assert.equal(at(T0 + 20 + 59).length, 0);
+  // Taken at 80 seconds at 2.12 with HKJC, which cut to 1.95 at 240 seconds.
+  const [open] = at(T0 + 120);
+  assert.deepEqual([open.bestBook, open.bestOdds, open.grade, open.taken, open.gone, open.last], ["hkjc", 2.12, "B", T0 + 80, undefined, 2.12]);
+  assert.equal(open.stands, "Bet B");
+  const [gone] = at(T0 + 600);
+  assert.deepEqual([gone.gone, gone.last, gone.stands], [160, 1.95, undefined]);
+  // After kick-off it stays on the list with the last odds before the match.
+  const [after] = at(kickoff + 600);
+  assert.deepEqual([after.gone, after.last], [160, 1.95]);
+});
+test("the odds are gone when they fall under the minimum or the book stops offering them", () => {
+  const run = (a, b, home) => [a, b, { home }];
+  const fall = [run(0, 100, 2.1), run(101, 200, 2.06), run(201, 400, 2.04)];
+  assert.equal(goneAfter(fall, "home", 50, 2.06, 390), 151);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 390), undefined);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 420), undefined);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 421), 350);
+  // A line taken down and put back 10 minutes later was gone at the last receipt.
+  assert.equal(goneAfter([run(0, 100, 2.1), run(700, 800, 2.1)], "home", 50, 2, 790), 50);
+  assert.equal(goneAfter([run(0, 100, 2.1), [101, 200, { away: 1.8 }]], "home", 50, 2, 190), 51);
+});
+test("the Bet list follows the filters and the sort, and never the Upcoming switch", () => {
+  const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));
+  const all = betsOf(desk, base, NOW);
+  assert.equal(all.length, desk.bets.length);
+  assert.deepEqual(all.map((b) => b.taken), all.map((b) => b.taken).toSorted((a, b) => b - a));
+  const edges = betsOf(desk, { ...base, sort: "largest" }, NOW).map((b) => b.edge);
+  assert.deepEqual(edges, edges.toSorted((a, b) => b - a));
+  const totals = betsOf(desk, { ...base, market: "totals" }, NOW);
+  assert.deepEqual(new Set(totals), new Set(all.filter((b) => b.market === "totals")));
 });
 test("the counts at the top are one per selection, on the clock, and open exactly those rows", () => {
   const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));
