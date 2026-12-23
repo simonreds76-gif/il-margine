@@ -1,33 +1,12 @@
 {
-  "observed_at": "2026-12-22T09:57:38.037743+00:00",
-  "window_start": "2026-12-01T00:00:00+00:00",
+  "observed_at": "2026-12-23T09:57:20.296925+00:00",
+  "window_start": "2026-12-02T00:00:00+00:00",
   "leagues": {
     "epl": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard",
-      "sha256": "bc81a70c4d2b92bada076ee49a2e6916e7b23d2d146a156829a4b3e8c4d3da31",
+      "sha256": "b00aa11e52c369dca6258fbba5da5bc5d0fc8ee0f015109ebaa971957a1cd21e",
       "days": {
-        "20261201": {
-          "observed_at": "2026-12-02T05:51:09.240929+00:00",
-          "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201&limit=1000",
-          "sha256": "56a0ee96adf739c98c0ee113dd7bda5fdc8aa009c22d93365eb6ed4d546734a2",
-          "complete_day": true,
-          "empty_calendar_day": false,
-          "completed": [
-            {
-              "date": "2026-12-01",
-              "league": "epl",
-              "event_id": "401879221",
-              "kickoff": "2026-12-01T20:00:00+00:00",
-              "home_team": "Coventry City",
-              "home_goals": 2,
-              "home_id": "388",
-              "away_team": "Ipswich Town",
-              "away_goals": 0,
-              "away_id": "373"
-            }
-          ]
-        },
         "20261202": {
           "observed_at": "2026-12-04T17:04:17.236768+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=1000",
@@ -566,9 +545,9 @@
           ]
         },
         "20261221": {
-          "observed_at": "2026-12-22T09:57:38.037743+00:00",
+          "observed_at": "2026-12-23T09:57:20.296925+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261221&limit=1000",
-          "sha256": "d42e8f7d9cd5d0102d510ca589e26c8d9d16dd0536d803dd133985f785ae03db",
+          "sha256": "c9bbc51fd71a8cd16a594f7c17afd0891ec368ddf998891cf2e25bd6fd6befb3",
           "complete_day": true,
           "empty_calendar_day": false,
           "completed": [
@@ -3716,7 +3695,7 @@
           ]
         },
         "20261221": {
-          "observed_at": "2026-12-22T09:57:38.037743+00:00",
+          "observed_at": "2026-12-23T09:57:20.296925+00:00",
           "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261221&limit=1000",
           "sha256": "c0b4698c8fa17313c4d529fef081dbdadb9b0ed299fd0214d3153ac264bc1220",
           "complete_day": true,
@@ -4739,7 +4718,7 @@
     "bundesliga": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard",
-      "sha256": "b24202b337277883d97bf17a5802b5e71c112096b80286456c6048acec8af05a",
+      "sha256": "d2539269a836b733777b3cc112e0cd925d7ae2d40490761afcfc01eb56244b9f",
       "days": {
         "20261204": {
           "observed_at": "2026-12-06T17:13:57.975856+00:00",
@@ -6017,7 +5996,7 @@
     "ligue-1": {
       "status": "VERIFIED",
       "url": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard",
-      "sha256": "8b86bbbb9894cc93fa1beddbe851008488c540f0ee19871591a10a53bfe50fb2",
+      "sha256": "690e3bd35964e1c0a3460bf1f96c8718e0a8e4033dcf6a8d6950de70b2ab2298",
       "days": {
         "20261204": {
           "observed_at": "2026-12-06T17:13:57.975856+00:00",
