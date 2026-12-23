@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { mockSnapshot } from "./mock.mjs";
 
@@ -17,7 +18,8 @@ registerHooks({
 const M = await import("./moves.ts");
 const { leagueInfo } = await import("./leagues.ts");
 const { buildList, buildRow, indexMoves, matchOf } = await import("./rows.ts");
-const { entriesOf, steamsOf, unpack } = await import("./view.ts");
+const { callFor, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
+const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
 const { createOpener } = await import("./opener.ts");
 const { packRuns, toColumns, unpackRuns } = await import("./pack.ts");
 
@@ -52,7 +54,9 @@ function before(data) {
       });
     },
     steams(f, now) {
-      const found = M.steams(data.moves.filter(fits(f, now)), (m, b) => M.chartPoints(m, [], charts.get(M.selection(m) + "/" + b)));
+      const fit = fits(f, now);
+      const found = indexMoves(data).waves().filter((x) => fit(x.first) && data.moves.includes(x.first))
+        .map(({ wave, first }) => ({ id: M.selection(first) + "/" + Math.round(wave.end * 1000), first, books: wave.books, median: wave.median, end: Math.round(wave.end * 1000) }));
       const by = new Map();
       for (const st of found) by.set(M.fixture(st.first), [...(by.get(M.fixture(st.first)) ?? []), st]);
       const strength = (x) => x.books.length * 100 + x.median;
@@ -102,8 +106,8 @@ const shown = (r, desk) => {
 const entry = (e) => [e.id, M.keyOf(e.lead), M.keyOf(e.latest), M.keyOf(e.biggest), ...e.moves.map(M.keyOf)];
 
 const days = {
-  football: mockSnapshot({ sport: "football", matches: 8, steps: 16 }),
-  basketball: mockSnapshot({ sport: "basketball", seed: 7, matches: 10 }),
+  football: mockSnapshot({ sport: "football", matches: 7, steps: 9 }),
+  basketball: mockSnapshot({ sport: "basketball", seed: 7, matches: 8, steps: 12 }),
 };
 for (const [sport, data] of Object.entries(days)) {
   const old = before(data);
@@ -168,21 +172,22 @@ for (const [sport, data] of Object.entries(days)) {
   });
 }
 
-test("consensus rows carry the medians, the odds now and who came first", () => {
+test("Steam lists every consensus move of the collector's rule, with its medians and order", () => {
   const data = days.football;
   const index = indexMoves(data);
   const desk = unpack(wire(buildList(data, "all", NOW)));
-  const found = M.steams(data.moves, (m, b) => index.points(M.selection(m) + "/" + b));
+  const found = index.waves().filter((x) => data.moves.includes(x.first));
   assert.ok(found.length > 5);
+  assert.equal(desk.steams.length, found.length);
   const mid = (xs) => { const v = xs.toSorted((a, b) => a - b); return (v[(v.length - 1) >> 1] + v[v.length >> 1]) / 2; };
-  found.forEach((st, i) => {
+  found.forEach(({ wave, first }, i) => {
     const r = desk.steams[i];
-    assert.equal(M.keyOf(r.first), M.keyOf(st.first));
-    assert.ok(Math.abs(r.before - mid(st.books.map((b) => b.before))) < 1e-9);
-    assert.ok(Math.abs(r.after - mid(st.books.map((b) => b.after))) < 1e-9);
-    const last = st.books.map((b) => index.points(M.selection(st.first) + "/" + b.book).at(-1).price);
+    assert.equal(M.keyOf(r.first), M.keyOf(first));
+    assert.ok(Math.abs(r.before - mid(wave.books.map((b) => b.was))) < 1e-9);
+    assert.ok(Math.abs(r.after - mid(wave.books.map((b) => b.price))) < 1e-9);
+    const last = wave.books.map((b) => index.points(M.selection(first) + "/" + b.book).at(-1).price);
     assert.ok(Math.abs(r.now.price - mid(last)) < 1e-9);
-    assert.deepEqual(r.order.map(([b]) => b), st.books.map((b) => b.book));
+    assert.deepEqual(r.order, wave.books.map((b) => [b.book, b.after]));
     assert.equal(r.order[0][1], 0);
   });
 });
@@ -208,7 +213,7 @@ test("the opening list holds no started match and no full graph", () => {
 });
 test("a row is one flat object, so a verdict is one more field", () => {
   const data = days.football;
-  const row = buildRow(data.moves.find((m) => m.kind === "price"), indexMoves(data));
+  const row = buildRow(data.moves.find((m) => m.kind === "price"), indexMoves(data), NOW);
   const list = buildList(data, "all", NOW);
   list.rows = toColumns(data.moves.map((m, i) => ({
     ...Object.fromEntries(Object.entries(list.rows.fields).map(([k, v]) => [k, v[i]])), verdict: "Watch",
@@ -216,6 +221,85 @@ test("a row is one flat object, so a verdict is one more field", () => {
   const desk = unpack(wire(list));
   assert.ok(row.home && row.new);
   assert.equal(entriesOf(desk, { ...base, view: "all", upcoming: false }, NOW)[0].lead.verdict, "Watch");
+});
+
+// The lab's own example match as the desk's file would hold it: three books
+// cut the home side, a fourth is slow. Every side of a book has a graph.
+// As in the real file, only what had arrived by then is there, and a book is
+// there only because it changed its odds in the last 24 hours: here, early on.
+function example({ leave = [], kickoff, at }) {
+  const [books, market] = lab.board[0].in;
+  const moves = [];
+  const history = {};
+  for (const [book, all] of Object.entries(books)) {
+    const [first] = all;
+    const early = [first[0] - 4000, first[0] - 60, Object.fromEntries(Object.entries(first[2]).map(([k, v]) => [k, v - 0.02]))];
+    const runs = [early, ...all].filter(([start]) => start <= at);
+    for (const side of ["home", "draw", "away"]) {
+      if (leave.includes(book) || leave.includes(book + "/" + side)) continue;
+      history[moves.length] = runs.map(([a, b, p], i) => [Math.round(a * 1000), p[side], Math.round(b * 1000), i ? 1 : 0]);
+      runs.slice(1).forEach(([t], i) => {
+        const [was, is] = [runs[i][2][side], runs[i + 1][2][side]];
+        moves.push({
+          sport: "football", event: "ev1", home: "Home", away: "Away", kickoff, competition: "Cup", league: "lg", poll: t, book, market,
+          period: "full_time", side, line: "", kind: "price", old: String(was), new: String(is), drop: (100 * (was - is)) / was, received: t, quoted: t - 5, uk: null,
+        });
+      });
+    }
+  }
+  return { sport: "football", threshold: 5, run: { poll: at }, health: { at }, leagues: [], leadIn: [], moves, history };
+}
+test("the lab's example gets the lab's verdict from the desk's own file", () => {
+  for (const c of lab.board.filter((x) => x.name.startsWith("ScoreTests")).slice(1)) {
+    const [, , , , kickoff, at] = c.in;
+    const desk = unpack(wire(buildList(example({ kickoff, at }), "all", at)));
+    const mine = [...desk.rows.filter((r) => r.side === "home" && r.moved), ...desk.steams.filter((x) => x.first.side === "home")];
+    assert.ok(mine.length >= 4, c.name);
+    for (const r of mine) {
+      for (const k of ["verdict", "grade", "fair", "minimum", "edge", "reason"]) assert.equal(r[k], c.out[k], c.name + " " + k);
+      assert.deepEqual([r.bestBook, r.bestOdds, r.board.split(" ").length], [c.out.book, c.out.odds, c.out.books]);
+    }
+  }
+});
+test("a book without every side does not count, and two books give no verdict", () => {
+  const [, , , , kickoff, at] = lab.board[2].in;
+  const rows = (leave) => unpack(wire(buildList(example({ leave, kickoff, at }), "all", at))).rows.filter((r) => r.side === "home" && r.moved);
+  assert.ok(rows(["hkjc/draw"]).every((r) => r.board === "crown nova88 sbobet" && r.verdict));
+  const none = rows(["crown/draw", "hkjc"]);
+  assert.ok(none.length && none.every((r) => r.moved === 3 && !r.verdict && !r.fair));
+});
+for (const [sport, data] of Object.entries(days))
+  test(sport + ": only consensus moves get a verdict, and each one is on the list", () => {
+    const index = indexMoves(data);
+    const desk = unpack(wire(buildList(data, "upcoming", NOW)));
+    let calls = 0;
+    const moves = data.moves.filter((m) => m.kickoff > NOW);
+    for (const [i, r] of desk.rows.entries()) {
+      const wave = index.wave(moves[i]);
+      assert.equal(r.moved, wave?.books.length);
+      if (!wave) for (const k of ["verdict", "grade", "fair", "minimum", "edge", "reason", "bestBook", "bestOdds", "board"]) assert.equal(r[k], undefined);
+      if (r.verdict) calls++;
+    }
+    assert.ok(calls > 0);
+    for (const st of desk.steams) for (const k of ["moved", "verdict", "fair", "edge"]) assert.equal(st[k], st.first[k]);
+  });
+test("between scans the page only applies the two clock rules", () => {
+  const call = { moved: 4, verdict: "Bet", grade: "A", reason: "x", fair: 2 };
+  assert.equal(shownCall(call, 5000, 4000, 3990), call);
+  assert.equal(shownCall(call, 5000, 4880, 4870), call);
+  assert.deepEqual([shownCall(call, 5000, 4881, 4870).verdict, shownCall(call, 5000, 4881, 4870).grade], ["Skip", "D"]);
+  assert.equal(shownCall(call, 5000, 5000, 4990), null);
+  assert.equal(shownCall(call, 9000, 4411, 3990).verdict, undefined);
+  assert.equal(shownCall(call, 9000, 4410, 3990).verdict, "Bet");
+  assert.equal(shownCall({}, 9000, 4000, 3990), null);
+  assert.deepEqual(shownCall({ moved: 3 }, 9000, 4000, 3990), { moved: 3 });
+});
+test("an opened move shows its own verdict, else the latest on its selection", () => {
+  const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));
+  const mine = desk.rows.filter((r) => r.moved);
+  assert.equal(callFor(desk, M.selection(mine[3]), M.keyOf(mine[3])), mine[3]);
+  assert.equal(M.selection(callFor(desk, M.selection(mine[3]), "none")), M.selection(mine[3]));
+  assert.equal(callFor(desk, "none", "none"), undefined);
 });
 
 function shelf() {
