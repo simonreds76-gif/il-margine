@@ -260,10 +260,12 @@ class SoftBookTests(unittest.TestCase):
         db = board()
         self.addCleanup(db.close)
         soft = [soft_row("bet365", 2.2, T0 - 500), soft_row("sbo", 2.0, T0 - 500)]
-        text, _ = lab.report(db, [], [], KICKOFF + 20000, books=(soft, {77: ("Home FC", "Away FC", KICKOFF)}))
+        text, counts = lab.report(db, [], [], KICKOFF + 20000, books=(soft, {77: ("Home FC", "Away FC", KICKOFF)}))
+        self.assertEqual(counts["_join"], ["- Home FC v Away FC = Home FC v Away FC"])
         self.assertIn("bet365", text)
         self.assertIn("Matches joined to the book feed: 1 of 1", text)
         self.assertIn("SBO is in both feeds", text)
+        self.assertIn("this feed's SBO against the desk's: at the move +0.0%", text)
         for private in (EVENT, "Home FC", "Away FC"):
             self.assertNotIn(private, text)
 

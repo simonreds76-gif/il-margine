@@ -414,7 +414,8 @@ def score_soft(waves, lines, soft, linked, results, now):
                         "lag": lag,
                         "above": edge >= MIN_EDGE,
                         "wild": abs(edge) > 0.25,
-                        "twin": abs(odds / same - 1) if book == "sbo" and same else None,
+                        # Signed: above zero means this feed still shows SBO at longer odds than the desk does.
+                        "twin": odds / same - 1 if book == "sbo" and same else None,
                         "clv": {MAIN: odds * close[MAIN] - 1} if close else None,
                         "profit": steam.settle(market, line, side, result[0], result[1], odds) if result else None,
                     }
@@ -424,7 +425,13 @@ def score_soft(waves, lines, soft, linked, results, now):
 
 def soft_section(rows, joined, total, left):
     names = {0: "at the move", 300: "five minutes later", 900: "fifteen minutes later"}
-    twins = [r["twin"] for r in rows if r["twin"] is not None]
+    twins = [abs(r["twin"]) for r in rows if r["twin"] is not None]
+    by_lag = "; ".join(
+        f"{names[lag]} {100 * statistics.median(found):+.1f}% ({sum(x > 0.01 for x in found)} longer, {sum(x < -0.01 for x in found)} shorter, of {len(found)})"
+        for lag in SOFT_LAGS
+        for found in [[r["twin"] for r in rows if r["twin"] is not None and r["lag"] == lag]]
+        if found
+    )
     out = [
         "",
         "# UK, Italian and other books after a move (football, full-time)",
@@ -436,6 +443,7 @@ def soft_section(rows, joined, total, left):
         f"Odds more than 25% away from fair (a mismatched line): {sum(r['wild'] for r in rows)} of {len(rows)}, also left out.",
         "Two checks on the join itself. SBO is in both feeds: its odds here against its odds on the desk differ by a median of "
         + (f"{100 * statistics.median(twins):.1f}% over {len(twins)} readings." if twins else "n/a (no readings).")
+        + (" By time, this feed's SBO against the desk's: " + by_lag + ". If this feed is longer and the gap closes with time, the feed is late; if it goes both ways, the join is wrong." if by_lag else "")
         + " And the Sharp row is the control: Pinnacle and SBO should sit at about fair. If they show a big gain, the join or the feed's timing is wrong and no row here can be trusted.",
     ]
     rows = [r for r in rows if not r["wild"]]
@@ -775,6 +783,10 @@ def report(checkpoint, days, inventories, now, books=None):
             soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
             out += soft_section(soft_rows, joined, len(played), left)
             counts["other books"] = (joined, len(soft_rows))
+            # Private file only: which of our matches was joined to which of theirs, to audit the join by eye.
+            counts["_join"] = sorted(
+                f"- {events[e]['home']} v {events[e]['away']} = {books[1][n][0]} v {books[1][n][1]}" for e, n in linked.items()
+            )
     return "\n".join(out) + "\n", counts
 
 
@@ -808,6 +820,9 @@ def main(target, prices=None):
             checkpoint.close()
     name = "lab-" + datetime.fromtimestamp(now, w.UK).strftime("%Y%m%d-%H%M") + ".md"
     (Path(target) / name).write_text(text, encoding="utf8")
+    pairs = counts.pop("_join", None)
+    if pairs is not None:
+        (Path(target) / "join-check.md").write_text("# Matches joined to the book feed (private)\n\n" + "\n".join(pairs) + "\n", encoding="utf8")
     for sport, (found, scored) in counts.items():
         what = "matches joined" if sport == "other books" else "consensus moves rebuilt"
         print(f"{sport}: {found} {what}, {scored} scored entries.", flush=True)
