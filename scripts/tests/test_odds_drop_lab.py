@@ -149,6 +149,7 @@ class ScoreTests(unittest.TestCase):
         self.assertGreater(row["clv"]["power"], 0)
         self.assertAlmostEqual(row["profit"], 1.12)
         self.assertEqual((row["league"], row["test"], row["shape"]), ("Secret League", False, "fresh low"))
+        self.assertEqual(row["speed"], "under 1 min")
 
     def test_an_unplayed_match_has_no_close(self):
         self.now = KICKOFF - 100
@@ -173,6 +174,81 @@ class ScoreTests(unittest.TestCase):
         item = lab.inventory("2026-12-23", day)
         self.assertEqual((item["moves"], item["runs"], item["fixtures"]), (3, 11, 1))
         self.assertNotIn(EVENT, lab.describe(item))
+
+
+def soft_row(book, odds, at, outcome="HOME", market="1x2", line=None, event=77):
+    return {"bookmaker_slug": book, "event_id": event, "market": market, "line": line, "outcome": outcome,
+            "decimal_odds": odds, "updated_at": lab.datetime.fromtimestamp(at, lab.timezone.utc).isoformat()}
+
+
+class LinkTests(unittest.TestCase):
+    def link(self, home, away, other_home, other_away, shift=0):
+        ours = {"e1": {"home": home, "away": away, "kickoff": KICKOFF, "league": "x"}}
+        return lab.link(ours, {77: (other_home, other_away, KICKOFF + shift)})
+
+    def test_the_same_match_is_joined_on_both_teams_and_kick_off(self):
+        self.assertEqual(self.link("Brighton", "Everton FC", "Brighton & Hove Albion", "Everton"), {"e1": 77})
+        self.assertEqual(self.link("Atlético Madrid", "Real Betis", "Atletico Madrid", "Real Betis Balompié"), {"e1": 77})
+
+    def test_a_different_club_or_kick_off_is_never_joined(self):
+        self.assertEqual(self.link("Manchester United", "Everton", "Manchester City", "Everton"), {})
+        self.assertEqual(self.link("Real Madrid", "Getafe", "Real Sociedad", "Getafe"), {})
+        self.assertEqual(self.link("Brighton", "Everton", "Brighton", "Everton", shift=3600), {})
+
+    def test_women_and_youth_sides_are_other_teams(self):
+        self.assertEqual(self.link("Arsenal", "Chelsea", "Arsenal W", "Chelsea W"), {})
+        self.assertEqual(self.link("Arsenal U21", "Chelsea U21", "Arsenal", "Chelsea"), {})
+
+    def test_two_possible_matches_are_left_unjoined(self):
+        ours = {"e1": {"home": "Inter", "away": "Roma", "kickoff": KICKOFF, "league": "x"}}
+        theirs = {77: ("Inter", "Roma", KICKOFF), 78: ("Inter", "AS Roma", KICKOFF)}
+        self.assertEqual(lab.link(ours, theirs), {})
+
+
+class SoftBookTests(unittest.TestCase):
+    def test_lines_and_sides_are_read_like_the_asian_books(self):
+        rows = [
+            soft_row("bet365", 2.2, T0 - 500),
+            soft_row("bet365", 1.9, T0, "AWAY", "asian_handicap", -1.0),
+            soft_row("bet365", 1.8, T0, "over", "over_under_25", 2.5),
+            soft_row("bet365", 9.0, T0, "over", "total_corners", 9.5),
+        ]
+        found = lab.soft_lines(rows)
+        self.assertEqual(sorted(k[2:] for k in found), [("1x2", ""), ("asian_handicap", "-1"), ("totals", "2.5")])
+        self.assertEqual(found[77, "bet365", "asian_handicap", "-1"]["away"][0][1], 1.9)
+
+    def test_odds_stand_from_the_book_s_own_change_time(self):
+        series = lab.soft_lines([soft_row("bet365", 2.2, T0 - 500), soft_row("bet365", 2.0, T0 + 400)])[77, "bet365", "1x2", ""]["home"]
+        self.assertIsNone(lab.soft_at(series, T0 - 501))
+        self.assertEqual(lab.soft_at(series, T0 + 399), 2.2)
+        self.assertEqual(lab.soft_at(series, T0 + 400), 2.0)
+
+    def test_a_slow_uk_book_is_above_fair_until_it_moves(self):
+        db = board()
+        self.addCleanup(db.close)
+        moves, runs, events = lab.gather(db, [])
+        found = lab.waves_of(moves, "football")
+        wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
+        soft = lab.soft_lines([soft_row("bet365", 2.2, T0 - 500), soft_row("bet365", 1.98, T0 + 400), soft_row("sisal", 1.9, T0 - 500)])
+        rows, joined = lab.score_soft(found, lab.timeline(runs, wanted), soft, {EVENT: 77}, {EVENT: (2, 0)}, KICKOFF + 20000)
+        at = {(r["book"], r["lag"]): r for r in rows}
+        self.assertEqual(joined, 1)
+        self.assertTrue(at["bet365", 0]["above"] and at["bet365", 300]["above"])
+        self.assertFalse(at["bet365", 900]["above"])
+        self.assertFalse(at["sisal", 0]["above"])
+        self.assertEqual((at["bet365", 0]["group"], at["sisal", 0]["group"]), ("UK", "Italy"))
+        self.assertAlmostEqual(at["bet365", 0]["profit"], 1.2)
+        self.assertGreater(at["bet365", 0]["clv"]["power"], 0)
+
+    def test_the_soft_book_section_names_books_but_never_a_match(self):
+        db = board()
+        self.addCleanup(db.close)
+        soft = [soft_row("bet365", 2.2, T0 - 500)]
+        text, _ = lab.report(db, [], [], KICKOFF + 20000, books=(soft, {77: ("Home FC", "Away FC", KICKOFF)}))
+        self.assertIn("bet365", text)
+        self.assertIn("Matches joined to the book feed: 1 of 1", text)
+        for private in (EVENT, "Home FC", "Away FC"):
+            self.assertNotIn(private, text)
 
 
 class RangeTests(unittest.TestCase):

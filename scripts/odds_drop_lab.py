@@ -5,6 +5,8 @@ counts; the full report is a private file. The rules being tested are fixed in
 docs/research/odds-drop-verdict-v1.md and must not be tuned on the test matches.
 """
 import bisect
+import functools
+import gzip
 import json
 import math
 import os
@@ -14,7 +16,8 @@ import statistics
 import sys
 import tempfile
 import time
-from datetime import date, datetime, timedelta
+import unicodedata
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import odds_drop as d
@@ -33,6 +36,22 @@ DELAYS = (0, 60, 300)
 BAND = (1.5, 4.0)
 MIN_EDGE = 0.01
 LOOKBACK = 6 * 3600
+SOFT_LAGS = (0, 300, 900)
+BOOK_GROUPS = {
+    **dict.fromkeys(("pinnacle", "sbo", "betinasia"), "Sharp"),
+    **dict.fromkeys(("betfairexchange", "matchbook"), "Exchange"),
+    **dict.fromkeys(
+        ("bet365", "william-hill", "ladbrokes", "paddypower", "skybet", "betfred", "unibetuk", "betvictor", "grosvenor", "888sport", "betfair"),
+        "UK",
+    ),
+    **dict.fromkeys(
+        ("sisal", "snai", "goldbet", "lottomatica", "eurobetit", "bet365it", "betflagit", "planetwin365", "williamhillit"),
+        "Italy",
+    ),
+}
+# Words that do not tell two clubs apart, and words that make it a different side of the club.
+NOISE = frozenset("fc cf sc ac afc cfc club cd ud sd as ss us sv fk if bk the de calcio".split())
+OTHER_SIDE = frozenset("w women femenino femminile ii b reserves res u17 u18 u19 u20 u21 u23".split())
 
 
 def fair(prices, method=MAIN):
@@ -189,6 +208,14 @@ def confirmations(waves):
     return seen
 
 
+def close_of(books, market, side, kickoff, now):
+    """Margin-free closing chance of the six books on this line, or None."""
+    closing = market_at(books, market, side, kickoff, CLOSE_WITHIN) if kickoff <= now else []
+    if len(closing) < 2:
+        return None
+    return {m: statistics.median(q["fair"][m] for q in closing) for m in METHODS}
+
+
 def score(waves, lines, results, events, now):
     """One row per wave and entry delay. Counts what could not be scored."""
     rows, missed = [], {"no chart": 0, "under three books": 0, "no close on that line": 0}
@@ -200,12 +227,7 @@ def score(waves, lines, results, events, now):
             missed["no chart"] += 1
             continue
         t0 = x["detected"]
-        closing = market_at(books, market, side, kickoff, CLOSE_WITHIN) if kickoff <= now else []
-        close = (
-            {m: statistics.median(q["fair"][m] for q in closing) for m in METHODS}
-            if len(closing) >= 2
-            else None
-        )
+        close = close_of(books, market, side, kickoff, now)
         result = results.get(event)
         after = sorted(b["after"] for b in x["books"])
         other = [
@@ -226,7 +248,7 @@ def score(waves, lines, results, events, now):
             "leader": x["leaders"][0] if len(x["leaders"]) == 1 else "tie",
             "shape": shape(x, books, side),
             "agree": ("yes" if other else "no") if market in ("1x2", "asian_handicap") else "totals",
-            "league": events.get(event, "unknown"),
+            "league": events.get(event, {}).get("league", "unknown"),
             "closed": close is not None,
         }
         scored = False
@@ -261,12 +283,192 @@ def score(waves, lines, results, events, now):
     return rows, missed
 
 
+@functools.lru_cache(maxsize=None)
+def words(name):
+    text = unicodedata.normalize("NFKD", str(name)).encode("ascii", "ignore").decode().casefold()
+    found = frozenset(re.findall(r"[a-z0-9]+", text))
+    return found - NOISE - OTHER_SIDE, found & OTHER_SIDE
+
+
+def same_team(a, b):
+    (name_a, side_a), (name_b, side_b) = words(a), words(b)
+    if side_a != side_b or not name_a or not name_b:
+        return False
+    shared = name_a & name_b
+    return bool(shared) and (shared in (name_a, name_b) or 2 * len(shared) >= len(name_a | name_b))
+
+
+def link(ours, theirs):
+    """Our match to the book feed's match: both teams and the kick-off, and only if one fits."""
+    slots = {}
+    for number, (home, away, kickoff) in theirs.items():
+        slots.setdefault(int(kickoff // 600), []).append((number, home, away, kickoff))
+    out = {}
+    for event, e in ours.items():
+        if not e.get("home") or not e.get("away") or not e.get("kickoff"):
+            continue
+        slot = int(e["kickoff"] // 600)
+        found = [
+            number
+            for near in (slot - 1, slot, slot + 1)
+            for number, home, away, kickoff in slots.get(near, [])
+            if abs(kickoff - e["kickoff"]) <= 600 and same_team(e["home"], home) and same_team(e["away"], away)
+        ]
+        if len(found) == 1:
+            out[event] = found[0]
+    return out
+
+
+def soft_lines(rows):
+    """Other books' odds by (match, book, market, line), each side as (time the book changed it, odds)."""
+    out = {}
+    for r in rows:
+        try:
+            market, odds = r["market"], float(r["decimal_odds"])
+            at = datetime.fromisoformat(str(r["updated_at"]).replace("Z", "+00:00")).timestamp()
+            if market == "1x2":
+                key = ("1x2", "")
+            elif market == "asian_handicap":
+                key = ("asian_handicap", d.line_text(r["line"]))
+            elif market.startswith("over_under_"):
+                key = ("totals", d.line_text(r["line"]))
+            else:
+                continue
+            side = str(r["outcome"]).casefold()
+            where = (r["event_id"], r["bookmaker_slug"], *key)
+        except (KeyError, ValueError, TypeError, ArithmeticError):
+            continue
+        if odds > 1:
+            out.setdefault(where, {}).setdefault(side, []).append((at, odds))
+    for sides in out.values():
+        for series in sides.values():
+            series.sort()
+    return out
+
+
+def soft_at(series, t):
+    i = bisect.bisect_right(series, t, key=lambda x: x[0])
+    return series[i - 1][1] if i else None
+
+
+def score_soft(waves, lines, soft, linked, results, now):
+    """Each other book's odds after a full-time move against the six books' fair odds at that moment."""
+    offers = {}
+    for (number, book, market, line), sides in soft.items():
+        offers.setdefault((number, market, line), {})[book] = sides
+    rows, joined = [], set()
+    for x in waves:
+        event, kickoff, market, period, line, side = x["sel"]
+        books = lines.get((event, round(kickoff), market, period, line))
+        if period != "full_time" or event not in linked or not books:
+            continue
+        joined.add(event)
+        close = close_of(books, market, side, kickoff, now)
+        result = results.get(event)
+        for lag in SOFT_LAGS:
+            t = x["detected"] + lag
+            asian = market_at(books, market, side, t) if t < kickoff else []
+            if len(asian) < 3:
+                continue
+            p = statistics.median(q["fair"][MAIN] for q in asian)
+            for book, sides in sorted(offers.get((linked[event], market, line), {}).items()):
+                odds = soft_at(sides.get(side, []), t)
+                if not odds:
+                    continue
+                edge = odds * p - 1
+                rows.append(
+                    {
+                        "match": event,
+                        "test": kickoff >= TEST_FROM,
+                        "book": book,
+                        "group": BOOK_GROUPS.get(book, "Other"),
+                        "lag": lag,
+                        "above": edge >= MIN_EDGE,
+                        "wild": abs(edge) > 0.25,
+                        "clv": {MAIN: odds * close[MAIN] - 1} if close else None,
+                        "profit": steam.settle(market, line, side, result[0], result[1], odds) if result else None,
+                    }
+                )
+    return rows, len(joined)
+
+
+def soft_section(rows, joined, total):
+    names = {0: "at the move", 300: "five minutes later", 900: "fifteen minutes later"}
+    out = [
+        "",
+        "# UK, Italian and other books after a move (football, full-time)",
+        "",
+        f"Matches joined to the book feed: {joined} of {total} with a full-time move. "
+        "Odds are each book's own at that moment, by the time the feed says the book changed them. "
+        "The feed cannot say when a line was taken down, and it may itself be late, so a book that looks slow may only be reported late. "
+        "Exchange odds are before commission. Above fair means 1% or more over the six books' fair odds at that moment.",
+        f"Odds more than 25% away from fair (a sign of a mismatched line): {sum(r['wild'] for r in rows)} of {len(rows)}. These are left out below.",
+    ]
+    rows = [r for r in rows if not r["wild"]]
+    for label, part in (("Test matches", [r for r in rows if r["test"]]), ("Earlier matches (first look, nothing tuned on them)", [r for r in rows if not r["test"]])):
+        out += ["", f"## {label}"]
+        if not part:
+            out += ["", "No odds from other books yet."]
+            continue
+        for lag in SOFT_LAGS:
+            at = [r for r in part if r["lag"] == lag]
+            out += [
+                "",
+                f"**Odds above fair {names[lag]}, and how those did**",
+                "",
+                "| Book | Moves | Matches | With close | Against the close | Settled | ROI on results |",
+                "|---|---|---|---|---|---|---|",
+            ]
+            keys = [("group", g) for g in sorted({r["group"] for r in at})] + [("book", b) for b in sorted({r["book"] for r in at})]
+            for field, name in keys:
+                mine = [r for r in at if r[field] == name]
+                above = [r for r in mine if r["above"]]
+                tag = ("All " + name if field == "group" else name + " (" + mine[0]["group"] + ")") + f": {len(above)} of {len(mine)} above fair"
+                out.append(line(tag, summarise(above)))
+    return out
+
+
+def feed_fixtures(get, pages, first, last):
+    found = {}
+    for batch in pages(get, "/api/v2/events/", date_from=str(first), date_to=str(last)):
+        for e in batch:
+            try:
+                found[int(e["id"])] = (str(e["home_team"]), str(e["away_team"]), datetime.fromisoformat(e["event_date"]).timestamp())
+            except (KeyError, TypeError, ValueError):
+                continue
+    return found
+
+
+def book_data(target, prices, today):
+    """Saved odds of the other books and the feed's fixture list, kept in the private copy.
+    None when either cannot be had: the rest of the report does not depend on it."""
+    try:
+        import football_book_prices as feed
+
+        since = date.fromisoformat(FIRST_DAY) - timedelta(days=2)
+        path = Path(target) / "fixtures.json"
+        known = {int(k): tuple(v) for k, v in json.loads(path.read_text("utf8")).items()} if path.exists() else {}
+        known.update(feed_fixtures(feed.client(), feed.pages, today - timedelta(days=2) if known else since, today + timedelta(days=2)))
+        path.write_text(json.dumps(known, separators=(",", ":")), encoding="utf8")
+        rows = []
+        for folder in sorted(Path(prices).iterdir()):
+            if folder.is_dir() and folder.name >= since.isoformat():
+                for file in sorted(folder.glob("*.jsonl.gz")):
+                    with gzip.open(file, "rt", encoding="utf8") as lines:
+                        rows += [json.loads(text) for text in lines if text.strip()]
+        print(f"Other books: {len(rows):,} saved odds changes, {len(known):,} fixtures listed.", flush=True)
+        return rows, known
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - no addresses or reply text in a public log
+        print("Other books left out this run (" + type(exc).__name__ + ").", flush=True)
+        return None
+
+
 def bucket(edge):
     return (
-        "1 more than 4% short" if edge < -0.04
-        else "2 short by 1 to 4%" if edge <= -MIN_EDGE
-        else "3 about equal" if edge < MIN_EDGE
-        else "4 more than 1% above"
+        "1) more than 4% short" if edge < -0.04
+        else "2) short by 1 to 4%" if edge <= -MIN_EDGE
+        else "3) about equal" if edge < MIN_EDGE
+        else "4) more than 1% above"
     )
 
 
@@ -338,8 +540,8 @@ def table(title, groups, method=MAIN):
 
 def split(rows, key):
     names = sorted({key(r) for r in rows})
-    # A leading digit only sets the order of the rows.
-    return [(re.sub(r"^\d ", "", str(n)), [r for r in rows if key(r) == n]) for n in names]
+    # A leading "1) " only sets the order of the rows.
+    return [(re.sub(r"^\d\) ", "", str(n)), [r for r in rows if key(r) == n]) for n in names]
 
 
 def league_groups(rows):
@@ -446,8 +648,10 @@ def gather(checkpoint, days):
         moves[tuple(row)] = dict(zip(names, tuple(row)))
     for series, start, end, prices, _ in checkpoint.execute("SELECT * FROM chart_runs"):
         runs[series, start] = (series, start, end, prices)
-    for sport, event, league, competition in checkpoint.execute("SELECT sport,event,league,competition FROM events"):
-        events[event] = competition or league or "unknown"
+    for event, league, competition, home, away, kickoff in checkpoint.execute(
+        "SELECT event,league,competition,home,away,kickoff FROM events"
+    ):
+        events[event] = {"league": competition or league or "unknown", "home": home, "away": away, "kickoff": kickoff}
     for saved in days:
         if not saved:
             continue
@@ -458,7 +662,10 @@ def gather(checkpoint, days):
             if not old or r["end_at"] > old[2]:
                 runs[r["series"], r["start"]] = (r["series"], r["start"], r["end_at"], r["prices"])
         for e in rows_of(saved["events"]):
-            events.setdefault(e["event"], e.get("competition") or e.get("league") or "unknown")
+            events.setdefault(
+                e["event"],
+                {"league": e.get("competition") or e.get("league") or "unknown", "home": e.get("home"), "away": e.get("away"), "kickoff": e.get("kickoff")},
+            )
     return list(moves.values()), list(runs.values()), events
 
 
@@ -477,7 +684,7 @@ def waves_of(moves, sport):
         db.close()
 
 
-def report(checkpoint, days, inventories, now):
+def report(checkpoint, days, inventories, now, books=None):
     moves, runs, events = gather(checkpoint, days)
     results = {
         event: (home, away)
@@ -520,11 +727,18 @@ def report(checkpoint, days, inventories, now):
             out += [f"Half-time moves with no full-time move within 30 minutes: {flags}."]
         out += section("Test matches (not seen when the rules were fixed)", [r for r in rows if r["test"]], False)
         out += section("Earlier matches (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
+        if sport == "football" and books:
+            played = {x["sel"][0] for x in found if x["sel"][3] == "full_time"}
+            linked = link({e: events[e] for e in played if e in events}, books[1])
+            soft_rows, joined = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
+            out += soft_section(soft_rows, joined, len(played))
+            counts["other books"] = (joined, len(soft_rows))
     return "\n".join(out) + "\n", counts
 
 
-def main(target):
+def main(target, prices=None):
     now = time.time()
+    Path(target).mkdir(parents=True, exist_ok=True)
     store = w.Storage()
     today = date.fromisoformat(w.betting_day(now)[0])
     day, names = date.fromisoformat(FIRST_DAY), []
@@ -546,21 +760,22 @@ def main(target):
         checkpoint = d.connect(path)
         try:
             steam.connect(checkpoint)
-            text, counts = report(checkpoint, days, inventories, now)
+            books = book_data(target, prices, datetime.fromtimestamp(now, timezone.utc).date()) if prices else None
+            text, counts = report(checkpoint, days, inventories, now, books)
         finally:
             checkpoint.close()
     name = "lab-" + datetime.fromtimestamp(now, w.UK).strftime("%Y%m%d-%H%M") + ".md"
-    Path(target).mkdir(parents=True, exist_ok=True)
     (Path(target) / name).write_text(text, encoding="utf8")
     for sport, (found, scored) in counts.items():
-        print(f"{sport}: {found} consensus moves rebuilt, {scored} scored entries.", flush=True)
+        what = "matches joined" if sport == "other books" else "consensus moves rebuilt"
+        print(f"{sport}: {found} {what}, {scored} scored entries.", flush=True)
     print("Private report saved as " + name, flush=True)
 
 
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        main(sys.argv[1])
+        main(*sys.argv[1:3])
     except Exception as exc:  # noqa: BLE001 - no data or addresses in a public log
         where = exc.__traceback__
         while where.tb_next:
