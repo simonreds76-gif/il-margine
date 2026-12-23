@@ -177,6 +177,7 @@ def annotate_sources(root, status, elo, now, names=None):
     atp = {}
     for tour in ('ATP', 'WTA'):
         sources[tour], players = published_source(root, tour, now)
+        sources[tour]['collection_retired_on'] = '2026-12-23'   # kept as evidence; no new editions are fetched
         if tour == 'ATP':
             atp = players
     missing = missing_requirements(status)

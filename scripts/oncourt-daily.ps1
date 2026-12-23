@@ -287,6 +287,7 @@ if (-not $step6Synced -and -not $verifiedEmpty) {
 
 if ($verifiedEmpty) {
     Log "Verified no fixtures. Skipping prices, signal generation and selection messages."
+    Save-TennisPropsNoFixtures $root (Get-Date -Format "yyyy-MM-dd")
 } else {
 $propsDate = Get-Date -Format "yyyy-MM-dd"
 $propsSeason = Get-TennisPropsSeason $root $propsDate 3
@@ -478,18 +479,7 @@ if (-not $verifiedEmpty) {
 # All selections have been sent. Research may not hold up an on-demand refresh.
 Exit-TaskLock $lockHandle
 $lockHandle = $null
-# Isolated published Elo snapshots; no live rating writer or model calls.
-# Alerts were sent and the tennis priority lock released above.
-try {
-    $eloSourceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_source.py") -Label "Published Elo research inputs" -TimeoutSeconds 90
-    if ($eloSourceExit -ne 0) {
-        Log "WARNING: isolated Elo source check failed/timed out; live pricing unchanged"
-        $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_source.py", "--mark-interrupted") -Label "Elo source interruption status" -TimeoutSeconds 10
-    }
-} catch {
-    Log "WARNING: isolated Elo source process error; live pricing unchanged: $($_.Exception.Message)"
-}
-
+# Published Elo collection retired 23 Dec 2026: nothing reads it. Evidence kept in data/tennis-elo-source.
 # Independent adult-history source after alerts; never replaces live or frozen v1.
 try {
     $nativeEloExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_native_source.py") -Label "Adult-history Elo research source" -TimeoutSeconds 180
@@ -509,11 +499,11 @@ try {
 } catch { Log "WARNING: break-point result evidence process error" }
 
 # Raw Elo retired by user on 2026-11-06. No new comparison/rebuild work.
-# The shared published-source capture is paused; nightly evidence settlement remains.
+# The shared published-source capture is retired; nightly evidence settlement remains.
 $lockHandle = Enter-TennisPriorityLock -RootPath $root
 
 Log "=== Step 9b/10: Compact tennis evidence snapshot ==="
-$evidenceSnapshotExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot" -TimeoutSeconds 120 -Attempts 1
+$evidenceSnapshotExit = Invoke-LoggedProcessWithRetry -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot" -TimeoutSeconds 240 -Attempts 1
 if ($evidenceSnapshotExit -ne 0) {
     Log "WARNING: tennis evidence snapshot failed/timed out (exit $evidenceSnapshotExit), continuing..."
 }

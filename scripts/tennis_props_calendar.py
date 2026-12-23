@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from pathlib import Path
 import runpy
@@ -206,13 +206,31 @@ def props_season(root, as_of, days_ahead=3, max_age_days=None):
                 tours=tours, source=SOURCE_NOTE)
 
 
+def save_season(root, season):
+    """Keep the last answer for the health check. The gate never depends on this file."""
+    path = Path(root) / 'data/tennis-props/season-status.json'
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_name(path.name + '.tmp')
+        temporary.write_text(json.dumps({**season, 'generated_at': datetime.now(timezone.utc).isoformat()}, indent=1), encoding='utf-8')
+        temporary.replace(path)
+    except OSError as exc:
+        print('Season answer not saved: ' + type(exc).__name__, file=sys.stderr)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description='Tennis props season gate (off-season: nothing to refresh).')
     parser.add_argument('--root', type=Path, default=ROOT)
     parser.add_argument('--as-of', default=date.today().isoformat())
     parser.add_argument('--days-ahead', type=int, default=3)
+    parser.add_argument('--no-fixtures', action='store_true', help='Record a verified day with no singles; reads no export.')
     args = parser.parse_args(argv)
-    print(json.dumps(props_season(args.root, date.fromisoformat(args.as_of), args.days_ahead)))
+    if args.no_fixtures:
+        season = dict(state='NO_FIXTURES', as_of=args.as_of, message='verified: no singles to price')
+    else:
+        season = props_season(args.root, date.fromisoformat(args.as_of), args.days_ahead)
+    save_season(args.root, season)
+    print(json.dumps(season))
     return 0
 
 

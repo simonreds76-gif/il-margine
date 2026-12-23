@@ -33,10 +33,15 @@ $laneConfigs = @(
 )
 
 $artifactConfigs = @(
-    @{ Name = "Tennis props daily board"; Path = "data\tennis-props\player-props-board.csv"; MaxAgeHours = 30 },
-    @{ Name = "Tennis props capture pipeline"; Path = "data\tennis-props\pipeline-health.json"; MaxAgeHours = 30; TimestampField = "generated_at" },
-    @{ Name = "Bet365 props benchmark"; Path = "data\tennis-props\shadow\market-observations-report.txt"; MaxAgeHours = 30 }
+    @{ Name = "Tennis props daily board"; Path = "data\tennis-props\player-props-board.csv"; MaxAgeHours = 30; Props = $true },
+    @{ Name = "Tennis props capture pipeline"; Path = "data\tennis-props\pipeline-health.json"; MaxAgeHours = 30; TimestampField = "generated_at"; Props = $true },
+    @{ Name = "Bet365 props benchmark"; Path = "data\tennis-props\shadow\market-observations-report.txt"; MaxAgeHours = 30; Props = $true }
 )
+
+# Same rule as scripts/tennis_step_scope.py: old props files are paused while the season gate's fresh answer
+# says there is nothing to run. No answer, an old one or an unreadable one changes nothing.
+$propsSeasonFile = Join-Path $root "data\tennis-props\season-status.json"
+$PropsSeasonMaxHours = 36
 
 $taskNames = @(
     "IlMargine-Daily",
@@ -218,6 +223,16 @@ function Get-LaneHealth($config, [datetimeoffset]$nowUtc, [int]$staleHours) {
     }
 }
 
+function Get-PropsPauseTime([datetimeoffset]$nowUtc) {
+    $season = Read-JsonFile $propsSeasonFile
+    if ($null -eq $season -or $season.state -notin @("OFF_SEASON", "NO_FIXTURES")) { return $null }
+    $checked = Parse-DateTimeOffsetValue "$($season.generated_at)"
+    if ($null -eq $checked) { return $null }
+    $hours = ($nowUtc - $checked.ToUniversalTime()).TotalHours
+    if ($hours -lt 0 -or $hours -gt $PropsSeasonMaxHours) { return $null }
+    return $checked
+}
+
 function Get-ArtifactHealth($config, [datetimeoffset]$nowUtc) {
     $path = Join-Path $root $config.Path
     if (!(Test-Path $path)) {
@@ -252,6 +267,10 @@ function Get-ArtifactHealth($config, [datetimeoffset]$nowUtc) {
     $isStale = ($null -eq $generated) -or ($ageHours -gt [double]$config.MaxAgeHours)
     $isStructuralFailure = $payload -and $payload.structural_error -eq $true
     $status = if ($isStructuralFailure) { "failed" } elseif ($isStale) { "stale" } else { "ok" }
+    if ($config.Props -and $generated -and $status -ne "ok") {
+        $pausedSince = Get-PropsPauseTime $nowUtc
+        if ($pausedSince -and $generated.ToUniversalTime() -lt $pausedSince.ToUniversalTime()) { $status = "paused" }
+    }
 
     return [ordered]@{
         name = $config.Name
@@ -261,7 +280,9 @@ function Get-ArtifactHealth($config, [datetimeoffset]$nowUtc) {
         latest_signal_date = if ($payload -and $payload.as_of) { "$($payload.as_of)" } else { $null }
         age_hours = if ($null -eq $ageHours) { $null } else { [Math]::Round($ageHours, 2) }
         stale = $isStale
-        detail = if ($isStructuralFailure) {
+        detail = if ($status -eq "paused") {
+            "Off season: nothing to refresh"
+        } elseif ($isStructuralFailure) {
             "Pipeline state=$($payload.state)"
         } elseif ($null -eq $generated) {
             "Missing or invalid timestamp"
@@ -485,7 +506,7 @@ $laneHealth = @(
 $taskHealth = @($taskNames | ForEach-Object { Get-TaskHealth $_ })
 $activeRecoveryTasks = @(Get-ActiveLaneRecoveryTasks $taskHealth)
 
-$badLanes = @($laneHealth | Where-Object { $_.status -ne "ok" })
+$badLanes = @($laneHealth | Where-Object { $_.status -notin @("ok", "paused") })
 $badTasks = @($taskHealth | Where-Object { $_.status -in @("missing", "disabled", "failed", "unknown") })
 $suppressedBadLanes = @()
 

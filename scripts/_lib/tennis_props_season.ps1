@@ -11,6 +11,11 @@ function Get-TennisPropsSeason([string]$Root, [string]$AsOf, [int]$DaysAhead = 3
     }
 }
 
+# A verified day with no singles: tell the health check that props had nothing to run.
+function Save-TennisPropsNoFixtures([string]$Root, [string]$AsOf) {
+    try { & python (Join-Path $Root "scripts\tennis_props_calendar.py") --root $Root --as-of $AsOf --no-fixtures 2>$null | Out-Null } catch {}
+}
+
 function Test-TennisPropsOffSeason($Season) {
     return ($null -ne $Season -and $Season.state -eq "OFF_SEASON")
 }

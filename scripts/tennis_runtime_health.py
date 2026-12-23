@@ -217,7 +217,7 @@ def summary(root=ROOT, *, now=None, run_id=None, observer_id=None):
     from tennis_host_interruption import boot_time, interrupted
     boot = boot_time()
     steps, issues, near, research_issues, source_issues, archived_steps = [], [], [], [], [], []
-    from tennis_step_scope import research_only, retired_source, retired_research, diagnostic_recovery
+    from tennis_step_scope import research_only, retired_source, retired_research, diagnostic_recovery, off_season_pause, same_job_done_later
     for path in sorted((root / REL).glob('*.json')):
         try:
             row = read(path)
@@ -240,12 +240,13 @@ def summary(root=ROOT, *, now=None, run_id=None, observer_id=None):
             item = {k: row.get(k) for k in ('step_id','label','script','run_id','started_at','deadline',
                     'finished_at','duration_seconds','timeout_seconds','last_success_at')}
             item['status'] = state
-            recovered = diagnostic_recovery(root / REL, row, now)
+            recovered = (diagnostic_recovery(root / REL, row, now) or off_season_pause(root, row, now)
+                         or same_job_done_later(root, root / REL, row, now))
             if recovered:
                 archived_steps.append(dict(item, **recovered))
                 continue
             if retired_research(item) and state != 'RUNNING':
-                archived_steps.append(dict(item, lifecycle='RETIRED', retired_on='2026-11-06'))
+                archived_steps.append(dict(item, lifecycle='RETIRED', retired_on=retired_research(item)))
                 continue
             steps.append(item)
             if state in {'FAILED','TIMED_OUT','DEADLINE_EXCEEDED','HOST_RESTART_INTERRUPTED','PROCESS_INTERRUPTED'} or row.get('unresolved_failure'):
@@ -274,6 +275,8 @@ def failure_message(issues):
              else 'Tennis refresh incomplete.')
     details = [f"{row.get('label', 'Unknown step')}: {row.get('issue', 'FAILED')}; "
                f"last success {row.get('last_success_at') or 'not yet observed'}" for row in issues[:8]]
+    if len(issues) > 8:
+        details.append(f"and {len(issues) - 8} more: " + ', '.join(str(row.get('label', 'Unknown step')) for row in issues[8:]))
     action = ('The public archive retains its last validated data. Retry publication only; '
               'do not rerun prices or betting alerts.' if only_publication else
               'Check the named stages before using their outputs. Existing records are unchanged.')
