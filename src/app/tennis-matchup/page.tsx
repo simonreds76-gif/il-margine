@@ -38,7 +38,7 @@ export default function TennisMatchupPage(){
     <section className="matchup-faq" id="faq" aria-labelledby="matchup-faq-title"><p className="eyebrow">GET MORE FROM THE NUMBERS</p><h2 id="matchup-faq-title">Tennis Matchup Lab FAQs</h2><p>What the tool shows, how to use the filters, and where the evidence ends.</p>{MATCHUP_FAQS.map(({question,answer})=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</section>
     <RelatedLinks id="explore-tennis" title="Keep the price and the record in view." description="Explore the player profile, compare historical returns and check the rules behind your bet." label="Related tennis research" links={[
       {href:"/return-atlas",title:"Tennis Return Atlas",description:"Player returns by season, surface and odds.",icon:"tennis"},
-      {href:"/return-atlas/players",title:"Player betting records",description:"One page per ATP player, A to Z.",icon:"tennis"},
+      {href:"/return-atlas/players",title:"Player betting records",description:"Every ATP player with 30+ matches, A to Z.",icon:"tennis"},
       {href:"/tennis-tips",title:"Tennis tips & results",description:"Published selections and competition records.",icon:"tennis"},
       {href:"/resources/tennis-retirement-rules",title:"Tennis retirement rules",description:"Check when a bookmaker pays, loses or refunds a bet.",icon:"rules"},
       {href:"/resources/odds-value-stakes",title:"Understand odds and value",description:"Work through a price, its probability and the stake.",icon:"price"},

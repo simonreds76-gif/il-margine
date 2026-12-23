@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { readAtlasArchive } from "@/lib/atlas-player-archive.mjs";
-import { playerDirectory } from "@/lib/atlas-player-pages.mjs";
+import { PAGE_MINIMUM, playerDirectory } from "@/lib/atlas-player-pages.mjs";
 import styles from "./player-pages.module.css";
 
 /** The ranking above needs JavaScript. These plain links lead readers and search engines to each player. */
@@ -11,8 +11,8 @@ export default function PlayerPageLinks() {
     .toSorted((a, b) => b.bets - a.bets).slice(0, 24).toSorted((a, b) => a.name.localeCompare(b.name, "en-GB"));
   return <section className={styles.links} aria-labelledby="player-pages-title">
     <h2 id="player-pages-title">Betting record by player</h2>
-    <p>One page per player: returns by surface, season, opponent, tournament and price.</p>
+    <p>One page for every player with {PAGE_MINIMUM} or more priced ATP main-draw matches since 2021: returns by surface, season, opponent, tournament and price.</p>
     <ul>{active.map(player => <li key={player.slug}><Link href={`/return-atlas/players/${player.slug}`} prefetch={false}>{player.name}</Link></li>)}</ul>
-    <Link className={styles.more} href="/return-atlas/players" prefetch={false}>All {players.length} players, A to Z →</Link>
+    <Link className={styles.more} href="/return-atlas/players" prefetch={false}>Every player with {PAGE_MINIMUM}+ matches, A to Z →</Link>
   </section>;
 }

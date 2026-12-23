@@ -15,7 +15,7 @@ export default function PopularPlayers() {
     <div className={styles.head}>
       <ToolEmblem name="players" className={styles.emblem} />
       <div><h3 id="popular-players">Which tennis players are profitable to bet on?</h3>
-        <p>ROI from backing each player in all his ATP matches.</p></div>
+        <p>ROI from backing each player in all his ATP matches since {popular.since}.</p></div>
     </div>
     <p className={styles.key}><span className={styles.keyBand} aria-hidden="true" />Range luck alone explains <span className={styles.keyDot} aria-hidden="true" />His ROI</p>
     <ul className={styles.grid}>{popular.players.map(player => <li key={player.slug}>
@@ -26,8 +26,8 @@ export default function PopularPlayers() {
         <small className={styles.verdict} data-luck={player.luck}>{verdict[player.luck]}</small>
       </Link></li>)}</ul>
     <div className={styles.more}>
-      <Link href="/return-atlas/players" prefetch={false} className={styles.all}>See all {popular.total} players, A to Z</Link>
-      <Link href="/return-atlas" prefetch={false}>Compare players in Return Atlas</Link>
+      <Link href="/return-atlas/players" prefetch={false} className={styles.all}>Every ATP player with {popular.minimum}+ matches</Link>
+      <Link href="/return-atlas" prefetch={false}>Compare in Return Atlas</Link>
     </div>
   </nav>;
 }
