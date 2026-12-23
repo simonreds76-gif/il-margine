@@ -3,12 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import { decodeAtlas } from "./decode.mjs";
 import { challengerData, combinedData } from "./tour-data.mjs";
+import { addOpening } from "./returns-core.mjs";
 import { mountAtlas } from "./atlas-ui.mjs";
 import atpRelease from "@/data/return-atlas-release.json";
 import challenger from "@/data/challenger-atlas-release.json";
+import opening from "@/data/return-atlas-opening.json";
 import "@/app/return-atlas/return-atlas-consistency.css";
 import "@/app/return-atlas/tour-controls.css";
 import "@/app/return-atlas/atlas-redesign.css";
+import "@/app/return-atlas/atlas-record.css";
 
 const prettyDay = (iso:string) => new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(iso+'T12:00:00Z'));
 const tours = [
@@ -86,7 +89,19 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
       const lower = c && challengerData(c,challenger.checkedAt);
       const data = atp && lower ? combinedData(atp,lower) : atp || lower;
       const atpIds = new Set(atp?.players.map((p:{id:string})=>p.id));
+      // Opening odds load with the first player record, not with the page. The record
+      // still opens without them; the next record tries again.
+      let openingReady = false;
+      async function readOpening() {
+        if (openingReady) return;
+        try {
+          const files = await Promise.all([atp && opening.atp, lower && opening.challenger].filter(Boolean).map(f=>read((f as {url:string}).url)));
+          for (const file of files) addOpening(data.matches,file.matches);
+          openingReady = true;
+        } catch {}
+      }
       dispose = mountAtlas(node,data,async (id:string) => {
+        await readOpening();
         if (!atpIds.has(id)) return [];
         const detail = await read(detailsBase+"/"+encodeURIComponent(id)+".json");
         if(detail.schema!==1 || detail.version!==version || detail.playerId!==id || !Array.isArray(detail.matches)) throw new Error("Player release mismatch");
