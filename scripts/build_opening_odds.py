@@ -93,10 +93,16 @@ def saved(root, tour):
     return json.loads((Path(root) / 'public' / url[1:]).read_text(encoding='utf-8'))['matches']
 
 
+def published_draw(row):
+    # The source also holds ITF, women's and qualifying rows: too many for the PC's memory.
+    return (row['genre'] == 'atp' and row['categorie'] in ('Main tour', 'Masters', 'Grand Chelem', 'Challenger')
+            and int(row['tour']) >= 4)
+
+
 def source_rows(cache, last_year):
     for year in range(FIRST_YEAR, last_year + 1):
         with (Path(cache) / f'valuebetennis-{year}.csv').open(encoding='utf-8-sig', newline='', errors='replace') as stream:
-            yield from (r for r in csv.DictReader(stream, delimiter=';') if r['genre'] == 'atp')
+            yield from (r for r in csv.DictReader(stream, delimiter=';') if published_draw(r))
 
 
 def build(root, cache, as_of, previous=None):

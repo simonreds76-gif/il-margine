@@ -62,6 +62,11 @@ class OpeningOdds(unittest.TestCase):
             with self.assertRaises(ValueError):
                 opening.validate(old, new)
 
+    def test_reads_only_the_draws_the_atlas_publishes(self):
+        keep = {'genre': 'atp', 'categorie': 'Challenger', 'tour': '4', 'id': 'keep'}
+        rows = [keep, {**keep, 'genre': 'wta'}, {**keep, 'categorie': 'ITF'}, {**keep, 'tour': '3'}]
+        self.assertEqual([r['id'] for r in rows if opening.published_draw(r)], ['keep'])
+
     def test_writes_versioned_files_and_removes_only_its_own_older_copies(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
