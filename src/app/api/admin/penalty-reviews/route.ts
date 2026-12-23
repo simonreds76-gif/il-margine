@@ -36,6 +36,8 @@ export async function POST(request: Request) {
       if (ticket && !ticket.incident && c.source?.trim()) return json({error: "This ticket has no verified penalty incident. Use a club review to select a report manually."}, 400);
       c.source = resolveReviewSource(penaltyNews.articles, club.url, c.source?.trim() || "", ticket?.incident);
     }
+    // Never accept public wording from the browser: it is built from the ticket's own evidence.
+    c.note = ticket?.publicNote;
     const payload = editorialChange(state, c, club?.order ?? null, CLUB_PENALTY_SEASON, new Date().toISOString(), randomUUID(), ticket?.incident);
     const revision = await savePenaltyEditorial(state.revision, payload);
     if (c.action === "save" && club) {

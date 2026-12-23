@@ -12,7 +12,8 @@ import fixtureSnapshot from "@/data/atlas-fixtures.json";
 import clubLogos from "@/data/club-badges.json";
 import { penaltyNews } from "@/lib/penalty-news-data";
 import { reviewArticle } from "@/lib/penalty-review-news";
-import { latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
+import { clubPenaltyContentDate, latestClubPenaltyReport, newsDate } from "@/lib/penalty-news";
+import { publicTakerNote } from "@/lib/penalty-review-tickets";
 import { BASE_URL } from "@/lib/config";
 import {
   CLUB_PENALTY_SEASON,
@@ -198,6 +199,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const description = buildClubPenaltyDescription(team, latestPenalty);
   const lead = buildClubPenaltyLead(team, latestPenalty);
+  const takerNote = publicTakerNote(team.review, latestPenalty);
   const conditionSummary = buildClubPenaltyConditionSummary(team);
   const watchNote = buildClubPenaltyWatchNote(team);
   const latestEvidenceUpdate = team.evidenceUpdates[0];
@@ -237,7 +239,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
     name: title,
     description,
     url: team.absoluteUrl,
-    dateModified: team.publicUpdatedAt || undefined,
+    dateModified: clubPenaltyContentDate(team, latestPenalty) || undefined,
     about: {
       "@type": "SportsTeam",
       name: team.team,
@@ -328,6 +330,7 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
                   <span className="hidden text-slate-600 sm:inline">/</span>
                   <span>{evidenceFreshness}</span>
                   {latestPenalty ? <Link href={`/penalty-news/${latestPenalty.slug}`} prefetch={false} className="basis-full hover:text-slate-200">Latest recorded penalty: <time dateTime={latestPenalty.date}>{newsDate(latestPenalty.date)}</time> · {latestPenalty.player}</Link> : null}
+                  {takerNote ? <p className="basis-full leading-6 text-slate-300">{takerNote}</p> : null}
                 </div>
               ) : null}
             </article>

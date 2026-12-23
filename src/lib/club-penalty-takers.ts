@@ -9,8 +9,8 @@ import { promises as fs } from "node:fs";
 import { BASE_URL } from "@/lib/config";
 import { getKnownProjectFilePath, type KnownProjectFile } from "@/lib/project-file-paths";
 import clubPenaltySeason from "../../data/goalscorer/club-penalty-season.json";
-import { readPenaltyOverrides } from "@/lib/penalty-editorial-store";
-import { penaltyKey } from "@/lib/penalty-editorial";
+import { readPenaltyOverrides, readPenaltyReviews } from "@/lib/penalty-editorial-store";
+import { penaltyKey, type PenaltyReview } from "@/lib/penalty-editorial";
 import type { PenaltyIncident } from "@/lib/penalty-review-news";
 
 export const CLUB_PENALTY_SEASON = clubPenaltySeason.label;
@@ -104,6 +104,8 @@ export type ClubPenaltyTeam = {
   hierarchyStatus: PenaltyHierarchyStatus;
   primaryConfidence: PenaltyConfidence;
   confidence: Partial<Record<"primary" | "secondary" | "tertiary", PenaltyConfidence | null>>;
+  /** Owner review from Admin. It moves the reviewed date, never the order. */
+  review?: PenaltyReview;
   checkedAt: string;
   checkedLabel: string;
   lastUpdated: string;
@@ -337,14 +339,14 @@ function mapTeam(
   teamName: string,
   entryValue: PenaltyTeamRow | PenaltyFileMeta | undefined,
   manifest: LogoManifest,
-  options: { archived?: boolean; leagueCheckedAt?: string } = {},
+  options: { archived?: boolean; leagueCheckedAt?: string; review?: PenaltyReview } = {},
 ): ClubPenaltyTeam {
   const entry = asTeamRow(entryValue);
   const team = correctFootballClubNames(cleanClubPenaltyText(teamName));
   const slug = clubPenaltySlug(team);
   const relativeUrl = clubPenaltyTeamRelativeUrl(league.key, slug);
   const lastUpdated = cleanClubPenaltyText(entry.last_updated || entry.last_verified?.date);
-  const checkedAt = [entry.last_reviewed?.date, entry.last_verified?.date]
+  const checkedAt = [entry.last_reviewed?.date, entry.last_verified?.date, options.review?.at.slice(0, 10)]
     .map(value => cleanClubPenaltyText(value))
     .filter(value => /^\d{4}-\d{2}-\d{2}$/.test(value))
     .sort().at(-1) || cleanClubPenaltyText(options.leagueCheckedAt);
@@ -451,6 +453,7 @@ function mapTeam(
     hierarchyStatus: isArchived ? "confirmed" : entry.hierarchy_status ?? (entry.primary ? "probable" : "unknown"),
     primaryConfidence: entry.confidence?.primary ?? (entry.primary ? "medium" : "low"),
     confidence: entry.confidence ?? {},
+    ...(options.review ? { review: options.review } : {}),
     checkedAt,
     checkedLabel: formatClubPenaltyDate(checkedAt),
     lastUpdated,
@@ -482,7 +485,7 @@ export function getClubPenaltySeason(): ClubPenaltySeason {
 // React cache deduplicates metadata/page reads within a render only. A later
 // request still reads current files, preserving local edits and invalidation.
 export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> => {
-  const overrides = await readPenaltyOverrides();
+  const [overrides, reviews] = await Promise.all([readPenaltyOverrides(), readPenaltyReviews()]);
   return Promise.all(
     CLUB_LEAGUES.map(async (league) => {
       const [penaltyFile, archiveFile] = await Promise.all([
@@ -509,7 +512,7 @@ export const readClubPenaltyData = cache(async (): Promise<ClubPenaltyLeague[]> 
       const phase = startDate && Date.now() >= Date.parse(`${startDate}T00:00:00Z`) ? "live" : "preseason";
       const teams = Object.entries(penaltyFile)
         .filter(([teamName]) => !teamName.startsWith("_"))
-        .map(([teamName, entry]) => mapTeam(league, teamName, entry, clubBadges, { leagueCheckedAt: boardCheckedAt }))
+        .map(([teamName, entry]) => mapTeam(league, teamName, entry, clubBadges, { leagueCheckedAt: boardCheckedAt, review: reviews[penaltyKey(league.key, correctFootballClubNames(teamName))] }))
         .sort((left, right) => left.team.localeCompare(right.team, "en"));
       const archivedNames = new Set((meta.relegated ?? []).map((row) => cleanClubPenaltyText(row.team)));
       const archivedTeams = Object.entries(archiveFile)
