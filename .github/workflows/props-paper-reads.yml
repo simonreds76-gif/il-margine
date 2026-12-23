@@ -1,0 +1,52 @@
+name: Props paper odds reads
+run-name: Props paper odds reads
+# Odds reads for the second book of the private props paper record: no stakes, nothing on the website. Code and data live in
+# the private archive. Runs after every 15-minute tick of the outside clock; the script reads all matches once an hour and
+# matches close to kick-off in between, and stops at once when nothing is due. Logs show counts only.
+on:
+  workflow_run:
+    workflows: ['Private tennis price moves']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: props-paper-reads
+  cancel-in-progress: false
+jobs:
+  read:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.path == '.github/workflows/tennis-sharp-feed.yml' &&
+        github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Block retired football feed on this runner
+        run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
+      - name: Open the private archive
+        uses: actions/checkout@v5
+        with:
+          repository: simonreds76-gif/il-margine-match-archive
+          token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
+          path: archive-copy
+          filter: blob:none
+          sparse-checkout: |
+            models/props5-paper
+            analysis/props5-paper/grosvenor/live
+      - name: Read what is due and save it
+        run: |
+          set -euo pipefail
+          python3 archive-copy/models/props5-paper/feed.py archive-copy/analysis/props5-paper/grosvenor/live
+          git -C archive-copy config user.name "github-actions[bot]"
+          git -C archive-copy config user.email "github-actions[bot]@users.noreply.github.com"
+          if [ -d archive-copy/analysis/props5-paper/grosvenor/live ]; then git -C archive-copy add -A analysis/props5-paper/grosvenor/live; fi
+          if git -C archive-copy diff --cached --quiet; then exit 0; fi
+          git -C archive-copy commit --quiet -m "Props paper record: odds read $(date -u +%FT%H:%MZ)"
+          for attempt in 1 2 3 4; do
+            if git -C archive-copy pull --quiet --rebase && git -C archive-copy push --quiet; then exit 0; fi
+            sleep $((attempt * 10))
+          done
+          echo "::error::Could not save the odds read after 4 tries."; exit 1

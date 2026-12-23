@@ -135,6 +135,18 @@ class OutsideClock(unittest.TestCase):
         order = [second.index(x) for x in ("run.py second", "git -C archive-copy push", "run.py weekly")]
         self.assertEqual(order, sorted(order))
 
+    def test_props_paper_reads_follow_every_tick_and_save_to_the_archive_only(self):
+        on, jobs = load("props-paper-reads.yml")
+        self.assertEqual(on["workflow_run"], {"workflows": [CLOCK], "types": ["completed"], "branches": ["main"]})
+        self.assertNotIn("schedule", on)
+        condition = jobs["read"]["if"]
+        self.assertIn(f"github.event.workflow_run.path == '{NEW}'", condition)
+        self.assertIn("github.event.workflow_run.event == 'workflow_dispatch'", condition)
+        self.assertNotIn("display_title", condition)
+        run = jobs["read"]["steps"][-1]["run"]
+        order = [run.index(x) for x in ("feed.py", "commit --quiet", "push --quiet")]
+        self.assertEqual(order, sorted(order))
+
 
 if __name__ == "__main__":
     unittest.main()
