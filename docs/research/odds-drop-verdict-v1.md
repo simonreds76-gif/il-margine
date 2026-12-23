@@ -1,0 +1,62 @@
+# Odds drop verdicts v1: registration
+
+Written 23 Dec 2026 18:13 UK, before any test match kicked off. Paper only. No bets, no alerts, nothing public.
+Code: `scripts/odds_drop_lab.py` (the report prints the commit it ran on). Protocol: il-margine-research-protocol.
+
+## Question
+
+After three or more of the six books shorten a selection (a consensus move), is there still a bet, and can the desk tell which ones?
+
+## Idea and how it could be wrong
+
+The move itself is not a bet: by the time three books have moved, the odds hold the news. The only bet left is a book that has not moved yet. So the signal is the best odds on offer against fair odds taken from the OTHER books at the same moment.
+
+Likely failure: those odds are stale and gone before anyone can take them, or the slow book is slow because it takes small stakes. The feed has no stake limits, so the test takes the odds one minute after the move, not at the move, and reports how many were still there.
+
+## What was already seen
+
+One exploratory day (the 24 hours to 23 Dec 17:45 UK) and the stored record of moves since 21 Dec. The thresholds below came from that look, so those matches prove nothing. They are reported as "earlier matches, exploratory only".
+
+## Data
+
+- Odds changes, chart runs and fixtures from the private archive (one file per UK betting day from 23 Dec) joined with the collector's working store. Final scores from the collector's stored results. No new provider calls.
+- A book's odds stand for 420 seconds after their last receipt. A closing quote must have been received within 15 minutes of kick-off.
+- Consensus moves are rebuilt with the collector's own rule (three books, 2% each, 15 minutes), judged at the time first seen.
+
+## Test matches
+
+Every match kicking off from 24 Dec 2026 05:00 UK. Football is the test. Basketball is reported but not judged until it has enough matches.
+
+## The fixed rule
+
+Taken 60 seconds after the move is first seen, on the same line, with at least three books quoting every side:
+
+- Fair odds: each other book's odds with the margin removed by the power method, then the median chance across those books. Power, not proportional, because proportional removal leaves outsiders looking too big. Chosen on that ground, not on returns.
+- Minimum odds to take: fair odds times 1.01.
+- Bet: best odds at least 1% above fair, odds 1.50 to 4.00, full-time market, two minutes or more to kick-off.
+- Watch: best odds within 1% of fair, or a half-time market (no half-time scores, so close only).
+- Skip: everything else.
+- Grade A: a Bet where the best book's margin is under 6% and four or more books moved. Grade B: other Bets. C: Watch. D: Skip. The grade split came from the seen day, so A against B is a question, not a claim.
+- Stake: 1 unit flat, paper.
+
+## How it is judged
+
+1. First, against the close: odds taken times the margin-free closing chance of the six books on the same line (power, median, two or more books), minus one. Mean over Bet verdicts.
+2. Then results: flat-stake ROI at the odds taken. Quarter lines settle as two half stakes.
+3. Ranges are 95%, drawing whole matches, because several moves in one match are not separate evidence.
+4. Baseline on the same matches: following every move at the best of the six odds, one minute later.
+
+## Decision
+
+- One look when there are 150 Bet verdicts across 60 or more test matches. A final look at 400 or after 21 days, whichever is first.
+- READY FOR REVIEW needs the whole range against the close above zero, a mean of +1% or more, and results not contradicting it. If the range still holds both zero and +1%: INCONCLUSIVE, keep paper. If the whole range is below +1%: REJECT this rule.
+- ROI on results alone decides nothing at this size: at odds near 2.00 a 2% edge needs about 10,000 bets to show. Nothing is tuned on test returns. Splits (league, market, time to kick-off, fresh low or pullback, speed, first book) are descriptive and cannot rescue a failed rule.
+
+## Not scored, and why it matters
+
+- Moves with no chart for the line, or fewer than three books quoting: cannot be judged.
+- Handicap and totals moves where the line itself moved on, so nobody quotes the old line at kick-off: no close on that line. These are often the strongest moves, so leaving them out probably understates the result against the close. The count is in every report.
+
+## Tried so far
+
+- v1 only. Any later change gets a new version and a new test period.

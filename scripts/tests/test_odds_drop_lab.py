@@ -1,0 +1,200 @@
+"""The private lab scores consensus moves from the archive and never leaks a match (23 Dec 2026)."""
+import json
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import odds_drop as d
+import odds_drop_lab as lab
+import odds_drop_steam as steam
+
+ROOT = Path(__file__).resolve().parents[2]
+T0 = 1798020000.0  # before the test cut-off
+KICKOFF = T0 + 7200
+EVENT = "evt_secret_1"
+
+
+def quotes(*rows):
+    return [{"book": b, "odds": o, "margin": m, "fair": {k: p for k in lab.METHODS}} for b, o, m, p in rows]
+
+
+class FairTests(unittest.TestCase):
+    def test_every_method_adds_up_to_one(self):
+        for method in lab.METHODS:
+            for prices in ([1.30, 5.0, 9.0], [1.93, 1.93], [2.2, 3.3, 3.4], [1.05, 12.0]):
+                self.assertAlmostEqual(sum(lab.fair(prices, method)), 1, places=9)
+
+    def test_power_and_shin_take_more_margin_off_the_outsider(self):
+        plain = lab.fair([1.30, 5.0, 9.0], "proportional")
+        for method in ("power", "shin"):
+            found = lab.fair([1.30, 5.0, 9.0], method)
+            self.assertLess(found[2], plain[2])
+            self.assertGreater(found[0], plain[0])
+
+    def test_an_even_two_way_line_is_a_coin_toss_by_every_method(self):
+        for method in lab.METHODS:
+            self.assertAlmostEqual(lab.fair([1.93, 1.93], method)[0], 0.5)
+
+
+class BoardTests(unittest.TestCase):
+    def test_odds_stand_until_the_book_stops_quoting(self):
+        runs = [(100, 200, {"home": 2.0}), (260, 300, {"home": 1.9})]
+        self.assertIsNone(lab.standing(runs, 99))
+        self.assertEqual(lab.standing(runs, 230)["home"], 2.0)
+        self.assertEqual(lab.standing(runs, 300 + lab.GRACE)["home"], 1.9)
+        self.assertIsNone(lab.standing(runs, 301 + lab.GRACE))
+
+    def test_a_book_missing_a_side_is_left_out(self):
+        books = {
+            "crown": [(0, 100, {"home": 2.0, "draw": 3.4, "away": 3.9})],
+            "macau": [(0, 100, {"home": 2.1, "away": 3.5})],
+        }
+        self.assertEqual([q["book"] for q in lab.market_at(books, "1x2", "home", 50)], ["crown"])
+
+    def test_fair_odds_come_from_the_other_books_only(self):
+        opp = lab.opportunity(quotes(("hkjc", 2.20, 0.10, 0.60), ("crown", 2.00, 0.04, 0.50), ("sbobet", 2.02, 0.05, 0.52)))
+        self.assertEqual((opp["book"], opp["odds"], opp["books"]), ("hkjc", 2.20, 3))
+        self.assertAlmostEqual(opp["p"]["power"], 0.51)
+        self.assertAlmostEqual(opp["edge"]["power"], 2.20 * 0.51 - 1)
+
+    def test_two_books_are_not_enough(self):
+        self.assertIsNone(lab.opportunity(quotes(("hkjc", 2.2, 0.1, 0.5), ("crown", 2.0, 0.04, 0.5))))
+
+
+class VerdictTests(unittest.TestCase):
+    def opp(self, odds, p, margin=0.05, book="crown"):
+        return {"book": book, "odds": odds, "margin": margin, "books": 5,
+                "p": {m: p for m in lab.METHODS}, "edge": {m: odds * p - 1 for m in lab.METHODS}}
+
+    def test_bet_needs_one_percent_above_fair(self):
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5), "full_time", 3600, 4)["verdict"], "Bet")
+        self.assertEqual(lab.verdict(self.opp(2.01, 0.5), "full_time", 3600, 4)["verdict"], "Watch")
+        self.assertEqual(lab.verdict(self.opp(1.97, 0.5), "full_time", 3600, 4)["verdict"], "Skip")
+
+    def test_it_gives_fair_odds_and_the_minimum_to_take(self):
+        call = lab.verdict(self.opp(2.05, 0.5), "full_time", 3600, 4)
+        self.assertEqual((call["fair"], call["minimum"], call["edge"]), (2.0, 2.02, 2.5))
+        self.assertIn("2.05", call["reason"])
+        self.assertNotIn("quote", call["reason"].lower())
+
+    def test_grade_a_needs_a_low_margin_and_four_books(self):
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5, 0.05), "full_time", 3600, 4)["grade"], "A")
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5, 0.07), "full_time", 3600, 4)["grade"], "B")
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5, 0.05), "full_time", 3600, 3)["grade"], "B")
+
+    def test_half_time_is_watch_at_most(self):
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5), "half_time", 3600, 4)["verdict"], "Watch")
+
+    def test_outside_the_odds_band_or_at_kick_off_is_skip(self):
+        self.assertEqual(lab.verdict(self.opp(6.0, 0.2), "full_time", 3600, 4)["verdict"], "Skip")
+        self.assertEqual(lab.verdict(self.opp(2.05, 0.5), "full_time", 60, 4)["verdict"], "Skip")
+
+
+def board():
+    """Three books cut the home side from 2.10 to 2.00. A fourth is still at 2.12."""
+    db = d.connect(":memory:")
+    steam.connect(db)
+    key = ("football", EVENT, KICKOFF)
+    old = {"home": "2.10", "draw": "3.40", "away": "3.60"}
+    new = {"home": "2.00", "draw": "3.45", "away": "3.85"}
+    slow = {"home": "2.12", "draw": "3.40", "away": "3.55"}
+    last = {"home": "1.95", "draw": "3.50", "away": "4.00"}
+    with db:
+        db.execute("INSERT INTO events VALUES('football',?,'lg','Secret League','Home FC','Away FC',?,NULL)", (EVENT, KICKOFF))
+        for n, book in enumerate(("crown", "sbobet", "nova88")):
+            at = T0 + 10 * n
+            db.execute(
+                "INSERT INTO moves VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                (at, *key, book, "1x2", "full_time", "", "home", "price", "2.10", "2.00", 100 * 0.10 / 2.10, at - 5, at),
+            )
+            series = json.dumps([*key, book, "1x2", "full_time", ""])
+            db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, at - 40, json.dumps(old)))
+            db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, at, T0 + 3000, json.dumps(new)))
+            db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 3040, KICKOFF - 60, json.dumps(last)))
+        series = json.dumps([*key, "hkjc", "1x2", "full_time", ""])
+        db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 - 5000, T0 + 200, json.dumps(slow)))
+        db.execute("INSERT INTO chart_runs VALUES(?,?,?,?,1)", (series, T0 + 240, KICKOFF - 60, json.dumps(last)))
+        db.execute("INSERT INTO steam_results VALUES('football',?,'final',2,0,?)", (EVENT, KICKOFF + 9000))
+    return db
+
+
+class ScoreTests(unittest.TestCase):
+    def setUp(self):
+        self.db = board()
+        self.addCleanup(self.db.close)
+        self.now = KICKOFF + 20000
+
+    def rows(self):
+        moves, runs, events = lab.gather(self.db, [])
+        found = lab.waves_of(moves, "football")
+        self.assertEqual(len(found), 1)
+        wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
+        return lab.score(found, lab.timeline(runs, wanted), {EVENT: (2, 0)}, events, self.now)
+
+    def test_the_slow_book_is_a_bet_at_the_move_and_gone_five_minutes_later(self):
+        rows, missed = self.rows()
+        at = {r["delay"]: r for r in rows}
+        self.assertEqual(sorted(at), [0, 60, 300])
+        self.assertEqual((at[0]["odds"], at[0]["verdict"]), (2.12, "Bet"))
+        self.assertEqual((at[60]["odds"], at[60]["verdict"]), (2.12, "Bet"))
+        self.assertEqual(at[300]["odds"], 2.0)
+        self.assertNotEqual(at[300]["verdict"], "Bet")
+        self.assertEqual(sum(missed.values()), 0)
+
+    def test_the_close_and_the_result_are_scored_at_the_odds_taken(self):
+        row = self.rows()[0][0]
+        close = lab.fair([4.00, 3.50, 1.95], "power")[2]
+        self.assertAlmostEqual(row["clv"]["power"], 2.12 * close - 1)
+        self.assertGreater(row["clv"]["power"], 0)
+        self.assertAlmostEqual(row["profit"], 1.12)
+        self.assertEqual((row["league"], row["test"], row["shape"]), ("Secret League", False, "fresh low"))
+
+    def test_an_unplayed_match_has_no_close(self):
+        self.now = KICKOFF - 100
+        rows, missed = self.rows()
+        self.assertTrue(all(r["clv"] is None for r in rows))
+        self.assertEqual(missed["no close on that line"], 0)
+
+    def test_the_report_never_names_a_match_or_a_team(self):
+        text, counts = lab.report(self.db, [], [lab.inventory("2026-12-23", None)], self.now)
+        for private in (EVENT, "Home FC", "Away FC", "evt_"):
+            self.assertNotIn(private, text)
+        self.assertIn("2026-12-23: no file yet.", text)
+        self.assertIn("| Bet", text)
+        self.assertEqual(counts["football"], (1, 3))
+        self.assertNotIn("quote", text.lower())
+
+    def test_archive_days_and_the_working_store_are_joined_once(self):
+        packed = lambda sql: {"columns": [c[0] for c in self.db.execute(sql).description], "rows": [list(r) for r in self.db.execute(sql)]}
+        day = {"moves": packed("SELECT * FROM moves"), "chart_runs": packed("SELECT * FROM chart_runs"), "events": packed("SELECT * FROM events")}
+        moves, runs, _ = lab.gather(self.db, [day, None])
+        self.assertEqual((len(moves), len(runs)), (3, 11))
+        item = lab.inventory("2026-12-23", day)
+        self.assertEqual((item["moves"], item["runs"], item["fixtures"]), (3, 11, 1))
+        self.assertNotIn(EVENT, lab.describe(item))
+
+
+class RangeTests(unittest.TestCase):
+    def test_no_range_from_a_handful_of_matches(self):
+        self.assertIsNone(lab.interval([("m%d" % i, 0.01) for i in range(7)]))
+
+    def test_a_range_draws_whole_matches_and_repeats_exactly(self):
+        pairs = [("m%d" % (i % 20), (i % 5 - 2) / 100) for i in range(200)]
+        low, high = lab.interval(pairs)
+        self.assertLess(low, high)
+        self.assertEqual((low, high), lab.interval(pairs))
+
+
+class WiringTests(unittest.TestCase):
+    def test_every_collector_file_is_in_all_three_lists(self):
+        flow = ROOT / ".github" / "workflows" / "odds-drop-day.yml"
+        if not flow.exists():
+            self.skipTest("the collector checks out its own files only")
+        text = flow.read_text(encoding="utf8")
+        for path in sorted((ROOT / "scripts").glob("odds_drop*.py")):
+            self.assertEqual(text.count("/scripts/" + path.name + "\n"), 3, path.name)
+
+
+if __name__ == "__main__":
+    unittest.main()
