@@ -27,6 +27,8 @@ DESK = "odds-drop-private"
 DB = "checkpoint-v1.bin"
 INTENT = "attempt-v1.bin"
 BOARD = "desk-v1.bin"
+# The site refuses to unpack more than this.
+BOARD_LIMIT = 64 * 1024 * 1024
 EARLY = 320
 CORE = 3900
 # NBA plays late in the UK: a basketball-only window from 23:00 to 03:30,
@@ -210,6 +212,76 @@ class Storage:
 
     def remember(self, marker):
         self.put(STATE, INTENT, json.dumps(marker).encode())
+
+
+def betting_day(t):
+    """The UK betting day holding t, 05:00 to 05:00, as (date, start, end)."""
+    here = datetime.fromtimestamp(t, UK)
+    day = (here - timedelta(days=here.hour < 5)).date()
+    after = day + timedelta(days=1)
+    start = datetime(day.year, day.month, day.day, 5, tzinfo=UK).timestamp()
+    end = datetime(after.year, after.month, after.day, 5, tzinfo=UK).timestamp()
+    return day.isoformat(), start, end
+
+
+def save_day(db, store, day, start, end):
+    def table(sql, args):
+        found = db.execute(sql, args)
+        return {
+            "columns": [c[0] for c in found.description],
+            "rows": [list(r) for r in found],
+        }
+
+    raw = json.dumps(
+        {
+            "version": 1,
+            "day": day,
+            "moves": table(
+                "SELECT * FROM moves WHERE received>=? AND received<? ORDER BY received",
+                (start, end),
+            ),
+            "chart_runs": table(
+                "SELECT * FROM chart_runs WHERE end_at>=? AND start<? ORDER BY series,start",
+                (start, end),
+            ),
+            "events": table("SELECT * FROM events WHERE kickoff>=?", (start,)),
+        },
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+    store.put(STATE, f"archive/{day}.bin", raw)
+
+
+def archive(db, store, now):
+    """Keep every odds change and chart for good, one encrypted file per betting day.
+
+    The working store forgets after a day. The current day is saved again each
+    hour, and the finished one once more next morning while all of it is still
+    held. A failed save is retried on the next scan and never stops collection.
+    """
+    db.execute(
+        "CREATE TABLE IF NOT EXISTS archive_days(day TEXT PRIMARY KEY,at REAL) WITHOUT ROWID"
+    )
+    today = betting_day(now)
+    before = betting_day(today[1] - 1)
+    saved = dict(db.execute("SELECT day,at FROM archive_days").fetchall())
+    due = []
+    # Nothing is collected from 05:00 until 07:00, so the day is whole until rows
+    # from 07:00 start to be trimmed, 24 hours and the lookback later.
+    whole = now - d.DAY - 2 * d.CONFIRM < before[1] + 2 * 3600
+    if whole and saved.get(before[0], 0) < before[2]:
+        due.append(before)
+    if now - saved.get(today[0], 0) >= 3600:
+        due.append(today)
+    for day in due:
+        try:
+            save_day(db, store, *day)
+        except Exception as exc:  # noqa: BLE001 - retried next scan; no response data in public logs
+            print("Archive save failed (" + type(exc).__name__ + "), will retry.", flush=True)
+            return False
+        with db:
+            db.execute("INSERT OR REPLACE INTO archive_days VALUES(?,?)", (day[0], now))
+    return bool(due)
 
 
 def checkpoint(db, store):
@@ -439,6 +511,38 @@ def warn(failed, checked, post=telegram):
         pass
 
 
+def slim(move):
+    """A move without the fields the desk never reads."""
+    kept = {k: v for k, v in move.items() if k not in ("leaders", "books", "lag", "local_id")}
+    if kept.get("uk") is None:
+        kept.pop("uk", None)
+    if kept.get("drop") is not None:
+        kept["drop"] = round(kept["drop"], 3)
+    return kept
+
+
+def fitted(db, pair, now):
+    """The desk file, with the moves cut to fewer hours if a busy day is too big to send.
+
+    Collection and the archive still hold everything. Only the desk view shortens.
+    """
+    for item in pair.values():
+        item["moves"] = [slim(m) for m in item["moves"]]
+    for hours in (24, 18, 12, 8, 4):
+        if hours < 24:
+            for item in pair.values():
+                item["moves"] = [m for m in item["moves"] if m["received"] >= now - hours * 3600]
+                item["history"] = chart_history(db, item["moves"], now - hours * 3600)
+        for item in pair.values():
+            item["health"]["board_hours"] = hours
+        raw = json.dumps(pair, separators=(",", ":"), allow_nan=False).encode()
+        if len(raw) <= BOARD_LIMIT:
+            if hours < 24:
+                print("Busy day: desk shows the last", hours, "hours.", flush=True)
+            return raw
+    raise RuntimeError("snapshot too large")
+
+
 def publish(db, store, directory, verify=False):
     d.export(db, directory, 5)
     pair = {
@@ -470,9 +574,7 @@ def publish(db, store, directory, verify=False):
         item["leaders"] = steam.update(db, sport, time.time())
     if wrong:
         warn(wrong, seen)
-    raw = json.dumps(pair, separators=(",", ":"), allow_nan=False).encode()
-    if len(raw) > 64 * 1024 * 1024:
-        raise RuntimeError("snapshot too large")
+    raw = fitted(db, pair, time.time())
     store.put(DESK, BOARD, raw)
     if verify and store.read(DESK, BOARD) != raw:
         raise RuntimeError("readback failed")
@@ -513,6 +615,7 @@ def cycle(db, store, directory, check=False):
     finally:
         db.before_request = None
         db.scan_limit = None
+        archive(db, store, time.time())
         checkpoint(db, store)
     publish(db, store, directory, verify=check)
     if db.execute(
