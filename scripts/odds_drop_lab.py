@@ -351,12 +351,36 @@ def soft_at(series, t):
     return series[i - 1][1] if i else None
 
 
+def live_odds(sides, side, t, kickoff):
+    """A book's odds on a side at t, only if the line is provably still on offer:
+    the book changed it in the half hour before, or changes it again before kick-off."""
+    odds = soft_at(sides.get(side, []), t)
+    if not odds:
+        return None
+    times = [at for series in sides.values() for at, _ in series]
+    recent = any(t - 1800 <= at <= t for at in times)
+    later = any(t < at <= kickoff for at in times)
+    return odds if recent or later else None
+
+
+def main_line(lines, t, kickoff):
+    """The line a book treats as its main one at t: both sides live and nearest to each other."""
+    best = None
+    for line, sides in lines.items():
+        found = [live_odds(sides, side, t, kickoff) for side in sorted(sides)]
+        if len(found) == 2 and all(found):
+            gap = abs(found[0] - found[1])
+            if best is None or gap < best[0]:
+                best = (gap, line)
+    return best[1] if best else None
+
+
 def score_soft(waves, lines, soft, linked, results, now):
     """Each other book's odds after a full-time move against the six books' fair odds at that moment."""
     offers = {}
     for (number, book, market, line), sides in soft.items():
-        offers.setdefault((number, market, line), {})[book] = sides
-    rows, joined = [], set()
+        offers.setdefault((number, market), {}).setdefault(book, {})[line] = sides
+    rows, joined, left = [], set(), 0
     for x in waves:
         event, kickoff, market, period, line, side = x["sel"]
         books = lines.get((event, round(kickoff), market, period, line))
@@ -371,9 +395,13 @@ def score_soft(waves, lines, soft, linked, results, now):
             if len(asian) < 3:
                 continue
             p = statistics.median(q["fair"][MAIN] for q in asian)
-            for book, sides in sorted(offers.get((linked[event], market, line), {}).items()):
-                odds = soft_at(sides.get(side, []), t)
-                if not odds:
+            same = {q["book"]: q["odds"] for q in asian}.get("sbobet")
+            for book, by_line in sorted(offers.get((linked[event], market), {}).items()):
+                if line not in by_line or not soft_at(by_line[line].get(side, []), t):
+                    continue
+                odds = live_odds(by_line[line], side, t, kickoff)
+                if not odds or (market != "1x2" and main_line(by_line, t, kickoff) != line):
+                    left += 1
                     continue
                 edge = odds * p - 1
                 rows.append(
@@ -382,29 +410,47 @@ def score_soft(waves, lines, soft, linked, results, now):
                         "test": kickoff >= TEST_FROM,
                         "book": book,
                         "group": BOOK_GROUPS.get(book, "Other"),
+                        "market": market,
                         "lag": lag,
                         "above": edge >= MIN_EDGE,
                         "wild": abs(edge) > 0.25,
+                        "twin": abs(odds / same - 1) if book == "sbo" and same else None,
                         "clv": {MAIN: odds * close[MAIN] - 1} if close else None,
                         "profit": steam.settle(market, line, side, result[0], result[1], odds) if result else None,
                     }
                 )
-    return rows, len(joined)
+    return rows, len(joined), left
 
 
-def soft_section(rows, joined, total):
+def soft_section(rows, joined, total, left):
     names = {0: "at the move", 300: "five minutes later", 900: "fifteen minutes later"}
+    twins = [r["twin"] for r in rows if r["twin"] is not None]
     out = [
         "",
         "# UK, Italian and other books after a move (football, full-time)",
         "",
         f"Matches joined to the book feed: {joined} of {total} with a full-time move. "
-        "Odds are each book's own at that moment, by the time the feed says the book changed them. "
-        "The feed cannot say when a line was taken down, and it may itself be late, so a book that looks slow may only be reported late. "
-        "Exchange odds are before commission. Above fair means 1% or more over the six books' fair odds at that moment.",
-        f"Odds more than 25% away from fair (a sign of a mismatched line): {sum(r['wild'] for r in rows)} of {len(rows)}. These are left out below.",
+        "Odds are each book's own at that moment, by the time the feed says the book changed them. Above fair means 1% or more over the six books' fair odds at that moment. "
+        "Exchange odds are before commission.",
+        f"Left out as not provably on offer or not the book's main line: {left}. "
+        f"Odds more than 25% away from fair (a mismatched line): {sum(r['wild'] for r in rows)} of {len(rows)}, also left out.",
+        "Two checks on the join itself. SBO is in both feeds: its odds here against its odds on the desk differ by a median of "
+        + (f"{100 * statistics.median(twins):.1f}% over {len(twins)} readings." if twins else "n/a (no readings).")
+        + " And the Sharp row is the control: Pinnacle and SBO should sit at about fair. If they show a big gain, the join or the feed's timing is wrong and no row here can be trusted.",
     ]
     rows = [r for r in rows if not r["wild"]]
+    head = ["", "| Book | Moves | Matches | With close | Against the close | Settled | ROI on results |", "|---|---|---|---|---|---|---|"]
+
+    def listed(part, field, values):
+        found = []
+        for name in values:
+            mine = [r for r in part if r[field] == name]
+            if mine:
+                above = [r for r in mine if r["above"]]
+                tag = (name + " (" + mine[0]["group"] + ")" if field == "book" else str(name)) + f": {len(above)} of {len(mine)} above fair"
+                found.append(line(tag, summarise(above)))
+        return found
+
     for label, part in (("Test matches", [r for r in rows if r["test"]]), ("Earlier matches (first look, nothing tuned on them)", [r for r in rows if not r["test"]])):
         out += ["", f"## {label}"]
         if not part:
@@ -412,19 +458,15 @@ def soft_section(rows, joined, total):
             continue
         for lag in SOFT_LAGS:
             at = [r for r in part if r["lag"] == lag]
-            out += [
-                "",
-                f"**Odds above fair {names[lag]}, and how those did**",
-                "",
-                "| Book | Moves | Matches | With close | Against the close | Settled | ROI on results |",
-                "|---|---|---|---|---|---|---|",
-            ]
-            keys = [("group", g) for g in sorted({r["group"] for r in at})] + [("book", b) for b in sorted({r["book"] for r in at})]
-            for field, name in keys:
-                mine = [r for r in at if r[field] == name]
-                above = [r for r in mine if r["above"]]
-                tag = ("All " + name if field == "group" else name + " (" + mine[0]["group"] + ")") + f": {len(above)} of {len(mine)} above fair"
-                out.append(line(tag, summarise(above)))
+            for r in at:
+                r["cell"] = r["group"] + ", " + r["market"]
+            out += ["", f"**Odds above fair {names[lag]}, and how those did, by kind of book**"] + head
+            out += listed(at, "group", sorted({r["group"] for r in at}))
+            if lag == 300:
+                out += ["", "**The same five minutes later, by kind of book and market**"] + head
+                out += listed(at, "cell", sorted({r["cell"] for r in at}))
+                out += ["", "**The same five minutes later, book by book**"] + head
+                out += listed(at, "book", sorted({r["book"] for r in at}))
     return out
 
 
@@ -730,8 +772,8 @@ def report(checkpoint, days, inventories, now, books=None):
         if sport == "football" and books:
             played = {x["sel"][0] for x in found if x["sel"][3] == "full_time"}
             linked = link({e: events[e] for e in played if e in events}, books[1])
-            soft_rows, joined = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
-            out += soft_section(soft_rows, joined, len(played))
+            soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
+            out += soft_section(soft_rows, joined, len(played), left)
             counts["other books"] = (joined, len(soft_rows))
     return "\n".join(out) + "\n", counts
 

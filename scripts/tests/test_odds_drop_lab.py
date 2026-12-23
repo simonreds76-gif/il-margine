@@ -230,9 +230,9 @@ class SoftBookTests(unittest.TestCase):
         found = lab.waves_of(moves, "football")
         wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
         soft = lab.soft_lines([soft_row("bet365", 2.2, T0 - 500), soft_row("bet365", 1.98, T0 + 400), soft_row("sisal", 1.9, T0 - 500)])
-        rows, joined = lab.score_soft(found, lab.timeline(runs, wanted), soft, {EVENT: 77}, {EVENT: (2, 0)}, KICKOFF + 20000)
+        rows, joined, left = lab.score_soft(found, lab.timeline(runs, wanted), soft, {EVENT: 77}, {EVENT: (2, 0)}, KICKOFF + 20000)
         at = {(r["book"], r["lag"]): r for r in rows}
-        self.assertEqual(joined, 1)
+        self.assertEqual((joined, left), (1, 0))
         self.assertTrue(at["bet365", 0]["above"] and at["bet365", 300]["above"])
         self.assertFalse(at["bet365", 900]["above"])
         self.assertFalse(at["sisal", 0]["above"])
@@ -240,13 +240,30 @@ class SoftBookTests(unittest.TestCase):
         self.assertAlmostEqual(at["bet365", 0]["profit"], 1.2)
         self.assertGreater(at["bet365", 0]["clv"]["power"], 0)
 
+    def test_odds_not_provably_on_offer_are_left_out(self):
+        dead = {"home": [(T0 - 9000, 2.4)]}
+        self.assertIsNone(lab.live_odds(dead, "home", T0, KICKOFF))
+        self.assertEqual(lab.live_odds({"home": [(T0 - 9000, 2.4)], "away": [(T0 + 50, 1.6)]}, "home", T0, KICKOFF), 2.4)
+        self.assertEqual(lab.live_odds({"home": [(T0 - 900, 2.4)]}, "home", T0, KICKOFF), 2.4)
+        self.assertIsNone(lab.live_odds({"home": [(T0 - 9000, 2.4), (KICKOFF + 5, 2.0)]}, "home", T0, KICKOFF))
+
+    def test_only_a_book_s_main_handicap_line_is_compared(self):
+        lines = {
+            "-0.5": {"home": [(T0 - 60, 1.95)], "away": [(T0 - 60, 1.93)]},
+            "-1": {"home": [(T0 - 60, 2.60)], "away": [(T0 - 60, 1.50)]},
+            "-0.25": {"home": [(T0 - 60, 1.70)]},
+        }
+        self.assertEqual(lab.main_line(lines, T0, KICKOFF), "-0.5")
+        self.assertIsNone(lab.main_line({"-1": {"home": [(T0 - 9000, 2.6)], "away": [(T0 - 9000, 1.5)]}}, T0, KICKOFF))
+
     def test_the_soft_book_section_names_books_but_never_a_match(self):
         db = board()
         self.addCleanup(db.close)
-        soft = [soft_row("bet365", 2.2, T0 - 500)]
+        soft = [soft_row("bet365", 2.2, T0 - 500), soft_row("sbo", 2.0, T0 - 500)]
         text, _ = lab.report(db, [], [], KICKOFF + 20000, books=(soft, {77: ("Home FC", "Away FC", KICKOFF)}))
         self.assertIn("bet365", text)
         self.assertIn("Matches joined to the book feed: 1 of 1", text)
+        self.assertIn("SBO is in both feeds", text)
         for private in (EVENT, "Home FC", "Away FC"):
             self.assertNotIn(private, text)
 
