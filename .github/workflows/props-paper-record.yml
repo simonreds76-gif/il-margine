@@ -80,9 +80,8 @@ jobs:
           save forecasts
           python archive-copy/models/props5-paper/run.py settle
           save results
-      - name: Second book, from the odds file the football jobs already save
+      - name: Second book, from the odds that Props paper odds reads saved
         env:
-          GITHUB_TOKEN: ${{ github.token }}
           OPS_ALERT_TELEGRAM_BOT_TOKEN: ${{ secrets.OPS_ALERT_TELEGRAM_BOT_TOKEN }}
           OPS_ALERT_TELEGRAM_CHAT_ID: ${{ secrets.OPS_ALERT_TELEGRAM_CHAT_ID }}
         run: |
