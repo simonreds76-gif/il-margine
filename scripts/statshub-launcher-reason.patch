@@ -1,0 +1,26 @@
+diff --git a/Run-Capture.ps1 b/Run-Capture.ps1
+index 72055a6..5cd9df7 100644
+--- a/Run-Capture.ps1
++++ b/Run-Capture.ps1
+@@ -13,6 +13,12 @@ $rc = 1
+ function Write-Launcher([string]$message) {
+   [IO.File]::AppendAllText($log,[DateTime]::UtcNow.ToString('o')+' '+$Kind+' '+$message+[Environment]::NewLine)
+ }
++# One safe line saying why a run stopped: no debugger address, no line breaks.
++function Get-LauncherErrorReason($record) {
++  $text=([string]$record.Exception.Message -replace '\b(?:wss?|https?)://\S+','[address]' -replace '\s+',' ').Trim()
++  if($text.Length -gt 200){$text=$text.Substring(0,200)}
++  $text+' line='+$record.InvocationInfo.ScriptLineNumber
++}
+ function Get-FixturePowerAudit {
+   $spans=New-Object 'System.Collections.Generic.List[object]'
+   $from=(Get-Date).AddDays(-10)
+@@ -472,7 +478,7 @@ public static extern uint SetThreadExecutionState(uint flags);
+     if($Kind -eq 'teamscreener'){$rc=$teamExit}
+   }
+ }catch{
+-  Write-Launcher 'VISIBLE_LAUNCHER_ERROR'
++  Write-Launcher ('VISIBLE_LAUNCHER_ERROR reason='+(Get-LauncherErrorReason $_))
+   $rc=1
+ }finally{
+   if($bootstrap){$bootstrap.Dispose()}
