@@ -279,7 +279,7 @@ def text(status):
     if freshness!='CURRENT': state=f'{state}; health check {freshness.lower()}'
     bad = ', '.join(k+': '+v for k,v in status.get('checks',{}).items() if v!='CURRENT')
     sources=status.get('elo_sources',{}).get('published_research',{})
-    published='; '.join(f"{tour} {s.get('state','UNAVAILABLE')} (edition {s.get('publication_date','unknown')})" for tour,s in sources.items())
+    published='; '.join(f"{tour} edition {s.get('publication_date','unknown')}" for tour,s in sources.items())
     missing=status.get('missing_elo_players',[])
     descriptions = []
     for player in missing[:6]:
@@ -307,7 +307,7 @@ def text(status):
             +(f'Other checks: {bad}. ' if bad else '')+
             (f'Missing rating inputs: {gaps}. ' if gaps else '')+
             (f"Inactive saved forecasts with gaps: {status['inactive_stored_forecasts_missing_elo']}. " if status.get('inactive_stored_forecasts_missing_elo') else '')+
-            (f'Published Elo research source: {published}; not applied to live prices. ' if published else '')+
+            (f'Published Elo collection retired 23 Dec 2026, kept as evidence: {published}. ' if published else '')+
             'Legacy row timestamps do not establish the last rating refresh. Existing pricing unchanged.')
 
 def unchanged_after_results(root, previous, data):

@@ -284,6 +284,7 @@ try {
     if ($verifiedEmpty) {
         Log "Verified no fixtures. Skipping prices, signal generation and selection messages."
         $propsOffSeason = $true
+        Save-TennisPropsNoFixtures $root $refreshDate
         if ($OnDemand -or $CoreOnly) {
             & python scripts/tennis_runtime_health.py check --run-id $env:TENNIS_RUNTIME_RUN_ID | ForEach-Object { Log $_ }
             if ($LASTEXITCODE -ne 0) { throw "Tennis runtime check failed on empty schedule." }
@@ -617,18 +618,7 @@ try {
         }
     }
 
-    # Isolated published Elo snapshots; no live rating writer or model calls.
-    # Alerts were sent and the tennis priority lock released above.
-    try {
-        $eloSourceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_source.py") -Label "Published Elo research inputs" -TimeoutSeconds 90
-        if ($eloSourceExit -ne 0) {
-            Log "WARNING: isolated Elo source check failed/timed out; live pricing unchanged"
-            $null = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_source.py", "--mark-interrupted") -Label "Elo source interruption status" -TimeoutSeconds 10
-        }
-    } catch {
-        Log "WARNING: isolated Elo source process error; live pricing unchanged: $($_.Exception.Message)"
-    }
-
+    # Published Elo collection retired 23 Dec 2026: nothing reads it. Evidence kept in data/tennis-elo-source.
     # Independent adult-history source after alerts; never replaces live or frozen v1.
     try {
         $nativeEloExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis_elo_native_source.py") -Label "Adult-history Elo research source" -TimeoutSeconds 180
@@ -658,7 +648,7 @@ try {
         if ($compassCaptureExit -ne 0) { Set-RunStatusFailure "AceCompassCaptureFailed" "Frozen Ace Compass paper capture needs attention; live pricing is unchanged." }
     }
 
-    $settlementEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-settle-model-evidence.py") -Label "saved model evidence settlement" -TimeoutSeconds 300
+    $settlementEvidenceExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-settle-model-evidence.py") -Label "saved model evidence settlement" -TimeoutSeconds 600
     if ($settlementEvidenceExit -ne 0) { Set-RunStatusFailure "TennisEvidenceSettlementFailed" "Saved tennis model evidence did not settle successfully." }
 
     Exit-TaskLock $lockHandle
@@ -690,7 +680,7 @@ try {
     Exit-TaskLock $lockHandle
     $lockHandle = Enter-TennisPriorityLock -RootPath $root
     Log "=== Step 8c.2/8: Compact tennis evidence snapshot ==="
-    $evidenceSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot" -TimeoutSeconds 120
+    $evidenceSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot" -TimeoutSeconds 240
     if ($evidenceSnapshotExit -ne 0) {
         Log "WARNING: tennis evidence snapshot failed/timed out (exit $evidenceSnapshotExit), continuing..."
     }
@@ -738,7 +728,7 @@ finally {
             if (-not $privateSnapshotAttempted) {
                 $privateSnapshotAttempted = $true
                 try {
-                    $failureSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot after failure" -TimeoutSeconds 120
+                    $failureSnapshotExit = Invoke-LoggedProcess -FilePath "python" -ArgumentList @("scripts\tennis-evidence-snapshot.py", "--supabase") -Label "tennis evidence snapshot after failure" -TimeoutSeconds 240
                     if ($failureSnapshotExit -ne 0) { Log "WARNING: evidence snapshot after failure did not upload (exit $failureSnapshotExit)." }
                 } catch { Log "WARNING: evidence snapshot after failure: $($_.Exception.Message)" }
             }

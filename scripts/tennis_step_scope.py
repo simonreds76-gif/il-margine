@@ -1,7 +1,8 @@
 """Keep explicitly independent research failures separate from price delivery."""
 import hashlib
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
+from pathlib import Path
 
 # A one-off diagnostic is recovered only by its reviewed replacement steps.
 # Never expire failures by age or accept an unrelated green job as recovery.
@@ -87,13 +88,91 @@ RETIRED_UNATTENDED_SOURCES = {
 }
 
 
+# Exact steps whose job ended. Their receipts stay on file; no scheduled script starts them.
+RETIRED_STEPS = {
+    ('tennis_elo_shadow.py', 'Elo Rebuild paper comparison'): '2026-11-06',
+    # The comparison that used the published ratings ended on 6 Nov; nothing else reads them. On 21 Dec the
+    # source split its list over 32 pages. Our own fresh ratings (tennis_elo_fresh.py) cover the research.
+    ('tennis_elo_source.py', 'Published Elo research inputs'): '2026-12-23',
+    ('tennis_elo_source.py', 'Elo source interruption status'): '2026-12-23',
+}
+
+# Props steps that the off-season gate skips. Between seasons they cannot run, so an old failure cannot clear itself.
+PROPS_SEASON_STEPS = {
+    ('run-tennis-props-daily.py', 'nightly tennis props price capture'),
+    ('run-tennis-props-daily.py', 'tennis props aces/DF board'),
+    ('run-tennis-props-daily.py', 'tennis props price capture'),
+    ('run-tennis-props-daily.py', 'tennis props hosted-price comparison'),
+    # One-off repair of 14 Nov: cleared by the same props steps, which wait for the season.
+    ('run-tennis-props-daily.py', 'Bookmaker identity repair: comparisons'),
+    ('build-tennis-props-board.py', 'Recover projections from current native pairings'),
+    ('ensure-tennis-props-capture.py', 'hosted tennis props freshness recovery'),
+    ('tennis_props_empty_scope.py', 'tennis props projection board'),
+    ('tennis-daily-signal-digest.py', 'daily tennis Telegram props delta'),
+    ('tennis-daily-signal-digest.py', 'nightly v4 paper selection alerts'),
+    ('tennis-daily-signal-digest.py', 'v4 daily evidence summary'),
+    ('tennis-daily-signal-digest.py', 'v4 fresh paper selections'),
+    ('tennis_ace_compass.py', 'Ace Compass native-fixture paper capture'),
+}
+SEASON_STATUS = Path('data/tennis-props/season-status.json')     # written by tennis_props_calendar.py on every run
+SEASON_MAX_HOURS = 36                                            # the gate runs twice a day
+SETTLEMENT_STATUS = Path('data/tennis-props/shadow/settlement-refresh-status.json')   # written only when settlement finishes
+
+
+def _time(value):
+    value = datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    if value.tzinfo is None:
+        raise ValueError('time without a zone')
+    return value
+
+
+def off_season_pause(root, row, now):
+    """An old props failure is paused while the season gate says there is nothing to run.
+
+    Only for a failure older than the gate's own fresh answer. No answer, an old one or one that cannot be read
+    leaves the failure on the list."""
+    if (row.get('script'), row.get('label')) not in PROPS_SEASON_STEPS or row.get('status') not in {'FAILED', 'TIMED_OUT'}:
+        return None
+    try:
+        season = json.loads((root / SEASON_STATUS).read_text(encoding='utf-8-sig'))
+        checked = _time(season['generated_at'])
+        if (season['state'] not in {'OFF_SEASON', 'NO_FIXTURES'} or not timedelta(0) <= now - checked <= timedelta(hours=SEASON_MAX_HOURS)
+                or abs((datetime.fromisoformat(season['as_of']).date() - checked.date()).days) > 1 or _time(row['finished_at']) >= checked):
+            return None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {'lifecycle': 'PAUSED_OFF_SEASON', 'season_checked_at': season['generated_at']}
+
+
+def same_job_done_later(root, folder, row, now):
+    """The same job finished in a later run that has its own receipt: name that run instead of the old failure."""
+    if row.get('status') not in {'FAILED', 'TIMED_OUT'}:
+        return None
+    step = (row.get('script'), row.get('label'))
+    try:
+        failed = _time(row['finished_at'])
+        if step == ('tennis-settle-model-evidence.py', 'saved model evidence settlement'):
+            done = _time(json.loads((root / SETTLEMENT_STATUS).read_text(encoding='utf-8-sig'))['generated_at'])
+        elif step == ('tennis-evidence-snapshot.py', 'tennis evidence snapshot after failure'):
+            identity = hashlib.sha256('tennis-evidence-snapshot.py\ntennis evidence snapshot'.encode()).hexdigest()[:24]
+            regular = json.loads((folder / (identity + '.json')).read_text(encoding='utf-8-sig'))
+            if regular['status'] != 'OK' or regular.get('unresolved_failure'):
+                return None
+            done = _time(regular['finished_at'])
+        else:
+            return None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return {'lifecycle': 'DONE_BY_LATER_RUN', 'recovered_at': done.isoformat()} if failed < done <= now else None
+
+
 def research_only(step):
     return (step.get('script'), step.get('label')) in RESEARCH_STEPS
 
 
 def retired_research(step):
-    # Exact retired capture only; settlement and all other research keep their guards.
-    return (step.get('script'), step.get('label')) == ('tennis_elo_shadow.py', 'Elo Rebuild paper comparison')
+    # Exact retired captures only; settlement and all other research keep their guards. Returns the date or None.
+    return RETIRED_STEPS.get((step.get('script'), step.get('label')))
 
 
 def retired_source(step):
