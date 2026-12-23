@@ -89,6 +89,12 @@ export function entriesOf(desk: Desk, f: Filters, now: number): Entry<DeskRow>[]
   );
 }
 
+const strength = (x: SteamItem) => x.order.length * 100 + x.median;
+const bySort = (sort: Order) => (x: SteamItem, y: SteamItem) =>
+  (sort === "soonest" ? x.first.kickoff - y.first.kickoff : 0) ||
+  (sort === "newest" ? y.end - x.end : 0) ||
+  strength(y) - strength(x);
+
 // Consensus moves use every book, whatever the Book filter says.
 export function steamsOf(desk: Desk, f: Filters, now: number): SteamItem[][] {
   const fits = matcher(desk, f, now);
@@ -99,15 +105,37 @@ export function steamsOf(desk: Desk, f: Filters, now: number): SteamItem[][] {
     if (!byMatch.has(id)) byMatch.set(id, []);
     byMatch.get(id)!.push(st);
   }
-  const strength = (x: SteamItem) => x.order.length * 100 + x.median;
   const newest = f.sort === "newest";
   const groups = [...byMatch.values()].map((list) =>
     list.sort((x, y) => (newest ? y.end - x.end : 0) || strength(y) - strength(x)),
   );
-  return groups.sort(
-    (x, y) =>
-      (f.sort === "soonest" ? x[0].first.kickoff - y[0].first.kickoff : 0) ||
-      (newest ? y[0].end - x[0].end : 0) ||
-      strength(y[0]) - strength(x[0]),
-  );
+  return groups.sort((x, y) => bySort(f.sort)(x[0], y[0]));
+}
+
+// The paper verdicts standing right now, one per selection: its latest
+// consensus move. Same filters as Steam, whatever view is open.
+export type CallName = "Bet" | "Watch" | "Skip";
+export function callsOf(desk: Desk, f: Filters, passed: number, now: number, at: number) {
+  const fits = matcher(desk, f, passed);
+  const latest = new Map<string, SteamItem>();
+  for (const st of desk.steams) {
+    if (!fits(st.first)) continue;
+    const id = selection(st.first);
+    if ((latest.get(id)?.end ?? 0) < st.end) latest.set(id, st);
+  }
+  const out: Record<CallName, SteamItem[]> & { none: number; old: boolean } = {
+    Bet: [],
+    Watch: [],
+    Skip: [],
+    none: 0,
+    old: false,
+  };
+  for (const st of [...latest.values()].sort(bySort(f.sort))) {
+    const call = shownCall(st, st.first.kickoff, now, at);
+    if (!call) continue;
+    if (call.verdict) out[call.verdict].push(st);
+    else out.none++;
+    if (call.old) out.old = true;
+  }
+  return out;
 }

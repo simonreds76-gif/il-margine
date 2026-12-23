@@ -972,7 +972,7 @@
   margin-top: 5px;
 }
 
-.leadStrip {
+.desk .leadStrip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1012,61 +1012,118 @@
   outline-offset: -2px;
 }
 
-/* Paper verdict on a consensus move. */
+/* Paper verdict on a consensus move: Bet green, Watch amber, Skip grey. */
+.label,
+.verdicts button {
+  --on: #5a6c79;
+  --ink: #ffffff;
+}
+.label[data-call="Watch"],
+.verdicts button[data-call="Watch"] {
+  --on: var(--amber);
+  --ink: #2a1605;
+}
+.label[data-call="Bet"],
+.verdicts button[data-call="Bet"] {
+  --on: var(--mint);
+  --ink: #06281c;
+}
+.label {
+  flex: none;
+  min-width: 62px;
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: var(--on);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 750;
+  text-align: center;
+  white-space: nowrap;
+}
+.sub .label {
+  min-width: 0;
+  padding: 0 6px;
+  font-size: 11.5px;
+}
+.title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
 .desk .call {
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 12px;
+  display: grid;
+  gap: 2px;
   padding: 0 10px 8px 81px;
   font-size: 12px;
   color: var(--dim);
   text-align: left;
 }
-.desk span.call {
-  display: inline-flex;
-  padding: 0;
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+  font-size: 12.5px;
 }
-.call b {
+.numbers b {
   color: var(--text);
+  font-size: 13.5px;
 }
-.call small {
+.numbers b[data-edge="Bet"] {
+  color: var(--mint);
+}
+.numbers b[data-edge="Watch"] {
   color: var(--amber);
-}
-.call strong,
-.card strong {
-  padding: 1px 7px;
-  border: 1px solid var(--rule);
-  border-radius: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--dim);
-}
-.call strong[data-call="Watch"],
-.card strong[data-call="Watch"] {
-  color: var(--text);
-  border-color: var(--dim);
-}
-.call strong[data-call="Bet"],
-.card strong[data-call="Bet"] {
-  color: #06281c;
-  background: var(--mint);
-  border-color: var(--mint);
 }
 .paper {
   padding: 0 6px;
   border: 1px solid #6b4a2b;
   border-radius: 4px;
   font-size: 11px;
+  font-style: normal;
   font-weight: 650;
   color: var(--amber);
   white-space: nowrap;
 }
-.note {
-  padding: 0 12px 7px;
-  font-size: 11.5px;
-  color: var(--faint);
+.verdicts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+.verdicts small {
+  font-weight: 500;
+  color: var(--dim);
+}
+.verdicts .paper {
+  margin-left: auto;
+}
+.desk .verdicts button {
+  padding: 3px 12px;
+  border: 1px solid var(--on);
+  border-radius: 6px;
+  background: var(--on);
+  color: var(--ink);
+  font-weight: 650;
+}
+.desk .verdicts button b {
+  font-size: 15px;
+  font-weight: 750;
+}
+.desk .verdicts button:disabled {
+  background: transparent;
+  color: var(--dim);
+  cursor: default;
+}
+.desk .verdicts button[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
 }
 .card {
   margin: 8px 0 10px;
@@ -1101,8 +1158,5 @@
 @media (max-width: 600px) {
   .desk .call {
     padding-left: 77px;
-  }
-  .desk span.call {
-    padding: 0;
   }
 }

@@ -19,6 +19,8 @@ Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The r
 - The desk's file only holds a book on a line where it changed its odds in the last 24 hours. The lab sees every book. A book that never moved can therefore be missing here, and the panel names the ones left out.
 - Between scans the page applies two clock rules only: Skip in the last two minutes, and no verdict once the last scan is more than 420 seconds old.
 - Steam lists consensus moves by the same collector rule, so each one has its verdict.
+- The label on the row is green for Bet, amber for Watch and grey for Skip. Best, fair and minimum odds, the edge and the reason sit under it.
+- The counts at the top are one per selection, its latest consensus move, on the odds of the last scan and with the league, market, period and search filters. A click shows exactly those moves, whatever view is open. A second click goes back.
 
 ## Live collector
 
