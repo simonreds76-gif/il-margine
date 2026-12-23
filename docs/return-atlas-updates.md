@@ -89,7 +89,7 @@ filters describe that record and the ranking keeps its own.
 
 ## Player pages (23 December 2026)
 
-`/return-atlas/players/<name>` is one plain page for each player with 30 or more priced ATP
+`/return-atlas/players/<name>` is one plain page for each active player with 30 or more priced ATP
 main-draw matches, plus an A to Z index and `/return-atlas/sitemap.xml`. They are written once
 when the site builds, from the same archive and sums as the interactive page, so every
 publication refreshes them and visits cost no server work. A player gets a page as soon as he

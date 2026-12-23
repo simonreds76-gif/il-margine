@@ -105,6 +105,12 @@ test('the tennis tips emblem size does not depend on the order the styles load',
   assert.match(css, /:global\(\.public-site\) \.research \.atlasEmblem \{ width: 38px/);
 });
 
+test('the FAQ says only active players have a page', () => {
+  const faq = fs.readFileSync(new URL('../../docs/faq-content.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(faq, /Every ATP player with 30/);
+  assert.match(faq, /Every active ATP player with 30 or more/);
+});
+
 test('readers can reach the pages from every tennis entrance', () => {
   const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
   for (const file of ['src/components/HomeFixtures.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchday/page.tsx']) assert.match(read(file), /<PopularPlayers/, file);
