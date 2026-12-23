@@ -1,6 +1,6 @@
 name: Private odds drop lab
 # Paper research only. Reads the private odds archive and writes one private report.
-# No provider calls, no alerts, no bets, nothing public. The log holds counts only.
+# No calls to the odds drop provider, no alerts, no bets, nothing public. The log holds counts only.
 on:
   workflow_dispatch:
   pull_request:
@@ -39,6 +39,10 @@ jobs:
             /scripts/odds_drop_steam.py
             /scripts/odds_drop_lab.py
             /scripts/tests/test_odds_drop*.py
+            /scripts/football_book_prices.py
+            /scripts/hosted_match_store.py
+            /scripts/published_team_context_job.py
+            /scripts/soccer_data_feed.py
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -52,12 +56,16 @@ jobs:
           token: ${{ secrets.MATCH_ARCHIVE_BACKUP_TOKEN }}
           path: .lab-archive
           sparse-checkout-cone-mode: false
-          sparse-checkout: /research/odds-drop/
+          sparse-checkout: |
+            /research/odds-drop/
+            /prices/football-books/
       - name: Read the archive and score the moves
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python -u scripts/odds_drop_lab.py .lab-archive/research/odds-drop
+          # The fixture list of the saved book odds: a few reads of the feed the book price job already uses.
+          FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
+        run: python -u scripts/odds_drop_lab.py .lab-archive/research/odds-drop .lab-archive/prices/football-books
       - name: Save the report to the private copy
         shell: bash
         run: |

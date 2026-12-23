@@ -60,3 +60,23 @@ Taken 60 seconds after the move is first seen, on the same line, with at least t
 ## Tried so far
 
 - v1 only. Any later change gets a new version and a new test period.
+
+## Addendum: other books after a move
+
+Written 23 Dec 2026 18:29 UK, before any odds from other books had been scored.
+
+- Question: after a full-time consensus move on the six books, which UK, Italian, sharp and exchange books still offer odds above fair, and do those odds beat the close?
+- Data: the saved book odds in the private copy (changes only, with the time the feed says the book changed them), joined to our matches on both team names and the kick-off, and only when exactly one match fits. Same line, same side. Half-time is left out.
+- Measure: the book's odds at the move, 5 and 15 minutes later, against the six books' fair odds at that same moment (power, median of all six, three or more quoting). Above fair means 1% or more. Those odds are then judged against the six books' close and on results, flat 1 unit, ranges drawing whole matches.
+- Limits: the feed cannot say when a book took a line down, and may itself be late, so "still above fair" can be late reporting, not a slow book. Only a live look at the book can settle that. Exchange odds are before commission. Odds more than 25% from fair are treated as a mismatched line and left out, with the count shown.
+- Nothing was tuned on these odds, so matches before 24 Dec are a first look, not a seen set. The same decision rule applies per book group: one look at 150 above-fair odds across 60 matches.
+- Pinnacle's stake limit: none of the feeds held carries one, so it cannot be tested.
+
+### Correction to the addendum, 23 Dec 2026 18:32 UK
+
+The first run of this measure failed its own control: the sharp books looked far above fair a third of the time, which cannot be true. Cause: the saved odds hold changes only, so a line a book had taken down, or an alternative line, kept standing at its old odds. That run is void and proves nothing either way.
+
+Changed before reading any result as evidence:
+- A book's odds count only if the line is provably on offer: the book changed it in the half hour before, or changes it again before kick-off. The second part looks ahead, so this is a measure of the past, not yet a live rule.
+- For handicap and totals, only the book's main line counts (both sides live and nearest to each other).
+- Two checks are printed with every report: SBO's odds in this feed against SBO's odds on the desk, and the sharp books as the control row. If the control shows a gain, no row is trusted.
