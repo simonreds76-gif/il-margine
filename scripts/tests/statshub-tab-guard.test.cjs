@@ -85,16 +85,16 @@ test('treats the Team Screener job tab as a daily tab',async()=>{
  await sweepTabs(sweep,'fixture');
  assert.deepEqual(sweep.closed,['team']);
 });
-for(const mode of ['success','navigation timeout','capture error','close error'])test('job-owned tab is closed after '+mode,async()=>{
+for(const mode of ['success','navigation timeout','capture error','close error','close hangs'])test('job-owned tab is closed after '+mode,async()=>{
  let closed=0,called=0;
  const page={goto:async()=>{if(mode==='navigation timeout')throw Error('timeout');},
-  close:async()=>{closed++;if(mode==='close error')throw Error('disconnected');}};
+  close:async()=>{closed++;if(mode==='close error')throw Error('disconnected');if(mode==='close hangs')await new Promise(()=>{});}};
  const run=withCaptureTab({newPage:async()=>page},home,async p=>{
   assert.equal(p,page);called++;if(mode==='capture error')throw Error('capture failed');return 7;
  });
  if(mode==='navigation timeout')await assert.rejects(run,/timeout/);
  else if(mode==='capture error')await assert.rejects(run,/capture failed/);
- else if(mode==='close error')await assert.rejects(run,/TAB_GUARD_CLOSE_FAILED/);
+ // The launcher's finish guard clears a leftover tab, so a finished capture keeps its result.
  else assert.equal(await run,7);
  assert.equal(closed,1);assert.equal(called,mode==='navigation timeout'?0:1);
 });
