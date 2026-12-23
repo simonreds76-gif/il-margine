@@ -625,8 +625,11 @@ def refresh(config, dry_run=False):
             if extra.exists():
                 try:shutil.copy2(extra,copied)
                 except OSError:pass
+        # The source can re-stamp old matches by a day; the builder keeps our published dates.
+        published_atlas = read_json(checkout / 'src/data/return-atlas-release.json')
         env = dict(os.environ, RETURN_ATLAS_CONFIG=config['_path'], RETURN_ATLAS_CANDIDATE=str(candidate),
-                   RETURN_ATLAS_AS_OF=as_of, RETURN_ATLAS_OUTPUT_ROOT=str(candidate / 'release'))
+                   RETURN_ATLAS_AS_OF=as_of, RETURN_ATLAS_OUTPUT_ROOT=str(candidate / 'release'),
+                   RETURN_ATLAS_PUBLISHED=str(checkout / 'public' / published_atlas['indexUrl'].lstrip('/')))
         run([sys.executable, HERE / 'return_atlas_history.py'], env=env, timeout=600)
         preview = candidate / 'preview'
         for filename in ['portraits.mjs', 'portrait-credits.html', 'return-atlas-wordmark.png']:
@@ -639,6 +642,7 @@ def refresh(config, dry_run=False):
         old = read_json(checkout / 'public' / old_manifest['indexUrl'].lstrip('/'))
         new = read_json(candidate / 'release/public' / new_manifest['indexUrl'].lstrip('/'))
         changed = validate_transition(old, new, as_of)
+        status['publishedDatesKept'] = len(read_json(candidate / 'data/audit.json').get('publishedDatesKept', []))
         # Detect score/event edits even when the numeric return remains unchanged.
         enrichments = {}
         for player in old['players']:

@@ -5,6 +5,7 @@ from datetime import date, timedelta, datetime, timezone
 from pathlib import Path
 from return_atlas_identity import source_player_id
 from vbt_price_integrity import reviewed_price, suspicious_close
+from published_dates import PublishedDates
 
 CONFIG = json.loads(Path(os.environ['RETURN_ATLAS_CONFIG']).read_text(encoding='utf-8-sig'))
 ROOT = Path(os.environ['RETURN_ATLAS_CANDIDATE'])
@@ -62,6 +63,7 @@ def build():
             if r['tourney_level'] not in ['A','M','G','F'] or not no_team(r['tourney_name']): continue
             pair=tuple(sorted([norm(r['winner_name']),norm(r['loser_name'])]))
             independent[pair].append(r)
+    published_dates=PublishedDates.load(os.environ.get('RETURN_ATLAS_PUBLISHED'))
     canonical={}; player_oc={}; matches=[]; audit={}; quarantine=[]; seen=set(); seen_games=set(); files=[]
     surfaces={'dur':'outdoor-hard','terre battue':'clay','gazon':'grass','dur int\ufffdrieur':'indoor-hard','dur intérieur':'indoor-hard'}
     for y in YEARS:
@@ -121,6 +123,7 @@ def build():
             if extra and not checked: counts['secondary_archive_disagreement']+=1
             elif checked: counts['secondary_archive_confirmed']+=1
             else: counts['secondary_archive_unmatched']+=1
+            day=published_dates.keep('vbt-'+r['match_id'],day,p1=sid1,p2=sid2,o1=odds[0],o2=odds[1],winner=winner,surface=surfaces[r['surface']])
             matches.append({'id':'vbt-'+r['match_id'],'date':day,'p1':sid1,'p2':sid2,'o1':odds[0],'o2':odds[1],'winner':winner,'surface':surfaces[r['surface']],'status':'completed','level':'ATP-main','event':r['tournoi'],'round':r['tour'],'score':oriented,'scoreOrientation':'winner-first','source':'Valuebetennis opening' if y == 2021 else 'Valuebetennis','priceBasis':'Pinnacle opening' if y == 2021 else 'Pinnacle last recorded pre-match','resultArchive':'OnCourt','secondaryConfirmed':bool(checked)})
             if reviewed:
                 matches[-1].update(source='TennisExplorer', priceBasis=reviewed['basis'])
@@ -210,11 +213,12 @@ def build():
             for oid in [g['winner_id'],g['loser_id']]:
                 if oid in player_oc: eligible_records.append([player_oc[oid],g['date'],surf])
     metadata={'years':list(YEARS),'through':max(m['date'] for m in matches),'matches':len(matches),'players':len(canonical),'source':SOURCE,'licence':'Valuebetennis CC BY 4.0; supplemental Tennis-Data archive reviewed locally','priceBasis':'Pinnacle: opening prices for 2021; later last pre-match prices and archived snapshots','coverage':audit,'supplementAudit':dict(supplement),'files':files,'resultArchives':[{'path':str(REPO/p),'sha256':sha(REPO/p)} for p in ['games_atp.csv','players_atp.csv','tours_atp.csv']],'limitations':[f'{date.fromisoformat(AS_OF).year} is a partial season. Coverage excludes missing prices, unresolved joins and incomplete scores.','Valuebetennis closing means the provider’s last recorded pre-match price; it can differ from the final market tick. Tennis-Data snapshots have no verified closing timestamp and are labelled separately.','OnCourt result agreement is not a guarantee of upstream source independence. Sackmann is a supplementary check and its local 2026 file ends during Roland Garros.']}
+    metadata['publishedDatesKept']=published_dates.kept
     (ROOT/'data'/'audit.json').write_text(json.dumps(metadata,ensure_ascii=False,indent=2),encoding='utf-8')
     uncovered=[{'date':g['date'],'event':g['tour']['name'],'winner':players[g['winner_id']]['name'],'loser':players[g['loser_id']]['name']} for entries in games.values() for g in entries if (g['date'],g['tour_id'],g['round_id'],g['winner_id'],g['loser_id']) not in seen_games]
     (ROOT/'data'/'uncovered-results.json').write_text(json.dumps(uncovered,indent=2),encoding='utf-8')
     (ROOT/'data'/'quarantine.json').write_text(json.dumps(quarantine,ensure_ascii=False,indent=2),encoding='utf-8')
     matches.sort(key=lambda m:(m['date'],m['id']))
-    (PREVIEW/'real-data.mjs').write_text('export const metadata='+json.dumps({k:v for k,v in metadata.items() if k not in ['files','resultArchives']},ensure_ascii=False,separators=(',',':'))+';\nexport const eligibleRecords='+json.dumps(eligible_records,separators=(',',':'))+';\nexport const players='+json.dumps(list(canonical.values()),ensure_ascii=False,separators=(',',':'))+';\nexport const matches='+json.dumps(matches,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
+    (PREVIEW/'real-data.mjs').write_text('export const metadata='+json.dumps({k:v for k,v in metadata.items() if k not in ['files','resultArchives','publishedDatesKept']},ensure_ascii=False,separators=(',',':'))+';\nexport const eligibleRecords='+json.dumps(eligible_records,separators=(',',':'))+';\nexport const players='+json.dumps(list(canonical.values()),ensure_ascii=False,separators=(',',':'))+';\nexport const matches='+json.dumps(matches,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
     print(json.dumps({'matches':len(matches),'players':len(canonical),'coverage':audit},indent=2))
 if __name__=='__main__':build()
