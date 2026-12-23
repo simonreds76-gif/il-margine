@@ -78,7 +78,7 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
  const monthlyLoader=compile(fs.readFileSync(path.join(root,'src/lib/public-record.ts'),'utf8'),{
   'server-only':{},
   '@/lib/tip-stored-identity':storedIdentity,
-  '@/lib/tip-artwork':artwork,
+  '@/lib/tip-artwork':artwork, '@/lib/atlas-player-names.mjs':{tipPlayers:()=>[]},
   '@/lib/monthly-record':compile(fs.readFileSync(path.join(root,'src/lib/monthly-record.ts'),'utf8')),
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
   '@/lib/supabase-server':{getSupabaseAdmin:()=>({from:()=>{queries++;return query}}),hasSupabaseAdminConfig:()=>true},
@@ -88,7 +88,7 @@ test('scope keys coalesce queries; live responses cache briefly; errors are not 
   '@/lib/public-record':monthlyLoader,
   '@/lib/read-record-pages':compile(fs.readFileSync(path.join(root,'src/lib/read-record-pages.ts'),'utf8')),
   '@/lib/tip-stored-identity':storedIdentity,
-  '@/lib/tip-artwork':artwork,
+  '@/lib/tip-artwork':artwork, '@/lib/atlas-player-names.mjs':{tipPlayers:()=>[]},
   '@/lib/bounded-async-cache':cache,
   '@/lib/supabase-server':{getSupabaseAdmin:()=>({from:()=>{queries++;return query}})},
   '@/lib/bet-category':{getDisplayBetCategory:()=>''},

@@ -18,6 +18,7 @@ import { fetchSeoTipFixture, type SeoTipBet } from "@/lib/tip-seo-server";
 import { buildTipPageCopy, tipSelectionLabel, priceContext, serializeTipSchema } from "@/lib/tip-page-copy";
 import { resolveTeamLogoPath } from "@/lib/team-logos";
 import TipOnward from "@/components/TipOnward";
+import { tipPlayers } from "@/lib/atlas-player-names.mjs";
 import "@/app/tip-detail.css";
 
 // Admin mutations explicitly invalidate betting-tip pages, so public reads can
@@ -412,7 +413,7 @@ export default async function BettingPreviewPage({ params }: PageProps) {
                 Current selections, settled results and model-led betting analysis.
               </p>
             </div>
-          <TipOnward market={fixture.seed.market} record={false} />
+          <TipOnward market={fixture.seed.market} players={tipPlayers(fixture.seed)} record={false} />
           </aside>
         </section>
       </main>

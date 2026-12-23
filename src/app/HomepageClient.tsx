@@ -15,7 +15,6 @@ import "./home-discovery.css";
 import "./home-refine.css";
 import HomePerformanceRecord from "@/components/HomePerformanceRecord";
 import Footer from "@/components/Footer";
-import PopularPlayers from "@/components/PopularPlayers";
 import MonthlyBreakdownSection from "@/components/MonthlyBreakdownSection";
 import type { MonthRow } from "@/components/MonthlyBreakdown";
 import { formatMatchDate } from "@/lib/format";
@@ -217,8 +216,7 @@ export default function HomepageClient({
             ["/tennis-matchup", "Tennis Matchup Lab", "Serve, return and head to head profiles."],
             ["/fair-odds-lab", "Fair Odds Lab", "Compare goalscorer prices and lineups."],
             ["/penalty-takers", "Club penalty takers", "First choices, backups and recent penalty history."],
-          ].map(([href,title,copy]) => <Link prefetch={false} href={href} key={href}><ToolEmblem name={emblemForHref(href)} /><div><h3>{title}</h3><p>{copy}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
-          <PopularPlayers />
+          ].map(([href,title,copy]) => <Link prefetch={false} href={href} key={href}><ToolEmblem small name={emblemForHref(href)} /><div><h3>{title}</h3><p>{copy}</p></div><span aria-hidden="true">↗</span></Link>)}</div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400"><Link href="/resources" className="inline-flex min-h-11 items-center">Betting guides ↗</Link><Link href="/the-edge" className="inline-flex min-h-11 items-center">Our methodology ↗</Link></div>
         </div>
       </section>

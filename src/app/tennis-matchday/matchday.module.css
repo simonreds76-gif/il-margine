@@ -319,3 +319,10 @@
 }
 
 @media (max-width: 380px){ .eventChip .eventIdentity > :not(.eventMeta) { max-width:15ch; } }
+
+/* ---------- links to the player returns pages ---------- */
+.rowReturns { padding: 0 16px 13px 94px; }
+.playerLink { text-decoration: underline; text-decoration-color: #4a6a63; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.playerLink:hover { color: var(--mint); text-decoration-color: currentColor; }
+.popular { margin: 36px 0 0; }
+@media (max-width: 760px) { .rowReturns { padding: 0 12px 12px; } }

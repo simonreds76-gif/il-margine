@@ -1,5 +1,6 @@
 import "server-only";
 import { getPropFixtureCrests, getTipArtwork } from "@/lib/tip-artwork";
+import { tipPlayers } from "@/lib/atlas-player-names.mjs";
 import { TIP_IDENTITY_ID_COLUMNS, tipIdentityColumnMissing } from "@/lib/tip-stored-identity";
 import type { TipIdentityFields } from "@/lib/tip-identity-match";
 import type { MarketStats } from "@/lib/supabase";
@@ -220,7 +221,7 @@ export async function fetchMarketPayload(scope: "tennis" | "props") {
   if (error) throw new Error(error.message);
 
   return {
-    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick), fixtureCrests: getPropFixtureCrests(pick) })),
+    pending: (pendingResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick), tennisPlayers: tipPlayers(pick), fixtureCrests: getPropFixtureCrests(pick) })),
     recent: (recentResponse.data ?? []).map((pick) => ({ ...pick, artwork: getTipArtwork(pick), fixtureCrests: getPropFixtureCrests(pick) })),
     stats: categoryStatsResponse.data ?? [],
     progression: buildProgressionRows((progressionResponse.data ?? []) as ProgressionBetRow[]),

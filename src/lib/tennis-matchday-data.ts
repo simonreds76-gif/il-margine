@@ -5,6 +5,7 @@ import history from '@/data/tennis-matchday-history.json';
 import context from '@/data/tennis-matchday-context.json';
 import { chooseContext } from './tennis-matchday-context.mjs';
 import { buildTennisMatchday } from './tennis-matchday.mjs';
+import { withPlayerReturns } from './atlas-player-names.mjs';
 
 // Two small cached database reads reuse the existing capture, never a bookmaker API.
 // Only schedule fields and the paired public match prices are projected.
@@ -62,9 +63,9 @@ export async function getTennisMatchday() {
     const rows = await read({ ...common, captured_at: `eq.${latest[0].captured_at}`,
       select: 'captured_at,league,league_name,player1_name,player2_name,match_date,kickoff_iso,odds1,odds2', limit: '250' });
     if (rows.length >= 250 || rows.some(row => row.captured_at !== latest[0].captured_at)) throw new Error('Incomplete schedule');
-    return enrichChallengerVenues(buildTennisMatchday(rows, matchHistory, now, await programme), await editions);
+    return withPlayerReturns(enrichChallengerVenues(buildTennisMatchday(rows, matchHistory, now, await programme), await editions));
   } catch {
     // Do not substitute old fixtures, invented times or example matches for a failed feed.
-    return enrichChallengerVenues(buildTennisMatchday([], matchHistory, now, await programme), await editions);
+    return withPlayerReturns(enrichChallengerVenues(buildTennisMatchday([], matchHistory, now, await programme), await editions));
   }
 }

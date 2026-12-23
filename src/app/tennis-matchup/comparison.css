@@ -80,3 +80,7 @@
   .public-site .matchup-lab .comparison-rates { grid-template-columns:1fr; gap:0; }
   .public-site .matchup-lab .comparison-filters .filters { padding:4px 10px 12px; }
 }
+
+.public-site .matchup-lab .player-returns-link + .player-returns-link { margin-top:8px; }
+.public-site .matchup-lab .player-returns-link b { margin-left:6px; color:#f0a5a5; font-variant-numeric:tabular-nums; }
+.public-site .matchup-lab .player-returns-link b[data-up=true] { color:#7fe3b6; }

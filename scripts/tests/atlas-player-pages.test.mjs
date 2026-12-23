@@ -98,11 +98,11 @@ test('the tennis tips emblem size does not depend on the order the styles load',
 
 test('readers can reach the pages from every tennis entrance', () => {
   const read = file => fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8');
-  for (const file of ['src/app/HomepageClient.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx']) assert.match(read(file), /<PopularPlayers/, file);
+  for (const file of ['src/components/HomeFixtures.tsx', 'src/app/tennis-tips/TennisTipsClient.tsx', 'src/app/tennis-matchday/page.tsx']) assert.match(read(file), /<PopularPlayers/, file);
   for (const file of ['src/components/PopularPlayers.tsx', 'src/components/GlobalNav.tsx', 'src/components/Footer.tsx', 'src/lib/betting-tools.ts', 'src/app/tennis-matchup/page.tsx', 'src/app/tennis-matchday/page.tsx', 'docs/faq-content.md'])
     assert.match(read(file), /\/return-atlas\/players/, file);
   const slugs = new Map(playerDirectory(readAtlasArchive(process.cwd())).map(p => [p.slug, p.name]));
-  const popular = JSON.parse(read('src/data/atlas-popular-players.json'));
+  const popular = JSON.parse(read('src/data/atlas-popular-players.json')).players;
   assert.ok(popular.length >= 8);
   for (const {slug, name} of popular) assert.equal(slugs.get(slug), name);
   for (const [, slug] of read('docs/faq-content.md').matchAll(/\/return-atlas\/players\/([a-z-]+)/g)) assert.ok(slugs.has(slug), slug);
