@@ -1040,14 +1040,11 @@
   font-weight: 650;
   white-space: nowrap;
 }
+/* On a Steam row the tag opens the verdict's own line of numbers, so the row above it never changes shape. */
 .title .label,
 .card .label,
-.move > .label {
+.numbers > .label {
   margin-left: 0;
-}
-/* The tag sits on the selection's line. The odds and the books tag keep the line below to themselves. */
-.move > .label + span {
-  flex-basis: 100%;
 }
 .sub .label {
   min-width: 0;
