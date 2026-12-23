@@ -55,6 +55,19 @@ def norm(name):
     return re.sub("[^a-z0-9]", "", letters.lower())
 
 
+def steady(send, waits=(2, 5, 15)):
+    """Send again when storage is busy or the line drops. Only for requests that are safe to repeat."""
+    for wait in waits:
+        try:
+            reply = send()
+            if reply.status_code != 429 and reply.status_code < 500:
+                return reply
+        except (requests.ConnectionError, requests.Timeout):
+            pass
+        time.sleep(wait)
+    return send()
+
+
 class PrivateStore:
     def __init__(self):
         base = os.environ["NEXT_PUBLIC_SUPABASE_URL"].rstrip("/")
@@ -64,24 +77,27 @@ class PrivateStore:
         self.http = requests.Session()
         key = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
         self.http.headers.update({"apikey": key, "Authorization": "Bearer " + key})
-        r = self.http.get(self.base + "/bucket/" + BUCKET, timeout=15, allow_redirects=False)
+        r = steady(lambda: self.http.get(self.base + "/bucket/" + BUCKET, timeout=15, allow_redirects=False))
         r.raise_for_status()
         meta = r.json()
         if meta.get("public") is not False or meta.get("id") != BUCKET:
             raise ValueError("Unverified private bucket")
 
     def get(self, path):
-        r = self.http.get(self.base + "/object/authenticated/" + BUCKET + "/" + PREFIX + path,
-                          timeout=20, allow_redirects=False)
+        r = steady(lambda: self.http.get(self.base + "/object/authenticated/" + BUCKET + "/" + PREFIX + path,
+                                         timeout=20, allow_redirects=False))
         if r.status_code in (400, 404) and str(r.json().get("statusCode")) == "404":
             return None
         r.raise_for_status()
         return r.json()
 
     def put(self, path, body, replace=True):
-        r = self.http.post(self.base + "/object/" + BUCKET + "/" + PREFIX + path,
-                           json=body, headers={"x-upsert": str(replace).lower(), "Cache-Control": "no-store"},
-                           timeout=20, allow_redirects=False)
+        def send():
+            return self.http.post(self.base + "/object/" + BUCKET + "/" + PREFIX + path,
+                                  json=body, headers={"x-upsert": str(replace).lower(), "Cache-Control": "no-store"},
+                                  timeout=20, allow_redirects=False)
+        # A create-only save is a claim: a repeat could meet its own first copy and report it as already taken.
+        r = steady(send) if replace else send()
         if not replace and r.status_code in (400, 409) and (
                 "already exists" in r.text.lower() or "duplicate" in r.text.lower()):
             return False
