@@ -39,16 +39,10 @@ export function playerDirectory(data) {
     if (taken.has(entry.slug)) entry.slug += `-${entry.id.replace(/^vbt-/, '')}`;
     taken.add(entry.slug);
   }
-  directories.set(data, directory);
-  return directory;
-}
-
-// For the interactive Atlas, which can also hold Challenger matches: those do not count towards a page.
-const atpOnly = new WeakMap();
-export function playerPath(data, id) {
-  if (!atpOnly.has(data)) atpOnly.set(data, {players:data.players, matches:data.matches.filter(match => match.level === 'ATP-main')});
-  const entry = playerDirectory(atpOnly.get(data)).find(p => p.id === id);
-  return entry ? `/return-atlas/players/${entry.slug}` : null;
+  // Addresses are settled above over everyone, so a player's address never changes when another one retires.
+  const listed = data.playing ? directory.filter(entry => data.playing.has(entry.id)) : directory;
+  directories.set(data, listed);
+  return listed;
 }
 
 const grouped = (rows, key) => {

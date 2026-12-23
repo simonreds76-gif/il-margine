@@ -26,7 +26,7 @@ export default function PopularPlayers() {
         <small className={styles.verdict} data-luck={player.luck}>{verdict[player.luck]}</small>
       </Link></li>)}</ul>
     <div className={styles.more}>
-      <Link href="/return-atlas/players" prefetch={false} className={styles.all}>Every ATP player with {popular.minimum}+ matches</Link>
+      <Link href="/return-atlas/players" prefetch={false} className={styles.all}>Every active player with {popular.minimum}+ matches</Link>
       <Link href="/return-atlas" prefetch={false}>Compare in Return Atlas</Link>
     </div>
   </nav>;
