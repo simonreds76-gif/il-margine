@@ -60,6 +60,7 @@ export default async function TennisMatchdayPage() {
     <RelatedLinks title="Continue your tennis research" links={[
       { href: '/tennis-matchup', title: 'Matchup Lab', description: 'Playing profiles, serve stats and previous meetings.', icon: 'matchup' },
       { href: '/return-atlas', title: 'Tennis Return Atlas', description: 'Player returns by season, court and price.', icon: 'tennis' },
+      { href: '/return-atlas/players', title: 'Player betting records', description: 'One page per ATP player, A to Z.', icon: 'tennis' },
       { href: '/tennis-tips', title: 'Tennis tips', description: 'Our published tennis selections and results.', icon: 'tennis' },
       { href: '/resources/tennis-retirement-rules', title: 'Retirement rules', description: 'Check how your bookmaker settles a retired match.', icon: 'rules' },
     ]} />

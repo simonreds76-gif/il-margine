@@ -40,7 +40,7 @@
   border: 1px solid #2b3c46; border-radius: 12px; background: #121c24; color: #edf8f4;
 }
 .atlasIcon { display: grid; place-items: center; width: 44px; height: 44px; }
-.hero .atlasEmblem, .research .atlasEmblem { width: 38px; height: 38px; }
+:global(.public-site) .hero .atlasEmblem, :global(.public-site) .research .atlasEmblem { width: 38px; height: 38px; }
 .atlasLabel { min-width: 0; }
 .atlasLabel small { display: block; color: #88dfba; font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; }
 .atlasLabel small span { white-space: nowrap; }

@@ -18,6 +18,7 @@ const ATLAS_LINKS = [
   { href: "/football-atlas", label: "Club returns", description: "Club ROI & results", sport: "football" as const, heading: "Football" },
   { href: "/manager-atlas", label: "Manager returns", description: "Manager ROI & H2H", sport: "football" as const, heading: "" },
   { href: "/return-atlas", label: "Player returns", description: "Player ROI & results", sport: "tennis" as const, heading: "Tennis" },
+  { href: "/return-atlas/players", label: "Players A to Z", description: "A betting record each", sport: "tennis" as const, heading: "" },
   { href: "/tennis-matchday", label: "Tennis Matchday", description: "Upcoming matches & H2H", sport: "tennis" as const, heading: "" },
   { href: "/tennis-matchup", label: "Matchup Lab", description: "Head-to-head & player stats", sport: "tennis" as const, heading: "" },
 ];

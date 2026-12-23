@@ -100,17 +100,17 @@
 .public-site .return-atlas .ra-record-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 14px 14px; }
 .public-site .return-atlas .ra-record-fields select { width: 100%; min-height: 44px; text-overflow: ellipsis; }
 .public-site .return-atlas .ra-share { display: flex; gap: 8px; margin: 0 0 12px; }
-.public-site .return-atlas .ra-share button {
+.public-site .return-atlas .ra-share :is(button, a) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 13px;
 }
-.public-site .return-atlas .ra-share button:hover { background: #1c3a30; }
+.public-site .return-atlas .ra-share :is(button, a):hover { background: #1c3a30; }
 .public-site .return-atlas .ra-share button:disabled { opacity: .4; }
 .public-site .return-atlas .ra-share .ra-glyph,
 .public-site .return-atlas .ra-copy .ra-glyph { width: 18px; height: 18px; flex: 0 0 18px; }
 .public-site .return-atlas .filter-field select:disabled { opacity: .55; }
 @media (max-width: 560px) {
   .public-site .return-atlas .ra-record-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 12px 12px; }
-  .public-site .return-atlas .ra-share button { flex: 1; }
+  .public-site .return-atlas .ra-share :is(button, a) { flex: 1 1 auto; gap: 6px; padding: 0 8px; font-size: 12px; white-space: nowrap; }
 }
 
 .public-site .return-atlas .ra-lower { display: inline-block; min-height: 44px; margin: 10px; padding: 0 16px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 14px; }

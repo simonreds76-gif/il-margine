@@ -95,3 +95,7 @@ when the site builds, from the same archive and sums as the interactive page, so
 publication refreshes them and visits cost no server work. A player gets a page as soon as he
 reaches 30 matches. If two players share a name, the one with
 more matches keeps the plain address and the other gets his number added.
+
+## Links to the player pages
+
+Pages use the name people search for; `KNOWN_AS` in `src/lib/atlas-player-pages.mjs` maps the archive's longer spellings. Add a line there when a new player's archive name is odd. The homepage and tennis tips page list the names in `src/data/atlas-popular-players.json` (edit that file to change them; a test fails if a name has no page). `/players` and `/players/<name>` are short addresses that redirect to the full ones.
