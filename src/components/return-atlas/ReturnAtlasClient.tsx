@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { decodeAtlas } from "./decode.mjs";
 import { challengerData, combinedData } from "./tour-data.mjs";
-import { addOpening } from "./returns-core.mjs";
+import { addContext, addOpening } from "./returns-core.mjs";
 import { mountAtlas } from "./atlas-ui.mjs";
 import atpRelease from "@/data/return-atlas-release.json";
 import challenger from "@/data/challenger-atlas-release.json";
@@ -106,7 +106,10 @@ export default function ReturnAtlasClient({indexUrl,detailsBase,version,checkedA
         const detail = await read(detailsBase+"/"+encodeURIComponent(id)+".json");
         if(detail.schema!==1 || detail.version!==version || detail.playerId!==id || !Array.isArray(detail.matches)) throw new Error("Player release mismatch");
         return detail.matches;
-      }, filters.current);
+      }, filters.current, async () => {
+        const files = await Promise.all([atp && opening.context.atp, lower && opening.context.challenger].filter(Boolean).map(f=>read((f as {url:string}).url)));
+        return addContext(data.matches,files).events;
+      });
       const n=data.metadata.matches.toLocaleString("en-GB");
       const total = Object.values(data.metadata.coverage as Record<string,{archive_completed_main_draw_matches:number}>)
         .reduce((sum,row)=>sum+row.archive_completed_main_draw_matches,0);

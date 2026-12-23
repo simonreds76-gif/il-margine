@@ -5,7 +5,6 @@ import {decodeAtlas} from '../../src/components/return-atlas/decode.mjs';
 import {challengerData} from '../../src/components/return-atlas/tour-data.mjs';
 import {fairProbability, observations, summarise, leaderboard, luckBand, priceMoves, addOpening, featuredMinimum, seasonSurfaceGrid} from '../../src/components/return-atlas/returns-core.mjs';
 import {timeTicks} from '../../src/components/return-atlas/profit-chart.mjs';
-import {linkedFilters, readAtlasResearch} from '../../src/components/return-atlas/research-links.mjs';
 
 const near = (a,b,e=1e-6) => assert.ok(Math.abs(a-b) < e, `${a} is not ${b}`);
 const fixture = (i, o1, o2, won, extra={}) => ({id:String(i).padStart(4,'0'), date:'2025-05-01', level:'ATP-main', status:'completed',
@@ -93,12 +92,6 @@ test('the season by surface grid holds every bet once', () => {
 
 test('featured players always have at least 30 bets', () => {
   assert.equal(featuredMinimum(0), 30); assert.equal(featuredMinimum('10'), 30); assert.equal(featuredMinimum(100), 100);
-});
-
-test('opening a player link leaves the ranking filters alone', () => {
-  const link = readAtlasResearch('?player=p&surface=clay', [{id:'p'}]);
-  assert.deepEqual(linkedFilters(link), {surface:'clay'});
-  assert.deepEqual(linkedFilters(readAtlasResearch('', [{id:'p'}])), {});
 });
 
 const json = f => JSON.parse(fs.readFileSync(new URL('../../'+f, import.meta.url)));

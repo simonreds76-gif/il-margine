@@ -11,6 +11,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
+import atlas_match_context
 from vbt_price_integrity import pair, suspicious_close
 
 POINTER = Path('src/data/return-atlas-opening.json')
@@ -56,28 +57,37 @@ def validate(old, new):
 
 
 def compact(value):
-    return json.dumps(value, separators=(',', ':')).encode()
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).encode()
 
 
-def write(root, tours, checked_at):
+def save_file(root, name, data, previous):
+    """Versioned by content. Keeps this copy and the one it replaces."""
+    url = f'/return-atlas/opening/{name}-{hashlib.sha256(data).hexdigest()[:14]}.json'
+    target = root / 'public' / url[1:]
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.exists():
+        target.write_bytes(data)
+    keep = {target.name, Path(previous['url']).name if previous else target.name}
+    for stale in target.parent.glob(f'{name}-*.json'):
+        if stale.name not in keep:
+            stale.unlink()
+    return url
+
+
+def write(root, tours, checked_at, context=None):
     root = Path(root)
     pointer_path = root / POINTER
-    old = json.loads(pointer_path.read_text(encoding='utf-8')) if pointer_path.exists() else None
+    old = json.loads(pointer_path.read_text(encoding='utf-8')) if pointer_path.exists() else {}
     pointer = {}
     for tour, matches in tours.items():
         data = compact({'schema': 1, 'tour': tour, 'matches': matches})
-        version = hashlib.sha256(data).hexdigest()[:14]
-        url = f'/return-atlas/opening/{tour}-{version}.json'
-        target = root / 'public' / url[1:]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not target.exists():
-            target.write_bytes(data)
-        pointer[tour] = {'url': url, 'matches': len(matches)}
-        keep = {target.name, Path(old[tour]['url']).name if old else target.name}
-        for stale in target.parent.glob(f'{tour}-*.json'):
-            if stale.name not in keep:
-                stale.unlink()
-    if old and all(old[t] == pointer[t] for t in pointer):
+        pointer[tour] = {'url': save_file(root, tour, data, old.get(tour)), 'matches': len(matches)}
+    if context:
+        pointer['context'] = {tour: {'url': save_file(root, f'context-{tour}', compact(value), old.get('context', {}).get(tour)),
+                                     'matches': len(value['matches'])} for tour, value in context.items()}
+    elif 'context' in old:
+        pointer['context'] = old['context']
+    if {k: v for k, v in old.items() if k != 'checkedAt'} == pointer:
         return old
     pointer['checkedAt'] = checked_at
     pointer_path.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +115,7 @@ def source_rows(cache, last_year):
             yield from (r for r in csv.DictReader(stream, delimiter=';') if published_draw(r))
 
 
-def build(root, cache, as_of, previous=None):
+def build(root, cache, as_of, previous=None, native=None):
     """Read the archive in `root`, compare with `previous` (default: the same folder)."""
     root = Path(root)
     rows = list(source_rows(cache, int(as_of[:4])))
@@ -115,7 +125,10 @@ def build(root, cache, as_of, previous=None):
         index = json.loads((root / 'public' / release['indexUrl'][1:]).read_text(encoding='utf-8'))
         tours[tour] = join(index, rows)
         validate(saved(previous or root, tour), tours[tour])
-    return write(root, tours, as_of)
+    # The publisher keeps the results export beside its odds cache.
+    native = Path(native) if native else Path(cache).parent / 'candidate/oncourt'
+    context = atlas_match_context.build(native, *atlas_match_context.published(root)) if (native / 'games_atp.csv').exists() else None
+    return write(root, tours, as_of, context)
 
 
 if __name__ == '__main__':

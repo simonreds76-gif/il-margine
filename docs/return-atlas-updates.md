@@ -72,3 +72,17 @@ still works without them.
 Expected wins use the recorded prices with the margin removed (power method). The luck
 range is the ROI the same flat stakes would return at those fair chances, 95 times in 100,
 shown from 30 bets.
+
+## Tournaments, rounds and links (23 December 2026)
+
+`context-atp-*.json` and `context-challenger-*.json` in the same folder give each published
+match its level, round and tournament. They come from the results archive that settled the
+match and must cover every published match exactly once, or the build stops and the last good
+files stay. The same command builds them, reading the results export in
+`candidate/oncourt` beside the odds cache. The publisher already runs it with each release.
+The page loads them when the filters or a player record are first opened.
+
+Links carry only filters that differ from the defaults: `year` (a season or `last12`),
+`surface`, `role`, `side=against`, `odds`, `min`, `players`, `sort`, `level`, `round`,
+`event`, `vs` (opponent) and `player`. Unknown values are ignored. With `player`, the
+filters describe that record and the ranking keeps its own.

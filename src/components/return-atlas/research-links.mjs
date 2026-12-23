@@ -27,8 +27,3 @@ export function readMatchupResearch(search, players) {
     mode: params.get('record') === 'h2h' ? 'h2h' : 'profiles',
     months: params.get('history') === 'archive' ? 'archive' : '24' };
 }
-
-// A player link opens that player's record. It must not loosen the ranking behind it.
-export function linkedFilters(research) {
-  return research.ids.length && research.surface !== 'all' ? { surface: research.surface } : {};
-}
