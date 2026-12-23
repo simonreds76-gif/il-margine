@@ -16,6 +16,33 @@ export function recentlyActivePlayers(matches, players, asOf) {
 }
 
 const playerIndexes=new WeakMap();
+// The chance each price really implies once the bookmaker margin is removed.
+// Power method: it takes more margin off the outsider, where bookmakers charge more.
+export function fairProbability(price, otherPrice) {
+  const a = Math.log(price), b = Math.log(otherPrice);
+  let power = 1;
+  for (let i = 0; i < 20; i++) {
+    const first = Math.exp(-power * a), second = Math.exp(-power * b), excess = first + second - 1;
+    power += excess / (a * first + b * second);
+    if (Math.abs(excess) < 1e-12) break;
+  }
+  return Math.exp(-power * a);
+}
+const fairFirst = new WeakMap();
+function fairFor(match) {
+  if (!fairFirst.has(match)) fairFirst.set(match, fairProbability(match.o1, match.o2));
+  return fairFirst.get(match);
+}
+
+// Opening prices are kept in their own file; a match without one simply has no price move.
+export function addOpening(matches, opening) {
+  const byId = new Map(matches.map(match => [match.id, match]));
+  for (const [id, open1, open2] of opening) {
+    const match = byId.get(id);
+    if (match) Object.assign(match, {open1, open2});
+  }
+  return matches;
+}
 // Bands are [lower, upper), so an exact boundary starts the next band.
 export const ODDS_BANDS = [
   {id:'to-1.20', min:1, max:1.2, label:'Below 1.20', group:'Short prices'},
@@ -76,11 +103,62 @@ export function observations(matches, playerId, filters = {}) {
     const backedId = side === 'opponent' ? opponent : playerId;
     const odds = side === 'opponent' ? opponentOdds : playerOdds;
     const won = match.winner === backedId;
-    return { ...match, playerId, opponent, playerRole, playerOdds, opponentOdds, odds, won, profit: won ? odds - 1 : -1 };
+    const fairPlayer = isFirst ? fairFor(match) : 1 - fairFor(match);
+    const openPlayer = isFirst ? match.open1 : match.open2, openOpponent = isFirst ? match.open2 : match.open1;
+    return { ...match, playerId, opponent, playerRole, playerOdds, opponentOdds, odds, won, profit: won ? odds - 1 : -1,
+      fairPlayer, fair: side === 'opponent' ? 1 - fairPlayer : fairPlayer,
+      openPlayer, openOpponent, openOdds: side === 'opponent' ? openOpponent : openPlayer };
   }).filter(row => (role === 'all' || row.playerRole === role) &&
       (range.exclusive ? row.playerOdds > range.min : row.playerOdds >= range.min) && (range.upperExclusive ? row.playerOdds < range.max : row.playerOdds <= range.max))
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
+
+// How far flat stakes would drift by luck alone if every price were fair, 95 times in 100.
+export const LUCK_MINIMUM = 30;
+export function luckBand(rows) {
+  let expected = 0, variance = 0;
+  return rows.map(({fair, odds}, index) => {
+    expected += fair * odds - 1;
+    variance += odds ** 2 * fair * (1 - fair);
+    const spread = 1.96 * Math.sqrt(variance);
+    return {expected, low: Math.max(expected - spread, -(index + 1)), high: expected + spread};
+  });
+}
+function luckRange(rows, roi) {
+  if (rows.length < LUCK_MINIMUM) return null;
+  const end = luckBand(rows).at(-1), low = end.low / rows.length * 100, high = end.high / rows.length * 100;
+  return {low, high, position: roi > high ? 'above' : roi < low ? 'below' : 'inside'};
+}
+
+// A move is measured in chances, not odds: 1.20 to 1.15 and 6.00 to 5.00 are alike in odds only.
+export const MOVE_MINIMUM = .01;
+export function priceMoves(rows) {
+  const covered = rows.filter(row => row.openOdds > 1).map(row => ({...row, openFair: fairProbability(row.openPlayer, row.openOpponent)}));
+  const move = row => row.fairPlayer - row.openFair;
+  const group = (id, label, test) => {
+    const picked = covered.filter(test), bets = picked.length, wins = picked.filter(row => row.won).length;
+    const roi = key => bets ? 100 * picked.reduce((sum, row) => sum + (row.won ? row[key] - 1 : -1), 0) / bets : null;
+    return {id, label, bets, wins, losses: bets - wins, roiOpening: roi('openOdds'), roiClosing: roi('odds')};
+  };
+  return {covered: covered.length, groups: [
+    group('shorter', 'Price shortened', row => move(row) >= MOVE_MINIMUM),
+    group('steady', 'Little change', row => Math.abs(move(row)) < MOVE_MINIMUM),
+    group('longer', 'Price drifted', row => move(row) <= -MOVE_MINIMUM),
+    group('toFavourite', 'Underdog to favourite', row => row.openPlayer > row.openOpponent && row.playerOdds < row.opponentOdds),
+    group('toUnderdog', 'Favourite to underdog', row => row.openPlayer < row.openOpponent && row.playerOdds > row.opponentOdds),
+  ]};
+}
+
+export function seasonSurfaceGrid(rows, years, surfaces) {
+  const tally = picked => ({bets: picked.length, profit: picked.reduce((sum, row) => sum + row.profit, 0),
+    roi: picked.length ? 100 * picked.reduce((sum, row) => sum + row.profit, 0) / picked.length : null});
+  return years.map(year => {
+    const season = year === 'all' ? rows : rows.filter(row => row.date.startsWith(String(year)));
+    return {year, all: tally(season), cells: surfaces.map(surface => ({surface, ...tally(season.filter(row => row.surface === surface))}))};
+  });
+}
+
+export const featuredMinimum = minimum => Math.max(LUCK_MINIMUM, Number(minimum) || 0);
 
 export function summarise(rows) {
   const bets = rows.length;
@@ -93,7 +171,8 @@ export function summarise(rows) {
     drawdown = Math.max(drawdown, peak - running); return running;
   })];
   const median = !bets ? null : bets % 2 ? prices[(bets - 1) / 2] : (prices[bets / 2 - 1] + prices[bets / 2]) / 2;
-  return { bets, wins, losses: bets - wins, profit, roi: bets ? profit / bets * 100 : null,
+  const roi = bets ? profit / bets * 100 : null, expectedWins = rows.reduce((sum, row) => sum + row.fair, 0);
+  return { bets, wins, losses: bets - wins, profit, roi, expectedWins, winsAbove: wins - expectedWins, luck: luckRange(rows, roi),
     winRate: bets ? wins / bets * 100 : null, median, drawdown, curve };
 }
 

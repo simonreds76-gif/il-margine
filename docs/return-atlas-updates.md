@@ -53,3 +53,22 @@ Omit `--dry-run` to publish a validated change. A dirty isolated checkout is
 preserved for inspection, not reset. Failed pushes are retried on a subsequent
 run when the checkout is otherwise clean. Existing source attribution and photo
 licence credits remain part of the release.
+
+## Opening odds, expected wins and the luck range (23 December 2026)
+
+`public/return-atlas/opening/` holds opening odds in their own files, so the published
+archive is unchanged. `src/data/return-atlas-opening.json` points to the current files.
+Rebuild after new matches are published:
+
+```powershell
+python scripts/build_opening_odds.py D:/IlMargine/return-atlas-automation/source-cache <today>
+```
+
+A match gets an opening price only when its published price equals the source's closing
+price for the same players within one day. A saved opening price that changes or
+disappears stops the build. The page loads these files with the first player record and
+still works without them.
+
+Expected wins use the recorded prices with the margin removed (power method). The luck
+range is the ROI the same flat stakes would return at those fair chances, 95 times in 100,
+shown from 30 bets.
