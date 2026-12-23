@@ -102,9 +102,13 @@ Written before any test match kicked off (the first is from 24 Dec 2026 05:00 UK
 
 **Which rule decides.** v2 is the registered test from 24 Dec 05:00 UK. v1 keeps running beside it for comparison only and decides nothing. Every report shows both, and counts the v1 Bets whose best book had already left the line.
 
-**Limit.** The lab knows a scan only where some line of the match started or ended a run of odds, so "latest known scan" can be slightly older than the true one. The desk sees every scan and may drop a book a little sooner than the lab. The lab stays the judge.
+**Limit.** The lab knows a scan only where some line of the match started or ended a run of odds, so "latest known scan" can be slightly older than the true one. The desk reads the same kind of file, so for past moments it knows no more scans than the lab; only its latest scan is exact (corrected 23 Dec 23:02 UK after the desk port). The lab stays the judge.
 
 ## Tried so far (updated)
 
 - v1: 23 Dec 18:13 UK. Kept for comparison.
 - v2: this section. The registered test.
+
+## The paper record, added 23 Dec 2026 23:02 UK
+
+Each lab run now saves every v2 Bet (taken one minute after its move) with the odds taken, the book, fair and minimum odds, the closing fair odds, the final score and the profit at 1 unit, plus totals by grade, sport, market and league. Test matches and earlier, already seen matches are kept apart. One copy goes to the private repository and one small sealed file to the desk's private bucket, so the desk can show it. A result is attached only after kick-off. Nothing about the rule or how it is judged changes.

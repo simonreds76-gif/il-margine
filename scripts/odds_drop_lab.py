@@ -257,7 +257,7 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
         seen = (scans or {}).get(event)
         use = seen if strict else None
         close = close_of(books, market, side, kickoff, now, use)
-        result = results.get(event)
+        result = results.get(event) if kickoff <= now else None
         after = sorted(b["after"] for b in x["books"])
         other = [
             1
@@ -305,6 +305,15 @@ def score(waves, lines, results, events, now, scans=None, strict=False):
                     verdict=call["verdict"],
                     grade=call["grade"],
                     gone=gone,
+                    # What the paper record on the desk needs for each Bet.
+                    kickoff=kickoff,
+                    taken=t,
+                    book=opp["book"],
+                    sel=(market, period, line, side),
+                    fair=call["fair"],
+                    minimum=call["minimum"],
+                    close_fair=round(1 / close[MAIN], 3) if close else None,
+                    final=result,
                 )
             )
         if not scored:
@@ -862,6 +871,88 @@ def section(name, rows, full):
     return out
 
 
+RECORD = "paper-record-v1.bin"
+
+
+def paper_record(scored, events, now):
+    """Every v2 Bet, taken one minute after its move, for the desk: the odds, the close, the score, the profit.
+    Totals keep test matches and earlier, already seen matches apart."""
+    picked = [(sport, r) for sport, rows in scored.items() for r in rows if r["delay"] == 60 and r["verdict"] == "Bet"]
+    picked.sort(key=lambda item: -item[1]["taken"])
+    bets = []
+    for sport, r in picked:
+        match = events.get(r["match"], {})
+        market, period, handicap, side = r["sel"]
+        bets.append(
+            {
+                "sport": sport,
+                "home": match.get("home"),
+                "away": match.get("away"),
+                "league": r["league"],
+                "kickoff": r["kickoff"],
+                "market": market,
+                "period": period,
+                "line": handicap,
+                "side": side,
+                "grade": r["grade"],
+                "taken": r["taken"],
+                "book": r["book"],
+                "odds": r["odds"],
+                "fair": r["fair"],
+                "minimum": r["minimum"],
+                "edge": round(100 * r["edge"][MAIN], 1),
+                "close": r["close_fair"],
+                "clv": round(100 * r["clv"][MAIN], 2) if r["clv"] else None,
+                "score": f"{r['final'][0]}-{r['final'][1]}" if r["final"] else None,
+                "profit": round(r["profit"], 3) if r["profit"] is not None else None,
+                "test": r["test"],
+            }
+        )
+
+    def totals(part):
+        if not part:
+            return []
+        groups = [("All", part)]
+        for title, key in (
+            ("Grade ", lambda item: item[1]["grade"]),
+            ("", lambda item: item[0]),
+            ("", lambda item: item[1]["sel"][0]),
+            ("", lambda item: item[1]["league"]),
+        ):
+            groups += [(title + str(name), [x for x in part if key(x) == name]) for name in sorted({key(x) for x in part})]
+        out = []
+        for name, mine in groups:
+            found = summarise([r for _, r in mine])
+            units = [r["profit"] for _, r in mine if r["profit"] is not None]
+            out.append(
+                {
+                    "group": name,
+                    "bets": found["n"],
+                    "matches": found["matches"],
+                    "priced": found["priced"],
+                    "clv": None if found["clv"] is None else round(found["clv"], 2),
+                    "clv_range": found["clv_range"],
+                    "settled": found["settled"],
+                    "roi": None if found["roi"] is None else round(found["roi"], 1),
+                    "roi_range": found["roi_range"],
+                    "units": round(sum(units), 3),
+                }
+            )
+        return out
+
+    return {
+        "written": now,
+        "rule": "v2",
+        "test_from": TEST_FROM,
+        "stake": "1 unit flat, paper",
+        "bets": bets,
+        "totals": {
+            "test": totals([x for x in picked if x[1]["test"]]),
+            "earlier": totals([x for x in picked if not x[1]["test"]]),
+        },
+    }
+
+
 def rows_of(packed):
     return [dict(zip(packed["columns"], row)) for row in packed["rows"]]
 
@@ -970,7 +1061,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
         "",
         f"{stored['waves']} moves, {stored['settled']} settled, ROI {stored['roi']}%, beat the close {stored['beat']} of {stored['closed']}.",
     ]
-    counts = {}
+    counts, scored = {}, {}
     for sport in d.MARKETS:
         found = waves_of(moves, sport)
         wanted = {(x["sel"][0], round(x["sel"][1]), *x["sel"][2:5]) for x in found}
@@ -979,6 +1070,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
         old_rows, _ = score(found, lines, results, events, now, scans, False)
         rows, missed = score(found, lines, results, events, now, scans, True)
         counts[sport] = (len(found), len(rows))
+        scored[sport] = rows
         out += ["", f"# {sport.title()}", "", f"{len(found)} consensus moves rebuilt. Not scored: " + ", ".join(f"{k} {v}" for k, v in missed.items()) + "."]
         if sport == "football":
             flags = sum(
@@ -1018,6 +1110,7 @@ def report(checkpoint, days, inventories, now, books=None, history=None):
             counts["_join"] = sorted(
                 f"- {events[e]['home']} v {events[e]['away']} = {books[1][n][0]} v {books[1][n][1]}" for e, n in linked.items()
             )
+    counts["_record"] = paper_record(scored, events, now)
     return "\n".join(out) + "\n", counts
 
 
@@ -1052,6 +1145,15 @@ def main(target, prices=None, catalogue=None):
             checkpoint.close()
     name = "lab-" + datetime.fromtimestamp(now, w.UK).strftime("%Y%m%d-%H%M") + ".md"
     (Path(target) / name).write_text(text, encoding="utf8")
+    record = counts.pop("_record")
+    packed = json.dumps(record, separators=(",", ":")).encode()
+    (Path(target) / "paper-record.json").write_bytes(packed)
+    try:
+        # The desk reads this one small file. Same private bucket and sealing as the desk file.
+        store.put(w.DESK, RECORD, packed)
+        print(f"Paper record saved for the desk: {len(record['bets'])} Bets.", flush=True)
+    except RuntimeError as exc:
+        print("Paper record not saved for the desk (" + w.last_reason(exc) + "); the private copy is kept.", flush=True)
     pairs = counts.pop("_join", None)
     if pairs is not None:
         (Path(target) / "join-check.md").write_text("# Matches joined to the book feed (private)\n\n" + "\n".join(pairs) + "\n", encoding="utf8")

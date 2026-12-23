@@ -405,6 +405,47 @@ class OnTheLineTests(unittest.TestCase):
         self.assertIn("the best book had already left the line in 1", text)
 
 
+class PaperRecordTests(unittest.TestCase):
+    """The desk shows every v2 Bet with what became of it (23 Dec 2026)."""
+
+    def record(self, now=KICKOFF + 20000, left_line=False):
+        db = board(left_line)
+        self.addCleanup(db.close)
+        _, counts = lab.report(db, [], [], now)
+        return counts["_record"]
+
+    def test_a_settled_bet_carries_the_odds_the_close_the_score_and_the_profit(self):
+        found = self.record()
+        self.assertEqual((found["rule"], len(found["bets"])), ("v2", 1))
+        bet = found["bets"][0]
+        self.assertEqual((bet["home"], bet["away"], bet["league"]), ("Home FC", "Away FC", "Secret League"))
+        self.assertEqual((bet["market"], bet["period"], bet["line"], bet["side"]), ("1x2", "full_time", "", "home"))
+        self.assertEqual((bet["book"], bet["odds"], bet["grade"]), ("hkjc", 2.12, "B"))
+        self.assertEqual(bet["taken"], T0 + 20 + 60)
+        self.assertEqual((bet["score"], bet["profit"], bet["test"]), ("2-0", 1.12, False))
+        self.assertGreater(bet["clv"], 0)
+        self.assertAlmostEqual(bet["close"], 1 / lab.fair([4.00, 3.50, 1.95], "power")[2], places=3)
+        self.assertAlmostEqual(bet["minimum"], 1.01 * bet["fair"], delta=0.002)
+
+    def test_totals_are_kept_apart_for_test_and_earlier_matches(self):
+        found = self.record()
+        self.assertEqual(found["totals"]["test"], [])
+        every = found["totals"]["earlier"][0]
+        self.assertEqual((every["group"], every["bets"], every["settled"], every["units"]), ("All", 1, 1, 1.12))
+        self.assertEqual(every["roi"], 112.0)
+        self.assertEqual([g["group"] for g in found["totals"]["earlier"]], ["All", "Grade B", "football", "1x2", "Secret League"])
+
+    def test_an_unplayed_bet_waits_without_a_result(self):
+        bet = self.record(now=KICKOFF - 100)["bets"][0]
+        self.assertEqual((bet["score"], bet["profit"], bet["clv"], bet["close"]), (None, None, None, None))
+
+    def test_no_bet_no_row(self):
+        self.assertEqual(self.record(left_line=True)["bets"], [])
+
+    def test_the_record_can_be_saved_as_it_is(self):
+        json.dumps(self.record())
+
+
 class RangeTests(unittest.TestCase):
     def test_no_range_from_a_handful_of_matches(self):
         self.assertIsNone(lab.interval([("m%d" % i, 0.01) for i in range(7)]))
