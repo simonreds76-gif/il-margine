@@ -86,6 +86,16 @@ class PerMatchRoute(unittest.TestCase):
         self.assertEqual(receipt['per_match']['deferred_outside_window'], 1)
         self.assertNotIn('MOVIODDS_MAIN_LINES_ONLY', receipt.get('errors', []))
 
+    def test_a_day_without_games_is_not_a_feed_failure(self):
+        """21 to 23 December: no games, so no fallback, and the old board error read as a two-day outage."""
+        payload = [{'id': 1, 'bookmakers': {'Grosvenor': []}}]
+        with patch.object(adapter, 'download_response', side_effect=self.fake), patch.object(adapter, 'enabled', return_value=True):
+            merged, receipt = adapter.merge_football(payload, [])
+        self.assertEqual((receipt['status'], receipt['errors'], receipt['requests']), ('NO_TARGETS', [], 0))
+        self.assertEqual((merged, self.calls), (payload, []))
+        with patch.object(adapter, 'enabled', return_value=False):
+            self.assertEqual(adapter.merge_football(payload, [])[1]['status'], 'DISABLED')
+
     def test_run_cap_limits_per_match_reads(self):
         with patch.object(adapter, 'PER_MATCH_WITHIN', timedelta(days=2)), patch.object(adapter, 'PER_MATCH_RUN_CAP', 1):
             _, receipt = self.capture()
