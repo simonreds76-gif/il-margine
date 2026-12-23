@@ -17,7 +17,7 @@ registerHooks({
 });
 const M = await import("./moves.ts");
 const { leagueInfo } = await import("./leagues.ts");
-const { buildList, buildRow, callOf, goneAfter, indexMoves, matchOf } = await import("./rows.ts");
+const { buildList, buildRow, callOf, goneAfter, indexMoves, wasOff, matchOf } = await import("./rows.ts");
 const { betsOf, callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
 const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
 const { createOpener } = await import("./opener.ts");
@@ -341,6 +341,18 @@ test("the odds are gone when they fall under the minimum or the book stops offer
   // A line taken down and put back 10 minutes later was gone at the last receipt.
   assert.equal(goneAfter([run(0, 100, 2.1), run(700, 800, 2.1)], "home", 50, 2, 790), 50);
   assert.equal(goneAfter([run(0, 100, 2.1), [101, 200, { away: 1.8 }]], "home", 50, 2, 190), 51);
+});
+test("a book that had left the line before the Bet was judged is marked, by another book's later receipt", () => {
+  const run = (a, b) => [a, b, { home: 2 }];
+  // Judged at 1000. HKJC was last seen at 700.
+  assert.equal(wasOff({ hkjc: [run(0, 700)], crown: [run(0, 940)] }, "hkjc", 1000), true);
+  assert.equal(wasOff({ hkjc: [run(0, 700), run(1030, 1100)], crown: [run(0, 700), run(940, 1200)] }, "hkjc", 1000), true);
+  // Same reply, or nothing seen in between: no proof that it had gone.
+  assert.equal(wasOff({ hkjc: [run(0, 940)], crown: [run(0, 940.4)] }, "hkjc", 1000), false);
+  assert.equal(wasOff({ hkjc: [run(0, 700)], crown: [run(0, 1200)] }, "hkjc", 1000), false);
+  assert.equal(wasOff({ hkjc: [run(0, 1100)], crown: [run(0, 940)] }, "hkjc", 1000), false);
+  const [, , , , kickoff] = lab.board[2].in;
+  assert.equal(wire(buildList(example({ kickoff, at: kickoff - 6600 }), "upcoming", kickoff - 6600)).bets[0].off, undefined);
 });
 test("the Bet list follows the filters and the sort, and never the Upcoming switch", () => {
   const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));

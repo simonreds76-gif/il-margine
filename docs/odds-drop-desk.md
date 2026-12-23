@@ -6,6 +6,7 @@
 
 - The route opens the collector's file once per scan and keeps it in memory (`opener.ts`, `source.ts`). It asks storage for the file's label first and downloads only when that has changed. List and graphs share one route so they share one opened file.
 - The list is upcoming matches only. "All 24h" is loaded when it is picked. The page asks again after each scan and gets an empty answer when nothing is new.
+- The answer to a list request carries a Server-Timing header: how long opening the file and building the list took.
 - A graph is loaded when its match is clicked, complete, and again after each scan while it stays open.
 - `buildRow` in `rows.ts` is the only place a row is worked out. To add a field such as a verdict, add it to `DeskRow`, set it in `buildRow` and draw it in `Board.tsx`. The transport carries any field as it is.
 
@@ -21,7 +22,7 @@ Consensus moves carry Bet, Watch or Skip. It is paper only and not proven. The r
 - Steam lists consensus moves by the same collector rule, so each one has its verdict.
 - The label on the row is green for Bet, amber for Watch and grey for Skip. Best, fair and minimum odds, the edge and the reason sit under it.
 - The counts at the top are one per selection, its latest consensus move, on the odds of the last scan and with the league, market, period and search filters. A click shows exactly those moves, whatever view is open. A second click goes back.
-- "Bets in 24h" lists every consensus move that was a Bet 60 seconds after it was first seen, the moment the lab judges, started matches included. Each row says how long that book kept the odds at or above the minimum, and its odds now or before kick-off. Times are as the scans saw them. It holds no results: the record is the lab's.
+- "Bets in 24h" lists every consensus move that was a Bet 60 seconds after it was first seen, the moment the lab judges, started matches included. Each row says how long that book kept the odds at or above the minimum, and its odds now or before kick-off. Times are as the scans saw them. It holds no results: the record is the lab's. "Already off the board" means another book was received on that line after this one was last seen, so the odds had gone when the rule counted them. "Not seen again" means there is no such proof.
 
 ## Live collector
 

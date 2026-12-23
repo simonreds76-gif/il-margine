@@ -21,6 +21,7 @@ export async function GET(request: Request) {
   if (!sport || (fx != null && (!fx || fx.length > 300))) return empty(400);
   try {
     let body: Buffer;
+    let timing = "";
     if (fx) {
       const match = await oneMatch(sport, fx, Number(query.get("scan")) || undefined);
       if (!match) return empty(410);
@@ -30,10 +31,16 @@ export async function GET(request: Request) {
       if (!list) return empty(503);
       if (query.get("have") === String(list.scan)) return empty(204);
       body = list.body;
+      timing = `open;dur=${Math.round(list.took.open)}, build;dur=${Math.round(list.took.build)}`;
     }
     // Sent as a stream: a busy day's full list can pass the size limit of a single response.
     return new Response(new Blob([new Uint8Array(body)]).stream(), {
-      headers: { ...headers, "Content-Type": "application/json", "Content-Encoding": "gzip" },
+      headers: {
+        ...headers,
+        "Content-Type": "application/json",
+        "Content-Encoding": "gzip",
+        ...(timing && { "Server-Timing": timing }),
+      },
     });
   } catch {
     return empty(503);

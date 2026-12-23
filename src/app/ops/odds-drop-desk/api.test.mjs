@@ -13,7 +13,7 @@ globalThis.deskTest = {
   packedList: async (...args) => {
     calls.push(["list", ...args]);
     if (state.fail) throw Error("secret detail");
-    return { scan: state.scan, body: gzipSync(JSON.stringify({ sport: args[0], scope: args[1] })) };
+    return { scan: state.scan, body: gzipSync(JSON.stringify({ sport: args[0], scope: args[1] })), took: { open: 12.3, build: 4.6 } };
   },
   oneMatch: async (...args) => {
     calls.push(["match", ...args]);
@@ -63,6 +63,13 @@ test("the list: short by default, full when asked, empty answer when nothing is 
   assert.equal((await get("sport=football&have=100")).status, 204);
   assert.equal((await get("sport=football&have=99")).status, 200);
   assert.equal((await get("sport=tennis")).status, 400);
+});
+test("only a list that is sent says how long the server took", async () => {
+  reset();
+  assert.equal((await get("sport=football")).headers.get("server-timing"), "open;dur=12, build;dur=5");
+  assert.equal((await get("sport=football&have=100")).headers.get("server-timing"), null);
+  reset({ admin: false });
+  assert.equal((await get("sport=football")).headers.get("server-timing"), null);
 });
 test("one match, with the scan on screen passed on", async () => {
   reset();

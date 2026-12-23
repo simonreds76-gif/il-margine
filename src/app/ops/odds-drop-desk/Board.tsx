@@ -1346,8 +1346,12 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </span>
           </span>
           <span className={s.state}>
-            <small data-state={b.gone == null ? "shorter" : undefined}>
-              {b.gone != null ? (
+            <small data-state={b.off ? "drifted" : b.gone == null ? "shorter" : undefined}>
+              {b.off ? (
+                "Already off the board"
+              ) : b.gone === 0 ? (
+                "Not seen again"
+              ) : b.gone != null ? (
                 <>
                   Gone after <b>{span(b.gone)}</b>
                 </>
@@ -1383,7 +1387,8 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
       </li>
     );
   };
-  const quick = bets.filter((b) => b.gone != null && b.gone < 300).length;
+  const off = bets.filter((b) => b.off).length;
+  const quick = bets.filter((b) => !b.off && b.gone != null && b.gone < 300).length;
   const count =
     only === "bets" ? bets.length : only ? calls[only].length : view === "steam" ? steamGroups.length : entries.length;
   const show = (next: View) => {
@@ -1537,7 +1542,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </strong>{" "}
             ·{" "}
             {only === "bets"
-              ? `judged one minute after each move, UK time · ${quick} gone within 5 minutes · fair, minimum and edge are from that minute`
+              ? `judged one minute after each move, UK time · ${off ? off + " already off the board, " + quick + " more" : quick} gone within 5 minutes · fair, minimum and edge are from that minute`
               : `${sortNote} · times are when the odds moved, UK time`}
             {view === "steam" &&
               !only &&
