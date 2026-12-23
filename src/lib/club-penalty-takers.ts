@@ -1,6 +1,7 @@
 import "server-only";
 import clubBadges from "../data/club-badges.json";
 import { correctFootballClubNames } from "@/lib/football-club-names";
+import { foldNameText } from "@/lib/player-name-matching";
 import { localFootballPortrait } from "./local-football-portrait";
 
 import { cache } from "react";
@@ -546,18 +547,25 @@ export async function getClubPenaltyTeam(leagueSlug: string, teamSlug: string): 
 
 export function buildClubPenaltyTitle(team: ClubPenaltyTeam): string {
   if (team.isArchived) return `${team.team} Penalty Takers ${team.seasonLabel} (Archived)`;
-  const question = `Who Takes Penalties for ${team.team}? ${CLUB_PENALTY_SEASON} Penalty Takers`;
-  return question.length <= 64 ? question : `${team.team} Penalty Takers ${CLUB_PENALTY_SEASON}`;
+  // Short enough to show whole on a phone, in the words people search for.
+  return `${team.team} Penalty Taker ${CLUB_PENALTY_SEASON}`;
 }
 
-export function buildClubPenaltyDescription(team: ClubPenaltyTeam): string {
+/** The last penalty we hold for a club. Shown as a fact; it never changes the filed order. */
+export type ClubLatestPenalty = { player: string; outcome: string; date: string };
+
+const LATEST_PENALTY_OUTCOME: Record<string, string> = {
+  scored: " scored", missed: " missed", saved: " had it saved", woodwork: " hit the woodwork",
+};
+
+export function buildClubPenaltyDescription(team: ClubPenaltyTeam, latest?: ClubLatestPenalty): string {
   if (team.isArchived) {
     if (team.hierarchyDepth >= 3) return `Archived ${team.seasonLabel} penalty hierarchy for ${team.team}: ${team.primary} first, ${team.secondary} second and ${team.tertiary} third.`;
     if (team.hierarchyDepth === 2) return `Archived ${team.seasonLabel} penalty hierarchy for ${team.team}: ${team.primary} first and ${team.secondary} second.`;
     if (team.hierarchyDepth === 1) return `Archived ${team.seasonLabel} penalty record for ${team.team}: ${team.primary} was the filed first choice.`;
     return `Archived ${team.seasonLabel} penalty-taker record for ${team.team}.`;
   }
-  return buildClubPenaltyLead(team);
+  return buildClubPenaltyLead(team, latest);
 }
 
 // Presentation only: never infer a confirmed role from an incomplete record.
@@ -574,15 +582,22 @@ export function clubPenaltyRankLabels(team: ClubPenaltyTeam): string[] {
     : ["Listed primary", "Listed second", "Listed third"];
 }
 
-export function buildClubPenaltyLead(team: ClubPenaltyTeam): string {
+// Answer first: likely taker, next in line, last recorded penalty, then the honest status.
+export function buildClubPenaltyLead(team: ClubPenaltyTeam, latest?: ClubLatestPenalty): string {
   if (team.isArchived) {
     return `This is the final archived ${team.seasonLabel} order. ${team.team} is not part of the current ${team.leagueLabel} board.`;
   }
   const status = clubPenaltyOrderStatus(team);
-  if (status === "unknown") return `${team.team}'s current penalty order is unconfirmed. See the evidence and any provisional names listed below.`;
-  const deputy = team.secondary ? `, with ${team.secondary} listed next` : "";
-  if (status === "confirmed") return `${team.primary} is ${team.team}'s first-choice penalty taker${deputy}.`;
-  return `${team.team}'s penalty order is ${status}. ${team.primary} leads our listed order${deputy}; the next taker is not confirmed.`;
+  // Keep one spelling per player: the record may write Groß where the order says Gross.
+  const taker = latest && (team.verifiedNames?.find(name => foldNameText(name).toLowerCase() === foldNameText(latest.player).toLowerCase()) ?? latest.player);
+  const last = latest
+    ? ` Last on record: ${taker}${LATEST_PENALTY_OUTCOME[latest.outcome] ?? ""}, ${formatClubPenaltyDate(latest.date)}.`
+    : "";
+  if (!team.primary) return `${team.team}'s penalty taker is unconfirmed.${last}`;
+  if (status === "unknown") return `${team.primary} is listed first for ${team.team}'s penalties, but the order is unconfirmed.${last}`;
+  const deputy = team.secondary ? `, then ${team.secondary}` : "";
+  if (status === "confirmed") return `${team.primary} is ${team.team}'s first-choice penalty taker${deputy}.${last}`;
+  return `${team.primary} is ${team.team}'s most likely penalty taker${deputy}.${last} Order ${status}.`;
 }
 
 export function buildClubPenaltyHierarchyNote(team: ClubPenaltyTeam): string {
@@ -601,7 +616,7 @@ export function buildClubPenaltyHierarchyNote(team: ClubPenaltyTeam): string {
 
 export type ClubPenaltyFaqItem = { question: string; answer: string };
 
-export function buildClubPenaltyFaq(team: ClubPenaltyTeam): ClubPenaltyFaqItem[] {
+export function buildClubPenaltyFaq(team: ClubPenaltyTeam, latest?: ClubLatestPenalty): ClubPenaltyFaqItem[] {
   if (team.isArchived) {
     return [
       {
@@ -615,7 +630,7 @@ export function buildClubPenaltyFaq(team: ClubPenaltyTeam): ClubPenaltyFaqItem[]
     ];
   }
 
-  const primaryAnswer = buildClubPenaltyLead(team);
+  const primaryAnswer = buildClubPenaltyLead(team, latest);
   if (team.hierarchyDepth >= 2) {
     return [
       { question: `Who is ${team.team}'s penalty taker?`, answer: primaryAnswer },
