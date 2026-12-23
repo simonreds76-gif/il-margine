@@ -1,6 +1,13 @@
 # Private Odds Drop Desk
 
-`/ops/odds-drop-desk` checks the existing full-board admin session before any read, including React Server Component requests. Anonymous visitors go to `/admin`. There is no public projection, API route, job, alert or wager integration.
+`/ops/odds-drop-desk` checks the existing full-board admin session before any read, including React Server Component requests. Anonymous visitors go to `/admin`. The page itself holds no odds. It asks one private route, `/api/ops/odds-drop-desk`, which checks the same session and answers 404 without it. There is no public projection, job, alert or wager integration.
+
+## How the page loads
+
+- The route opens the collector's file once per scan and keeps it in memory (`opener.ts`, `source.ts`). It asks storage for the file's label first and downloads only when that has changed. List and graphs share one route so they share one opened file.
+- The list is upcoming matches only. "All 24h" is loaded when it is picked. The page asks again after each scan and gets an empty answer when nothing is new.
+- A graph is loaded when its match is clicked, complete, and again after each scan while it stays open.
+- `buildRow` in `rows.ts` is the only place a row is worked out. To add a field such as a verdict, add it to `DeskRow`, set it in `buildRow` and draw it in `Board.tsx`. The transport carries any field as it is.
 
 ## Live collector
 
@@ -84,6 +91,6 @@ Only exact, unambiguous football fixture matches, including reviewed whole-name 
 
 ```powershell
 python -m unittest discover -s scripts/tests -p test_odds_drop.py
-node --test scripts/tests/odds-drop-store.test.mjs src/app/ops/odds-drop-desk/moves.test.mjs
+node --test scripts/tests/odds-drop-store.test.mjs src/app/ops/odds-drop-desk/*.test.mjs
 npm run build
 ```
