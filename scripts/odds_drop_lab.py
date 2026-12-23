@@ -565,7 +565,14 @@ def timed_history(target, catalogue_file, now):
             known = catalogue_of(bf.as_rows(bf.read_gz(Path(catalogue_file))["body"]))
             client = bf.Client(key)
             status, account = client.get("/account", bf.GAP_LIST)
-            left = bf.allowance(account) if status == 200 else None
+            plans = [
+                (int(p.get("request_limit") or 0), int(p.get("request_count") or 0))
+                for p in ((account or {}).get("subscriptions") or [] if status == 200 else [])
+                if p.get("is_active") and bf.FOOTBALL_SPORT in (p.get("sport_ids") or [])
+            ]
+            # Metered calls left on the football plan with the most room, or None if the account could not be read.
+            left = max((limit - used for limit, used in plans), default=None)
+            print(f"Timed history account: read {status}, football plans {len(plans)}, limits {[p[0] for p in plans]}, used {[p[1] for p in plans]}.", flush=True)
             fixtures, cuts, read = {}, {}, 0
             for day in sorted({datetime.fromtimestamp(e["kickoff"], timezone.utc).date() for e in ours.values() if e.get("kickoff")}):
                 file = root / "lists" / f"{day}.json.gz"
@@ -575,11 +582,15 @@ def timed_history(target, catalogue_file, now):
                     tried = json.loads(tried_file.read_text("utf8")) if tried_file.exists() else {}
                     if tried.get(str(day), 0) >= 2 or not day_done(day, now) or left is None or not bf.can_spend(left - read, 1):
                         continue
-                    status, body = client.get(
-                        "/fixtures", bf.GAP_LIST, sportId=bf.FOOTBALL_SPORT, statusId=2,
-                        **{"from": f"{day}T00:00:00Z", "to": f"{day + timedelta(days=1)}T00:00:00Z"},
-                    )
+                    try:
+                        status, body = client.get(
+                            "/fixtures", bf.GAP_LIST, sportId=bf.FOOTBALL_SPORT, statusId=2,
+                            **{"from": f"{day}T00:00:00Z", "to": f"{day + timedelta(days=1)}T00:00:00Z"},
+                        )
+                    except bf.Stop as stop:
+                        status, body = str(stop), None
                     read += 1
+                    print(f"Timed history fixture list for {day}: {status}.", flush=True)
                     if status != 200 or not bf.as_rows(body):
                         tried[str(day)] = tried.get(str(day), 0) + 1
                         tried_file.parent.mkdir(parents=True, exist_ok=True)
@@ -642,7 +653,9 @@ def timed_history(target, catalogue_file, now):
             )
             return rows, fixtures
         except (Exception, SystemExit) as exc:  # noqa: BLE001 - no addresses, keys or reply text in a public log
-            print("Timed history left out this run (" + type(exc).__name__ + ").", flush=True)
+            # A Stop carries fixed words from the history client: a status, never an address or a key.
+            reason = str(exc) if type(exc).__name__ == "Stop" else type(exc).__name__
+            print("Timed history left out this run (" + reason + ").", flush=True)
             return None
 
     return pull
