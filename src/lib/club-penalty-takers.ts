@@ -591,7 +591,7 @@ export function buildClubPenaltyLead(team: ClubPenaltyTeam, latest?: ClubLatestP
   // Keep one spelling per player: the record may write Groß where the order says Gross.
   const taker = latest && (team.verifiedNames?.find(name => foldNameText(name).toLowerCase() === foldNameText(latest.player).toLowerCase()) ?? latest.player);
   const last = latest
-    ? ` Last on record: ${taker}${LATEST_PENALTY_OUTCOME[latest.outcome] ?? ""}, ${formatClubPenaltyDate(latest.date)}.`
+    ? ` Last league penalty: ${taker}${LATEST_PENALTY_OUTCOME[latest.outcome] ?? ""}, ${formatClubPenaltyDate(latest.date)}.`
     : "";
   if (!team.primary) return `${team.team}'s penalty taker is unconfirmed.${last}`;
   if (status === "unknown") return `${team.primary} is listed first for ${team.team}'s penalties, but the order is unconfirmed.${last}`;

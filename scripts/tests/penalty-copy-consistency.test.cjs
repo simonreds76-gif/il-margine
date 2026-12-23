@@ -137,12 +137,12 @@ test('every named club opens with the listed first taker, then the next, the las
       assert.ok(at > 0, `${team.team}: ${lead}`);
     }
     if (latest) {
-      const last = lead.indexOf('Last on record: ');
-      assert.ok(lead.includes(latest.player) || team.verifiedNames.some(name => lead.includes(`Last on record: ${name} `)), lead);
+      const last = lead.indexOf('Last league penalty: ');
+      assert.ok(lead.includes(latest.player) || team.verifiedNames.some(name => lead.includes(`Last league penalty: ${name} `)), lead);
       assert.ok(last > at && lead.includes(api.formatClubPenaltyDate(latest.date)), `${team.team}: ${lead}`);
       at = last;
       withPenalty++;
-    } else assert.doesNotMatch(lead, /Last on record/);
+    } else assert.doesNotMatch(lead, /Last league penalty/);
     const status = api.clubPenaltyOrderStatus(team);
     if (status !== 'confirmed') assert.ok(lead.lastIndexOf(`Order ${status}.`) > at, `${team.team}: ${lead}`);
     assert.doesNotMatch(lead, /undefined|null|\.\./);
@@ -153,10 +153,10 @@ test('every named club opens with the listed first taker, then the next, the las
 
 test('opening line wording for each status and penalty outcome', () => {
   assert.equal(api.buildClubPenaltyLead(example, penalty),
-    "Player A is Example's first-choice penalty taker, then Player B. Last on record: Player D scored, 8 Nov 2026.");
+    "Player A is Example's first-choice penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026.");
   for (const status of ['disputed', 'conditional']) assert.equal(
     api.buildClubPenaltyLead({ ...example, hierarchyStatus: status }, penalty),
-    `Player A is Example's most likely penalty taker, then Player B. Last on record: Player D scored, 8 Nov 2026. Order ${status}.`);
+    `Player A is Example's most likely penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026. Order ${status}.`);
   assert.equal(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'probable', secondary: '' }),
     "Player A is Example's most likely penalty taker. Order provisional.");
   const said = outcome => api.buildClubPenaltyLead(example, { ...penalty, outcome });
@@ -164,7 +164,7 @@ test('opening line wording for each status and penalty outcome', () => {
   assert.match(said('saved'), /Player D had it saved, 8 Nov 2026\./);
   assert.match(said('woodwork'), /Player D hit the woodwork, 8 Nov 2026\./);
   assert.match(said('retaken'), /Player D, 8 Nov 2026\./);
-  assert.match(api.buildClubPenaltyLead({ ...example, primary: '', hierarchyDepth: 0 }, penalty), /^Example's penalty taker is unconfirmed\. Last on record: Player D scored/);
+  assert.match(api.buildClubPenaltyLead({ ...example, primary: '', hierarchyDepth: 0 }, penalty), /^Example's penalty taker is unconfirmed\. Last league penalty: Player D scored/);
   assert.match(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'unknown' }), /^Player A is listed first for Example's penalties, but the order is unconfirmed\./);
 });
 
@@ -191,7 +191,7 @@ test('the club page feeds the same last penalty to its description, opening line
 
 test('a listed player keeps one spelling when the last penalty record writes the name differently', () => {
   const says = (primary, player) => api.buildClubPenaltyLead({ ...example, primary, verifiedNames: [primary, 'Player B'] }, { ...penalty, player });
-  assert.match(says('Pascal Gross', 'Pascal Groß'), /Last on record: Pascal Gross scored/);
-  assert.match(says('Enzo Le Fee', 'Enzo Le Fée'), /Last on record: Enzo Le Fee scored/);
-  assert.match(says('Player A', 'Trai Hume'), /Last on record: Trai Hume scored/);
+  assert.match(says('Pascal Gross', 'Pascal Groß'), /Last league penalty: Pascal Gross scored/);
+  assert.match(says('Enzo Le Fee', 'Enzo Le Fée'), /Last league penalty: Enzo Le Fee scored/);
+  assert.match(says('Player A', 'Trai Hume'), /Last league penalty: Trai Hume scored/);
 });
