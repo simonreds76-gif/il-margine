@@ -270,6 +270,76 @@ class SoftBookTests(unittest.TestCase):
             self.assertNotIn(private, text)
 
 
+CATALOGUE = [
+    {"marketId": 101, "marketType": "1x2", "period": "fulltime", "statType": "score", "marketLength": 3, "handicap": 0.0, "playerProp": False,
+     "outcomes": '[{"outcomeId": 101, "outcomeName": "1"}, {"outcomeId": 102, "outcomeName": "X"}, {"outcomeId": 103, "outcomeName": "2"}]'},
+    {"marketId": 1010, "marketType": "totals", "period": "fulltime", "statType": "score", "marketLength": 2, "handicap": 2.5, "playerProp": False,
+     "outcomes": [{"outcomeId": 1010, "outcomeName": "Over"}, {"outcomeId": 1011, "outcomeName": "Under"}]},
+    {"marketId": 1068, "marketType": "spreads", "period": "fulltime", "statType": "score", "marketLength": 2, "handicap": -0.75, "playerProp": False,
+     "outcomes": [{"outcomeId": 1068, "outcomeName": "1"}, {"outcomeId": 1069, "outcomeName": "2"}]},
+    {"marketId": 2000, "marketType": "1x2", "period": "p1", "statType": "score", "marketLength": 3, "handicap": 0.0, "playerProp": False, "outcomes": []},
+    {"marketId": 3000, "marketType": "totals-corners", "period": "fulltime", "statType": "corners", "marketLength": 2, "handicap": 9.5, "playerProp": False, "outcomes": []},
+]
+
+
+def tick(at, price, active=True, limit=None):
+    return {"createdAt": lab.datetime.fromtimestamp(at, lab.timezone.utc).isoformat().replace("+00:00", "Z"), "price": price, "active": active, "limit": limit}
+
+
+class HistoryTests(unittest.TestCase):
+    def setUp(self):
+        self.known = lab.catalogue_of(CATALOGUE)
+
+    def test_only_full_time_result_totals_and_handicap_are_read(self):
+        self.assertEqual(sorted(self.known), ["101", "1010", "1068"])
+        self.assertEqual(self.known["1068"], {"market": "asian_handicap", "line": -0.75, "sides": {"1068": "home", "1069": "away"}})
+        self.assertEqual(self.known["101"]["sides"], {"101": "home", "102": "draw", "103": "away"})
+
+    def test_history_becomes_the_same_lines_as_the_other_feed(self):
+        doc = {"fixtureId": "id9", "bookmakers": {"bet365": {"markets": {
+            "101": {"outcomes": {"101": {"players": {"0": [tick(T0 - 500, 2.2), tick(T0 + 400, 1.98)]}}}},
+            "1068": {"outcomes": {"1069": {"players": {"0": [tick(T0, 1.9)]}}}},
+            "3000": {"outcomes": {"1": {"players": {"0": [tick(T0, 1.9)]}}}},
+        }}}}
+        found = lab.soft_lines(lab.history_rows(doc, self.known))
+        self.assertEqual(sorted(found), [("id9", "bet365", "1x2", ""), ("id9", "bet365", "asian_handicap", "-0.75")])
+        self.assertEqual(lab.soft_at(found["id9", "bet365", "1x2", ""]["home"], T0), 2.2)
+
+    def test_a_suspended_price_is_not_on_offer(self):
+        doc = {"fixtureId": "id9", "bookmakers": {"bet365": {"markets": {"101": {"outcomes": {"101": {"players": {"0": [
+            tick(T0 - 500, 2.2), tick(T0 - 100, 2.2, active=False), tick(T0 + 300, 2.0)]}}}}}}}}
+        sides = lab.soft_lines(lab.history_rows(doc, self.known))["id9", "bet365", "1x2", ""]
+        self.assertEqual(lab.live_odds(sides, "home", T0 - 200, KICKOFF, flagged=True), 2.2)
+        self.assertIsNone(lab.live_odds(sides, "home", T0, KICKOFF, flagged=True))
+        self.assertEqual(lab.live_odds(sides, "home", T0 + 300, KICKOFF, flagged=True), 2.0)
+
+    def test_a_flagged_feed_needs_no_later_change_to_count(self):
+        self.assertEqual(lab.live_odds({"home": [(T0 - 9000, 2.4)]}, "home", T0, KICKOFF, flagged=True), 2.4)
+
+    def test_stake_limits_are_counted_per_book(self):
+        doc = {"fixtureId": "id9", "bookmakers": {"pinnacle": {"markets": {"101": {"outcomes": {"101": {"players": {"0": [
+            tick(T0 - 500, 2.2, limit=1500.0), tick(T0, 2.1)]}}}}}}}}
+        self.assertEqual(lab.limits(lab.history_rows(doc, self.known)), {"pinnacle": (1, 2)})
+
+    def test_fixture_lists_wait_until_the_day_is_over(self):
+        day = lab.date(2026, 12, 22)
+        end = lab.datetime(2026, 12, 23, tzinfo=lab.timezone.utc).timestamp()
+        self.assertFalse(lab.day_done(day, end + 3 * 3600))
+        self.assertTrue(lab.day_done(day, end + 4 * 3600 + 1))
+
+    def test_a_second_feed_gets_its_own_section_and_no_match_names(self):
+        db = board()
+        self.addCleanup(db.close)
+        doc = {"fixtureId": "id9", "bookmakers": {"bet365": {"markets": {"101": {"outcomes": {"101": {"players": {"0": [tick(T0 - 500, 2.2)]}}}}}}}}
+        history = (lab.history_rows(doc, self.known), {"id9": ("Home FC", "Away FC", KICKOFF)})
+        text, counts = lab.report(db, [], [], KICKOFF + 20000, history=history)
+        self.assertIn("# Bet365 and other books from the timed odds history", text)
+        self.assertIn("bet365 (UK): 1 of 1 above fair", text)
+        self.assertEqual(counts["timed history"][0], 1)
+        for private in (EVENT, "Home FC", "id9"):
+            self.assertNotIn(private, text)
+
+
 class RangeTests(unittest.TestCase):
     def test_no_range_from_a_handful_of_matches(self):
         self.assertIsNone(lab.interval([("m%d" % i, 0.01) for i in range(7)]))

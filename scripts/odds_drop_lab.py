@@ -38,19 +38,24 @@ MIN_EDGE = 0.01
 LOOKBACK = 6 * 3600
 SOFT_LAGS = (0, 300, 900)
 BOOK_GROUPS = {
-    **dict.fromkeys(("pinnacle", "sbo", "betinasia"), "Sharp"),
+    **dict.fromkeys(("pinnacle", "sbo", "sbobet", "betinasia"), "Sharp"),
     **dict.fromkeys(("betfairexchange", "matchbook"), "Exchange"),
     **dict.fromkeys(
-        ("bet365", "william-hill", "ladbrokes", "paddypower", "skybet", "betfred", "unibetuk", "betvictor", "grosvenor", "888sport", "betfair"),
+        ("bet365", "william-hill", "williamhill", "ladbrokes", "paddypower", "skybet", "betfred", "unibetuk", "unibet", "betvictor",
+         "grosvenor", "888sport", "betfair", "virginbet"),
         "UK",
     ),
     **dict.fromkeys(
-        ("sisal", "snai", "goldbet", "lottomatica", "eurobetit", "bet365it", "betflagit", "planetwin365", "williamhillit"),
+        ("sisal", "snai", "goldbet", "lottomatica", "eurobetit", "bet365it", "betflagit", "planetwin365", "williamhillit",
+         "sisal.it", "snai.it", "goldbet.it", "eurobet.it"),
         "Italy",
     ),
 }
 # Words that do not tell two clubs apart, and words that make it a different side of the club.
 NOISE = frozenset("fc cf sc ac afc cfc club cd ud sd as ss us sv fk if bk the de calcio".split())
+# Books asked for in the timed odds history; the plan decides which of them answer.
+CANDIDATES = ("bet365", "pinnacle", "sbobet", "williamhill", "unibet", "virginbet", "paddypower", "ladbrokes", "sisal.it", "snai.it", "goldbet.it", "eurobet.it")
+MAX_PULLS = 200
 OTHER_SIDE = frozenset("w women femenino femminile ii b reserves res u17 u18 u19 u20 u21 u23".split())
 
 
@@ -330,7 +335,7 @@ def soft_lines(rows):
                 key = ("1x2", "")
             elif market == "asian_handicap":
                 key = ("asian_handicap", d.line_text(r["line"]))
-            elif market.startswith("over_under_"):
+            elif market.startswith("over_under"):
                 key = ("totals", d.line_text(r["line"]))
             else:
                 continue
@@ -338,11 +343,14 @@ def soft_lines(rows):
             where = (r["event_id"], r["bookmaker_slug"], *key)
         except (KeyError, ValueError, TypeError, ArithmeticError):
             continue
-        if odds > 1:
+        if odds > 1 and r.get("active", True):
             out.setdefault(where, {}).setdefault(side, []).append((at, odds))
+        elif "active" in r:
+            # A suspended price: from here the book is not offering this side.
+            out.setdefault(where, {}).setdefault(side, []).append((at, None))
     for sides in out.values():
         for series in sides.values():
-            series.sort()
+            series.sort(key=lambda x: x[0])
     return out
 
 
@@ -351,23 +359,26 @@ def soft_at(series, t):
     return series[i - 1][1] if i else None
 
 
-def live_odds(sides, side, t, kickoff):
+def live_odds(sides, side, t, kickoff, flagged=False):
     """A book's odds on a side at t, only if the line is provably still on offer:
-    the book changed it in the half hour before, or changes it again before kick-off."""
+    the book changed it in the half hour before, or changes it again before kick-off.
+    A flagged feed marks suspended prices itself, so its standing odds are taken as they are."""
     odds = soft_at(sides.get(side, []), t)
     if not odds:
         return None
+    if flagged:
+        return odds
     times = [at for series in sides.values() for at, _ in series]
     recent = any(t - 1800 <= at <= t for at in times)
     later = any(t < at <= kickoff for at in times)
     return odds if recent or later else None
 
 
-def main_line(lines, t, kickoff):
+def main_line(lines, t, kickoff, flagged=False):
     """The line a book treats as its main one at t: both sides live and nearest to each other."""
     best = None
     for line, sides in lines.items():
-        found = [live_odds(sides, side, t, kickoff) for side in sorted(sides)]
+        found = [live_odds(sides, side, t, kickoff, flagged) for side in sorted(sides)]
         if len(found) == 2 and all(found):
             gap = abs(found[0] - found[1])
             if best is None or gap < best[0]:
@@ -375,7 +386,7 @@ def main_line(lines, t, kickoff):
     return best[1] if best else None
 
 
-def score_soft(waves, lines, soft, linked, results, now):
+def score_soft(waves, lines, soft, linked, results, now, flagged=False):
     """Each other book's odds after a full-time move against the six books' fair odds at that moment."""
     offers = {}
     for (number, book, market, line), sides in soft.items():
@@ -399,8 +410,8 @@ def score_soft(waves, lines, soft, linked, results, now):
             for book, by_line in sorted(offers.get((linked[event], market), {}).items()):
                 if line not in by_line or not soft_at(by_line[line].get(side, []), t):
                     continue
-                odds = live_odds(by_line[line], side, t, kickoff)
-                if not odds or (market != "1x2" and main_line(by_line, t, kickoff) != line):
+                odds = live_odds(by_line[line], side, t, kickoff, flagged)
+                if not odds or (market != "1x2" and main_line(by_line, t, kickoff, flagged) != line):
                     left += 1
                     continue
                 edge = odds * p - 1
@@ -415,7 +426,7 @@ def score_soft(waves, lines, soft, linked, results, now):
                         "above": edge >= MIN_EDGE,
                         "wild": abs(edge) > 0.25,
                         # Signed: above zero means this feed still shows SBO at longer odds than the desk does.
-                        "twin": odds / same - 1 if book == "sbo" and same else None,
+                        "twin": odds / same - 1 if book in ("sbo", "sbobet") and same else None,
                         "clv": {MAIN: odds * close[MAIN] - 1} if close else None,
                         "profit": steam.settle(market, line, side, result[0], result[1], odds) if result else None,
                     }
@@ -423,7 +434,7 @@ def score_soft(waves, lines, soft, linked, results, now):
     return rows, len(joined), left
 
 
-def soft_section(rows, joined, total, left):
+def soft_section(rows, joined, total, left, title="UK, Italian and other books after a move (football, full-time)", note=""):
     names = {0: "at the move", 300: "five minutes later", 900: "fifteen minutes later"}
     twins = [abs(r["twin"]) for r in rows if r["twin"] is not None]
     by_lag = "; ".join(
@@ -434,11 +445,11 @@ def soft_section(rows, joined, total, left):
     )
     out = [
         "",
-        "# UK, Italian and other books after a move (football, full-time)",
+        "# " + title,
         "",
         f"Matches joined to the book feed: {joined} of {total} with a full-time move. "
         "Odds are each book's own at that moment, by the time the feed says the book changed them. Above fair means 1% or more over the six books' fair odds at that moment. "
-        "Exchange odds are before commission.",
+        "Exchange odds are before commission." + note,
         f"Left out as not provably on offer or not the book's main line: {left}. "
         f"Odds more than 25% away from fair (a mismatched line): {sum(r['wild'] for r in rows)} of {len(rows)}, also left out.",
         "Two checks on the join itself. SBO is in both feeds: its odds here against its odds on the desk differ by a median of "
@@ -476,6 +487,178 @@ def soft_section(rows, joined, total, left):
                 out += ["", "**The same five minutes later, book by book**"] + head
                 out += listed(at, "book", sorted({r["book"] for r in at}))
     return out
+
+
+def catalogue_of(rows):
+    """Market number to our market, line and sides: full-time result, goals totals and Asian handicap only."""
+    kinds = {"1x2": "1x2", "totals": "over_under", "spreads": "asian_handicap"}
+    names = {"1": "home", "x": "draw", "2": "away", "over": "over", "under": "under"}
+    out = {}
+    for r in rows:
+        kind = kinds.get(str(r.get("marketType")).lower())
+        if not kind or r.get("playerProp") or r.get("period") != "fulltime" or r.get("statType") != "score":
+            continue
+        if r.get("marketLength") != (3 if kind == "1x2" else 2):
+            continue
+        outcomes = r.get("outcomes")
+        outcomes = json.loads(outcomes) if isinstance(outcomes, str) else outcomes or []
+        sides = {str(o["outcomeId"]): names.get(str(o["outcomeName"]).casefold()) for o in outcomes}
+        if sides and None not in sides.values():
+            out[str(r["marketId"])] = {"market": kind, "line": None if kind == "1x2" else r["handicap"], "sides": sides}
+    return out
+
+
+def history_rows(doc, known):
+    """One match's saved history as the rows soft_lines reads."""
+    out = []
+    for book, body in (doc.get("bookmakers") or {}).items():
+        for number, market in ((body or {}).get("markets") or {}).items():
+            spec = known.get(str(number))
+            if not spec:
+                continue
+            for outcome, held in (market.get("outcomes") or {}).items():
+                side = spec["sides"].get(str(outcome))
+                for entries in ((held or {}).get("players") or {}).values() if side else ():
+                    for e in entries if isinstance(entries, list) else [entries]:
+                        out.append(
+                            {
+                                "bookmaker_slug": book,
+                                "event_id": doc["fixtureId"],
+                                "market": spec["market"],
+                                "line": spec["line"],
+                                "outcome": side,
+                                "decimal_odds": e.get("price") or 0,
+                                "updated_at": e.get("createdAt"),
+                                "active": bool(e.get("active")),
+                                "limit": e.get("limit"),
+                            }
+                        )
+    return out
+
+
+def limits(rows):
+    """Per book: records that carry a stake limit, of all records."""
+    out = {}
+    for r in rows:
+        have, total = out.get(r["bookmaker_slug"], (0, 0))
+        out[r["bookmaker_slug"]] = (have + (r.get("limit") is not None), total + 1)
+    return out
+
+
+def day_done(day, now):
+    """A day's fixture list is metered and read once, so only after every match of that UTC day has finished."""
+    return now > datetime(day.year, day.month, day.day, tzinfo=timezone.utc).timestamp() + 28 * 3600
+
+
+def timed_history(target, catalogue_file, now):
+    """Returns pull(our matches) -> (rows, fixtures) from the paid feed's free, timed odds history.
+    Fixture lists are metered: one per finished day, kept for good. Histories are kept too, so nothing is asked twice."""
+
+    def pull(ours):
+        try:
+            import oddspapi_backfill as bf
+
+            key = os.environ.get("ODDSPAPI_API_KEY", "").strip()
+            if not key:
+                raise bf.Stop("no key")
+            root = Path(target) / "oddspapi"
+            known = catalogue_of(bf.as_rows(bf.read_gz(Path(catalogue_file))["body"]))
+            client = bf.Client(key)
+            status, account = client.get("/account", bf.GAP_LIST)
+            plans = [
+                (int(p.get("request_limit") or 0), int(p.get("request_count") or 0))
+                for p in ((account or {}).get("subscriptions") or [] if status == 200 else [])
+                if p.get("is_active") and bf.FOOTBALL_SPORT in (p.get("sport_ids") or [])
+            ]
+            # Metered calls left on the football plan with the most room, or None if the account could not be read.
+            left = max((limit - used for limit, used in plans), default=None)
+            print(f"Timed history account: read {status}, football plans {len(plans)}, limits {[p[0] for p in plans]}, used {[p[1] for p in plans]}.", flush=True)
+            fixtures, cuts, read = {}, {}, 0
+            for day in sorted({datetime.fromtimestamp(e["kickoff"], timezone.utc).date() for e in ours.values() if e.get("kickoff")}):
+                file = root / "lists" / f"{day}.json.gz"
+                if not file.exists():
+                    # A list that failed twice is not asked again: each try is a metered call.
+                    tried_file = root / "lists" / "failed.json"
+                    tried = json.loads(tried_file.read_text("utf8")) if tried_file.exists() else {}
+                    if tried.get(str(day), 0) >= 2 or not day_done(day, now) or left is None or not bf.can_spend(left - read, 1):
+                        continue
+                    try:
+                        status, body = client.get(
+                            "/fixtures", bf.GAP_LIST, sportId=bf.FOOTBALL_SPORT, statusId=2,
+                            **{"from": f"{day}T00:00:00Z", "to": f"{day + timedelta(days=1)}T00:00:00Z"},
+                        )
+                    except bf.Stop as stop:
+                        status, body = str(stop), None
+                    read += 1
+                    print(f"Timed history fixture list for {day}: {status}.", flush=True)
+                    if status != 200 or not bf.as_rows(body):
+                        tried[str(day)] = tried.get(str(day), 0) + 1
+                        tried_file.parent.mkdir(parents=True, exist_ok=True)
+                        tried_file.write_text(json.dumps(tried), encoding="utf8")
+                        continue
+                    bf.write_gz(file, {"body": body})
+                for r in bf.as_rows(bf.read_gz(file)["body"]):
+                    try:
+                        fixtures[r["fixtureId"]] = (str(r["participant1Name"]), str(r["participant2Name"]), bf.when(r["startTime"]).timestamp())
+                        cuts[r["fixtureId"]] = r.get("trueStartTime") or r["startTime"]
+                    except (KeyError, TypeError, ValueError, AttributeError):
+                        continue
+            linked = link(ours, fixtures)
+            books_file = root / "books.json"
+            books = json.loads(books_file.read_text("utf8")) if books_file.exists() else None
+            pulled, halted = 0, False
+
+            def ask(number, names):
+                nonlocal halted
+                try:
+                    status, body = client.get("/historical-odds", bf.GAP_HISTORY, fixtureId=number, bookmakers=",".join(names))
+                except bf.Stop as stop:
+                    halted = halted or "refused" not in str(stop)
+                    return "refused", {}
+                return status, ((body or {}).get("bookmakers") or {}) if status == 200 else {}
+
+            for event, number in sorted(linked.items()):
+                file = root / "raw" / f"{number}.json.gz"
+                if file.exists() or halted or pulled >= MAX_PULLS or ours[event]["kickoff"] + 3 * 3600 > now:
+                    continue
+                merged, answered = {"fixtureId": number, "bookmakers": {}}, False
+                if books is None:
+                    # Learn once which books the plan answers for, one at a time on a match that has some.
+                    for name in CANDIDATES:
+                        status, found = ask(number, [name])
+                        answered = answered or status in (200, 404)
+                        merged["bookmakers"].update(found)
+                    if merged["bookmakers"]:
+                        books = sorted(merged["bookmakers"])
+                        books_file.parent.mkdir(parents=True, exist_ok=True)
+                        books_file.write_text(json.dumps(books), encoding="utf8")
+                else:
+                    for i in range(0, len(books), 3):
+                        status, found = ask(number, books[i : i + 3])
+                        answered = answered or status in (200, 404)
+                        merged["bookmakers"].update(found)
+                if answered and not halted:
+                    kept, _ = bf.trim(merged, cuts.get(number), set(known))
+                    bf.write_gz(file, {"fixtureId": number, "bookmakers": kept["bookmakers"]})
+                    pulled += 1
+            rows = []
+            for number in sorted(set(linked.values())):
+                file = root / "raw" / f"{number}.json.gz"
+                if file.exists():
+                    rows += history_rows(bf.read_gz(file), known)
+            print(
+                f"Timed history: metered allowance left {left}, fixture lists read {read}, {len(linked)} of {len(ours)} matches joined, "
+                f"{pulled} histories pulled, {len(rows):,} records, books answering: {', '.join(books or []) or 'none yet'}.",
+                flush=True,
+            )
+            return rows, fixtures
+        except (Exception, SystemExit) as exc:  # noqa: BLE001 - no addresses, keys or reply text in a public log
+            # A Stop carries fixed words from the history client: a status, never an address or a key.
+            reason = str(exc) if type(exc).__name__ == "Stop" else type(exc).__name__
+            print("Timed history left out this run (" + reason + ").", flush=True)
+            return None
+
+    return pull
 
 
 def feed_fixtures(get, pages, first, last):
@@ -734,7 +917,7 @@ def waves_of(moves, sport):
         db.close()
 
 
-def report(checkpoint, days, inventories, now, books=None):
+def report(checkpoint, days, inventories, now, books=None, history=None):
     moves, runs, events = gather(checkpoint, days)
     results = {
         event: (home, away)
@@ -777,8 +960,21 @@ def report(checkpoint, days, inventories, now, books=None):
             out += [f"Half-time moves with no full-time move within 30 minutes: {flags}."]
         out += section("Test matches (not seen when the rules were fixed)", [r for r in rows if r["test"]], False)
         out += section("Earlier matches (already seen, exploratory only)", [r for r in rows if not r["test"]], sport == "football")
+        played = {x["sel"][0] for x in found if x["sel"][3] == "full_time"}
+        if sport == "football" and history:
+            ours = {e: events[e] for e in played if e in events}
+            history = history(ours) if callable(history) else history
+        if sport == "football" and history:
+            linked = link(ours, history[1])
+            soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(history[0]), linked, results, now, flagged=True)
+            held = "; ".join(f"{book} {have:,} of {total:,}" for book, (have, total) in sorted(limits(history[0]).items()))
+            out += soft_section(
+                soft_rows, joined, len(played), left,
+                title="Bet365 and other books from the timed odds history (football, full-time)",
+                note=" This feed stamps every change to the second and marks suspended odds itself. Records that carry a stake limit: " + (held or "none") + ".",
+            )
+            counts["timed history"] = (joined, len(soft_rows))
         if sport == "football" and books:
-            played = {x["sel"][0] for x in found if x["sel"][3] == "full_time"}
             linked = link({e: events[e] for e in played if e in events}, books[1])
             soft_rows, joined, left = score_soft(found, timeline(runs, wanted), soft_lines(books[0]), linked, results, now)
             out += soft_section(soft_rows, joined, len(played), left)
@@ -790,7 +986,7 @@ def report(checkpoint, days, inventories, now, books=None):
     return "\n".join(out) + "\n", counts
 
 
-def main(target, prices=None):
+def main(target, prices=None, catalogue=None):
     now = time.time()
     Path(target).mkdir(parents=True, exist_ok=True)
     store = w.Storage()
@@ -815,7 +1011,8 @@ def main(target, prices=None):
         try:
             steam.connect(checkpoint)
             books = book_data(target, prices, datetime.fromtimestamp(now, timezone.utc).date()) if prices else None
-            text, counts = report(checkpoint, days, inventories, now, books)
+            history = timed_history(target, catalogue, now) if catalogue else None
+            text, counts = report(checkpoint, days, inventories, now, books, history)
         finally:
             checkpoint.close()
     name = "lab-" + datetime.fromtimestamp(now, w.UK).strftime("%Y%m%d-%H%M") + ".md"
@@ -824,7 +1021,7 @@ def main(target, prices=None):
     if pairs is not None:
         (Path(target) / "join-check.md").write_text("# Matches joined to the book feed (private)\n\n" + "\n".join(pairs) + "\n", encoding="utf8")
     for sport, (found, scored) in counts.items():
-        what = "matches joined" if sport == "other books" else "consensus moves rebuilt"
+        what = "matches joined" if sport in ("other books", "timed history") else "consensus moves rebuilt"
         print(f"{sport}: {found} {what}, {scored} scored entries.", flush=True)
     print("Private report saved as " + name, flush=True)
 
@@ -832,7 +1029,7 @@ def main(target, prices=None):
 if __name__ == "__main__":
     os.umask(0o077)
     try:
-        main(*sys.argv[1:3])
+        main(*sys.argv[1:4])
     except Exception as exc:  # noqa: BLE001 - no data or addresses in a public log
         where = exc.__traceback__
         while where.tb_next:

@@ -1,6 +1,6 @@
 name: Private odds drop lab
 # Paper research only. Reads the private odds archive and writes one private report.
-# No calls to the odds drop provider, no alerts, no bets, nothing public. The log holds counts only.
+# No calls to the odds drop provider, no live odds calls, no alerts, no bets, nothing public. The log holds counts only.
 on:
   workflow_dispatch:
   pull_request:
@@ -24,7 +24,7 @@ jobs:
       (github.event_name != 'pull_request' ||
        github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Block retired football feed on this runner
         run: echo '0.0.0.0 fotmob.com www.fotmob.com images.fotmob.com' | sudo tee -a /etc/hosts >/dev/null
@@ -43,6 +43,7 @@ jobs:
             /scripts/hosted_match_store.py
             /scripts/published_team_context_job.py
             /scripts/soccer_data_feed.py
+            /scripts/oddspapi_backfill.py
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -59,13 +60,18 @@ jobs:
           sparse-checkout: |
             /research/odds-drop/
             /prices/football-books/
+            /prices/oddspapi-backfill/lists/markets-10.json.gz
       - name: Read the archive and score the moves
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           # The fixture list of the saved book odds: a few reads of the feed the book price job already uses.
           FOOTBALL_CONTEXT_KEY: ${{ secrets.DESK_COMPARISON_KEY }}
-        run: python -u scripts/odds_drop_lab.py .lab-archive/research/odds-drop .lab-archive/prices/football-books
+          # Timed odds history of the paid books: free to read. One metered fixture list per finished day, kept for good.
+          ODDSPAPI_API_KEY: ${{ secrets.ODDSPAPI_API_KEY }}
+        run: >-
+          python -u scripts/odds_drop_lab.py .lab-archive/research/odds-drop .lab-archive/prices/football-books
+          .lab-archive/prices/oddspapi-backfill/lists/markets-10.json.gz
       - name: Save the report to the private copy
         shell: bash
         run: |
