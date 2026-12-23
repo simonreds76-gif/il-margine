@@ -1112,6 +1112,14 @@
   color: var(--ink);
   font-weight: 650;
 }
+.desk .verdicts button[data-list] {
+  background: transparent;
+  border-color: var(--mint);
+  color: var(--mint);
+}
+.desk .verdicts button[data-list]:disabled {
+  color: var(--dim);
+}
 .desk .verdicts button b {
   font-size: 15px;
   font-weight: 750;

@@ -25,7 +25,7 @@ import {
   type Tick,
 } from "./moves";
 import { packRuns, toColumns, type Columns } from "./pack";
-import { marketAt, opportunity, verdict, waves, type LineRun, type Verdict, type Wave } from "./verdict";
+import { GRACE, marketAt, opportunity, standing, verdict, waves, type LineRun, type Verdict, type Wave } from "./verdict";
 
 export type Run = {
   state: "running" | "complete" | "failed";
@@ -109,6 +109,21 @@ export type SteamRow = Call & {
   order: [string, number][];
 };
 
+// A consensus move that was a Bet one minute after it was first seen, which is
+// when the lab judges it. The verdict fields are the ones of that moment.
+export type BetRow = Base &
+  Call & {
+    // When it was judged, in seconds.
+    taken: number;
+    // Seconds until that book went under the minimum or stopped offering the
+    // odds. Absent while they are still there, or if they lasted to kick-off.
+    gone?: number;
+    // That book's latest odds: now, or the last before kick-off.
+    last?: number;
+    // The verdict on the odds now, while the match has not started.
+    stands?: string;
+  };
+
 // On the wire the match is written once, and rows point at it.
 export type WireRow = Omit<DeskRow, keyof Match | "order"> & { m: number; o?: number };
 export type WireSteam = SteamRow & { row: number };
@@ -131,6 +146,7 @@ export type DeskList = {
   orders: [string, number][][];
   sparks: number[][];
   steams: Columns;
+  bets: BetRow[];
 };
 // One match: its moves, and the full graph of every selection and book.
 export type MatchData = {
@@ -169,7 +185,7 @@ export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => tr
   }
   const charts = chartIndex(data.moves, history);
   const seen = new Map<string, Tick[]>();
-  const sequences = sequenceIndex([...(data.leadIn ?? []), ...data.moves].filter(keep));
+  let sequences: Map<Move, Step[]> | undefined;
   // Every drop of one sequence shares the same steps, so the order is worked out once.
   const orders = new Map<Step[], [string, number][]>();
   const found = new Map<string, Wave[]>();
@@ -219,6 +235,7 @@ export function indexMoves(data: Snapshot, keep: (m: Move) => boolean = () => tr
       return books;
     },
     order(m) {
+      sequences ??= sequenceIndex([...(data.leadIn ?? []), ...data.moves].filter(keep));
       const steps = sequences.get(m);
       if (!steps) return [];
       let found = orders.get(steps);
@@ -349,6 +366,59 @@ export function buildSteamRow(wave: Wave, first: Move, index: Index, now: number
   };
 }
 
+// Seconds from `taken` until a book's odds on a side fell under `minimum` or
+// stopped standing, looking no further than `until`. Undefined if they never did.
+export function goneAfter(runs: LineRun[], side: string, taken: number, minimum: number, until: number) {
+  for (let i = runs.findLastIndex(([start]) => start <= taken); i >= 0; i++) {
+    const [, end] = runs[i];
+    const next = runs[i + 1];
+    if (!next || next[0] > until || next[0] > end + GRACE)
+      return Math.min(until, next?.[0] ?? until) <= end + GRACE ? undefined : Math.max(0, end - taken);
+    if ((next[2][side] ?? 0) < minimum) return next[0] - taken;
+  }
+}
+
+// Every Bet of the last 24 hours, started matches included. A Bet needs a
+// full-time line where three books shortened, so nothing else is looked at.
+function buildBets(data: Snapshot, now: number): BetRow[] {
+  const lineOf = (m: Move) => [fixture(m), m.market, m.period, m.line].join("/");
+  const books = new Map<string, Set<string>>();
+  for (const m of [...(data.leadIn ?? []), ...data.moves]) {
+    if (m.kind !== "price" || m.period !== "full_time" || !(Number(m.drop) > 0)) continue;
+    const id = selection(m);
+    if (!books.has(id)) books.set(id, new Set());
+    books.get(id)!.add(m.book);
+  }
+  const lines = new Set<string>();
+  const known = new Set(data.moves);
+  for (const m of data.moves) if ((books.get(selection(m))?.size ?? 0) >= 3) lines.add(lineOf(m));
+  const index = indexMoves(data, (m) => m.period === "full_time" && lines.has(lineOf(m)));
+  return index.waves().flatMap(({ wave, first }): BetRow[] => {
+    const taken = wave.detected + 60;
+    if (taken > now || !known.has(first)) return [];
+    const call = callOf(first, index, taken);
+    if (call.verdict !== "Bet") return [];
+    const runs = index.board(first)[call.bestBook!];
+    const until = Math.min(now, first.kickoff);
+    const gone = goneAfter(runs, first.side, taken, call.minimum!, until);
+    const last =
+      now < first.kickoff ? standing(runs, now)?.[first.side] : runs.findLast(([start]) => start <= until)?.[2][first.side];
+    const stands = now < first.kickoff ? callOf(first, index, now) : {};
+    const { sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind } = first;
+    return [
+      {
+        ...{ sport, event, home, away, kickoff, competition, league, poll, book, market, period, side, line, kind },
+        ...{ old: first.old, new: first.new, drop: first.drop, received: first.received, quoted: first.quoted },
+        ...call,
+        taken,
+        ...(gone != null && { gone: Math.round(gone) }),
+        ...(last != null && { last }),
+        ...(gone == null && stands.verdict && { stands: stands.verdict + " " + stands.grade }),
+      },
+    ];
+  });
+}
+
 // The list for one sport. "upcoming" leaves out matches that had started at
 // `now` (seconds), which is what the desk opens with.
 export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
@@ -414,6 +484,7 @@ export function buildList(data: Snapshot, scope: Scope, now: number): DeskList {
         .filter(({ first }) => rowAt.has(first))
         .map(({ wave, first }): WireSteam => ({ ...buildSteamRow(wave, first, index, now), row: rowAt.get(first)! })),
     ),
+    bets: buildBets(data, now),
   };
 }
 

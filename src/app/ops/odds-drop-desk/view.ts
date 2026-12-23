@@ -1,9 +1,9 @@
 // Browser side of the list: filters, sorting and grouping of the rows the
 // server built. No odds are worked out here.
 import { leagueInfo } from "./leagues";
-import { feed, fixture, keyOf, selection, type Entry, type Order, type View } from "./moves";
+import { feed, fixture, keyOf, selection, type Base, type Entry, type Order, type View } from "./moves";
 import { fromColumns } from "./pack";
-import type { Call, DeskList, DeskRow, SteamRow, WireRow, WireSteam } from "./rows";
+import type { BetRow, Call, DeskList, DeskRow, SteamRow, WireRow, WireSteam } from "./rows";
 import { GRACE, WAIT } from "./verdict";
 
 export type SteamItem = SteamRow & { first: DeskRow };
@@ -60,9 +60,9 @@ export function callFor(desk: Desk, sel: string, key: string): DeskRow | undefin
   return own.find((r) => keyOf(r) === key) ?? own.sort((a, b) => b.received - a.received)[0];
 }
 
-function matcher(desk: Desk, f: Filters, now: number) {
+function matcher(desk: Desk, f: Filters, now: number): (m: Base) => boolean {
   const words = f.query.trim().toLowerCase();
-  return (m: DeskRow) =>
+  return (m) =>
     (!f.upcoming || m.kickoff > now) &&
     (!f.league || f.league === m.league) &&
     (!f.market || f.market === m.market) &&
@@ -94,6 +94,19 @@ const bySort = (sort: Order) => (x: SteamItem, y: SteamItem) =>
   (sort === "soonest" ? x.first.kickoff - y.first.kickoff : 0) ||
   (sort === "newest" ? y.end - x.end : 0) ||
   strength(y) - strength(x);
+
+// The Bets of the last 24 hours. Started matches belong to it, so the
+// Upcoming switch does not apply. "Biggest" is the biggest edge.
+export function betsOf(desk: Desk, f: Filters, passed: number): BetRow[] {
+  return desk.bets
+    .filter(matcher(desk, { ...f, upcoming: false }, passed))
+    .sort(
+      (x, y) =>
+        (f.sort === "soonest" ? x.kickoff - y.kickoff : 0) ||
+        (f.sort === "largest" ? y.edge! - x.edge! : 0) ||
+        y.taken - x.taken,
+    );
+}
 
 // Consensus moves use every book, whatever the Book filter says.
 export function steamsOf(desk: Desk, f: Filters, now: number): SteamItem[][] {
