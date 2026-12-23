@@ -1245,13 +1245,13 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           </span>
           <span className={s.move}>
             <Pick m={m} />
+            <CallLabel call={call} />
             <span>
               <span className={s.price} title="Median of the books that moved">
                 {odds(before)} <em>→</em> <b>{odds(after)}</b>
                 <i data-dir="down">−{st.median.toFixed(1)}%</i>
               </span>
               <i className={s.low}>{st.order.length} books</i>
-              <CallLabel call={call} />
             </span>
           </span>
           <span className={s.who}>
