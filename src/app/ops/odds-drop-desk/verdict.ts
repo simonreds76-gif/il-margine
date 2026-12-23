@@ -1,7 +1,9 @@
-// The paper verdict on a consensus move, v1. A line by line port of
-// scripts/odds_drop_lab.py and the wave rule in scripts/odds_drop_steam.py on
-// main at df2a7b5. The rule is registered in docs/research/odds-drop-verdict-v1.md
-// and frozen: do not change anything here without a new version there.
+// The paper verdict on a consensus move, rule v2. A line by line port of
+// scripts/odds_drop_lab.py and the wave rule in scripts/odds_drop_steam.py at
+// 6b4067f. The rule is registered in docs/research/odds-drop-verdict-v1.md on
+// main, section "Rule v2", and frozen: do not change anything here without a
+// new version there. The desk always passes the scans, which is what makes it
+// v2. Without them the functions are v1, kept by the lab for comparison.
 // verdict-cases.json holds the Python answers this file must repeat.
 export const GRACE = 420; // a book's odds stand this long after their last receipt
 export const WAIT = 120; // no bets from here to kick-off
@@ -77,11 +79,28 @@ export function fair(prices: number[], method: Method = MAIN): number[] {
   return out.map((x) => x / scale);
 }
 
+// The match's latest known receipt at or before t, from any book on any line.
+export function lastScan(scans: number[] | null | undefined, t: number) {
+  if (!scans) return null;
+  let [lo, hi] = [0, scans.length];
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (scans[mid] <= t) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo ? scans[lo - 1] : null;
+}
+
 // A book's odds on a line at time t, or null if it was not offering any then.
-export function standing(runs: LineRun[], t: number, grace = GRACE) {
+// A book that was not on this line at the match's latest scan has left it,
+// however recent its last receipt.
+export function standing(runs: LineRun[], t: number, grace = GRACE, seen: number | null = null) {
   let at = -1;
   while (at + 1 < runs.length && runs[at + 1][0] <= t) at++;
-  return at >= 0 && t <= runs[at][1] + grace ? runs[at][2] : null;
+  if (at < 0) return null;
+  const [, end, prices] = runs[at];
+  if (seen != null && end < seen - 1) return null;
+  return t <= end + grace ? prices : null;
 }
 
 // Each book's odds on the side at t, with its margin and fair chance by method.
@@ -91,10 +110,12 @@ export function marketAt(
   side: string,
   t: number,
   grace = GRACE,
+  scans: number[] | null = null,
 ): Offer[] {
   const out: Offer[] = [];
+  const seen = lastScan(scans, t);
   for (const book of Object.keys(books).sort()) {
-    const prices = standing(books[book], t, grace);
+    const prices = standing(books[book], t, grace, seen);
     if (!prices || Object.keys(prices).length !== SIDES[market] || !(side in prices)) continue;
     const names = Object.keys(prices).sort();
     const values = names.map((n) => prices[n]);
@@ -215,7 +236,10 @@ export function waves(moves: WaveMove[]): Wave[] {
       end: t,
       detected: t,
       median: round(median(moved.map((m) => m.change)), 1),
-      leaders: moved.filter((m) => m.quoted === lead).map((m) => m.book).sort(),
+      leaders: moved
+        .filter((m) => m.quoted === lead)
+        .map((m) => m.book)
+        .sort(),
       books: moved
         .map(({ quoted, change, ...b }) => ({ ...b, after: round(quoted - lead, 0), change: round(change, 1) }))
         .sort((a, b) => a.after - b.after || (a.book < b.book ? -1 : 1)),

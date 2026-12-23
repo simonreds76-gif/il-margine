@@ -17,7 +17,7 @@ registerHooks({
 });
 const M = await import("./moves.ts");
 const { leagueInfo } = await import("./leagues.ts");
-const { buildList, buildRow, callOf, goneAfter, indexMoves, wasOff, matchOf } = await import("./rows.ts");
+const { buildList, buildRow, callOf, goneAfter, indexMoves, matchOf } = await import("./rows.ts");
 const { betsOf, callFor, callsOf, entriesOf, shownCall, steamsOf, unpack } = await import("./view.ts");
 const lab = JSON.parse(readFileSync(new URL("./verdict-cases.json", import.meta.url), "utf8"));
 const { createOpener } = await import("./opener.ts");
@@ -227,8 +227,8 @@ test("a row is one flat object, so a verdict is one more field", () => {
 // cut the home side, a fourth is slow. Every side of a book has a graph.
 // As in the real file, only what had arrived by then is there, and a book is
 // there only because it changed its odds in the last 24 hours: here, early on.
-function example({ leave = [], kickoff, at }) {
-  const [books, market] = lab.board[0].in;
+function example({ from = lab.board[0], leave = [], kickoff, at }) {
+  const [books, market] = from.in;
   const moves = [];
   const history = {};
   for (const [book, all] of Object.entries(books)) {
@@ -250,9 +250,12 @@ function example({ leave = [], kickoff, at }) {
   return { sport: "football", threshold: 5, run: { poll: at }, health: { at }, leagues: [], leadIn: [], moves, history };
 }
 test("the lab's example gets the lab's verdict from the desk's own file", () => {
-  for (const c of lab.board.filter((x) => x.name.startsWith("ScoreTests")).slice(1)) {
+  // Rule v2, with the slow book on the line and with it gone.
+  const cases = lab.board.filter((x) => x.name.includes("Tests v2") && x.out);
+  assert.deepEqual([cases.length, new Set(cases.map((c) => c.out.books)).size], [10, 2]);
+  for (const c of cases) {
     const [, , , , kickoff, at] = c.in;
-    const desk = unpack(wire(buildList(example({ kickoff, at }), "all", at)));
+    const desk = unpack(wire(buildList(example({ from: c, kickoff, at }), "all", at)));
     const mine = [...desk.rows.filter((r) => r.side === "home" && r.moved), ...desk.steams.filter((x) => x.first.side === "home")];
     assert.ok(mine.length >= 4, c.name);
     for (const r of mine) {
@@ -334,25 +337,67 @@ test("a Bet says how long that book kept the odds, and what it shows now", () =>
 test("the odds are gone when they fall under the minimum or the book stops offering them", () => {
   const run = (a, b, home) => [a, b, { home }];
   const fall = [run(0, 100, 2.1), run(101, 200, 2.06), run(201, 400, 2.04)];
-  assert.equal(goneAfter(fall, "home", 50, 2.06, 390), 151);
-  assert.equal(goneAfter(fall, "home", 50, 2.04, 390), undefined);
-  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 420), undefined);
-  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 421), 350);
-  // A line taken down and put back 10 minutes later was gone at the last receipt.
-  assert.equal(goneAfter([run(0, 100, 2.1), run(700, 800, 2.1)], "home", 50, 2, 790), 50);
-  assert.equal(goneAfter([run(0, 100, 2.1), [101, 200, { away: 1.8 }]], "home", 50, 2, 190), 51);
+  assert.equal(goneAfter(fall, "home", 50, 2.06, 390, []), 151);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 390, []), undefined);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 420, []), undefined);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 400 + 421, []), 350);
+  // A line missing at any later scan was gone at the last receipt, even if it came back.
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 460, [0, 100, 101, 200, 201, 400, 447]), 350);
+  assert.equal(goneAfter(fall, "home", 50, 2.04, 440, [0, 100, 101, 200, 201, 400, 447]), undefined);
+  const back = [run(0, 100, 2.1), run(200, 800, 2.1)];
+  assert.equal(goneAfter(back, "home", 50, 2, 790, [0, 100, 150, 200, 800]), 50);
+  assert.equal(goneAfter(back, "home", 50, 2, 790, [0, 100, 200, 800]), undefined);
+  assert.equal(goneAfter([run(0, 100, 2.1), [101, 200, { away: 1.8 }]], "home", 50, 2, 190, [101]), 51);
 });
-test("a book that had left the line before the Bet was judged is marked, by another book's later receipt", () => {
-  const run = (a, b) => [a, b, { home: 2 }];
-  // Judged at 1000. HKJC was last seen at 700.
-  assert.equal(wasOff({ hkjc: [run(0, 700)], crown: [run(0, 940)] }, "hkjc", 1000), true);
-  assert.equal(wasOff({ hkjc: [run(0, 700), run(1030, 1100)], crown: [run(0, 700), run(940, 1200)] }, "hkjc", 1000), true);
-  // Same reply, or nothing seen in between: no proof that it had gone.
-  assert.equal(wasOff({ hkjc: [run(0, 940)], crown: [run(0, 940.4)] }, "hkjc", 1000), false);
-  assert.equal(wasOff({ hkjc: [run(0, 700)], crown: [run(0, 1200)] }, "hkjc", 1000), false);
-  assert.equal(wasOff({ hkjc: [run(0, 1100)], crown: [run(0, 940)] }, "hkjc", 1000), false);
+test("a book counts only if it was on the line at its match's latest scan, seen on any line of that match", () => {
   const [, , , , kickoff] = lab.board[2].in;
-  assert.equal(wire(buildList(example({ kickoff, at: kickoff - 6600 }), "upcoming", kickoff - 6600)).bets[0].off, undefined);
+  const T0 = kickoff - 7200;
+  const now = T0 + 120;
+  // Everything on the line was last received at 100 seconds, and nothing says it was scanned since.
+  const day = (more) => {
+    const data = example({ kickoff, at: now });
+    for (const runs of Object.values(data.history)) {
+      const last = runs.at(-1);
+      last[2] = Math.min(last[2], (T0 + 100) * 1000);
+    }
+    if (more) {
+      const [seen, changes] = more;
+      data.history[data.moves.length] = [[(T0 - 4000) * 1000, 1.9, seen * 1000, 0]];
+      data.moves.push({ ...data.moves[0], book: "macau", market: "totals", period: "half_time", line: "1", side: "over", received: T0 - 4000, poll: T0 - 4000, ...changes });
+    }
+    return data;
+  };
+  const home = (data) => unpack(wire(buildList(data, "all", now))).rows.filter((r) => r.market === "1x2" && r.side === "home" && r.moved);
+  const verdicts = (data) => new Set(home(data).map((r) => r.verdict));
+  assert.deepEqual(verdicts(day()), new Set(["Bet"]));
+  // Another line of the match, half time and another book, was received at 110: every book here has left.
+  assert.deepEqual(verdicts(day([T0 + 110])), new Set([undefined]));
+  // Same reply, a scan still to come, or another match: nothing changes.
+  assert.deepEqual(verdicts(day([T0 + 101])), new Set(["Bet"]));
+  assert.deepEqual(verdicts(day([T0 + 130])), new Set(["Bet"]));
+  assert.deepEqual(verdicts(day([T0 + 110, { event: "ev2" }])), new Set(["Bet"]));
+  // The Bet list judges at 80 seconds, when all were there, and says they went at 100.
+  const [bet] = wire(buildList(day([T0 + 110]), "all", now)).bets;
+  assert.deepEqual([bet.taken, bet.gone, bet.last], [T0 + 80, 20, undefined]);
+});
+test("a Bet still counts the books that moved just before the 24 hours", () => {
+  const [, , , , kickoff] = lab.board[2].in;
+  const now = kickoff - 6600;
+  const data = example({ kickoff, at: now });
+  const i = data.moves.findIndex((m) => m.book === "nova88" && m.side === "home" && m.received === kickoff - 7180);
+  const early = data.moves[i];
+  data.moves[i] = { ...early, kind: "shift" };
+  assert.equal(wire(buildList(data, "upcoming", now)).bets.length, 0);
+  data.leadIn = [early];
+  assert.equal(wire(buildList(data, "upcoming", now)).bets.length, 1);
+});
+test("the Bet list has no Bet on a book that had left the line, which v1 did call", () => {
+  const left = lab.board.find((c) => c.name.startsWith("OnTheLineTests v1: 60"));
+  const kickoff = left.in[4];
+  assert.equal(left.out.verdict, "Bet");
+  const now = kickoff - 6600;
+  assert.equal(wire(buildList(example({ from: left, kickoff, at: now }), "upcoming", now)).bets.length, 0);
+  assert.equal(wire(buildList(example({ kickoff, at: now }), "upcoming", now)).bets.length, 1);
 });
 test("the Bet list follows the filters and the sort, and never the Upcoming switch", () => {
   const desk = unpack(wire(buildList(days.football, "upcoming", NOW)));

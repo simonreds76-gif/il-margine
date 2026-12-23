@@ -488,7 +488,7 @@ const edgeText = (edge = 0) => (edge < 0 ? "−" : "+") + Math.abs(edge).toFixed
 const noCall = (c: { old?: boolean }) =>
   c.old
     ? "No paper verdict: the odds here are more than 7 minutes old."
-    : "No paper verdict: fewer than three books can be compared on this line.";
+    : "No paper verdict: fewer than three books are on this line in the latest scan.";
 
 // Bet, Watch or Skip as one coloured label, the same everywhere.
 function CallLabel({ call }: { call: Call | null }) {
@@ -571,7 +571,7 @@ function CallCard({ call }: { call: Call & { old?: boolean } }) {
           <p className={s.fine}>
             From {used.map(bookName).join(", ")}, on this line now.
             {missing.length > 0 &&
-              ` Left out: ${missing.map(bookName).join(", ")}. A book needs current odds on every side, and one that has not changed its odds in 24 hours is not in the desk's file.`}
+              ` Left out: ${missing.map(bookName).join(", ")}. A book counts only if the match's latest scan had it on this line, on every side. One that has not changed its odds in 24 hours is not in the desk's file.`}
           </p>
         </>
       )}
@@ -1346,10 +1346,8 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </span>
           </span>
           <span className={s.state}>
-            <small data-state={b.off ? "drifted" : b.gone == null ? "shorter" : undefined}>
-              {b.off ? (
-                "Already off the board"
-              ) : b.gone === 0 ? (
+            <small data-state={b.gone == null ? "shorter" : undefined}>
+              {b.gone === 0 ? (
                 "Not seen again"
               ) : b.gone != null ? (
                 <>
@@ -1387,8 +1385,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
       </li>
     );
   };
-  const off = bets.filter((b) => b.off).length;
-  const quick = bets.filter((b) => !b.off && b.gone != null && b.gone < 300).length;
+  const quick = bets.filter((b) => b.gone != null && b.gone < 300).length;
   const count =
     only === "bets" ? bets.length : only ? calls[only].length : view === "steam" ? steamGroups.length : entries.length;
   const show = (next: View) => {
@@ -1542,7 +1539,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </strong>{" "}
             ·{" "}
             {only === "bets"
-              ? `judged one minute after each move, UK time · ${off ? off + " already off the board, " + quick + " more" : quick} gone within 5 minutes · fair, minimum and edge are from that minute`
+              ? `judged one minute after each move, UK time · ${quick} gone within 5 minutes · fair, minimum and edge are from that minute`
               : `${sortNote} · times are when the odds moved, UK time`}
             {view === "steam" &&
               !only &&
