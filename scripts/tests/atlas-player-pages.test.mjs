@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {playerSlug, playerDirectory, playerPage, pageCopy, PAGE_MINIMUM} from '../../src/lib/atlas-player-pages.mjs';
+import {readAtlasArchive} from '../../src/lib/atlas-player-archive.mjs';
+
+const player = (id, name, country='ITA') => ({id, name, country, initials:'X', index:0});
+const match = (i, extra={}) => ({id:String(i).padStart(3,'0'), date:'2025-05-01', level:'ATP-main', status:'completed', surface:'clay',
+  p1:'p', p2:'q', o1:2, o2:2, winner:i%2?'p':'q', tier:'masters', round:4, tournament:'rome', ...extra});
+const many = (n, extra) => Array.from({length:n}, (_,i) => match(i+1, extra));
+const small = (matches, players=[player('p','Jannik Sinner'), player('q','Félix Auger-Aliassime')]) =>
+  ({players, matches, events:new Map([['rome','Rome · Internazionali']]), portraits:{}, years:[2025], checkedAt:'2025-12-31'});
+
+test('addresses are plain, readable and never shared', () => {
+  assert.equal(playerSlug('Félix Auger-Aliassime'), 'felix-auger-aliassime');
+  assert.equal(playerSlug("Christopher O'Connell"), 'christopher-oconnell');
+  assert.equal(playerSlug('Holger Vitus Nødskov Rune'), 'holger-vitus-nodskov-rune');
+  const twins = [player('p','Jan Novak'), player('q','Jan Novák')];
+  // The better-known player keeps the plain address, and a clash never stops the site from building.
+  const data = small([...many(PAGE_MINIMUM), match(99, {p1:'q', p2:'r', winner:'q'})], twins.concat(player('r','Rare')));
+  assert.deepEqual(playerDirectory(data).map(p => [p.id, p.slug]).sort(), [['p','jan-novak-p'], ['q','jan-novak']]);
+});
+
+test('only players with enough matches get a page, in name order', () => {
+  const data = small([...many(PAGE_MINIMUM), match(99, {p2:'r'})], [player('p','Zed'), player('q','Abe'), player('r','Rare')]);
+  assert.deepEqual(playerDirectory(data).map(p => [p.slug, p.bets, p.last]), [['abe',30,'2025-05-01'], ['zed',31,'2025-05-01']]);
+});
+
+test('every table adds up to the same record', () => {
+  const data = small([...many(20), ...many(20,{surface:'grass', date:'2024-06-01'}).map(m => ({...m, id:'g'+m.id}))]);
+  data.years = [2024, 2025];
+  const page = playerPage(data, 'p');
+  for (const rows of [page.surfaces, page.seasons, page.odds, page.levels, page.rounds, page.opponents]) assert.equal(rows.reduce((n,r) => n + r.bets, 0), 40);
+  assert.equal(page.all.bets, 40);
+  assert.deepEqual(page.roles.map(r => r.label), ['All matches', 'As favourite', 'As underdog', 'Betting against him']);
+  assert.equal(page.latest.length, 10);
+});
+
+test('opponents link only to players who have a page', () => {
+  const data = small([...many(30), ...many(6).map(m => ({...m, id:'r'+m.id, p2:'r', winner:'p'}))], [player('p','Pat'), player('q','Quin'), player('r','Rare')]);
+  assert.deepEqual(playerPage(data, 'p').opponents.map(o => [o.label, o.bets, o.slug]), [['Quin',30,'quin'], ['Rare',6,null]]);
+});
+
+test('a single match names its own round', () => {
+  const page = playerPage(small(many(30).map((m,i) => ({...m, round:[6,7,9,10,12][i%5]}))), 'p');
+  assert.deepEqual([...new Set(page.latest.map(m => m.round))].sort(), ['Final', 'Fourth round', 'Quarter-final', 'Semi-final', 'Third round']);
+});
+
+test('the text states the result, the expectation and what luck can explain', () => {
+  const copy = pageCopy(playerPage(small(many(30)), 'p'));
+  assert.equal(copy.title, 'Jannik Sinner betting record: ROI and odds');
+  assert.match(copy.answer, /^Backing Jannik Sinner with the same stake in all 30 ATP main-draw matches/);
+  assert.match(copy.answer, /broke even/);
+  assert.match(copy.luck, /inside the range luck alone would explain/);
+  assert.ok(copy.description.length <= 160, String(copy.description.length));
+  assert.doesNotMatch(Object.values(copy).join(' '), /—|undefined|NaN|null/);
+});
+
+test('the real archive gives every page complete, honest content', () => {
+  const data = readAtlasArchive(process.cwd()), directory = playerDirectory(data);
+  assert.ok(directory.length >= 214);
+  assert.equal(new Set(directory.map(p => p.slug)).size, directory.length);
+  const titles = new Set(), answers = new Set();
+  for (const entry of directory) {
+    const page = playerPage(data, entry.id), copy = pageCopy(page);
+    assert.equal(page.all.bets, entry.bets);
+    assert.ok(page.all.luck, entry.name);
+    for (const rows of [page.surfaces, page.seasons, page.odds, page.levels, page.rounds]) assert.equal(rows.reduce((n,r) => n + r.bets, 0), page.all.bets, entry.name);
+    assert.ok(copy.title.length <= 62 && copy.description.length <= 160, copy.title);
+    assert.doesNotMatch(JSON.stringify(copy), /—|undefined|NaN|null/);
+    titles.add(copy.title); answers.add(copy.answer);
+  }
+  assert.equal(titles.size, directory.length); assert.equal(answers.size, directory.length);
+  const sinner = playerPage(data, 'vbt-22691');
+  assert.deepEqual([sinner.player.name, sinner.slug, sinner.opponents[0].label], ['Jannik Sinner', 'jannik-sinner', 'Carlos Alcaraz']);
+});

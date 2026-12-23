@@ -86,3 +86,12 @@ Links carry only filters that differ from the defaults: `year` (a season or `las
 `surface`, `role`, `side=against`, `odds`, `min`, `players`, `sort`, `level`, `round`,
 `event`, `vs` (opponent) and `player`. Unknown values are ignored. With `player`, the
 filters describe that record and the ranking keeps its own.
+
+## Player pages (23 December 2026)
+
+`/return-atlas/players/<name>` is one plain page for each player with 30 or more priced ATP
+main-draw matches, plus an A to Z index and `/return-atlas/sitemap.xml`. They are written once
+when the site builds, from the same archive and sums as the interactive page, so every
+publication refreshes them and visits cost no server work. A player gets a page as soon as he
+reaches 30 matches. If two players share a name, the one with
+more matches keeps the plain address and the other gets his number added.
