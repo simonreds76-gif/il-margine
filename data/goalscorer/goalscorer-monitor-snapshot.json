@@ -1,15 +1,15 @@
 {
   "schema_version": 3,
-  "generated_at": "2026-12-23T14:55:06Z",
+  "generated_at": "2026-12-23T15:26:18Z",
   "source_status": {
-    "compared_at": "2026-12-23T14:54:41Z",
-    "hot_live_updated_at": "2026-12-23T14:54:57Z",
-    "expected_refresh_updated_at": "2026-12-23T14:54:41Z",
-    "settlement_updated_at": "2026-12-23T10:24:33.404075+00:00",
-    "scheduler_heartbeat_at": "2026-12-23T14:54:57Z",
-    "snapshot_generated_at": "2026-12-23T14:55:06Z",
-    "live_status_state": "skipped",
-    "live_status_message": "Goalscorer live poll skipped: no leagues due in current cadence window."
+    "compared_at": "2026-12-23T15:25:59Z",
+    "hot_live_updated_at": "2026-12-23T15:26:00Z",
+    "expected_refresh_updated_at": "2026-12-23T15:25:59Z",
+    "settlement_updated_at": "2026-12-23T15:25:40.951337+00:00",
+    "scheduler_heartbeat_at": "2026-12-23T15:26:00Z",
+    "snapshot_generated_at": "2026-12-23T15:26:18Z",
+    "live_status_state": "idle",
+    "live_status_message": "Goalscorer live poll finished (1 league(s) ran)."
   },
   "league_cards": [
     {
@@ -18,7 +18,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-23T14:54:41Z",
+      "updated_at": "2026-12-23T15:25:26Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -49,12 +49,12 @@
       "status_key": "live_file",
       "status_label": "live file",
       "status_detail": null,
-      "updated_at": "2026-12-23T14:54:41Z",
-      "live_rows": 66,
+      "updated_at": "2026-12-23T15:25:59Z",
+      "live_rows": 380,
       "public_now": 0,
       "shadow_now": 0,
       "clean_fixtures": 0,
-      "degraded_fixtures": 1,
+      "degraded_fixtures": 5,
       "quarantined_fixtures": 0,
       "public_record": {
         "settled": 85,
@@ -80,7 +80,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-23T14:54:41Z",
+      "updated_at": "2026-12-23T15:25:26Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -111,7 +111,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-23T14:54:41Z",
+      "updated_at": "2026-12-23T15:25:26Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -142,7 +142,7 @@
       "status_key": "no_feed",
       "status_label": "no ATGS feed",
       "status_detail": "Source feed returned 0 current ATGS rows for this league window.",
-      "updated_at": "2026-12-23T14:54:41Z",
+      "updated_at": "2026-12-23T15:25:26Z",
       "live_rows": 0,
       "public_now": 0,
       "shadow_now": 0,
@@ -188,12 +188,84 @@
         ],
         "status_label": "Awaiting Lineup",
         "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      {
+        "key": "epl|2026-12-26|everton|sunderland",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Everton FC",
+        "away_team": "Sunderland AFC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      {
+        "key": "epl|2026-12-26|fulham|brighton hove albion",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Fulham FC",
+        "away_team": "Brighton & Hove Albion",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      {
+        "key": "epl|2026-12-26|ipswich town|brentford",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Ipswich Town",
+        "away_team": "Brentford FC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      {
+        "key": "epl|2026-12-26|tottenham hotspur|bournemouth",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Tottenham Hotspur",
+        "away_team": "AFC Bournemouth",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
       }
     ],
     "clean_count": 0,
-    "degraded_count": 1,
+    "degraded_count": 5,
     "quarantined_count": 0,
-    "hidden_pending_count": 1,
+    "hidden_pending_count": 5,
     "hidden_expected_count": 0,
     "flagged_rows": []
   },
@@ -241,6 +313,226 @@
       },
       "away": {
         "team": "Leeds United",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Grosvenor|Everton FC|Sunderland AFC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Grosvenor",
+      "home_team": "Everton FC",
+      "away_team": "Sunderland AFC",
+      "matched_player_prices": 24,
+      "health": {
+        "key": "epl|2026-12-26|everton|sunderland",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Everton FC",
+        "away_team": "Sunderland AFC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Everton FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Sunderland AFC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Grosvenor|Fulham FC|Brighton & Hove Albion",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Grosvenor",
+      "home_team": "Fulham FC",
+      "away_team": "Brighton & Hove Albion",
+      "matched_player_prices": 25,
+      "health": {
+        "key": "epl|2026-12-26|fulham|brighton hove albion",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Fulham FC",
+        "away_team": "Brighton & Hove Albion",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Fulham FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brighton & Hove Albion",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Grosvenor|Ipswich Town|Brentford FC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Grosvenor",
+      "home_team": "Ipswich Town",
+      "away_team": "Brentford FC",
+      "matched_player_prices": 22,
+      "health": {
+        "key": "epl|2026-12-26|ipswich town|brentford",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Ipswich Town",
+        "away_team": "Brentford FC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Ipswich Town",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brentford FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Grosvenor|Tottenham Hotspur|AFC Bournemouth",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Grosvenor",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "AFC Bournemouth",
+      "matched_player_prices": 28,
+      "health": {
+        "key": "epl|2026-12-26|tottenham hotspur|bournemouth",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Tottenham Hotspur",
+        "away_team": "AFC Bournemouth",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Tottenham Hotspur",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "AFC Bournemouth",
         "lineup_status": "",
         "total_players": 0,
         "matched_players": 0,
@@ -309,6 +601,226 @@
       "has_any_lineup": false
     },
     {
+      "key": "2026-12-26|Ladbrokes|Everton FC|Sunderland AFC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Ladbrokes",
+      "home_team": "Everton FC",
+      "away_team": "Sunderland AFC",
+      "matched_player_prices": 23,
+      "health": {
+        "key": "epl|2026-12-26|everton|sunderland",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Everton FC",
+        "away_team": "Sunderland AFC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Everton FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Sunderland AFC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Ladbrokes|Fulham FC|Brighton & Hove Albion",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Ladbrokes",
+      "home_team": "Fulham FC",
+      "away_team": "Brighton & Hove Albion",
+      "matched_player_prices": 23,
+      "health": {
+        "key": "epl|2026-12-26|fulham|brighton hove albion",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Fulham FC",
+        "away_team": "Brighton & Hove Albion",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Fulham FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brighton & Hove Albion",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Ladbrokes|Ipswich Town|Brentford FC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Ladbrokes",
+      "home_team": "Ipswich Town",
+      "away_team": "Brentford FC",
+      "matched_player_prices": 25,
+      "health": {
+        "key": "epl|2026-12-26|ipswich town|brentford",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Ipswich Town",
+        "away_team": "Brentford FC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Ipswich Town",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brentford FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Ladbrokes|Tottenham Hotspur|AFC Bournemouth",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Ladbrokes",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "AFC Bournemouth",
+      "matched_player_prices": 28,
+      "health": {
+        "key": "epl|2026-12-26|tottenham hotspur|bournemouth",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Tottenham Hotspur",
+        "away_team": "AFC Bournemouth",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Tottenham Hotspur",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "AFC Bournemouth",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
       "key": "2026-12-26|Paddy Power|Aston Villa|Leeds United",
       "league_key": "epl",
       "league_label": "Premier League",
@@ -362,10 +874,230 @@
         "unplaced": []
       },
       "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Paddy Power|Everton FC|Sunderland AFC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Paddy Power",
+      "home_team": "Everton FC",
+      "away_team": "Sunderland AFC",
+      "matched_player_prices": 28,
+      "health": {
+        "key": "epl|2026-12-26|everton|sunderland",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Everton FC",
+        "away_team": "Sunderland AFC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Everton FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Sunderland AFC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Paddy Power|Fulham FC|Brighton & Hove Albion",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Paddy Power",
+      "home_team": "Fulham FC",
+      "away_team": "Brighton & Hove Albion",
+      "matched_player_prices": 33,
+      "health": {
+        "key": "epl|2026-12-26|fulham|brighton hove albion",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Fulham FC",
+        "away_team": "Brighton & Hove Albion",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Fulham FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brighton & Hove Albion",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Paddy Power|Ipswich Town|Brentford FC",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Paddy Power",
+      "home_team": "Ipswich Town",
+      "away_team": "Brentford FC",
+      "matched_player_prices": 28,
+      "health": {
+        "key": "epl|2026-12-26|ipswich town|brentford",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Ipswich Town",
+        "away_team": "Brentford FC",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Ipswich Town",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "Brentford FC",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
+    },
+    {
+      "key": "2026-12-26|Paddy Power|Tottenham Hotspur|AFC Bournemouth",
+      "league_key": "epl",
+      "league_label": "Premier League",
+      "competition": "England - Premier League",
+      "match_date": "2026-12-26",
+      "kickoff": "2026-12-26",
+      "bookmaker": "Paddy Power",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "AFC Bournemouth",
+      "matched_player_prices": 27,
+      "health": {
+        "key": "epl|2026-12-26|tottenham hotspur|bournemouth",
+        "league_key": "epl",
+        "league_label": "Premier League",
+        "match_date": "2026-12-26",
+        "home_team": "Tottenham Hotspur",
+        "away_team": "AFC Bournemouth",
+        "competition": "England - Premier League",
+        "bookmaker": "Grosvenor",
+        "lineup_input": "none",
+        "trust_tier": "T2",
+        "corruption_score": 1.0,
+        "corruption_flags": [
+          "no_lineup_payload"
+        ],
+        "status_label": "Awaiting Lineup",
+        "summary": "No FotMob lineup payload yet. This fixture stays soft until a real expected or confirmed XI lands."
+      },
+      "home": {
+        "team": "Tottenham Hotspur",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "away": {
+        "team": "AFC Bournemouth",
+        "lineup_status": "",
+        "total_players": 0,
+        "matched_players": 0,
+        "keeper": null,
+        "attackers": [],
+        "midfielders": [],
+        "wide_players": [],
+        "centre_backs": [],
+        "unplaced": []
+      },
+      "has_any_lineup": false
     }
   ],
   "penalty_watchlist": {
-    "generated_at": "2026-12-23T10:24:33.404075+00:00",
+    "generated_at": "2026-12-23T15:25:40.951337+00:00",
     "row_count": 12,
     "rows": [
       {
@@ -2568,18 +3300,18 @@
     "recent_rows": []
   },
   "diagnostics": {
-    "matched_rows": 66,
+    "matched_rows": 380,
     "suppressed_rows": 0,
     "fixtures_with_confirmed_lineups": 0,
     "fixtures_with_expected_xis": 0,
-    "history_mapped_rows": 66,
+    "history_mapped_rows": 380,
     "roster_mapped_rows": 0,
-    "fallback_rows": 0,
-    "low_confidence_rows": 10,
-    "missing_player_history_rows": 8,
+    "fallback_rows": 3,
+    "low_confidence_rows": 38,
+    "missing_player_history_rows": 42,
     "starter_rows": 0,
     "expected_starter_rows": 0,
-    "avg_ev_pct": -31.379649999999998,
+    "avg_ev_pct": -40.493335526315796,
     "source_feed_gap_leagues": [
       {
         "key": "serie-a",
@@ -2602,12 +3334,12 @@
         "detail": "Source feed returned 0 current ATGS rows for this league window."
       }
     ],
-    "raw_monitor_summary": "=== Serie A | Updated 23/12/2026, 14:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:36Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 23/12/2026, 14:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:27:18Z\n\nHistorical Rows          32,984\nOdds Rows                74\nMatched Rows             66\nMissing Player History   8\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           13\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   56\nLow Confidence Rows      10\nPublic High Signals      0\nPublic Caveat Signals    13\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        1\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.3138\n\n\n=== La Liga | Updated 23/12/2026, 14:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:49Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 23/12/2026, 14:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:53Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 23/12/2026, 14:54 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:58Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
+    "raw_monitor_summary": "=== Serie A | Updated 23/12/2026, 15:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:36Z\n\nHistorical Rows          33,711\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Premier League | Updated 23/12/2026, 15:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T15:25:58Z\n\nHistorical Rows          32,984\nOdds Rows                422\nMatched Rows             380\nMissing Player History   42\nMissing Team Mapping     0\nFallback Rows            3\nQualified Rows           55\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   342\nLow Confidence Rows      38\nPublic High Signals      0\nPublic Caveat Signals    51\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        5\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               -0.4049\n\n\n=== La Liga | Updated 23/12/2026, 15:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:49Z\n\nHistorical Rows          35,048\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Bundesliga | Updated 23/12/2026, 15:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:53Z\n\nHistorical Rows          27,248\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n\n\n=== Ligue 1 | Updated 23/12/2026, 15:25 ===\nGoalscorer Live Comparison\n==========================\n\nCompared At             2026-12-23T14:24:58Z\n\nHistorical Rows          26,834\nOdds Rows                0\nMatched Rows             0\nMissing Player History   0\nMissing Team Mapping     0\nFallback Rows            0\nQualified Rows           0\nRoster Resolved Rows     0\nHigh Confidence Rows     0\nMedium Confidence Rows   0\nLow Confidence Rows      0\nPublic High Signals      0\nPublic Caveat Signals    0\nShadow Track Rows        0\nPenalty Transfer Rows    0\nPosition Upgrade Rows    0\nRole Adjusted Rows       0\nFixtures With Confirmed Lineups 0\nFixtures With Expected Lineups 0\nFixtures Clean           0\nFixtures Degraded        0\nFixtures Quarantined     0\nConfirmed Starter Rows   0\nConfirmed Bench Rows     0\nExpected Starter Rows    0\nExpected Bench Rows      0\nExpected Out Rows        0\nNot In Squad Rows        0\n\nAverage EV               0.0000\n"
   },
   "research_status": {
     "status": "RESEARCH_ONLY",
     "model_variant": "v2_minutes_absolute_share_repair",
-    "updated_at": "2026-12-23T14:54:41Z",
+    "updated_at": "2026-12-23T15:25:26Z",
     "parity": {
       "decision": "PASS",
       "golden_rows": 25,
@@ -2650,5 +3382,5 @@
     }
   },
   "snapshot_key": "monitor_state",
-  "payload_hash": "26ca0548a51d0f39b0c817f00cb3a6241fea7b348dfcd7e20a15289df8370251"
+  "payload_hash": "433a0c9dcc7f8086b4235d03e93222fbd6b2565587a96193ae2b0429a2cdd21b"
 }
