@@ -38,6 +38,27 @@ NIGHT_HOURS = (23, 4.5)
 NIGHT_SPORTS = ("basketball",)
 
 
+# Statuses and waits for a storage answer worth asking again.
+BUSY = (408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524)
+CALL_WAITS = (2, 5, 10)
+# A save still rejected after those is repeated before the next scan.
+SAVE_WAITS = (15, 30, 60, 120)
+
+
+class Halt(RuntimeError):
+    """A stop whose reason is safe to print: fixed words, a status and public names only."""
+
+    def __init__(self, reason, retry=False):
+        super().__init__(reason)
+        self.reason = reason
+        self.retry = retry
+
+
+def last_reason(exc):
+    # Only a Halt carries words written in this file. Anything else shows its kind alone.
+    return exc.reason if isinstance(exc, Halt) else type(exc).__name__
+
+
 def window(t):
     here = datetime.fromtimestamp(t, UK)
     return tuple(
@@ -110,7 +131,15 @@ def guard(db, save, t, limit, clock=time.time):
         # A killed runner may lose the current SQLite transaction. Persist
         # coverage for the next block before sending anything to the provider.
         if n % 40 == 0:
-            save({"at": t, "parent": parent, "reserved": min(limit, n + 40)})
+            try:
+                save({"at": t, "parent": parent, "reserved": min(limit, n + 40)})
+            except Halt as halt:
+                if not halt.retry:
+                    raise
+                # Nothing was sent, so nothing is owed. Wait for storage, do not stop.
+                # The scan runs with its output held back, so say this on the error stream.
+                print("Reservation not saved (" + halt.reason + "); scan deferred.", file=sys.stderr, flush=True)
+                raise d.Stop("storage busy") from None
         if clock() >= stop:
             raise d.Stop("end of day")
         n += 1
@@ -121,12 +150,12 @@ def guard(db, save, t, limit, clock=time.time):
 def recover(db, marker, now):
     parent = marker["parent"]
     if latest(db) < parent:
-        raise RuntimeError("outdated checkpoint")
+        raise Halt("outdated checkpoint")
     if latest(db) > parent or not marker["reserved"]:
         return False
     poll = marker["at"]
     if poll <= parent:
-        raise RuntimeError("invalid reservation")
+        raise Halt("invalid reservation")
     with db:
         db.executemany(
             "insert into calls values(?,?,0)",
@@ -148,7 +177,7 @@ class Storage:
         if not self.secret or not re.fullmatch(
             r"https://[a-z0-9]+\.supabase\.co", self.url
         ):
-            raise RuntimeError("invalid storage configuration")
+            raise Halt("invalid storage configuration")
 
     def call(self, method, path, **kwargs):
         headers = {
@@ -164,22 +193,33 @@ class Storage:
                     "cache-control": "max-age=0",
                 }
             )
-        response = requests.request(
-            method,
-            self.url + "/storage/v1/" + path,
-            headers=headers,
-            allow_redirects=False,
-            timeout=(10, 60),
-            **kwargs,
-        )
-        if not 200 <= response.status_code < 300:
-            raise RuntimeError("storage request rejected")
-        return response
+        # Bucket and object names are public in this file. No address, key or reply text.
+        what = method + " " + re.sub(r"^(object/(authenticated/)?|bucket/)", "", path)
+        for wait in (*CALL_WAITS, None):
+            try:
+                response = requests.request(
+                    method,
+                    self.url + "/storage/v1/" + path,
+                    headers=headers,
+                    allow_redirects=False,
+                    timeout=(10, 60),
+                    **kwargs,
+                )
+            except requests.RequestException as exc:
+                reason, again = "storage unreachable (" + type(exc).__name__ + ") on " + what, True
+            else:
+                if 200 <= response.status_code < 300:
+                    return response
+                reason = "storage answered " + str(response.status_code) + " on " + what
+                again = response.status_code in BUSY
+            if wait is None or not again:
+                raise Halt(reason, retry=again)
+            time.sleep(wait)
 
     def private(self, bucket):
         info = self.call("GET", "bucket/" + bucket).json()
         if info.get("public") is not False or info.get("id") != bucket:
-            raise RuntimeError("private storage required")
+            raise Halt("private storage required")
 
     def cipher(self, bucket, name):
         return AESGCM(
@@ -277,11 +317,24 @@ def archive(db, store, now):
         try:
             save_day(db, store, *day)
         except Exception as exc:  # noqa: BLE001 - retried next scan; no response data in public logs
-            print("Archive save failed (" + type(exc).__name__ + "), will retry.", flush=True)
+            print("Archive save failed (" + last_reason(exc) + "), will retry.", flush=True)
             return False
         with db:
             db.execute("INSERT OR REPLACE INTO archive_days VALUES(?,?)", (day[0], now))
     return bool(due)
+
+
+def keep(step, what, waits=SAVE_WAITS, sleep=time.sleep):
+    """Run one save. A rejected save is repeated here, before the next scan, never skipped:
+    the next scan's reservation must not get ahead of the saved ledger."""
+    for wait in (*waits, None):
+        try:
+            return step()
+        except Halt as halt:
+            if wait is None or not halt.retry:
+                raise Halt(what + " not saved: " + halt.reason) from None
+            print(f"{what} not saved ({halt.reason}); trying again in {wait}s.", flush=True)
+            sleep(wait)
 
 
 def checkpoint(db, store):
@@ -324,7 +377,7 @@ def restore(store, path):
     path.write_bytes(store.read(STATE, DB))
     db = d.connect(path)
     if db.execute("PRAGMA quick_check").fetchone()[0] != "ok" or not latest(db):
-        raise RuntimeError("invalid checkpoint")
+        raise Halt("invalid checkpoint")
     if recover(db, json.loads(store.read(STATE, INTENT)), time.time()):
         checkpoint(db, store)
     return db
@@ -540,7 +593,7 @@ def fitted(db, pair, now):
             if hours < 24:
                 print("Busy day: desk shows the last", hours, "hours.", flush=True)
             return raw
-    raise RuntimeError("snapshot too large")
+    raise Halt("snapshot too large")
 
 
 def publish(db, store, directory, verify=False):
@@ -555,7 +608,7 @@ def publish(db, store, directory, verify=False):
         # keeps its last real receipt in health.at while only basketball polls.
         pair["football"]["run"] = dict(pair["basketball"]["run"], scanned=False)
     if any((item["run"] or {}).get("poll") != poll for item in pair.values()):
-        raise RuntimeError("mixed export")
+        raise Halt("mixed export")
     wrong = seen = 0
     for sport, item in pair.items():
         item["history"] = chart_history(db, item["moves"], time.time() - d.DAY)
@@ -577,7 +630,7 @@ def publish(db, store, directory, verify=False):
     raw = fitted(db, pair, time.time())
     store.put(DESK, BOARD, raw)
     if verify and store.read(DESK, BOARD) != raw:
-        raise RuntimeError("readback failed")
+        raise Halt("readback failed")
 
 
 def cycle(db, store, directory, check=False):
@@ -616,19 +669,19 @@ def cycle(db, store, directory, check=False):
         db.before_request = None
         db.scan_limit = None
         archive(db, store, time.time())
-        checkpoint(db, store)
-    publish(db, store, directory, verify=check)
+        keep(lambda: checkpoint(db, store), "Checkpoint")
+    keep(lambda: publish(db, store, directory, verify=check), "Desk file")
     if db.execute(
         "SELECT 1 FROM calls WHERE at>=? AND code in (401,403)", (now,)
     ).fetchone():
-        raise RuntimeError("provider access rejected")
+        raise Halt("provider access rejected")
     print("Private two-sport scan saved", d.iso(latest(db)), flush=True)
     return True
 
 
 def main():
     if not os.getenv("INFERSPORTS_API_KEY", "").strip():
-        raise RuntimeError("key required")
+        raise Halt("key required")
     now = time.time()
     morning, start, stop = window(now)
     late = night(now)
@@ -661,12 +714,12 @@ def main():
                 first = False
 
 
+def last_word(exc):
+    return "Collector stopped safely (" + last_reason(exc) + "). Check storage, ledger and configuration."
+
+
 if __name__ == "__main__":
     try:
         main()
     except Exception as exc:  # noqa: BLE001 - keep secrets and all response data out of public logs
-        sys.exit(
-            "Collector stopped safely ("
-            + type(exc).__name__
-            + "). Check storage, ledger and configuration."
-        )
+        sys.exit(last_word(exc))
