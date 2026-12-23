@@ -1,7 +1,7 @@
 import "server-only";
 import { readFile, stat } from "node:fs/promises";
 import { gzipSync } from "node:zlib";
-import { fileMark, loadPair } from "@/lib/odds-drop-store.mjs";
+import { fileMark, loadPair, loadRecord } from "@/lib/odds-drop-store.mjs";
 import { getSupabaseAdmin } from "@/lib/supabase-server";
 import { createOpener } from "./opener";
 import { buildList, matchOf, scanOf, type Scope, type Snapshot } from "./rows";
@@ -72,4 +72,15 @@ export async function oneMatch(sport: Sport, fx: string, atLeast?: number) {
   const data = (await opened(atLeast))?.[sport];
   const match = data && matchOf(data, fx);
   return match ? gzipSync(JSON.stringify(match)) : null;
+}
+
+// The lab's paper record as compressed JSON, or null when there is none yet.
+// The lab writes it once a day, so one read is kept for a minute.
+let record: { body: Buffer | null; at: number } | null = null;
+export async function paperRecord() {
+  if (directory) return null;
+  if (record && Date.now() - record.at < 60_000) return record.body;
+  const found = await loadRecord(getSupabaseAdmin().storage, process.env.SUPABASE_SERVICE_ROLE_KEY);
+  record = { body: found ? gzipSync(JSON.stringify(found)) : null, at: Date.now() };
+  return record.body;
 }

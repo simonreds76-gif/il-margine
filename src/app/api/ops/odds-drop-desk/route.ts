@@ -1,5 +1,5 @@
 import { isAdminSession } from "@/lib/admin-auth";
-import { oneMatch, packedList, SPORTS } from "@/app/ops/odds-drop-desk/source";
+import { oneMatch, packedList, paperRecord, SPORTS } from "@/app/ops/odds-drop-desk/source";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -12,10 +12,22 @@ const empty = (status: number) => new Response(null, { status, headers });
  * list and the graphs run in the same function and share one opened file.
  *   ?sport=football[&scope=all][&have=scan]  the list, 204 when `have` is the newest scan
  *   ?sport=football&fx=match[&scan=scan]     one match with its full graph, 410 when it has left the 24 hours
+ *   ?record=1                                the lab's paper record of every Bet, 204 when there is none yet
  */
 export async function GET(request: Request) {
   if (!(await isAdminSession())) return empty(404);
   const query = new URL(request.url).searchParams;
+  if (query.get("record")) {
+    try {
+      const body = await paperRecord();
+      if (!body) return empty(204);
+      return new Response(new Blob([new Uint8Array(body)]).stream(), {
+        headers: { ...headers, "Content-Type": "application/json", "Content-Encoding": "gzip" },
+      });
+    } catch {
+      return empty(503);
+    }
+  }
   const sport = SPORTS.find((s) => s === query.get("sport"));
   const fx = query.get("fx");
   if (!sport || (fx != null && (!fx || fx.length > 300))) return empty(400);

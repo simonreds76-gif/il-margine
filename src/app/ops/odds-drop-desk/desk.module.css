@@ -960,6 +960,23 @@
   color: var(--faint);
   font-size: 10.5px;
 }
+/* The paper record: the same tables, full width, with the list of Bets under the totals. */
+.record .books {
+  max-width: none;
+}
+.record .books th:first-child {
+  white-space: nowrap;
+}
+.record .books + .fine + .books {
+  margin-top: 12px;
+}
+.record summary small {
+  color: var(--dim);
+  font-weight: 500;
+}
+.record .seg {
+  margin-bottom: 4px;
+}
 .splitBy {
   display: flex;
   align-items: center;
