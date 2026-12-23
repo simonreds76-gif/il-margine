@@ -89,3 +89,41 @@
   .public-site .return-atlas .profit-years { margin-left: 50px; }
   .public-site .return-atlas .ra-grid table { border-spacing: 2px; }
 }
+
+/* Record filters, link and share image. */
+.public-site .return-atlas .ra-record-filters { margin: 12px 0 0; border: 1px solid var(--line); border-radius: 12px; background: #111b24; }
+.public-site .return-atlas .ra-record-filters > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 8px 14px; cursor: pointer; font-size: 14px; font-weight: 600; list-style: none; }
+.public-site .return-atlas .ra-record-filters > summary::-webkit-details-marker { display: none; }
+.public-site .return-atlas .ra-record-filters > summary .ra-glyph { width: 20px; height: 20px; flex: 0 0 20px; color: var(--accent); }
+.public-site .return-atlas .ra-record-filters > summary small { flex: 1; min-width: 0; color: var(--muted); font-size: 12px; font-weight: 400; }
+.public-site .return-atlas .ra-record-filters[open] > summary .ra-chevron { transform: rotate(180deg); }
+.public-site .return-atlas .ra-record-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 4px 14px 14px; }
+.public-site .return-atlas .ra-record-fields select { width: 100%; min-height: 44px; text-overflow: ellipsis; }
+.public-site .return-atlas .ra-share { display: flex; gap: 8px; margin: 0 0 12px; }
+.public-site .return-atlas .ra-share button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 13px;
+}
+.public-site .return-atlas .ra-share button:hover { background: #1c3a30; }
+.public-site .return-atlas .ra-share button:disabled { opacity: .4; }
+.public-site .return-atlas .ra-share .ra-glyph,
+.public-site .return-atlas .ra-copy .ra-glyph { width: 18px; height: 18px; flex: 0 0 18px; }
+.public-site .return-atlas .filter-field select:disabled { opacity: .55; }
+@media (max-width: 560px) {
+  .public-site .return-atlas .ra-record-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 12px 12px; }
+  .public-site .return-atlas .ra-share button { flex: 1; }
+}
+
+.public-site .return-atlas .ra-lower { display: inline-block; min-height: 44px; margin: 10px; padding: 0 16px; border: 1px solid #36534f; border-radius: 10px; background: #15242b; color: #adf5d8; font-size: 14px; }
+
+.public-site .return-atlas .workspace.ra-workspace > .filter-tail > div { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; white-space: nowrap; }
+.public-site .return-atlas dialog .selection-caption.ra-now-showing { margin: 16px 0 12px; line-height: 1.7; }
+.public-site .return-atlas .detail-stat .sample-note { display: inline-block; width: auto; margin-top: 6px; }
+@media (max-width: 560px) {
+  .public-site .return-atlas .ra-record-fields .filter-field:has([data-record-filter=opponent], [data-record-filter=tournament]) { grid-column: 1 / -1; }
+}
+.public-site .return-atlas .detail-stat .sample-note { min-height: 0; padding: 2px 6px; border-radius: 5px; font-size: 10px; line-height: 1.4; vertical-align: middle; }
+@media (max-width: 560px) {
+  .public-site .return-atlas .filters .field-tournament,
+  .public-site .return-atlas .filters .field-activity { grid-column: 1 / -1; }
+  .public-site .return-atlas .filters .filter-field select { padding-inline: 10px 26px; text-overflow: ellipsis; }
+}

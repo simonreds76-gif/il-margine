@@ -82,6 +82,20 @@ class OpeningOdds(unittest.TestCase):
             files = {p.name for p in (root / 'public/return-atlas/opening').iterdir()}
             self.assertEqual(files, {Path(r['url']).name for r in (first['atp'], second['atp'], second['challenger'])})
 
+    def test_saves_tournaments_and_rounds_beside_the_odds(self):
+        context = {'atp': {'matches': [['a', 0, 4, 0]]}, 'challenger': {'matches': [['c', 0, 9, 0]]}}
+        with tempfile.TemporaryDirectory() as folder:
+            tours = {'atp': [['a', 2.1, 1.8]], 'challenger': [['c', 2, 1.9]]}
+            root = Path(folder)
+            plain = opening.write(root, tours, '2026-12-23')
+            first = opening.write(root, tours, '2026-12-23', context)
+            self.assertEqual(first['atp'], plain['atp'])
+            self.assertEqual(first, opening.write(root, tours, '2026-12-24', context))
+            # A PC without the results export keeps the saved tournaments and rounds.
+            self.assertEqual(first, opening.write(root, tours, '2026-12-24'))
+            saved = json.loads((root / 'public' / first['context']['atp']['url'][1:]).read_text())
+            self.assertEqual(saved['matches'], [['a', 0, 4, 0]])
+
 
 if __name__ == '__main__':
     unittest.main()

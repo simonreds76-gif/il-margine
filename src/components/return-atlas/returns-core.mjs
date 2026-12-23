@@ -1,4 +1,31 @@
 // Pure historical-return calculations shared by all three previews.
+export const ROUNDS = [
+  {id:'r1', label:'First round', codes:[4]}, {id:'r2', label:'Second round', codes:[5]},
+  {id:'r3', label:'Third and fourth round', codes:[6,7]}, {id:'rr', label:'Round robin', codes:[8]},
+  {id:'qf', label:'Quarter-finals', codes:[9]}, {id:'sf', label:'Semi-finals', codes:[10]}, {id:'f', label:'Finals', codes:[12]},
+  {id:'late', label:'Quarter-finals onwards', codes:[9,10,12]},
+];
+const roundCodes = Object.fromEntries(ROUNDS.map(round => [round.id, new Set(round.codes)]));
+
+// Tournament, level and round live in their own files, so the published archive never changes.
+export function addContext(matches, files) {
+  const events = new Map();
+  for (const {idLength, tour, levels, events: names, matches: details} of files) {
+    const lower = tour === 'challenger';
+    const keys = names.map(([key, label]) => {
+      const id = lower ? 'c-' + key : key;
+      events.set(id, lower ? label + ' Challenger' : label);
+      return id;
+    });
+    const byId = new Map(details.map(row => [row[0], row]));
+    for (const match of matches) {
+      const row = byId.get(idLength ? match.id.slice(0, idLength) : match.id);
+      if (row) Object.assign(match, {tier:levels[row[1]], round:row[2], tournament:keys[row[3]]});
+    }
+  }
+  return {matches, events};
+}
+
 export function normalise(value) {
   return String(value).normalize('NFKD').replace(/\p{M}/gu, '').replace(/ø/gi, 'o').toLowerCase();
 }
@@ -82,7 +109,7 @@ function playerMatches(matches,id){
  return playerIndexes.get(matches).get(id)||[];
 }
 export function observations(matches, playerId, filters = {}) {
-  const { year = 'all', surface = 'all', role = 'all', side = 'player', priceSeries = 'all' } = filters;
+  const { year = 'all', surface = 'all', role = 'all', side = 'player', priceSeries = 'all', since = '', tier = 'all', round = 'all', tournament = 'all', opponent: rival = 'all' } = filters;
   const range = resolveOddsRange(filters);
   if (!range) return [];
   const seen = new Set();
@@ -92,7 +119,9 @@ export function observations(matches, playerId, filters = {}) {
     return (priceSeries!=='last-pre-match'||['Valuebetennis','Last recorded pre-match'].includes(match.source)) && match.status === 'completed' && ['ATP-main','Challenger-main'].includes(match.level) &&
       [match.p1, match.p2].includes(playerId) && [match.p1, match.p2].includes(match.winner) &&
       [match.o1, match.o2].every(price => Number.isFinite(price) && price > 1) &&
-      (year === 'all' || match.date.startsWith(String(year))) &&
+      (year === 'all' || (year === 'last12' ? match.date >= since : match.date.startsWith(String(year)))) &&
+      (tier === 'all' || match.tier === tier) && (round === 'all' || roundCodes[round]?.has(match.round)) &&
+      (tournament === 'all' || match.tournament === tournament) && (rival === 'all' || match.p1 === rival || match.p2 === rival) &&
       (surface === 'all' || match.surface === surface);
   }).map(match => {
     const isFirst = match.p1 === playerId;
