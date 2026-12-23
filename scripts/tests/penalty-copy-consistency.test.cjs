@@ -36,10 +36,11 @@ test('every current club has the same confidence in metadata, lead, first FAQ an
   for (const league of leagues) for (const team of league.teams) {
     const before = JSON.stringify(team);
     const status = api.clubPenaltyOrderStatus(team);
-    const lead = api.buildClubPenaltyLead(team);
-    assert.equal(api.buildClubPenaltyDescription(team), lead);
-    assert.equal(api.buildClubPenaltyFaq(team)[0].answer, lead);
-    assert.equal(api.buildClubPenaltyCardSummary(team), lead);
+    const latest = news.latestClubPenaltyReport(articles, team.relativeUrl);
+    const lead = api.buildClubPenaltyLead(team, latest);
+    assert.equal(api.buildClubPenaltyDescription(team, latest), lead);
+    assert.equal(api.buildClubPenaltyFaq(team, latest)[0].answer, lead);
+    assert.equal(api.buildClubPenaltyCardSummary(team), api.buildClubPenaltyLead(team));
     if (status !== 'confirmed') {
       assert.match(lead, /provisional|conditional|disputed|unconfirmed/);
       assert.ok(api.clubPenaltyRankLabels(team).every(s => !/choice/.test(s)));
@@ -117,4 +118,80 @@ test('latest recorded penalty is selected by the club URL and event time, withou
   assert.equal(news.latestClubPenaltyReport(rows, base.clubUrl).id, 'new');
   assert.equal(news.latestClubPenaltyReport(rows, '/missing'), undefined);
   assert.equal(JSON.stringify(rows), before);
+});
+
+const example = { team: 'Example', primary: 'Player A', secondary: 'Player B', tertiary: 'Player C', hierarchyDepth: 3,
+  hierarchyStatus: 'confirmed', primaryConfidence: 'high' };
+const penalty = { player: 'Player D', outcome: 'scored', date: '2026-11-08' };
+
+test('every named club opens with the listed first taker, then the next, the last recorded penalty and the status', async () => {
+  let withPenalty = 0;
+  for (const league of await api.readClubPenaltyData()) for (const team of league.teams) {
+    if (!team.primary) continue;
+    const latest = news.latestClubPenaltyReport(articles, team.relativeUrl);
+    const lead = api.buildClubPenaltyLead(team, latest);
+    assert.ok(lead.startsWith(`${team.primary} is `), `${team.team}: ${lead}`);
+    let at = 0;
+    if (team.secondary) {
+      at = lead.indexOf(`, then ${team.secondary}.`);
+      assert.ok(at > 0, `${team.team}: ${lead}`);
+    }
+    if (latest) {
+      const last = lead.indexOf('Last league penalty: ');
+      assert.ok(lead.includes(latest.player) || team.verifiedNames.some(name => lead.includes(`Last league penalty: ${name} `)), lead);
+      assert.ok(last > at && lead.includes(api.formatClubPenaltyDate(latest.date)), `${team.team}: ${lead}`);
+      at = last;
+      withPenalty++;
+    } else assert.doesNotMatch(lead, /Last league penalty/);
+    const status = api.clubPenaltyOrderStatus(team);
+    if (status !== 'confirmed') assert.ok(lead.lastIndexOf(`Order ${status}.`) > at, `${team.team}: ${lead}`);
+    assert.doesNotMatch(lead, /undefined|null|\.\./);
+    assert.ok(lead.length <= 170, `${lead.length}: ${lead}`);
+  }
+  assert.ok(withPenalty >= 50);
+});
+
+test('opening line wording for each status and penalty outcome', () => {
+  assert.equal(api.buildClubPenaltyLead(example, penalty),
+    "Player A is Example's first-choice penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026.");
+  for (const status of ['disputed', 'conditional']) assert.equal(
+    api.buildClubPenaltyLead({ ...example, hierarchyStatus: status }, penalty),
+    `Player A is Example's most likely penalty taker, then Player B. Last league penalty: Player D scored, 8 Nov 2026. Order ${status}.`);
+  assert.equal(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'probable', secondary: '' }),
+    "Player A is Example's most likely penalty taker. Order provisional.");
+  const said = outcome => api.buildClubPenaltyLead(example, { ...penalty, outcome });
+  assert.match(said('missed'), /Player D missed, 8 Nov 2026\./);
+  assert.match(said('saved'), /Player D had it saved, 8 Nov 2026\./);
+  assert.match(said('woodwork'), /Player D hit the woodwork, 8 Nov 2026\./);
+  assert.match(said('retaken'), /Player D, 8 Nov 2026\./);
+  assert.match(api.buildClubPenaltyLead({ ...example, primary: '', hierarchyDepth: 0 }, penalty), /^Example's penalty taker is unconfirmed\. Last league penalty: Player D scored/);
+  assert.match(api.buildClubPenaltyLead({ ...example, hierarchyStatus: 'unknown' }), /^Player A is listed first for Example's penalties, but the order is unconfirmed\./);
+});
+
+test('current titles lead with the club, use the searched singular and fit a phone with the brand', async () => {
+  const seen = new Set();
+  for (const league of await api.readClubPenaltyData()) {
+    for (const team of league.teams) {
+      const title = api.buildClubPenaltyTitle(team);
+      assert.equal(title, `${team.team} Penalty Taker ${api.CLUB_PENALTY_SEASON}`);
+      assert.ok(`${title} | Il Margine`.length <= 60, title);
+      assert.ok(!seen.has(title)); seen.add(title);
+    }
+    for (const team of league.archivedTeams) assert.match(api.buildClubPenaltyTitle(team), /\(Archived\)$/);
+  }
+});
+
+test('the club page feeds the same last penalty to its description, opening line and FAQ, with no title cohort left', () => {
+  const page = fs.readFileSync(path.join(root, 'src/app/penalty-takers/[leagueSlug]/[teamSlug]/page.tsx'), 'utf8');
+  assert.equal(page.match(/buildClubPenaltyDescription\(team, latestPenalty\)/g).length, 2);
+  assert.match(page, /buildClubPenaltyLead\(team, latestPenalty\)/);
+  assert.match(page, /buildClubPenaltyFaq\(team, latestPenalty\)/);
+  assert.doesNotMatch(page, /unbrandedTitlePages/);
+});
+
+test('a listed player keeps one spelling when the last penalty record writes the name differently', () => {
+  const says = (primary, player) => api.buildClubPenaltyLead({ ...example, primary, verifiedNames: [primary, 'Player B'] }, { ...penalty, player });
+  assert.match(says('Pascal Gross', 'Pascal Groß'), /Last league penalty: Pascal Gross scored/);
+  assert.match(says('Enzo Le Fee', 'Enzo Le Fée'), /Last league penalty: Enzo Le Fee scored/);
+  assert.match(says('Player A', 'Trai Hume'), /Last league penalty: Trai Hume scored/);
 });

@@ -34,14 +34,6 @@ import {
 
 export const revalidate = 43200;
 
-// Fixed test cohort for the 20 November 2026 Search Console comparison.
-const unbrandedTitlePages = new Set([
-  "epl/newcastle-united",
-  "epl/manchester-city",
-  "bundesliga/vfb-stuttgart",
-  "la-liga/villarreal",
-]);
-
 type PageProps = {
   params: Promise<{
     leagueSlug: string;
@@ -154,11 +146,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Club penalty taker" };
   }
 
+  const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const title = buildClubPenaltyTitle(team);
-  const description = buildClubPenaltyDescription(team);
+  const description = buildClubPenaltyDescription(team, latestPenalty);
 
   return {
-    title: unbrandedTitlePages.has(`${team.leagueKey}/${team.slug}`) ? { absolute: title } : title,
+    title,
     description,
     alternates: { canonical: team.absoluteUrl },
     keywords: [
@@ -202,8 +195,9 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const related = leagueTeams.filter((entry) => entry.slug !== team.slug).slice(0, 8);
   const accent = ACCENTS[team.leagueAccent] ?? ACCENTS.emerald;
   const title = buildClubPenaltyTitle(team);
-  const description = buildClubPenaltyDescription(team);
-  const lead = buildClubPenaltyLead(team);
+  const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
+  const description = buildClubPenaltyDescription(team, latestPenalty);
+  const lead = buildClubPenaltyLead(team, latestPenalty);
   const conditionSummary = buildClubPenaltyConditionSummary(team);
   const watchNote = buildClubPenaltyWatchNote(team);
   const latestEvidenceUpdate = team.evidenceUpdates[0];
@@ -216,9 +210,8 @@ export default async function ClubPenaltyTakerPage({ params }: PageProps) {
   const editorialReview = latestEvidenceUpdate?.type === "editorial_hierarchy_review";
   const evidenceArticle = editorialReview ? reviewArticle(penaltyNews.articles, team.relativeUrl, latestEvidenceUpdate.articleSource || "", latestEvidenceUpdate.incident) : undefined;
   const hierarchyLabels = clubPenaltyRankLabels(team);
-  const latestPenalty = latestClubPenaltyReport(penaltyNews.articles, team.relativeUrl);
   const hierarchyNote = buildClubPenaltyHierarchyNote(team);
-  const faqItems = buildClubPenaltyFaq(team);
+  const faqItems = buildClubPenaltyFaq(team, latestPenalty);
   const isUnderReview = clubPenaltyOrderStatus(team) !== "confirmed";
   const checkedLabel = team.checkedLabel || team.leagueCheckedLabel || "review pending";
   const evidenceFreshness = team.lastUpdatedLabel && team.lastUpdated !== team.checkedAt
