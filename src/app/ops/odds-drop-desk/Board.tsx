@@ -511,6 +511,7 @@ function CallLine({ call, open }: { call: Call & { old?: boolean }; open: () => 
   return (
     <button type="button" className={s.call} onClick={open} data-call={call.verdict} title={plain(call)}>
       <span className={s.numbers}>
+        <CallLabel call={call} />
         <span>
           Best <b>{odds(call.bestOdds!)}</b> {bookName(call.bestBook!)}
         </span>
@@ -1245,7 +1246,6 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           </span>
           <span className={s.move}>
             <Pick m={m} />
-            <CallLabel call={call} />
             <span>
               <span className={s.price} title="Median of the books that moved">
                 {odds(before)} <em>→</em> <b>{odds(after)}</b>
