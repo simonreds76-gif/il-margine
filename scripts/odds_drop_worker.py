@@ -633,18 +633,34 @@ def publish(db, store, directory, verify=False):
         raise Halt("readback failed")
 
 
+GREETED = set()
+
+
 def announce(db, now):
     """Paper Bet alerts to the private ops chat, after the scan is saved.
     Nothing in here may disturb a scan: any failure is swallowed, and the log names no match."""
     try:
         import odds_drop_lab as lab  # here, not at the top: the lab reads this file
 
-        sent = 0
+        if not GREETED:
+            # Once per worker, after its first saved scan: proof that the chat can be reached before any Bet.
+            GREETED.add(True)
+            at = datetime.fromtimestamp(now, UK).strftime("%H:%M")
+            went = lab.send_ops(
+                f"Odds Drop Desk: paper Bet alerts are on (worker scanning from {at} UK). Each Bet arrives here. Paper only."
+            )
+            print("Paper Bet alerts: start message " + ("sent." if went else "not delivered."), flush=True)
+        sent = missed = 0
         for sport in d.MARKETS:
             for text in lab.bet_alerts(db, sport, now):
-                sent += bool(lab.send_ops(text))
+                if lab.send_ops(text):
+                    sent += 1
+                else:
+                    missed += 1
         if sent:
             print(f"Paper Bet alerts sent: {sent}.", flush=True)
+        if missed:
+            print(f"Paper Bet alerts not delivered: {missed}.", flush=True)
     except Exception as exc:  # noqa: BLE001
         print("Paper Bet alert skipped (" + type(exc).__name__ + ").", flush=True)
 
