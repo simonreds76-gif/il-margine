@@ -12,6 +12,7 @@ import MatchdayPromo from "@/components/MatchdayPromo";
 import challenger from "@/data/challenger-atlas-release.json";
 import opening from "@/data/return-atlas-opening.json";
 import release from "@/data/return-atlas-release.json";
+import PlayerPageLinks from "@/components/return-atlas/PlayerPageLinks";
 import "./return-atlas.css";
 import "./profit-chart.css";
 
@@ -47,6 +48,7 @@ export default function ReturnAtlasPage() {
       <ReturnAtlasClient indexUrl={release.indexUrl} detailsBase={release.detailsBase} version={release.version} checkedAt={release.checkedAt} />
       <TennisMatchdayPromo />
       <MatchdayPromo compact />
+      <PlayerPageLinks />
       <section className="atlas-about" aria-label="About Return Atlas">
         <p className="about-eyebrow">THE RECORD BEHIND THE RETURNS</p>
         <h2>Tennis betting history by tour</h2>

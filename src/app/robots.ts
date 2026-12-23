@@ -29,6 +29,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/admin', '/api', '/api/*'],
       },
     ],
-    sitemap: `${BASE_URL}/sitemap.xml`,
+    sitemap: [`${BASE_URL}/sitemap.xml`, `${BASE_URL}/return-atlas/sitemap.xml`],
   };
 }

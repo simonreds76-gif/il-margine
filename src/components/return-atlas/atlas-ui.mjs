@@ -8,7 +8,7 @@ export function atlasPlayerPortrait(player, portraits) {
   return url ? {url} : null;
 }
 import { readAtlasResearch } from './research-links.mjs';
-import { RANKING_DEFAULTS, RECORD_DEFAULTS, LINK_KEYS, SURFACES as surfaces, TIERS, viewToQuery, startingViews, viewForScope, describeView, periodLabel } from './atlas-view.mjs';
+import { RANKING_DEFAULTS, RECORD_DEFAULTS, LINK_KEYS, SURFACES as surfaces, TIERS, viewToQuery, startingViews, viewForScope, describeView } from './atlas-view.mjs';
 import { shareCardContent, drawShareCard } from './share-card.mjs';
 import { observations, summarise, leaderboard, recentlyActivePlayers, ODDS_BANDS, resolveOddsRange, oddsRangeLabel, priceMoves, seasonSurfaceGrid, featuredMinimum, LUCK_MINIMUM, ROUNDS } from './returns-core.mjs';
 

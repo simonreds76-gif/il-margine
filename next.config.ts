@@ -43,6 +43,11 @@ const nextConfig: NextConfig = {
       "./data/oncourt/players_atp.csv",
       "./data/oncourt/tours_atp.csv",
     ],
+    // Built once from the published archive; no function should carry the archive itself.
+    "/return-atlas": ["./public/**", "./data/**", "./docs/**", "./scripts/**"],
+    "/return-atlas/players": ["./public/**", "./data/**", "./docs/**", "./scripts/**"],
+    "/return-atlas/players/[slug]": ["./public/**", "./data/**", "./docs/**", "./scripts/**"],
+    "/return-atlas/sitemap.xml": ["./public/**", "./data/**", "./docs/**", "./scripts/**"],
     "/model-monitor/tennis": [
       "./data/assist-value/**",
       "./data/corners-ou/**",
