@@ -509,7 +509,7 @@ function CallLine({ call, open }: { call: Call & { old?: boolean }; open: () => 
       </button>
     );
   return (
-    <button type="button" className={s.call} onClick={open}>
+    <button type="button" className={s.call} onClick={open} data-call={call.verdict} title={plain(call)}>
       <span className={s.numbers}>
         <span>
           Best <b>{odds(call.bestOdds!)}</b> {bookName(call.bestBook!)}
@@ -523,9 +523,8 @@ function CallLine({ call, open }: { call: Call & { old?: boolean }; open: () => 
         <span>
           Edge <b data-edge={call.verdict}>{edgeText(call.edge)}</b>
         </span>
-        <i className={s.paper}>Paper, not proven</i>
+        {call.verdict !== "Skip" && <span className={s.why}>{plain(call)}</span>}
       </span>
-      <span>{plain(call)}</span>
     </button>
   );
 }
@@ -1240,7 +1239,6 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
           </span>
           <span className={s.match}>
             <span className={s.title}>
-              <CallLabel call={call} />
               <b>{teams(m)}</b>
             </span>
             <LeagueLabel m={m} />
@@ -1253,6 +1251,7 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
                 <i data-dir="down">−{st.median.toFixed(1)}%</i>
               </span>
               <i className={s.low}>{st.order.length} books</i>
+              <CallLabel call={call} />
             </span>
           </span>
           <span className={s.who}>
@@ -1270,9 +1269,16 @@ function Board({ data, want, problem }: { data: DeskData; want: (scope: Scope) =
             </span>
           </span>
           <span className={s.state}>
+            {m.spark != null && <Spark runs={data.sparks[m.spark]} at={m.received} />}
             {state && (
               <small data-state={state.state}>
                 {started ? "Last" : "Now"} <b>{odds(state.price)}</b> {STATE[state.state]}
+                {m.day != null && (
+                  <span title="Change on the day for the first book that moved, up to 24 hours back">
+                    {" "}
+                    · day {m.day}
+                  </span>
+                )}
               </small>
             )}
           </span>
