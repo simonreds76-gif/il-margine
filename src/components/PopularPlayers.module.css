@@ -40,6 +40,6 @@
 @container (min-width: 620px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container (min-width: 860px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @container (min-width: 620px) and (max-width: 859px) { .grid li:last-child { display: none; } }
-@container (max-width: 619px) { .grid li:nth-child(n + 7) { display: none; } }
+@container (max-width: 619px) { .grid li:nth-child(n + 7) { display: none; } .more a { flex: 1 1 auto; padding: 0 10px; } }
 @container (max-width: 430px) { .figures { flex-direction: column; gap: 2px; }    .more a { flex: 1 1 100%; } }
 @media (max-width: 600px) { .root { padding: 16px; } }

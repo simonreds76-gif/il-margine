@@ -236,7 +236,7 @@ To combine filters, compare Challenger results or see every match, use the inter
 
 ### Q: Is it profitable to always back the top tennis players?
 
-**A:** Usually not by more than luck can explain. Top players win often, but their odds already allow for it. When we checked in December 2026, only 13 of 214 players had an ROI outside the range chance alone would give, and about 11 would be expected by chance. Each [player page](/return-atlas/players) says whether his return is inside or outside that range.
+**A:** Usually not by more than luck can explain. Top players win often, but their odds already allow for it. When we checked in December 2026, only 13 of the 214 players with 30 or more ATP matches since 2021 had an ROI outside the range chance alone would give, and about 11 would be expected by chance. Each [player page](/return-atlas/players) says whether his return is inside or outside that range.
 
 ### Q: What do wins vs expected and the luck range mean?
 

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readAtlasArchive } from '../src/lib/atlas-player-archive.mjs';
-import { KNOWN_AS, playerDirectory } from '../src/lib/atlas-player-pages.mjs';
+import { KNOWN_AS, PAGE_MINIMUM, playerDirectory } from '../src/lib/atlas-player-pages.mjs';
 import { observations, summarise } from '../src/components/return-atlas/returns-core.mjs';
 import { atlasPlayerPortrait } from '../src/components/return-atlas/atlas-ui.mjs';
 
@@ -32,7 +32,7 @@ export function buildPlayerLinks(root = process.cwd()) {
     const {roi, bets, luck} = sums.get(p.id);
     return {slug, name:p.name, photo:atlasPlayerPortrait(byId.get(p.id), data.portraits)?.url ?? null, roi:one(roi), bets, low:one(luck.low), high:one(luck.high), luck:luck.position};
   });
-  return { links, names:[...names].sort((a, b) => a[0].localeCompare(b[0], 'en-GB')), popular:{total:directory.length, through:data.through ?? data.checkedAt, players:popular} };
+  return { links, names:[...names].sort((a, b) => a[0].localeCompare(b[0], 'en-GB')), popular:{minimum:PAGE_MINIMUM, since:data.years[0], through:data.through ?? data.checkedAt, players:popular} };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

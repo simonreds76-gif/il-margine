@@ -22,6 +22,13 @@ test('the small lists carry the same figures as the pages they link to', () => {
   }
 });
 
+test('the way in says who is on the list, not a bare number', () => {
+  const {popular} = buildPlayerLinks();
+  assert.deepEqual([popular.minimum, popular.since], [30, 2021]);
+  assert.match(read('src/components/PopularPlayers.tsx'), /Every ATP player with \{popular\.minimum\}\+ matches/);
+  for (const file of ['src/components/PopularPlayers.tsx', 'src/components/return-atlas/PlayerPageLinks.tsx']) assert.doesNotMatch(read(file), /[Aa]ll \{[a-z.]+\} players/, file);
+});
+
 test('every saved link points at a page that exists', () => {
   const pages = new Set(playerDirectory(readAtlasArchive()).map(p => p.slug));
   for (const [slug] of Object.values(JSON.parse(read('src/data/atlas-player-links.json')))) assert.ok(pages.has(slug), slug);
