@@ -45,11 +45,12 @@ async function readPair(storage, secret) {
 export const loadPair = readPair;
 
 // A label of the stored file that changes with every upload, without
-// downloading it. Null when storage does not say.
+// downloading it. Null when storage does not say. From the file list: the
+// single file call (info) answers "not found" for files that are there.
 export async function fileMark(storage) {
-  const { data, error } = await storage.from(bucket).info(object);
-  if (error || !data) return null;
-  const parts = [data.version, data.etag, data.lastModified ?? data.updatedAt].filter(Boolean);
+  const { data, error } = await storage.from(bucket).list("", { search: object, limit: 10 });
+  const file = error ? null : data?.find((entry) => entry.name === object);
+  const parts = [file?.updated_at, file?.metadata?.eTag, file?.metadata?.lastModified].filter(Boolean);
   return parts.length ? parts.join("|") : null;
 }
 

@@ -24,6 +24,8 @@ export function createOpener<T>({
 
   async function look(): Promise<T | null> {
     const seen = await mark().catch(() => null);
+    // Still correct without a label, but every look then downloads the file.
+    if (seen == null) console.warn("Odds drop desk: storage gave no label for the file.");
     if (held && seen != null && seen === held.mark) {
       held.at = clock();
       return held.value;
